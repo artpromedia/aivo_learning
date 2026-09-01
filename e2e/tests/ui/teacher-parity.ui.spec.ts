@@ -79,16 +79,27 @@ test.beforeAll(async () => {
   }
 });
 
-async function signInAs(context: BrowserContext, baseURL: string, role: Role): Promise<void> {
+async function signInAs(
+  context: BrowserContext,
+  baseURL: string,
+  role: Role,
+): Promise<void> {
   // Explicit for the teacher: this suite's actor identity is the thing a locale-mutation
   // test must not share, so it is named here rather than defaulted from the seeded roster.
-  const cookie = role === "teacher" ? mintCookie(role, TEACHER_PARITY_TEACHER.userId) : mintCookie(role);
+  const cookie =
+    role === "teacher"
+      ? mintCookie(role, TEACHER_PARITY_TEACHER.userId)
+      : mintCookie(role);
   const [name, value] = cookie.split("=");
-  await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const }]);
+  await context.addCookies([
+    { name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const },
+  ]);
 
   if (role !== "teacher") return;
   if (!englishPrecondition) {
-    throw new Error("teacher-parity ran without its English precondition — beforeAll did not complete");
+    throw new Error(
+      "teacher-parity ran without its English precondition — beforeAll did not complete",
+    );
   }
   if (englishPrecondition.effectiveUiLocale !== "en") {
     // Redacted: actor id and locale codes only, never the cookie that was just minted.
@@ -97,7 +108,13 @@ async function signInAs(context: BrowserContext, baseURL: string, role: Role): P
         describeLocaleState(TEACHER_PARITY_TEACHER, englishPrecondition),
     );
   }
-  await applyLocaleCacheCookie(context, baseURL, "en", englishPrecondition, TEACHER_PARITY_TEACHER);
+  await applyLocaleCacheCookie(
+    context,
+    baseURL,
+    "en",
+    englishPrecondition,
+    TEACHER_PARITY_TEACHER,
+  );
 }
 
 /* ------------------------------------------------------------------ */
@@ -108,16 +125,52 @@ const V1 = "2026-07-30T10:00:00.000Z";
 const V2 = "2026-07-31T09:00:00.000Z";
 
 type Quiz = {
-  id: string; title: string; subject: string | null; description: string | null;
-  status: "draft" | "published" | "archived"; questionCount: number; submissionCount: number;
-  learnerCount: number; updatedAt: string;
+  id: string;
+  title: string;
+  subject: string | null;
+  description: string | null;
+  status: "draft" | "published" | "archived";
+  questionCount: number;
+  submissionCount: number;
+  learnerCount: number;
+  updatedAt: string;
 };
 
 function makeQuizzes(): Quiz[] {
   return [
-    { id: "q-draft", title: "Fractions checkpoint", subject: "Math", description: null, status: "draft", questionCount: 2, submissionCount: 0, learnerCount: 0, updatedAt: V1 },
-    { id: "q-pub", title: "Reading sprint", subject: "ELA", description: null, status: "published", questionCount: 2, submissionCount: 3, learnerCount: 2, updatedAt: V1 },
-    { id: "q-arch", title: "Legacy quiz", subject: null, description: null, status: "archived", questionCount: 1, submissionCount: 2, learnerCount: 2, updatedAt: V1 },
+    {
+      id: "q-draft",
+      title: "Fractions checkpoint",
+      subject: "Math",
+      description: null,
+      status: "draft",
+      questionCount: 2,
+      submissionCount: 0,
+      learnerCount: 0,
+      updatedAt: V1,
+    },
+    {
+      id: "q-pub",
+      title: "Reading sprint",
+      subject: "ELA",
+      description: null,
+      status: "published",
+      questionCount: 2,
+      submissionCount: 3,
+      learnerCount: 2,
+      updatedAt: V1,
+    },
+    {
+      id: "q-arch",
+      title: "Legacy quiz",
+      subject: null,
+      description: null,
+      status: "archived",
+      questionCount: 1,
+      submissionCount: 2,
+      learnerCount: 2,
+      updatedAt: V1,
+    },
   ];
 }
 
@@ -137,12 +190,32 @@ function impactOf(q: Quiz) {
 
 interface StubState {
   quizzes: Quiz[];
-  categories: { id: string; name: string; weight: number; sortOrder: number; updatedAt: string }[];
-  assignments: { id: string; title: string; categoryId: string | null; maxPoints: number; dueDate: string | null; status: string; scoredCount: number; updatedAt: string }[];
+  categories: {
+    id: string;
+    name: string;
+    weight: number;
+    sortOrder: number;
+    updatedAt: string;
+  }[];
+  assignments: {
+    id: string;
+    title: string;
+    categoryId: string | null;
+    maxPoints: number;
+    dueDate: string | null;
+    status: string;
+    scoredCount: number;
+    updatedAt: string;
+  }[];
   /** method+path → one-shot override responses (shifted per hit). */
   overrides: Map<string, { status: number; body: unknown }[]>;
   /** every mutating request seen: method, path, if-match header, parsed body. */
-  writes: { method: string; path: string; ifMatch: string | null; body: unknown }[];
+  writes: {
+    method: string;
+    path: string;
+    ifMatch: string | null;
+    body: unknown;
+  }[];
 }
 
 function freshState(): StubState {
@@ -153,7 +226,16 @@ function freshState(): StubState {
       { id: "c-ex", name: "Exams", weight: 3, sortOrder: 1, updatedAt: V1 },
     ],
     assignments: [
-      { id: "a-mid", title: "Midterm", categoryId: "c-ex", maxPoints: 20, dueDate: null, status: "published", scoredCount: 2, updatedAt: V1 },
+      {
+        id: "a-mid",
+        title: "Midterm",
+        categoryId: "c-ex",
+        maxPoints: 20,
+        dueDate: null,
+        status: "published",
+        scoredCount: 2,
+        updatedAt: V1,
+      },
     ],
     overrides: new Map(),
     writes: [],
@@ -168,7 +250,11 @@ async function stubFamily(page: Page, state: StubState): Promise<void> {
     const path = url.pathname.replace(/^\/api\/bff\/family/, "");
     const method = req.method();
     const json = (status: number, body: unknown) =>
-      route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+      route.fulfill({
+        status,
+        contentType: "application/json",
+        body: JSON.stringify(body),
+      });
 
     if (method !== "GET") {
       state.writes.push({
@@ -186,11 +272,14 @@ async function stubFamily(page: Page, state: StubState): Promise<void> {
     }
 
     // Quizzes
-    if (method === "GET" && path === "/api/family/teacher/quizzes") return json(200, { quizzes: state.quizzes });
+    if (method === "GET" && path === "/api/family/teacher/quizzes")
+      return json(200, { quizzes: state.quizzes });
     let m = path.match(/^\/api\/family\/teacher\/quizzes\/([^/]+)\/impact$/);
     if (method === "GET" && m) {
       const q = state.quizzes.find((x) => x.id === m![1]);
-      return q ? json(200, impactOf(q)) : json(404, { error: "Quiz not found" });
+      return q
+        ? json(200, impactOf(q))
+        : json(404, { error: "Quiz not found" });
     }
     m = path.match(/^\/api\/family\/teacher\/quizzes\/([^/]+)\/results$/);
     if (method === "GET" && m) return json(200, { submissions: [] });
@@ -200,7 +289,8 @@ async function stubFamily(page: Page, state: StubState): Promise<void> {
       if (!q) return json(404, { error: "Quiz not found" });
       if (method === "GET") return json(200, { quiz: q, questions: [] });
       if (method === "DELETE") {
-        if (q.status === "published") return json(409, { error: "state_changed", status: "published" });
+        if (q.status === "published")
+          return json(409, { error: "state_changed", status: "published" });
         state.quizzes = state.quizzes.filter((x) => x.id !== q.id);
         return json(200, { deleted: true });
       }
@@ -212,8 +302,10 @@ async function stubFamily(page: Page, state: StubState): Promise<void> {
     }
 
     // Gradebook
-    if (method === "GET" && path === "/api/family/teacher/grade-policy") return json(200, { weightMode: "relative", source: "default" });
-    if (method === "GET" && path === "/api/family/teacher/grade-categories") return json(200, { categories: state.categories });
+    if (method === "GET" && path === "/api/family/teacher/grade-policy")
+      return json(200, { weightMode: "relative", source: "default" });
+    if (method === "GET" && path === "/api/family/teacher/grade-categories")
+      return json(200, { categories: state.categories });
     m = path.match(/^\/api\/family\/teacher\/grade-categories\/([^/]+)$/);
     if (method === "PATCH" && m) {
       const c = state.categories.find((x) => x.id === m![1]);
@@ -221,7 +313,8 @@ async function stubFamily(page: Page, state: StubState): Promise<void> {
       Object.assign(c, JSON.parse(req.postData() ?? "{}"), { updatedAt: V2 });
       return json(200, { category: c });
     }
-    if (method === "GET" && path === "/api/family/teacher/grade-assignments") return json(200, { assignments: state.assignments });
+    if (method === "GET" && path === "/api/family/teacher/grade-assignments")
+      return json(200, { assignments: state.assignments });
     m = path.match(/^\/api\/family\/teacher\/grade-assignments\/([^/]+)$/);
     if (method === "PATCH" && m) {
       const a = state.assignments.find((x) => x.id === m![1]);
@@ -229,13 +322,18 @@ async function stubFamily(page: Page, state: StubState): Promise<void> {
       Object.assign(a, JSON.parse(req.postData() ?? "{}"), { updatedAt: V2 });
       return json(200, { assignment: a });
     }
-    if (method === "GET" && path === "/api/family/teacher/grades") return json(200, { categories: [], learners: [] });
+    if (method === "GET" && path === "/api/family/teacher/grades")
+      return json(200, { categories: [], learners: [] });
 
     return json(404, { error: `unstubbed ${method} ${path}` });
   });
 }
 
-async function teacherPage(browser: import("@playwright/test").Browser, baseURL: string, viewport = { width: 1280, height: 800 }) {
+async function teacherPage(
+  browser: import("@playwright/test").Browser,
+  baseURL: string,
+  viewport = { width: 1280, height: 800 },
+) {
   const context = await browser.newContext({ viewport });
   await signInAs(context, baseURL, "teacher");
   const page = await context.newPage();
@@ -247,13 +345,20 @@ async function teacherPage(browser: import("@playwright/test").Browser, baseURL:
 /* ------------------------------------------------------------------ */
 
 test.describe("honest states without family-svc (no stubs)", () => {
-  test("quizzes page renders localized chrome + the honest error state; create never fakes success", async ({ browser, baseURL }) => {
+  test("quizzes page renders localized chrome + the honest error state; create never fakes success", async ({
+    browser,
+    baseURL,
+  }) => {
     const { context, page } = await teacherPage(browser, baseURL!);
     await page.goto("/teacher/quizzes");
-    await expect(page.getByRole("heading", { name: "Quizzes", level: 1 })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "Quizzes", level: 1 }),
+    ).toBeVisible();
     // family-svc unreachable → the area root is UNAVAILABLE (5xx/network split,
     // never denied) with its id-addressed retry — asserted by state, not copy.
-    await expect(page.getByTestId("teacher-quizzes-root-unavailable")).toHaveAttribute("data-state", "unavailable");
+    await expect(
+      page.getByTestId("teacher-quizzes-root-unavailable"),
+    ).toHaveAttribute("data-state", "unavailable");
     await expect(page.getByTestId("teacher-quizzes-retry")).toBeVisible();
 
     // The create WRITE fails honestly: the dialog re-gates to save-failed with
@@ -261,27 +366,46 @@ test.describe("honest states without family-svc (no stubs)", () => {
     await page.getByTestId("teacher-quizzes-new").click();
     await page.getByTestId("teacher-quiz-form-title").fill("Will not exist");
     await page.getByTestId("teacher-quiz-form-submit").click();
-    await expect(page.getByTestId("teacher-quiz-form-dialog")).toHaveAttribute("data-state", "save-failed");
-    await expect(page.getByTestId("teacher-quiz-form-title")).toHaveValue("Will not exist");
+    await expect(page.getByTestId("teacher-quiz-form-dialog")).toHaveAttribute(
+      "data-state",
+      "save-failed",
+    );
+    await expect(page.getByTestId("teacher-quiz-form-title")).toHaveValue(
+      "Will not exist",
+    );
     expect(page.url()).toContain("/teacher/quizzes");
     await context.close();
   });
 
-  test("assignments page renders its translated shell and honest panel states", async ({ browser, baseURL }) => {
+  test("assignments page renders its translated shell and honest panel states", async ({
+    browser,
+    baseURL,
+  }) => {
     const { context, page } = await teacherPage(browser, baseURL!);
     await page.goto("/teacher/assignments");
-    await expect(page.getByRole("heading", { name: "Assignments & grades", level: 1 })).toBeVisible();
-    await expect(page.getByTestId("teacher-assignments-root-unavailable")).toHaveAttribute("data-state", "unavailable");
+    await expect(
+      page.getByRole("heading", { name: "Assignments & grades", level: 1 }),
+    ).toBeVisible();
+    await expect(
+      page.getByTestId("teacher-assignments-root-unavailable"),
+    ).toHaveAttribute("data-state", "unavailable");
     await expect(page.getByTestId("teacher-assignments-retry")).toBeVisible();
     await context.close();
   });
 
-  test("negative RBAC: a learner deep-linking the teacher surfaces gets an explained denial, no teacher UI", async ({ browser, baseURL }) => {
-    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  test("negative RBAC: a learner deep-linking the teacher surfaces gets an explained denial, no teacher UI", async ({
+    browser,
+    baseURL,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    });
     await signInAs(context, baseURL!, "learner");
     const page = await context.newPage();
     await page.goto("/teacher/quizzes");
-    await expect(page.getByRole("heading", { name: "You don’t have access to this area" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: "You don’t have access to this area" }),
+    ).toBeVisible();
     await expect(page.getByTestId("teacher-quizzes-new")).toHaveCount(0);
     await context.close();
   });
@@ -292,16 +416,25 @@ test.describe("honest states without family-svc (no stubs)", () => {
 /* ------------------------------------------------------------------ */
 
 test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
-  test("AC-01/AC-02/AC-04: Delete is visible for every quiz; published shows the blocked reason card from server counts", async ({ browser, baseURL }) => {
+  test("AC-01/AC-02/AC-04: Delete is visible for every quiz; published shows the blocked reason card from server counts", async ({
+    browser,
+    baseURL,
+  }) => {
     const { context, page } = await teacherPage(browser, baseURL!);
     const state = freshState();
     await stubFamily(page, state);
     await page.goto("/teacher/quizzes");
-    await expect(page.getByTestId("teacher-quizzes-root-ready")).toHaveAttribute("data-state", "ready");
-    await expect(page.locator('[data-testid="teacher-quiz-row"][data-id="q-draft"]')).toBeVisible();
+    await expect(
+      page.getByTestId("teacher-quizzes-root-ready"),
+    ).toHaveAttribute("data-state", "ready");
+    await expect(
+      page.locator('[data-testid="teacher-quiz-row"][data-id="q-draft"]'),
+    ).toBeVisible();
 
     // Every row exposes the overflow menu with a Delete item (never hidden).
-    await page.getByRole("button", { name: "Actions for “Reading sprint”" }).click();
+    await page
+      .getByRole("button", { name: "Actions for “Reading sprint”" })
+      .click();
     await page.getByRole("menuitem", { name: "Delete quiz" }).click();
 
     // Published → the machine-readable BLOCKED state: amber reason card from
@@ -309,17 +442,24 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
     const dialog = page.getByTestId("teacher-quiz-delete-dialog");
     await expect(dialog).toHaveAttribute("data-state", "blocked");
     await expect(page.getByTestId("teacher-quiz-delete-blocked")).toBeVisible();
-    await expect(page.getByTestId("teacher-quiz-delete-confirm")).toHaveCount(0);
+    await expect(page.getByTestId("teacher-quiz-delete-confirm")).toHaveCount(
+      0,
+    );
     await page.getByRole("button", { name: "Close" }).click();
     await context.close();
   });
 
-  test("AC-03/AC-05: draft with 0 submissions → two-stage arm → DELETE carries If-Match → banner + heading focus only after 200", async ({ browser, baseURL }) => {
+  test("AC-03/AC-05: draft with 0 submissions → two-stage arm → DELETE carries If-Match → banner + heading focus only after 200", async ({
+    browser,
+    baseURL,
+  }) => {
     const { context, page } = await teacherPage(browser, baseURL!);
     const state = freshState();
     await stubFamily(page, state);
     await page.goto("/teacher/quizzes");
-    await page.getByRole("button", { name: "Actions for “Fractions checkpoint”" }).click();
+    await page
+      .getByRole("button", { name: "Actions for “Fractions checkpoint”" })
+      .click();
     await page.getByRole("menuitem", { name: "Delete quiz" }).click();
 
     const dialog = page.getByTestId("teacher-quiz-delete-dialog");
@@ -333,20 +473,29 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
 
     // Success ONLY after the 200: banner, list re-read (row gone), focus on the heading.
     await expect(page.getByTestId("teacher-quiz-deleted-banner")).toBeVisible();
-    await expect(page.locator('[data-testid="teacher-quiz-row"][data-id="q-draft"]')).toHaveCount(0);
+    await expect(
+      page.locator('[data-testid="teacher-quiz-row"][data-id="q-draft"]'),
+    ).toHaveCount(0);
     const del = state.writes.find((w) => w.method === "DELETE");
     expect(del?.path).toBe("/api/family/teacher/quizzes/q-draft");
     expect(del?.ifMatch).toBe(V1); // the impact read's version rode If-Match
-    await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).toBe("H1");
+    await expect
+      .poll(() => page.evaluate(() => document.activeElement?.tagName))
+      .toBe("H1");
     await context.close();
   });
 
-  test("AC-03/AC-05: archived quiz needs the exact title (case-sensitive); 5xx keeps the typed text and retries; 403 explains owner-only", async ({ browser, baseURL }) => {
+  test("AC-03/AC-05: archived quiz needs the exact title (case-sensitive); 5xx keeps the typed text and retries; 403 explains owner-only", async ({
+    browser,
+    baseURL,
+  }) => {
     const { context, page } = await teacherPage(browser, baseURL!);
     const state = freshState();
     await stubFamily(page, state);
     await page.goto("/teacher/quizzes");
-    await page.getByRole("button", { name: "Actions for “Legacy quiz”" }).click();
+    await page
+      .getByRole("button", { name: "Actions for “Legacy quiz”" })
+      .click();
     await page.getByRole("menuitem", { name: "Delete quiz" }).click();
 
     const dialog = page.getByTestId("teacher-quiz-delete-dialog");
@@ -363,7 +512,9 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
       { status: 403, body: { error: "Teacher access required" } },
     ]);
     await confirm.click();
-    await expect(dialog.getByRole("alert").filter({ hasText: "storage exploded" })).toBeVisible();
+    await expect(
+      dialog.getByRole("alert").filter({ hasText: "storage exploded" }),
+    ).toBeVisible();
     await expect(input).toHaveValue("  Legacy quiz  ");
 
     // Second attempt: 403 → FORBIDDEN, a distinct state from a conflict —
@@ -378,12 +529,17 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
     await context.close();
   });
 
-  test("AC-05: a 409/412 refreshes the impact and re-runs the gate instead of deleting", async ({ browser, baseURL }) => {
+  test("AC-05: a 409/412 refreshes the impact and re-runs the gate instead of deleting", async ({
+    browser,
+    baseURL,
+  }) => {
     const { context, page } = await teacherPage(browser, baseURL!);
     const state = freshState();
     await stubFamily(page, state);
     await page.goto("/teacher/quizzes");
-    await page.getByRole("button", { name: "Actions for “Fractions checkpoint”" }).click();
+    await page
+      .getByRole("button", { name: "Actions for “Fractions checkpoint”" })
+      .click();
     await page.getByRole("menuitem", { name: "Delete quiz" }).click();
     const dialog = page.getByTestId("teacher-quiz-delete-dialog");
     const confirm = page.getByTestId("teacher-quiz-delete-confirm");
@@ -400,13 +556,18 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
     await confirm.click(); // fire → 409 → re-gate on fresh truth
     await expect(dialog).toHaveAttribute("data-state", "blocked");
     await expect(page.getByTestId("teacher-quiz-delete-blocked")).toBeVisible();
-    await expect(page.getByTestId("teacher-quiz-deleted-banner")).toHaveCount(0); // nothing pretended success
+    await expect(page.getByTestId("teacher-quiz-deleted-banner")).toHaveCount(
+      0,
+    ); // nothing pretended success
     await context.close();
   });
 });
 
 test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
-  test("AC-06/AC-07/AC-10: inline category edit — weight>0 validation, relative shares, If-Match on PATCH, 412 → resolver → take theirs reseeds", async ({ browser, baseURL }) => {
+  test("AC-06/AC-07/AC-10: inline category edit — weight>0 validation, relative shares, If-Match on PATCH, 412 → resolver → take theirs reseeds", async ({
+    browser,
+    baseURL,
+  }) => {
     const { context, page } = await teacherPage(browser, baseURL!);
     const state = freshState();
     await stubFamily(page, state);
@@ -423,7 +584,9 @@ test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
     const weightInput = page.getByLabel("Weight", { exact: true }).first();
     await weightInput.fill("0");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await expect(page.getByText("Weight must be a number greater than 0.")).toBeVisible();
+    await expect(
+      page.getByText("Weight must be a number greater than 0."),
+    ).toBeVisible();
     expect(state.writes.length).toBe(0); // invalid input never reaches the wire
 
     // Stale version → 412 with the server record → resolver.
@@ -432,7 +595,15 @@ test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
         status: 412,
         body: {
           error: "version_conflict",
-          serverRecord: { category: { id: "c-hw", name: "Homework", weight: 5, sortOrder: 0, updatedAt: V2 } },
+          serverRecord: {
+            category: {
+              id: "c-hw",
+              name: "Homework",
+              weight: 5,
+              sortOrder: 0,
+              updatedAt: V2,
+            },
+          },
           serverUpdatedAt: V2,
         },
       },
@@ -440,7 +611,9 @@ test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
     await weightInput.fill("2");
     await page.getByRole("button", { name: "Save", exact: true }).click();
     await expect(page.getByTestId("conflict-resolver")).toBeVisible();
-    await expect(page.getByTestId("conflict-resolver").getByText("5", { exact: true })).toBeVisible();
+    await expect(
+      page.getByTestId("conflict-resolver").getByText("5", { exact: true }),
+    ).toBeVisible();
 
     await page.getByRole("button", { name: "Take theirs" }).click();
     await expect(weightInput).toHaveValue("5"); // reseeded from serverRecord
@@ -453,7 +626,10 @@ test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
     await context.close();
   });
 
-  test("AC-08/AC-09/AC-12: assignment edit modal — status select, max-points ack, changed-fields-only PATCH with If-Match", async ({ browser, baseURL }) => {
+  test("AC-08/AC-09/AC-12: assignment edit modal — status select, max-points ack, changed-fields-only PATCH with If-Match", async ({
+    browser,
+    baseURL,
+  }) => {
     const { context, page } = await teacherPage(browser, baseURL!);
     const state = freshState();
     await stubFamily(page, state);
@@ -468,8 +644,12 @@ test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
     // Max-points change with 2 scored → warning + required ack; Save blocked until acked.
     await dialog.getByLabel("Max points").fill("40");
     await expect(dialog.getByTestId("max-points-warning")).toBeVisible();
-    await expect(dialog.getByText("Entered points are never re-scaled")).toBeVisible();
-    await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeDisabled();
+    await expect(
+      dialog.getByText("Entered points are never re-scaled"),
+    ).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Save", exact: true }),
+    ).toBeDisabled();
     await dialog.getByRole("checkbox").check();
     await dialog.getByRole("button", { name: "Save", exact: true }).click();
 
@@ -481,19 +661,31 @@ test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
     await context.close();
   });
 
-  test("AC-11: dirty edit modal guards Esc — Keep editing (default-focused) keeps the draft, Discard closes", async ({ browser, baseURL }) => {
+  test("AC-11: dirty edit modal guards Esc — Keep editing (default-focused) keeps the draft, Discard closes", async ({
+    browser,
+    baseURL,
+  }) => {
     const { context, page } = await teacherPage(browser, baseURL!);
     const state = freshState();
     await stubFamily(page, state);
     await page.goto("/teacher/assignments");
     await page.getByRole("button", { name: "Edit Midterm" }).click();
-    const dialog = page.getByRole("dialog").filter({ has: page.getByLabel("Title") });
+    const dialog = page
+      .getByRole("dialog")
+      .filter({ has: page.getByLabel("Title") });
     await dialog.getByLabel("Title").fill("Midterm v2");
 
     await page.keyboard.press("Escape");
-    const guard = page.getByRole("dialog").filter({ hasText: "Discard unsaved changes?" });
+    // The guard is an alertdialog (state-contracts doc 05) — role "dialog"
+    // matches only the edit modal behind it. Address it by its contract id.
+    const guard = page.getByTestId("teacher-form-discard-dialog");
     await expect(guard).toBeVisible();
-    await expect.poll(() => page.evaluate(() => document.activeElement?.textContent?.trim())).toBe("Keep editing");
+    await expect(guard).toContainText("Discard unsaved changes?");
+    await expect
+      .poll(() =>
+        page.evaluate(() => document.activeElement?.textContent?.trim()),
+      )
+      .toBe("Keep editing");
     await guard.getByRole("button", { name: "Keep editing" }).click();
     await expect(page.getByLabel("Title")).toHaveValue("Midterm v2"); // draft intact
 
@@ -504,8 +696,14 @@ test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
     await context.close();
   });
 
-  test("AC-13: at 390px the edit modal presents as a bottom sheet and stays fully usable", async ({ browser, baseURL }) => {
-    const { context, page } = await teacherPage(browser, baseURL!, { width: 390, height: 844 });
+  test("AC-13: at 390px the edit modal presents as a bottom sheet and stays fully usable", async ({
+    browser,
+    baseURL,
+  }) => {
+    const { context, page } = await teacherPage(browser, baseURL!, {
+      width: 390,
+      height: 844,
+    });
     const state = freshState();
     await stubFamily(page, state);
     await page.goto("/teacher/assignments");
@@ -536,11 +734,15 @@ test.describe("gradebook editing — F2/F3 (AC-06..AC-13)", () => {
     expect(box!.width).toBeGreaterThanOrEqual(390 - 4);
     // All functions keyboard-reachable inside the sheet: the modal's focus
     // trap owns Tab, and the primary/secondary actions are visible.
-    await expect(dialog.getByRole("button", { name: "Save", exact: true })).toBeVisible();
+    await expect(
+      dialog.getByRole("button", { name: "Save", exact: true }),
+    ).toBeVisible();
     await expect(dialog.getByRole("button", { name: "Cancel" })).toBeVisible();
     // The SHEET itself never scrolls horizontally (the page behind it is
     // scroll-locked by the modal).
-    const sheetOverflow = await dialog.evaluate((el) => el.scrollWidth - el.clientWidth);
+    const sheetOverflow = await dialog.evaluate(
+      (el) => el.scrollWidth - el.clientWidth,
+    );
     expect(sheetOverflow).toBeLessThanOrEqual(1);
     await context.close();
   });

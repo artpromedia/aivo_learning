@@ -107,7 +107,8 @@ export function DestructiveDialog({
 
   // Autofocus the type-to-confirm input once the impact read settles (after
   // the Modal's own panel-focus pass).
-  const showTypeInput = open && !loading && !blockedReason && confirmMode === "type-to-confirm";
+  const showTypeInput =
+    open && !loading && !blockedReason && confirmMode === "type-to-confirm";
   React.useEffect(() => {
     if (!showTypeInput) return;
     const timer = setTimeout(() => typeInputRef.current?.focus(), 30);
@@ -140,9 +141,21 @@ export function DestructiveDialog({
     }
   }, [error, disarm]);
 
+  // A blocked verdict removes the confirm control entirely, so a live
+  // two-stage arm is stale the moment it arrives — without this, a 409
+  // re-gate kept advertising data-state="armed" over the blocked truth.
+  React.useEffect(() => {
+    if (blockedReason) disarm();
+  }, [blockedReason, disarm]);
+
   const matched =
-    confirmMode !== "type-to-confirm" || (confirmText !== undefined && typed.trim() === confirmText);
-  const ready = !loading && !pending && !blockedReason && (confirmMode === "two-stage" ? true : matched);
+    confirmMode !== "type-to-confirm" ||
+    (confirmText !== undefined && typed.trim() === confirmText);
+  const ready =
+    !loading &&
+    !pending &&
+    !blockedReason &&
+    (confirmMode === "two-stage" ? true : matched);
 
   const activate = () => {
     if (!ready) return;
@@ -180,7 +193,12 @@ export function DestructiveDialog({
       dataTestId={dataTestId}
       dataState={mergedState}
       icon={
-        <div className={cn("grid size-[52px] place-items-center rounded-[14px]", blockedReason ? "bg-amber-50" : "bg-red-50")}>
+        <div
+          className={cn(
+            "grid size-[52px] place-items-center rounded-[14px]",
+            blockedReason ? "bg-amber-50" : "bg-red-50",
+          )}
+        >
           {blockedReason ? (
             <AlertTriangle className="size-[26px] text-amber-600" aria-hidden />
           ) : (
@@ -192,7 +210,12 @@ export function DestructiveDialog({
       description={description}
       footer={
         blockedReason ? (
-          <Button variant="ghost" shape="rounded" fullWidth onClick={guardedClose}>
+          <Button
+            variant="ghost"
+            shape="rounded"
+            fullWidth
+            onClick={guardedClose}
+          >
             {cancelLabel ?? tc("actions.close")}
           </Button>
         ) : (
@@ -204,13 +227,23 @@ export function DestructiveDialog({
               loading={pending}
               disabled={!ready}
               onClick={activate}
-              className={cn(confirmMode === "two-stage" && armed && "ring-2 ring-error ring-offset-2")}
+              className={cn(
+                confirmMode === "two-stage" &&
+                  armed &&
+                  "ring-2 ring-error ring-offset-2",
+              )}
               data-armed={armed || undefined}
               data-testid={confirmTestId}
             >
               {confirmButtonLabel}
             </Button>
-            <Button variant="ghost" shape="rounded" fullWidth onClick={guardedClose} disabled={pending}>
+            <Button
+              variant="ghost"
+              shape="rounded"
+              fullWidth
+              onClick={guardedClose}
+              disabled={pending}
+            >
               {cancelLabel ?? tc("actions.cancel")}
             </Button>
           </>
@@ -233,7 +266,10 @@ export function DestructiveDialog({
         )}
 
         {!loading && blockedReason && (
-          <div data-testid={blockedTestId} className="rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13.5px] leading-relaxed text-amber-800">
+          <div
+            data-testid={blockedTestId}
+            className="rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13.5px] leading-relaxed text-amber-800"
+          >
             {blockedReason}
           </div>
         )}
@@ -241,10 +277,18 @@ export function DestructiveDialog({
         {!loading && !blockedReason && (impact?.length ?? 0) > 0 && (
           <ul className="flex flex-col gap-2">
             {impact!.map((row, i) => (
-              <li key={i} className="flex items-start gap-2.5 rounded-[11px] border border-subtle bg-surface/50 px-3.5 py-2.5 text-[13.5px]">
-                {row.icon && <span className="mt-0.5 shrink-0 text-muted" aria-hidden>{row.icon}</span>}
+              <li
+                key={i}
+                className="flex items-start gap-2.5 rounded-[11px] border border-subtle bg-surface/50 px-3.5 py-2.5 text-[13.5px]"
+              >
+                {row.icon && (
+                  <span className="mt-0.5 shrink-0 text-muted" aria-hidden>
+                    {row.icon}
+                  </span>
+                )}
                 <span className="text-muted-strong">
-                  <b className="font-extrabold text-ink">{row.lead}</b> {row.consequence}
+                  <b className="font-extrabold text-ink">{row.lead}</b>{" "}
+                  {row.consequence}
                 </span>
               </li>
             ))}
