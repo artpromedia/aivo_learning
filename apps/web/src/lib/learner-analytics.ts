@@ -149,6 +149,10 @@ export const LEARNER_EVENT_NAMES = [
   "focus_degrade",
   "focus_release",
   "focus_recovery",
+  // Tutor-preview entitlement lock RACE moment (state-contracts WS2): the
+  // learner saw a tutor unlocked and it locked underneath them. Carries only
+  // the bounded tutor slug — a UX-honesty signal, never an entitlement record.
+  "tutor_lock_race_shown",
 ] as const;
 export type LearnerEventName = (typeof LEARNER_EVENT_NAMES)[number];
 
