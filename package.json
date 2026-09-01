@@ -146,7 +146,8 @@
     "auth:migrate:clerk": "pnpm --filter @aivo/identity-svc run auth:migrate:clerk --",
     "e2e:golden-journey": "bash e2e/golden-journey/scripts/run.sh",
     "e2e:fullstack": "bash e2e/fullstack/run.sh",
-    "e2e:plane": "cd e2e && npx playwright test --config playwright.plane.config.ts"
+    "e2e:plane": "cd e2e && npx playwright test --config playwright.plane.config.ts",
+    "curriculum:coverage": "pnpm --filter @aivo/tutor-svc exec tsx scripts/curriculum-coverage-check.ts"
   },
   "devDependencies": {
     "turbo": "^2.5.0",

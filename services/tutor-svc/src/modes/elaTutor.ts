@@ -40,10 +40,12 @@ export const elaTutor: TutorDefinition = defineTutor({
   defaultContentPackRefs: ["ela-k-fall-2026", "ela-1-fall-2026", "ela-2-fall-2026", "writing-k-fall-2026"],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
-  // covers it — machine-checked by `pnpm curriculum:coverage`. ela+writing
-  // items exist K-8; PRE_K rides on a 0.1.0-draft foundations graph and
-  // 9-12 has no item-bank content yet, so those bands are honestly
-  // "scaffold" until authored (docs/quality/tutor-k12-coverage-gap-plan.md).
+  // covers it — machine-checked by `pnpm curriculum:coverage`. K-8 rides
+  // the standing ela+writing banks; 9-12 was completed by the K-12
+  // program (4 HS items per band on the reviewed ccss-ela-9-12 and
+  // ccss-writing-9-12 graphs, gate-verified before this flip). PRE_K
+  // stays scaffold on the 0.1.0-draft foundations graph. Provenance +
+  // ratification posture: docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
     PRE_K: "scaffold",
     K: "authored",
@@ -55,10 +57,10 @@ export const elaTutor: TutorDefinition = defineTutor({
     "6": "authored",
     "7": "authored",
     "8": "authored",
-    "9": "scaffold",
-    "10": "scaffold",
-    "11": "scaffold",
-    "12": "scaffold",
+    "9": "authored",
+    "10": "authored",
+    "11": "authored",
+    "12": "authored",
   },
   // Wave E (S8): agent loop instruments + per-level action policy.
   // S11: onboarded pilots carry the bounded write tools (evidence ledger

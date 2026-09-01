@@ -17,8 +17,17 @@ export type {
   GradeBand,
   Skill,
   SkillGraph,
+  SkillGraphAttestation,
+  SkillGraphStatus,
   GraphIssue,
 } from "./types.js";
+
+export {
+  GRAPH_ATTESTATIONS,
+  getGraphAttestation,
+  graphBandCoverage,
+  isGraphProductionReady,
+} from "./attestations.js";
 
 export {
   validateGraph,
@@ -89,6 +98,18 @@ export {
   preKPeHealthFoundations,
   preKStemEngineeringFoundations,
 } from "./seeds/catalog-prek-foundations.js";
+// K-12 completion program: band-gap depth graphs (additive — no existing
+// node was renamed or removed) plus the ASHA K-2 bridge the speech items
+// always implied but no graph carried.
+export { ashaSpeechK2 } from "./seeds/asha-speech-k2.js";
+export { socialStudiesK12Depth } from "./seeds/social-studies-k12-depth.js";
+export { codingK12Depth } from "./seeds/coding-k12-depth.js";
+export { selK12Depth } from "./seeds/sel-k12-depth.js";
+export { geographyK12Depth } from "./seeds/geography-k12-depth.js";
+export { musicK12Depth } from "./seeds/music-k12-depth.js";
+export { peHealthK12Depth } from "./seeds/pe-health-k12-depth.js";
+export { stemEngineeringK12Depth } from "./seeds/stem-engineering-k12-depth.js";
+export { creativeArtsK12Depth } from "./seeds/creative-arts-k12-depth.js";
 
 import { ccssMathKindergarten } from "./seeds/ccss-math-k.js";
 import { ccssMath1To8 } from "./seeds/ccss-math-1-8.js";
@@ -151,6 +172,15 @@ import {
   preKStemEngineeringFoundations,
 } from "./seeds/catalog-prek-foundations.js";
 import type { SkillGraph } from "./types.js";
+import { ashaSpeechK2 } from "./seeds/asha-speech-k2.js";
+import { socialStudiesK12Depth } from "./seeds/social-studies-k12-depth.js";
+import { codingK12Depth } from "./seeds/coding-k12-depth.js";
+import { selK12Depth } from "./seeds/sel-k12-depth.js";
+import { geographyK12Depth } from "./seeds/geography-k12-depth.js";
+import { musicK12Depth } from "./seeds/music-k12-depth.js";
+import { peHealthK12Depth } from "./seeds/pe-health-k12-depth.js";
+import { stemEngineeringK12Depth } from "./seeds/stem-engineering-k12-depth.js";
+import { creativeArtsK12Depth } from "./seeds/creative-arts-k12-depth.js";
 
 /** All seed graphs that ship with this package, in registration order. */
 export const SEED_GRAPHS: readonly SkillGraph[] = [
@@ -210,6 +240,16 @@ export const SEED_GRAPHS: readonly SkillGraph[] = [
   actflWorldLanguagesK5,
   ncasMusic9To12,
   ngssEngineeringK2,
+  // K-12 completion program: additive depth graphs + the ASHA K-2 bridge.
+  ashaSpeechK2,
+  socialStudiesK12Depth,
+  codingK12Depth,
+  selK12Depth,
+  geographyK12Depth,
+  musicK12Depth,
+  peHealthK12Depth,
+  stemEngineeringK12Depth,
+  creativeArtsK12Depth,
 ];
 
 /** Look up a seed graph by id. Returns `undefined` if not found. */

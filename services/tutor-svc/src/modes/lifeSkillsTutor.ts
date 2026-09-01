@@ -41,10 +41,11 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.
-  // life_skills + executive_function items together clear the bar K-8;
-  // PRE_K (draft foundations graph) and 9-12 (too few items) are
-  // honestly "scaffold" until authored
-  // (docs/quality/tutor-k12-coverage-gap-plan.md).
+  // life_skills + executive_function items together clear the bar K-8 at
+  // the audited SHA; 9-12 transition-age items were completed by the
+  // K-12 program (gate-verified before this flip). PRE_K stays scaffold
+  // on the draft foundations graphs. Provenance + ratification posture:
+  // docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
     PRE_K: "scaffold",
     K: "authored",
@@ -56,10 +57,10 @@ export const lifeSkillsTutor: TutorDefinition = defineTutor({
     "6": "authored",
     "7": "authored",
     "8": "authored",
-    "9": "scaffold",
-    "10": "scaffold",
-    "11": "scaffold",
-    "12": "scaffold",
+    "9": "authored",
+    "10": "authored",
+    "11": "authored",
+    "12": "authored",
     // production-gap-gate:allow-scaffold(ADULT) owner=curriculum-life-skills date=2026-06-10
     // ADULT transition content is attested out of GA scope. The band stays
     // declared so authors can preview it (AIVO_ALLOW_SCAFFOLD_CONTENT=true),

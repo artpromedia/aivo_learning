@@ -33,6 +33,31 @@ import { fileURLToPath } from "node:url";
 export const DEFAULT_PER_FLOW_TIMEOUT_SECONDS = 480;
 
 /**
+ * Parse `--flow-timeout "name=seconds,name2=seconds"` into { name: seconds }.
+ *
+ * Per-FLOW wall-clock overrides exist for the one measured case the uniform
+ * cap cannot fit: learner-lesson-complete walks the real staging lesson to
+ * its server-confirmed completion, and on the GitHub-hosted emulator that
+ * walk reached only stage 3 of 5 in exactly 480s (runs 33506173643 and
+ * 33535154147, exit 143, timedOut). A lane-wide raise would let every OTHER
+ * hung flow burn the same budget, so the exception is named per flow.
+ * Malformed entries fail loudly — a typo silently falling back to the
+ * default is how a budget fix evaporates without anyone noticing.
+ */
+export function parseFlowTimeoutOverrides(raw) {
+  const overrides = {};
+  for (const part of String(raw ?? "").split(/[\s,]+/).filter(Boolean)) {
+    const m = /^(.+?)=(\d+)$/.exec(part);
+    const seconds = m ? Number(m[2]) : NaN;
+    if (!m || !Number.isInteger(seconds) || seconds <= 0) {
+      throw new Error(`--flow-timeout entry "${part}" is not <flow>=<positive seconds>`);
+    }
+    overrides[basename(m[1], ".yaml")] = seconds;
+  }
+  return overrides;
+}
+
+/**
  * Failure-log signatures that identify an INFRASTRUCTURE failure even when a
  * (failure-free) JUnit was produced — the device or driver died, not an
  * assertion. Grounded in observed failure classes: run #93's
@@ -209,6 +234,8 @@ export async function runFlows(opts) {
     suiteName,
     maestroBin = "maestro",
     perFlowTimeoutSeconds = DEFAULT_PER_FLOW_TIMEOUT_SECONDS,
+    /** { [flow basename]: seconds } — see parseFlowTimeoutOverrides. */
+    flowTimeoutOverrides = {},
     budgetSeconds = null,
     recoverCmd = null,
     extraArgs = [],
@@ -223,12 +250,17 @@ export async function runFlows(opts) {
   const persist = () => writeFileSync(mergedJunitPath, renderMergedJunit(records, { suiteName }));
   const runStart = Date.now();
 
-  journal({ kind: "run-start", suiteName, flows, perFlowTimeoutSeconds, budgetSeconds, at: new Date().toISOString() });
+  journal({ kind: "run-start", suiteName, flows, perFlowTimeoutSeconds, flowTimeoutOverrides, budgetSeconds, at: new Date().toISOString() });
 
   for (let i = 0; i < flows.length; i++) {
     const flow = flows[i];
+    // The budget guard measures against THIS flow's cap, not the lane
+    // default: an overridden flow must reserve its own (larger) slice, and
+    // an un-overridden flow must not be refused because some other flow is
+    // allowed to run long.
+    const flowTimeoutSeconds = flowTimeoutOverrides[basename(flow, ".yaml")] ?? perFlowTimeoutSeconds;
     const remainingBudget = budgetSeconds === null ? Infinity : budgetSeconds - (Date.now() - runStart) / 1000;
-    if (remainingBudget < perFlowTimeoutSeconds) {
+    if (remainingBudget < flowTimeoutSeconds) {
       // Honest exhaustion: everything not yet run is recorded as a failure.
       for (const skipped of flows.slice(i)) {
         const rec = {
@@ -261,7 +293,7 @@ export async function runFlows(opts) {
         flowPath,
         junitPath,
         logPath,
-        timeoutSeconds: perFlowTimeoutSeconds,
+        timeoutSeconds: flowTimeoutSeconds,
         extraArgs,
         env,
       });
@@ -350,6 +382,7 @@ if (isMain) {
     suiteName: arg("suite-name", "maestro"),
     maestroBin: arg("maestro-bin", "maestro"),
     perFlowTimeoutSeconds: Number(arg("per-flow-timeout", String(DEFAULT_PER_FLOW_TIMEOUT_SECONDS))),
+    flowTimeoutOverrides: parseFlowTimeoutOverrides(arg("flow-timeout", "")),
     budgetSeconds: budget === "" ? null : Number(budget),
     recoverCmd: arg("recover-cmd", "") || null,
   }).then(

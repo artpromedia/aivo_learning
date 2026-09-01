@@ -8,11 +8,14 @@
 import type { Item, ItemVariant } from "./types.js";
 
 const PUBLISHED = "2026-05-25T00:00:00Z";
+/** Publish date of the 9-12 transition-age expansion (K-12 completion). */
+const PUBLISHED_9_12 = "2026-09-01T00:00:00Z";
 
 function v(
   itemId: string,
   body: Record<string, unknown>,
   surfaceType: NonNullable<ItemVariant["surfaceType"]> = "choice_grid",
+  publishedAt: string = PUBLISHED,
 ): ItemVariant[] {
   return [
     {
@@ -21,7 +24,7 @@ function v(
       version: "1.0.0",
       status: "active",
       cohortWeight: 1,
-      publishedAt: PUBLISHED,
+      publishedAt,
       body,
       defectCount: 0,
       surfaceType,
@@ -240,5 +243,120 @@ export const LIFE_SKILLS_PRODUCTION_ITEMS: readonly Item[] = [
       choices: ["Ask staff at a store", "Wander into alleys", "Follow any stranger"],
       correctAnswer: "Ask staff at a store",
     }),
+  },
+
+  // 9-12 — transition age: earnings, consumer decisions, banking,
+  // self-advocacy, housing, and credit (K-12 completion, Sept 2026)
+  {
+    id: "life-skills.9.money.1.paystub",
+    skillId: "life-skills.9.money.1",
+    variants: v(
+      "life-skills.9.money.1.paystub",
+      {
+        stem: "Your first paycheck stub shows gross pay of $250 but net pay of $214. What explains the difference?",
+        choices: [
+          "Taxes and other deductions were withheld from your gross pay",
+          "The employer made a payroll error you should ignore",
+          "Net pay is the amount you will earn on your next check",
+          "Your bank charged a $36 fee to deposit the check",
+        ],
+        correctAnswer: "Taxes and other deductions were withheld from your gross pay",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "life-skills.9.money.2.unit-price",
+    skillId: "life-skills.9.money.2",
+    variants: v(
+      "life-skills.9.money.2.unit-price",
+      {
+        stem: "At the grocery store, a 12-ounce box of cereal costs $3.60 and an 18-ounce box of the same cereal costs $4.50. Which is the better value?",
+        choices: [
+          "The 18-ounce box — it works out to 25 cents per ounce",
+          "The 12-ounce box — it works out to 30 cents per ounce",
+          "They cost the same per ounce",
+          "The 12-ounce box, because its total price is lower",
+        ],
+        correctAnswer: "The 18-ounce box — it works out to 25 cents per ounce",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "life-skills.10.money.1.overdraft",
+    skillId: "life-skills.10.money.1",
+    variants: v(
+      "life-skills.10.money.1.overdraft",
+      {
+        stem: "Your checking account balance is $40 and you try to spend $55 with your debit card. What is the most likely result?",
+        choices: [
+          "The purchase is declined, or it goes through and the bank charges an overdraft fee",
+          "The bank covers the extra $15 as a free loan with no consequences",
+          "Your balance stays at $40 until your next deposit",
+          "The store bills your school for the difference",
+        ],
+        correctAnswer:
+          "The purchase is declined, or it goes through and the bank charges an overdraft fee",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "life-skills.11.adv.1.work-instructions",
+    skillId: "life-skills.11.advocacy.1",
+    variants: v(
+      "life-skills.11.adv.1.work-instructions",
+      {
+        stem: "You learn best from written instructions, but your manager at your part-time job gives every task verbally. What is the most effective way to advocate for yourself?",
+        choices: [
+          "Ask your manager whether key steps could be sent by text or posted on the task board",
+          "Say nothing and hope you remember every step",
+          "Quit the job without explaining the problem",
+          "Ask a coworker to quietly do those tasks for you",
+        ],
+        correctAnswer:
+          "Ask your manager whether key steps could be sent by text or posted on the task board",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "life-skills.11.hou.1.move-in-cost",
+    skillId: "life-skills.11.housing.1",
+    variants: v(
+      "life-skills.11.hou.1.move-in-cost",
+      {
+        stem: "An apartment listing asks for the first month's rent of $900 plus a security deposit equal to one month's rent. How much money do you need to move in?",
+        choices: ["$1,800", "$900", "$450", "$2,700"],
+        correctAnswer: "$1,800",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "life-skills.12.money.1.credit-minimum",
+    skillId: "life-skills.12.money.1",
+    variants: v(
+      "life-skills.12.money.1.credit-minimum",
+      {
+        stem: "Your credit card statement shows a $300 balance, a $25 minimum payment, and a 24% APR. What happens if you pay only the minimum each month?",
+        choices: [
+          "Interest keeps accruing on the unpaid balance, so the debt costs more over time",
+          "The remaining balance is forgiven after 90 days of minimum payments",
+          "Interest stops as long as every minimum payment arrives on time",
+          "Your credit limit automatically rises to absorb the balance",
+        ],
+        correctAnswer:
+          "Interest keeps accruing on the unpaid balance, so the debt costs more over time",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
   },
 ];

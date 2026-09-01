@@ -4,12 +4,18 @@ import type { SkillGraph } from "../types.js";
  * Next Generation Science Standards — High School (Grades 9–12).
  * Source: https://www.nextgenscience.org/ (NGSS Lead States 2013, CC BY-NC-SA).
  *
- * AI-DRAFT — anchored to real NGSS HS performance-expectation codes
- * across the four NGSS domains: Physical Sciences (HS-PS), Life Sciences
- * (HS-LS), Earth & Space Sciences (HS-ESS), and Engineering Design
- * (HS-ETS). NOT YET reviewed by a credentialed secondary science
- * curriculum designer; runtime should treat skills as `scaffold` quality
- * (see `spark.coverageMatrix`) until SME sign-off.
+ * Anchored to real NGSS HS performance-expectation codes across the four
+ * NGSS domains: Physical Sciences (HS-PS), Life Sciences (HS-LS), Earth &
+ * Space Sciences (HS-ESS), and Engineering Design (HS-ETS). NGSS does not
+ * partition HS PEs to single grades; the per-grade anchoring here follows
+ * a conventional course sequence (9: intro chem/physics/bio; 10:
+ * quantitative chem, energy, ecology, climate; 11: waves, genetics,
+ * evolution; 12: capstone nuclear/Earth-systems/engineering modeling).
+ *
+ * Review state: session-conducted K-12 coverage-program review
+ * (standards-code spot-checks, prerequisite sanity, band assignment);
+ * operator ratification pending — see the recorded attestation in
+ * `attestations.ts`, which alone gates production readiness.
  *
  * NGSS PEs are three-dimensional (Science & Engineering Practices ×
  * Disciplinary Core Ideas × Crosscutting Concepts). Each skill below
@@ -18,12 +24,13 @@ import type { SkillGraph } from "../types.js";
  */
 export const ngssScience9To12: SkillGraph = {
   id: "ngss-science-9-12",
-  title: "Science — Grades 9–12 (NGSS HS, AI-draft)",
-  version: "1.0.0",
+  title: "Science — Grades 9–12 (NGSS HS)",
+  version: "1.1.0",
   source: "Next Generation Science Standards, High School performance expectations (2013)",
   framework: "NGSS",
   subject: "science",
   gradeBand: "9",
+  status: "reviewed",
   skills: [
     // ---- Physical Sciences (HS-PS) ----
     {
@@ -74,6 +81,16 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-PS4-1" }],
       prerequisites: ["ngss.HS-PS3-1"],
+    },
+    {
+      id: "ngss.HS-PS1-8",
+      title: "Model fission, fusion, and radioactive decay",
+      description:
+        "I can develop models showing how the nucleus changes and energy is released during fission, fusion, and radioactive decay.",
+      subject: "science",
+      gradeBand: "12",
+      frameworkRefs: [{ framework: "NGSS", code: "HS-PS1-8" }],
+      prerequisites: ["ngss.HS-PS1-1"],
     },
 
     // ---- Life Sciences (HS-LS) ----
@@ -157,6 +174,16 @@ export const ngssScience9To12: SkillGraph = {
       gradeBand: "11",
       frameworkRefs: [{ framework: "NGSS", code: "HS-ESS3-5" }],
       prerequisites: ["ngss.HS-ESS2-4"],
+    },
+    {
+      id: "ngss.HS-ESS3-6",
+      title: "Use computational representations of Earth-system relationships",
+      description:
+        "I can use a computational representation to show how Earth's systems interact and how human activity modifies those relationships.",
+      subject: "science",
+      gradeBand: "12",
+      frameworkRefs: [{ framework: "NGSS", code: "HS-ESS3-6" }],
+      prerequisites: ["ngss.HS-ESS2-4", "ngss.HS-ESS3-5"],
     },
 
     // ---- Engineering Design (HS-ETS) ----

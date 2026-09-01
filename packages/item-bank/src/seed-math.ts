@@ -14,6 +14,8 @@
 import type { Item } from "./types.js";
 
 const PUBLISHED = "2026-05-25T00:00:00Z";
+/** Publish date of the 9-12 high-school completion batch. */
+const PUBLISHED_HS = "2026-09-01T00:00:00Z";
 
 export const MATH_PRODUCTION_ITEMS: readonly Item[] = [
   // ---- Kindergarten ----
@@ -656,6 +658,308 @@ export const MATH_PRODUCTION_ITEMS: readonly Item[] = [
         },
         defectCount: 0,
         surfaceType: "math_expression",
+      },
+    ],
+  },
+
+  // ---- High school (grades 9-12) — K-12 completion sprint ----
+  // skillIds insert the target grade band as the first numeric dot-token
+  // ("ccss-math.9.HSA.REI.B.4") so `gradeBandFromSkillId` attributes each
+  // item to the intended band; the trailing CCSS HS code maps the item back
+  // to the matching `ccss-math-9-12` graph skill (e.g.
+  // "ccss-math.HSA.REI.B.4"), whose own id carries no usable band token.
+
+  // ---- Grade 9 (Algebra I) ----
+  {
+    id: "math.9.hsa.rei.b.4.solve-quadratic-factoring",
+    skillId: "ccss-math.9.HSA.REI.B.4",
+    variants: [
+      {
+        id: "math.9.hsa.rei.b.4.solve-quadratic-factoring@1.0.0",
+        itemId: "math.9.hsa.rei.b.4.solve-quadratic-factoring",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "Solve the quadratic equation x² − 5x + 6 = 0.",
+          choices: [
+            "x = 2 or x = 3",
+            "x = −2 or x = −3",
+            "x = 1 or x = 6",
+            "x = −1 or x = −6",
+          ],
+          correctAnswer: "x = 2 or x = 3",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "math.9.hsa.rei.c.6.linear-system",
+    skillId: "ccss-math.9.HSA.REI.C.6",
+    variants: [
+      {
+        id: "math.9.hsa.rei.c.6.linear-system@1.0.0",
+        itemId: "math.9.hsa.rei.c.6.linear-system",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "Solve the system of equations: x + y = 10 and x − y = 4. Give the solution as an ordered pair (x, y).",
+          choices: ["(7, 3)", "(3, 7)", "(6, 4)", "(5, 5)"],
+          correctAnswer: "(7, 3)",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "math.9.hsf.le.a.1.linear-vs-exponential",
+    skillId: "ccss-math.9.HSF.LE.A.1",
+    variants: [
+      {
+        id: "math.9.hsf.le.a.1.linear-vs-exponential@1.0.0",
+        itemId: "math.9.hsf.le.a.1.linear-vs-exponential",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "A savings account starts at $500 and earns 3% interest on its current balance each year. Which type of function best models the account balance over time?",
+          choices: ["Linear", "Exponential", "Quadratic", "Absolute value"],
+          correctAnswer: "Exponential",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+
+  // ---- Grade 10 (Geometry / quadratic behavior) ----
+  {
+    id: "math.10.hsg.co.b.7.congruence-criterion",
+    skillId: "ccss-math.10.HSG.CO.B.7",
+    variants: [
+      {
+        id: "math.10.hsg.co.b.7.congruence-criterion@1.0.0",
+        itemId: "math.10.hsg.co.b.7.congruence-criterion",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "In triangles ABC and DEF, side AB ≅ side DE, side AC ≅ side DF, and the included angles ∠A ≅ ∠D. Which congruence criterion proves △ABC ≅ △DEF?",
+          choices: ["SAS", "ASA", "SSS", "AAS"],
+          correctAnswer: "SAS",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "math.10.hsg.gmd.a.3.cone-volume",
+    skillId: "ccss-math.10.HSG.GMD.A.3",
+    variants: [
+      {
+        id: "math.10.hsg.gmd.a.3.cone-volume@1.0.0",
+        itemId: "math.10.hsg.gmd.a.3.cone-volume",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "A cone has a base radius of 3 cm and a height of 4 cm. Using V = (1/3)πr²h, what is its exact volume?",
+          choices: ["12π cm³", "36π cm³", "24π cm³", "48π cm³"],
+          correctAnswer: "12π cm³",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "math.10.hsa.apr.b.3.polynomial-zeros",
+    skillId: "ccss-math.10.HSA.APR.B.3",
+    variants: [
+      {
+        id: "math.10.hsa.apr.b.3.polynomial-zeros@1.0.0",
+        itemId: "math.10.hsa.apr.b.3.polynomial-zeros",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "The polynomial p(x) = (x − 2)(x + 5) is given in factored form. At which x-values does its graph cross the x-axis?",
+          choices: [
+            "x = 2 and x = −5",
+            "x = −2 and x = 5",
+            "x = 2 and x = 5",
+            "x = −2 and x = −5",
+          ],
+          correctAnswer: "x = 2 and x = −5",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+
+  // ---- Grade 11 (Algebra II / Statistics) ----
+  {
+    id: "math.11.hss.id.a.2.compare-spread",
+    skillId: "ccss-math.11.HSS.ID.A.2",
+    variants: [
+      {
+        id: "math.11.hss.id.a.2.compare-spread@1.0.0",
+        itemId: "math.11.hss.id.a.2.compare-spread",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "Two classes took the same exam. Class A: median 78, interquartile range 6. Class B: median 78, interquartile range 18. Which conclusion do these statistics support?",
+          choices: [
+            "Class B's scores are more spread out than Class A's",
+            "Class A's typical score is higher than Class B's",
+            "Class B's typical score is higher than Class A's",
+            "The two classes have identical score distributions",
+          ],
+          correctAnswer: "Class B's scores are more spread out than Class A's",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "math.11.hss.ic.b.4.sample-proportion",
+    skillId: "ccss-math.11.HSS.IC.B.4",
+    variants: [
+      {
+        id: "math.11.hss.ic.b.4.sample-proportion@1.0.0",
+        itemId: "math.11.hss.ic.b.4.sample-proportion",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "In a random sample of 300 students at a school, 120 say they support a later start time. What is the best point estimate of the proportion of all students at the school who support it?",
+          choices: ["0.40", "0.60", "0.25", "0.12"],
+          correctAnswer: "0.40",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "math.11.hsf.if.c.8.reveal-zeros",
+    skillId: "ccss-math.11.HSF.IF.C.8",
+    variants: [
+      {
+        id: "math.11.hsf.if.c.8.reveal-zeros@1.0.0",
+        itemId: "math.11.hsf.if.c.8.reveal-zeros",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "The function f(x) = x² − 6x + 8 can be rewritten in equivalent forms. Which form directly reveals the zeros of f?",
+          choices: [
+            "f(x) = (x − 2)(x − 4)",
+            "f(x) = (x − 3)² − 1",
+            "f(x) = x² − 6x + 8",
+            "f(x) = x(x − 6) + 8",
+          ],
+          correctAnswer: "f(x) = (x − 2)(x − 4)",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+
+  // ---- Grade 12 (Precalculus / capstone modeling) ----
+  {
+    id: "math.12.hsf.bf.b.4.inverse-linear",
+    skillId: "ccss-math.12.HSF.BF.B.4",
+    variants: [
+      {
+        id: "math.12.hsf.bf.b.4.inverse-linear@1.0.0",
+        itemId: "math.12.hsf.bf.b.4.inverse-linear",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "Let f(x) = 3x − 6. Find the inverse function f⁻¹(x).",
+          choices: [
+            "f⁻¹(x) = (x + 6)/3",
+            "f⁻¹(x) = (x − 6)/3",
+            "f⁻¹(x) = 3x + 6",
+            "f⁻¹(x) = 1/(3x − 6)",
+          ],
+          correctAnswer: "f⁻¹(x) = (x + 6)/3",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "math.12.hsa.rei.d.11.graph-intersection",
+    skillId: "ccss-math.12.HSA.REI.D.11",
+    variants: [
+      {
+        id: "math.12.hsa.rei.d.11.graph-intersection@1.0.0",
+        itemId: "math.12.hsa.rei.d.11.graph-intersection",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "The graphs of f(x) = x² and g(x) = 2x + 3 are drawn on the same axes. At which x-values do the graphs intersect (that is, where does f(x) = g(x))?",
+          choices: [
+            "x = −1 and x = 3",
+            "x = 1 and x = −3",
+            "x = 0 and x = 3",
+            "x = −1 and x = −3",
+          ],
+          correctAnswer: "x = −1 and x = 3",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "math.12.hsf.bf.b.4.verify-inverse",
+    skillId: "ccss-math.12.HSF.BF.B.4",
+    variants: [
+      {
+        id: "math.12.hsf.bf.b.4.verify-inverse@1.0.0",
+        itemId: "math.12.hsf.bf.b.4.verify-inverse",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: PUBLISHED_HS,
+        body: {
+          stem: "Let f(x) = x³ + 1. Which function g satisfies g(f(x)) = x for every real number x?",
+          choices: [
+            "g(x) = ∛(x − 1)",
+            "g(x) = ∛x − 1",
+            "g(x) = x³ − 1",
+            "g(x) = 1/(x³ + 1)",
+          ],
+          correctAnswer: "g(x) = ∛(x − 1)",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
       },
     ],
   },

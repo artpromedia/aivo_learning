@@ -9,11 +9,14 @@
 import type { Item, ItemVariant } from "./types.js";
 
 const PUBLISHED = "2026-05-25T00:00:00Z";
+/** Publish date of the 9-12 transition-age expansion (K-12 completion). */
+const PUBLISHED_9_12 = "2026-09-01T00:00:00Z";
 
 function v(
   itemId: string,
   body: Record<string, unknown>,
   surfaceType: NonNullable<ItemVariant["surfaceType"]> = "choice_grid",
+  publishedAt: string = PUBLISHED,
 ): ItemVariant[] {
   return [
     {
@@ -22,7 +25,7 @@ function v(
       version: "1.0.0",
       status: "active",
       cohortWeight: 1,
-      publishedAt: PUBLISHED,
+      publishedAt,
       body,
       defectCount: 0,
       surfaceType,
@@ -240,5 +243,126 @@ export const EXECUTIVE_FUNCTION_PRODUCTION_ITEMS: readonly Item[] = [
       ],
       correctAnswer: "Wait 10 minutes before sending",
     }),
+  },
+
+  // 9-12 — transition age: weekly scheduling, strategy evaluation,
+  // prioritization, independent-work management, and planning the
+  // handoff to college/work (K-12 completion, Sept 2026)
+  {
+    id: "executive-function.9.plan.1.week-schedule",
+    skillId: "executive-function.9.planning.1",
+    variants: v(
+      "executive-function.9.plan.1.week-schedule",
+      {
+        stem: "This week you have soccer practice Monday and Wednesday evenings, a shift at work Saturday, and a biology test Friday. Which study time is most realistic?",
+        choices: [
+          "Tuesday and Thursday evenings, when nothing else is scheduled",
+          "Friday at lunch, right before the test starts",
+          "Saturday, during your work shift",
+          "Monday evening, during soccer practice",
+        ],
+        correctAnswer: "Tuesday and Thursday evenings, when nothing else is scheduled",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "executive-function.10.meta.1.strategy-switch",
+    skillId: "executive-function.10.metacognition.1",
+    variants: v(
+      "executive-function.10.meta.1.strategy-switch",
+      {
+        stem: "You reread your chemistry notes three times but still did poorly on the quiz. Which change to your study strategy is most likely to help?",
+        choices: [
+          "Switch to self-testing with practice problems and flashcards",
+          "Reread the same notes a fourth time",
+          "Highlight every sentence in the textbook chapter",
+          "Move all studying to the morning of the next quiz",
+        ],
+        correctAnswer: "Switch to self-testing with practice problems and flashcards",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "executive-function.10.org.1.deadline-order",
+    skillId: "executive-function.10.prioritization.1",
+    variants: v(
+      "executive-function.10.org.1.deadline-order",
+      {
+        stem: "Tonight you have three tasks: a history essay due tomorrow, math homework due Friday, and a club poster due next week. Which order best matches the deadlines?",
+        choices: [
+          "Essay first, then math homework, then the poster",
+          "Poster first, because it is the most enjoyable",
+          "Math homework first, because math is the hardest subject",
+          "Any order works the same when everything has a deadline",
+        ],
+        correctAnswer: "Essay first, then math homework, then the poster",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "executive-function.11.self.1.behind-schedule",
+    skillId: "executive-function.11.self-management.1",
+    variants: v(
+      "executive-function.11.self.1.behind-schedule",
+      {
+        stem: "Halfway through a semester-long independent research project, you realize you are two weeks behind the timeline you proposed. What is the most effective next step?",
+        choices: [
+          "Meet with your advisor now to revise the timeline and adjust the remaining milestones",
+          "Say nothing and hope to catch up before the final deadline",
+          "Abandon the timeline and work without a plan",
+          "Wait until the final week to explain why the project is late",
+        ],
+        correctAnswer:
+          "Meet with your advisor now to revise the timeline and adjust the remaining milestones",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "executive-function.12.plan.1.application-deps",
+    skillId: "executive-function.12.planning.1",
+    variants: v(
+      "executive-function.12.plan.1.application-deps",
+      {
+        stem: "A job application due in 10 days requires a resume, two reference letters, and an online form. Which plan best handles the parts that depend on other people?",
+        choices: [
+          "Ask your references today since they need lead time, and draft the resume while you wait",
+          "Submit the online form on day 10 and add references later if anyone asks",
+          "Perfect the resume first and contact references on day 9",
+          "Do everything on the final day so the details stay fresh",
+        ],
+        correctAnswer:
+          "Ask your references today since they need lead time, and draft the resume while you wait",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
+  },
+  {
+    id: "executive-function.12.trans.1.college-deadlines",
+    skillId: "executive-function.12.transition.1",
+    variants: v(
+      "executive-function.12.trans.1.college-deadlines",
+      {
+        stem: "In college, instructors post deadlines in the syllabus and rarely remind you. Which system best replaces the reminders you got in high school?",
+        choices: [
+          "Enter every syllabus deadline into a calendar with alerts during the first week of the term",
+          "Rely on classmates to mention important dates",
+          "Check each course website only when you feel behind",
+          "Memorize all the deadlines once at the start of the term",
+        ],
+        correctAnswer:
+          "Enter every syllabus deadline into a calendar with alerts during the first week of the term",
+      },
+      "choice_grid",
+      PUBLISHED_9_12,
+    ),
   },
 ];

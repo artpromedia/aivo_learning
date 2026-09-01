@@ -37,9 +37,24 @@ tags:
       PIN_D4: ${MAESTRO_LEARNER_PIN_D4}
 # W1 home: the mission card's secondary action always opens tutor discovery.
 - tapOn: "Choose something different"
+# Discovery loaded: the screen title is always at the top of the viewport.
 - extendedWaitUntil:
-    visible: "All tutors"
+    visible: "Choose a tutor"
     timeout: 20000
+# SCROLL to "All tutors", never a bare visibility wait: a learner with a
+# resumable session gets the Continue-with card stacked above Made-for-you,
+# Recently-visited and the want-to-do chips, which pushes "All tutors" below
+# the fold — off-screen means absent from the a11y tree (the same run-185
+# offscreen class the tutor-card scroll below already handles). Run
+# 33544063573 failed exactly here: the staging learner carried the session an
+# earlier timed-out walk abandoned, discovery grew the Continue-with card,
+# and the entry wait died at 20s while "All tutors" sat one screen down.
+- scrollUntilVisible:
+    element:
+      text: "All tutors"
+    direction: DOWN
+    timeout: 20000
+    centerElement: true
 # THE EXACT MANIFEST TUTOR (WS2): the leased fixture manifest supplies the
 # lesson tutor slug and the preflight health gate has already proven it
 # UNLOCKED through the learner-facing entitlement endpoint. The old broad
@@ -106,6 +121,27 @@ tags:
     visible:
       id: "lesson-root-welcome"
     timeout: 30000
+# IDEMPOTENCY ACROSS ATTEMPTS AND RUNS: the resume offer is a welcome VARIANT
+# (contract doc 02 — lesson-root-welcome carrying lesson-resume-offer), and it
+# is DURABLE: an attempt that dies mid-lesson leaves an in-progress session on
+# the staging learner server-side, so the offer greets the NEXT execution too
+# — the per-flow retry, the next shard, tomorrow's run (33506173643 attempt 2
+# and 33518619846 attempt 1 both failed here on a session abandoned by an
+# earlier run's 480s timeout). Decline it EXPLICITLY by its contract id:
+# Start fresh re-prepares the lesson and lands on the true welcome step this
+# flow certifies. Never by copy, and never blindly — a fresh welcome skips
+# this block entirely.
+- runFlow:
+    when:
+      visible:
+        id: "lesson-resume-offer"
+    commands:
+      - tapOn:
+          id: "lesson-resume-start-fresh"
+      - extendedWaitUntil:
+          visible:
+            id: "lesson-start"
+          timeout: 30000
 - assertNotVisible:
     id: "lesson-step-counter"
 - assertVisible:
