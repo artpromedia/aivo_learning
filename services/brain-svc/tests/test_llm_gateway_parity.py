@@ -20,14 +20,13 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
-import pytest
-
 from brain_svc.services import ai_svc_client, llm_gateway
 
 AI_SVC_SRC = Path(__file__).resolve().parents[2] / "ai-svc" / "src" / "ai_svc"
 BRAIN_GENERATE = AI_SVC_SRC / "routes" / "brain_generate.py"
 ROUTING_RECEIPTS = AI_SVC_SRC / "services" / "routing_receipts.py"
 AI_SVC_GATEWAY = AI_SVC_SRC / "services" / "llm_gateway.py"
+AI_SVC_AUTH = AI_SVC_SRC / "auth.py"
 
 
 def _literal(path: Path, name: str):
@@ -73,14 +72,6 @@ def test_wire_purpose_is_in_ai_svc_closed_vocabulary():
     )
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "ai-svc SURFACES (CC-06, routes/brain_generate.py) does not yet admit 'brain-svc'; "
-        "the two-token extension is in CC-07 orchestratorActions. Strict: flips to a failure "
-        "the moment the contract is extended so this marker must then be removed."
-    ),
-)
 def test_brain_svc_surface_is_admitted_by_ai_svc():
     assert ai_svc_client.SURFACE in _literal(BRAIN_GENERATE, "SURFACES")
     assert ai_svc_client.SURFACE in _literal_field_choices(
@@ -108,10 +99,15 @@ def test_fallback_classes_and_family_prefix_match_ai_svc_receipts():
 
 
 def test_internal_auth_header_and_dev_token_match_ai_svc():
-    source = BRAIN_GENERATE.read_text()
-    assert 'alias="X-Internal-Auth"' in source
-    assert 'alias="X-Tenant-Id"' in source and 'alias="X-Request-Id"' in source
-    assert f'"{ai_svc_client.DEV_INTERNAL_AI_TOKEN}"' in source
+    """ai-svc's brain route authenticates through the ONE shared internal-auth
+    dependency (``ai_svc.auth.require_internal_service``); the header names and
+    the dev token brain-svc sends must match that implementation."""
+    route_source = BRAIN_GENERATE.read_text()
+    auth_source = AI_SVC_AUTH.read_text()
+    assert "require_internal_service" in route_source
+    assert 'alias="X-Internal-Auth"' in auth_source
+    assert 'alias="X-Tenant-Id"' in route_source and 'alias="X-Request-Id"' in route_source
+    assert f'"{ai_svc_client.DEV_INTERNAL_AI_TOKEN}"' in auth_source
 
 
 def test_brain_svc_carries_no_model_chain_while_ai_svc_still_does():

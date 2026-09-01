@@ -114,7 +114,7 @@ PURPOSES = ("tutor_turn", "iep_draft", "iep_notice", "brain_generic")
 #: Purposes that generate FOR a learner: a learner id is mandatory and is
 #: verified against the authoritative table before any gateway call.
 LEARNER_BOUND_PURPOSES = ("tutor_turn", "iep_draft", "iep_notice")
-SURFACES = ("web-brain",)
+SURFACES = ("web-brain", "brain-svc")
 #: What this route enforced for the answer's tenant scope (closed).
 TENANT_AUTHORIZATIONS = ("verified-learner-scope", "caller-asserted")
 TenantAuthorization = Literal["verified-learner-scope", "caller-asserted"]
@@ -161,7 +161,7 @@ class BrainGenerateRequest(BaseModel):
     schema_version: str = Field(min_length=1, max_length=64)
     request_id: str = Field(min_length=1, max_length=128)
     purpose: Literal["tutor_turn", "iep_draft", "iep_notice", "brain_generic"]
-    surface: Literal["web-brain"]
+    surface: Literal["web-brain", "brain-svc"]
     tenant_id: str = Field(min_length=1, max_length=255)
     learner_id: str | None = Field(default=None, max_length=255)
     # AIVO family id only (validated in the handler so the refusal carries

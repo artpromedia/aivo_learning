@@ -9,9 +9,9 @@ fake session that records EVERY statement:
   * the analysis routes answer a structured error and execute NO
     INSERT/UPDATE/DELETE, never commit, never enqueue an outbox row, never
     emit a SERVED audit (the receipt exists only for served answers);
-  * the (unmodified, CC-12-owned) curriculum pull-standards route answers
-    502/503 and never reaches its ``UPDATE brain_states`` — with no scope
-    (refused before any request) AND with a scope but a failing plane;
+  * the curriculum pull-standards route builds its own governed scope and
+    answers 403 before any request when consent is missing, and 502/503
+    without ever reaching its ``UPDATE brain_states`` when the plane fails;
   * a clone JOB whose build raises the governed-plane failure classes is
     requeued with retry_count+1 under the SAME job id, dead-letters as
     ``failed`` after the retry budget with an explanatory event, and never
@@ -220,24 +220,55 @@ async def test_budget_refusal_is_not_retried_by_the_route(fake_ai_svc, outbox_sp
     _assert_no_brain_mutation(db, fake_ai_svc, outbox_spy)
 
 
-# ── curriculum route (CC-12-owned, unmodified) ───────────────────────────
+# ── curriculum route (governed scope built by the route itself, CC-07) ────
 
 
 @pytest.mark.asyncio
-async def test_curriculum_pull_without_scope_is_refused_before_any_request(
+async def test_curriculum_pull_without_consent_is_refused_before_any_request(
     fake_ai_svc, outbox_spy, monkeypatch
 ):
+    """The route builds its own GenerationScope (grant -> consent -> readiness)
+    BEFORE any outbound call; a missing consent refuses with 403 and the plane
+    never sees a request, so nothing can be written."""
+
     async def _codes(**kwargs):
         return {"ccss.math.3.oa.a.1"}
 
     monkeypatch.setattr(curriculum_engine, "fetch_valid_codes", _codes)
+    db = _fake_db(consent=False)
+    with pytest.raises(HTTPException) as err:
+        await pull_curriculum_standards(
+            LEARNER, CurriculumPullRequest(subject="math"), db=db, auth=PARENT
+        )
+    assert err.value.status_code == 403
+    assert fake_ai_svc.requests == []
+    assert not any("UPDATE brain_states" in s for s in db.statements)
+    _assert_no_brain_mutation(db, fake_ai_svc, outbox_spy)
+
+
+@pytest.mark.asyncio
+async def test_curriculum_pull_builds_governed_scope_and_failing_plane_never_writes(
+    fake_ai_svc, outbox_spy, monkeypatch
+):
+    """With consent and readiness the route reaches ai-svc under the closed
+    ``curriculum_scaffold`` purpose (versioned prompt identity on the wire);
+    a malformed answer is a 502 and still writes nothing."""
+
+    async def _codes(**kwargs):
+        return {"ccss.math.3.oa.a.1"}
+
+    monkeypatch.setattr(curriculum_engine, "fetch_valid_codes", _codes)
+    fake_ai_svc.responder = fake_ai_svc.malformed_json
     db = _fake_db()
     with pytest.raises(HTTPException) as err:
         await pull_curriculum_standards(
             LEARNER, CurriculumPullRequest(subject="math"), db=db, auth=PARENT
         )
     assert err.value.status_code == 502
-    assert fake_ai_svc.requests == []
+    assert len(fake_ai_svc.requests) == 1
+    body = fake_ai_svc.requests[0]["body"]
+    assert body["prompt_version"] == ai_svc_client.PURPOSES["curriculum_scaffold"]
+    assert body["learner_id"] == LEARNER
     assert not any("UPDATE brain_states" in s for s in db.statements)
     _assert_no_brain_mutation(db, fake_ai_svc, outbox_spy)
 

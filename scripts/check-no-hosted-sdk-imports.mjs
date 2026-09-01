@@ -261,33 +261,6 @@ export const ALLOWLIST = [
     reason: "ai-svc owns the hosted-provider client library for its governed gateway",
     optional: true,
   },
-  // ── brain-svc: legacy hosted gateway, removal in flight (CC-07) ────────
-  {
-    path: "services/brain-svc/src/brain_svc/services/llm_gateway.py",
-    rules: ["HOSTED-SDK-IMPORT"],
-    reason: "LEGACY brain-svc hosted gateway (litellm) — consolidation behind ai-svc tracked in CC-07 / P1-BRAIN-SVC-HOSTED-GATEWAY",
-    pendingRemoval: "CC-07",
-  },
-  {
-    path: "services/brain-svc/src/brain_svc/routes/playground.py",
-    rules: ["HOSTED-SDK-IMPORT"],
-    reason: "admin-only operator playground (litellm) — isolation/budget/removal tracked in CC-07",
-    pendingRemoval: "CC-07",
-  },
-  {
-    path: "services/brain-svc/requirements.txt",
-    rules: ["HOSTED-SDK-DEPENDENCY"],
-    reason: "brain-svc litellm dependency — removal tracked in CC-07",
-    pendingRemoval: "CC-07",
-    optional: true,
-  },
-  {
-    path: "services/brain-svc/pyproject.toml",
-    rules: ["HOSTED-SDK-DEPENDENCY"],
-    reason: "brain-svc litellm dependency — removal tracked in CC-07",
-    pendingRemoval: "CC-07",
-    optional: true,
-  },
   // ── model-serving-svc: the boundary itself ────────────────────────────
   {
     path: MODEL_SERVING_PREFIX,
