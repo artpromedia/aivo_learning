@@ -157,3 +157,65 @@ gaps remain. The plane's governed core is safe to keep building on. Promotion
 to any traffic stage stays **HOLD** until a production-grade artifact clears
 real GPU training, a real baseline evaluation, and the sequenced gaps in
 `REDTEAM_GAP_LEDGER.json` are closed.
+
+## 8. Re-audit at 1118c73 (CC-01, 2026-09-01)
+
+- **Base SHA re-audited:** `1118c73a3d206b7e4e6f977187fa5679efc1ab5e` (`origin/main` at
+  the start of the RunPod adaptive-model red-team pack). Every line reference in this
+  section was read with `git show <base>:<path>`; the working tree was concurrently
+  dirty from other missions and was not used as evidence.
+- **Method:** full inference-path trace (28 paths, `evidence/cc-01/inference-paths.json`),
+  full write-authority trace (34 writes, `evidence/cc-01/write-authority-map.json`), and a
+  per-gap delta (`evidence/cc-01/audit-delta.json`). Suites run on the clean base tree:
+  `check-model-program-truth.mjs` PASS total=0 (+ self-test PASS); contracts vitest
+  213/213; model-serving-svc 140 passed / 38 skipped; `ml` 459 passed.
+- **Production decision:** **HOLD** (unchanged). Zero traffic bindings, no base model
+  approved, evaluation categories run = 0/14, every RunPod/image digest null.
+
+### 8.1 Status changes (no upgrades; six HOLD → FAIL where the pending investigation is complete)
+
+| Gap | Prompt-01 | At 1118c73 | Why |
+|---|---|---|---|
+| `P0-AUTH-STATIC-TOKEN` | HOLD | **FAIL** | `internal_context.py` shipped (14 tests) but no route imports it; `invoke.py:71-88` / `deployments.py:38-46,101,235` enforce only the static token; `INFERENCE_SECURITY_RUNBOOK.md:35-42` asserts otherwise. |
+| `P1-SCORECARD-TABLE-NO-ORIGIN` | HOLD | **FAIL** | `model_scorecards` gates decisions: mastery-svc `dkt.py:131-148`, recommendation-svc `monitor-agent.ts:284-294`; no `data_origin` (0176:386-410). |
+| `P1-COMPETING-MASTERY-WRITERS` | HOLD | **FAIL** | 5 writers / 3 formulas on `brain_states.mastery_levels`; two recommendation-effect appliers (recommendation-svc + family-svc); assessment-svc writes `learner_skill_mastery`; tutor-agent tool writes `gradebook_entries` (below). |
+| `P1-LEARNING-COMPLETE-CLIENT-MASTERY` | HOLD | **FAIL** | `sessions.ts:1174-1434` persists client `masteryUpdates`/counts to three official stores and emits them as governed signals; `/api/learning/gradebook/update` accepts absolute scores. |
+| `P1-BRAIN-SVC-HOSTED-GATEWAY` | HOLD | **FAIL** | Five learner-bound routes (`routes/curriculum.py:39,124,187`, `routes/analysis.py:55,148`, `pacing.py:32`) use the ungoverned hosted chain; `curriculum.py:92-110` writes LLM output into `brain_states`. |
+| `P2-GAP-LEDGER-OVERSTATE` | HOLD | **FAIL** | `GAP_LEDGER.md:11` still claims "real eval results"; the truth gate does not read it. |
+
+All PASS rows re-verified (`P0-CONFIG-FAILCLOSE` 32 tests + self-test, `P0-TRUTH-FILE`,
+`P0-CI-TRUTH-GATE`, `P0-CONTRACT-TESTS` 18 TS + 23 Python, `P2-DOCS-STALE-CORRECTED`).
+All FAIL rows remain FAIL with the proof strengthened (e.g. `kustomize build
+infra/k8s/overlays/hetzner` fails because `infra/k8s/base` has no kustomization; `helm
+template` renders zero `NetworkPolicy`; `run_tutor_engine_campaign.py:277-278` indexes the
+`{"logits": …}` dict returned by `model.py:107-127`).
+
+### 8.2 New findings at 1118c73 (recorded in `audit-delta.json`; ledger rows to be added by CC-37)
+
+- **P1 `NEW-RUNBOOK-OVERCLAIMS-AUTH-AND-BOUNDS`** — `INFERENCE_SECURITY_RUNBOOK.md` §3/§6 and
+  `COST_MODEL.md:59-62` claim enforcement the gateway routes do not perform
+  (`request_controls.AdmissionController` is also unwired). The truth gate's
+  `DOC_CLAIM_RULES` do not cover these phrases.
+- **P1 `NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK`** — the LLM agent's `file_evidence` tool
+  passes a model-chosen `mastery_delta` (clamped ±0.05, ≤5/session) straight into
+  `gradebook_entries.mastery_score` (`tutor-svc/src/agent/write-tools.ts:155-184`,
+  `routes/agentSession.ts:345-364`). Model output writes official mastery state without
+  adjudication — the Prompt-01 "confirmed clean" note was wrong.
+- **P1 `NEW-DUAL-RECOMMENDATION-EFFECT-APPLIERS`** — recommendation-svc `apply-persistence.ts`
+  and family-svc `routes/recommendation-effects.ts` both apply approved effects to
+  `brain_states` with different field sets and versioning.
+- **P2** `NEW-AI-SVC-MEDIA-PATHS-UNGOVERNED`, `NEW-SPEECH-EVAL-DIRECT-HOSTED-ASR`,
+  `NEW-AI-SVC-CALLS-WITHOUT-TENANT-BUDGET`, `NEW-AI-SVC-STREAM-PATH-UNRECEIPTED` (latent),
+  `NEW-TORCH-LOAD-PICKLE` (eight `torch.load(weights_only=False)` sites incl. mastery-svc
+  `dkt.py:182`); **HOLD** `NEW-MASTERY-SVC-INPROCESS-DKT` (documented, flag-gated second
+  inference path) and `NEW-DUAL-IEP-STORES` (parallel `sped_*`/`iep_*` stores by design;
+  brain-svc `iep_progress_sync.py:83-100` writes IEP progress from Brain mastery).
+
+### 8.3 What still holds (verified at source)
+
+`model-serving-svc` remains the only self-hosted gateway with the receipt gate, egress
+denylist and family-only contract intact; ai-svc skips `aivo-*` ids before any vendor SDK
+(`llm_gateway.py:311-319,486-490`); the deterministic planner is the only writer of
+`adaptive_next_action_decisions` and the shadow ranker writes nothing; no active traffic
+binding, approved base model, real evaluation result, built image or RunPod resource
+exists — all `BLOCKED_REAL_ENV`/`HOLD`, never PASS.
