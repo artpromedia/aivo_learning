@@ -413,4 +413,226 @@ export const ELA_PRODUCTION_ITEMS: readonly Item[] = [
       },
     ],
   },
+
+  // ---- Sprint 12: high-school depth (grades 9-12, CCSS-ELA HS strands) ----
+  // Grade 9
+  {
+    id: "ela.9.rl.1.evidence-inference",
+    skillId: "ccss-ela.9.RL.1",
+    variants: [
+      {
+        id: "ela.9.rl.1.evidence-inference@1.0.0",
+        itemId: "ela.9.rl.1.evidence-inference",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "Passage: 'Elena lingered at the doorway of the auditorium, her audition sheet folded and refolded until the creases had gone soft. When her name was finally called, she rose so quickly her chair scraped the floor.' Which quotation most strongly supports the inference that Elena is anxious about her audition?",
+          choices: [
+            "'the doorway of the auditorium'",
+            "'her audition sheet folded and refolded until the creases had gone soft'",
+            "'When her name was finally called'",
+            "'her chair scraped the floor'",
+          ],
+          correctAnswer: "'her audition sheet folded and refolded until the creases had gone soft'",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "ela.9.rl.2.objective-summary",
+    skillId: "ccss-ela.9.RL.2",
+    variants: [
+      {
+        id: "ela.9.rl.2.objective-summary@1.0.0",
+        itemId: "ela.9.rl.2.objective-summary",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "A student is summarizing a story in which a farm family loses its orchard to a late frost and decides to replant. Which sentence belongs in an objective summary?",
+          choices: [
+            "The family's decision to replant is the most inspiring moment in the story.",
+            "After a late frost destroys the orchard, the family chooses to replant rather than sell the land.",
+            "The author should have explained why the frost was so severe.",
+            "Readers will be moved by the family's courage in the face of loss.",
+          ],
+          correctAnswer:
+            "After a late frost destroys the orchard, the family chooses to replant rather than sell the land.",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+
+  // Grade 10
+  {
+    id: "ela.10.ri.6.rhetorical-appeal",
+    skillId: "ccss-ela.10.RI.6",
+    variants: [
+      {
+        id: "ela.10.ri.6.rhetorical-appeal@1.0.0",
+        itemId: "ela.10.ri.6.rhetorical-appeal",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "In an op-ed urging the city to fund protected bike lanes, the writer states: 'As an emergency-room nurse for fifteen years, I have treated too many cyclists struck on our avenues.' Which rhetorical appeal does this sentence primarily employ?",
+          choices: [
+            "Ethos — it establishes the writer's professional authority on the issue",
+            "Logos — it reasons from verified collision statistics",
+            "Pathos — it relies mainly on a vivid description of a single crash",
+            "Concession — it grants the strongest point of the opposing side",
+          ],
+          correctAnswer: "Ethos — it establishes the writer's professional authority on the issue",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "ela.10.ri.8.reasoning-flaw",
+    skillId: "ccss-ela.10.RI.8",
+    variants: [
+      {
+        id: "ela.10.ri.8.reasoning-flaw@1.0.0",
+        itemId: "ela.10.ri.8.reasoning-flaw",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "An editorial argues: 'Our university should drop its foreign-language requirement. I surveyed my three roommates, and none of them has used French since graduation.' What is the main weakness of this argument's evidence?",
+          choices: [
+            "The sample is far too small and unrepresentative to support the conclusion",
+            "The writer attacks the character of language instructors instead of the policy",
+            "The conclusion merely restates the premise in different words",
+            "The writer presents a false choice between only two options",
+          ],
+          correctAnswer: "The sample is far too small and unrepresentative to support the conclusion",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+
+  // Grade 11
+  {
+    id: "ela.11.rl.2.interacting-themes",
+    skillId: "ccss-ela.11.RL.2",
+    variants: [
+      {
+        id: "ela.11.rl.2.interacting-themes@1.0.0",
+        itemId: "ela.11.rl.2.interacting-themes",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "A novel traces a senator's rise: chapters about her ambitious public campaign alternate with chapters about the private compromises it demands of her family. Which statement best describes how the novel develops its two central themes — ambition and family loyalty?",
+          choices: [
+            "The alternating structure sets the themes in tension, so each gain for ambition registers as a cost to family loyalty",
+            "The themes remain unrelated because they never appear in the same chapters",
+            "Family loyalty functions only as a minor motif rather than a developed theme",
+            "The two themes are interchangeable restatements of a single idea",
+          ],
+          correctAnswer:
+            "The alternating structure sets the themes in tension, so each gain for ambition registers as a cost to family loyalty",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "ela.11.sl.3.unstated-premise",
+    skillId: "ccss-ela.11.SL.3",
+    variants: [
+      {
+        id: "ela.11.sl.3.unstated-premise@1.0.0",
+        itemId: "ela.11.sl.3.unstated-premise",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "A speaker at a town meeting argues: 'Every thriving downtown I have visited runs late-night transit; therefore, if we add late-night transit, our downtown will thrive.' Which unstated premise must be true for this reasoning to hold?",
+          choices: [
+            "Late-night transit causes downtowns to thrive, rather than merely accompanying their success",
+            "The speaker has visited every downtown in the country",
+            "Most residents of this town oppose late-night transit",
+            "Downtowns cannot thrive without a large tourism industry",
+          ],
+          correctAnswer:
+            "Late-night transit causes downtowns to thrive, rather than merely accompanying their success",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+
+  // Grade 12
+  {
+    id: "ela.12.ri.8.federalist-function",
+    skillId: "ccss-ela.12.RI.8",
+    variants: [
+      {
+        id: "ela.12.ri.8.federalist-function@1.0.0",
+        itemId: "ela.12.ri.8.federalist-function",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "In The Federalist No. 51, Madison writes: 'If men were angels, no government would be necessary.' Within his argument for checks and balances, this sentence functions primarily to ___.",
+          choices: [
+            "concede an idealized case in order to justify designing government around human imperfection",
+            "argue that religious authority should direct the new national government",
+            "prove statistically that most public officials abuse their power",
+            "reject the need for any federal government at all",
+          ],
+          correctAnswer:
+            "concede an idealized case in order to justify designing government around human imperfection",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
+  {
+    id: "ela.12.ri.7.integrate-sources",
+    skillId: "ccss-ela.12.RI.7",
+    variants: [
+      {
+        id: "ela.12.ri.7.integrate-sources@1.0.0",
+        itemId: "ela.12.ri.7.integrate-sources",
+        version: "1.0.0",
+        status: "active",
+        cohortWeight: 1,
+        publishedAt: "2026-09-01T00:00:00Z",
+        body: {
+          stem: "A student researching urban heat islands has two sources: a satellite temperature map showing her city's hottest neighborhoods, and an interview in which residents of one such neighborhood describe summer health effects. What is the strongest way to integrate the two sources in her report?",
+          choices: [
+            "Use the map to establish the citywide pattern and the interview to illustrate its human impact in one affected area",
+            "Quote the interview at length and omit the map, since narratives persuade more than data",
+            "Treat the sources as contradictory because one is quantitative and the other qualitative",
+            "Cite the map only in the bibliography without discussing it in the text",
+          ],
+          correctAnswer:
+            "Use the map to establish the citywide pattern and the interview to illustrate its human impact in one affected area",
+        },
+        defectCount: 0,
+        surfaceType: "choice_grid",
+      },
+    ],
+  },
 ];

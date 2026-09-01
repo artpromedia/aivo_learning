@@ -32,6 +32,17 @@ import {
   WORLD_LANGUAGES_PRODUCTION_ITEMS,
 } from "./seed-expansion-subjects.js";
 import { PREK_FOUNDATION_ITEMS } from "./seed-prek-foundations.js";
+// K-12 completion program: hand-authored per-band depth items layered
+// over the expansion-subject baselines so every K-12 band clears the
+// honest-coverage bar (>=3 active items) with distinct, band-true items.
+import { SOCIAL_STUDIES_DEPTH_ITEMS } from "./seed-social-studies-depth.js";
+import { CODING_DEPTH_ITEMS } from "./seed-coding-depth.js";
+import { GEOGRAPHY_DEPTH_ITEMS } from "./seed-geography-depth.js";
+import { MUSIC_DEPTH_ITEMS } from "./seed-music-depth.js";
+import { PE_HEALTH_DEPTH_ITEMS } from "./seed-pe-health-depth.js";
+import { WORLD_LANGUAGES_DEPTH_ITEMS } from "./seed-world-languages-depth.js";
+import { STEM_ENGINEERING_DEPTH_ITEMS } from "./seed-stem-engineering-depth.js";
+import { CREATIVE_ARTS_DEPTH_ITEMS } from "./seed-creative-arts-depth.js";
 import { IMPORTED_PRODUCTION_ITEMS } from "./imported-items.js";
 
 export type RequiredSubjectSlug =
@@ -73,14 +84,14 @@ const SUBJECT_ITEMS: Record<RequiredSubjectSlug, readonly Item[]> = {
     ...importedFor("executive_function"),
   ],
   life_skills: [...PREK_FOUNDATION_ITEMS.life_skills, ...LIFE_SKILLS_PRODUCTION_ITEMS, ...importedFor("life_skills")],
-  creative_arts: [...PREK_FOUNDATION_ITEMS.creative_arts, ...CREATIVE_ARTS_PRODUCTION_ITEMS, ...importedFor("creative_arts")],
-  social_studies: [...PREK_FOUNDATION_ITEMS.social_studies, ...SOCIAL_STUDIES_PRODUCTION_ITEMS, ...importedFor("social_studies")],
-  world_languages: [...PREK_FOUNDATION_ITEMS.world_languages, ...WORLD_LANGUAGES_PRODUCTION_ITEMS, ...importedFor("world_languages")],
-  coding: [...PREK_FOUNDATION_ITEMS.coding, ...CODING_PRODUCTION_ITEMS, ...importedFor("coding")],
-  geography: [...PREK_FOUNDATION_ITEMS.geography, ...GEOGRAPHY_PRODUCTION_ITEMS, ...importedFor("geography")],
-  music: [...PREK_FOUNDATION_ITEMS.music, ...MUSIC_PRODUCTION_ITEMS, ...importedFor("music")],
-  pe_health: [...PREK_FOUNDATION_ITEMS.pe_health, ...PE_HEALTH_PRODUCTION_ITEMS, ...importedFor("pe_health")],
-  stem_engineering: [...PREK_FOUNDATION_ITEMS.stem_engineering, ...STEM_ENGINEERING_PRODUCTION_ITEMS, ...importedFor("stem_engineering")],
+  creative_arts: [...PREK_FOUNDATION_ITEMS.creative_arts, ...CREATIVE_ARTS_PRODUCTION_ITEMS, ...CREATIVE_ARTS_DEPTH_ITEMS, ...importedFor("creative_arts")],
+  social_studies: [...PREK_FOUNDATION_ITEMS.social_studies, ...SOCIAL_STUDIES_PRODUCTION_ITEMS, ...SOCIAL_STUDIES_DEPTH_ITEMS, ...importedFor("social_studies")],
+  world_languages: [...PREK_FOUNDATION_ITEMS.world_languages, ...WORLD_LANGUAGES_PRODUCTION_ITEMS, ...WORLD_LANGUAGES_DEPTH_ITEMS, ...importedFor("world_languages")],
+  coding: [...PREK_FOUNDATION_ITEMS.coding, ...CODING_PRODUCTION_ITEMS, ...CODING_DEPTH_ITEMS, ...importedFor("coding")],
+  geography: [...PREK_FOUNDATION_ITEMS.geography, ...GEOGRAPHY_PRODUCTION_ITEMS, ...GEOGRAPHY_DEPTH_ITEMS, ...importedFor("geography")],
+  music: [...PREK_FOUNDATION_ITEMS.music, ...MUSIC_PRODUCTION_ITEMS, ...MUSIC_DEPTH_ITEMS, ...importedFor("music")],
+  pe_health: [...PREK_FOUNDATION_ITEMS.pe_health, ...PE_HEALTH_PRODUCTION_ITEMS, ...PE_HEALTH_DEPTH_ITEMS, ...importedFor("pe_health")],
+  stem_engineering: [...PREK_FOUNDATION_ITEMS.stem_engineering, ...STEM_ENGINEERING_PRODUCTION_ITEMS, ...STEM_ENGINEERING_DEPTH_ITEMS, ...importedFor("stem_engineering")],
 };
 
 /** Default defect budget for production banks — auto-retire variants
