@@ -8,6 +8,7 @@ HTTP route level.
 Run with:
     PYTHONPATH=services/curriculum-svc/src pytest services/curriculum-svc/tests/test_jurisdiction.py -v
 """
+
 from __future__ import annotations
 
 import pytest
@@ -92,11 +93,39 @@ def test_resolve_ae_emirates_return_uae_moe():
         assert r.framework_code == "UAE-MOE"
 
 
-def test_resolve_gb_country_only_returns_uk_nc():
+def test_resolve_gb_country_only_names_no_district():
+    # CC-12: "GB" is a lossy legacy alias (four nations). Even the legacy
+    # catalogue-level resolver must not hand out England's district for a
+    # bare country code; naming the nation does.
     cat = get_catalogue()
-    r = cat.resolve_jurisdiction(country="GB")
+    with pytest.raises(jurisdiction.JurisdictionNotSeededError, match="legacy alias"):
+        cat.resolve_jurisdiction(country="GB")
+    r = cat.resolve_jurisdiction(country="GB", region="England")
     assert r.district_id == "gb-england"
     assert r.framework_code == "UK-NC"
+
+
+def test_resolve_ae_country_only_names_no_district():
+    cat = get_catalogue()
+    with pytest.raises(jurisdiction.JurisdictionNotSeededError, match="legacy alias"):
+        cat.resolve_jurisdiction(country="AE")
+
+
+def test_resolve_never_returns_the_first_of_several_districts():
+    raw = {
+        "schemaVersion": 2,
+        "districts": [
+            {"id": "ke-a", "name": "A", "country": "KE", "region": "Nairobi", "zipCodes": []},
+            {"id": "ke-b", "name": "B", "country": "KE", "region": "Nairobi", "zipCodes": []},
+        ],
+        "skills": [],
+        "contentPacks": [],
+    }
+    cat = load_catalogue_from_dict(raw)
+    with pytest.raises(jurisdiction.JurisdictionNotSeededError, match="districtId is required"):
+        cat.resolve_jurisdiction(country="KE", region="Nairobi")
+    chosen = cat.resolve_jurisdiction(country="KE", region="Nairobi", district_id="ke-b")
+    assert chosen.district_id == "ke-b"
 
 
 def test_resolve_known_but_unseeded_country_is_not_seeded_not_us():
@@ -193,20 +222,49 @@ def test_route_resolve_ng_lagos_200():
     assert r.json()["frameworkCode"] == "NG-NERDC"
 
 
-def test_route_resolve_known_but_unseeded_country_404():
+def test_route_resolve_known_but_unseeded_country_is_explicitly_unresolved():
+    # CC-12: AU is registered (ACARA + 8 state/territory implementations) but
+    # a bare country code cannot pick one — the route answers with an
+    # EXPLICIT unresolved body naming the candidates (409), never a 200 that
+    # a consumer could read as seeded curriculum, and never US/CCSS.
     r = client.get(_RESOLVE, params={"country": "AU"}, headers=DEV)
-    assert r.status_code == 404
-    assert "AU" in r.json()["error"]["message"]
+    assert r.status_code == 409
+    body = r.json()
+    assert body["status"] == "unresolved"
+    assert body["reason"] == "selection_required"
+    assert body["selectionRequired"] is True
+    candidate_ids = {c["authorityId"] for c in body["candidates"]}
+    assert "au-acara" in candidate_ids and "au-nsw-nesa" in candidate_ids
+    assert all(
+        c["coverageState"] == "registered"
+        for c in body["candidates"]
+        if c["authorityId"].startswith("au-")
+    )
+    assert "ccss" not in r.text.lower() and "us-ccss" not in candidate_ids
 
 
 def test_route_resolve_unknown_country_404():
     r = client.get(_RESOLVE, params={"country": "ZZ"}, headers=DEV)
     assert r.status_code == 404
+    assert r.json()["status"] == "unresolved"
+    assert r.json()["reason"] == "country_unknown"
 
 
-def test_route_resolve_us_missing_location_400():
+def test_route_resolve_us_missing_location_is_selection_required():
+    # CC-12: a bare "US" is not malformed — it is fifty-one state authorities
+    # with nothing to choose between them. The answer is an explicit
+    # selection_required (409) listing them; no ZIP means no district, and
+    # no district means no authority is inferred.
     r = client.get(_RESOLVE, params={"country": "US"}, headers=DEV)
-    assert r.status_code == 400
+    assert r.status_code == 409
+    body = r.json()
+    assert body["status"] == "unresolved"
+    assert body["reason"] == "selection_required"
+    assert body["selectionRequired"] is True
+    assert {"us-tx-tea", "us-ca-cde", "us-dc-osse"} <= {
+        c["authorityId"] for c in body["candidates"]
+    }
+    assert body.get("authorityId") is None and body.get("districtId") is None
 
 
 def test_route_resolve_requires_auth():
@@ -234,13 +292,21 @@ def test_lookup_ng_returns_real_nerdc_not_us_content():
     assert "mn-stpaul" not in r.text and "wa-tacoma" not in r.text and "ccss" not in r.text
 
 
-def test_lookup_known_but_unseeded_country_404():
+def test_lookup_known_but_unseeded_country_is_explicitly_unresolved():
+    # CC-12: AU is registered (ACARA + 8 states/territories) but nothing is
+    # seeded and a bare country code cannot pick one. The content route
+    # answers with the resolver's explicit body (409) — never US content,
+    # never a guessed district.
     r = client.get(
         "/api/curriculum/lookup",
         params={"country": "AU", "subject": "math"},
         headers=DEV,
     )
-    assert r.status_code == 404
+    assert r.status_code == 409
+    body = r.json()
+    assert body["status"] == "unresolved" and body["reason"] == "selection_required"
+    assert "skills" not in body and "contentPacks" not in body
+    assert "ccss" not in r.text.lower() and "mn-stpaul" not in r.text
 
 
 def test_lookup_unknown_country_404():

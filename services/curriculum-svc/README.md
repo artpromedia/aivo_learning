@@ -18,37 +18,80 @@ Initial scope (this PR):
   `python scripts/build_snapshot.py`; CI runs `--check` to fail on drift.
 - `GET /api/curriculum/health` — health check.
 - `GET /api/curriculum/jurisdictions/resolve` — resolve a learner's
-  jurisdiction to its district scope + framework (see Jurisdictions
-  below). Params: `country` (required), `region`, `postalCode`,
-  `districtId`.
+  curriculum authority to EXACT pins (authority, edition, language, grade
+  scheme) or an explicit `unresolved` body (see Jurisdictions below).
+  Params: `country`, `region` / `subdivision` (ISO-3166-2), `postalCode`,
+  `districtId`, `schoolId`, `learnerId`, `authorityId` (parent / homeschool
+  selection), `authorityVersionId` (historical pin), `schoolingMode`,
+  `asOf`, `gradeBand`, `language`, `subject`.
+- `GET /api/curriculum/jurisdictions/authorities[/{authorityId}]`,
+  `…/jurisdictions/coverage`, `…/jurisdictions/aliases` — the authority
+  graph, its catalogue-derived coverage, and the lossy legacy country
+  aliases (CC-12).
 - `GET /api/curriculum/lookup` — lookup endpoint. At least one *filter*
   (`subject` / `gradeBand` / `skillId`) is required, plus a jurisdiction:
   - jurisdiction: a US `zipCode`/`postalCode`/`districtId`, or a
-    `country` (+ optional `region`) for non-US learners.
+    `country` (+ optional `region`) for non-US learners. The district
+    scope is derived by the authority resolver (CC-12): an explicit
+    `districtId`, a ZIP mapped to a catalogue district, or the resolver's
+    guarded jurisdiction-default district. A bare lossy country code
+    (`GB`, `AE`, `IN`, `US`, …), a region with no default authority
+    (`AE`+`Dubai`, `IN`+`Maharashtra`) or an unmapped ZIP names no
+    district: the response is the resolver's explicit unresolved body
+    (`409` / `404` / `400`) and nothing is served.
   - `subject` — math / ela / science / ...
   - `gradeBand` — K / 1 / 2 / ... (or a framework's own band, e.g.
     `Primary-3` for NG).
   - `skillId` — return one specific skill node + immediate prereqs.
+  - `language` — the learner's language of instruction; required for an
+    exact pin when the edition is published in several languages.
+  - every response carries `resolution`: exact pins, or an explicit
+    unresolved reason (e.g. `language_selection_required` — content is
+    still served BY DISTRICT SCOPE, and the block says which pin is
+    missing).
 - `GET /api/curriculum/skills/{skill_id}/path` — return the prerequisite
   chain leading up to a skill (longest-first), useful for the brain-svc
-  "next-action" endpoint.
+  "next-action" endpoint. Same jurisdiction/scope rule and `resolution`
+  block as `/lookup`; `POST /api/curriculum/validate` likewise.
 
-## Jurisdictions (internationalization)
+## Jurisdictions and the authority graph (CC-12)
 
-A *jurisdiction* is the `{country, region?, district?, postalCode?}`
-tuple that identifies whose approved curriculum a learner receives:
+The registry is the versioned **authority graph** in
+`data/curriculum_authorities.json` (compiled by
+`scripts/build_authority_graph.py`, `--check` in CI): stable `authorityId`
+slugs (`us-tx-tea`, `gb-sct-es`, `ca-on-moe`, `de-by-stmuk`, `in-cbse`,
+`ae-du-khda`, `sa-moe`, `qa-moehe`, …) with an ISO-3166 `jurisdictionPath`,
+a parent, a framework family, languages, a grade scheme, evidenced
+`subjects` (or an explicit `not_evidenced`) and immutable edition rows. The OLD country codes (`US`, `GB`, `CA_INT`, `IN`, `DE`,
+`AE`, …) survive as **aliases**; the ones that collapsed several authorities
+are marked `lossy` and never resolve on their own.
 
-- **US** resolves by ZIP → district (unchanged).
-- **NG / AE / GB / …** resolve by `country` (+ optional `region`). The
-  governing framework comes from the single framework registry in
-  `frameworks.py` (NERDC, UAE MOE, UK National Curriculum, …).
+**Registry presence is not seeded curriculum.** A row means `registered`.
+Coverage (`registered → source_discovered → reference_ingested →
+crosswalked → content_grounded → training_eligible → certified`) is derived
+from the served catalogue on every read (`coverage.py`); every response
+carries `coverage.state` and a `registryNote`.
 
-A non-US country is **never** silently mapped to US/CCSS. A recognised
-country with no curriculum seeded yet returns an explicit
-`404 "no curriculum seeded for <country>-<region>"`; an unrecognised
-country returns `404 "no curriculum framework registered…"`. Real NG/AE/GB
-content is seeded in Sprint 3. See
-[docs/curriculum/ARCHITECTURE.md](../../docs/curriculum/ARCHITECTURE.md).
+Resolution precedence for an in-school learner is `schoolId` pin >
+`districtId` (pin, or the district's served framework; a US `postalCode`
+may only name a catalogue district) > `authorityId` selection >
+jurisdiction default. A `schoolingMode=homeschool` learner inherits nothing
+from a school or district. A bare `US` / `GB` / `CA` / `AU` / `DE` / `IN` /
+`AE` — or an unmapped ZIP — is answered with an explicit
+`409 {status:"unresolved", reason, selectionRequired, candidates}`; an
+unknown country / district / edition is `404`; malformed input is `400`.
+Nothing is inferred from a ZIP code or a country, and a non-US learner is
+**never** silently mapped to US/CCSS. The language pin is exact or
+explicit: an edition published in one language pins it; one published in
+several (`sa-moe` ar-SA/en-SA, `ie-ncca` en-IE/ga, …) with no `language`
+requested is `409 language_selection_required` with `availableLanguages`
+— list order is never evidence. The legacy `region` field keeps the
+state/region CODE (`MN`) that identity-svc persists; the subdivision's
+display name is `resolvedJurisdiction.subdivisionName`. Explicit pins are
+authored through `/admin/authority-pins`; a learner pinned to an old
+edition keeps it when a new one is published, and two effective pins on
+one scope naming different editions are a `conflicting_assignment`. See
+[docs/curriculum-global-sync/AUTHORITY_GRAPH.md](../../docs/curriculum-global-sync/AUTHORITY_GRAPH.md).
 
 ## Authentication
 

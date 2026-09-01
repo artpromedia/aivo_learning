@@ -1,0 +1,514 @@
+{
+  "graphVersion": "cag-f75e67554498d8f4",
+  "curriculumVersion": "cv-263f9e88052a2d69",
+  "authorities": 135,
+  "editions": 132,
+  "countries": 21,
+  "subdivisions": 147,
+  "frameworkFamilies": 127,
+  "aliases": {
+    "total": 20,
+    "lossy": [
+      "AE",
+      "AU",
+      "CA",
+      "CA_INT",
+      "DE",
+      "GB",
+      "IN",
+      "US"
+    ],
+    "exact": [
+      "BR",
+      "FR",
+      "IE",
+      "JP",
+      "KE",
+      "KR",
+      "MX",
+      "NG",
+      "NZ",
+      "PH",
+      "SG",
+      "ZA"
+    ]
+  },
+  "unmappedGradeSchemeIds": [
+    "BR-ANOS",
+    "CA-QC-LEVELS",
+    "DE-KLASSEN",
+    "FR-NIVEAUX",
+    "GB-NIR-KS",
+    "GB-SCT-CFE",
+    "GB-WLS-STEPS",
+    "JP-GRADES",
+    "KR-GRADES",
+    "MX-GRADOS",
+    "QA-GRADES",
+    "SA-GRADES",
+    "SG-PRIMARY"
+  ],
+  "countByAuthorityType": {
+    "board": 13,
+    "consortium": 1,
+    "constituent_nation": 4,
+    "coordination": 2,
+    "federal_context": 1,
+    "land": 16,
+    "national": 17,
+    "platform": 1,
+    "province": 10,
+    "regulator": 3,
+    "school_framework": 5,
+    "state": 57,
+    "territory": 5
+  },
+  "countByCountry": {
+    "(international)": 3,
+    "AE": 7,
+    "AU": 9,
+    "BR": 1,
+    "CA": 14,
+    "DE": 17,
+    "FR": 1,
+    "GB": 4,
+    "IE": 1,
+    "IN": 14,
+    "JP": 1,
+    "KE": 1,
+    "KR": 1,
+    "MX": 1,
+    "NG": 1,
+    "NZ": 1,
+    "PH": 1,
+    "QA": 1,
+    "SA": 1,
+    "SG": 1,
+    "US": 53,
+    "ZA": 1
+  },
+  "countByCoverageState": {
+    "registered": 130,
+    "source_discovered": 0,
+    "reference_ingested": 0,
+    "crosswalked": 0,
+    "content_grounded": 5,
+    "training_eligible": 0,
+    "certified": 0
+  },
+  "coverageByCountry": {
+    "AE": {
+      "registered": 6,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 1,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "(international)": {
+      "registered": 2,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 1,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "AU": {
+      "registered": 9,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "BR": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "CA": {
+      "registered": 14,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "DE": {
+      "registered": 17,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "FR": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "GB": {
+      "registered": 3,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 1,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "IE": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "IN": {
+      "registered": 14,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "JP": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "KE": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "KR": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "MX": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "NG": {
+      "registered": 0,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 1,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "NZ": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "PH": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "QA": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "SA": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "SG": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "US": {
+      "registered": 52,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 1,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "ZA": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    }
+  },
+  "coverageByAuthorityType": {
+    "regulator": {
+      "registered": 3,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "national": {
+      "registered": 15,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 2,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "school_framework": {
+      "registered": 5,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "platform": {
+      "registered": 0,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 1,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "territory": {
+      "registered": 5,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "state": {
+      "registered": 57,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "province": {
+      "registered": 10,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "coordination": {
+      "registered": 2,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "land": {
+      "registered": 16,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "constituent_nation": {
+      "registered": 3,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 1,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "board": {
+      "registered": 13,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "consortium": {
+      "registered": 0,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 1,
+      "training_eligible": 0,
+      "certified": 0
+    },
+    "federal_context": {
+      "registered": 1,
+      "source_discovered": 0,
+      "reference_ingested": 0,
+      "crosswalked": 0,
+      "content_grounded": 0,
+      "training_eligible": 0,
+      "certified": 0
+    }
+  },
+  "coverageCells": 227,
+  "contentGroundedAuthorities": [
+    "ae-moe",
+    "aivo-platform",
+    "gb-eng-dfe",
+    "ng-nerdc",
+    "us-ccss"
+  ],
+  "selectionRequiredCountries": [
+    "AE",
+    "AU",
+    "CA",
+    "DE",
+    "GB",
+    "IN",
+    "US"
+  ],
+  "nationalDefaultCountries": {
+    "BR": "br-mec",
+    "FR": "fr-men",
+    "IE": "ie-ncca",
+    "JP": "jp-mext",
+    "KE": "ke-kicd",
+    "KR": "kr-moe",
+    "MX": "mx-sep",
+    "NG": "ng-nerdc",
+    "NZ": "nz-moe",
+    "PH": "ph-deped",
+    "QA": "qa-moehe",
+    "SA": "sa-moe",
+    "SG": "sg-moe",
+    "ZA": "za-dbe"
+  },
+  "subjectsDeclared": {
+    "ae-moe": [
+      "ela",
+      "math"
+    ],
+    "aivo-platform": [
+      "art",
+      "coding",
+      "engineering",
+      "executive-function",
+      "geography",
+      "life",
+      "math",
+      "music",
+      "physical-education",
+      "reading",
+      "science",
+      "social",
+      "social-studies",
+      "speech",
+      "world-languages",
+      "writing"
+    ],
+    "gb-eng-dfe": [
+      "ela",
+      "math"
+    ],
+    "ng-nerdc": [
+      "ela",
+      "math"
+    ],
+    "us-ccss": [
+      "ela",
+      "math"
+    ]
+  },
+  "subjectsNotEvidencedAuthorities": 130,
+  "multilingualEditions": 43,
+  "singleLanguageEditions": 89,
+  "goldenCases": {
+    "total": 55,
+    "resolved": 24,
+    "unresolvedByReason": {
+      "authority_not_selectable": 1,
+      "authority_unknown": 1,
+      "conflicting_assignment": 3,
+      "country_missing": 1,
+      "country_unknown": 1,
+      "district_unknown": 1,
+      "grade_band_unrecognized": 1,
+      "grade_scheme_unmapped": 1,
+      "homeschool_selection_required": 1,
+      "language_selection_required": 5,
+      "language_unavailable": 1,
+      "no_edition_effective": 1,
+      "pinned_version_unknown": 1,
+      "postal_code_malformed": 1,
+      "postal_code_not_mapped": 1,
+      "selection_required": 9,
+      "subdivision_unknown": 1
+    }
+  },
+  "note": "Counts derive from curriculum_authorities.json (registry) and the served catalogue (coverage). 'registered' = exists in the graph and nothing more. subjectsDeclared lists only authorities whose subjects are evidenced; every other authority is subjectsEvidence='not_evidenced'. A multilingual edition never defaults a language (language_selection_required)."
+}

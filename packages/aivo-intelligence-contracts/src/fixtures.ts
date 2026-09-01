@@ -48,6 +48,11 @@ import type {
   VersionPins,
 } from "./refs.js";
 import type { PurposeGrant } from "./privacy.js";
+import {
+  computeObservationEvidenceHash,
+  type BrainStateCommand,
+  type LessonCompletionObservation,
+} from "./mastery-observation.js";
 import type {
   TutorAgentActionCandidate,
   TutorAgentDecision,
@@ -890,6 +895,236 @@ export const holidayPlanFixture: HolidayPlan = {
   },
 };
 
+/** CC-08: observations only — no mastery value anywhere on the payload. */
+const lessonCompletionObservationBody: Omit<LessonCompletionObservation, "evidenceHash"> = {
+  contractVersion: "2",
+  attemptId: "attempt-8f3c1b2a-4d5e-4f60-9a71-0b2c3d4e5f60",
+  sessionId: "11111111-1111-4111-8111-111111111111",
+  learnerId: "22222222-2222-4222-8222-222222222222",
+  tenantId: "33333333-3333-4333-8333-333333333333",
+  contentVersion: `cv1:${"a".repeat(64)}`,
+  curriculumVersionId: "44444444-4444-4444-8444-444444444444",
+  skillGraphVersion: "catalogue:" + "b".repeat(16),
+  timings: {
+    startedAt: "2026-03-01T10:00:00Z",
+    completedAt: "2026-03-01T10:12:30Z",
+    activeMs: 600_000,
+  },
+  observations: [
+    {
+      itemId: "check-1",
+      skillId: "math.3.nf.1",
+      responseKind: "choice",
+      responseKey: "b",
+      correct: true,
+      responseMs: 8_200,
+      capturedAt: "2026-03-01T10:04:10Z",
+      supported: false,
+      hintsUsed: 0,
+    },
+    {
+      itemId: "check-2",
+      skillId: "math.3.nf.1",
+      responseKind: "math",
+      responseKey: "3/4",
+      correct: false,
+      responseMs: 14_900,
+      capturedAt: "2026-03-01T10:09:40Z",
+      supported: true,
+      hintsUsed: 1,
+    },
+  ],
+};
+
+export const lessonCompletionObservationFixture: LessonCompletionObservation = {
+  ...lessonCompletionObservationBody,
+  evidenceHash: computeObservationEvidenceHash(lessonCompletionObservationBody),
+};
+
+export const brainStateCommandFixture: BrainStateCommand = {
+  commandType: "brain.scaffold.apply_evidence",
+  idempotencyKey: "brain-cmd:scaffold:11111111-1111-4111-8111-111111111111",
+  tenantId: "33333333-3333-4333-8333-333333333333",
+  learnerId: "22222222-2222-4222-8222-222222222222",
+  sourceService: "learning-svc",
+  sourceEventId: "11111111-1111-4111-8111-111111111111",
+  observedAt: "2026-03-01T10:12:30Z",
+  expectedStateSeq: 4,
+  payload: {
+    difficultyBand: "on_grade",
+    evidence: [{ skillCode: "math.3.nf.1", attempted: 2, correct: 1, supports: 1 }],
+  },
+};
+
+/* --------------------- Curriculum authority graph (CC-12) -------------- */
+
+import type {
+  CurriculumAuthorityCoverage,
+  CurriculumAuthorityRecord,
+  CurriculumAuthorityResolution,
+  CurriculumUnresolvedAuthority,
+} from "./curriculum-authority.js";
+
+/** England's DfE — a registered authority with one evidenced edition. */
+export const curriculumAuthorityRecordFixture: CurriculumAuthorityRecord = {
+  authorityId: "gb-eng-dfe",
+  displayName: "Department for Education (England)",
+  authorityType: "constituent_nation",
+  jurisdictionPath: ["GB", "GB-ENG"],
+  parentAuthorityId: null,
+  frameworkFamilyId: "gb-eng-nc",
+  frameworkFamilyName: "National Curriculum in England",
+  legacyFrameworkCode: "UK-NC",
+  languages: ["en-GB"],
+  gradeSchemeId: "GB-KS",
+  subjects: ["ela", "math"],
+  subjectsEvidence: "catalogue:packages/content-pack/data/gb/catalogue.json (mathematics, English)",
+  editions: [
+    {
+      versionId: "gb-eng-dfe:nc-2014",
+      authorityId: "gb-eng-dfe",
+      edition: "2014",
+      effectiveFrom: "2014-09-01",
+      effectiveTo: null,
+      supersedesVersionId: null,
+      supersededByVersionId: null,
+      languages: ["en-GB"],
+      gradeSchemeId: "GB-KS",
+      subjects: ["ela", "math"],
+      sourceCardIds: [],
+      evidence: "public_record: National curriculum in England framework document",
+      recordDigest: "sha256:" + "c".repeat(64),
+    },
+  ],
+  syncSourceIds: ["gb-national-curriculum"],
+  sourceCardIds: [],
+  selectable: true,
+  notes: "",
+};
+
+/** Registered-only coverage: the honest default for an authority with no served content. */
+export const curriculumAuthorityCoverageFixture: CurriculumAuthorityCoverage = {
+  authorityId: "us-tx-tea",
+  state: "registered",
+  contentServed: false,
+  trainingEligible: false,
+  certified: false,
+  sourceDiscovered: false,
+  totals: { referenceIngested: 0, crosswalked: 0, contentGrounded: 0, trainingEligible: 0, certified: 0 },
+  cells: [],
+  frameworksServedInJurisdiction: [
+    { frameworkFamilyId: "us-ccss", ownerAuthorityId: "us-ccss", skills: 1129, isOwnFramework: false },
+  ],
+  derivedFrom: { curriculumVersion: "cv-263f9e88052a2d69", graphVersion: "cag-35e7077322667bb3" },
+  note: "Counts derive from the served catalogue. 'registered' means the authority exists in the graph and nothing more.",
+};
+
+/** A resolved lookup: every pin present, coverage derived. */
+export const curriculumAuthorityResolutionFixture: CurriculumAuthorityResolution = {
+  status: "resolved",
+  evidence: "jurisdiction_default",
+  authorityId: "gb-eng-dfe",
+  coverageAuthorityId: "gb-eng-dfe",
+  authorityDisplayName: "Department for Education (England)",
+  authorityType: "constituent_nation",
+  jurisdictionPath: ["GB", "GB-ENG"],
+  frameworkFamilyId: "gb-eng-nc",
+  legacyFrameworkCode: "UK-NC",
+  authorityVersionId: "gb-eng-dfe:nc-2014",
+  edition: "2014",
+  editionEffectiveFrom: "2014-09-01",
+  editionEffectiveTo: null,
+  editionSupersededByVersionId: null,
+  editionEvidence: "public_record: National curriculum in England framework document",
+  language: "en-GB",
+  availableLanguages: ["en-GB"],
+  gradeScheme: { schemeId: "GB-KS", mapped: true },
+  gradePin: { requestedLabel: "Year 1", nativeLabel: "Year 1", normalizedBands: ["K"], entryAge: 5, exitAge: 5 },
+  asOf: "2026-09-01",
+  resolvedJurisdiction: {
+    country: "GB",
+    subdivision: "GB-ENG",
+    subdivisionName: "England",
+    path: ["GB", "GB-ENG"],
+    jurisdictionDefaultAuthorityId: "gb-eng-dfe",
+    districtId: "gb-england",
+    districtName: "England (National Curriculum)",
+  },
+  districtId: "gb-england",
+  districtName: "England (National Curriculum)",
+  coverage: {
+    authorityId: "gb-eng-dfe",
+    state: "content_grounded",
+    contentServed: true,
+    trainingEligible: false,
+    certified: false,
+    sourceDiscovered: true,
+    totals: { referenceIngested: 3, crosswalked: 0, contentGrounded: 3, trainingEligible: 0, certified: 0 },
+    cells: [
+      {
+        authorityId: "gb-eng-dfe",
+        authorityVersionId: "gb-eng-dfe:nc-2014",
+        versionAttribution: "sole_edition",
+        subject: "math",
+        gradeBand: "K",
+        language: null,
+        counts: { referenceIngested: 3, crosswalked: 0, contentGrounded: 3, trainingEligible: 0, certified: 0 },
+        state: "content_grounded",
+      },
+    ],
+    frameworksServedInJurisdiction: [
+      { frameworkFamilyId: "gb-eng-nc", ownerAuthorityId: "gb-eng-dfe", skills: 5, isOwnFramework: true },
+    ],
+    derivedFrom: { curriculumVersion: "cv-263f9e88052a2d69", graphVersion: "cag-35e7077322667bb3" },
+    note: "Counts derive from the served catalogue.",
+  },
+  overridden: [],
+  evidenceConsidered: [{ tier: "jurisdiction_default", path: ["GB", "GB-ENG"], authorityId: "gb-eng-dfe" }],
+  warnings: [],
+  graphVersion: "cag-35e7077322667bb3",
+};
+
+/** An explicit unresolved result: a bare "GB" is four curricula, not one. */
+export const curriculumAuthorityUnresolvedFixture: CurriculumUnresolvedAuthority = {
+  status: "unresolved",
+  reason: "selection_required",
+  selectionRequired: true,
+  candidates: [
+    {
+      authorityId: "gb-eng-dfe",
+      displayName: "Department for Education (England)",
+      authorityType: "constituent_nation",
+      jurisdictionPath: ["GB", "GB-ENG"],
+      frameworkFamilyId: "gb-eng-nc",
+      selectable: true,
+      coverageState: "content_grounded",
+    },
+    {
+      authorityId: "gb-sct-es",
+      displayName: "Education Scotland / Scottish Government",
+      authorityType: "constituent_nation",
+      jurisdictionPath: ["GB", "GB-SCT"],
+      frameworkFamilyId: "gb-sct-cfe",
+      selectable: true,
+      coverageState: "registered",
+    },
+  ],
+  availableLanguages: [],
+  message: "England, Scotland, Wales and Northern Ireland each have their own curriculum.",
+  resolvedJurisdiction: {
+    country: "GB",
+    subdivision: null,
+    subdivisionName: null,
+    path: ["GB"],
+    jurisdictionDefaultAuthorityId: null,
+    districtId: null,
+    districtName: null,
+  },
+  evidenceConsidered: [],
+  warnings: [],
+  graphVersion: "cag-35e7077322667bb3",
+};
+
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
   BrainIdentity: brainIdentityFixture,
@@ -932,4 +1167,9 @@ export const CONTRACT_FIXTURES = {
   ResolvedInstructionalTarget: resolvedInstructionalTargetFixture,
   WhyLessonDescriptor: whyLessonDescriptorFixture,
   HolidayPlan: holidayPlanFixture,
+  LessonCompletionObservation: lessonCompletionObservationFixture,
+  BrainStateCommand: brainStateCommandFixture,
+  CurriculumAuthorityRecord: curriculumAuthorityRecordFixture,
+  CurriculumAuthorityCoverage: curriculumAuthorityCoverageFixture,
+  CurriculumAuthorityResolution: curriculumAuthorityResolutionFixture,
 } as const;

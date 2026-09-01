@@ -22,6 +22,7 @@ Usage::
     python build_snapshot.py            # regenerate the snapshot in place
     python build_snapshot.py --check    # exit 1 if the snapshot is stale
 """
+
 from __future__ import annotations
 
 import argparse
@@ -45,12 +46,8 @@ _SOURCE_DIR = _REPO_ROOT / "packages" / "content-pack" / "data"
 # lower precedence: a normalized seed id that already exists in an official
 # per-jurisdiction source (e.g. the CCSS import) is skipped, never an error —
 # the official import outranks the seed.
-_SEED_CATALOGUE = (
-    _REPO_ROOT / "packages" / "skill-graphs" / "data" / "catalogue.generated.json"
-)
-_PACKAGE_DATA_DIR = (
-    _REPO_ROOT / "services" / "curriculum-svc" / "src" / "curriculum_svc" / "data"
-)
+_SEED_CATALOGUE = _REPO_ROOT / "packages" / "skill-graphs" / "data" / "catalogue.generated.json"
+_PACKAGE_DATA_DIR = _REPO_ROOT / "services" / "curriculum-svc" / "src" / "curriculum_svc" / "data"
 _SNAPSHOT_PATH = _PACKAGE_DATA_DIR / "skill_graphs.json"
 
 # GL-A4-3: the jurisdiction band table, owned by @aivo/scoring and emitted
@@ -143,8 +140,7 @@ def _normalized_bands(native: str, country: str, where: str) -> list[str]:
         return list(scheme.resolve(native).bands)
     except BandLabelNotRecognizedError as exc:
         raise BuildError(
-            f"{where}: grade band '{native}' is not valid under scheme "
-            f"{scheme.code} ({exc})."
+            f"{where}: grade band '{native}' is not valid under scheme {scheme.code} ({exc})."
         ) from exc
 
 
@@ -166,7 +162,7 @@ def _skill_record(s: dict, country: str, source_name: str) -> dict:
 
 
 def _pack_record(framework_code: str, p: dict, country: str, source_name: str) -> dict:
-    return {
+    record = {
         "id": p["id"],
         "title": p.get("title", p["id"]),
         "subject": p["subject"],
@@ -179,6 +175,63 @@ def _pack_record(framework_code: str, p: dict, country: str, source_name: str) -
         "skillIds": list(p.get("skillIds", [])),
         "frameworkCode": p.get("frameworkCode", framework_code),
     }
+    # CC-12: an explicitly declared authority edition is carried through
+    # (and verified by _check_framework_attribution). The key is emitted only
+    # when declared, so sources that predate it compile byte-identically.
+    if p.get("authorityVersionId"):
+        record["authorityVersionId"] = str(p["authorityVersionId"])
+    return record
+
+
+def _check_framework_attribution(packs: dict[str, dict]) -> None:
+    """FAIL-CLOSED (CC-12): refuse a pack whose framework code has no family
+    in the authority graph, whose subject the owning authority does not
+    declare (with evidence), or whose declared edition belongs to another
+    authority / does not cover the subject. Attribution is what turns served
+    content into an honest coverage cell; an unattributable pack must never
+    compile."""
+    from curriculum_svc.authority_graph import get_graph
+
+    graph = get_graph()
+    for pack in packs.values():
+        code = pack.get("frameworkCode", "")
+        family = graph.family_for_legacy_code(code)
+        if family is None:
+            raise BuildError(
+                f"content pack '{pack['id']}': frameworkCode '{code}' names no framework family in "
+                "curriculum_authorities.json — register the authority/family in "
+                "scripts/build_authority_graph.py before shipping content under it."
+            )
+        owner = graph.authority(family.owner_authority_id)
+        subject = pack.get("subject", "")
+        if subject not in owner.subjects:
+            # A served subject the owning authority does not evidence would
+            # be coverage nobody declared. Declare it (with evidence) in
+            # build_authority_graph.py or do not ship the pack.
+            raise BuildError(
+                f"content pack '{pack['id']}': subject '{subject}' is not among the subjects "
+                f"{list(owner.subjects)} that {owner.authority_id} (owner of frameworkCode "
+                f"'{code}') declares — subjectsEvidence: '{owner.subjects_evidence}'."
+            )
+        version_id = pack.get("authorityVersionId")
+        if version_id:
+            edition = graph.get_version(version_id)
+            if edition is None:
+                raise BuildError(
+                    f"content pack '{pack['id']}': authorityVersionId '{version_id}' is not an edition "
+                    "in the authority graph."
+                )
+            if edition.authority_id != family.owner_authority_id:
+                raise BuildError(
+                    f"content pack '{pack['id']}': edition '{version_id}' belongs to "
+                    f"{edition.authority_id}, but frameworkCode '{code}' is owned by "
+                    f"{family.owner_authority_id}."
+                )
+            if subject not in edition.subjects:
+                raise BuildError(
+                    f"content pack '{pack['id']}': edition '{version_id}' does not cover subject "
+                    f"'{subject}' (edition subjects: {list(edition.subjects)})."
+                )
 
 
 def compile_snapshot(source_dir: Path = _SOURCE_DIR) -> dict:
@@ -233,6 +286,13 @@ def compile_snapshot(source_dir: Path = _SOURCE_DIR) -> dict:
         missing = [sid for sid in pack["skillIds"] if sid not in known_skills]
         if missing:
             raise BuildError(f"content pack '{pack['id']}' references unknown skills: {missing}")
+
+    # CC-12: every pack's frameworkCode must name a framework family in the
+    # authority graph, and a declared authorityVersionId must be one of the
+    # owning authority's editions. A code the graph does not know would be
+    # served but attributed to no authority — coverage no learner can be
+    # shown, exactly the served-but-invisible defect GL-A4-3 closed for bands.
+    _check_framework_attribution(packs)
 
     body = {
         "schemaVersion": SCHEMA_VERSION,

@@ -20,6 +20,7 @@ Both stores expose the same interface and build the same immutable
 backend. Writes invalidate a cached read model; ``reload()`` rebuilds it
 from the backing store.
 """
+
 from __future__ import annotations
 
 import copy
@@ -48,8 +49,10 @@ def _bundled_raw() -> dict:
     return json.loads((pkg / "skill_graphs.json").read_text(encoding="utf-8"))
 
 
-# Entity kinds the authoring path can mutate.
-ENTITY_KINDS = ("districts", "skills", "contentPacks", "misconceptions")
+# Entity kinds the authoring path can mutate. ``authorityPins`` (CC-12) are
+# the explicit school / district / homeschool-learner authority assignments
+# the resolver honours; the bundled snapshot carries none.
+ENTITY_KINDS = ("districts", "skills", "contentPacks", "misconceptions", "authorityPins")
 
 
 class CatalogueStore(Protocol):
@@ -75,6 +78,7 @@ class _BaseStore:
             "skills": [],
             "contentPacks": [],
             "misconceptions": [],
+            "authorityPins": [],
         }
         self._cache: Catalogue | None = None
 
@@ -90,6 +94,12 @@ class _BaseStore:
 
     @staticmethod
     def _id_of(kind: str, record: dict) -> str:
+        if kind == "authorityPins" and not record.get("id"):
+            # A pin's identity is its (scope, authority, effective_from)
+            # tuple — derived so two writes of the same pin are one row.
+            from curriculum_svc.catalogue import authority_pin_to_dict, parse_authority_pin
+
+            record["id"] = authority_pin_to_dict(parse_authority_pin(record))["id"]
         rid = record.get("id")
         if not isinstance(rid, str) or not rid:
             raise ValueError(f"{kind} record requires a non-empty 'id'")
@@ -172,8 +182,7 @@ class PostgresCatalogueStore(_BaseStore):
     def reload(self) -> None:
         with self._lock, self._connect() as conn, conn.cursor() as cur:
             cur.execute(
-                "SELECT id, name, state, country, region, zip_codes "
-                "FROM curriculum_jurisdictions"
+                "SELECT id, name, state, country, region, zip_codes FROM curriculum_jurisdictions"
             )
             districts = [
                 {
@@ -212,7 +221,7 @@ class PostgresCatalogueStore(_BaseStore):
 
             cur.execute(
                 "SELECT id, title, subject, grade_band, framework_code, district_ids, "
-                "skill_ids, lifecycle_status, license, retired_at "
+                "skill_ids, lifecycle_status, license, retired_at, authority_version_id "
                 "FROM curriculum_content_packs"
             )
             packs = [
@@ -227,15 +236,40 @@ class PostgresCatalogueStore(_BaseStore):
                     "lifecycleStatus": r[7] or "approved",
                     "license": r[8],
                     "retiredAt": r[9].isoformat() if r[9] else None,
+                    # CC-12: exact edition attribution (migration 0251); NULL = unattributed.
+                    "authorityVersionId": r[10],
                 }
                 for r in cur.fetchall()
             ]
 
+            # CC-12: explicit authority pins (school / district / homeschool
+            # learner), read as the resolver's evidence rows.
+            cur.execute(
+                "SELECT scope_type, scope_id, authority_id, authority_version_id, "
+                "effective_from, effective_to, assigned_by, evidence_ref "
+                "FROM curriculum_authority_pins"
+            )
+            authority_pins = [
+                {
+                    "scopeType": r[0],
+                    "scopeId": r[1],
+                    "authorityId": r[2],
+                    "authorityVersionId": r[3],
+                    "effectiveFrom": r[4].isoformat() if r[4] else None,
+                    "effectiveTo": r[5].isoformat() if r[5] else None,
+                    "assignedBy": r[6],
+                    "evidenceRef": r[7],
+                }
+                for r in cur.fetchall()
+            ]
+            from curriculum_svc.catalogue import authority_pin_to_dict, parse_authority_pin
+
+            for pin in authority_pins:
+                pin["id"] = authority_pin_to_dict(parse_authority_pin(pin))["id"]
+
             # GL-A4-6: school/class/learner overlay bindings, attached to
             # their pack so the read model resolves narrowest-wins.
-            cur.execute(
-                "SELECT pack_id, scope_type, scope_id FROM curriculum_pack_overlays"
-            )
+            cur.execute("SELECT pack_id, scope_type, scope_id FROM curriculum_pack_overlays")
             overlays_by_pack: dict[str, list[dict]] = {}
             for pack_id, scope_type, scope_id in cur.fetchall():
                 overlays_by_pack.setdefault(pack_id, []).append(
@@ -260,22 +294,19 @@ class PostgresCatalogueStore(_BaseStore):
                 }
                 for r in cur.fetchall()
             ]
-            cur.execute(
-                "SELECT skill_id, misconception_id FROM curriculum_skill_misconceptions"
-            )
+            cur.execute("SELECT skill_id, misconception_id FROM curriculum_skill_misconceptions")
             misconceptions_by_skill: dict[str, list[str]] = {}
             for skill_id, misconception_id in cur.fetchall():
                 misconceptions_by_skill.setdefault(skill_id, []).append(misconception_id)
             for skill in skills:
-                skill["misconceptionIds"] = sorted(
-                    misconceptions_by_skill.get(skill["id"], [])
-                )
+                skill["misconceptionIds"] = sorted(misconceptions_by_skill.get(skill["id"], []))
 
             self._raw = {
                 "districts": districts,
                 "skills": skills,
                 "contentPacks": packs,
                 "misconceptions": misconceptions,
+                "authorityPins": authority_pins,
             }
             self._invalidate()
 
@@ -289,6 +320,8 @@ class PostgresCatalogueStore(_BaseStore):
                 self._upsert_skill(cur, record)
             elif kind == "misconceptions":
                 self._upsert_misconception(cur, record)
+            elif kind == "authorityPins":
+                self._upsert_pin(cur, record)
             else:
                 self._upsert_pack(cur, record)
             conn.commit()
@@ -297,24 +330,77 @@ class PostgresCatalogueStore(_BaseStore):
     def delete(self, kind: str, record_id: str) -> bool:
         if kind not in ENTITY_KINDS:
             raise ValueError(f"unknown entity kind: {kind}")
-        table = {
-            "districts": "curriculum_jurisdictions",
-            "skills": "curriculum_skills",
-            "contentPacks": "curriculum_content_packs",
-            "misconceptions": "curriculum_misconceptions",
-        }[kind]
         with self._lock, self._connect() as conn, conn.cursor() as cur:
-            if kind == "skills":
-                cur.execute(
-                    "DELETE FROM curriculum_skill_prereqs WHERE skill_id = %s OR prereq_skill_id = %s",
-                    (record_id, record_id),
-                )
-            cur.execute(f"DELETE FROM {table} WHERE id = %s", (record_id,))  # noqa: S608 (table from fixed map)
-            removed = cur.rowcount > 0
+            if kind == "authorityPins":
+                removed = self._delete_pin(cur, record_id)
+            else:
+                table = {
+                    "districts": "curriculum_jurisdictions",
+                    "skills": "curriculum_skills",
+                    "contentPacks": "curriculum_content_packs",
+                    "misconceptions": "curriculum_misconceptions",
+                }[kind]
+                if kind == "skills":
+                    cur.execute(
+                        "DELETE FROM curriculum_skill_prereqs WHERE skill_id = %s OR prereq_skill_id = %s",
+                        (record_id, record_id),
+                    )
+                cur.execute(f"DELETE FROM {table} WHERE id = %s", (record_id,))  # noqa: S608 (table from fixed map)
+                removed = cur.rowcount > 0
             conn.commit()
         if removed:
             self.reload()
         return removed
+
+    # -- CC-12 authority pins --
+    @staticmethod
+    def _upsert_pin(cur, record: dict) -> None:
+        from curriculum_svc.catalogue import parse_authority_pin
+
+        pin = parse_authority_pin(record)
+        # The unique index is on COALESCE(effective_from, DATE '1970-01-01') so
+        # an undated pin is one row; NULL is stored as NULL and reads back as
+        # None, which keeps the derived id identical to the in-memory store.
+        cur.execute(
+            "INSERT INTO curriculum_authority_pins "
+            "(scope_type, scope_id, authority_id, authority_version_id, effective_from, "
+            "effective_to, assigned_by, evidence_ref) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
+            "ON CONFLICT (scope_type, scope_id, authority_id, "
+            "(COALESCE(effective_from, DATE '1970-01-01'))) DO UPDATE SET "
+            "authority_version_id = EXCLUDED.authority_version_id, "
+            "effective_to = EXCLUDED.effective_to, assigned_by = EXCLUDED.assigned_by, "
+            "evidence_ref = EXCLUDED.evidence_ref",
+            (
+                pin.scope_type,
+                pin.scope_id,
+                pin.authority_id,
+                pin.authority_version_id,
+                pin.effective_from,
+                pin.effective_to,
+                pin.assigned_by,
+                pin.evidence_ref,
+            ),
+        )
+
+    @staticmethod
+    def _delete_pin(cur, record_id: str) -> bool:
+        # Derived id "<scope_type>:<scope_id>:<authority_id>:<effective_from|''>";
+        # scope ids may contain ':' (namespaced learner ids), so the parser
+        # anchors on the outer segments rather than splitting on every colon.
+        from curriculum_svc.catalogue import parse_authority_pin_id
+
+        try:
+            scope_type, scope_id, authority_id, effective_from = parse_authority_pin_id(record_id)
+        except ValueError:
+            return False
+        cur.execute(
+            "DELETE FROM curriculum_authority_pins WHERE scope_type = %s AND scope_id = %s "
+            "AND authority_id = %s AND COALESCE(effective_from, DATE '1970-01-01') = "
+            "COALESCE(%s::date, DATE '1970-01-01')",
+            (scope_type, scope_id, authority_id, effective_from),
+        )
+        return cur.rowcount > 0
 
     # -- per-entity SQL (psycopg adapts list -> array/jsonb) --
     @staticmethod
@@ -405,13 +491,14 @@ class PostgresCatalogueStore(_BaseStore):
         cur.execute(
             "INSERT INTO curriculum_content_packs "
             "(id, title, subject, grade_band, framework_code, district_ids, skill_ids, "
-            "lifecycle_status, license, retired_at, retired_by) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
+            "lifecycle_status, license, retired_at, retired_by, authority_version_id) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s) "
             "ON CONFLICT (id) DO UPDATE SET title = EXCLUDED.title, subject = EXCLUDED.subject, "
             "grade_band = EXCLUDED.grade_band, framework_code = EXCLUDED.framework_code, "
             "district_ids = EXCLUDED.district_ids, skill_ids = EXCLUDED.skill_ids, "
             "lifecycle_status = EXCLUDED.lifecycle_status, license = EXCLUDED.license, "
-            "retired_at = EXCLUDED.retired_at, retired_by = EXCLUDED.retired_by",
+            "retired_at = EXCLUDED.retired_at, retired_by = EXCLUDED.retired_by, "
+            "authority_version_id = EXCLUDED.authority_version_id",
             (
                 p["id"],
                 p.get("title", p["id"]),
@@ -424,6 +511,8 @@ class PostgresCatalogueStore(_BaseStore):
                 p.get("license"),
                 p.get("retiredAt"),
                 p.get("retiredBy"),
+                # CC-12: exact edition attribution; NULL stays unattributed.
+                p.get("authorityVersionId") or None,
             ),
         )
         # GL-A4-6: overlays are replaced wholesale with the pack's declared
@@ -431,9 +520,7 @@ class PostgresCatalogueStore(_BaseStore):
         # content edit never silently unbinds a school/class/learner.
         overlays = p.get("overlays")
         if overlays is not None:
-            cur.execute(
-                "DELETE FROM curriculum_pack_overlays WHERE pack_id = %s", (p["id"],)
-            )
+            cur.execute("DELETE FROM curriculum_pack_overlays WHERE pack_id = %s", (p["id"],))
             for overlay in overlays:
                 cur.execute(
                     "INSERT INTO curriculum_pack_overlays (pack_id, scope_type, scope_id) "

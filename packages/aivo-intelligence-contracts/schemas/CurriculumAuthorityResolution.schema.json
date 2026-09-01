@@ -1,0 +1,710 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.4.0/CurriculumAuthorityResolution.schema.json",
+  "contractVersion": "1.4.0",
+  "$ref": "#/definitions/CurriculumAuthorityResolution",
+  "definitions": {
+    "CurriculumAuthorityResolution": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "resolved"
+            },
+            "evidence": {
+              "type": "string",
+              "enum": [
+                "pinned_version",
+                "school_pin",
+                "district_pin",
+                "district_catalogue",
+                "parent_selection",
+                "learner_pin",
+                "jurisdiction_default",
+                "national_default"
+              ]
+            },
+            "authorityId": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "coverageAuthorityId": {
+              "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/authorityId"
+            },
+            "authorityDisplayName": {
+              "type": "string",
+              "minLength": 1
+            },
+            "authorityType": {
+              "type": "string",
+              "enum": [
+                "national",
+                "federal_context",
+                "constituent_nation",
+                "state",
+                "province",
+                "territory",
+                "land",
+                "emirate",
+                "board",
+                "district",
+                "consortium",
+                "coordination",
+                "regulator",
+                "school_framework",
+                "homeschool",
+                "platform"
+              ]
+            },
+            "jurisdictionPath": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$"
+              },
+              "maxItems": 2
+            },
+            "frameworkFamilyId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "legacyFrameworkCode": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "authorityVersionId": {
+              "type": "string",
+              "minLength": 3
+            },
+            "edition": {
+              "type": "string",
+              "minLength": 1
+            },
+            "editionEffectiveFrom": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "editionEffectiveTo": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/editionEffectiveFrom/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "editionSupersededByVersionId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "editionEvidence": {
+              "type": "string"
+            },
+            "language": {
+              "type": "string",
+              "minLength": 2
+            },
+            "availableLanguages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 2
+              },
+              "minItems": 1
+            },
+            "gradeScheme": {
+              "type": "object",
+              "properties": {
+                "schemeId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "mapped": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "schemeId",
+                "mapped"
+              ],
+              "additionalProperties": false
+            },
+            "gradePin": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "requestedLabel": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "nativeLabel": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "normalizedBands": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "minItems": 1
+                    },
+                    "entryAge": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 99
+                    },
+                    "exitAge": {
+                      "type": "integer",
+                      "minimum": 3,
+                      "maximum": 99
+                    }
+                  },
+                  "required": [
+                    "requestedLabel",
+                    "nativeLabel",
+                    "normalizedBands",
+                    "entryAge",
+                    "exitAge"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "asOf": {
+              "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/editionEffectiveFrom/anyOf/0"
+            },
+            "resolvedJurisdiction": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "country": {
+                      "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/jurisdictionPath/items"
+                    },
+                    "subdivision": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/jurisdictionPath/items"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "subdivisionName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "path": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/jurisdictionPath/items"
+                      },
+                      "maxItems": 2
+                    },
+                    "jurisdictionDefaultAuthorityId": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/authorityId"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "districtId": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "districtName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "country",
+                    "subdivision",
+                    "subdivisionName",
+                    "path",
+                    "jurisdictionDefaultAuthorityId",
+                    "districtId",
+                    "districtName"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "districtId": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "districtName": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "coverage": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "authorityId": {
+                      "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/authorityId"
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "registered",
+                        "source_discovered",
+                        "reference_ingested",
+                        "crosswalked",
+                        "content_grounded",
+                        "training_eligible",
+                        "certified"
+                      ]
+                    },
+                    "contentServed": {
+                      "type": "boolean"
+                    },
+                    "trainingEligible": {
+                      "type": "boolean"
+                    },
+                    "certified": {
+                      "type": "boolean"
+                    },
+                    "sourceDiscovered": {
+                      "type": "boolean"
+                    },
+                    "totals": {
+                      "type": "object",
+                      "properties": {
+                        "referenceIngested": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "crosswalked": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "contentGrounded": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "trainingEligible": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "certified": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "referenceIngested",
+                        "crosswalked",
+                        "contentGrounded",
+                        "trainingEligible",
+                        "certified"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "cells": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "authorityId": {
+                            "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/authorityId"
+                          },
+                          "authorityVersionId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "versionAttribution": {
+                            "type": "string",
+                            "enum": [
+                              "sole_edition",
+                              "declared",
+                              "unattributed"
+                            ]
+                          },
+                          "subject": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "gradeBand": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "language": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "counts": {
+                            "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/coverage/anyOf/0/properties/totals"
+                          },
+                          "state": {
+                            "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/coverage/anyOf/0/properties/state"
+                          }
+                        },
+                        "required": [
+                          "authorityId",
+                          "authorityVersionId",
+                          "versionAttribution",
+                          "subject",
+                          "gradeBand",
+                          "language",
+                          "counts",
+                          "state"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "frameworksServedInJurisdiction": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "frameworkFamilyId": {
+                            "type": "string",
+                            "minLength": 1
+                          },
+                          "ownerAuthorityId": {
+                            "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/authorityId"
+                          },
+                          "skills": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "isOwnFramework": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "frameworkFamilyId",
+                          "ownerAuthorityId",
+                          "skills",
+                          "isOwnFramework"
+                        ],
+                        "additionalProperties": false
+                      }
+                    },
+                    "derivedFrom": {
+                      "type": "object",
+                      "properties": {
+                        "curriculumVersion": {
+                          "type": "string"
+                        },
+                        "graphVersion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "curriculumVersion",
+                        "graphVersion"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "authorityId",
+                    "state",
+                    "contentServed",
+                    "trainingEligible",
+                    "certified",
+                    "sourceDiscovered",
+                    "totals",
+                    "cells",
+                    "frameworksServedInJurisdiction",
+                    "derivedFrom",
+                    "note"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "overridden": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tier": {
+                    "type": "string"
+                  },
+                  "authorityId": {
+                    "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/authorityId"
+                  },
+                  "why": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "tier",
+                  "authorityId",
+                  "why"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "evidenceConsidered": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "tier": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "authorityId": {
+                    "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/authorityId"
+                  },
+                  "scopeId": {
+                    "type": "string"
+                  },
+                  "districtId": {
+                    "type": "string"
+                  },
+                  "frameworks": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "path": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/jurisdictionPath/items"
+                    }
+                  }
+                },
+                "required": [
+                  "tier"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "graphVersion": {
+              "type": "string",
+              "pattern": "^cag-[0-9a-f]{16}$"
+            }
+          },
+          "required": [
+            "status",
+            "evidence",
+            "authorityId",
+            "coverageAuthorityId",
+            "authorityDisplayName",
+            "authorityType",
+            "jurisdictionPath",
+            "frameworkFamilyId",
+            "legacyFrameworkCode",
+            "authorityVersionId",
+            "edition",
+            "editionEffectiveFrom",
+            "editionEffectiveTo",
+            "editionSupersededByVersionId",
+            "editionEvidence",
+            "language",
+            "availableLanguages",
+            "gradeScheme",
+            "gradePin",
+            "asOf",
+            "resolvedJurisdiction",
+            "districtId",
+            "districtName",
+            "coverage",
+            "overridden",
+            "evidenceConsidered",
+            "warnings",
+            "graphVersion"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "status": {
+              "type": "string",
+              "const": "unresolved"
+            },
+            "reason": {
+              "type": "string",
+              "enum": [
+                "country_missing",
+                "country_unknown",
+                "subdivision_unknown",
+                "selection_required",
+                "homeschool_selection_required",
+                "postal_code_malformed",
+                "postal_code_not_mapped",
+                "district_unknown",
+                "district_multiple_frameworks",
+                "authority_unknown",
+                "authority_not_selectable",
+                "conflicting_assignment",
+                "pinned_version_unknown",
+                "no_edition_effective",
+                "edition_ambiguous",
+                "language_unavailable",
+                "language_selection_required",
+                "grade_scheme_unmapped",
+                "grade_band_unrecognized"
+              ]
+            },
+            "selectionRequired": {
+              "type": "boolean"
+            },
+            "candidates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "authorityId": {
+                    "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/authorityId"
+                  },
+                  "displayName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "authorityType": {
+                    "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/authorityType"
+                  },
+                  "jurisdictionPath": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/jurisdictionPath/items"
+                    },
+                    "maxItems": 2
+                  },
+                  "frameworkFamilyId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "selectable": {
+                    "type": "boolean"
+                  },
+                  "coverageState": {
+                    "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/coverage/anyOf/0/properties/state"
+                  }
+                },
+                "required": [
+                  "authorityId",
+                  "displayName",
+                  "authorityType",
+                  "jurisdictionPath",
+                  "frameworkFamilyId",
+                  "selectable",
+                  "coverageState"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "availableLanguages": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 2
+              }
+            },
+            "message": {
+              "type": "string",
+              "minLength": 1
+            },
+            "resolvedJurisdiction": {
+              "anyOf": [
+                {
+                  "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/resolvedJurisdiction/anyOf/0"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "evidenceConsidered": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/CurriculumAuthorityResolution/anyOf/0/properties/evidenceConsidered/items"
+              }
+            },
+            "warnings": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "graphVersion": {
+              "type": "string",
+              "pattern": "^cag-[0-9a-f]{16}$"
+            }
+          },
+          "required": [
+            "status",
+            "reason",
+            "selectionRequired",
+            "candidates",
+            "availableLanguages",
+            "message",
+            "resolvedJurisdiction",
+            "evidenceConsidered",
+            "warnings",
+            "graphVersion"
+          ],
+          "additionalProperties": false
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

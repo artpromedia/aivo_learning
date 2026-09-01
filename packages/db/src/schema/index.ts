@@ -123,3 +123,5 @@ export * from "./sped-iep-agent.js";
 export * from "./sped-iep-ops.js";
 export * from "./sped-iep-migration.js";
 export * from "./iep-documents.js";
+export * from "./mastery-write-authority.js";
+export * from "./curriculum-authority.js";
