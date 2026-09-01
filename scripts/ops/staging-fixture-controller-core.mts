@@ -691,13 +691,32 @@ export function scanForSecretLeaks(serialized: string, env: Record<string, strin
  * always sits on non-alphanumeric boundaries and is still refused.
  */
 function secretAppearsInSerialization(serialized: string, value: string): boolean {
+  return secretTokenIndex(serialized, value) !== -1;
+}
+
+/**
+ * UUID-shaped spans are blinded (same length, index-stable) before the
+ * short-digit scan: a v4 uuid's third group always starts with "4", so any
+ * learner PIN beginning with 4 matches a leaseId group about once per 4096
+ * uuids — hyphen-delimited, so boundary checks alone cannot tell it from a
+ * real `pin-4321`. Digits inside a random uuid are the uuid's, not the PIN.
+ * Long/non-digit secrets still scan the raw serialization: a leased token
+ * that IS a uuid appearing verbatim must stay a refusal.
+ */
+const UUID_SHAPE_RE = /[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/g;
+
+/** Index of the occurrence that counts as a leak (see above), or -1. */
+export function secretTokenIndex(serialized: string, value: string): number {
   const shortDigitSecret = value.length <= 7 && /^[0-9]+$/.test(value);
-  if (!shortDigitSecret) return serialized.includes(value);
+  if (!shortDigitSecret) return serialized.indexOf(value);
+  // Blind with an alphanumeric filler: digit matches cannot occur inside the
+  // span, and text flush against a uuid keeps its original boundary reading.
+  const scanSpace = serialized.replace(UUID_SHAPE_RE, (m) => "u".repeat(m.length));
   const isAlnum = (ch: string | undefined) => ch !== undefined && /[0-9A-Za-z]/.test(ch);
-  for (let idx = serialized.indexOf(value); idx !== -1; idx = serialized.indexOf(value, idx + 1)) {
-    if (!isAlnum(serialized[idx - 1]) && !isAlnum(serialized[idx + value.length])) return true;
+  for (let idx = scanSpace.indexOf(value); idx !== -1; idx = scanSpace.indexOf(value, idx + 1)) {
+    if (!isAlnum(scanSpace[idx - 1]) && !isAlnum(scanSpace[idx + value.length])) return idx;
   }
-  return false;
+  return -1;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -3371,8 +3390,24 @@ export async function runController(opts: ControllerOptions, deps: ControllerDep
     if (value && value.length >= 4 && serializedManifest.includes(value)) leaks.push(`leased:${name}`);
   }
   if (leaks.length > 0) {
+    // Name WHERE each leak sits — with every known secret value masked — so a
+    // refusal is diagnosable instead of an opaque verdict. Nothing secret is
+    // echoed: the snippet passes through the same masking as the scan inputs.
+    const allSecretValues = [...Object.values(env), ...Object.values(leasedSecrets)].filter(
+      (v): v is string => typeof v === "string" && v.length >= 4,
+    );
+    const details = leaks.map((name) => {
+      const raw = name.startsWith("leased:") ? leasedSecrets[name.slice("leased:".length)] : env[name];
+      if (!raw) return `${name}: (value unavailable)`;
+      const tokenAt = secretTokenIndex(serializedManifest, raw);
+      const at = tokenAt !== -1 ? tokenAt : serializedManifest.indexOf(raw);
+      if (at < 0) return `${name}: (occurrence not re-locatable)`;
+      let ctx = serializedManifest.slice(Math.max(0, at - 60), Math.min(serializedManifest.length, at + raw.length + 60));
+      for (const v of allSecretValues) ctx = ctx.split(v).join("∎".repeat(v.length));
+      return `${name} at char ${at}: …${ctx.replace(/\n/g, "\\n")}…`;
+    });
     throw new Error(
-      `SECRET LEAK REFUSAL: serialized manifest contains the value of secret env var(s) [${leaks.join(", ")}] — refusing to emit it`,
+      `SECRET LEAK REFUSAL: serialized manifest contains the value of secret env var(s) [${leaks.join(", ")}] — refusing to emit it\n  ${details.join("\n  ")}`,
     );
   }
 

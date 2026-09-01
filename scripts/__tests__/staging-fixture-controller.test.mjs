@@ -1004,6 +1004,10 @@ test("a short digit PIN inside a longer digit or hex run is the surrounding valu
   // digits belong to the surrounding value:
   assert.deepEqual(scanForSecretLeaks('{"expiresAtMs":1756694321123}', env), []);
   assert.deepEqual(scanForSecretLeaks('{"hash":"sha256:9f4321ab"}', env), []);
+  // A v4 uuid's third group always starts with "4": a whole hyphen-delimited
+  // group equal to the PIN is the uuid's own randomness, never the PIN
+  // (plan-job refusal on run 33472355742's leaseId).
+  assert.deepEqual(scanForSecretLeaks('{"leaseId":"708a6ff4-c281-4321-883b-75035eba5381"}', env), []);
   // The SAME digits standing alone are still a refused leak, wherever they sit:
   assert.deepEqual(scanForSecretLeaks('{"pin":"4321"}', env), ["MAESTRO_LEARNER_PIN"]);
   assert.deepEqual(scanForSecretLeaks('{"note":"PIN=4321"}', env), ["MAESTRO_LEARNER_PIN"]);
