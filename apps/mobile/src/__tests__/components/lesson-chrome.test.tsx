@@ -319,7 +319,7 @@ test("response-method switches land on the learner-analytics plane as from → t
 // ---------------------------------------------------------------------------
 
 test("phone top-bar roadmap: six stages with state-bearing labels + the current stage named", () => {
-  render(<StageRoadmap variant="top" stageIndex={1} tutor={tutor} />);
+  render(<StageRoadmap variant="top" stageIndex={1} tutor={tutor} started />);
   expect(screen.getByTestId("lesson-roadmap-top")).toBeTruthy();
   // Done/current/upcoming states are announced, never color-only.
   expect(screen.getByLabelText("Get Ready: done", Q)).toBeTruthy();
@@ -330,7 +330,9 @@ test("phone top-bar roadmap: six stages with state-bearing labels + the current 
 });
 
 test("tablet side rail: 'My lesson' header, the six long stage names, and the stage footer", () => {
-  render(<StageRoadmap variant="side" stageIndex={3} tutor={tutor} />);
+  // `started` (invariant W1): the "Stage n of 6" numeral footer this test
+  // asserts exists only after START_LESSON — the welcome rail hides it.
+  render(<StageRoadmap variant="side" stageIndex={3} tutor={tutor} started />);
   expect(screen.getByTestId("lesson-roadmap-side")).toBeTruthy();
   expect(screen.getByText("My lesson")).toBeTruthy();
   for (const label of ["Get Ready", "Learn", "Try Together", "Practice", "Show What You Know", "Reflect"]) {

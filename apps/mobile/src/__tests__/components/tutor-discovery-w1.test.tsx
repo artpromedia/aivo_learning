@@ -109,7 +109,12 @@ test("Standard profile: intent chips show, catalog is open, registry order is au
   // No collapse button — the Standard catalog is open.
   expect(screen.queryByTestId("tutors-show-all")).toBeNull();
   // Registry order (sage before nova) wins over the entitlement list order.
-  const cards = screen.getAllByTestId(/^tutors-card-/);
+  // Card CONTAINERS only: each card also carries a tutors-card-<id>-unlocked/
+  // -locked entitlement-state id on its verb line (tutorCardEntitlementTestId,
+  // WS2), which shares the prefix and must not count as a card here.
+  const cards = screen
+    .getAllByTestId(/^tutors-card-/)
+    .filter((c) => !/-(?:unlocked|locked)$/.test(String(c.props.testID)));
   expect(cards[0].props.testID).toBe("tutors-card-sage");
   expect(cards[1].props.testID).toBe("tutors-card-nova");
 });
