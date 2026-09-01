@@ -45,6 +45,7 @@
     "@aivo/security": "workspace:*",
     "@aivo/stage-engine": "workspace:*",
     "@aivo/state-contract": "workspace:*",
+    "@aivo/ui-state-contracts": "workspace:*",
     "@anthropic-ai/sdk": "^0.39.0",
     "@azure/msal-browser": "^5.17.0",
     "@clerk/nextjs": "7.7.6",
