@@ -186,7 +186,7 @@ mutableLeases:
   # window, so a concurrent run — another PR, the nightly, a manual
   # provision — can neither reset nor consume state a live lane depends on.
   # This is the interim lease-pool control (option B); the target state is
-  # per-run isolated identities (docs/mobile-app/26-fixture-lease-authority.md).
+  # per-run isolated identities (docs/mobile-app/28-fixture-lease-authority.md).
   resources:
     - subjects:learner.alpha
     - parent.billing
