@@ -1,5 +1,20 @@
-import { test, expect, type BrowserContext, type Page, type Route } from "@playwright/test";
+import {
+  test,
+  expect,
+  request as apiRequest,
+  type BrowserContext,
+  type Page,
+  type Route,
+} from "@playwright/test";
 import { mintCookie, type Role } from "../../utils/session";
+import {
+  TEACHER_PARITY_TEACHER,
+  applyLocaleCacheCookie,
+  describeLocaleState,
+  harnessBaseURL,
+  pinAccountLocale,
+  type AccountLanguageState,
+} from "../../utils/locale-fixture";
 
 /**
  * WS5 — web teacher parity journeys (design boards 1b/1c/1d, AC-01..AC-13).
@@ -22,12 +37,67 @@ import { mintCookie, type Role } from "../../utils/session";
  *      resolver reseed, max-points ack, dirty guards. This pins the CLIENT
  *      side of the contract; the server side is pinned by
  *      services/family-svc/test/teacher-parity-concurrency.test.ts.
+ *
+ * Every assertion below names an ENGLISH string, so this suite OWNS its English
+ * precondition rather than assuming it. `beforeAll` establishes `en` for the
+ * teacher-parity actor through the real account-language contract and refuses to
+ * continue unless the server itself reports `effective.uiLocale === "en"`; only
+ * then does each context get the `aivo_locale=en` cache cookie. Before that gate
+ * existed the suite inherited whatever the last locale test had written: the
+ * account-language tier outranks the cookie in `EffectiveLanguageResolver`, so a
+ * Spanish row six shards upstream rendered these pages in Spanish and ten of the
+ * eleven tests failed on English selectors that were never wrong
+ * (docs/e2e/teacher-locale-contamination-reproduction.md).
+ *
+ * The selectors stay English-only on purpose. Accepting either language would
+ * make the suite pass while proving nothing about which language a teacher
+ * actually sees.
  */
 
 const SESSION = "aivo_session";
+
+/**
+ * The English precondition, proven once per worker before any navigation.
+ *
+ * Held as the SERVER's answer, not a boolean: `applyLocaleCacheCookie` re-checks it before
+ * writing the cache cookie, so a cookie can never be minted against a record that says
+ * something else.
+ */
+let englishPrecondition: AccountLanguageState | null = null;
+
+test.beforeAll(async () => {
+  const api = await apiRequest.newContext({ baseURL: harnessBaseURL() });
+  try {
+    englishPrecondition = await pinAccountLocale(
+      api,
+      TEACHER_PARITY_TEACHER,
+      "en",
+      "teacher-parity.ui",
+    );
+  } finally {
+    await api.dispose();
+  }
+});
+
 async function signInAs(context: BrowserContext, baseURL: string, role: Role): Promise<void> {
-  const [name, value] = mintCookie(role).split("=");
+  // Explicit for the teacher: this suite's actor identity is the thing a locale-mutation
+  // test must not share, so it is named here rather than defaulted from the seeded roster.
+  const cookie = role === "teacher" ? mintCookie(role, TEACHER_PARITY_TEACHER.userId) : mintCookie(role);
+  const [name, value] = cookie.split("=");
   await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const }]);
+
+  if (role !== "teacher") return;
+  if (!englishPrecondition) {
+    throw new Error("teacher-parity ran without its English precondition — beforeAll did not complete");
+  }
+  if (englishPrecondition.effectiveUiLocale !== "en") {
+    // Redacted: actor id and locale codes only, never the cookie that was just minted.
+    throw new Error(
+      `teacher-parity precondition disagrees with canonical state — ` +
+        describeLocaleState(TEACHER_PARITY_TEACHER, englishPrecondition),
+    );
+  }
+  await applyLocaleCacheCookie(context, baseURL, "en", englishPrecondition, TEACHER_PARITY_TEACHER);
 }
 
 /* ------------------------------------------------------------------ */
