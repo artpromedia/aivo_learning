@@ -20,8 +20,10 @@ The object-store transport is injectable; CI proves every path with a
 local directory standing in for the store. A real sync without
 credentials reports BLOCKED_REAL_ENV with the exact operator command.
 """
+
 from __future__ import annotations
 
+import contextlib
 import json
 import shutil
 import sys
@@ -55,10 +57,9 @@ def _purge_partial(dest: Path) -> str | None:
     # Directories need the EXECUTE bit back as well: without +x, POSIX cannot
     # descend into them and the rmtree below fails.
     for child in [*sorted(dest.rglob("*"), reverse=True), dest]:
-        try:
+        # Best effort per node; the rmtree below is the verdict.
+        with contextlib.suppress(OSError):
             child.chmod(0o700 if child.is_dir() else 0o600)
-        except OSError:  # best effort per node; the rmtree below is the verdict
-            pass
     try:
         shutil.rmtree(dest)
     except OSError as exc:
@@ -134,7 +135,7 @@ class S3ObjectStore:
         for page in paginator.paginate(Bucket=self.bucket, Prefix=prefix):
             for obj in page.get("Contents", []):
                 found = True
-                rel = obj["Key"][len(prefix):]
+                rel = obj["Key"][len(prefix) :]
                 target = dest / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
                 client.download_file(self.bucket, obj["Key"], str(target))

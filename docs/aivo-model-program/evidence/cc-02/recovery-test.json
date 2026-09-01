@@ -1,0 +1,26 @@
+{
+  "at": "2026-09-01T22:56:10Z",
+  "cancelResumeProven": false,
+  "checklistSection": "\u00a74/\u00a78",
+  "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase write --checkpoint-dir <checkpoint-dir> --out <evidence>/storage-persistence.json && <restart the Pod/container with the approved method> && python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart --checkpoint-dir <checkpoint-dir> --out <evidence>/storage-persistence.json && bash infra/runpod/scripts/run_pod_qualification.sh --phase post-restart --steps recovery",
+  "detail": "restart/resume recovery needs the real Pod (no Pod here); probe state present=True",
+  "hostRole": "local-rehearsal",
+  "kind": "runpod-qualification-step",
+  "operatorCommands": [
+    "python3 infra/runpod/scripts/storage_persistence_test.py --phase write --checkpoint-dir <checkpoint-dir> --out <evidence>/storage-persistence.json",
+    "<restart the Pod/container with the approved method>",
+    "python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart --checkpoint-dir <checkpoint-dir> --out <evidence>/storage-persistence.json",
+    "bash infra/runpod/scripts/run_pod_qualification.sh --phase post-restart --steps recovery"
+  ],
+  "restartObserved": false,
+  "signature": null,
+  "smokeStatus": "BLOCKED_REAL_ENV",
+  "status": "BLOCKED_REAL_ENV",
+  "step": "recovery",
+  "storagePhaseStatuses": {
+    "round-trip": "BLOCKED_REAL_ENV",
+    "self-test": "PASS",
+    "write": "HOLD"
+  },
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+}

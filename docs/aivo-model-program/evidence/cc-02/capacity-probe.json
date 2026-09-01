@@ -1,0 +1,61 @@
+{
+  "at": "2026-09-01T22:56:07Z",
+  "checklistSection": "\u00a77",
+  "command": "python3 ml/scripts/capacity_probe.py --snapshot-config ml/tests/fixtures/probe-snapshot-config.json --quantization nf4 --mode sft --context-length 16384 --batch-size 1 --grad-accum 8 --adapter-params 40000000",
+  "detail": "no CUDA device available; the allocation test cannot run here; estimate only, not evidence",
+  "estimatedOnly": true,
+  "hostRole": "local-rehearsal",
+  "kind": "runpod-qualification-step",
+  "probeExitCode": 1,
+  "probeReport": {
+    "allocationTest": {
+      "outcome": "BLOCKED_REAL_ENV",
+      "reason": "no CUDA device available; the allocation test cannot run here"
+    },
+    "componentsBytes": {
+      "activations": 587202560,
+      "gradients": 80000000,
+      "kvCacheAtFullContext": 2684354560,
+      "logits": 1228800000,
+      "optimizerStates": 480000000,
+      "weights": 5474304000
+    },
+    "estimatedPeakBytes": 7850306560,
+    "kind": "ESTIMATE",
+    "note": "arithmetic estimate from the model config; only a real allocation test on a real GPU verifies it",
+    "profiles": {
+      "a100-pcie-80gb": {
+        "displayName": "A100 PCIe 80GB",
+        "headroomBytes": 71177091686,
+        "usableBytes": 79027398246,
+        "verdict": "FITS_ESTIMATED"
+      },
+      "rtx-6000-ada-48gb": {
+        "displayName": "RTX 6000 Ada 48GB",
+        "headroomBytes": 39566132387,
+        "usableBytes": 47416438947,
+        "verdict": "FITS_ESTIMATED"
+      }
+    },
+    "spec": {
+      "adapterParameterCount": 40000000,
+      "batchSize": 1,
+      "contextLength": 16384,
+      "gradientAccumulation": 8,
+      "gradientCheckpointing": true,
+      "mode": "sft",
+      "parameterCount": 9953280000,
+      "precision": "bf16",
+      "quantization": "nf4",
+      "sequenceLength": 2048,
+      "visionEnabled": false
+    }
+  },
+  "requirement": "VERIFIED_FIT on the intended real configuration; an estimate is never evidence",
+  "signature": null,
+  "snapshotConfigIsFixture": true,
+  "status": "BLOCKED_REAL_ENV",
+  "step": "capacity",
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured",
+  "verifiedFit": false
+}

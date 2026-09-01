@@ -51,6 +51,19 @@ allocation `VERIFIED_FIT`: an estimate alone is never evidence. Profiles
 evaluated: RTX 6000 Ada 48GB, L40S 48GB, A100 PCIe 80GB — **neither the
 48GB nor the 80GB class is assumed sufficient or required.**
 
+**CC-02 (2026-09-01):** the probe is wired as the `capacity` step of
+`infra/runpod/scripts/run_pod_qualification.sh` (intended configuration:
+nf4, sft, context 16384, batch 1, grad-accum 8, 40M adapter params). The
+step is `PASS` only on `VERIFIED_FIT` against the real `/models/current`
+config; a run against the synthetic fixture
+(`ml/tests/fixtures/probe-snapshot-config.json`) is `HOLD` even when it
+verifies, and `BLOCKED_REAL_ENV` without a CUDA device — the committed
+`docs/aivo-model-program/evidence/cc-02/capacity-probe.json` records
+exactly that (`verifiedFit: false`, `estimatedOnly: true`). Still to be
+measured on the Pod: peak allocated/reserved memory and fragmentation
+margin, OOM → failed receipt with clean release, repeatability after a
+clean process restart (see `RUNPOD_POD_QUALIFICATION.md`).
+
 ## 5. Failure and recovery scenarios (12, all `BLOCKED_REAL_ENV` today)
 
 terminate replica A during load · terminate replica B during load ·

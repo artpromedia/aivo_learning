@@ -1,0 +1,98 @@
+# Aivo ALI TRAINING image (CC-03).
+#
+# Supply-chain posture, all enforced here and by the qualification gates
+# (infra/runpod/aivo_runpod/imagedigest.py dockerfile_posture +
+# ml/tests/test_runpod_qualification.py), rather than described elsewhere:
+#   * pinned BASE IMAGE BY DIGEST (never a tag, never `latest`) — the
+#     CUDA-matched torch build the training host needs;
+#   * every adaptation dependency pinned EXACTLY (ml/requirements-adaptation.txt:
+#     transformers, peft, safetensors, accelerate, bitsandbytes, datasets, numpy);
+#     nothing is installed from a mutable branch;
+#   * OFFLINE by default: HF_HUB_OFFLINE / TRANSFORMERS_OFFLINE; trust_remote_code
+#     is disabled (AIVO_TRUST_REMOTE_CODE=0 and `trust_remote_code=False` in the
+#     governed QLoRA path); no unsafe pickle loading in the governed path;
+#   * non-root runtime user 10001; no SSH daemon, no compilers in the runtime
+#     layer; no model weights, no data, no secrets baked in — snapshots and
+#     released shards are mounted/synced at run time from the approved store
+#     under the training-rw principal; credentials arrive as RunPod secret refs;
+#   * NO EXPOSE: a training Pod publishes no port.
+#
+# Build (digest recorded into supply-chain-record.json `trainingImage`, the
+# deployment template `imageDigest`, and the cc-03 evidence bundle):
+#   docker build -f docker/Dockerfile.ali-training \
+#     --build-arg TRAINING_BASE_IMAGE=<reviewed-base@sha256:…> \
+#     --build-arg AIVO_BUILD_SHA=$(git rev-parse HEAD) -t aivo-ali-training .
+#   crane digest ghcr.io/artpromedia/aivo-ali-training:<tag>   # the immutable pin
+#   syft ghcr.io/artpromedia/aivo-ali-training@<digest> -o cyclonedx-json > sbom.json
+#   grype ghcr.io/artpromedia/aivo-ali-training@<digest> --fail-on critical
+#   cosign sign --yes ghcr.io/artpromedia/aivo-ali-training@<digest>
+#   cosign attest --yes --predicate provenance.json --type slsaprovenance <ref@digest>
+#
+# NOTE: the FROM digest below is a PLACEHOLDER pin (all zeros). The build
+# fails closed until an operator substitutes the digest of the base image
+# they actually reviewed (a CUDA 12.x / cuDNN 9 PyTorch 2.x runtime image
+# whose torch build matches the pinned bitsandbytes/peft versions). Execute
+# mode in infra/runpod refuses the placeholder digest, and CI checks that no
+# `latest` / floating tag appears here.
+
+# renovate: datasource=docker depName=pytorch/pytorch
+ARG TRAINING_BASE_IMAGE=pytorch/pytorch@sha256:0000000000000000000000000000000000000000000000000000000000000000
+
+FROM ${TRAINING_BASE_IMAGE} AS training
+
+ARG AIVO_BUILD_SHA=unknown
+
+# --- Hardened, offline-by-default runtime environment -------------------
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    HF_HUB_OFFLINE=1 \
+    TRANSFORMERS_OFFLINE=1 \
+    HF_HUB_DISABLE_TELEMETRY=1 \
+    TOKENIZERS_PARALLELISM=false \
+    AIVO_TRUST_REMOTE_CODE=0 \
+    AIVO_WORKLOAD=training \
+    AIVO_BUILD_SHA=${AIVO_BUILD_SHA}
+
+# --- Adaptation deps, pinned exactly; torch comes from the pinned base. ---
+COPY ml/requirements-adaptation.txt /opt/aivo/ml/requirements-adaptation.txt
+
+RUN python3 -m pip install --no-cache-dir -r /opt/aivo/ml/requirements-adaptation.txt \
+    && rm -rf /root/.cache /tmp/* \
+    # Fail the build if a dev/SSH surface exists in the runtime layer.
+    && ! command -v sshd \
+    && ! command -v gcc \
+    && ! command -v cc
+
+# --- Governance code only: no weights, no data, no secrets. ---------------
+COPY ml/src/aivo_ml/ /opt/aivo/ml/src/aivo_ml/
+COPY ml/scripts/ /opt/aivo/ml/scripts/
+COPY ml/configs/ /opt/aivo/ml/configs/
+COPY infra/runpod/aivo_runpod/ /opt/aivo/infra/runpod/aivo_runpod/
+COPY infra/runpod/scripts/ /opt/aivo/infra/runpod/scripts/
+
+ENV PYTHONPATH=/opt/aivo/ml/src:/opt/aivo/infra/runpod
+
+# --- Non-root runtime user; workspace/model mounts owned by it ------------
+RUN groupadd --gid 10001 aivo \
+    && useradd --uid 10001 --gid 10001 --home-dir /home/aivo --create-home --shell /usr/sbin/nologin aivo \
+    && mkdir -p /workspace /models /opt/aivo/artifacts \
+    && chown -R aivo:aivo /home/aivo /opt/aivo/artifacts /workspace \
+    && chmod 0750 /workspace /opt/aivo/artifacts
+
+USER 10001:10001
+WORKDIR /opt/aivo
+
+# /workspace: persistent network volume (checkpoints, private evidence).
+# /models: the verified base-snapshot cache (read-only content, frozen 0o444).
+VOLUME ["/workspace", "/models"]
+
+# A training Pod publishes NO port. Operator access, when policy allows it,
+# is RunPod's key-authenticated SSH proxy only — never a public notebook.
+HEALTHCHECK NONE
+
+ENTRYPOINT ["/bin/sh", "-c", "exec \"$@\"", "--"]
+# Default command is the SAFE environment probe (names/presence only). Real
+# training is invoked explicitly via ml/scripts/train_qlora.py --execute.
+CMD ["python3", "/opt/aivo/infra/runpod/scripts/qualify_pod.py", "--out", "/workspace/evidence/environment-probe.redacted.json", "--host-role", "pod"]

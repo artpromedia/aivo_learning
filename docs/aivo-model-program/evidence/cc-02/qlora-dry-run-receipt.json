@@ -1,0 +1,48 @@
+{
+  "at": "2026-09-01T22:56:09Z",
+  "checklistSection": "\u00a77",
+  "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-v0.1.json --allow-unsigned",
+  "detail": "dry-run receipt is UNSIGNED (no AIVO_TRAINING_RECEIPT_KEY_V<N>); an unsigned receipt is not evidence",
+  "hostRole": "local-rehearsal",
+  "kind": "runpod-qualification-step",
+  "note": "train_qlora.py exits 1 for every dry run because target-modules-unverified is always present without a loaded model; the receipt JSON, not the exit code, is the evidence",
+  "receipt": {
+    "adapterDigest": null,
+    "adapterName": "aivo-ali-pedagogy-v0.1",
+    "baseWeightsDigest": "",
+    "codeCommit": "0b4d036b24b5f163ac2cc6b14bd1df35eb258b5f",
+    "configDigest": "sha256:e39dcbe485023390bc91fa5132326a2d26d47877790c0e6a5a6f17c89b444c7a",
+    "containerDigest": "not-recorded:bare-host-run",
+    "datasetManifestDigest": "",
+    "environment": {
+      "gpu": null,
+      "platform": "Linux-6.18.44-fc-v22-x86_64-with-glibc2.39",
+      "python": "3.11.15",
+      "torch": "2.14.0+cpu"
+    },
+    "finishedAt": "2026-09-01T22:56:08Z",
+    "issues": [
+      "dataset-not-released:None: training requires a dataset that passed every release gate",
+      "dataset-receipt-unsigned",
+      "invalid:baseWeightsDigest",
+      "invalid:datasetManifestDigest",
+      "unknown-architecture-family:",
+      "unknown-architecture-family:"
+    ],
+    "kind": "adapter-training-receipt",
+    "mergePolicy": "adapter-stored-separately; never merged into base weights",
+    "metrics": {
+      "targetModuleCandidates": []
+    },
+    "seed": 20260828,
+    "signature": null,
+    "startedAt": "2026-09-01T22:56:07Z",
+    "status": "dry_run"
+  },
+  "receiptSigned": false,
+  "signature": null,
+  "status": "BLOCKED_REAL_ENV",
+  "step": "dry-run",
+  "trainQloraExitCode": 1,
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+}

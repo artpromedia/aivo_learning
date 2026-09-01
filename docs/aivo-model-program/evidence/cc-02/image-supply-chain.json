@@ -1,0 +1,83 @@
+{
+  "at": "2026-09-01T22:52:05Z",
+  "checklistSection": "\u00a75",
+  "command": "python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/aivo-ali-training --out docs/aivo-model-program/evidence/cc-02/image-supply-chain.json",
+  "detail": "registry:BLOCKED_REAL_ENV (no registry tool succeeded: crane:not-found, skopeo:not-found, docker:exit-1); pod-record:BLOCKED_REAL_ENV (control-plane record is not a measurement (status BLOCKED_REAL_ENV); the Pod's running image digest is unknown); dockerfile-posture:HOLD base-image-placeholder-digest; supply-chain-record:BLOCKED_REAL_ENV missing imageDigest,baseImageDigest,sbomDigest,vulnerabilityScanDigest,provenanceDigest,signatureIdentity",
+  "dockerfile": "docker/Dockerfile.ali-training",
+  "dockerfilePostureIssues": [
+    "base-image-placeholder-digest"
+  ],
+  "dockerfilePostureStatus": "HOLD",
+  "gateRule": "PASS needs: digest-pinned reference == registry digest == the Pod's running image digest (control-plane record, measured), Dockerfile posture clean (a placeholder base digest is HOLD, any other posture issue FAIL), supply-chain-record digests non-null",
+  "hostRole": "local-rehearsal",
+  "kind": "runpod-qualification-step",
+  "operatorCommands": [
+    "crane digest ghcr.io/artpromedia/aivo-ali-training",
+    "skopeo inspect --format {{.Digest}} docker://ghcr.io/artpromedia/aivo-ali-training",
+    "docker buildx imagetools inspect ghcr.io/artpromedia/aivo-ali-training --format {{.Manifest.Digest}}",
+    "docker build -f docker/Dockerfile.ali-inference -t aivo-ali-inference .",
+    "docker buildx imagetools inspect ghcr.io/artpromedia/aivo-ali-inference:<tag> --format '{{json .Manifest.Digest}}'",
+    "syft ghcr.io/artpromedia/aivo-ali-inference@<digest> -o cyclonedx-json > sbom.json && sha256sum sbom.json",
+    "trivy image --exit-code 1 --severity CRITICAL ghcr.io/artpromedia/aivo-ali-inference@<digest>",
+    "cosign sign --yes ghcr.io/artpromedia/aivo-ali-inference@<digest>",
+    "cosign verify ghcr.io/artpromedia/aivo-ali-inference@<digest> --certificate-identity-regexp '.*artpromedia.*'",
+    "docker build -f docker/Dockerfile.ali-training --build-arg TRAINING_BASE_IMAGE=<reviewed-base@sha256:\u2026> --build-arg AIVO_BUILD_SHA=$(git rev-parse HEAD) -t aivo-ali-training .",
+    "crane digest ghcr.io/artpromedia/aivo-ali-training:<tag>",
+    "syft ghcr.io/artpromedia/aivo-ali-training@<digest> -o cyclonedx-json > training-sbom.json && sha256sum training-sbom.json",
+    "grype ghcr.io/artpromedia/aivo-ali-training@<digest> --fail-on critical -o json > training-scan.json && sha256sum training-scan.json",
+    "cosign sign --yes ghcr.io/artpromedia/aivo-ali-training@<digest>",
+    "cosign attest --yes --type slsaprovenance --predicate provenance.json ghcr.io/artpromedia/aivo-ali-training@<digest>",
+    "cosign verify ghcr.io/artpromedia/aivo-ali-training@<digest> --certificate-identity-regexp '.*artpromedia.*'"
+  ],
+  "podRecordCrossCheck": {
+    "detail": "control-plane record is not a measurement (status BLOCKED_REAL_ENV); the Pod's running image digest is unknown",
+    "kind": "pod-image-digest-cross-check",
+    "podImageDigest": null,
+    "podRecordMeasured": false,
+    "referenceDigest": null,
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "referencePinned": false,
+  "resolution": {
+    "digest": null,
+    "kind": "image-digest-resolution",
+    "method": null,
+    "operatorCommands": [
+      "crane digest ghcr.io/artpromedia/aivo-ali-training",
+      "skopeo inspect --format {{.Digest}} docker://ghcr.io/artpromedia/aivo-ali-training",
+      "docker buildx imagetools inspect ghcr.io/artpromedia/aivo-ali-training --format {{.Manifest.Digest}}"
+    ],
+    "reasons": [
+      "no registry tool succeeded: crane:not-found, skopeo:not-found, docker:exit-1",
+      "reference-not-digest-pinned: a bare repository or tag is mutable; re-run with the digest-pinned reference the Pod actually runs"
+    ],
+    "ref": "ghcr.io/artpromedia/aivo-ali-training",
+    "referenceDigest": null,
+    "referencePinned": false,
+    "rule": "PASS only when the reference is digest-pinned and the registry confirms that digest; a bare repository or tag resolves to HOLD; latest is FAIL",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "signature": null,
+  "status": "BLOCKED_REAL_ENV",
+  "step": "image",
+  "supplyChainRecord": {
+    "fields": {
+      "baseImageDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "imageDigest": null,
+      "provenanceDigest": null,
+      "sbomDigest": null,
+      "signatureIdentity": null,
+      "vulnerabilityScanDigest": null
+    },
+    "missing": [
+      "imageDigest",
+      "baseImageDigest",
+      "sbomDigest",
+      "vulnerabilityScanDigest",
+      "provenanceDigest",
+      "signatureIdentity"
+    ],
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+}

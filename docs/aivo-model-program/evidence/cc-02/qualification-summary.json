@@ -1,0 +1,212 @@
+{
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "decision": "BLOCKED_REAL_ENV",
+  "decisionReasons": [
+    "control-plane:BLOCKED_REAL_ENV",
+    "probe:BLOCKED_REAL_ENV",
+    "storage:BLOCKED_REAL_ENV",
+    "image:BLOCKED_REAL_ENV",
+    "repo-tests:HOLD",
+    "capacity:BLOCKED_REAL_ENV",
+    "dry-run:BLOCKED_REAL_ENV",
+    "smoke:BLOCKED_REAL_ENV",
+    "recovery:BLOCKED_REAL_ENV",
+    "security:BLOCKED_REAL_ENV",
+    "cost:BLOCKED_REAL_ENV",
+    "host-role:local-rehearsal"
+  ],
+  "decisionRule": "PASS only when every mandatory step is PASS on a real Pod (hostRole=pod); any FAIL halts; estimates, local rehearsals, unsigned records and skipped steps never PASS.",
+  "finishedAt": "2026-09-01T22:56:11Z",
+  "gates": [
+    {
+      "gate": "Pod identity and actual configuration measured",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "control-plane"
+      ]
+    },
+    {
+      "gate": "GPU type/count/VRAM measured",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "probe"
+      ]
+    },
+    {
+      "gate": "Driver/CUDA/PyTorch compatibility",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "probe"
+      ]
+    },
+    {
+      "gate": "Persistent checkpoint storage",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "storage",
+        "recovery"
+      ]
+    },
+    {
+      "gate": "Immutable image digest",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "image"
+      ]
+    },
+    {
+      "gate": "Separate training/serving identities",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "security"
+      ]
+    },
+    {
+      "gate": "Object-store read/write and verification",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "storage"
+      ]
+    },
+    {
+      "gate": "Repository/model-program tests",
+      "required": "PASS",
+      "status": "HOLD",
+      "steps": [
+        "repo-tests"
+      ]
+    },
+    {
+      "gate": "Capacity probe",
+      "required": "VERIFIED_FIT",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "capacity"
+      ]
+    },
+    {
+      "gate": "QLoRA dry run",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "dry-run"
+      ]
+    },
+    {
+      "gate": "Bounded smoke campaign",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "smoke"
+      ]
+    },
+    {
+      "gate": "Cancel/restart/resume/recover",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "recovery",
+        "smoke"
+      ]
+    },
+    {
+      "gate": "Spend and idle controls",
+      "required": "PASS",
+      "status": "BLOCKED_REAL_ENV",
+      "steps": [
+        "cost",
+        "control-plane"
+      ]
+    },
+    {
+      "detail": "a training Pod is not an HA serving topology",
+      "gate": "Production inference readiness",
+      "required": "NOT_APPLICABLE",
+      "status": "NOT_APPLICABLE",
+      "steps": []
+    }
+  ],
+  "haltedAtStep": null,
+  "hostRole": "local-rehearsal",
+  "kind": "runpod-pod-qualification-summary",
+  "productionInferenceReady": false,
+  "runHeadSha": "0b4d036b24b5f163ac2cc6b14bd1df35eb258b5f",
+  "signature": null,
+  "startedAt": "2026-09-01T22:52:02Z",
+  "steps": {
+    "capacity": {
+      "command": "python3 ml/scripts/capacity_probe.py --snapshot-config ml/tests/fixtures/probe-snapshot-config.json --quantization nf4 --mode sft --context-length 16384 --batch-size 1 --grad-accum 8 --adapter-params 40000000",
+      "detail": "no CUDA device available; the allocation test cannot run here; estimate only, not evidence",
+      "file": "capacity-probe.json",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "control-plane": {
+      "command": "export AIVO_RUNPOD_API_KEY=\u2026 AIVO_POD_ID=\u2026 AIVO_PRIVATE_EVIDENCE_DIR=<outside-git> && python3 infra/runpod/scripts/qualification_steps.py control-plane --config infra/runpod/deployments/aivo-ali-training-a100.json --out docs/aivo-model-program/evidence/cc-02/runpod-pod-qualification.redacted.json",
+      "detail": "no Pod-scoped/restricted RunPod credential and Pod identity in this environment; every live field is null",
+      "file": "runpod-pod-qualification.redacted.json",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "cost": {
+      "command": "python3 infra/runpod/scripts/qualification_steps.py cost --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir docs/aivo-model-program/evidence/cc-02 --out docs/aivo-model-program/evidence/cc-02/cost-lifecycle-evidence.json --billing-export <runpod-billing-export.json>",
+      "detail": "13 of 13 cost/lifecycle measurements absent: hourlyPodCostUsd,hourlyStorageCostUsd,networkEgressCostUsd,startupModelLoadSeconds,idleVsTrainingUtilization,tokensExamplesStepsPerSecond,checkpointTransferCostUsd,failedRetriedRunCostUsd,totalSmokeCampaignCostUsd,budgetAlertObserved,hardStopObserved,idleShutdownObserved,finalArtifactSyncBeforeTerminationObserved (billing export not supplied (--billing-export); smoke metrics absent); the template ceiling is not a measurement",
+      "file": "cost-lifecycle-evidence.json",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "dry-run": {
+      "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-v0.1.json --allow-unsigned",
+      "detail": "dry-run receipt is UNSIGNED (no AIVO_TRAINING_RECEIPT_KEY_V<N>); an unsigned receipt is not evidence",
+      "file": "qlora-dry-run-receipt.json",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "image": {
+      "command": "python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/aivo-ali-training --out docs/aivo-model-program/evidence/cc-02/image-supply-chain.json",
+      "detail": "registry:BLOCKED_REAL_ENV (no registry tool succeeded: crane:not-found, skopeo:not-found, docker:exit-1); pod-record:BLOCKED_REAL_ENV (control-plane record is not a measurement (status BLOCKED_REAL_ENV); the Pod's running image digest is unknown); dockerfile-posture:HOLD base-image-placeholder-digest; supply-chain-record:BLOCKED_REAL_ENV missing imageDigest,baseImageDigest,sbomDigest,vulnerabilityScanDigest,provenanceDigest,signatureIdentity",
+      "file": "image-supply-chain.json",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "probe": {
+      "command": "python3 infra/runpod/scripts/qualify_pod.py --out docs/aivo-model-program/evidence/cc-02/environment-probe.redacted.json --host-role local-rehearsal",
+      "detail": "gpu:BLOCKED_REAL_ENV; torch-cuda:BLOCKED_REAL_ENV; persistent-network-volume:not-mounted; required-env-missing:5; host-role:local-rehearsal (never PASS for a Pod gate)",
+      "file": "environment-probe.redacted.json",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "recovery": {
+      "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase write --checkpoint-dir <checkpoint-dir> --out <evidence>/storage-persistence.json && <restart the Pod/container with the approved method> && python3 infra/runpod/scripts/storage_persistence_test.py --phase post-restart --checkpoint-dir <checkpoint-dir> --out <evidence>/storage-persistence.json && bash infra/runpod/scripts/run_pod_qualification.sh --phase post-restart --steps recovery",
+      "detail": "restart/resume recovery needs the real Pod (no Pod here); probe state present=True",
+      "file": "recovery-test.json",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "repo-tests": {
+      "command": "python3 infra/runpod/scripts/qualification_steps.py repo-tests --out docs/aivo-model-program/evidence/cc-02/repository-verification.json",
+      "detail": "truth-gate:PASS; manifests-gate:PASS; pytest:PASS {'passed': 765, 'xfailed': 1}; ruff:HOLD; mypy:HOLD",
+      "file": "repository-verification.json",
+      "status": "HOLD"
+    },
+    "security": {
+      "command": "python3 infra/runpod/scripts/deploy.py verify --all && python3 infra/runpod/scripts/qualification_steps.py security --config infra/runpod/deployments/aivo-ali-training-a100.json --evidence-dir docs/aivo-model-program/evidence/cc-02 --out docs/aivo-model-program/evidence/cc-02/security-identity-checks.json",
+      "detail": "template identity invariants hold (real, local); Pod-side checks measured on a rehearsal host, not Pod evidence \u2014 listeningPorts:FAIL (uncovered-listener-count:2 (ports not recorded off-Pod)); shellHistory:PASS; outboundDenyByDefault:BLOCKED_REAL_ENV (egress is probed on the Pod only; a rehearsal host's network says nothing about the Pod); secretReferences:FAIL (referenced-secret-absent:AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY,AIVO_TRAINING_OBJECT_STORE_SECRET_KEY,AIVO_TRAINING_RECEIPT_KEY_V1); scopeReplayTamperRefusals:BLOCKED_REAL_ENV (credentialed round trip against the authoritative store: BLOCKED_REAL_ENV); rotationRevocationDrill:HOLD (object-storage-policy.json rotationAndRevocation.tested is null: the rotation/revocation drill (RUNPOD_IDENTITIES_AND_STORAGE.md \u00a75) is not recorded)",
+      "file": "security-identity-checks.json",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "smoke": {
+      "command": "python3 ml/scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-v0.1.json --snapshot <approved-snapshot> --snapshot-doc <snapshot.json> --dataset-receipt <released-receipt.json> --execute --release-authority  # bounded: maxSteps small, fixture dataset; then cancel (SIGINT) after the first checkpoint, restart, resume",
+      "detail": "no CUDA device: the smoke campaign cannot run here; no repository-owned QLoRA smoke-campaign runner with checkpoint-every-N / SIGTERM\u2192cancelled receipt / --resume-from exists (ml/src/aivo_ml/training/qlora.py delegates the loop to a campaign runner that is not implemented) \u2014 HOLD for the ml owner; no approved snapshot / released dataset receipt supplied (none exists in the program yet)",
+      "file": "smoke-campaign-receipt.json",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "storage": {
+      "command": "python3 infra/runpod/scripts/storage_persistence_test.py --phase all --checkpoint-dir <checkpoint-dir> --out docs/aivo-model-program/evidence/cc-02/storage-persistence.json",
+      "detail": "write:HOLD (probe object written and fsynced; restart the Pod/container, then run --phase post-restart); self-test:PASS (verifier refusals proven locally); round-trip:BLOCKED_REAL_ENV (object-store credentials for aivo-model-training-rw are not configured (AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY/AIVO_TRAINING_OBJECT_STORE_SECRET_KEY))",
+      "file": "storage-persistence.json",
+      "status": "BLOCKED_REAL_ENV"
+    }
+  },
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+}
