@@ -36,8 +36,9 @@ import {
   uniqueIndex,
   uuid,
   varchar,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
-import { relations } from "drizzle-orm";
+import { relations, sql } from "drizzle-orm";
 import { users } from "./users.js";
 import { curriculumSources } from "./curriculum-alignment.js";
 
@@ -364,6 +365,8 @@ export const trainingCampaigns = pgTable(
     receiptDigest: char("receipt_digest", { length: 71 }),
     /** Scorecard produced by EVALUATING; schema-bound (Phase 6). */
     scorecard: jsonb("scorecard"),
+    /** Set by source-card revocation propagation (0250): a pinned manifest cites a revoked source. */
+    containsRevokedSource: boolean("contains_revoked_source").notNull().default(false),
     failureReason: text("failure_reason"),
     createdBy: uuid("created_by")
       .notNull()
@@ -458,3 +461,109 @@ export type TrainingDatasetApprovalRow = typeof trainingDatasetApprovals.$inferS
 export type BaseModelRegistryRow = typeof baseModelRegistry.$inferSelect;
 export type TrainingCampaignRow = typeof trainingCampaigns.$inferSelect;
 export type TrainingCampaignEventRow = typeof trainingCampaignEvents.$inferSelect;
+
+/* --------------------- Training-source cards (CC-11) -------------------- */
+
+/**
+ * One row per (source_id, version, evidence_digest): the machine-verifiable
+ * rights card for a source / document / page-item / embedded asset —
+ * authority, exact edition, jurisdiction path, immutable retrieval evidence,
+ * verbatim licence snapshot digest, tri-state rights facts, privacy,
+ * third-party exclusions and the automation SUGGESTION (never a decision).
+ * `state`/`classification`/`trainingEligible` are DERIVED from the signed
+ * decision events; `training_source_cards_eligible_ck` makes eligibility
+ * derivable only from a decided, unrevoked TRAINING_CANDIDATE row.
+ * New bytes or terms ⇒ a new revision (old one `superseded`, review
+ * re-opens); identical evidence ⇒ idempotent import. The FACT columns are
+ * immutable in place (`training_source_cards_facts_immutable` BEFORE UPDATE
+ * trigger in 0250); only the derived registry columns are writable.
+ * Mirrors migration 0250_training_source_cards.sql.
+ */
+export const trainingSourceCards = pgTable(
+  "training_source_cards",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** Card source id (lowercase slug) — the key external training_sources name in provenance.sourceCardId. */
+    sourceId: varchar("source_id", { length: 64 }).notNull(),
+    /** Exact edition/version label of the source. */
+    version: varchar("version", { length: 128 }).notNull(),
+    revision: integer("revision").notNull().default(1),
+    /** collection | document | page_or_item | embedded_asset */
+    level: varchar("level", { length: 16 }).notNull(),
+    parentSourceId: varchar("parent_source_id", { length: 64 }),
+    parentVersion: varchar("parent_version", { length: 128 }),
+    /** sha256:<hex> over bytes+terms identity (idempotent import key). */
+    evidenceDigest: char("evidence_digest", { length: 71 }).notNull(),
+    /** sha256:<hex> over the card FACTS (what a decision binds to). */
+    cardDigest: char("card_digest", { length: 71 }).notNull(),
+    /** The full TrainingSourceCard document (TrainingSourceCard.schema.json). */
+    card: jsonb("card").notNull(),
+    suggestedClassification: varchar("suggested_classification", { length: 32 }).notNull(),
+    classification: varchar("classification", { length: 32 }),
+    /** awaiting_review | pending_second_approval | decided | superseded | revoked */
+    state: varchar("state", { length: 24 }).notNull().default("awaiting_review"),
+    trainingEligible: boolean("training_eligible").notNull().default(false),
+    /** Automation/mission identity that discovered the source (self-approval guard). */
+    discoveredBy: varchar("discovered_by", { length: 160 }).notNull(),
+    importedBy: uuid("imported_by")
+      .notNull()
+      .references(() => users.id),
+    importedAt: timestamp("imported_at", { withTimezone: true }).notNull().defaultNow(),
+    revokedAt: timestamp("revoked_at", { withTimezone: true }),
+    /** The revision that replaced this one (new bytes/terms) — self-referential FK, as in 0250. */
+    supersededBy: uuid("superseded_by").references((): AnyPgColumn => trainingSourceCards.id),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("training_source_cards_identity_uq").on(t.sourceId, t.version, t.evidenceDigest),
+    // Exactly one CURRENT (non-superseded) revision per (source_id, version) — as in 0250.
+    uniqueIndex("training_source_cards_current_uq")
+      .on(t.sourceId, t.version)
+      .where(sql`"state" <> 'superseded'`),
+    index("training_source_cards_state_idx").on(t.state, t.classification),
+    index("training_source_cards_parent_idx").on(t.parentSourceId),
+  ],
+);
+
+/**
+ * APPEND-ONLY signed decision events (classify | revoke). A trigger refuses
+ * UPDATE/DELETE; corrections are new events. Each event carries the
+ * sign_document HMAC block and the full signed event document, and names
+ * the card digest the decider saw.
+ */
+export const trainingSourceCardDecisions = pgTable(
+  "training_source_card_decisions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    cardId: uuid("card_id")
+      .notNull()
+      .references(() => trainingSourceCards.id, { onDelete: "cascade" }),
+    eventId: varchar("event_id", { length: 128 }).notNull(),
+    /** classify | revoke */
+    kind: varchar("kind", { length: 16 }).notNull(),
+    classification: varchar("classification", { length: 32 }),
+    cardDigestSeen: char("card_digest_seen", { length: 71 }).notNull(),
+    decidedBy: uuid("decided_by")
+      .notNull()
+      .references(() => users.id),
+    decidedByRole: varchar("decided_by_role", { length: 32 }).notNull(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }).notNull().defaultNow(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }),
+    rationale: text("rationale").notNull(),
+    /** {"alg":"hmac-sha256","keyVersion":N,"signer":…,"signedAt":…,"payloadSha256":…,"signature":…} */
+    signature: jsonb("signature").notNull(),
+    /** The full signed SourceCardDecisionEvent document. */
+    event: jsonb("event").notNull(),
+  },
+  (t) => [
+    uniqueIndex("training_source_card_decisions_event_uq").on(t.eventId),
+    index("training_source_card_decisions_card_idx").on(t.cardId, t.decidedAt),
+  ],
+);
+
+export const trainingSourceCardsRelations = relations(trainingSourceCards, ({ many }) => ({
+  decisions: many(trainingSourceCardDecisions),
+}));
+
+export type TrainingSourceCardRow = typeof trainingSourceCards.$inferSelect;
+export type TrainingSourceCardDecisionRow = typeof trainingSourceCardDecisions.$inferSelect;

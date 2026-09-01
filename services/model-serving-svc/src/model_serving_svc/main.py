@@ -7,6 +7,7 @@ Until a real deployment binding AND runtime exist for a model, every invoke
 answers the truthful UnavailableStateEnvelope — no mock inference exists in
 this codebase.
 """
+
 from __future__ import annotations
 
 import logging
@@ -15,7 +16,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from model_serving_svc.routes import deployments, invoke, model_program, readiness
+from model_serving_svc.routes import deployments, invoke, model_program, readiness, source_cards
 
 
 @asynccontextmanager
@@ -50,18 +51,29 @@ app.include_router(deployments.router, prefix="/api/model-serving", tags=["deplo
 app.include_router(invoke.router, prefix="/api/model-serving", tags=["inference"])
 app.include_router(readiness.router, prefix="/api/model-serving", tags=["readiness"])
 app.include_router(model_program.router, prefix="/api/model-serving", tags=["model-program"])
+app.include_router(source_cards.router, prefix="/api/model-serving", tags=["model-program"])
 
 
 @app.get("/api/model-serving/health")
 def health() -> dict:
+    from model_serving_svc import kill_switch
     from model_serving_svc.db import get_engine
+    from model_serving_svc.workload_identity import auth_mode, get_state
 
+    kill = kill_switch.snapshot()
     return {
         "status": "ok",
         "registryConfigured": get_engine() is not None,
-        "killSwitch": [
-            m.strip()
-            for m in os.environ.get("AIVO_MODEL_KILL_SWITCH", "").split(",")
-            if m.strip()
-        ],
+        # Both kill-switch levers (env + runtime), see kill_switch.py.
+        "killSwitch": kill["engagedModels"],
+        "authMode": auth_mode(dict(os.environ)),
+        # Where cross-replica state lives (CC-05). `process-local` means the
+        # runtime kill switch and single-use replay tracking are per process —
+        # honest for a local run, refused in production at boot.
+        "sharedState": {
+            "replayStore": get_state().replay.kind,
+            "killSwitchStore": kill["store"],
+            "killSwitchStoreStatus": kill["storeStatus"],
+            "replicaLocal": kill["replicaLocal"],
+        },
     }

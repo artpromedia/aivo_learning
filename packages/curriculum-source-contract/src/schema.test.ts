@@ -28,9 +28,11 @@ describe("Zod schema ↔ issue-list validator agreement", () => {
   it("registers every contract schema for artifact generation", () => {
     expect(Object.keys(CONTRACT_SCHEMAS).sort()).toEqual([
       "CurriculumSourceDescriptor",
+      "SourceCardDecisionEvent",
       "SourceLicense",
       "SourcePause",
       "SourceVerification",
+      "TrainingSourceCard",
     ]);
   });
 });

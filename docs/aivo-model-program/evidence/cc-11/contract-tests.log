@@ -1,0 +1,10 @@
+JSON Schema artifacts are in sync with src/schema.ts.
+
+ RUN  v4.1.9 /home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract
+
+
+ Test Files  5 passed (5)
+      Tests  83 passed (83)
+   Start at  22:13:39
+   Duration  1.20s (transform 927ms, setup 0ms, import 1.35s, tests 238ms, environment 1ms)
+

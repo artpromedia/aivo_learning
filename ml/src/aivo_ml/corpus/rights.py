@@ -14,6 +14,7 @@ A pseudonymous learner ID alone does not make a record de-identified:
 
 Stdlib-only; issue-list ``validate()`` (house convention).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -37,6 +38,7 @@ COPYRIGHT_REVIEW_STATES: tuple[str, ...] = ("not-applicable", "reviewed-cleared"
 
 _RFC3339_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+_SOURCE_CARD_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._:-]{2,63}$")
 
 #: The purpose a TRAINING release requires; its absence fails closed.
 TRAINING_PURPOSE = "model_training"
@@ -78,6 +80,16 @@ class SourceRights:
     copyrighted_textbook_review: str = "not-applicable"
     unresolved_deletion_requests: int = 0
     notes: str = ""
+    #: The training-source card (CC-11) this rights record rests on —
+    #: ``sourceId`` + exact ``version``. REQUIRED for every real-origin
+    #: manifest source (release_gates.py); synthetic sources are governed
+    #: by provenance.py instead.
+    source_card_id: str | None = None
+    source_card_version: str | None = None
+    #: Descendant card source ids EXPLICITLY excluded at extraction — the
+    #: only way a collection may enter a manifest while one of its items
+    #: is ineligible (a collection cannot launder an item).
+    excluded_source_ids: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -105,6 +117,9 @@ class SourceRights:
             "copyrightedTextbookReview": self.copyrighted_textbook_review,
             "unresolvedDeletionRequests": self.unresolved_deletion_requests,
             "notes": self.notes,
+            "sourceCardId": self.source_card_id,
+            "sourceCardVersion": self.source_card_version,
+            "excludedSourceIds": list(self.excluded_source_ids),
         }
 
     def digest(self) -> str:
@@ -130,7 +145,9 @@ class SourceRights:
             if not value.strip():
                 issues.append(f"{sid}:missing:{label}")
         if self.commercial_training_permission not in COMMERCIAL_PERMISSIONS:
-            issues.append(f"{sid}:invalid:commercialTrainingPermission:{self.commercial_training_permission!r}")
+            issues.append(
+                f"{sid}:invalid:commercialTrainingPermission:{self.commercial_training_permission!r}"
+            )
         if self.child_data_status not in CHILD_DATA_STATUSES:
             issues.append(f"{sid}:invalid:childDataStatus:{self.child_data_status!r}")
         if self.consent_basis not in CONSENT_BASES:
@@ -149,11 +166,22 @@ class SourceRights:
                 if not _SHA256_RE.match(h):
                     issues.append(f"{sid}:invalid:{label}:{h[:16]}…")
         if self.behavioral_history_granularity not in BEHAVIORAL_GRANULARITIES:
-            issues.append(f"{sid}:invalid:behavioralHistoryGranularity:{self.behavioral_history_granularity!r}")
+            issues.append(
+                f"{sid}:invalid:behavioralHistoryGranularity:{self.behavioral_history_granularity!r}"
+            )
         if self.copyrighted_textbook_review not in COPYRIGHT_REVIEW_STATES:
-            issues.append(f"{sid}:invalid:copyrightedTextbookReview:{self.copyrighted_textbook_review!r}")
+            issues.append(
+                f"{sid}:invalid:copyrightedTextbookReview:{self.copyrighted_textbook_review!r}"
+            )
         if self.unresolved_deletion_requests < 0:
             issues.append(f"{sid}:invalid:unresolvedDeletionRequests")
+        if self.source_card_id is not None and not _SOURCE_CARD_ID_RE.match(self.source_card_id):
+            issues.append(f"{sid}:invalid:sourceCardId:{self.source_card_id!r}")
+        if (self.source_card_id is None) != (self.source_card_version is None):
+            issues.append(f"{sid}:invalid:sourceCardId-and-sourceCardVersion-must-be-set-together")
+        for excluded in self.excluded_source_ids:
+            if not _SOURCE_CARD_ID_RE.match(excluded):
+                issues.append(f"{sid}:invalid:excludedSourceIds:{excluded!r}")
         return issues
 
 

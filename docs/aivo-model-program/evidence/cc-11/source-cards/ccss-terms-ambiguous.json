@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ccss-standards-2010",
+  "version": "2010-06-02",
+  "level": "collection",
+  "title": "Common Core State Standards (public licence terms, training use unclear)",
+  "authority": {
+    "name": "Standards consortium (fixture)",
+    "kind": "standards_consortium"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/ccss",
+    "etag": "\"fx-ccss\"",
+    "contentSha256": "c199c604bac1d36da5d18574df97c6facbceae9eec28e2dfeaace3be712cf07c",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/ccss",
+      "sha256": "fc06225f5e2619bb90353a31ccd27f4cb09c5b63da58c9a623179ad77aafde95"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "CCSS public licence",
+    "url": "https://fixture.example.invalid/ccss-terms",
+    "snapshot": {
+      "sha256": "05086e829bc85fcab7548503202985e7b48631eb158dea3eff6614283051dbe5",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/ccss-terms",
+        "sha256": "55bb297e663e0aec8b9d8397a8556d9e5b2d12f5f2668ce4446533d00788df63"
+      }
+    },
+    "termsEffectiveFrom": "2010-06-02",
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_restricted",
+      "robots.unclear"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -54,6 +54,51 @@ export const TRAINING_SOURCE_CLASSES = [
 ] as const;
 export type TrainingSourceClass = (typeof TRAINING_SOURCE_CLASSES)[number];
 
+/**
+ * CLOSED classification vocabulary of training-source cards (CC-11) — the
+ * only vocabulary a rights decision may use. Twin literal of
+ * SOURCE_CARD_CLASSIFICATIONS in @aivo/curriculum-source-contract (the
+ * packages cannot import each other); both pin the same digest.
+ * `TRAINING_CANDIDATE` alone passes the generative training gate;
+ * `REFERENCE_OR_RAG_ONLY` and `EVALUATION_ONLY` never can.
+ */
+export const SOURCE_CARD_CLASSIFICATIONS = [
+  "TRAINING_CANDIDATE",
+  "REFERENCE_OR_RAG_ONLY",
+  "KT_POLICY_RESEARCH_CANDIDATE",
+  "EVALUATION_ONLY",
+  "HOLD_RIGHTS_UNCLEAR",
+  "REJECTED",
+] as const;
+export type SourceCardClassification = (typeof SOURCE_CARD_CLASSIFICATIONS)[number];
+
+/** sha256 over JSON.stringify(SOURCE_CARD_CLASSIFICATIONS) — pinned by both packages and the Python twin. */
+export const SOURCE_CARD_CLASSIFICATIONS_DIGEST =
+  "sha256:82d639bc7019d6a6e6d18c59587ef2dd632abc3ab9f24bd0c24c4b38e4ec268e";
+
+/** Registry states of one source-card revision (derived from its signed decision events). */
+export const SOURCE_CARD_STATES = [
+  "awaiting_review",
+  "pending_second_approval",
+  "decided",
+  "superseded",
+  "revoked",
+] as const;
+export type SourceCardState = (typeof SOURCE_CARD_STATES)[number];
+
+/**
+ * Source classes whose content is EXTERNALLY sourced: each must name the
+ * training-source card it rests on (provenance.sourceCardId + sourceCardVersion)
+ * and cannot enter a manifest unless that card chain is a decided, unrevoked
+ * TRAINING_CANDIDATE (migration 0250 manifest gate). repository_owned /
+ * synthetic / learner_interaction keep their existing evidence paths.
+ */
+export const CARD_GATED_SOURCE_CLASSES = [
+  "open_license",
+  "commercial_grant",
+  "synchronized_curriculum",
+] as const satisfies readonly TrainingSourceClass[];
+
 /** Reviewer states a synthetic training item may carry. */
 export const SYNTHETIC_REVIEWER_STATES = ["unreviewed", "approved", "rejected"] as const;
 export type SyntheticReviewerState = (typeof SYNTHETIC_REVIEWER_STATES)[number];
@@ -186,6 +231,21 @@ export interface TrainingSourceRecord {
   licenseSnapshot: Record<string, unknown>;
   agreementReference?: string;
   tombstoned: boolean;
+  /**
+   * The training-source card (CC-11) this row rests on — REQUIRED for
+   * CARD_GATED_SOURCE_CLASSES (mirrors provenance.sourceCardId/Version and
+   * the current card revision's registry state). Absent for classes that
+   * rest on their own evidence (repository_owned, synthetic, learner_interaction).
+   */
+  sourceCardId?: string;
+  sourceCardVersion?: string;
+  /** `sha256:<hex>` over the card FACTS the current decisions bind to. */
+  sourceCardDigest?: string;
+  sourceCardState?: SourceCardState;
+  /** Classification in force on the current card revision (undefined while awaiting review). */
+  sourceCardClassification?: SourceCardClassification;
+  /** True only for a decided, unrevoked TRAINING_CANDIDATE card chain. */
+  trainingEligible?: boolean;
 }
 
 /** A dataset-manifest version as the governance APIs expose it. */

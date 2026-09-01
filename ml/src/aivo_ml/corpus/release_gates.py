@@ -20,6 +20,7 @@ rights flag blocks release like any other identifier).
 All fixtures in tests are SYNTHETIC. No real learner content may enter
 this module's tests or committed artifacts.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -36,6 +37,7 @@ from aivo_ml.corpus.dedup import deduplicate
 from aivo_ml.corpus.manifest import CorpusManifest
 from aivo_ml.corpus.rights import TRAINING_PURPOSE, RightsLedger
 from aivo_ml.corpus.scanners import PII_PATTERNS, mask_excerpt
+from aivo_ml.corpus.source_cards import TRAINING_PURPOSES, SourceCardLedger
 from aivo_ml.receipts import SigningKeyring
 
 #: Learner-specific identifier classes, beyond the base PII patterns.
@@ -44,13 +46,18 @@ LEARNER_IDENTIFIER_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("learner-pin", re.compile(r"\b(?:learner\s+)?PIN\s*[:#]?\s*\d{4,8}\b", re.IGNORECASE)),
     (
         "student-id",
-        re.compile(r"\b(?:student|learner)\s*(?:id|number|#)\s*[:#]?\s*[A-Za-z0-9-]{4,}\b", re.IGNORECASE),
+        re.compile(
+            r"\b(?:student|learner)\s*(?:id|number|#)\s*[:#]?\s*[A-Za-z0-9-]{4,}\b", re.IGNORECASE
+        ),
     ),
     (
         "district-id",
         re.compile(r"\bdistrict\s*(?:id|number|#)\s*[:#]?\s*[A-Za-z0-9-]{3,}\b", re.IGNORECASE),
     ),
-    ("iep-document-id", re.compile(r"\bIEP[-\s#]*(?:doc(?:ument)?[-\s#]*)?\d{3,}\b", re.IGNORECASE)),
+    (
+        "iep-document-id",
+        re.compile(r"\bIEP[-\s#]*(?:doc(?:ument)?[-\s#]*)?\d{3,}\b", re.IGNORECASE),
+    ),
     (
         "diagnosis-identifiable",
         re.compile(
@@ -162,6 +169,68 @@ def _memorization_risk(documents: list[tuple[str, str]]) -> dict[str, Any]:
     }
 
 
+def _source_card_gate(
+    manifest: CorpusManifest,
+    ledger: RightsLedger,
+    source_cards: SourceCardLedger | None,
+    training_purpose: str,
+    now_iso: str,
+) -> dict[str, Any]:
+    """Per-source card verdicts; ``blockers`` is what refuses the release."""
+    blockers: list[str] = []
+    verdicts: list[dict[str, Any]] = []
+    if training_purpose not in TRAINING_PURPOSES:
+        blockers.append(f"training-purpose-unknown:{training_purpose}")
+    real_sources = [s for s in manifest.sources if s.data_origin == "real"]
+    if real_sources and source_cards is None:
+        blockers.append(
+            "source-card-ledger-missing: real-origin sources cannot be released "
+            "without their training-source cards"
+        )
+    for source in manifest.sources:
+        rights = ledger.get(source.id)
+        entry: dict[str, Any] = {
+            "sourceId": source.id,
+            "dataOrigin": source.data_origin,
+            "sourceCardId": rights.source_card_id if rights else None,
+            "sourceCardVersion": rights.source_card_version if rights else None,
+            "blockers": [],
+        }
+        if source.data_origin != "real":
+            entry["verdict"] = "not-card-governed:synthetic-origin (provenance.py governs)"
+            verdicts.append(entry)
+            continue
+        if rights is None or rights.source_card_id is None:
+            entry["blockers"] = [f"{source.id}:source-card-missing"]
+        elif source_cards is None:
+            entry["blockers"] = [f"{source.id}:source-card-ledger-missing"]
+        else:
+            entry["blockers"] = [
+                f"{source.id}:source-card:{b}"
+                for b in source_cards.inclusion_blockers(
+                    rights.source_card_id,
+                    rights.source_card_version,
+                    now_iso,
+                    training_purpose
+                    if training_purpose in TRAINING_PURPOSES
+                    else "generative_training",
+                    excluded_source_ids=rights.excluded_source_ids,
+                )
+            ]
+        entry["verdict"] = "eligible" if not entry["blockers"] else "blocked"
+        blockers.extend(entry["blockers"])
+        verdicts.append(entry)
+    return {
+        "purpose": training_purpose,
+        "rule": "every real-origin source needs a decided, unrevoked, unexpired "
+        "TRAINING_CANDIDATE card along its whole ancestry; REFERENCE_OR_RAG_ONLY and "
+        "EVALUATION_ONLY never pass; ineligible descendants must be excluded by id",
+        "ledgerDigest": source_cards.digest() if source_cards is not None else None,
+        "verdicts": verdicts,
+        "blockers": sorted(blockers),
+    }
+
+
 def release_dataset(
     manifest: CorpusManifest,
     ledger: RightsLedger,
@@ -172,12 +241,23 @@ def release_dataset(
     keyring: SigningKeyring | None = None,
     allow_unsigned: bool = False,
     now: str | None = None,
+    source_cards: SourceCardLedger | None = None,
+    training_purpose: str = "generative_training",
 ) -> dict[str, Any]:
-    """Run every dataset-release gate; produce the eight-artifact bundle.
+    """Run every dataset-release gate; produce the release bundle.
 
     Fail-closed: ANY blocking issue raises :class:`DatasetReleaseRefused`
     carrying the failure bundle (reports + issues, receipt outcome
     ``refused``). A clean run returns the bundle with a signed receipt.
+
+    Source-card gate (CC-11): every REAL-origin manifest source must rest
+    on a decided, unrevoked, unexpired TRAINING_CANDIDATE card along its
+    whole ancestry in ``source_cards`` (``kt_policy_research`` purpose also
+    admits KT_POLICY_RESEARCH_CANDIDATE); REFERENCE_OR_RAG_ONLY and
+    EVALUATION_ONLY never pass; an ineligible descendant must be excluded
+    by id on the rights record. A real-origin source without a card, or a
+    real-origin manifest without a ledger, is refused. Synthetic sources
+    stay governed by provenance.py.
     """
     released_at = now or _now()
     docs = list(documents)
@@ -228,6 +308,12 @@ def release_dataset(
             issues.append(
                 f"{source.id}:unresolved-deletion-requests:{rights.unresolved_deletion_requests}"
             )
+
+    # ── 2b. Source-card gate (CC-11): rights decision before inclusion ─
+    source_card_report = _source_card_gate(
+        manifest, ledger, source_cards, training_purpose, released_at
+    )
+    issues.extend(source_card_report["blockers"])
 
     # ── 3. De-identification scan (direct + indirect identifiers) ─────
     all_hits: list[IdentifierHit] = []
@@ -293,6 +379,7 @@ def release_dataset(
         "dedupReport": dedup_report.to_dict(),
         "contaminationReport": contamination_report.to_dict(),
         "memorizationRiskReport": memorization_report,
+        "sourceCardGateReport": source_card_report,
         "datasetManifest": dataset_manifest,
     }
 

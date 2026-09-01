@@ -1,0 +1,653 @@
+{
+  "$id": "https://contracts.aivolearning.com/curriculum-source/1.0.0/TrainingSourceCard.schema.json",
+  "contractVersion": "1.0.0",
+  "$ref": "#/definitions/TrainingSourceCard",
+  "definitions": {
+    "TrainingSourceCard": {
+      "type": "object",
+      "properties": {
+        "cardContractVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "sourceId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._:-]{2,63}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "level": {
+          "type": "string",
+          "enum": [
+            "collection",
+            "document",
+            "page_or_item",
+            "embedded_asset"
+          ]
+        },
+        "parentSourceId": {
+          "$ref": "#/definitions/TrainingSourceCard/properties/sourceId"
+        },
+        "parentVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "authority": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "kind": {
+              "type": "string",
+              "enum": [
+                "national_ministry",
+                "state_education_agency",
+                "standards_consortium",
+                "curriculum_agency",
+                "examination_board",
+                "district_authority",
+                "open_educational_publisher",
+                "research_institution",
+                "commercial_publisher",
+                "nonprofit_organization",
+                "community_platform",
+                "individual_author",
+                "aivo_internal"
+              ]
+            }
+          },
+          "required": [
+            "name",
+            "kind"
+          ],
+          "additionalProperties": false
+        },
+        "rightsOwner": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "jurisdictionPath": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9_-]{1,15}$"
+          },
+          "minItems": 1,
+          "maxItems": 8
+        },
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "additionalLanguages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/TrainingSourceCard/properties/language"
+          },
+          "maxItems": 32
+        },
+        "sourceUrl": {
+          "type": "string",
+          "format": "uri",
+          "maxLength": 2000,
+          "pattern": "^https:\\/\\/"
+        },
+        "assetUrl": {
+          "$ref": "#/definitions/TrainingSourceCard/properties/sourceUrl"
+        },
+        "retrievalEvidence": {
+          "type": "object",
+          "properties": {
+            "retrievedAtUtc": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(\\.\\d+)?(Z|[+-]\\d{2}:\\d{2})$"
+            },
+            "httpStatus": {
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            "finalUrl": {
+              "$ref": "#/definitions/TrainingSourceCard/properties/sourceUrl"
+            },
+            "etag": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "lastModified": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "contentSha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            },
+            "contentLength": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "mediaType": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "evidenceObjectRef": {
+              "type": "object",
+              "properties": {
+                "uri": {
+                  "type": "string",
+                  "pattern": "^[a-z][a-z0-9+.-]*:\\/\\/[^\\s@?#]+$",
+                  "maxLength": 2000
+                },
+                "sha256": {
+                  "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/contentSha256"
+                }
+              },
+              "required": [
+                "uri",
+                "sha256"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "retrievedAtUtc",
+            "httpStatus",
+            "finalUrl",
+            "contentSha256",
+            "evidenceObjectRef"
+          ],
+          "additionalProperties": false
+        },
+        "licence": {
+          "type": "object",
+          "properties": {
+            "identifier": {
+              "type": "string",
+              "enum": [
+                "CC0-1.0",
+                "CC-BY-3.0",
+                "CC-BY-3.0-US",
+                "CC-BY-4.0",
+                "CC-BY-SA-3.0",
+                "CC-BY-SA-4.0",
+                "CC-BY-NC-3.0",
+                "CC-BY-NC-4.0",
+                "CC-BY-NC-SA-3.0",
+                "CC-BY-NC-SA-4.0",
+                "CC-BY-ND-4.0",
+                "CC-BY-NC-ND-4.0",
+                "OGL-UK-3.0",
+                "OGL-Canada-2.0",
+                "GFDL-1.3",
+                "Apache-2.0",
+                "MIT",
+                "BSD-3-Clause",
+                "public-domain",
+                "custom-terms",
+                "aivo-owner-attestation",
+                "commercial-grant",
+                "rights-not-established",
+                "unknown"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "url": {
+              "$ref": "#/definitions/TrainingSourceCard/properties/sourceUrl"
+            },
+            "snapshot": {
+              "type": "object",
+              "properties": {
+                "sha256": {
+                  "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/contentSha256"
+                },
+                "retrievedAtUtc": {
+                  "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/retrievedAtUtc"
+                },
+                "evidenceObjectRef": {
+                  "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/evidenceObjectRef"
+                }
+              },
+              "required": [
+                "sha256",
+                "retrievedAtUtc",
+                "evidenceObjectRef"
+              ],
+              "additionalProperties": false
+            },
+            "termsEffectiveFrom": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+            },
+            "termsEffectiveUntil": {
+              "$ref": "#/definitions/TrainingSourceCard/properties/licence/properties/termsEffectiveFrom"
+            },
+            "agreementReference": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "commercialUse": {
+              "type": "string",
+              "enum": [
+                "permitted",
+                "prohibited",
+                "unclear"
+              ]
+            },
+            "modelTraining": {
+              "type": "string",
+              "enum": [
+                "permitted",
+                "prohibited",
+                "unclear"
+              ]
+            },
+            "redistribution": {
+              "type": "string",
+              "enum": [
+                "permitted",
+                "prohibited",
+                "unclear"
+              ]
+            },
+            "attribution": {
+              "type": "string",
+              "enum": [
+                "required",
+                "not_required",
+                "unclear"
+              ]
+            },
+            "attributionText": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            },
+            "shareAlike": {
+              "type": "string",
+              "enum": [
+                "applies",
+                "does_not_apply",
+                "unclear"
+              ]
+            },
+            "noDerivatives": {
+              "type": "string",
+              "enum": [
+                "applies",
+                "does_not_apply",
+                "unclear"
+              ]
+            },
+            "trademarkRestrictions": {
+              "type": "string",
+              "enum": [
+                "applies",
+                "does_not_apply",
+                "unclear"
+              ]
+            },
+            "robotsOrApiTerms": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "applies",
+                    "does_not_apply",
+                    "unclear"
+                  ]
+                },
+                "url": {
+                  "$ref": "#/definitions/TrainingSourceCard/properties/sourceUrl"
+                },
+                "snapshotSha256": {
+                  "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/contentSha256"
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 2000
+                }
+              },
+              "required": [
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "identifier",
+            "url",
+            "snapshot",
+            "commercialUse",
+            "modelTraining",
+            "redistribution",
+            "attribution",
+            "shareAlike",
+            "noDerivatives",
+            "trademarkRestrictions",
+            "robotsOrApiTerms"
+          ],
+          "additionalProperties": false
+        },
+        "privacy": {
+          "type": "object",
+          "properties": {
+            "childData": {
+              "type": "string",
+              "enum": [
+                "none",
+                "possible",
+                "present"
+              ]
+            },
+            "personalData": {
+              "type": "string",
+              "enum": [
+                "none",
+                "possible",
+                "present"
+              ]
+            },
+            "note": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2000
+            }
+          },
+          "required": [
+            "childData",
+            "personalData"
+          ],
+          "additionalProperties": false
+        },
+        "thirdPartyExclusions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "scope": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "licenceIdentifier": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "excluded",
+                  "unresolved"
+                ]
+              }
+            },
+            "required": [
+              "description",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 500
+        },
+        "automation": {
+          "type": "object",
+          "properties": {
+            "extractor": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]*\\/[0-9]+(\\.[0-9]+){0,2}$"
+            },
+            "extractedAtUtc": {
+              "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/retrievedAtUtc"
+            },
+            "discoveredBy": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "suggestedClassification": {
+              "type": "string",
+              "enum": [
+                "TRAINING_CANDIDATE",
+                "REFERENCE_OR_RAG_ONLY",
+                "KT_POLICY_RESEARCH_CANDIDATE",
+                "EVALUATION_ONLY",
+                "HOLD_RIGHTS_UNCLEAR",
+                "REJECTED"
+              ]
+            },
+            "issues": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "evidence.retrieval_missing",
+                  "evidence.licence_snapshot_missing",
+                  "evidence.http_not_ok",
+                  "licence.identifier_unresolved",
+                  "licence.ambiguous",
+                  "licence.rights_not_established",
+                  "licence.model_training_prohibited",
+                  "licence.model_training_unclear",
+                  "licence.noncommercial",
+                  "licence.commercial_unclear",
+                  "licence.redistribution_prohibited",
+                  "licence.redistribution_unclear",
+                  "licence.no_derivatives",
+                  "licence.share_alike",
+                  "licence.trademark_restricted",
+                  "licence.trademark_unclear",
+                  "licence.attribution_required",
+                  "terms.expired",
+                  "terms.not_yet_effective",
+                  "terms.no_effective_from",
+                  "third_party.unresolved",
+                  "third_party.excluded",
+                  "privacy.child_data_present",
+                  "privacy.child_data_possible",
+                  "privacy.personal_data_present",
+                  "privacy.personal_data_possible",
+                  "robots.disallows",
+                  "robots.unclear"
+                ]
+              },
+              "maxItems": 64
+            }
+          },
+          "required": [
+            "extractor",
+            "extractedAtUtc",
+            "discoveredBy",
+            "suggestedClassification",
+            "issues"
+          ],
+          "additionalProperties": false
+        },
+        "review": {
+          "type": "object",
+          "properties": {
+            "reviewer": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255
+            },
+            "reviewedAtUtc": {
+              "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/retrievedAtUtc"
+            },
+            "expiresAtUtc": {
+              "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/retrievedAtUtc"
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            }
+          },
+          "additionalProperties": false
+        },
+        "decisions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "eventId": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]{3,127}$"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "classify",
+                  "revoke"
+                ]
+              },
+              "sourceId": {
+                "$ref": "#/definitions/TrainingSourceCard/properties/sourceId"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "cardDigest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "classification": {
+                "type": "string",
+                "enum": [
+                  "TRAINING_CANDIDATE",
+                  "REFERENCE_OR_RAG_ONLY",
+                  "KT_POLICY_RESEARCH_CANDIDATE",
+                  "EVALUATION_ONLY",
+                  "HOLD_RIGHTS_UNCLEAR",
+                  "REJECTED"
+                ]
+              },
+              "decidedBy": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 255
+              },
+              "decidedByRole": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "decidedAtUtc": {
+                "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/retrievedAtUtc"
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000
+              },
+              "expiresAtUtc": {
+                "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/retrievedAtUtc"
+              },
+              "signature": {
+                "type": "object",
+                "properties": {
+                  "alg": {
+                    "type": "string",
+                    "const": "hmac-sha256"
+                  },
+                  "keyVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "signer": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 255
+                  },
+                  "signedAt": {
+                    "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/retrievedAtUtc"
+                  },
+                  "payloadSha256": {
+                    "$ref": "#/definitions/TrainingSourceCard/properties/decisions/items/properties/cardDigest"
+                  },
+                  "signature": {
+                    "$ref": "#/definitions/TrainingSourceCard/properties/retrievalEvidence/properties/contentSha256"
+                  }
+                },
+                "required": [
+                  "alg",
+                  "keyVersion",
+                  "signer",
+                  "signedAt",
+                  "payloadSha256",
+                  "signature"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "eventId",
+              "kind",
+              "sourceId",
+              "version",
+              "cardDigest",
+              "decidedBy",
+              "decidedByRole",
+              "decidedAtUtc",
+              "rationale",
+              "signature"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 256
+        }
+      },
+      "required": [
+        "cardContractVersion",
+        "sourceId",
+        "version",
+        "level",
+        "title",
+        "authority",
+        "rightsOwner",
+        "jurisdictionPath",
+        "language",
+        "sourceUrl",
+        "retrievalEvidence",
+        "licence",
+        "privacy",
+        "thirdPartyExclusions",
+        "automation",
+        "review",
+        "decisions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
