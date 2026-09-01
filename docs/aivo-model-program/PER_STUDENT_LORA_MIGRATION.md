@@ -74,9 +74,49 @@ learner data in rows that retention, audit and deletion actually govern.
 
 ## 4. Verification
 
-- `apps/web` tests: default-off refusal of `resolveAdapter` (even with a
-  ready, eval-passed adapter and configured serving), `"on"` not being a
-  valid opt-in, and the audited `disabled` training refusal — plus the
-  full legacy lifecycle suite running under the explicit opt-in.
+- `apps/web` tests: a served-ready adapter row (ready + eval-passed,
+  serving env configured) never reaches a tutor turn under `""`, `"on"`
+  **or** `"legacy-opt-in"` (`personalization.test.ts`,
+  `brain/__tests__/orchestrator-routing-receipt.test.ts`), the module
+  exports no serving resolution (`lora-lifecycle.test.ts`), and the
+  audited `disabled` training refusal — plus the legacy lifecycle
+  bookkeeping suite running under the explicit opt-in.
 - The audit trail: every refused training request writes
   `lora_train_request / disabled_by_policy` to the tenant audit log.
+
+## 5. Retirement completion — inference side (CC-06, 2026-09-01)
+
+**Status of the runbook in §3:** step 1 (default off) and the *serving*
+half of steps 2–3 are now **complete in code**; the *operator* half of
+step 3 (deleting adapter volumes on any legacy GPU host) remains an
+operator action recorded as `BLOCKED_REAL_ENV` for this repository (no
+host, credential, or inventory of legacy tenants is available here).
+
+What changed at CC-06 (`P0-WEB-BRAIN-THIRD-INFERENCE-PATH`):
+
+| Surface | Before CC-06 | After CC-06 |
+|---|---|---|
+| `apps/web/src/server/brain/llm.ts` Tier 1 (adapter via OpenAI-compatible runtime) | code present, unreachable by default | **deleted** — `GenerateInput` has no `adapter`; the only model path is `brain/aiSvcClient.ts` → `ai-svc POST /api/ai/brain/generate` (self-hosted-first through model-serving-svc, hosted fallback decided centrally) |
+| `personalization.ts` `resolveAdapter` / `ResolvedAdapter` | gated: null unless `legacy-opt-in` | **deleted** — no inference-side resolution exists; the opt-in can no longer make an adapter serve |
+| `personalization.ts` `evaluateAdapterForServing` (serving probe hitting the adapter runtime) | present | **deleted** — no model-runtime URL remains in the web app (enforced by `scripts/check-no-hosted-sdk-imports.mjs`) |
+| `personalization.ts` `syncAdapterStatus` | training→ready triggered the serving probe | records the transition as **lifecycle history only**; a `ready` row is never probed and never served |
+| `brain/orchestrator.ts` | called `resolveAdapter` and passed the adapter into `generate` | sends governed learner context (`getLearnerContext`) as the minimized `governed_context` prefix; stamps the central routing receipt on every decision trace |
+| `triggerLoraTraining` (legacy training trigger) | audited `disabled_by_policy` refusal unless `legacy-opt-in` | **unchanged** — still refused by default; the opt-in now gates training bookkeeping only |
+| `learner_adapters` rows (`evalPassedAt`, `evalDetail`) | lifecycle + serving eligibility | lifecycle history + erasure tombstones only |
+
+**Data migration:** none required. No schema or row rewrite is needed —
+existing `learner_adapters` rows are already history, and the FERPA
+erasure cascade (`dataRights.ts` → `purgeAdapter`) is unchanged and still
+verified against the trainer (DELETE + 404 check).
+
+**Remaining operator action (per legacy tenant, if any):** unset
+`AIVO_PER_STUDENT_LORA`; confirm `infra/lora` serving hosts receive no
+traffic (the web app can no longer address them); delete adapter volumes
+on those hosts; keep or erase `learner_adapters` rows with the tenant's
+data. Recorded in `docs/aivo-model-program/evidence/cc-06/verification.md`
+as `BLOCKED_REAL_ENV`.
+
+**Permanent invariant, now structural:** the web app contains no code that
+can resolve, probe, or call a per-learner adapter, and CI fails on any
+re-introduction (`node scripts/check-no-hosted-sdk-imports.mjs`;
+`apps/web/src/server/brain/__tests__/no-hosted-sdk-source-invariant.test.ts`).

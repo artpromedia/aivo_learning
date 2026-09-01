@@ -1,0 +1,371 @@
+{
+  "$comment": "CC-06 inventory of every caller and output contract in apps/web/src/server/brain/ at base SHA 1118c73a3d206b7e4e6f977187fa5679efc1ab5e, and what changed. Verified by reading the sources and grepping importers (git grep) — see verification.md for the exact commands.",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generationEntryPoint": {
+    "module": "apps/web/src/server/brain/llm.ts",
+    "export": "generate(input: GenerateInput, deps?: ClientDeps): Promise<GenerateResult>",
+    "before": {
+      "tiers": [
+        "Tier 1: per-student LoRA adapter via an OpenAI-compatible runtime (`${adapter.servingUrl}/v1/chat/completions`, plain fetch) when `input.adapter` was set",
+        "Tier 2: hosted provider SDK constructed dynamically (`await import(\"@anthropic-ai/sdk\"); new Anthropic()`) when ANTHROPIC_API_KEY was set; model from ANTHROPIC_MODEL (default claude-opus-4-8)",
+        "Tier 3: deterministic fallback text"
+      ],
+      "resultContract": "{ text: string; model: string; grounded: boolean }",
+      "governance": "no routing receipt, local provider cascade, per-tenant budget checked locally only, model id was a vendor id"
+    },
+    "after": {
+      "tiers": [
+        "Tier 1: ai-svc governed generation via brain/aiSvcClient.ts (POST /api/ai/brain/generate, schema aivo.brain-generate.v1) — self-hosted-first through model-serving-svc, hosted fallback decided CENTRALLY in ai-svc; every answer carries a central routing receipt",
+        "Tier 2: deterministic fallback ONLY as the total-failure degraded path (unconfigured / missing_tenant_context / unreachable / timeout / http_5xx / http_4xx / malformed_response / schema_mismatch / empty_completion), attributed as route=deterministic-fallback with the reason"
+      ],
+      "resultContract": "{ text: string; model: string /* aivo-… | hosted | deterministic — never a vendor id */; grounded: boolean; attribution: GenerationAttribution }",
+      "attributionContract": {
+        "route": "self-hosted | hosted-fallback | deterministic-fallback",
+        "requestId": "string",
+        "schemaVersion": "aivo.brain-generate.v1",
+        "receiptId": "central routing receipt id | null",
+        "modelFamily": "aivo-… | hosted | deterministic",
+        "modelVersionHash": "sha256:… | null",
+        "promptVersion": "web-brain/v1 | null",
+        "fallbackClass": "none | self_hosted_unavailable | self_hosted_unconfigured | breaker | provider_error | unknown | null",
+        "fallbackReasonHash": "sha256:… | null",
+        "fallbackReason": "(deterministic floor only) local reason",
+        "servingStage": "string | null",
+        "cacheHit": "boolean"
+      },
+      "thrown": [
+        "BudgetExceeded (local ledger fast-fail BEFORE the governed call, or the central 429/402 quota-exhausted refusal via BudgetExceeded.fromCentralRefusal — never retried)",
+        "TenantScopeViolation (request tenant != auth-context tenant, or ai-svc 403 tenant-scope-violation — never answered with text)",
+        "GenerationAborted (caller AbortSignal — never answered with text)"
+      ],
+      "removedExports": [
+        "buildMessageRequest",
+        "MessageRequest",
+        "buildAdapterRequest",
+        "AdapterRequest",
+        "GenerateInput.adapter"
+      ],
+      "addedExports": [
+        "GenerationAttribution",
+        "GenerationRoute",
+        "DeterministicFallbackReason",
+        "TenantScopeViolation",
+        "GenerationAborted",
+        "BRAIN_GENERATE_SCHEMA_VERSION",
+        "BrainPurpose",
+        "CentralAttribution",
+        "FallbackClass"
+      ],
+      "keptExports": [
+        "generate",
+        "hasModelAccess (now = ai-svc configured)",
+        "brainModelName (now the configured AIVO family | ai-svc | deterministic)",
+        "BudgetExceeded",
+        "estimateCostUsd",
+        "GenerateInput",
+        "GenerateResult"
+      ]
+    }
+  },
+  "callersOfGenerate": [
+    {
+      "caller": "apps/web/src/server/brain/orchestrator.ts:runTutorTurn",
+      "purpose": "tutor_turn",
+      "before": "resolveAdapter(db, tenant, learner) → generate({ …, cachedContext | adapter })",
+      "after": "generate({ system, prompt, maxTokens, fallback, cachedContext: governed learner context, tenantId, learnerId, purpose: \"tutor_turn\", signal }) — no adapter; attribution stamped on the decision trace outcome as `routing`; servingMode now self_hosted | hosted_fallback | deterministic_fallback",
+      "inMissionScope": true
+    },
+    {
+      "caller": "apps/web/src/server/services/iep/drafter.ts:draftIep (Tier 2 + repair attempt)",
+      "purpose": "iep_draft (defaults to brain_generic — caller does not yet pass `purpose`)",
+      "contractUse": "reads .text, .model, .grounded — unchanged and still valid",
+      "inMissionScope": false,
+      "note": "Outside CC-06's assigned area. Passes tenantId + learnerId so the governed path authorizes and traces it. Recommended follow-up (orchestratorActions): add `purpose: \"iep_draft\"`. Its Tier 1 already calls ai-svc /api/ai/iep/draft directly."
+    },
+    {
+      "caller": "apps/web/src/server/services/iep/service.ts:generatePwn",
+      "purpose": "iep_notice (defaults to brain_generic)",
+      "contractUse": "reads .text — unchanged and still valid",
+      "inMissionScope": false,
+      "finding": "Calls generate WITHOUT tenantId. The governed path fails closed (deterministic floor, reason missing_tenant_context) because no tenant authorization context exists — the PWN body will be the deterministic template until the caller passes `tenantId: actor.tenantId, learnerId`. Exact snippet in orchestratorActions."
+    }
+  ],
+  "callersOfRemovedSymbols": [
+    {
+      "symbol": "resolveAdapter",
+      "formerCallers": [
+        "apps/web/src/server/brain/orchestrator.ts"
+      ],
+      "formerTests": [
+        "src/server/__tests__/personalization.test.ts",
+        "src/server/__tests__/lora-lifecycle.test.ts"
+      ],
+      "disposition": "deleted; callers/tests rewritten to assert the retirement invariant"
+    },
+    {
+      "symbol": "evaluateAdapterForServing",
+      "formerCallers": [
+        "apps/web/src/server/services/brain/personalization.ts:syncAdapterStatus"
+      ],
+      "formerTests": [
+        "src/server/__tests__/lora-lifecycle.test.ts"
+      ],
+      "disposition": "deleted; syncAdapterStatus records lifecycle history only"
+    },
+    {
+      "symbol": "buildMessageRequest / buildAdapterRequest",
+      "formerCallers": [
+        "apps/web/src/server/brain/llm.ts (internal)"
+      ],
+      "formerTests": [
+        "src/server/__tests__/personalization.test.ts"
+      ],
+      "disposition": "deleted; tests replaced by buildBrainGenerateBody contract tests"
+    },
+    {
+      "symbol": "hasModelAccess (semantics)",
+      "formerCallers": [
+        "orchestrator.ts",
+        "tests mocking ../brain/llm"
+      ],
+      "disposition": "kept; now means ai-svc is configured (AI_SVC_URL + credential), never a provider key"
+    }
+  ],
+  "brainModules": [
+    {
+      "module": "aiSvcClient.ts",
+      "status": "NEW",
+      "exports": [
+        "brainGenerate",
+        "resolveAiSvcConfig",
+        "aiSvcConfigured",
+        "buildBrainGenerateBody",
+        "parseAttribution",
+        "clampTimeoutMs",
+        "TenantScopeViolation",
+        "GenerationAborted",
+        "constants + types"
+      ],
+      "callers": [
+        "llm.ts",
+        "tests"
+      ],
+      "network": "ONLY `${AI_SVC_URL}/api/ai/brain/generate` with x-internal-auth, x-tenant-id (auth context), x-request-id, x-aivo-schema-version; never a provider host"
+    },
+    {
+      "module": "llm.ts",
+      "status": "REWRITTEN",
+      "callers": [
+        "orchestrator.ts",
+        "services/iep/drafter.ts",
+        "services/iep/service.ts",
+        "index.ts (barrel)"
+      ]
+    },
+    {
+      "module": "llmTrace.ts",
+      "status": "EXTENDED",
+      "change": "LlmTrace gains route / receiptId / requestId / fallbackReason (TraceRoute); price table retained as estimator only; governed path records the central receipt's cost explicitly",
+      "callers": [
+        "llm.ts",
+        "core/observability via bumpLlmMetrics",
+        "tests"
+      ]
+    },
+    {
+      "module": "llmBudget.ts",
+      "status": "EXTENDED",
+      "change": "BudgetExceeded.fromCentralRefusal + `central` flag; docs now name ai-svc's fleet ledger as the authority",
+      "callers": [
+        "llm.ts",
+        "tests"
+      ]
+    },
+    {
+      "module": "orchestrator.ts",
+      "status": "MODIFIED",
+      "change": "resolveAdapter removed; RunTurnInput.signal; RoutingStamp on outcome.routing; servingMode self_hosted added",
+      "callers": [
+        "services/brain/turn.ts:takeTurn",
+        "index.ts (barrel)",
+        "tests"
+      ],
+      "outputContract": "TurnDecision unchanged; decision-trace outcome gains `routing` (additive) and servingMode may be `self_hosted`"
+    },
+    {
+      "module": "canned.ts",
+      "status": "UNCHANGED",
+      "role": "the deterministic floor (localized); used by orchestrator on every degraded path",
+      "callers": [
+        "orchestrator.ts",
+        "services/brain/turn.ts",
+        "tests"
+      ]
+    },
+    {
+      "module": "tutors.ts",
+      "status": "UNCHANGED",
+      "callers": [
+        "orchestrator.ts",
+        "services/brain/turn.ts",
+        "canned.ts",
+        "planner.ts"
+      ]
+    },
+    {
+      "module": "subjectBrain.ts",
+      "status": "UNCHANGED",
+      "callers": [
+        "orchestrator.ts"
+      ]
+    },
+    {
+      "module": "planner.ts",
+      "status": "UNCHANGED",
+      "callers": [
+        "orchestrator.ts",
+        "services/brain/turn.ts"
+      ]
+    },
+    {
+      "module": "learningLoop.ts",
+      "status": "UNCHANGED",
+      "callers": [
+        "orchestrator.ts"
+      ]
+    },
+    {
+      "module": "adaptation.ts",
+      "status": "UNCHANGED",
+      "callers": [
+        "index.ts (barrel)",
+        "services/brain/* via barrel"
+      ]
+    },
+    {
+      "module": "pedagogy.ts",
+      "status": "UNCHANGED",
+      "callers": [
+        "orchestrator.ts",
+        "index.ts (barrel)"
+      ]
+    },
+    {
+      "module": "contentQuality.ts / contentQualityGate.ts",
+      "status": "UNCHANGED",
+      "role": "post-generation quality gate on model output (still applied to governed answers)",
+      "callers": [
+        "orchestrator.ts",
+        "tests"
+      ]
+    },
+    {
+      "module": "guardrails.ts",
+      "status": "UNCHANGED",
+      "role": "screens every learner-bound utterance before delivery (unchanged upstream contract)",
+      "callers": [
+        "orchestrator.ts",
+        "services/brain/turn.ts"
+      ]
+    },
+    {
+      "module": "language.ts",
+      "status": "UNCHANGED",
+      "callers": [
+        "orchestrator.ts",
+        "canned.ts"
+      ]
+    },
+    {
+      "module": "agentGovernance.ts",
+      "status": "UNCHANGED",
+      "role": "tutor-svc kill/pause verdict consulted BEFORE any model call",
+      "callers": [
+        "orchestrator.ts"
+      ]
+    },
+    {
+      "module": "trace.ts",
+      "status": "UNCHANGED",
+      "role": "writes the decision trace whose `outcome` now carries `routing`",
+      "callers": [
+        "orchestrator.ts",
+        "services/brain/turn.ts"
+      ]
+    },
+    {
+      "module": "biasScorer.ts / crisisResources.ts",
+      "status": "UNCHANGED",
+      "callers": [
+        "orchestrator.ts (crisisMessage)",
+        "services"
+      ]
+    },
+    {
+      "module": "index.ts",
+      "status": "UNCHANGED (barrel re-exports llm.ts and orchestrator.ts; new symbols flow through)"
+    }
+  ],
+  "personalizationModule": {
+    "module": "apps/web/src/server/services/brain/personalization.ts",
+    "removed": [
+      "ResolvedAdapter",
+      "resolveAdapter",
+      "evaluateAdapterForServing",
+      "LORA serving env usage"
+    ],
+    "changed": [
+      "syncAdapterStatus no longer probes a serving runtime on training→ready"
+    ],
+    "kept": [
+      "collectFacts",
+      "renderProfile",
+      "buildLearnerProfile",
+      "getLearnerContext",
+      "computeReward",
+      "recordInteraction",
+      "loraReadiness",
+      "exportLoraDataset",
+      "perStudentLoraEnabled",
+      "triggerLoraTraining (still refused by default)",
+      "adapterIdFor",
+      "getAdapterStatus",
+      "purgeAdapter (FERPA cascade)",
+      "syncAdapterStatus"
+    ],
+    "externalCallers": [
+      "apps/web/src/app/api/brain/personalization/[learnerId]/route.ts (buildLearnerProfile, loraReadiness, getAdapterStatus, syncAdapterStatus)",
+      "apps/web/src/app/api/brain/personalization/[learnerId]/lora-train/route.ts (triggerLoraTraining)",
+      "apps/web/src/app/api/brain/personalization/[learnerId]/lora-export/route.ts (exportLoraDataset, loraReadiness)",
+      "apps/web/src/server/services/compliance/dataRights.ts (purgeAdapter)"
+    ],
+    "externalCallersUnaffected": true
+  },
+  "residualProviderReferencesOutsideScope": [
+    {
+      "path": "apps/web/src/server/services/iep/snapshot.ts:25",
+      "what": "iepModelConfig() records `process.env.ANTHROPIC_MODEL ?? \"claude-opus-4-8\"` as a CONFIG record (no call, no SDK)",
+      "recommendation": "switch to the model family / attribution from the governed result (orchestratorActions)",
+      "severity": "P2"
+    },
+    {
+      "path": "apps/web/scripts/i18n/translate.ts",
+      "what": "build-time UI-copy machine translation imports @anthropic-ai/sdk (pnpm i18n:mt) — not a runtime generation path, no learner data",
+      "disposition": "explicitly allowlisted in scripts/check-no-hosted-sdk-imports.mjs; keeps @anthropic-ai/sdk in apps/web/package.json, so the dependency is NOT removed",
+      "severity": "P2"
+    }
+  ],
+  "reviewFixPass": {
+    "reviewedAtUtc": "2026-09-01",
+    "callerContractDefect": {
+      "severity": "P1",
+      "path": "apps/web/src/server/services/iep/service.ts:604-608",
+      "what": "generatePwn calls generate() without tenantId; under the governed path (tenant authorization required) the call fails closed to the deterministic PWN template even with AI_SVC_URL configured",
+      "status": "HOLD (file outside CC-06's assigned area — orchestrator applies the snippet)",
+      "fixSnippet": "tenantId: actor.tenantId, learnerId, purpose: \"iep_notice\"",
+      "alsoStamp": "apps/web/src/server/services/iep/drafter.ts generate() calls (~566, ~581): purpose: \"iep_draft\"",
+      "regressionTest": "docs/aivo-model-program/evidence/cc-06/holds/iep-governed-callers.test.ts.txt (suggested home apps/web/src/server/__tests__/iep-governed-callers.test.ts) — executed once on the current tree from the brain __tests__ dir: FAILS with 'expected [] to have a length of 1 but got +0' (no ai-svc call), i.e. it detects the regression; passes once the snippet is applied",
+      "mitigationInsideCc06Area": "brain/llm.ts now emits a structured console.warn {name: llm.governed_path_unavailable, reason: missing_tenant_context, purpose, requestId} on every tenant-less call so the omission is visible to operators (governed-generation.test.ts proves it)"
+    }
+  }
+}

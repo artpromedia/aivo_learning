@@ -2,7 +2,7 @@
  * AI/LLM observability tests (PRD gap C). Cover: cost estimation against the documented price table,
  * trace fields recorded for a real generation, the per-tenant daily budget cap (throws past the cap,
  * configurable default + per-tenant overrides), and env validation. All generation runs use the
- * deterministic fallback (no ANTHROPIC_API_KEY) so no network is needed.
+ * deterministic fallback (no AI_SVC_URL — the governed path is unconfigured) so no network is needed.
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import {
@@ -106,16 +106,19 @@ describe("generate() — deterministic fallback traces with zero cost and no key
     captured = [];
     __setTraceSink((t) => captured.push(t));
     _resetLedgerForTests();
-    delete process.env.ANTHROPIC_API_KEY; // force tier 3
+    delete process.env.AI_SVC_URL; // governed path unconfigured → the deterministic floor answers
   });
   afterEach(() => __setTraceSink(null));
 
-  it("produces grounded fallback text and a $0 trace for the right tenant/learner", async () => {
+  it("produces grounded fallback text, an attributed result, and a $0 trace for the right tenant/learner", async () => {
     const r = await generate({ system: "s", prompt: "p", fallback: "FALLBACK", tenantId: "t1", learnerId: "l1" });
-    expect(r).toEqual({ text: "FALLBACK", model: "deterministic", grounded: true });
+    expect(r).toMatchObject({ text: "FALLBACK", model: "deterministic", grounded: true });
+    expect(r.attribution).toMatchObject({ route: "deterministic-fallback", fallbackReason: "unconfigured", modelFamily: "deterministic", receiptId: null });
     expect(captured).toHaveLength(1);
     expect(captured[0].grounded).toBe(true);
     expect(captured[0].costUsd).toBe(0);
+    expect(captured[0].route).toBe("deterministic-fallback");
+    expect(captured[0].receiptId).toBeNull();
     expect(captured[0].tenantId).toBe("t1");
     expect(captured[0].learnerId).toBe("l1");
   });
@@ -178,30 +181,34 @@ describe("budget cap — throws past the cap, configurable, overridable", () => 
   });
 });
 
-describe("generate() — budget cap blocks a paid call before spend", () => {
+describe("generate() — budget cap blocks a governed call before spend", () => {
   beforeEach(() => {
     _resetLedgerForTests();
     __setTraceSink(() => {});
   });
   afterEach(() => {
     __setTraceSink(null);
-    delete process.env.ANTHROPIC_API_KEY;
+    vi.unstubAllGlobals();
+    delete process.env.AI_SVC_URL;
     delete process.env.AI_DAILY_TENANT_CAP_USD;
   });
 
-  it("throws BudgetExceeded when over cap and a paid path is available", async () => {
+  it("throws BudgetExceeded when over cap and the governed path is available — before any network call", async () => {
     process.env.AI_DAILY_TENANT_CAP_USD = "1";
-    process.env.ANTHROPIC_API_KEY = "sk-test"; // paid path "possible" → cap is enforced
+    process.env.AI_SVC_URL = "http://ai-svc.test"; // governed path "possible" → cap is enforced (dev token outside production)
+    const fetchSpy = vi.fn(async () => { throw new Error("must not be called"); });
+    vi.stubGlobal("fetch", fetchSpy);
     _resetLedgerForTests();
     addSpend("t1", 1);
     await expect(
       generate({ system: "s", prompt: "p", fallback: "F", tenantId: "t1" }),
     ).rejects.toBeInstanceOf(BudgetExceeded);
+    expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it("does NOT enforce the cap when only the deterministic path runs (no key)", async () => {
+  it("does NOT enforce the cap when only the deterministic path runs (no AI_SVC_URL)", async () => {
     process.env.AI_DAILY_TENANT_CAP_USD = "1";
-    delete process.env.ANTHROPIC_API_KEY; // no paid path → fallback must still work
+    delete process.env.AI_SVC_URL; // no governed path → fallback must still work
     _resetLedgerForTests();
     addSpend("t1", 999);
     const r = await generate({ system: "s", prompt: "p", fallback: "F", tenantId: "t1" });
@@ -243,29 +250,41 @@ describe("env validation — invalid caps are rejected, defaults used", () => {
   });
 });
 
-describe("recordLlmTrace — self-hosted (LoRA adapter) cost override", () => {
+describe("recordLlmTrace — self-hosted (AIVO family) explicit cost from the central receipt", () => {
   let captured: LlmTrace | null = null;
   beforeEach(() => __setTraceSink((t) => { captured = t; }));
   afterEach(() => { __setTraceSink(null); captured = null; });
 
-  it("honors costUsd:0 for a non-tabled adapter model instead of billing DEFAULT_PRICE (Opus)", () => {
-    const adapterModel = "lora-adapter-learner-123"; // arbitrary id — NOT in COST_PER_1K
+  it("honors costUsd:0 for a non-tabled AIVO family instead of billing DEFAULT_PRICE (Opus)", () => {
+    const family = "aivo-educore"; // AIVO family id — NOT in COST_PER_1K; self-hosted, no per-token bill
     const t = recordLlmTrace({
-      model: adapterModel,
+      model: family,
       promptTokens: 1000,
       completionTokens: 1000,
       latencyMs: 5,
       grounded: false,
       cacheHit: false,
-      costUsd: 0, // self-hosted: no per-token bill
+      costUsd: 0, // the central receipt's cost_cents (0 on the self-hosted plane)
+      route: "self-hosted",
+      receiptId: "44444444-4444-4444-8444-444444444444",
+      requestId: "req-trace-1",
       tenantId: "t1",
     });
     expect(t.costUsd).toBe(0);
-    expect(captured?.model).toBe(adapterModel); // real model id preserved for observability
-    // Without the override the SAME unknown model would fall to DEFAULT_PRICE (Opus) and over-charge:
-    expect(estimateCostUsd(adapterModel, 1000, 1000)).toBeCloseTo(
+    expect(captured?.model).toBe(family); // family preserved for observability
+    expect(captured).toMatchObject({ route: "self-hosted", receiptId: "44444444-4444-4444-8444-444444444444", requestId: "req-trace-1" });
+    // Without the override the SAME unknown id would fall to DEFAULT_PRICE (Opus) and over-charge:
+    expect(estimateCostUsd(family, 1000, 1000)).toBeCloseTo(
       DEFAULT_PRICE.inputUsd + DEFAULT_PRICE.outputUsd,
       6,
     );
+  });
+
+  it("direct callers that predate attribution get an honest route default, never an invented receipt", () => {
+    const t = recordLlmTrace({ model: "deterministic", grounded: true, tenantId: "t1" });
+    expect(t.route).toBe("deterministic-fallback");
+    expect(t.receiptId).toBeNull();
+    const u = recordLlmTrace({ model: "hosted", grounded: false, tenantId: "t1" });
+    expect(u.route).toBe("unspecified");
   });
 });

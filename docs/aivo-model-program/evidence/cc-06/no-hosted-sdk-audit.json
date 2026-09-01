@@ -1,0 +1,19 @@
+{
+  "script": "check-no-hosted-sdk-imports",
+  "ran_at": null,
+  "findings": [],
+  "summary": {
+    "total": 0,
+    "p0": 0,
+    "p1": 0
+  },
+  "scannedRoots": [
+    "apps",
+    "services",
+    "packages",
+    "ml"
+  ],
+  "scannedFiles": 4445,
+  "generatedAtUtc": "2026-09-01T21:25:27.843Z",
+  "note": "Findings document of scripts/check-no-hosted-sdk-imports.mjs on the final CC-06 tree (review-fix pass). Scope widened from apps/,services/ to also cover packages/ (shared libraries the apps import) and ml/ (runtime/training/eval code); ml/runtime/adapter.py and ml/src/aivo_ml/evals/harness.py are explicitly allowlisted (MODEL-RUNTIME-URL) with reasons. scripts/ and infra/ are deliberately out of scope (CI tooling / IaC, not application code) — stated in the gate header."
+}

@@ -1,114 +1,170 @@
 /**
- * LLM gateway — a three-tier ladder, highest-personalization first:
- *   1. Per-student LoRA adapter (open model) — only when the learner has a `ready` adapter served and
- *      LORA_SERVING_URL is set. Called via an OpenAI-compatible endpoint (plain fetch; no new dep).
- *   2. Claude + per-student context (the default) — Anthropic SDK when ANTHROPIC_API_KEY is set, with
- *      the stable learner profile sent as a cached prompt prefix. Model configurable via ANTHROPIC_MODEL.
- *   3. Deterministic, grounded fallback — so the brain runs and tests with no key/endpoint.
- * Any tier's failure transparently falls through to the next.
+ * LLM gateway for the web Brain — governed path only (CC-06).
  *
- * Every learner-bound generation is screened by guardrails.ts upstream — this layer only produces
- * candidate text.
+ * Two tiers, and NO local provider cascade:
+ *   1. ai-svc governed generation (`POST /api/ai/brain/generate`) through
+ *      brain/aiSvcClient.ts — self-hosted-first via the model-serving gateway,
+ *      with hosted fallback decided CENTRALLY inside ai-svc. Every answer
+ *      carries a central routing receipt. Enabled when AI_SVC_URL is set.
+ *   2. Deterministic, grounded fallback — ONLY as the total-failure degraded
+ *      path (ai-svc unconfigured / no tenant context / unreachable / timeout /
+ *      5xx / malformed / empty completion). It is attributed honestly as
+ *      `route: "deterministic-fallback"` with the reason, so the brain still
+ *      runs — and CI still runs — with no AI_SVC_URL and no provider key of
+ *      any kind.
+ *
+ * Removed for good: dynamic hosted-provider SDK construction, the provider
+ * key/model environment, and the per-student adapter (LoRA) runtime call.
+ * No hosted-provider SDK, provider URL, or model-runtime URL exists in the
+ * web app's generation path; scripts/check-no-hosted-sdk-imports.mjs and
+ * brain/__tests__/no-hosted-sdk-source-invariant.test.ts keep it that way.
+ * The web never learns a vendor model id: a hosted answer is attributed to
+ * the opaque `hosted` family, a self-hosted one to its AIVO family id.
+ *
+ * Refusals are surfaced, never retried: a central budget refusal is thrown
+ * as BudgetExceeded (the same class the local fast-fail ledger throws), a
+ * tenant-scope violation is thrown, and caller cancellation throws
+ * GenerationAborted — none of those are ever answered with canned text.
+ *
+ * Caller contract: `tenantId` is the tenant authorization context and is
+ * REQUIRED for a governed call. A caller that omits it gets the floor AND a
+ * structured `llm.governed_path_unavailable` warning (reason
+ * `missing_tenant_context`, with the purpose and request id) — the omission
+ * is a caller bug and is never silent. A served answer always carries a
+ * central receipt id; a receipt-less 200 from ai-svc is refused by the
+ * client and lands on the floor as `malformed_response`.
+ *
+ * Every learner-bound generation is screened by guardrails.ts upstream —
+ * this layer only produces candidate text.
  */
-import { recordLlmTrace, estimateCostUsd } from "./llmTrace";
+import { randomUUID } from "node:crypto";
+import { recordLlmTrace, estimateCostUsd, type TraceRoute } from "./llmTrace";
 import { checkBudget, addSpend, BudgetExceeded } from "./llmBudget";
+import {
+  brainGenerate,
+  aiSvcConfigured,
+  resolveAiSvcConfig,
+  BRAIN_GENERATE_SCHEMA_VERSION,
+  DEFAULT_PROMPT_VERSION,
+  TenantScopeViolation,
+  GenerationAborted,
+  type BrainPurpose,
+  type CentralAttribution,
+  type ClientDeps,
+  type FallbackClass,
+  type UnavailableReason,
+} from "./aiSvcClient";
 
-const MODEL = process.env.ANTHROPIC_MODEL ?? "claude-opus-4-8";
+export type GenerationRoute = "self-hosted" | "hosted-fallback" | "deterministic-fallback";
+/** Why the deterministic floor answered (local, non-secret). */
+export type DeterministicFallbackReason = UnavailableReason | "empty_completion";
+
+/**
+ * Routing attribution stamped on EVERY generation result — the central
+ * receipt mapped into the web contract without provider internals.
+ */
+export interface GenerationAttribution {
+  route: GenerationRoute;
+  requestId: string;
+  schemaVersion: string;
+  /**
+   * Central routing receipt id. Every served answer has one (a receipt-less
+   * answer is refused). Null only on the deterministic floor when no central
+   * answer exists (ai-svc unconfigured / unreachable / refused).
+   */
+  receiptId: string | null;
+  /** `aivo-…` (self-hosted) | `hosted` (opaque) | `deterministic`. */
+  modelFamily: string;
+  /** Keyed digest binding a self-hosted answer to its AIVO artifact; null for hosted and deterministic. */
+  modelVersionHash: string | null;
+  promptVersion: string | null;
+  /** Central fallback class (why hosted served instead of self-hosted). */
+  fallbackClass: FallbackClass | null;
+  fallbackReasonHash: string | null;
+  /** Present only on the deterministic floor: the local reason it served. */
+  fallbackReason?: DeterministicFallbackReason;
+  servingStage: string | null;
+  cacheHit: boolean;
+}
 
 export interface GenerateInput {
   system: string;
   prompt: string;
   maxTokens?: number;
-  fallback: string; // deterministic text used when no API key / on error
+  /** Deterministic text used on the total-failure path (ai-svc unconfigured / failed). */
+  fallback: string;
   /**
-   * Stable per-learner profile card ("Claude + per-student context"). When present it is sent as the
-   * FIRST system block with `cache_control: ephemeral`, so it forms a reusable cached prefix across
-   * this learner's turns (prompt caching). Keep it byte-stable — volatile state belongs in `prompt`.
+   * Minimized governed learner context (the byte-stable profile card). Sent
+   * to ai-svc as `governed_context`, placed FIRST in the system prompt as the
+   * stable prefix. Keep it byte-stable — volatile state belongs in `prompt`.
    */
   cachedContext?: string;
   /**
-   * Per-student LoRA adapter (open-model path). When set AND reachable, generation is served by this
-   * learner's fine-tuned adapter; any error falls back to Claude → deterministic. The adapter encodes
-   * the student in its weights, so the big cached profile prefix is not sent on this path.
-   */
-  adapter?: { servingUrl: string; model: string; apiKey?: string };
-  /**
-   * Observability context (PRD gap C). When `tenantId` is set, generation is budget-checked before a
-   * paid Anthropic call and every turn (including the deterministic fallback) records a cost/latency
-   * trace + ledger entry. Omitted for internal/system calls — those skip the budget cap and trace.
+   * Tenant authorization context (from the verified actor — never a client
+   * header). Required for the governed path: without it no ai-svc call is
+   * made and the deterministic floor answers (`missing_tenant_context`).
+   * Also keys the local budget fast-fail and the trace/ledger.
    */
   tenantId?: string;
   learnerId?: string;
+  /** Closed purpose vocabulary (ai-svc refuses anything else). Defaults to `brain_generic`. */
+  purpose?: BrainPurpose;
+  /** Caller cancellation — propagated to the ai-svc request; aborts throw GenerationAborted. */
+  signal?: AbortSignal;
+  timeoutMs?: number;
+  requestId?: string;
 }
 
 export interface GenerateResult {
   text: string;
+  /** `aivo-…` | `hosted` | `deterministic` — never a vendor model id. */
   model: string;
   grounded: boolean; // true when produced by the deterministic fallback (no hallucination risk)
+  attribution: GenerationAttribution;
 }
 
-type CacheControl = { type: "ephemeral" };
-type SystemBlock = { type: "text"; text: string; cache_control?: CacheControl };
-export interface MessageRequest {
-  model: string;
-  max_tokens: number;
-  system: SystemBlock[];
-  messages: { role: "user"; content: string }[];
-}
-
-/**
- * Build the Messages API request. Pure + exported so the cache-prefix placement is unit-testable
- * without an API key. The stable learner profile goes FIRST (with the cache breakpoint) so it is the
- * reusable prefix; the smaller, more volatile persona follows it; the per-turn prompt is the suffix.
- */
-export function buildMessageRequest(input: GenerateInput): MessageRequest {
-  const system: SystemBlock[] = [];
-  if (input.cachedContext?.trim()) {
-    system.push({ type: "text", text: input.cachedContext, cache_control: { type: "ephemeral" } });
-  }
-  system.push({ type: "text", text: input.system });
-  return {
-    model: MODEL,
-    max_tokens: input.maxTokens ?? 600,
-    system,
-    messages: [{ role: "user", content: input.prompt }],
-  };
-}
-
+/** Whether the governed generation path is configured (AI_SVC_URL + credential). */
 export function hasModelAccess(): boolean {
-  return Boolean(process.env.ANTHROPIC_API_KEY);
+  return aiSvcConfigured();
 }
 
-export interface AdapterRequest {
-  model: string;
-  max_tokens: number;
-  messages: { role: "system" | "user"; content: string }[];
-}
-
-/** Build the OpenAI-compatible request for the per-student adapter. Pure + exported for testing. */
-export function buildAdapterRequest(input: GenerateInput): AdapterRequest {
+function centralToAttribution(a: CentralAttribution): GenerationAttribution {
   return {
-    model: input.adapter!.model,
-    max_tokens: input.maxTokens ?? 600,
-    messages: [
-      { role: "system", content: input.system },
-      { role: "user", content: input.prompt },
-    ],
+    route: a.route,
+    requestId: a.requestId,
+    schemaVersion: a.schemaVersion,
+    receiptId: a.receiptId,
+    modelFamily: a.modelFamily,
+    modelVersionHash: a.modelVersionHash,
+    promptVersion: a.promptVersion,
+    fallbackClass: a.fallbackClass,
+    fallbackReasonHash: a.fallbackReasonHash,
+    servingStage: a.servingStage,
+    cacheHit: a.cacheHit,
   };
 }
 
-/** Tier 1: per-student adapter via an OpenAI-compatible endpoint. Returns null to fall through. */
-async function generateViaAdapter(input: GenerateInput): Promise<GenerateResult | null> {
-  const a = input.adapter!;
-  const res = await fetch(`${a.servingUrl.replace(/\/$/, "")}/v1/chat/completions`, {
-    method: "POST",
-    headers: { "content-type": "application/json", ...(a.apiKey ? { authorization: `Bearer ${a.apiKey}` } : {}) },
-    body: JSON.stringify(buildAdapterRequest(input)),
-  });
-  if (!res.ok) throw new Error(`adapter serving ${res.status}`);
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
-  const text = data.choices?.[0]?.message?.content?.trim();
-  return text ? { text, model: a.model, grounded: false } : null;
+function deterministicAttribution(
+  requestId: string,
+  reason: DeterministicFallbackReason,
+  central: CentralAttribution | null,
+): GenerationAttribution {
+  return {
+    route: "deterministic-fallback",
+    requestId,
+    schemaVersion: BRAIN_GENERATE_SCHEMA_VERSION,
+    // An empty central completion still has a receipt — keep it so the
+    // degraded turn stays traceable to the central decision.
+    receiptId: central?.receiptId ?? null,
+    modelFamily: "deterministic",
+    modelVersionHash: null,
+    promptVersion: central?.promptVersion ?? null,
+    fallbackClass: central?.fallbackClass ?? null,
+    fallbackReasonHash: central?.fallbackReasonHash ?? null,
+    fallbackReason: reason,
+    servingStage: null,
+    cacheHit: false,
+  };
 }
 
 /**
@@ -124,12 +180,12 @@ function observe(
     latencyMs: number;
     grounded: boolean;
     cacheHit: boolean;
-    /**
-     * Explicit USD cost override. Pass 0 for self-hosted/local serving (LoRA adapters) where there is
-     * no per-token bill — otherwise the arbitrary adapter model id falls to DEFAULT_PRICE (Opus) and
-     * over-charges the tenant budget. Omit for metered providers so cost is derived from the price table.
-     */
-    costUsd?: number;
+    /** Explicit USD cost from the central receipt (cost_cents / 100). 0 on self-hosted/deterministic. */
+    costUsd: number;
+    route: TraceRoute;
+    receiptId: string | null;
+    requestId: string;
+    fallbackReason?: string;
   },
 ): void {
   if (!input.tenantId) return;
@@ -142,6 +198,10 @@ function observe(
       grounded: args.grounded,
       cacheHit: args.cacheHit,
       costUsd: args.costUsd,
+      route: args.route,
+      receiptId: args.receiptId,
+      requestId: args.requestId,
+      ...(args.fallbackReason ? { fallbackReason: args.fallbackReason } : {}),
       tenantId: input.tenantId,
       learnerId: input.learnerId,
     });
@@ -151,13 +211,46 @@ function observe(
   }
 }
 
-export async function generate(input: GenerateInput): Promise<GenerateResult> {
-  // Pre-flight budget cap (PRD gap C): if the tenant has already burned its daily cap, fail fast
-  // BEFORE spending more money on a paid call. Only paid tiers (adapter/Claude) are gated — the
-  // deterministic fallback below costs nothing and must still run with no key. A non-BudgetExceeded
-  // error in the check is swallowed (best-effort) so a ledger bug can't break generation.
-  const paidPathPossible = Boolean(input.adapter) || hasModelAccess();
-  if (input.tenantId && paidPathPossible) {
+function deterministic(
+  input: GenerateInput,
+  requestId: string,
+  reason: DeterministicFallbackReason,
+  central: CentralAttribution | null,
+  latencyMs = 0,
+): GenerateResult {
+  const attribution = deterministicAttribution(requestId, reason, central);
+  observe(input, {
+    model: "deterministic",
+    promptTokens: 0,
+    completionTokens: 0,
+    latencyMs,
+    grounded: true,
+    cacheHit: false,
+    costUsd: 0,
+    route: "deterministic-fallback",
+    receiptId: attribution.receiptId,
+    requestId,
+    fallbackReason: reason,
+  });
+  return { text: input.fallback, model: "deterministic", grounded: true, attribution };
+}
+
+/**
+ * Generate candidate text through the governed path. `deps` is the test seam
+ * (injectable fetch/env/clock) and is never needed in production.
+ */
+export async function generate(input: GenerateInput, deps: ClientDeps = {}): Promise<GenerateResult> {
+  const env = deps.env ?? process.env;
+  const requestId = input.requestId ?? (deps.newRequestId ?? randomUUID)();
+  const governedPathPossible = aiSvcConfigured(env);
+
+  // Local budget fast-fail (PRD gap C): if the tenant already burned its daily cap on THIS replica,
+  // refuse BEFORE the governed call. The central ledger in ai-svc is the authority (its refusal is
+  // surfaced below as the same BudgetExceeded); this is the per-replica floor. Only enforced when a
+  // governed call is possible — the deterministic floor costs nothing and must still answer with no
+  // AI_SVC_URL. A non-BudgetExceeded error in the check is swallowed (best-effort) so a ledger bug
+  // can't break generation.
+  if (input.tenantId && governedPathPossible) {
     try {
       checkBudget(input.tenantId);
     } catch (err) {
@@ -166,83 +259,94 @@ export async function generate(input: GenerateInput): Promise<GenerateResult> {
     }
   }
 
-  // Tier 1 — per-student LoRA adapter (open model). Falls through on any error.
-  if (input.adapter) {
-    const t0 = Date.now();
-    try {
-      const r = await generateViaAdapter(input);
-      if (r) {
-        // Adapter serving is OpenAI-compatible; usage isn't surfaced here, so estimate from text
-        // length (no per-token bill on our own infra — cost stays 0 via the price table mapping,
-        // but we still record latency + a token estimate for observability).
-        observe(input, {
-          model: r.model,
-          promptTokens: approxTokens(input.system) + approxTokens(input.prompt) + approxTokens(input.cachedContext),
-          completionTokens: approxTokens(r.text),
-          latencyMs: Date.now() - t0,
-          grounded: false,
-          cacheHit: false,
-          // Self-hosted adapter on our own infra → no per-token bill. Force cost 0 so the arbitrary
-          // adapter model id doesn't fall to DEFAULT_PRICE (Opus) and over-charge the tenant budget.
-          costUsd: 0,
-        });
-        return r;
-      }
-    } catch (err) {
-      console.error("[brain/llm] adapter generation failed, falling back:", err);
-    }
+  if (!governedPathPossible) return deterministic(input, requestId, "unconfigured", null);
+  // No tenant authorization context → no governed call can be authorized. Fail closed to the floor —
+  // loudly: with ai-svc configured this is a caller-contract bug (the call site must pass the actor's
+  // tenant), and a tenant-less generation leaves no trace, so the warning is its only footprint.
+  if (!input.tenantId) {
+    console.warn(
+      JSON.stringify({
+        name: "llm.governed_path_unavailable",
+        requestId,
+        reason: "missing_tenant_context",
+        purpose: input.purpose ?? "brain_generic",
+        detail: "caller passed no tenantId; pass the verified actor's tenant to reach ai-svc",
+      }),
+    );
+    return deterministic(input, requestId, "missing_tenant_context", null);
   }
-  // Tier 2 — Claude + per-student context (default).
-  if (hasModelAccess()) {
-    const t0 = Date.now();
-    try {
-      const { default: Anthropic } = await import("@anthropic-ai/sdk");
-      const client = new Anthropic();
-      const res = await client.messages.create(buildMessageRequest(input));
-      // Real token usage from the SDK response drives cost. Cached-prefix reads count as input.
-      const u = res.usage as
-        | { input_tokens?: number; output_tokens?: number; cache_read_input_tokens?: number; cache_creation_input_tokens?: number }
-        | undefined;
-      const cacheRead = u?.cache_read_input_tokens ?? 0;
-      const cacheWrite = u?.cache_creation_input_tokens ?? 0;
-      if (cacheRead || cacheWrite) {
-        console.debug(`[brain/llm] cache read=${cacheRead} write=${cacheWrite}`);
-      }
-      const text = res.content
-        .map((b) => (b.type === "text" ? b.text : ""))
-        .join("")
-        .trim();
+
+  // TenantScopeViolation / GenerationAborted propagate deliberately: neither may be answered with text.
+  const outcome = await brainGenerate(
+    {
+      purpose: input.purpose ?? "brain_generic",
+      tenantId: input.tenantId,
+      learnerId: input.learnerId,
+      system: input.system,
+      prompt: input.prompt,
+      governedContext: input.cachedContext,
+      maxTokens: input.maxTokens ?? 600,
+      timeoutMs: input.timeoutMs,
+      requestId,
+      promptVersion: DEFAULT_PROMPT_VERSION,
+      signal: input.signal,
+    },
+    { tenantId: input.tenantId },
+    deps,
+  );
+
+  switch (outcome.kind) {
+    case "budget_refused": {
+      console.warn(
+        JSON.stringify({
+          name: "llm.budget_refused",
+          requestId,
+          tenantId: outcome.tenantId,
+          status: outcome.status,
+          spendCents: outcome.spendCents,
+          capCents: outcome.capCents,
+        }),
+      );
+      throw BudgetExceeded.fromCentralRefusal(outcome.tenantId, outcome.spendCents, outcome.capCents);
+    }
+    case "unavailable": {
+      console.warn(
+        JSON.stringify({
+          name: "llm.governed_path_unavailable",
+          requestId,
+          reason: outcome.reason,
+          ...(outcome.status !== undefined ? { status: outcome.status } : {}),
+          ...(outcome.detail ? { detail: outcome.detail } : {}),
+        }),
+      );
+      return deterministic(input, requestId, outcome.reason, null, outcome.latencyMs);
+    }
+    case "served": {
+      const text = outcome.text.trim();
+      if (!text) return deterministic(input, requestId, "empty_completion", outcome.attribution, outcome.latencyMs);
+      const attribution = centralToAttribution(outcome.attribution);
       observe(input, {
-        model: MODEL,
-        promptTokens: (u?.input_tokens ?? 0) + cacheRead + cacheWrite,
-        completionTokens: u?.output_tokens ?? 0,
-        latencyMs: Date.now() - t0,
+        model: attribution.modelFamily,
+        promptTokens: outcome.usage.promptTokens,
+        completionTokens: outcome.usage.completionTokens,
+        latencyMs: outcome.latencyMs,
         grounded: false,
-        cacheHit: cacheRead > 0,
+        cacheHit: attribution.cacheHit,
+        costUsd: outcome.usage.costCents / 100,
+        route: attribution.route,
+        receiptId: attribution.receiptId,
+        requestId,
       });
-      return { text: text || input.fallback, model: MODEL, grounded: false };
-    } catch (err) {
-      console.error("[brain/llm] generation failed, using fallback:", err);
+      return { text, model: attribution.modelFamily, grounded: false, attribution };
     }
   }
-  // Tier 3 — deterministic, grounded fallback. Always available (no key). Cost is 0; we still trace.
-  observe(input, {
-    model: "deterministic",
-    promptTokens: 0,
-    completionTokens: 0,
-    latencyMs: 0,
-    grounded: true,
-    cacheHit: false,
-  });
-  return { text: input.fallback, model: "deterministic", grounded: true };
 }
 
-/** Rough token estimate (~4 chars/token) for paths where the provider doesn't surface usage. */
-function approxTokens(text?: string): number {
-  if (!text) return 0;
-  return Math.ceil(text.length / 4);
-}
+export { BudgetExceeded, estimateCostUsd, TenantScopeViolation, GenerationAborted, BRAIN_GENERATE_SCHEMA_VERSION };
+export type { BrainPurpose, CentralAttribution, FallbackClass };
 
-export { BudgetExceeded, estimateCostUsd };
-
-export const brainModelName = () => (hasModelAccess() ? MODEL : "deterministic");
+/** Human-readable name of what serves the brain: the configured AIVO family, `ai-svc` (central choice), or `deterministic`. */
+export const brainModelName = (): string => {
+  const config = resolveAiSvcConfig();
+  return config ? (config.modelFamily ?? "ai-svc") : "deterministic";
+};

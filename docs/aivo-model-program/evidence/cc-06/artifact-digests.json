@@ -1,0 +1,90 @@
+{
+  "missionId": "CC-06",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T21:28:06.531Z",
+  "pass": "review-fix",
+  "fileDigests": {
+    "apps/web/src/server/brain/aiSvcClient.ts": "sha256:f2c75a15b3cfb7c2cf61751c49c15ab8b3fbc7677f2cb78e6e9d6c5e34775c13",
+    "apps/web/src/server/brain/__tests__/ai-svc-client.test.ts": "sha256:fbedc9c3141ee339eaa9a4e10665b0a30ebf5b11fd11b5e5a47081835ea732a0",
+    "apps/web/src/server/brain/__tests__/governed-generation.test.ts": "sha256:eb490eb67a871c7957b79444bc5b4188acd8a12e3be44492b212629eb52a5c6f",
+    "apps/web/src/server/brain/__tests__/orchestrator-routing-receipt.test.ts": "sha256:103c67d8e47e8ccfcd8ce4e0443d7343269c96717e52afbe1f3a1455f4e8f860",
+    "apps/web/src/server/brain/__tests__/no-hosted-sdk-source-invariant.test.ts": "sha256:04bb47f92099bd9dec3f5ae7376ec47e7b79423b33aad7aeb9ceb37cecd50350",
+    "services/ai-svc/src/ai_svc/routes/brain_generate.py": "sha256:5a45bb180eacddca0f1d1ada36697336f7be00f8e5dc5aed570f4c447e8a46fc",
+    "services/ai-svc/tests/test_brain_generate_route.py": "sha256:3e3b42d1180d92b58664a9cb252161d39542a82a7358137be12f7ea478645f90",
+    "scripts/check-no-hosted-sdk-imports.mjs": "sha256:44b9c345bbc992e94fe53ce651b52fb230a50ea5247d556dfa54371f6c886ca8",
+    "scripts/__tests__/check-no-hosted-sdk-imports.test.mjs": "sha256:d414e5afbf2e9ae0973a7113277213dd14c3f9ea81504edb1747887cb52b945a",
+    "docs/aivo-model-program/evidence/cc-06/callers.json": "sha256:ab41ca2b27c5c684b6f840c7d190efbcbeb7537b946899cb03227c995c414208",
+    "docs/aivo-model-program/evidence/cc-06/test-results.md": "sha256:29b747dace989b0ec8f2f9b144bdf324b3fec799839d4a2e9670d03d8eb4299a",
+    "docs/aivo-model-program/evidence/cc-06/no-hosted-sdk-audit.json": "sha256:8119d9d7881b1029e78b64dabd57343e81bfe646baa1b55f07a1378b59109430",
+    "docs/aivo-model-program/evidence/cc-06/verification.md": "sha256:54a837d3aa7771df5a98211554d1d8e9da1aad7fe4e5318c722053a61fdcd5d0",
+    "docs/aivo-model-program/evidence/cc-06/holds/README.md": "sha256:8ca11ba60153f5a6247016a54a61d65b8c5fc5fa9558cf7153ffd50daf999f5c",
+    "docs/aivo-model-program/evidence/cc-06/holds/iep-governed-callers.test.ts.txt": "sha256:ea6c74aa24a1372692248f4144d869a001f4ac3f13f08f1ffa3a03782957af77",
+    "apps/web/src/server/brain/llm.ts": "sha256:1a003d9f38f27d3d44f4407b2fece5a7e1f552bc845c70a18087cbe859088d04",
+    "apps/web/src/server/brain/llmTrace.ts": "sha256:bee421e2580c099b2ed4b7fd7a832d33cb026954b10712e4e02380cd294e0ae5",
+    "apps/web/src/server/brain/llmBudget.ts": "sha256:5709d72a46ebb973e3ecc3b3db8217c58ac6c92e8d1c316294a6bde9a6ad19a7",
+    "apps/web/src/server/brain/orchestrator.ts": "sha256:68a0ffb93bdae30aafa3774035e31ef43185e7edd4c6ec48cc65e7a68623fe5e",
+    "apps/web/src/server/services/brain/personalization.ts": "sha256:21da935afaccc4b799773851616b1e7f2b5173d42a38e65e49b8df78d721219b",
+    "apps/web/src/server/__tests__/llm-trace.test.ts": "sha256:9f656689da624102dc61e5e7a73159b46b3913c58a539566861dbbf368a59251",
+    "apps/web/src/server/__tests__/personalization.test.ts": "sha256:78144ffd5f64e4acc9bfdb3647babba0be492bd33e7ce5627c56563e8693b31b",
+    "apps/web/src/server/__tests__/lora-lifecycle.test.ts": "sha256:61560717f12524f1d8e4192f7b9628153c745dd16a2da4cd1fb03169f14b5852",
+    "apps/web/src/server/__tests__/brain-agent-governance.test.ts": "sha256:404b3925983b781d6eee3958b6ac6599e5e9225cedf6eca38c4bea86316e5315",
+    "apps/web/src/server/__tests__/turn-chat-context.test.ts": "sha256:5c7568de0d1d49dcd78211c66a5f93dfeee1d0a96967b51540939cee3ad427fb",
+    "services/ai-svc/src/ai_svc/services/routing_receipts.py": "sha256:feadfd2345ef5b40c4dcc12ad5716ad8be4d59b01f0dbebe7831f2f1db87c9b6",
+    "services/ai-svc/src/ai_svc/main.py": "sha256:c86f7c226cc51a9066b364b630015f2b5d5bd0848348d8c8998836533567195b",
+    "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md": "sha256:d21414cfd44458454ec22e5692c60317c35b4e255f91faa585e4306881d188d3"
+  },
+  "contentDigests": {
+    "no-hosted-sdk-audit.findings": {
+      "total": 0,
+      "p0": 0,
+      "p1": 0,
+      "scannedFiles": 4445,
+      "scannedRoots": [
+        "apps",
+        "services",
+        "packages",
+        "ml"
+      ]
+    },
+    "holds/iep-governed-callers.test.ts.txt": "sha256:ea6c74aa24a1372692248f4144d869a001f4ac3f13f08f1ffa3a03782957af77"
+  },
+  "created": [
+    "apps/web/src/server/brain/aiSvcClient.ts",
+    "apps/web/src/server/brain/__tests__/ai-svc-client.test.ts",
+    "apps/web/src/server/brain/__tests__/governed-generation.test.ts",
+    "apps/web/src/server/brain/__tests__/orchestrator-routing-receipt.test.ts",
+    "apps/web/src/server/brain/__tests__/no-hosted-sdk-source-invariant.test.ts",
+    "services/ai-svc/src/ai_svc/routes/brain_generate.py",
+    "services/ai-svc/tests/test_brain_generate_route.py",
+    "scripts/check-no-hosted-sdk-imports.mjs",
+    "scripts/__tests__/check-no-hosted-sdk-imports.test.mjs",
+    "docs/aivo-model-program/evidence/cc-06/callers.json",
+    "docs/aivo-model-program/evidence/cc-06/test-results.md",
+    "docs/aivo-model-program/evidence/cc-06/no-hosted-sdk-audit.json",
+    "docs/aivo-model-program/evidence/cc-06/verification.md",
+    "docs/aivo-model-program/evidence/cc-06/holds/README.md",
+    "docs/aivo-model-program/evidence/cc-06/holds/iep-governed-callers.test.ts.txt"
+  ],
+  "modified": [
+    "apps/web/src/server/brain/llm.ts",
+    "apps/web/src/server/brain/llmTrace.ts",
+    "apps/web/src/server/brain/llmBudget.ts",
+    "apps/web/src/server/brain/orchestrator.ts",
+    "apps/web/src/server/services/brain/personalization.ts",
+    "apps/web/src/server/__tests__/llm-trace.test.ts",
+    "apps/web/src/server/__tests__/personalization.test.ts",
+    "apps/web/src/server/__tests__/lora-lifecycle.test.ts",
+    "apps/web/src/server/__tests__/brain-agent-governance.test.ts",
+    "apps/web/src/server/__tests__/turn-chat-context.test.ts",
+    "services/ai-svc/src/ai_svc/services/routing_receipts.py",
+    "services/ai-svc/src/ai_svc/main.py",
+    "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md"
+  ],
+  "deleted": [],
+  "notes": [
+    "Digests are over the final review-fix tree; the file list is the complete set of CC-06 created/modified files (28). artifact-digests.json itself is excluded.",
+    "services/ai-svc/src/ai_svc/services/self_hosted_route.py shows modified in the working tree but is another mission's concurrent change (CC-05), not CC-06's; excluded.",
+    "apps/web/package.json and pnpm-lock.yaml are deliberately untouched (@anthropic-ai/sdk is still used by apps/web/scripts/i18n/translate.ts, a build-time tool).",
+    "No secrets, endpoints, Pod IDs, learner data or vendor model ids in this bundle; the keyed attribution hashes in tests are computed from the non-secret dev default key."
+  ]
+}
