@@ -1591,6 +1591,13 @@ jobs:
         # scrub must cover both. Cancelled runs (#76/#78) keep the partial
         # per-flow debug evidence Maestro wrote before the kill.
         if: always()
+        # Repo root, exactly like the device-lane copies of this step: this
+        # workflow's default working-directory is apps/mobile, and the
+        # check-pin-exposure gate lives at the repo root — without this the
+        # gate dies on MODULE_NOT_FOUND and every shard reds even when all
+        # of its flows passed (run 33506173643: android shard 3 was 13/13
+        # green, ios shard 1 all green — both failed only here).
+        working-directory: ${{ github.workspace }}
         env:
           # For the post-scrub literal check (check-pin-exposure --artifacts).
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
@@ -2687,6 +2694,13 @@ jobs:
         # scrub must cover both. Cancelled runs (#76/#78) keep the partial
         # per-flow debug evidence Maestro wrote before the kill.
         if: always()
+        # Repo root, exactly like the device-lane copies of this step: this
+        # workflow's default working-directory is apps/mobile, and the
+        # check-pin-exposure gate lives at the repo root — without this the
+        # gate dies on MODULE_NOT_FOUND and every shard reds even when all
+        # of its flows passed (run 33506173643: android shard 3 was 13/13
+        # green, ios shard 1 all green — both failed only here).
+        working-directory: ${{ github.workspace }}
         env:
           # For the post-scrub literal check (check-pin-exposure --artifacts).
           MAESTRO_LEARNER_PIN: ${{ secrets.MAESTRO_LEARNER_PIN }}
