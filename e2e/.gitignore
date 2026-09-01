@@ -4,6 +4,14 @@ test-results/
 playwright-report/
 blob-report/
 .aivo-e2e-data/
+# Namespaced per-invocation PGlite databases (utils/db-namespace.ts) — one
+# directory per E2E_DB_NAMESPACE, deliberately a SIBLING of .aivo-e2e-data so
+# namespace cleanup can never touch the stable local default.
+.aivo-e2e-runs/
+# Redacted per-invocation state manifests (global-setup.ts +
+# utils/locale-fixture.ts) — CI evidence, uploaded as an artifact, never
+# committed.
+state-manifest/
 # JSON reporter output the staging certification gate asserts against
 # (scripts/ci/assert-journeys-ran.mjs) — per-run evidence, uploaded as a CI
 # artifact, never committed.
