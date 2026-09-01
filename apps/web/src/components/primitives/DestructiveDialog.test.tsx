@@ -59,7 +59,9 @@ const click = (el: Element) => act(() => el.dispatchEvent(new MouseEvent("click"
 // The dialog portals to document.body — query there.
 const buttonByText = (text: string) =>
   [...document.body.querySelectorAll("button")].find((b) => (b.textContent ?? "").trim() === text) as HTMLButtonElement;
-const dialogInput = () => document.body.querySelector('div[role="dialog"] input') as HTMLInputElement;
+// The destructive confirm is an alertdialog (interrupting, response-required) —
+// role="dialog" matches nothing here.
+const dialogInput = () => document.body.querySelector('div[role="alertdialog"] input') as HTMLInputElement;
 const typeInto = (input: HTMLInputElement, value: string) =>
   act(() => {
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!;
@@ -105,7 +107,7 @@ describe("two-stage mode", () => {
     );
     click(buttonByText("Delete quiz"));
     expect(buttonByText("Yes, delete draft")).toBeTruthy();
-    const row = document.body.querySelector('div[role="dialog"] li')!;
+    const row = document.body.querySelector('div[role="alertdialog"] li')!;
     // MouseEvent with the pointerdown type — jsdom lacks a PointerEvent ctor.
     act(() => row.dispatchEvent(new MouseEvent("pointerdown", { bubbles: true })));
     expect(buttonByText("Delete quiz")).toBeTruthy(); // back to the unarmed label
