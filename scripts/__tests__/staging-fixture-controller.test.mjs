@@ -542,10 +542,13 @@ function opts(
     lane = undefined,
     now = undefined,
     leaseStore = undefined,
+    releaseSha = undefined,
+    leaseResources = undefined,
+    leaseWaitSeconds = undefined,
   } = {},
 ) {
   return [
-    { verb, base, namespace, platform, requiredStateText: REQUIRED_STATE, env, only, lane, now },
+    { verb, base, namespace, platform, requiredStateText: REQUIRED_STATE, env, only, lane, now, releaseSha, leaseResources, leaseWaitSeconds },
     { api, ...(leaseStore ? { leaseStore } : {}) },
   ];
 }
@@ -1811,7 +1814,16 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
   assert.equal(converge.leases[0].status, "released", "it held the lease across its writes, then gave it back");
   assert.match(converge.leases[0].detail, /then released for the lanes that follow/);
   assert.deepEqual(converge.audit.leasesHeld, [], "nothing is still held when converge returns");
-  assert.deepEqual(converge.audit.leasesReleased, ["subjects:learner.alpha"]);
+  assert.deepEqual(converge.audit.leasesReleased, [
+    "subjects:learner.alpha",
+    "parent.billing",
+    "tenant.entitlements",
+    "learner.alpha.progress",
+    "lesson_run.beta",
+    "parent.school-affiliation",
+    "parent.roster",
+    "parent.language-preferences",
+  ]);
   assert.equal(
     (await leaseStore.read("subjects:learner.alpha")).record,
     null,
@@ -1836,7 +1848,7 @@ test("the shared converge RELEASES its lease, so the lane preflights that follow
 test("an ABANDONED lease is recovered by the next lane once it expires", async () => {
   const leaseStore = new InMemoryLeaseStore();
   const { api, env } = await convergedFixture();
-  // required-state.yaml: mutableLeases.ttlMinutes = 20.
+  // required-state.yaml: mutableLeases.ttlMinutes = 75 (a lease must outlast a device shard window).
   const at = (iso) => () => new Date(iso);
   const dead = await runController(
     ...opts("preflight", api, {
@@ -1845,13 +1857,13 @@ test("an ABANDONED lease is recovered by the next lane once it expires", async (
     }),
   );
   assert.equal(dead.leases[0].status, "held");
-  assert.equal(dead.leases[0].expiresAt, "2026-08-28T10:20:00.000Z");
+  assert.equal(dead.leases[0].expiresAt, "2026-08-28T11:15:00.000Z");
 
   // The lane dies without releasing. Inside the TTL the identity stays locked.
   const tooEarly = await runController(
     ...opts("preflight", api, {
       env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES,
-      now: at("2026-08-28T10:19:00.000Z"),
+      now: at("2026-08-28T11:14:00.000Z"),
     }),
   );
   assert.equal(tooEarly.leases[0].status, "refused", "a live lease is honored right up to its expiry");
@@ -1861,7 +1873,7 @@ test("an ABANDONED lease is recovered by the next lane once it expires", async (
   const recovered = await runController(
     ...opts("preflight", api, {
       env, leaseStore, lane: "ios-shard1", platform: "ios", only: PREFLIGHT_ALIASES,
-      now: at("2026-08-28T10:21:00.000Z"),
+      now: at("2026-08-28T11:16:00.000Z"),
     }),
   );
   assert.equal(recovered.leases[0].status, "held");
@@ -2154,4 +2166,122 @@ test("a manifest may not claim a convergence its own hashes contradict", () => {
     () => assertValidManifest({ ...base, roster: { expectedCount: 3, actualCount: 4, aliasesResolved: [], extraFound: ["Ghost E2E"], extraRemoved: 0, duplicatesRepaired: 0, nonE2ePreserved: 0, exact: true } }),
     /roster.exact must equal/,
   );
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// v2 LEASE AUTHORITY: releaseSha / generation / identity / checksums /
+// scoped lease resources (mobile E2E security response)
+// ─────────────────────────────────────────────────────────────────────────────
+
+test("the manifest binds to the exact release SHA, a unique generation, and a run-lease identity", async () => {
+  const sha = "74f74879fb77de2316f9446d614751b0090b1cbd";
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN, MAESTRO_PRO_SUBJECT: "Science" });
+  const r = await runController(...opts("converge", api, { env, releaseSha: sha }));
+  const m = r.manifest;
+  assert.equal(m.schemaVersion, 2);
+  assert.equal(m.releaseSha, sha);
+  assert.ok(Number.isFinite(m.generation) && m.generation > 0, "generation is a positive number");
+  assert.match(m.lease.leaseId, /^[0-9a-f-]{8,64}$/i, "lease carries a unique leaseId");
+  assert.equal(m.lease.issuedAt, m.lease.createdAt);
+  // Two runs never share a lease identity.
+  const again = await runController(...opts("converge", api, { env, releaseSha: sha }));
+  assert.notEqual(again.manifest.lease.leaseId, m.lease.leaseId);
+});
+
+test("a run WITHOUT a resolved release carries the all-zeros SHA — never adoptable in CI", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  const r = await runController(...opts("converge", api, { env }));
+  assert.equal(r.manifest.releaseSha, "0".repeat(40));
+});
+
+test("the identity block carries tenant/actor/learner IDs only", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  const r = await runController(...opts("converge", api, { env }));
+  const id = r.manifest.identity;
+  assert.ok(id?.tenantId, "tenantId present");
+  assert.ok(id?.parentUserId, "parentUserId present");
+  assert.ok(id?.learnerIds?.["learner.alpha"], "alpha learner id present");
+  assert.ok(id?.learnerIds?.["learner.beta"], "beta learner id present");
+  for (const v of [id.tenantId, id.parentUserId, ...Object.values(id.learnerIds ?? {})]) {
+    assert.ok(!String(v).includes("@"), "identity values are IDs, never addresses");
+  }
+});
+
+test("checksums bind the manifest to its contract text and resolvedEnv content", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  const r = await runController(...opts("converge", api, { env }));
+  const m = r.manifest;
+  assert.match(m.checksums.requiredState, /^sha256:[0-9a-f]{16}$/);
+  assert.match(m.checksums.resolvedEnv, /^sha256:[0-9a-f]{16}$/);
+  // A consumer re-deriving the resolvedEnv checksum gets the same value; a
+  // tampered env bridge is detected before a single value is exported.
+  const { resolvedEnvChecksum } = await import("../../e2e/fixtures/schema.ts");
+  assert.equal(m.checksums.resolvedEnv, resolvedEnvChecksum(m.resolvedEnv));
+  assert.throws(
+    () => assertValidManifest({ ...m, resolvedEnv: { ...m.resolvedEnv, MAESTRO_LEARNER_ID: "tampered" } }),
+    /checksums.resolvedEnv does not match/,
+  );
+});
+
+test("the manifest resolves the exact lesson-run id and the contract's lesson tutor slug", async () => {
+  const { api } = makeFakeApi({ capabilities: { fixtures: true } });
+  const env = plantedEnv({ FIXTURE_AUTH_TOKEN: FIXTURE_TOKEN });
+  const r = await runController(...opts("converge", api, { env }));
+  assert.ok(r.manifest.resolvedEnv.MAESTRO_LESSON_RUN_ID, "exact not-started lesson-run id published");
+  assert.equal(
+    r.manifest.resolvedEnv.MAESTRO_LESSON_RUN_ID,
+    entryOf(r.manifest, "lesson_run.beta_not_started").resolvedIds.sessionId,
+  );
+  assert.equal(r.manifest.resolvedEnv.MAESTRO_LESSON_TUTOR_SLUG, "nova", "contract-selected tutor slug published");
+});
+
+test("--lease-resources scopes a lane preflight to exactly its shard's resources", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const r = await runController(
+    ...opts("preflight", api, {
+      env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+      leaseResources: ["learner.alpha.progress", "parent.billing", "subjects:learner.alpha"],
+    }),
+  );
+  assert.equal(r.blockingFailures.length, 0);
+  assert.deepEqual(
+    r.leases.map((l) => l.resource).sort(),
+    ["learner.alpha.progress", "parent.billing", "subjects:learner.alpha"],
+    "exactly the named resources are leased",
+  );
+  // A resource outside the scope stays free for another lane.
+  assert.equal((await leaseStore.read("lesson_run.beta")).record, null);
+  // Unknown resource names fail before any API call.
+  await assert.rejects(
+    runController(...opts("preflight", api, { env, leaseStore, lane: "x", only: PREFLIGHT_ALIASES, leaseResources: ["not-a-resource"] })),
+    /outside required-state.yaml mutableLeases.resources/,
+  );
+});
+
+test("two concurrent runs cannot both hold a scoped resource; the loser is told who holds it", async () => {
+  const leaseStore = new InMemoryLeaseStore();
+  const { api, env } = await convergedFixture();
+  const laneA = opts("preflight", api, {
+    env, leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+    leaseResources: ["learner.alpha.progress"],
+    namespace: "android-1-1",
+  });
+  const laneB = opts("preflight", api, {
+    env: plantedEnv({ ...env, GITHUB_RUN_ID: "525252" }),
+    leaseStore, lane: "android-shard3", platform: "android", only: PREFLIGHT_ALIASES,
+    leaseResources: ["learner.alpha.progress"],
+    namespace: "android-2-1",
+  });
+  const [a, b] = await Promise.all([runController(...laneA), runController(...laneB)]);
+  const winners = [a, b].filter((r) => r.leases.every((l) => l.status === "held"));
+  const losers = [a, b].filter((r) => r.leases.some((l) => l.status === "refused"));
+  assert.equal(winners.length, 1, "exactly one run holds the consumable lesson resource");
+  assert.equal(losers.length, 1);
+  assert.match(losers[0].leases.find((l) => l.status === "refused").detail, /held by .*#android-shard3/);
+  assert.ok(losers[0].blockingFailures.length > 0, "the loser fails before Maestro instead of consuming the winner's state");
 });

@@ -1,38 +1,54 @@
 #!/usr/bin/env node --experimental-strip-types
 /**
- * Device-job fixture adoption (mobile E2E delta, gap D).
+ * Device-job fixture adoption (mobile E2E delta gap D; hardened to the
+ * FAIL-CLOSED leased-manifest contract by the fixture-authority response).
  *
  * The controller's journey-fixture manifest is the ONE canonical fixture
- * authority for non-PR runs. Each device job downloads the manifest artifact
- * INDEPENDENTLY and runs this script to:
+ * authority for EVERY protected lane — post-deploy, nightly, dispatch, and
+ * trusted same-repo PRs alike. Each device job downloads the manifest
+ * artifact INDEPENDENTLY and runs this script to:
  *
- *   1. re-verify that every alias its suite/platform selects is `verified`
- *      in the manifest — a selected failed/unresolved alias blocks device
- *      execution here too, not just in seed-preflight;
- *   2. export the manifest's safe resolvedEnv values (MAESTRO_* ids, names,
- *      slug, subject/section — never credentials/tokens/PINs, re-filtered
- *      here belt-and-braces) into GITHUB_ENV for the Maestro step.
+ *   1. verify the manifest's INTEGRITY AND OWNERSHIP, fail-closed:
+ *        - schemaVersion must be the vocabulary this checkout speaks;
+ *        - fixtureRevision must equal this checkout's required-state.yaml
+ *          revision (evidence against a stale contract is void);
+ *        - releaseSha must equal the release under test (--expect-release-sha);
+ *        - owner must be THIS run (--expect-owner) — a manifest produced by
+ *          any other run is another generation's lease, never adoptable;
+ *        - the run lease must not be expired;
+ *        - checksums.resolvedEnv must match the manifest's own content
+ *          (a tampered or truncated env bridge is refused);
+ *   2. re-verify that every alias its suite/platform selects is `verified`;
+ *   3. export the manifest's safe resolvedEnv values into GITHUB_ENV, plus
+ *      MANIFEST_DIGEST (sha256 of the artifact file) and MANIFEST_GENERATION
+ *      so the lane result records exactly which generation it executed
+ *      against.
  *
- * resolved ids deliberately do NOT travel as job outputs: GitHub suppresses
- * outputs from secret-bearing jobs whenever a value happens to contain a
- * masked secret substring (the old one-character PIN secrets matched nearly
- * everything), and an output is one more place for precedence drift. The
- * artifact + this local export is the only bridge.
- *
- * There is NO static-ID fallback on this path: a resolvable name the suite
- * requires but the manifest does not carry is an ERROR (gap D / acceptance
- * #3) — the PR lane never runs this script and keeps its repo-var binary-
- * against-current-staging semantics.
+ * There is NO static-ID fallback on this path, on any lane: a resolvable name
+ * the suite requires but the manifest does not carry is an ERROR. The
+ * repo-variable path is retired; only fork PRs (which run no device jobs and
+ * receive no secrets) are outside this contract.
  *
  * Usage:
  *   node --experimental-strip-types scripts/e2e/adopt-fixture-manifest.mts \
- *     --manifest <path> --suite auth,deeplink --platform android
+ *     --manifest <path> --suite auth,deeplink --platform android \
+ *     [--expect-release-sha <40-hex>] [--expect-owner <repo/runId/attempt>]
  */
+import { createHash } from "node:crypto";
 import { readFileSync, appendFileSync } from "node:fs";
 import path from "node:path";
-import { ALIAS_ENV_BRIDGE, isSecretEnvName, type FixtureAlias } from "../../e2e/fixtures/schema.ts";
+import { fileURLToPath } from "node:url";
+import {
+  ALIAS_ENV_BRIDGE,
+  FIXTURE_SCHEMA_VERSION,
+  isSecretEnvName,
+  resolvedEnvChecksum,
+  type FixtureAlias,
+} from "../../e2e/fixtures/schema.ts";
 import { selectedAliases } from "../../apps/mobile/scripts/e2e-fixture-aliases.mts";
 import { manifest as flowManifest } from "../../apps/mobile/scripts/maestro-fixture-manifest.mjs";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 const arg = (name: string): string | undefined => {
   const i = process.argv.indexOf(`--${name}`);
@@ -41,25 +57,82 @@ const arg = (name: string): string | undefined => {
 const manifestPath = arg("manifest");
 const suite = arg("suite") ?? "";
 const platform = arg("platform") ?? "";
+const expectReleaseSha = (arg("expect-release-sha") ?? "").toLowerCase();
+const expectOwner = arg("expect-owner") ?? "";
 if (!manifestPath || !suite || !platform) {
-  console.error("usage: adopt-fixture-manifest.mts --manifest <path> --suite <suite> --platform <android|ios>");
+  console.error(
+    "usage: adopt-fixture-manifest.mts --manifest <path> --suite <suite> --platform <android|ios> [--expect-release-sha <sha>] [--expect-owner <repo/runId/attempt>]",
+  );
   process.exit(2);
 }
 
 interface ManifestShape {
+  schemaVersion?: number;
   fixtureRevision?: string;
+  releaseSha?: string;
+  generation?: number;
+  owner?: string;
+  lease?: { expiresAt?: string; leaseId?: string; leaseOwner?: string };
+  checksums?: { requiredState?: string; resolvedEnv?: string };
   entries?: Array<{ alias: string; verification?: { status?: string; detail?: string; reason?: string } }>;
   resolvedEnv?: Record<string, unknown>;
 }
+let raw: string;
 let doc: ManifestShape;
 try {
-  doc = JSON.parse(readFileSync(path.resolve(manifestPath), "utf8")) as ManifestShape;
+  raw = readFileSync(path.resolve(manifestPath), "utf8");
+  doc = JSON.parse(raw) as ManifestShape;
 } catch (err) {
   console.error(`::error title=Fixture manifest unreadable::${manifestPath}: ${err instanceof Error ? err.message : String(err)} — the device job cannot run without the canonical fixture authority.`);
   process.exit(1);
 }
 
-// 1. Every selected alias must be verified.
+// ── 1. Integrity + ownership, fail-closed ────────────────────────────────────
+const refusals: string[] = [];
+if (doc.schemaVersion !== FIXTURE_SCHEMA_VERSION) {
+  refusals.push(`schemaVersion ${doc.schemaVersion ?? "(absent)"} ≠ ${FIXTURE_SCHEMA_VERSION} — the manifest speaks a different contract vocabulary than this checkout`);
+}
+const requiredStateText = readFileSync(path.resolve(HERE, "../../e2e/fixtures/required-state.yaml"), "utf8");
+const localRevision = /^revision:\s*(\S+)\s*$/m.exec(requiredStateText)?.[1] ?? "";
+if (!doc.fixtureRevision || doc.fixtureRevision !== localRevision) {
+  refusals.push(`fixtureRevision ${doc.fixtureRevision ?? "(absent)"} ≠ required-state.yaml revision ${localRevision} — evidence against a stale contract is void`);
+}
+if (expectReleaseSha) {
+  if (!/^[0-9a-f]{40}$/.test(expectReleaseSha)) {
+    refusals.push(`--expect-release-sha "${expectReleaseSha}" is not a 40-hex SHA`);
+  } else if ((doc.releaseSha ?? "").toLowerCase() !== expectReleaseSha) {
+    refusals.push(`manifest releaseSha ${doc.releaseSha ?? "(absent)"} ≠ release under test ${expectReleaseSha} — a wrong-release manifest is never adopted`);
+  }
+} else if (!/^[0-9a-f]{40}$/.test(doc.releaseSha ?? "")) {
+  refusals.push("manifest carries no valid releaseSha and no --expect-release-sha was given to compare against");
+}
+if (expectOwner) {
+  if ((doc.owner ?? "") !== expectOwner) {
+    refusals.push(`manifest owner "${doc.owner ?? "(absent)"}" ≠ this run "${expectOwner}" — another run's lease generation is never adopted`);
+  }
+}
+const expiresAt = Date.parse(doc.lease?.expiresAt ?? "");
+if (!Number.isFinite(expiresAt)) {
+  refusals.push("lease.expiresAt is absent or unparseable — an unbounded manifest cannot be adopted");
+} else if (expiresAt <= Date.now()) {
+  refusals.push(`lease expired at ${doc.lease?.expiresAt} — reconverge instead of adopting stale state`);
+}
+if (!Number.isFinite(doc.generation) || (doc.generation as number) <= 0) {
+  refusals.push("generation is absent — consumers must be able to fence on the fixture generation");
+}
+const declaredEnvChecksum = doc.checksums?.resolvedEnv ?? "";
+if (!/^sha256:[0-9a-f]{16}$/.test(declaredEnvChecksum)) {
+  refusals.push("checksums.resolvedEnv is absent or malformed");
+} else if (declaredEnvChecksum !== resolvedEnvChecksum(doc.resolvedEnv as Record<string, string> | undefined)) {
+  refusals.push("checksums.resolvedEnv does not match the manifest's resolvedEnv content — tampered or truncated artifact");
+}
+if (refusals.length > 0) {
+  for (const r of refusals) console.error(`::error title=Fixture manifest refused (fail closed)::${r}`);
+  console.error(`✗ manifest adoption refused with ${refusals.length} integrity/ownership violation(s) — device execution is blocked.`);
+  process.exit(1);
+}
+
+// ── 2. Every selected alias must be verified ────────────────────────────────
 const selected = selectedAliases({ suite, platforms: [platform] });
 const byAlias = new Map((doc.entries ?? []).map((e) => [e.alias, e]));
 const unverified = selected
@@ -74,9 +147,9 @@ if (unverified.length > 0) {
   process.exit(1);
 }
 
-// 2. Export safe resolvedEnv → GITHUB_ENV (same filter as the controller's
+// ── 3. Export safe resolvedEnv → GITHUB_ENV (same filter as the controller's
 //    own write path, re-applied here so a tampered artifact cannot smuggle a
-//    credential-shaped name into the job env).
+//    credential-shaped name into the job env). ─────────────────────────────
 const RESOLVABLE = new Set<string>();
 for (const alias of selected) {
   for (const bridge of ALIAS_ENV_BRIDGE[alias as FixtureAlias] ?? []) {
@@ -105,5 +178,17 @@ if (!githubEnv) {
   console.error("::error title=GITHUB_ENV unset::this script only runs inside a workflow job.");
   process.exit(1);
 }
-appendFileSync(githubEnv, Object.entries(out).map(([k, v]) => `${k}=${v}\n`).join(""));
-console.log(`fixture manifest adopted (revision ${doc.fixtureRevision ?? "?"}): ${selected.length} selected aliases verified; exported ${Object.keys(out).length} resolved env name(s): ${Object.keys(out).sort().join(", ") || "(none)"}`);
+// The artifact digest + generation travel to the lane result, so every lane's
+// evidence names the exact manifest generation it executed against.
+const digest = createHash("sha256").update(raw, "utf8").digest("hex");
+appendFileSync(
+  githubEnv,
+  Object.entries(out).map(([k, v]) => `${k}=${v}\n`).join("") +
+    `MANIFEST_DIGEST=sha256:${digest}\n` +
+    `MANIFEST_GENERATION=${doc.generation}\n`,
+);
+console.log(
+  `fixture manifest adopted (revision ${doc.fixtureRevision}, release ${String(doc.releaseSha).slice(0, 12)}…, generation ${doc.generation}, ` +
+    `digest sha256:${digest.slice(0, 16)}…): ${selected.length} selected aliases verified; ` +
+    `exported ${Object.keys(out).length} resolved env name(s): ${Object.keys(out).sort().join(", ") || "(none)"}`,
+);

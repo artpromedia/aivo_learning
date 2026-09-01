@@ -63,11 +63,26 @@ export const INFRA_SIGNATURES = [
 ];
 
 /**
+ * Failure signatures that identify STATE CONTAMINATION: the flow tripped
+ * inside the normalize-auth-state contract — a PREVIOUS flow's residue (a
+ * held invitation surviving iOS clearState, a restored session) left the
+ * device in a non-normalized auth state. The helper's labelled commands carry
+ * "normalize-auth-state" so the verdict names the leaking flow class, not
+ * the innocent flow that hit the residue (iOS run 33433327407:
+ * rbac-learner-denied-parent-billing failed on push-deeplink-open's held
+ * invitation).
+ */
+export const CONTAMINATION_SIGNATURES = [/normalize-auth-state/i];
+
+/**
  * Classify one finished attempt.
- *  - "passed"          exit 0 and a JUnit with no failure/error nodes.
- *  - "product-failure" a JUnit with failure/error nodes exists — the flow
+ *  - "passed"              exit 0 and a JUnit with no failure/error nodes.
+ *  - "product-failure"     a JUnit with failure/error nodes exists — the flow
  *    reached the app and an assertion said no. FINAL, never retried.
- *  - "infrastructure"  no verdict was produced (missing/empty JUnit,
+ *  - "state-contamination" the failure fired inside the normalize-auth-state
+ *    contract — residue from an earlier flow, not this flow's product verdict.
+ *    FINAL like a product failure (never auto-retried: the leak must be fixed).
+ *  - "infrastructure"      no verdict was produced (missing/empty JUnit,
  *    timeout kill before evidence, or an infra signature in the log).
  */
 export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
@@ -79,6 +94,7 @@ export function classifyAttempt({ exitCode, timedOut, junitText, logText }) {
     // failure text (and the attempt log) against the infra signatures first.
     const evidence = `${junitText}\n${typeof logText === "string" ? logText : ""}`;
     if (INFRA_SIGNATURES.some((re) => re.test(evidence))) return "infrastructure";
+    if (CONTAMINATION_SIGNATURES.some((re) => re.test(junitText))) return "state-contamination";
     return "product-failure";
   }
   if (exitCode === 0 && hasVerdict && !timedOut) return "passed";
@@ -258,8 +274,10 @@ export async function runFlows(opts) {
         final = { flow, status: "passed", classification, attempts: attempt, ...res };
         break;
       }
-      if (classification === "product-failure") {
-        // An assertion verdict exists — final, NEVER retried.
+      if (classification === "product-failure" || classification === "state-contamination") {
+        // An assertion verdict exists — final, NEVER retried. A
+        // state-contamination verdict is equally final: retrying would only
+        // re-trip on the same residue and hide the flow that leaked it.
         final = {
           flow,
           status: "failed",
