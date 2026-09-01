@@ -108,7 +108,8 @@ export type CreateSessionResponse = z.infer<typeof CreateSessionResponse>;
 
 export const CompleteSessionRequest = z
   .object({
-    masteryUpdates: z.record(z.number()).optional(),
+    // CC-08: mastery is derived server-side; clients submit a LessonCompletionObservation
+    // (contractVersion "2", @aivo/aivo-intelligence-contracts). Client mastery is refused (400).
     xpEarned: z.number().optional(),
     beatsCompleted: z.number().int().optional(),
     beatsTotal: z.number().int().optional(),
