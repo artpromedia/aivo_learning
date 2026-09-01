@@ -17,6 +17,7 @@
     "@aivo/billing-entitlements": "workspace:*"
   },
   "devDependencies": {
+    "@types/node": "^22.10.0",
     "typescript": "^5.7.3"
   }
 }
