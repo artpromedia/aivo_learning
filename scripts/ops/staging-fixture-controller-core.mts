@@ -671,9 +671,33 @@ export function scanForSecretLeaks(serialized: string, env: Record<string, strin
   for (const [name, value] of Object.entries(env)) {
     if (!value || value.length < 4) continue;
     if (!isSecretEnvName(name)) continue;
-    if (serialized.includes(value)) leaked.push(name);
+    if (secretAppearsInSerialization(serialized, value)) leaked.push(name);
   }
   return leaked;
+}
+
+/**
+ * Does a secret value appear in the serialization AS A TOKEN?
+ *
+ * A long or non-numeric secret anywhere in the output is a leak, full stop —
+ * raw substring containment stays authoritative for those. A SHORT ALL-DIGIT
+ * secret (the learner-PIN shape) needs one refinement: manifests are dense
+ * with digit runs — epoch-ms expiries, generations, hex state hashes — and a
+ * 4-digit PIN occurs INSIDE one of them by pure coincidence (≈1 in a few
+ * hundred values), so the self-check failed on unrelated tests whenever the
+ * wall clock cooperated. For that shape the match must stand alone: digits
+ * embedded in a longer alphanumeric run are the surrounding value's content,
+ * not the PIN. A real leak — `"pin":"4321"`, `PIN=4321`, `learner-4321` —
+ * always sits on non-alphanumeric boundaries and is still refused.
+ */
+function secretAppearsInSerialization(serialized: string, value: string): boolean {
+  const shortDigitSecret = value.length <= 7 && /^[0-9]+$/.test(value);
+  if (!shortDigitSecret) return serialized.includes(value);
+  const isAlnum = (ch: string | undefined) => ch !== undefined && /[0-9A-Za-z]/.test(ch);
+  for (let idx = serialized.indexOf(value); idx !== -1; idx = serialized.indexOf(value, idx + 1)) {
+    if (!isAlnum(serialized[idx - 1]) && !isAlnum(serialized[idx + value.length])) return true;
+  }
+  return false;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

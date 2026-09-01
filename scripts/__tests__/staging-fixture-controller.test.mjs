@@ -972,7 +972,14 @@ test("emitted manifest passes assertValidManifest and contains no planted secret
     if (value.length < 4) continue;
     assert.ok(!result.serializedManifest.includes(value), `${name} value must not appear in the manifest`);
   }
-  assert.ok(!result.serializedManifest.includes("4321"), "the assembled 4-digit PIN must not appear in the manifest");
+  // Through the scanner primitive (token-boundary semantics): a raw substring
+  // assertion here flaked whenever an epoch-ms expiry or hex hash happened to
+  // contain the digits.
+  assert.deepEqual(
+    scanForSecretLeaks(result.serializedManifest, { MAESTRO_LEARNER_PIN: "4321" }),
+    [],
+    "the assembled 4-digit PIN must not appear in the manifest",
+  );
   // Fingerprints are present INSTEAD of values, in the sealed format.
   const parent = entryOf(result.manifest, "parent.primary");
   assert.match(parent.fingerprints.MAESTRO_PARENT_PASSWORD, /^sha256:[0-9a-f]{12}$/);
@@ -986,6 +993,26 @@ test("a poisoned API response embedding a secret is refused (self-check)", async
   const leaks = scanForSecretLeaks(`{"x":"${PARENT_PW}"}`, plantedEnv());
   assert.deepEqual(leaks.sort(), ["E2E_STAGING_PARENT_PASSWORD"]);
   assert.deepEqual(scanForSecretLeaks('{"x":"clean"}', plantedEnv()), []);
+});
+
+test("a short digit PIN inside a longer digit or hex run is the surrounding value, not a leak", () => {
+  const env = { MAESTRO_LEARNER_PIN: "4321" };
+  // Epoch-ms expiries and hex hashes coincidentally contain any 4-digit PIN
+  // about once per few hundred values — the mobile-e2e plan flake (runs
+  // 33465331045 / 33466053615) where UNRELATED manifest tests failed whenever
+  // the wall clock cooperated. Embedded in a longer alphanumeric run, the
+  // digits belong to the surrounding value:
+  assert.deepEqual(scanForSecretLeaks('{"expiresAtMs":1756694321123}', env), []);
+  assert.deepEqual(scanForSecretLeaks('{"hash":"sha256:9f4321ab"}', env), []);
+  // The SAME digits standing alone are still a refused leak, wherever they sit:
+  assert.deepEqual(scanForSecretLeaks('{"pin":"4321"}', env), ["MAESTRO_LEARNER_PIN"]);
+  assert.deepEqual(scanForSecretLeaks('{"note":"PIN=4321"}', env), ["MAESTRO_LEARNER_PIN"]);
+  assert.deepEqual(scanForSecretLeaks('{"owner":"learner-4321-lane"}', env), ["MAESTRO_LEARNER_PIN"]);
+  // Non-digit secrets keep raw substring semantics — embedded mid-token still leaks:
+  assert.deepEqual(
+    scanForSecretLeaks('{"x":"prefixSw0rdfish!suffix"}', { E2E_STAGING_PARENT_PASSWORD: "Sw0rdfish!" }),
+    ["E2E_STAGING_PARENT_PASSWORD"],
+  );
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
