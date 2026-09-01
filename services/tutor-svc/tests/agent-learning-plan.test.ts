@@ -200,7 +200,9 @@ describe("composeLearningPlan", () => {
   });
 
   it("refuses to plan a scaffold band without the explicit affordance", () => {
-    const pack = { ...getStarterContentPack("nova")!, gradeBand: "9" as const };
+    // PRE_K stays deliberately scaffold (0.1.0-draft foundations graph) —
+    // the honest-coverage posture this test pins.
+    const pack = { ...getStarterContentPack("nova")!, gradeBand: "PRE_K" as const };
     assert.throws(
       () =>
         composeLearningPlan({
