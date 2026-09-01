@@ -1,0 +1,854 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.4.0/CurriculumCrosswalkRecord.schema.json",
+  "contractVersion": "1.4.0",
+  "$ref": "#/definitions/CurriculumCrosswalkRecord",
+  "definitions": {
+    "CurriculumCrosswalkRecord": {
+      "type": "object",
+      "properties": {
+        "crosswalkId": {
+          "type": "string",
+          "pattern": "^cw-[0-9a-f]{32}$"
+        },
+        "recordDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "schemaVersion": {
+          "type": "number",
+          "const": 1
+        },
+        "lineageId": {
+          "type": "string",
+          "pattern": "^cwl-[0-9a-f]{16}$"
+        },
+        "recordVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "authorityId": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*$"
+            },
+            "authorityVersionId": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]*:[A-Za-z0-9._-]+$"
+            },
+            "standardId": {
+              "type": "string",
+              "minLength": 1
+            },
+            "standardCode": {
+              "type": "string",
+              "minLength": 1
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1
+            },
+            "summary": {
+              "type": "string"
+            },
+            "subject": {
+              "type": "string",
+              "minLength": 1
+            },
+            "gradeBand": {
+              "type": "string",
+              "minLength": 1
+            },
+            "normalizedGradeBands": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "language": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "strand": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "gradeSchemeId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "authorityId",
+            "authorityVersionId",
+            "standardId",
+            "standardCode",
+            "label",
+            "summary",
+            "subject",
+            "gradeBand",
+            "normalizedGradeBands",
+            "language",
+            "strand",
+            "gradeSchemeId"
+          ],
+          "additionalProperties": false
+        },
+        "target": {
+          "$ref": "#/definitions/CurriculumCrosswalkRecord/properties/source"
+        },
+        "relation": {
+          "type": "string",
+          "enum": [
+            "equivalent",
+            "broader",
+            "narrower",
+            "overlaps",
+            "prerequisite",
+            "progression",
+            "no_match",
+            "needs_review"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "candidate",
+            "reviewed_approved",
+            "reviewed_rejected",
+            "stale_needs_review"
+          ]
+        },
+        "confidenceBand": {
+          "type": "string",
+          "enum": [
+            "candidate_strong",
+            "candidate_moderate",
+            "candidate_weak",
+            "reviewed_confirmed",
+            "reviewed_qualified",
+            "reviewed_disputed",
+            "reviewed_rejected"
+          ]
+        },
+        "candidateScore": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "algorithmVersion": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "score": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1
+                },
+                "components": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "propertyNames": {
+                    "minLength": 1
+                  }
+                },
+                "explanation": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "embeddingModelVersion": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "algorithmVersion",
+                "score",
+                "components",
+                "explanation",
+                "embeddingModelVersion"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "evidenceLocators": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "catalogue_skill",
+                  "source_document",
+                  "source_card",
+                  "reviewer_note",
+                  "algorithm_trace"
+                ]
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "digest": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/CurriculumCrosswalkRecord/properties/recordDigest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "locator",
+              "digest"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "algorithmVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "modelVersion": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "generatedBy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "generatedAtUtc": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$"
+        },
+        "reviewEvents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reviewer": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reviewerRole": {
+                "type": "string",
+                "enum": [
+                  "curriculum_expert"
+                ]
+              },
+              "reviewedAtUtc": {
+                "$ref": "#/definitions/CurriculumCrosswalkRecord/properties/generatedAtUtc"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "approve",
+                  "reject",
+                  "abstain"
+                ]
+              },
+              "relationAsserted": {
+                "anyOf": [
+                  {
+                    "$ref": "#/definitions/CurriculumCrosswalkRecord/properties/relation"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "reviewer",
+              "reviewerRole",
+              "reviewedAtUtc",
+              "verdict",
+              "relationAsserted",
+              "rationale"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "differences": {
+          "type": "object",
+          "properties": {
+            "gradePhase": {
+              "type": "object",
+              "properties": {
+                "sourceGradeBand": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "targetGradeBand": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "sourceNormalizedBands": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "targetNormalizedBands": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "sameBand": {
+                  "type": "boolean"
+                },
+                "bandDistance": {
+                  "anyOf": [
+                    {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "note": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "sourceGradeBand",
+                "targetGradeBand",
+                "sourceNormalizedBands",
+                "targetNormalizedBands",
+                "sameBand",
+                "bandDistance",
+                "note"
+              ],
+              "additionalProperties": false
+            },
+            "language": {
+              "type": "object",
+              "properties": {
+                "sourceLanguage": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "targetLanguage": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 2
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "mismatch": {
+                  "type": "boolean"
+                },
+                "uncertain": {
+                  "type": "boolean"
+                },
+                "translationVerified": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "sourceLanguage",
+                "targetLanguage",
+                "mismatch",
+                "uncertain",
+                "translationVerified"
+              ],
+              "additionalProperties": false
+            },
+            "sequence": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "depth": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "terminology": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "jurisdictionSpecific": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "gradePhase",
+            "language",
+            "sequence",
+            "depth",
+            "terminology",
+            "jurisdictionSpecific"
+          ],
+          "additionalProperties": false
+        },
+        "rights": {
+          "type": "object",
+          "properties": {
+            "sourceCardDecisionRefs": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "sourceCardId": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sourceCardVersion": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "decisionEventId": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "sourceCardId",
+                  "sourceCardVersion",
+                  "decisionEventId"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "independence": {
+              "type": "string",
+              "const": "crosswalk_permission_is_not_a_training_right"
+            }
+          },
+          "required": [
+            "sourceCardDecisionRefs",
+            "independence"
+          ],
+          "additionalProperties": false
+        },
+        "supersedesCrosswalkId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CurriculumCrosswalkRecord/properties/crosswalkId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "staleReason": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "source_edition_superseded",
+                    "target_edition_superseded",
+                    "source_edition_expired",
+                    "target_edition_expired",
+                    "manual"
+                  ]
+                },
+                "authorityVersionId": {
+                  "$ref": "#/definitions/CurriculumCrosswalkRecord/properties/source/properties/authorityVersionId"
+                },
+                "supersededByVersionId": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/CurriculumCrosswalkRecord/properties/source/properties/authorityVersionId"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "detail": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "kind",
+                "authorityVersionId",
+                "supersededByVersionId",
+                "detail"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "graphVersion": {
+          "type": "string",
+          "minLength": 1
+        },
+        "curriculumVersion": {
+          "type": "string"
+        },
+        "review": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "reviewer": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reviewerRole": {
+                  "type": "string",
+                  "enum": [
+                    "curriculum_expert"
+                  ]
+                },
+                "reviewedAtUtc": {
+                  "$ref": "#/definitions/CurriculumCrosswalkRecord/properties/generatedAtUtc"
+                }
+              },
+              "required": [
+                "reviewer",
+                "reviewerRole",
+                "reviewedAtUtc"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewerDisagreement": {
+          "type": "boolean"
+        },
+        "abstentions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supersededByCrosswalkId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/CurriculumCrosswalkRecord/properties/crosswalkId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "learnerFacingEligible": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "crosswalkId",
+        "recordDigest",
+        "schemaVersion",
+        "lineageId",
+        "recordVersion",
+        "source",
+        "target",
+        "relation",
+        "status",
+        "confidenceBand",
+        "candidateScore",
+        "evidenceLocators",
+        "algorithmVersion",
+        "modelVersion",
+        "generatedBy",
+        "generatedAtUtc",
+        "reviewEvents",
+        "differences",
+        "rights",
+        "supersedesCrosswalkId",
+        "staleReason",
+        "graphVersion",
+        "curriculumVersion",
+        "review",
+        "reviewerDisagreement",
+        "abstentions",
+        "supersededByCrosswalkId",
+        "learnerFacingEligible"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "Similarity output is visibly a candidate (CC-26): status=candidate forces relation=needs_review, a candidate_* band, no decisive review and no learner-facing eligibility.",
+          "if": {
+            "properties": {
+              "status": {
+                "const": "candidate"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "needs_review"
+              },
+              "confidenceBand": {
+                "enum": [
+                  "candidate_strong",
+                  "candidate_moderate",
+                  "candidate_weak"
+                ]
+              },
+              "review": {
+                "type": "null"
+              },
+              "learnerFacingEligible": {
+                "const": false
+              },
+              "staleReason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "An approved record carries a mapping relation, a reviewed (non-rejected) band and a reviewer.",
+          "if": {
+            "properties": {
+              "status": {
+                "const": "reviewed_approved"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "enum": [
+                  "equivalent",
+                  "broader",
+                  "narrower",
+                  "overlaps",
+                  "prerequisite",
+                  "progression"
+                ]
+              },
+              "confidenceBand": {
+                "enum": [
+                  "reviewed_confirmed",
+                  "reviewed_qualified",
+                  "reviewed_disputed"
+                ]
+              },
+              "review": {
+                "type": "object"
+              },
+              "staleReason": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A rejected record is no_match with the reviewed_rejected band and a reviewer.",
+          "if": {
+            "properties": {
+              "status": {
+                "const": "reviewed_rejected"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "relation": {
+                "const": "no_match"
+              },
+              "confidenceBand": {
+                "const": "reviewed_rejected"
+              },
+              "review": {
+                "type": "object"
+              },
+              "learnerFacingEligible": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A stale record names its reason and its predecessor and is never learner-facing.",
+          "if": {
+            "properties": {
+              "status": {
+                "const": "stale_needs_review"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "then": {
+            "properties": {
+              "staleReason": {
+                "type": "object"
+              },
+              "supersedesCrosswalkId": {
+                "type": "string"
+              },
+              "learnerFacingEligible": {
+                "const": false
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Learner-facing eligibility exists only on reviewed_approved records with an equivalent/broader/narrower relation that is not disputed.",
+          "if": {
+            "properties": {
+              "learnerFacingEligible": {
+                "const": true
+              }
+            },
+            "required": [
+              "learnerFacingEligible"
+            ]
+          },
+          "then": {
+            "properties": {
+              "status": {
+                "const": "reviewed_approved"
+              },
+              "relation": {
+                "enum": [
+                  "equivalent",
+                  "broader",
+                  "narrower"
+                ]
+              },
+              "confidenceBand": {
+                "enum": [
+                  "reviewed_confirmed",
+                  "reviewed_qualified"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

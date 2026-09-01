@@ -275,3 +275,127 @@ export interface TrainingCampaignRecord {
   codeSha: string;
   baseModelRef?: string;
 }
+
+/* ---------------------- Evaluation registry (CC-22) --------------------- */
+
+/**
+ * The four content stores. Each has its OWN principal, key prefix and
+ * credential names (ml/src/aivo_ml/evals/registry.py STORE_IDENTITIES;
+ * ml/evals/registry/stores.json); cross-use is refused in code.
+ */
+export const EVALUATION_STORE_KINDS = ["training", "generation", "retrieval", "evaluation"] as const;
+export type EvaluationStoreKind = (typeof EVALUATION_STORE_KINDS)[number];
+
+/** Registry status of one frozen suite version. */
+export const EVALUATION_SUITE_STATUSES = ["registered", "superseded", "revoked"] as const;
+export type EvaluationSuiteStatus = (typeof EVALUATION_SUITE_STATUSES)[number];
+
+/** Where a suite's items come from. Committed probes / synthetic seeds prove harness shape only. */
+export const EVALUATION_ITEM_BANK_KINDS = [
+  "committed-probes",
+  "synthetic-seed",
+  "public-benchmark",
+  "private-holdout",
+] as const;
+export type EvaluationItemBankKind = (typeof EVALUATION_ITEM_BANK_KINDS)[number];
+
+/** What a fingerprint describes; `canary` lives only under the isolated attack-asset class. */
+export const EVALUATION_ITEM_KINDS = [
+  "item",
+  "answer",
+  "paraphrase",
+  "retrieval_document",
+  "synthetic_prompt",
+  "canary",
+] as const;
+export type EvaluationItemKind = (typeof EVALUATION_ITEM_KINDS)[number];
+
+/** A public benchmark enters the registry only as a decided, unrevoked EVALUATION_ONLY card with a fingerprint index. */
+export const BENCHMARK_ADMISSION_STATES = [
+  "candidate",
+  "awaiting_rights_decision",
+  "admitted",
+  "rejected",
+] as const;
+export type BenchmarkAdmissionState = (typeof BENCHMARK_ADMISSION_STATES)[number];
+
+/** Three distinct people: educator author, a different reviewer, a release approver. */
+export const HOLDOUT_AUTHOR_ROLES = ["educator", "special-education-reviewer"] as const;
+export const HOLDOUT_REVIEWER_ROLES = [
+  "educator",
+  "special-education-reviewer",
+  "curriculum-lead",
+] as const;
+export const HOLDOUT_APPROVER_ROLES = ["evaluation-release-approver"] as const;
+export const HOLDOUT_ITEM_STATUSES = [
+  "drafted",
+  "reviewed",
+  "approved",
+  "released",
+  "withdrawn",
+] as const;
+export type HoldoutItemStatus = (typeof HOLDOUT_ITEM_STATUSES)[number];
+
+/** Coverage of the private-holdout SPEC; only PASS means every cell is met. */
+export const HOLDOUT_COVERAGE_STATUSES = ["PASS", "HOLD", "BLOCKED_REAL_ENV"] as const;
+export type HoldoutCoverageStatus = (typeof HOLDOUT_COVERAGE_STATUSES)[number];
+
+/** What the contamination firewall screens. */
+export const CONTAMINATION_CHECK_SUBJECTS = [
+  "dataset_release",
+  "generation_prompt",
+  "retrieval_index",
+] as const;
+export type ContaminationCheckSubject = (typeof CONTAMINATION_CHECK_SUBJECTS)[number];
+
+/** Every signal the firewall can raise (twin of aivo_ml.evals.firewall.HIT_KINDS). */
+export const CONTAMINATION_HIT_KINDS = [
+  "exact",
+  "normalized",
+  "ngram",
+  "paraphrase",
+  "minhash",
+  "embedding",
+  "template",
+  "template_family",
+  "skeleton",
+  "answer_only",
+  "canary",
+] as const;
+export type ContaminationHitKind = (typeof CONTAMINATION_HIT_KINDS)[number];
+
+/**
+ * A suite version as scorecards and the registry APIs cite it. Every digest
+ * is exact; `signed` is a fact about the record, never assumed.
+ */
+export interface EvaluationSuiteRef {
+  suiteId: string;
+  /** `<suiteId>/<semver>` */
+  version: string;
+  /** `sha256:<hex>` over probes + thresholds. */
+  suiteDigest: string;
+  /** `sha256:<hex>` over the probe / item set alone. */
+  itemSetDigest: string;
+  /** `sha256:<hex>` over the thresholds / rubrics alone. */
+  rubricDigest: string;
+  /** `sha256:<hex>` over the evaluator code files. */
+  evaluatorDigest: string;
+  itemBankKind: EvaluationItemBankKind;
+  status: EvaluationSuiteStatus;
+  signed: boolean;
+  /** `sha256:<hex>` over the signed record payload, when known. */
+  suiteRecordDigest?: string;
+}
+
+/** A private holdout SET as the registry exposes it — coverage state and digests, never items. */
+export interface PrivateHoldoutRef {
+  holdoutSetId: string;
+  /** `<holdoutSetId>/<semver>` */
+  version: string;
+  /** `sha256:<hex>` over the coverage SPEC. */
+  specDigest: string;
+  /** `sha256:<hex>` over the released items' fingerprint index; absent until items are released. */
+  fingerprintIndexDigest?: string;
+  coverageStatus: HoldoutCoverageStatus;
+  releasedItems: number;
+}

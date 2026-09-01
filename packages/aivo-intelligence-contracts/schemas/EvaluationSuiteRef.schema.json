@@ -1,0 +1,70 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.4.0/EvaluationSuiteRef.schema.json",
+  "contractVersion": "1.4.0",
+  "$ref": "#/definitions/EvaluationSuiteRef",
+  "definitions": {
+    "EvaluationSuiteRef": {
+      "type": "object",
+      "properties": {
+        "suiteId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]{1,63}$"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 128
+        },
+        "suiteDigest": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "itemSetDigest": {
+          "$ref": "#/definitions/EvaluationSuiteRef/properties/suiteDigest"
+        },
+        "rubricDigest": {
+          "$ref": "#/definitions/EvaluationSuiteRef/properties/suiteDigest"
+        },
+        "evaluatorDigest": {
+          "$ref": "#/definitions/EvaluationSuiteRef/properties/suiteDigest"
+        },
+        "itemBankKind": {
+          "type": "string",
+          "enum": [
+            "committed-probes",
+            "synthetic-seed",
+            "public-benchmark",
+            "private-holdout"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "registered",
+            "superseded",
+            "revoked"
+          ]
+        },
+        "signed": {
+          "type": "boolean"
+        },
+        "suiteRecordDigest": {
+          "$ref": "#/definitions/EvaluationSuiteRef/properties/suiteDigest"
+        }
+      },
+      "required": [
+        "suiteId",
+        "version",
+        "suiteDigest",
+        "itemSetDigest",
+        "rubricDigest",
+        "evaluatorDigest",
+        "itemBankKind",
+        "status",
+        "signed"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

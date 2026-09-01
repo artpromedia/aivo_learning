@@ -1,0 +1,1158 @@
+{
+  "$comment": "CC-09 — the ONE canonical corpus of ModelDeploymentBinding invariants. Every enforcement layer must accept/reject exactly these cases: ts = Zod modelDeploymentBindingSchema (src/binding-invariants.test.ts); json = the generated schemas/ModelDeploymentBinding.schema.json validated by an independent draft-07 validator (TS mini-validator AND Python jsonschema in services/model-serving-svc/tests/test_binding_invariants_parity.py); python = model-serving-svc contracts.validate_binding + config_validator PER-LEARNER-ADAPTER (the registration + production-preflight enforcement); db = PostgreSQL model_deployment_bindings after migrations 0201, 0215, 0248 (packages/db/src/__tests__/binding-invariants.db.test.ts, direct INSERT/UPDATE as a database client). A case lists the layers that must agree; every layer NOT listed must carry a layerNotes entry saying why it cannot express the rule — silent exclusions are a test failure. Bindings are built from `base` by applying `set` (dot-path → value) then `unset` (dot-paths); `db` carries the DB-only state (receipt status, seeded rows, `op`: insert (default) | update | delete attacks on `target` with `assignments`). Cross-row (rollback-target) rules are DB-only and are proven from BOTH sides: the referencing row (insert/update/activation) and the referenced TARGET row (delete/rename/model move/receipt downgrade).",
+  "version": 2,
+  "contractVersion": "1.4.0",
+  "layers": [
+    "ts",
+    "json",
+    "python",
+    "db"
+  ],
+  "base": {
+    "deploymentId": "dep-aivo-educore-1.0.0-production",
+    "modelId": "aivo-educore",
+    "modelVersion": "1.0.0",
+    "artifactDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "stage": "production",
+    "scorecard": {
+      "scorecardId": "sc-aivo-educore-1.0.0-real-01",
+      "modelId": "aivo-educore",
+      "modelVersion": "1.0.0",
+      "evaluatedAt": "2026-08-30T10:00:00Z",
+      "dataOrigin": "real",
+      "datasetManifestIds": [
+        "dsm-educore-eval-2026q3"
+      ]
+    },
+    "gatewayRoute": "model-serving-svc:/v1/aivo-educore/invoke",
+    "activatedAt": "2026-08-31T00:00:00Z",
+    "rollbackDeploymentId": "dep-aivo-educore-0.9.0-production"
+  },
+  "dbSeed": {
+    "$comment": "Rows present BEFORE every DB case, inserted in this order (a rollback target must already exist, describe the same model and be verified). Each seeded row is itself a valid binding.",
+    "rows": [
+      {
+        "deploymentId": "dep-aivo-educore-0.8.0-staging",
+        "modelId": "aivo-educore",
+        "modelVersion": "0.8.0",
+        "artifactDigest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "stage": "staging",
+        "scorecard": {
+          "scorecardId": "sc-aivo-educore-0.8.0-synthetic-01",
+          "modelId": "aivo-educore",
+          "modelVersion": "0.8.0",
+          "evaluatedAt": "2026-06-30T10:00:00Z",
+          "dataOrigin": "synthetic",
+          "datasetManifestIds": [
+            "dsm-educore-synth-2026q2"
+          ]
+        },
+        "gatewayRoute": "model-serving-svc:/v1/aivo-educore/invoke",
+        "activatedAt": "2026-07-01T00:00:00Z",
+        "db": {
+          "receiptStatus": "verified",
+          "active": false
+        }
+      },
+      {
+        "deploymentId": "dep-aivo-educore-0.9.0-production",
+        "modelId": "aivo-educore",
+        "modelVersion": "0.9.0",
+        "artifactDigest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "stage": "production",
+        "scorecard": {
+          "scorecardId": "sc-aivo-educore-0.9.0-real-01",
+          "modelId": "aivo-educore",
+          "modelVersion": "0.9.0",
+          "evaluatedAt": "2026-07-30T10:00:00Z",
+          "dataOrigin": "real",
+          "datasetManifestIds": [
+            "dsm-educore-eval-2026q2"
+          ]
+        },
+        "gatewayRoute": "model-serving-svc:/v1/aivo-educore/invoke",
+        "activatedAt": "2026-08-01T00:00:00Z",
+        "rollbackDeploymentId": "dep-aivo-educore-0.8.0-staging",
+        "db": {
+          "receiptStatus": "verified",
+          "active": false
+        }
+      },
+      {
+        "deploymentId": "dep-aivo-kt-0.9.0-staging",
+        "modelId": "aivo-kt",
+        "modelVersion": "0.9.0",
+        "artifactDigest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "stage": "staging",
+        "scorecard": {
+          "scorecardId": "sc-aivo-kt-0.9.0-synthetic-01",
+          "modelId": "aivo-kt",
+          "modelVersion": "0.9.0",
+          "evaluatedAt": "2026-06-30T10:00:00Z",
+          "dataOrigin": "synthetic",
+          "datasetManifestIds": [
+            "dsm-kt-synth-2026q2"
+          ]
+        },
+        "gatewayRoute": "model-serving-svc:/v1/aivo-kt/invoke",
+        "activatedAt": "2026-07-01T00:00:00Z",
+        "db": {
+          "receiptStatus": "verified",
+          "active": false
+        }
+      },
+      {
+        "deploymentId": "dep-aivo-kt-1.0.0-production",
+        "modelId": "aivo-kt",
+        "modelVersion": "1.0.0",
+        "artifactDigest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "stage": "production",
+        "scorecard": {
+          "scorecardId": "sc-aivo-kt-1.0.0-real-01",
+          "modelId": "aivo-kt",
+          "modelVersion": "1.0.0",
+          "evaluatedAt": "2026-07-30T10:00:00Z",
+          "dataOrigin": "real",
+          "datasetManifestIds": [
+            "dsm-kt-eval-2026q2"
+          ]
+        },
+        "gatewayRoute": "model-serving-svc:/v1/aivo-kt/invoke",
+        "activatedAt": "2026-08-01T00:00:00Z",
+        "rollbackDeploymentId": "dep-aivo-kt-0.9.0-staging",
+        "db": {
+          "receiptStatus": "verified",
+          "active": true
+        }
+      }
+    ]
+  },
+  "cases": [
+    {
+      "id": "accept-production-real-rollback-verified",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {},
+      "unset": []
+    },
+    {
+      "id": "accept-canary-real-rollback",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "stage": "canary",
+        "deploymentId": "dep-aivo-educore-1.0.0-canary"
+      },
+      "unset": []
+    },
+    {
+      "id": "accept-staging-synthetic-no-rollback",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "stage": "staging",
+        "deploymentId": "dep-aivo-educore-1.0.0-staging",
+        "scorecard.dataOrigin": "synthetic"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ]
+    },
+    {
+      "id": "accept-shadow-mixed-no-rollback",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "stage": "shadow",
+        "deploymentId": "dep-aivo-educore-1.0.0-shadow",
+        "scorecard.dataOrigin": "mixed"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ]
+    },
+    {
+      "id": "accept-offline-synthetic-unverified-legacy",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "stage": "offline",
+        "deploymentId": "dep-aivo-educore-1.0.0-offline",
+        "scorecard.dataOrigin": "synthetic"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ],
+      "db": {
+        "receiptStatus": "unverified_legacy",
+        "$comment": "a non-traffic legacy row stays representable (visible, barred from promotion)"
+      }
+    },
+    {
+      "id": "accept-gateway-route-nested-path",
+      "expect": "accept",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "modelId": "aivo-kt",
+        "scorecard.modelId": "aivo-kt",
+        "deploymentId": "dep-aivo-kt-1.0.1-production",
+        "modelVersion": "1.0.1",
+        "scorecard.modelVersion": "1.0.1",
+        "gatewayRoute": "model-serving-svc:/v1/kt/estimate",
+        "rollbackDeploymentId": "dep-aivo-kt-1.0.0-production"
+      },
+      "unset": []
+    },
+    {
+      "id": "reject-production-synthetic-scorecard",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "scorecard.dataOrigin": "synthetic"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "traffic-stage-requires-real-scorecard"
+        ],
+        "db": [
+          "model_deployment_bindings_traffic_real_data_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-canary-mixed-scorecard",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "stage": "canary",
+        "deploymentId": "dep-aivo-educore-1.0.0-canary",
+        "scorecard.dataOrigin": "mixed"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "traffic-stage-requires-real-scorecard"
+        ],
+        "db": [
+          "model_deployment_bindings_traffic_real_data_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-production-no-rollback-target",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {},
+      "unset": [
+        "rollbackDeploymentId"
+      ],
+      "violations": {
+        "python": [
+          "traffic-stage-requires-rollback-target"
+        ],
+        "db": [
+          "model_deployment_bindings_traffic_rollback_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-canary-no-rollback-target",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "stage": "canary",
+        "deploymentId": "dep-aivo-educore-1.0.0-canary"
+      },
+      "unset": [
+        "rollbackDeploymentId"
+      ],
+      "violations": {
+        "python": [
+          "traffic-stage-requires-rollback-target"
+        ],
+        "db": [
+          "model_deployment_bindings_traffic_rollback_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-unknown-stage",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "stage": "yolo"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "unknown-stage:yolo"
+        ],
+        "db": [
+          "model_deployment_bindings_stage_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-unknown-model-family",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "modelId": "gpt-9",
+        "scorecard.modelId": "gpt-9"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "unknown-model:gpt-9"
+        ],
+        "db": [
+          "model_deployment_bindings_model_family_ck",
+          "belongs to model aivo-educore, not gpt-9"
+        ],
+        "$comment": "db: the BEFORE trigger (rollback target must describe the same model) fires before CHECK evaluation, so either message proves the refusal"
+      }
+    },
+    {
+      "id": "reject-scorecard-describes-other-model",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "scorecard.modelId": "aivo-tts"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "scorecard-model-mismatch"
+        ],
+        "db": [
+          "model_deployment_bindings_scorecard_describes_model_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-scorecard-describes-other-version",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "python",
+        "db"
+      ],
+      "layerNotes": {
+        "json": "draft-07 cannot express equality between two open strings (scorecard.modelVersion == modelVersion); enforced by ts/python/db"
+      },
+      "set": {
+        "scorecard.modelVersion": "1.0.0-other"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "scorecard-version-mismatch"
+        ],
+        "db": [
+          "model_deployment_bindings_scorecard_describes_model_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-artifact-digest-not-sha256",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "artifactDigest": "sha256:short"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "artifact-digest-format"
+        ],
+        "db": [
+          "model_deployment_bindings_artifact_digest_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-artifact-digest-tag",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "artifactDigest": "ghcr.io/artpromedia/aivo-educore:latest"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "artifact-digest-format"
+        ],
+        "db": [
+          "model_deployment_bindings_artifact_digest_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-gateway-route-raw-runtime-url",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "gatewayRoute": "http://10.0.0.5:8000/v1/chat/completions"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "gateway-route-shape"
+        ],
+        "db": [
+          "model_deployment_bindings_gateway_route_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-gateway-route-host-port",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "gatewayRoute": "vllm-educore.aivo.svc.cluster.local:8000"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "gateway-route-shape"
+        ],
+        "db": [
+          "model_deployment_bindings_gateway_route_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-gateway-route-second-gateway",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "gatewayRoute": "brain-svc:/v1/aivo-educore/invoke"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "gateway-route-shape"
+        ],
+        "db": [
+          "model_deployment_bindings_gateway_route_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-gateway-route-hosted-provider-url",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "gatewayRoute": "https://api.openai.com/v1/chat/completions"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "gateway-route-shape"
+        ],
+        "db": [
+          "model_deployment_bindings_gateway_route_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-gateway-route-traversal",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "gatewayRoute": "model-serving-svc:/v1/../internal/deployments"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "gateway-route-shape"
+        ],
+        "db": [
+          "model_deployment_bindings_gateway_route_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-gateway-route-empty",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "gatewayRoute": ""
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "missing:gatewayRoute"
+        ],
+        "db": [
+          "model_deployment_bindings_gateway_route_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-per-learner-dimension",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python"
+      ],
+      "layerNotes": {
+        "db": "unrepresentable: model_deployment_bindings has no learner column (asserted via information_schema)"
+      },
+      "dbUnrepresentableColumn": "learner_id",
+      "set": {
+        "learnerId": "learner-123"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "PER-LEARNER-ADAPTER"
+        ]
+      }
+    },
+    {
+      "id": "reject-per-tenant-dimension",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python"
+      ],
+      "layerNotes": {
+        "db": "unrepresentable: model_deployment_bindings has no tenant column (asserted via information_schema)"
+      },
+      "dbUnrepresentableColumn": "tenant_id",
+      "set": {
+        "tenantId": "tenant-9"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "PER-LEARNER-ADAPTER"
+        ]
+      }
+    },
+    {
+      "id": "reject-per-entity-adapter-dimension",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python"
+      ],
+      "layerNotes": {
+        "db": "unrepresentable: model_deployment_bindings has no adapter column (asserted via information_schema)"
+      },
+      "dbUnrepresentableColumn": "adapter_id",
+      "set": {
+        "adapterId": "lora-learner-123"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "PER-LEARNER-ADAPTER"
+        ]
+      }
+    },
+    {
+      "id": "reject-scorecard-carries-learner-dimension",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "db"
+      ],
+      "layerNotes": {
+        "python": "validate_binding does not close the scorecard key set (registration accepts extra scorecard keys today); TS .strict(), JSON additionalProperties:false and the DB scorecard-keys CHECK reject it — recorded as a residual for the model-serving-svc owner"
+      },
+      "set": {
+        "scorecard.learnerId": "learner-123"
+      },
+      "unset": [],
+      "violations": {
+        "db": [
+          "model_deployment_bindings_scorecard_keys_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-unknown-data-origin",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "scorecard.dataOrigin": "real-ish"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "unknown-data-origin:real-ish"
+        ],
+        "db": [
+          "model_deployment_bindings_scorecard_origin_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-empty-dataset-manifests",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "scorecard.datasetManifestIds": []
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "missing:scorecard.datasetManifestIds"
+        ],
+        "db": [
+          "model_deployment_bindings_scorecard_keys_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-malformed-activated-at",
+      "expect": "reject",
+      "layers": [
+        "ts",
+        "json",
+        "python",
+        "db"
+      ],
+      "set": {
+        "activatedAt": "not-a-timestamp"
+      },
+      "unset": [],
+      "violations": {
+        "python": [
+          "activated-at-format"
+        ],
+        "db": [
+          "invalid input syntax for type timestamp"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-impossible-calendar-activated-at",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "the wire contract's rfc3339 check is SHAPE-only (regex): month 13 / day 45 pass it — recorded residual; the database timestamp cast is the calendar authority",
+        "json": "the generated pattern is the same shape-only regex — recorded residual",
+        "python": "contracts.py mirrors the shape-only regex — recorded residual"
+      },
+      "set": {
+        "activatedAt": "2026-13-45T99:99:99Z"
+      },
+      "unset": [],
+      "violations": {
+        "db": [
+          "date/time field value out of range"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-traffic-unverified-receipt",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "receipt verification state is registry state (migration 0215), not part of the wire binding",
+        "json": "receipt verification state is registry state (migration 0215), not part of the wire binding",
+        "python": "the receipt gate is enforced by the registration route (evaluate_promotion), not by validate_binding"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "receiptStatus": "unverified_legacy"
+      },
+      "violations": {
+        "db": [
+          "model_deployment_bindings_traffic_verified_receipt_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-rollback-target-missing",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "cross-row existence is a database fact",
+        "json": "cross-row existence is a database fact",
+        "python": "cross-row existence is a database fact (the route trusts the table)"
+      },
+      "set": {
+        "rollbackDeploymentId": "dep-does-not-exist"
+      },
+      "unset": [],
+      "violations": {
+        "db": [
+          "does not exist"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-rollback-target-other-model",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "cross-row model identity is a database fact",
+        "json": "cross-row model identity is a database fact",
+        "python": "cross-row model identity is a database fact"
+      },
+      "set": {
+        "rollbackDeploymentId": "dep-aivo-kt-1.0.0-production"
+      },
+      "unset": [],
+      "violations": {
+        "db": [
+          "belongs to model aivo-kt, not aivo-educore"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-rollback-self-reference",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "self-reference is a row-identity fact checked where the row exists (DB); the wire contract has no row identity",
+        "json": "self-reference is checked where the row exists (DB)",
+        "python": "self-reference is checked where the row exists (DB)"
+      },
+      "set": {},
+      "unset": [],
+      "violations": {
+        "db": [
+          "model_deployment_bindings_rollback_not_self_ck"
+        ]
+      },
+      "db": {
+        "op": "update",
+        "target": "dep-aivo-kt-1.0.0-production",
+        "assignments": {
+          "rollback_deployment_id": "dep-aivo-kt-1.0.0-production"
+        },
+        "$comment": "an existing verified production row is pointed at itself by direct SQL; the trigger passes (target exists, same model, verified) and rollback_not_self_ck must refuse"
+      }
+    },
+    {
+      "id": "reject-db-update-legacy-row-to-production",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "UPDATE attack on an existing row is a database operation",
+        "json": "UPDATE attack on an existing row is a database operation",
+        "python": "UPDATE attack on an existing row is a database operation"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "update",
+        "$comment": "the seeded staging row (synthetic scorecard, no rollback, verified) is promoted to production by direct SQL — every traffic CHECK must refuse",
+        "target": "dep-aivo-educore-0.8.0-staging",
+        "assignments": {
+          "stage": "production"
+        }
+      },
+      "violations": {
+        "db": [
+          "model_deployment_bindings_traffic_real_data_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-update-active-production-to-synthetic",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "UPDATE attack on an existing row is a database operation",
+        "json": "UPDATE attack on an existing row is a database operation",
+        "python": "UPDATE attack on an existing row is a database operation"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "update",
+        "target": "dep-aivo-kt-1.0.0-production",
+        "assignments": {
+          "scorecard": {
+            "$jsonbSet": [
+              "dataOrigin",
+              "synthetic"
+            ]
+          }
+        }
+      },
+      "violations": {
+        "db": [
+          "model_deployment_bindings_traffic_real_data_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-update-drop-rollback-on-production",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "UPDATE attack on an existing row is a database operation",
+        "json": "UPDATE attack on an existing row is a database operation",
+        "python": "UPDATE attack on an existing row is a database operation"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "update",
+        "target": "dep-aivo-kt-1.0.0-production",
+        "assignments": {
+          "rollback_deployment_id": null
+        }
+      },
+      "violations": {
+        "db": [
+          "model_deployment_bindings_traffic_rollback_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-update-gateway-route-to-runtime-url",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "UPDATE attack on an existing row is a database operation",
+        "json": "UPDATE attack on an existing row is a database operation",
+        "python": "UPDATE attack on an existing row is a database operation"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "update",
+        "target": "dep-aivo-kt-1.0.0-production",
+        "assignments": {
+          "gateway_route": "http://10.0.0.5:8000"
+        }
+      },
+      "violations": {
+        "db": [
+          "model_deployment_bindings_gateway_route_ck"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-delete-referenced-rollback-target",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "json": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "python": "an attack on an EXISTING row (delete/update) is a database operation; the route trusts the table"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "delete",
+        "target": "dep-aivo-kt-0.9.0-staging",
+        "$comment": "the verified staging row is the rollback target of the ACTIVE production binding dep-aivo-kt-1.0.0-production; deleting it would leave that binding without a rollback path. Refused by the TARGET-side trigger (BEFORE DELETE) and, behind it, by the self-referential FK ON DELETE RESTRICT — either message proves the refusal"
+      },
+      "violations": {
+        "db": [
+          "is the rollback target of",
+          "violates foreign key constraint"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-rename-referenced-rollback-target",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "json": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "python": "an attack on an EXISTING row (delete/update) is a database operation; the route trusts the table"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "update",
+        "target": "dep-aivo-kt-0.9.0-staging",
+        "assignments": {
+          "deployment_id": "dep-aivo-kt-0.9.0-staging-renamed"
+        },
+        "$comment": "renaming the target would leave dep-aivo-kt-1.0.0-production pointing at an id that no longer exists (target-side trigger; FK ON UPDATE RESTRICT behind it)"
+      },
+      "violations": {
+        "db": [
+          "is the rollback target of",
+          "violates foreign key constraint"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-downgrade-referenced-rollback-target-receipt",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "json": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "python": "an attack on an EXISTING row (delete/update) is a database operation; the route trusts the table"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "update",
+        "target": "dep-aivo-kt-0.9.0-staging",
+        "assignments": {
+          "receipt_status": "unverified_legacy",
+          "receipt": null,
+          "receipt_digest": null
+        },
+        "$comment": "the target stays present but is no longer a verified binding — the production row's rollback path would be unverified. Only the target-side trigger can refuse this (no CHECK or FK sees a cross-row receipt state)"
+      },
+      "violations": {
+        "db": [
+          "is the rollback target of"
+        ]
+      }
+    },
+    {
+      "id": "reject-db-move-referenced-rollback-target-to-other-model",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "json": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "python": "an attack on an EXISTING row (delete/update) is a database operation; the route trusts the table"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "update",
+        "target": "dep-aivo-kt-0.9.0-staging",
+        "assignments": {
+          "model_id": "aivo-educore",
+          "scorecard": {
+            "$jsonbSet": [
+              "modelId",
+              "aivo-educore"
+            ]
+          }
+        },
+        "$comment": "scorecard.modelId is moved together with model_id so scorecard_describes_model_ck stays satisfied and the referencing-side trigger (this row has no rollback target) passes — ONLY the target-side guard refuses: dep-aivo-kt-1.0.0-production would roll back to another model's artifact"
+      },
+      "violations": {
+        "db": [
+          "is the rollback target of"
+        ]
+      }
+    },
+    {
+      "id": "accept-db-delete-unreferenced-binding",
+      "expect": "accept",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "json": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "python": "an attack on an EXISTING row (delete/update) is a database operation; the route trusts the table"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "delete",
+        "target": "dep-aivo-kt-1.0.0-production",
+        "$comment": "no binding names this row as its rollback target — the target-side guard is precise, not a blanket deny on the table"
+      }
+    },
+    {
+      "id": "accept-db-update-referenced-rollback-target-non-invariant-column",
+      "expect": "accept",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "json": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "python": "an attack on an EXISTING row (delete/update) is a database operation; the route trusts the table"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "update",
+        "target": "dep-aivo-kt-0.9.0-staging",
+        "assignments": {
+          "active": true
+        },
+        "$comment": "activating the (verified, same-model, still-present) target touches no invariant field of the pair; the referencing-side trigger re-checks this row's own rollback target (none) on activation and passes"
+      }
+    },
+    {
+      "id": "reject-db-reactivate-row-whose-rollback-target-is-invalid",
+      "expect": "reject",
+      "layers": [
+        "db"
+      ],
+      "layerNotes": {
+        "ts": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "json": "an attack on an EXISTING row (delete/update) is a database operation; the wire contract has no row lifecycle",
+        "python": "an attack on an EXISTING row (delete/update) is a database operation; the route trusts the table"
+      },
+      "set": {},
+      "unset": [],
+      "db": {
+        "op": "update",
+        "target": "dep-aivo-educore-0.9.0-production",
+        "assignments": {
+          "active": true,
+          "rollback_deployment_id": "dep-aivo-kt-0.9.0-staging"
+        },
+        "$comment": "a PARKED production row is switched on while (in the same statement) pointed at another model's binding: activation re-runs the referencing-side check, so the row cannot come back to life with an invalid rollback path"
+      },
+      "violations": {
+        "db": [
+          "belongs to model aivo-kt, not aivo-educore"
+        ]
+      }
+    }
+  ]
+}

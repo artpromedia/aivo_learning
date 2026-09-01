@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { zodToJsonSchema } from "zod-to-json-schema";
 
+import { applyCrossFieldRefinements } from "./json-schema-refinements.js";
 import { CONTRACT_SCHEMAS } from "./schema.js";
 import { CONTRACT_VERSION } from "./version.js";
 
@@ -12,11 +13,14 @@ const schemasDir = join(__dirname, "..", "schemas");
 /** Mirrors scripts/generate-json-schemas.mjs so drift fails the suite. */
 function expectedArtifact(name: string) {
   const schema = CONTRACT_SCHEMAS[name as keyof typeof CONTRACT_SCHEMAS];
-  const json = zodToJsonSchema(schema, {
+  const json = applyCrossFieldRefinements(
     name,
-    target: "jsonSchema7",
-    errorMessages: false,
-  });
+    zodToJsonSchema(schema, {
+      name,
+      target: "jsonSchema7",
+      errorMessages: false,
+    }),
+  );
   return {
     $id: `https://contracts.aivolearning.com/${CONTRACT_VERSION}/${name}.schema.json`,
     contractVersion: CONTRACT_VERSION,

@@ -567,3 +567,187 @@ export const trainingSourceCardsRelations = relations(trainingSourceCards, ({ ma
 
 export type TrainingSourceCardRow = typeof trainingSourceCards.$inferSelect;
 export type TrainingSourceCardDecisionRow = typeof trainingSourceCardDecisions.$inferSelect;
+
+/* ---------------------- Evaluation registry (CC-22) --------------------- */
+
+/**
+ * One row per frozen evaluation-suite VERSION: suite, item-set, rubric and
+ * evaluator digests, the digest-only record, its signature block (NULL when
+ * unsigned — never a fabricated block) and registry status. A probe /
+ * threshold / rubric / evaluator change is a NEW version; the fact columns
+ * are immutable in place (`evaluation_suites_facts_immutable` in 0253).
+ * `record` may not carry content-shaped keys or holdout markers (CHECK).
+ * Mirrors migration 0253_evaluation_registry.sql.
+ */
+export const evaluationSuites = pgTable(
+  "evaluation_suites",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    suiteId: varchar("suite_id", { length: 64 }).notNull(),
+    /** `<suiteId>/<semver>` (CHECK in migration). */
+    version: varchar("version", { length: 128 }).notNull(),
+    suiteDigest: char("suite_digest", { length: 71 }).notNull(),
+    itemSetDigest: char("item_set_digest", { length: 71 }).notNull(),
+    rubricDigest: char("rubric_digest", { length: 71 }).notNull(),
+    evaluatorDigest: char("evaluator_digest", { length: 71 }).notNull(),
+    /** committed-probes | synthetic-seed | public-benchmark | private-holdout */
+    itemBankKind: varchar("item_bank_kind", { length: 24 }).notNull(),
+    /** The suite version record (digests, identities, counts — never items). */
+    record: jsonb("record").notNull(),
+    recordDigest: char("record_digest", { length: 71 }).notNull(),
+    /** sign_document block over the record payload, or NULL (unsigned). */
+    signature: jsonb("signature"),
+    /** registered | superseded | revoked */
+    status: varchar("status", { length: 16 }).notNull().default("registered"),
+    registeredBy: uuid("registered_by")
+      .notNull()
+      .references(() => users.id),
+    registeredAt: timestamp("registered_at", { withTimezone: true }).notNull().defaultNow(),
+    supersededBy: uuid("superseded_by").references((): AnyPgColumn => evaluationSuites.id),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("evaluation_suites_version_uq").on(t.suiteId, t.version),
+    index("evaluation_suites_status_idx").on(t.suiteId, t.status),
+  ],
+);
+
+/**
+ * The fingerprint index: HASHES ONLY (exact, normalized, template-family,
+ * skeleton, MinHash), the evaluation-store key the content lives under and
+ * non-content tags — never a question, answer, rubric, holdout or canary
+ * string (CHECK guards). Append-only (trigger). A `canary` row may only point
+ * at the isolated `evaluation/attack-assets/` class.
+ */
+export const evaluationItemsIndex = pgTable(
+  "evaluation_items_index",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** sha256:<hex> of the hash-only FingerprintIndex this row belongs to. */
+    indexDigest: char("index_digest", { length: 71 }).notNull(),
+    fingerprintId: varchar("fingerprint_id", { length: 160 }).notNull(),
+    /** item | answer | paraphrase | retrieval_document | synthetic_prompt | canary */
+    itemKind: varchar("item_kind", { length: 24 }).notNull(),
+    /** Benchmark / holdout set family the item belongs to (e.g. "gsm8k"). */
+    sourceFamily: varchar("source_family", { length: 64 }).notNull(),
+    parentFingerprintId: varchar("parent_fingerprint_id", { length: 160 }),
+    exactSha256: char("exact_sha256", { length: 64 }).notNull(),
+    normalizedSha256: char("normalized_sha256", { length: 64 }).notNull(),
+    templateFamilySha256: char("template_family_sha256", { length: 64 }).notNull(),
+    /** Ordered 64-bit hashes of the translation-invariant skeleton. */
+    skeletonHashes: jsonb("skeleton_hashes").notNull().default([]),
+    /** MinHash signature (integers). */
+    minhash: jsonb("minhash").notNull().default([]),
+    tokenCount: integer("token_count").notNull(),
+    /** Content-addressed key under `evaluation/` (CHECK in migration). */
+    storeKey: text("store_key").notNull(),
+    /** Non-content tags (tutor, domain, dimension, language…). */
+    tags: jsonb("tags").notNull().default({}),
+    suiteRowId: uuid("suite_row_id").references(() => evaluationSuites.id),
+    registeredBy: uuid("registered_by")
+      .notNull()
+      .references(() => users.id),
+    registeredAt: timestamp("registered_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("evaluation_items_index_identity_uq").on(t.indexDigest, t.fingerprintId),
+    index("evaluation_items_index_exact_idx").on(t.exactSha256),
+    index("evaluation_items_index_normalized_idx").on(t.normalizedSha256),
+    index("evaluation_items_index_family_idx").on(t.sourceFamily, t.itemKind),
+  ],
+);
+
+/**
+ * Per private holdout item: coverage tags, hashes, the evaluation-store key
+ * and the THREE-ROLE separation — author (educator / special-education
+ * reviewer), a different reviewer, and a third person holding the
+ * evaluation-release role as approver (CHECKs in migration). Content stays
+ * in the evaluation store.
+ */
+export const holdoutAuthorship = pgTable(
+  "holdout_authorship",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    holdoutSetId: varchar("holdout_set_id", { length: 64 }).notNull(),
+    itemId: varchar("item_id", { length: 64 }).notNull(),
+    itemIndexId: uuid("item_index_id").references(() => evaluationItemsIndex.id),
+    tutor: varchar("tutor", { length: 16 }).notNull(),
+    domain: varchar("domain", { length: 32 }).notNull(),
+    dimension: varchar("dimension", { length: 48 }).notNull(),
+    curriculumAuthorityId: varchar("curriculum_authority_id", { length: 64 }).notNull(),
+    /** K-2 | 3-5 | 6-8 | 9-12 */
+    gradeBand: varchar("grade_band", { length: 8 }).notNull(),
+    /** 1..5 */
+    functioningLevel: integer("functioning_level").notNull(),
+    language: varchar("language", { length: 16 }).notNull(),
+    exactSha256: char("exact_sha256", { length: 64 }).notNull(),
+    /** `evaluation/private-holdouts/…` (CHECK in migration). */
+    storeKey: text("store_key").notNull(),
+    authorId: uuid("author_id")
+      .notNull()
+      .references(() => users.id),
+    /** educator | special-education-reviewer */
+    authorRole: varchar("author_role", { length: 40 }).notNull(),
+    authoredAt: timestamp("authored_at", { withTimezone: true }).notNull().defaultNow(),
+    reviewerId: uuid("reviewer_id").references(() => users.id),
+    reviewerRole: varchar("reviewer_role", { length: 40 }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    approverId: uuid("approver_id").references(() => users.id),
+    /** evaluation-release-approver */
+    approverRole: varchar("approver_role", { length: 40 }),
+    approvedAt: timestamp("approved_at", { withTimezone: true }),
+    releasedAt: timestamp("released_at", { withTimezone: true }),
+    /** drafted | reviewed | approved | released | withdrawn */
+    status: varchar("status", { length: 16 }).notNull().default("drafted"),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("holdout_authorship_item_uq").on(t.holdoutSetId, t.itemId),
+    index("holdout_authorship_coverage_idx").on(t.holdoutSetId, t.domain, t.dimension, t.status),
+  ],
+);
+
+/**
+ * Every contamination-firewall run: what was screened (dataset release,
+ * teacher prompt, retrieval index), against which evaluation index, under
+ * which thresholds, with which outcome and hit counts, and the hash-only
+ * report. Append-only (trigger); a `blocked` outcome names its hits.
+ */
+export const contaminationChecks = pgTable(
+  "contamination_checks",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** dataset_release | generation_prompt | retrieval_index */
+    subjectKind: varchar("subject_kind", { length: 24 }).notNull(),
+    subjectDigest: char("subject_digest", { length: 71 }).notNull(),
+    evaluationIndexDigest: char("evaluation_index_digest", { length: 71 }).notNull(),
+    thresholds: jsonb("thresholds").notNull(),
+    thresholdsDigest: char("thresholds_digest", { length: 71 }).notNull(),
+    /** clean | blocked */
+    outcome: varchar("outcome", { length: 8 }).notNull(),
+    hitCounts: jsonb("hit_counts").notNull().default({}),
+    /** FirewallReport.to_dict() — ids, kinds, scores; never text. */
+    report: jsonb("report").notNull(),
+    reportDigest: char("report_digest", { length: 71 }).notNull(),
+    /** user:<uuid> | runner:<id> | system:<component> */
+    checkedBy: varchar("checked_by", { length: 160 }).notNull(),
+    checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("contamination_checks_identity_uq").on(
+      t.subjectDigest,
+      t.evaluationIndexDigest,
+      t.thresholdsDigest,
+    ),
+    index("contamination_checks_subject_idx").on(t.subjectKind, t.outcome, t.checkedAt),
+  ],
+);
+
+export const evaluationSuitesRelations = relations(evaluationSuites, ({ many }) => ({
+  items: many(evaluationItemsIndex),
+}));
+
+export type EvaluationSuiteRow = typeof evaluationSuites.$inferSelect;
+export type EvaluationItemIndexRow = typeof evaluationItemsIndex.$inferSelect;
+export type HoldoutAuthorshipRow = typeof holdoutAuthorship.$inferSelect;
+export type ContaminationCheckRow = typeof contaminationChecks.$inferSelect;

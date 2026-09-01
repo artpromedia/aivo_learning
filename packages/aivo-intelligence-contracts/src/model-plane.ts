@@ -40,6 +40,36 @@ export const DEPLOYMENT_STAGES = [
 ] as const;
 export type DeploymentStage = (typeof DEPLOYMENT_STAGES)[number];
 
+/**
+ * Stages that carry learner traffic. A binding at one of these stages MUST be
+ * justified by a `real`-data scorecard and MUST name a rollback target — the
+ * same rule is encoded in Zod (schema.ts), in the generated JSON Schema
+ * (allOf/if-then), in the Python twin (model-serving-svc contracts.py) and in
+ * PostgreSQL (migration 0248); schemas/golden/binding-invariants.json is the
+ * ONE corpus every layer must agree on.
+ */
+export const TRAFFIC_STAGES = ["canary", "production"] as const;
+export type TrafficStage = (typeof TRAFFIC_STAGES)[number];
+
+/* --------------------------- Gateway route ---------------------------- */
+
+/**
+ * Shape of a deployment's `gatewayRoute` (P2-GATEWAYROUTE-WEAK).
+ *
+ * `model-serving-svc:/v1/<segment>[/<segment>…]` — the SINGLE governed
+ * inference boundary, addressed by service name and versioned route path.
+ * This is a route, never an address: no scheme, no host:port, no IP, no
+ * query, no `..` segment. A raw runtime endpoint (`http://10.0.0.5:8000`,
+ * `vllm-educore.aivo.svc.cluster.local:8000`) or a second gateway
+ * (`brain-svc:/v1/…`) cannot validate. The regex source is shared verbatim
+ * with the JSON Schema `pattern`, the Python twin and the PostgreSQL CHECK
+ * (parity-tested); `/` is written as `\/` because that is the ECMA-262
+ * `RegExp.source` form the generated artifact carries.
+ */
+export const GATEWAY_ROUTE_PATTERN =
+  "^model-serving-svc:\\/v1\\/[a-z0-9][a-z0-9._-]*(?:\\/[a-z0-9][a-z0-9._-]*)*$";
+export const GATEWAY_ROUTE_MAX_LENGTH = 200;
+
 /* ----------------------------- Scorecard ------------------------------ */
 
 export const EVALUATION_DATA_ORIGINS = ["real", "synthetic", "mixed"] as const;
@@ -74,7 +104,8 @@ export interface ModelDeploymentBinding {
   scorecard: ModelScorecardRef;
   /**
    * Authenticated internal gateway route serving this deployment, e.g.
-   * "model-serving-svc:/v1/generate/educore". Never a raw runtime address.
+   * "model-serving-svc:/v1/aivo-educore/invoke". Never a raw runtime
+   * address — the shape is enforced by GATEWAY_ROUTE_PATTERN.
    */
   gatewayRoute: string;
   /** RFC3339 activation timestamp. */

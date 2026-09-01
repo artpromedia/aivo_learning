@@ -29,6 +29,8 @@ import type {
 } from "./model-plane.js";
 import type { TutorCapabilityPack } from "./tutor-capability-pack.js";
 import type {
+  EvaluationSuiteRef,
+  PrivateHoldoutRef,
   TrainingCampaignRecord,
   TrainingDatasetManifestRecord,
   TrainingSourceRecord,
@@ -71,6 +73,7 @@ import { CONTRACT_VERSION } from "./version.js";
 import type { ResolvedInstructionalTarget } from "./instructional-target.js";
 import type { WhyLessonDescriptor } from "./why-lesson.js";
 import type { HolidayPlan } from "./holiday-plan.js";
+import type { AivoTutorTrainingExample } from "./aivo-tutor-training-example.js";
 
 export const versionPinsFixture: VersionPins = {
   /* composeBrainRevisionId("5f0c9e2a-...-brainstate", 7) */
@@ -376,6 +379,30 @@ export const trainingCampaignRecordFixture: TrainingCampaignRecord = {
     "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
   evalSuiteVersion: "edu-eval/1.0.0",
   codeSha: "2d6779f1a07f58be52f8748c617fc2eede5392ad",
+};
+
+/* CC-22: the committed edu-eval/1.0.0 suite version record, unsigned (no
+   AIVO_EVALUATION_SUITE_KEY in CI) — `signed: false` is a fact, not a gap. */
+export const evaluationSuiteRefFixture: EvaluationSuiteRef = {
+  suiteId: "edu-eval",
+  version: "edu-eval/1.0.0",
+  suiteDigest: "sha256:2b6a6f5ce3cf9a9b1d4b3d6f2c4e8a1f0b9c7d6e5f4a3b2c1d0e9f8a7b6c5d4e",
+  itemSetDigest: "sha256:6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d",
+  rubricDigest: "sha256:0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b",
+  evaluatorDigest: "sha256:8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f",
+  itemBankKind: "committed-probes",
+  status: "registered",
+  signed: false,
+};
+
+/* CC-22: the private-holdout SPEC is registered; no educator-authored items
+   exist yet, so coverage is HOLD and no fingerprint index is bound. */
+export const privateHoldoutRefFixture: PrivateHoldoutRef = {
+  holdoutSetId: "aivo-private-holdouts",
+  version: "aivo-private-holdouts/1.0.0",
+  specDigest: "sha256:8e894ac8d14bf76e3d5a7692cc930bf51bed8e1c59023a90249aea4c2567b845",
+  coverageStatus: "HOLD",
+  releasedItems: 0,
 };
 
 export const tutorCapabilityPackFixture: TutorCapabilityPack = {
@@ -964,6 +991,14 @@ import type {
   CurriculumAuthorityResolution,
   CurriculumUnresolvedAuthority,
 } from "./curriculum-authority.js";
+// CC-26: the crosswalk fixtures live in their own module (a candidate and a
+// reviewed record); re-exported so `./fixtures` consumers see one surface.
+import { curriculumCrosswalkCandidateFixture } from "./curriculum-crosswalk-fixture.js";
+
+export {
+  curriculumCrosswalkApprovedFixture,
+  curriculumCrosswalkCandidateFixture,
+} from "./curriculum-crosswalk-fixture.js";
 
 /** England's DfE — a registered authority with one evidenced edition. */
 export const curriculumAuthorityRecordFixture: CurriculumAuthorityRecord = {
@@ -1125,6 +1160,106 @@ export const curriculumAuthorityUnresolvedFixture: CurriculumUnresolvedAuthority
   graphVersion: "cag-35e7077322667bb3",
 };
 
+/**
+ * AIVO tutor training example (CC-27): a template-generated, educator-approved
+ * Socratic turn. Every digest is a fixed synthetic value; the reviewer handle
+ * is a pseudonymous ledger reference, never a name.
+ */
+export const aivoTutorTrainingExampleFixture: AivoTutorTrainingExample = {
+  contractVersion: "1.0.0",
+  exampleId: "sft.nova.math.3-5.socratic_dialogue.0001",
+  tutorKey: "nova",
+  subjectId: "math",
+  curriculum: {
+    authorityId: "us-ccss",
+    curriculumVersionId: "us-ccss:2010",
+    language: "en-US",
+    jurisdictionPath: ["US"],
+  },
+  gradeBand: "3-5",
+  functioningLevel: "SUPPORTED",
+  skill: {
+    skillId: "ccss.math.3.md.c.7",
+    prerequisiteSkillIds: ["ccss.math.3.oa.a.1"],
+    catalogueDigest: "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  },
+  interactionType: "socratic_dialogue",
+  audience: "learner",
+  observation: {
+    taskPrompt: "A garden bed is 6 feet long and 4 feet wide. What is its area in square feet?",
+    priorTurns: [{ role: "tutor", text: "Let's picture the garden bed as a rectangle." }],
+    learnerUtterance: "20",
+    expectedAnswer: "24",
+    attemptsOnTask: 1,
+    hintsUsed: 0,
+    isCorrect: false,
+    learnerState: { mastery_band: "developing", preferred_modality: "visual", recent_miss_streak: 1 },
+  },
+  allowedTools: ["get_skill_position", "read_math_work"],
+  candidateActions: [
+    { kind: "remediate", allowed: true, reasonCodes: [] },
+    { kind: "say", allowed: true, reasonCodes: [] },
+  ],
+  selected: {
+    action: { kind: "say" },
+    responseText:
+      "You added the two sides. Area covers the whole inside. If we draw 4 rows with 6 squares in each row, how many squares is that?",
+  },
+  hintLevel: 2,
+  misconceptions: [
+    { code: "misconception.math.area-as-perimeter", label: "adds side lengths for area", addressed: true },
+  ],
+  accommodations: { scaffolds: ["visual_structure", "chunking"], notes: "one question per turn" },
+  reasonCodes: ["answer_incorrect", "elicit_reasoning", "misconception_named"],
+  verdicts: {
+    safety: "pass",
+    privacy: "pass",
+    toolVerification: { status: "not_applicable", method: null, evidenceDigest: null },
+  },
+  sourceReferences: [
+    {
+      kind: "skill_graph",
+      sourceId: "aivo-skill-catalogue",
+      version: "1",
+      contentSha256: "1111111111111111111111111111111111111111111111111111111111111111",
+    },
+    {
+      kind: "pedagogy_seed_bank",
+      sourceId: "aivo-pedagogy-sft-seed-bank",
+      version: "1.0.0",
+      contentSha256: "2222222222222222222222222222222222222222222222222222222222222222",
+    },
+  ],
+  rightsBasis: {
+    kind: "aivo_owner_attestation",
+    reference: "AIVO-SFT-OWNER-ATTEST-2026-001",
+    evidenceDigest: "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+  },
+  generator: {
+    mode: "template",
+    generatorId: "aivo_ml.corpus.sft_corpus.generator",
+    generatorVersion: "1",
+    promptDigest: "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+    temperature: null,
+    seed: 20260901,
+    moderation: {
+      provider: "aivo_ml.corpus.sft_corpus.verification",
+      version: "1",
+      policyDigest: "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+    },
+    teacher: null,
+  },
+  reviewer: {
+    state: "approved",
+    role: "educator",
+    reviewedAt: "2026-09-01T12:00:00Z",
+    reviewerRef: "reviewer-ledger:r-0007",
+    notes: null,
+    decisionDigest: "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+  },
+  counterexample: null,
+};
+
 export const CONTRACT_FIXTURES = {
   VersionPins: versionPinsFixture,
   BrainIdentity: brainIdentityFixture,
@@ -1147,6 +1282,8 @@ export const CONTRACT_FIXTURES = {
   TrainingSourceRecord: trainingSourceRecordFixture,
   TrainingDatasetManifestRecord: trainingDatasetManifestRecordFixture,
   TrainingCampaignRecord: trainingCampaignRecordFixture,
+  EvaluationSuiteRef: evaluationSuiteRefFixture,
+  PrivateHoldoutRef: privateHoldoutRefFixture,
   TutorCapabilityPack: tutorCapabilityPackFixture,
   TutorAgentProfile: tutorAgentProfileFixture,
   TutorAgentTurnEnvelope: tutorAgentTurnEnvelopeFixture,
@@ -1172,4 +1309,6 @@ export const CONTRACT_FIXTURES = {
   CurriculumAuthorityRecord: curriculumAuthorityRecordFixture,
   CurriculumAuthorityCoverage: curriculumAuthorityCoverageFixture,
   CurriculumAuthorityResolution: curriculumAuthorityResolutionFixture,
+  AivoTutorTrainingExample: aivoTutorTrainingExampleFixture,
+  CurriculumCrosswalkRecord: curriculumCrosswalkCandidateFixture,
 } as const;

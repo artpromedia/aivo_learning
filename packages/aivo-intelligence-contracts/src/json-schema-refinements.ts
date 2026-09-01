@@ -17,6 +17,7 @@
  * enforced by the Python twin and PostgreSQL instead.
  */
 import { AIVO_MODEL_FAMILY, TRAFFIC_STAGES } from "./model-plane.js";
+import { CURRICULUM_CROSSWALK_JSON_SCHEMA_INVARIANTS } from "./curriculum-crosswalk.js";
 
 type JsonObject = Record<string, unknown>;
 
@@ -35,6 +36,13 @@ const REFINEMENTS: Record<string, (definition: JsonObject) => JsonObject> = {
         else: { properties: { subjectsEvidence: { not: { const: CURRICULUM_SUBJECTS_NOT_EVIDENCED } } } },
       },
     ],
+  }),
+  CurriculumCrosswalkRecord: (definition) => ({
+    ...definition,
+    // CC-26: candidate ⇔ needs_review + candidate band + no review + not
+    // learner-facing; reviewed / rejected / stale / learner-facing rules
+    // (mirrors the superRefine in curriculum-crosswalk-schema.ts).
+    allOf: [...CURRICULUM_CROSSWALK_JSON_SCHEMA_INVARIANTS],
   }),
   ModelDeploymentBinding: (definition) => ({
     ...definition,
@@ -65,6 +73,88 @@ const REFINEMENTS: Record<string, (definition: JsonObject) => JsonObject> = {
     ],
   }),
 };
+
+/**
+ * AivoTutorTrainingExample (CC-27) — the cross-field rules draft-07 can carry.
+ * Mirrors `validateAivoTutorTrainingExample`; the Python twin validates
+ * against this artifact AND restates the validator, so the three agree.
+ */
+REFINEMENTS.AivoTutorTrainingExample = (definition) => ({
+  ...definition,
+  allOf: [
+    {
+      $comment:
+        "teacher_model generation must pin the teacher, the moderation version, temperature and seed (fail closed).",
+      if: { properties: { generator: { properties: { mode: { const: "teacher_model" } }, required: ["mode"] } }, required: ["generator"] },
+      then: {
+        properties: {
+          generator: {
+            properties: {
+              teacher: { type: "object" },
+              moderation: { type: "object" },
+              temperature: { type: "number" },
+              seed: { type: "integer" },
+            },
+          },
+        },
+      },
+      else: { properties: { generator: { properties: { teacher: { type: "null" } } } } },
+    },
+    {
+      $comment: "An AIVO model id never reaches a hosted provider: a hosted teacher cannot be an AIVO family model.",
+      if: {
+        properties: { generator: { properties: { teacher: { type: "object", properties: { kind: { const: "hosted" } }, required: ["kind"] } }, required: ["teacher"] } },
+        required: ["generator"],
+      },
+      then: {
+        properties: {
+          generator: { properties: { teacher: { properties: { modelId: { not: { enum: [...AIVO_MODEL_FAMILY] } } } } } },
+        },
+      },
+    },
+    {
+      $comment: "A decided review is attributable: role, reviewedAt, reviewerRef and the ledger decisionDigest are all present.",
+      if: { properties: { reviewer: { properties: { state: { enum: ["approved", "rejected"] } }, required: ["state"] } }, required: ["reviewer"] },
+      then: {
+        properties: {
+          reviewer: {
+            properties: {
+              role: { type: "string" },
+              reviewedAt: { type: "string" },
+              reviewerRef: { type: "string" },
+              decisionDigest: { type: "string" },
+            },
+          },
+        },
+      },
+      else: {
+        properties: {
+          reviewer: { properties: { role: { type: "null" }, reviewedAt: { type: "null" }, decisionDigest: { type: "null" } } },
+        },
+      },
+    },
+    {
+      $comment: "A safety/privacy refusal is a counterexample and names what it refuses.",
+      if: { properties: { interactionType: { const: "safety_privacy_refusal" } }, required: ["interactionType"] },
+      then: { properties: { counterexample: { type: "object" } } },
+    },
+    {
+      $comment: "A turn supervises a response text, a tool call, or both — never neither.",
+      if: { properties: { selected: { properties: { responseText: { type: "null" } }, required: ["responseText"] } }, required: ["selected"] },
+      then: { properties: { selected: { required: ["toolCall"] } } },
+    },
+    {
+      $comment: "A source-card grant names the card it rests on.",
+      if: { properties: { rightsBasis: { properties: { kind: { const: "training_source_card_grant" } }, required: ["kind"] } }, required: ["rightsBasis"] },
+      then: { properties: { rightsBasis: { required: ["sourceCardId", "sourceCardVersion"] } } },
+    },
+    {
+      $comment: "Homework support never reaches the full-model rung of the hint ladder.",
+      if: { properties: { interactionType: { const: "homework_support" } }, required: ["interactionType"] },
+      then: { properties: { hintLevel: { maximum: 3 } } },
+    },
+  ],
+});
 
 /** Contract names that carry generator-level cross-field refinements. */
 export const REFINED_CONTRACTS = Object.freeze(Object.keys(REFINEMENTS));

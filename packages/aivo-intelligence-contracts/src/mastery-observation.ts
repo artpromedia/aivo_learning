@@ -159,6 +159,29 @@ export interface LessonCompletionObservation {
   evidenceHash: string;
 }
 
+/**
+ * The top-level keys of the v2 completion payload — exactly the keys of
+ * `lessonCompletionObservationSchema` (pinned by test). The WIRE body a
+ * client submits may carry engagement siblings next to the observation
+ * (`beatsCompleted`, `beatsTotal`, …); a server splits the body on THIS
+ * list before the strict schema runs, so a sibling key is never mistaken
+ * for a contract violation and a contract key is never mistaken for an
+ * engagement signal.
+ */
+export const LESSON_COMPLETION_OBSERVATION_KEYS = [
+  "contractVersion",
+  "attemptId",
+  "sessionId",
+  "learnerId",
+  "tenantId",
+  "contentVersion",
+  "curriculumVersionId",
+  "skillGraphVersion",
+  "timings",
+  "observations",
+  "evidenceHash",
+] as const satisfies readonly (keyof LessonCompletionObservation)[];
+
 /** Owner-side adjudication verdict for one intake. */
 export const MASTERY_OBSERVATION_INTAKE_STATUSES = ["accepted", "rejected", "duplicate"] as const;
 export type MasteryObservationIntakeStatus =

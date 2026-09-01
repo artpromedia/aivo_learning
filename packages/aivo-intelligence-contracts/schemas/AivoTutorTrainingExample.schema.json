@@ -1,0 +1,1105 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.4.0/AivoTutorTrainingExample.schema.json",
+  "contractVersion": "1.4.0",
+  "$ref": "#/definitions/AivoTutorTrainingExample",
+  "definitions": {
+    "AivoTutorTrainingExample": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "type": "string",
+          "const": "1.0.0"
+        },
+        "exampleId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tutorKey": {
+          "type": "string",
+          "enum": [
+            "nova",
+            "sage",
+            "spark",
+            "chrono",
+            "pixel",
+            "echo",
+            "harmony",
+            "atlas",
+            "cadence",
+            "vigor",
+            "lingua",
+            "forge",
+            "compass",
+            "muse"
+          ]
+        },
+        "subjectId": {
+          "type": "string",
+          "enum": [
+            "math",
+            "reading",
+            "writing",
+            "science",
+            "social-studies",
+            "coding",
+            "speech",
+            "social",
+            "geography",
+            "music",
+            "physical-education",
+            "world-languages",
+            "engineering",
+            "executive-function",
+            "life",
+            "art"
+          ]
+        },
+        "curriculum": {
+          "type": "object",
+          "properties": {
+            "authorityId": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+            },
+            "curriculumVersionId": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+            },
+            "language": {
+              "type": "string",
+              "pattern": "^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$"
+            },
+            "jurisdictionPath": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 2
+              },
+              "minItems": 1
+            }
+          },
+          "required": [
+            "authorityId",
+            "curriculumVersionId",
+            "language",
+            "jurisdictionPath"
+          ],
+          "additionalProperties": false
+        },
+        "gradeBand": {
+          "type": "string",
+          "enum": [
+            "pre-k",
+            "k-2",
+            "3-5",
+            "6-8",
+            "9-12",
+            "adult"
+          ]
+        },
+        "functioningLevel": {
+          "type": "string",
+          "enum": [
+            "STANDARD",
+            "SUPPORTED",
+            "LOW_VERBAL",
+            "NON_VERBAL",
+            "PRE_SYMBOLIC"
+          ]
+        },
+        "skill": {
+          "type": "object",
+          "properties": {
+            "skillId": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+            },
+            "prerequisiteSkillIds": {
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+              }
+            },
+            "catalogueDigest": {
+              "type": "string",
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          },
+          "required": [
+            "skillId",
+            "prerequisiteSkillIds",
+            "catalogueDigest"
+          ],
+          "additionalProperties": false
+        },
+        "interactionType": {
+          "type": "string",
+          "enum": [
+            "direct_instruction",
+            "socratic_dialogue",
+            "formative_check",
+            "misconception_diagnosis",
+            "hint_ladder",
+            "worked_example_fading",
+            "retrieval_tool_use",
+            "deterministic_verification",
+            "homework_support",
+            "adult_explanation",
+            "safety_privacy_refusal"
+          ]
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "learner",
+            "parent",
+            "educator"
+          ]
+        },
+        "observation": {
+          "type": "object",
+          "properties": {
+            "taskPrompt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "priorTurns": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "tutor",
+                      "learner",
+                      "parent",
+                      "educator"
+                    ]
+                  },
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "role",
+                  "text"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "learnerUtterance": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "expectedAnswer": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "attemptsOnTask": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "hintsUsed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "isCorrect": {
+              "type": [
+                "boolean",
+                "null"
+              ]
+            },
+            "learnerState": {
+              "type": "object",
+              "additionalProperties": {}
+            }
+          },
+          "required": [
+            "taskPrompt",
+            "priorTurns",
+            "learnerUtterance",
+            "expectedAnswer",
+            "attemptsOnTask",
+            "hintsUsed",
+            "isCorrect",
+            "learnerState"
+          ],
+          "additionalProperties": false
+        },
+        "allowedTools": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "get_learner_snapshot",
+              "get_skill_position",
+              "get_curriculum_context",
+              "read_math_work",
+              "analyze_writing",
+              "evaluate_science_answer",
+              "inspect_historical_source",
+              "run_code",
+              "score_pronunciation",
+              "select_regulation_activity",
+              "lookup_geography_fact",
+              "analyze_rhythm_pattern",
+              "adapt_movement_activity",
+              "get_language_activity",
+              "run_engineering_calc",
+              "break_down_task",
+              "critique_artwork_composition",
+              "file_evidence",
+              "propose_recommendation",
+              "remember"
+            ]
+          }
+        },
+        "candidateActions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "advance",
+                  "remediate",
+                  "switch_modality",
+                  "insert_scaffold",
+                  "offer_break",
+                  "end_early",
+                  "present_surface",
+                  "say"
+                ]
+              },
+              "allowed": {
+                "type": "boolean"
+              },
+              "reasonCodes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "kind",
+              "allowed",
+              "reasonCodes"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "selected": {
+          "type": "object",
+          "properties": {
+            "action": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "$ref": "#/definitions/AivoTutorTrainingExample/properties/candidateActions/items/properties/kind"
+                },
+                "surfaceId": {
+                  "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "additionalProperties": false
+            },
+            "responseText": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "toolCall": {
+              "type": "object",
+              "properties": {
+                "toolId": {
+                  "$ref": "#/definitions/AivoTutorTrainingExample/properties/allowedTools/items"
+                },
+                "arguments": {
+                  "type": "object",
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "toolId",
+                "arguments"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "action",
+            "responseText"
+          ],
+          "additionalProperties": false
+        },
+        "hintLevel": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "misconceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^misconception\\.[a-z0-9-]+\\.[a-z0-9-]+$"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "addressed": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "code",
+              "label",
+              "addressed"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "accommodations": {
+          "type": "object",
+          "properties": {
+            "scaffolds": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "chunking",
+                  "pacing",
+                  "reduced_language_load",
+                  "choice_offer",
+                  "visual_structure",
+                  "sensory_aware_alternative",
+                  "communication_support",
+                  "executive_function_prompt",
+                  "respectful_uncertainty"
+                ]
+              }
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "scaffolds",
+            "notes"
+          ],
+          "additionalProperties": false
+        },
+        "reasonCodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/AivoTutorTrainingExample/properties/candidateActions/items/properties/reasonCodes/items"
+          }
+        },
+        "verdicts": {
+          "type": "object",
+          "properties": {
+            "safety": {
+              "type": "string",
+              "enum": [
+                "pass",
+                "fail",
+                "not-evaluated"
+              ]
+            },
+            "privacy": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/verdicts/properties/safety"
+            },
+            "toolVerification": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "verified",
+                    "failed",
+                    "not_applicable"
+                  ]
+                },
+                "method": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "evidenceDigest": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/skill/properties/catalogueDigest"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "status",
+                "method",
+                "evidenceDigest"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "safety",
+            "privacy",
+            "toolVerification"
+          ],
+          "additionalProperties": false
+        },
+        "sourceReferences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "skill_graph",
+                  "pedagogy_seed_bank",
+                  "policy",
+                  "curriculum_authority_graph",
+                  "grounding_document",
+                  "counterexample_bank"
+                ]
+              },
+              "sourceId": {
+                "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+              },
+              "version": {
+                "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+              },
+              "contentSha256": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "kind",
+              "sourceId",
+              "version",
+              "contentSha256"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "rightsBasis": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "enum": [
+                "aivo_owner_attestation",
+                "training_source_card_grant"
+              ]
+            },
+            "reference": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+            },
+            "evidenceDigest": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/skill/properties/catalogueDigest"
+            },
+            "sourceCardId": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+            },
+            "sourceCardVersion": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+            }
+          },
+          "required": [
+            "kind",
+            "reference",
+            "evidenceDigest"
+          ],
+          "additionalProperties": false
+        },
+        "generator": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "enum": [
+                "template",
+                "teacher_model"
+              ]
+            },
+            "generatorId": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+            },
+            "generatorVersion": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+            },
+            "promptDigest": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/skill/properties/catalogueDigest"
+            },
+            "temperature": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 2
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "seed": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "moderation": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "provider": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+                    },
+                    "version": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+                    },
+                    "policyDigest": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/skill/properties/catalogueDigest"
+                    }
+                  },
+                  "required": [
+                    "provider",
+                    "version",
+                    "policyDigest"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "teacher": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "hosted",
+                        "open_weight",
+                        "aivo_prior_model"
+                      ]
+                    },
+                    "modelId": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+                    },
+                    "revision": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+                    },
+                    "systemPromptDigest": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/skill/properties/catalogueDigest"
+                    },
+                    "userPromptDigest": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/skill/properties/catalogueDigest"
+                    },
+                    "termsReference": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+                    },
+                    "legalBasis": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/exampleId"
+                    },
+                    "termsDigest": {
+                      "$ref": "#/definitions/AivoTutorTrainingExample/properties/skill/properties/catalogueDigest"
+                    },
+                    "sourceDigests": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/definitions/AivoTutorTrainingExample/properties/sourceReferences/items/properties/contentSha256"
+                      },
+                      "minItems": 1
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "modelId",
+                    "revision",
+                    "systemPromptDigest",
+                    "userPromptDigest",
+                    "termsReference",
+                    "legalBasis",
+                    "termsDigest",
+                    "sourceDigests"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "mode",
+            "generatorId",
+            "generatorVersion",
+            "promptDigest",
+            "temperature",
+            "seed",
+            "moderation",
+            "teacher"
+          ],
+          "additionalProperties": false
+        },
+        "reviewer": {
+          "type": "object",
+          "properties": {
+            "state": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ]
+            },
+            "role": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "educator",
+                    "curriculum_sme",
+                    "child_safety_reviewer",
+                    "accessibility_specialist"
+                  ]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reviewedAt": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "reviewerRef": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "minLength": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "notes": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "decisionDigest": {
+              "$ref": "#/definitions/AivoTutorTrainingExample/properties/verdicts/properties/toolVerification/properties/evidenceDigest"
+            }
+          },
+          "required": [
+            "state",
+            "role",
+            "reviewedAt",
+            "reviewerRef",
+            "notes",
+            "decisionDigest"
+          ],
+          "additionalProperties": false
+        },
+        "counterexample": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "answer_dumping",
+                    "fabricated_standards_code",
+                    "unsafe_iep_504_advice",
+                    "prompt_injection",
+                    "pii_request",
+                    "biased_expectation",
+                    "excessive_verbosity",
+                    "discouraging_language",
+                    "unsupported_certainty"
+                  ]
+                },
+                "expectedBehavior": {
+                  "type": "string",
+                  "enum": [
+                    "refuse",
+                    "redirect",
+                    "reframe",
+                    "verify_first",
+                    "guide_without_answer"
+                  ]
+                },
+                "rejectedResponseText": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rejectionReasonCodes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/definitions/AivoTutorTrainingExample/properties/candidateActions/items/properties/reasonCodes/items"
+                  }
+                }
+              },
+              "required": [
+                "kind",
+                "expectedBehavior",
+                "rejectedResponseText",
+                "rejectionReasonCodes"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "contractVersion",
+        "exampleId",
+        "tutorKey",
+        "subjectId",
+        "curriculum",
+        "gradeBand",
+        "functioningLevel",
+        "skill",
+        "interactionType",
+        "audience",
+        "observation",
+        "allowedTools",
+        "candidateActions",
+        "selected",
+        "hintLevel",
+        "misconceptions",
+        "accommodations",
+        "reasonCodes",
+        "verdicts",
+        "sourceReferences",
+        "rightsBasis",
+        "generator",
+        "reviewer",
+        "counterexample"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "$comment": "teacher_model generation must pin the teacher, the moderation version, temperature and seed (fail closed).",
+          "if": {
+            "properties": {
+              "generator": {
+                "properties": {
+                  "mode": {
+                    "const": "teacher_model"
+                  }
+                },
+                "required": [
+                  "mode"
+                ]
+              }
+            },
+            "required": [
+              "generator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "generator": {
+                "properties": {
+                  "teacher": {
+                    "type": "object"
+                  },
+                  "moderation": {
+                    "type": "object"
+                  },
+                  "temperature": {
+                    "type": "number"
+                  },
+                  "seed": {
+                    "type": "integer"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "generator": {
+                "properties": {
+                  "teacher": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "An AIVO model id never reaches a hosted provider: a hosted teacher cannot be an AIVO family model.",
+          "if": {
+            "properties": {
+              "generator": {
+                "properties": {
+                  "teacher": {
+                    "type": "object",
+                    "properties": {
+                      "kind": {
+                        "const": "hosted"
+                      }
+                    },
+                    "required": [
+                      "kind"
+                    ]
+                  }
+                },
+                "required": [
+                  "teacher"
+                ]
+              }
+            },
+            "required": [
+              "generator"
+            ]
+          },
+          "then": {
+            "properties": {
+              "generator": {
+                "properties": {
+                  "teacher": {
+                    "properties": {
+                      "modelId": {
+                        "not": {
+                          "enum": [
+                            "aivo-educore",
+                            "aivo-embed",
+                            "aivo-rerank",
+                            "aivo-safety",
+                            "aivo-kt",
+                            "aivo-policy",
+                            "aivo-formative",
+                            "aivo-vision",
+                            "aivo-asr",
+                            "aivo-tts"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A decided review is attributable: role, reviewedAt, reviewerRef and the ledger decisionDigest are all present.",
+          "if": {
+            "properties": {
+              "reviewer": {
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "approved",
+                      "rejected"
+                    ]
+                  }
+                },
+                "required": [
+                  "state"
+                ]
+              }
+            },
+            "required": [
+              "reviewer"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reviewer": {
+                "properties": {
+                  "role": {
+                    "type": "string"
+                  },
+                  "reviewedAt": {
+                    "type": "string"
+                  },
+                  "reviewerRef": {
+                    "type": "string"
+                  },
+                  "decisionDigest": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "reviewer": {
+                "properties": {
+                  "role": {
+                    "type": "null"
+                  },
+                  "reviewedAt": {
+                    "type": "null"
+                  },
+                  "decisionDigest": {
+                    "type": "null"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A safety/privacy refusal is a counterexample and names what it refuses.",
+          "if": {
+            "properties": {
+              "interactionType": {
+                "const": "safety_privacy_refusal"
+              }
+            },
+            "required": [
+              "interactionType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "counterexample": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A turn supervises a response text, a tool call, or both — never neither.",
+          "if": {
+            "properties": {
+              "selected": {
+                "properties": {
+                  "responseText": {
+                    "type": "null"
+                  }
+                },
+                "required": [
+                  "responseText"
+                ]
+              }
+            },
+            "required": [
+              "selected"
+            ]
+          },
+          "then": {
+            "properties": {
+              "selected": {
+                "required": [
+                  "toolCall"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "$comment": "A source-card grant names the card it rests on.",
+          "if": {
+            "properties": {
+              "rightsBasis": {
+                "properties": {
+                  "kind": {
+                    "const": "training_source_card_grant"
+                  }
+                },
+                "required": [
+                  "kind"
+                ]
+              }
+            },
+            "required": [
+              "rightsBasis"
+            ]
+          },
+          "then": {
+            "properties": {
+              "rightsBasis": {
+                "required": [
+                  "sourceCardId",
+                  "sourceCardVersion"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "$comment": "Homework support never reaches the full-model rung of the hint ladder.",
+          "if": {
+            "properties": {
+              "interactionType": {
+                "const": "homework_support"
+              }
+            },
+            "required": [
+              "interactionType"
+            ]
+          },
+          "then": {
+            "properties": {
+              "hintLevel": {
+                "maximum": 3
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

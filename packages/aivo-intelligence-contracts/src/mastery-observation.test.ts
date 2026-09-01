@@ -8,9 +8,11 @@
  * brain-svc command envelope only admits the closed command vocabulary.
  */
 import { describe, expect, it } from "vitest";
+import { ZodEffects, type ZodObject, type ZodRawShape, type ZodTypeAny } from "zod";
 
 import {
   CLIENT_MASTERY_FORBIDDEN_KEYS,
+  LESSON_COMPLETION_OBSERVATION_KEYS,
   MASTERY_OBSERVATION_REJECTION_CODES,
   canonicalObservationEvidence,
   computeContentVersion,
@@ -161,6 +163,25 @@ describe("lessonCompletionObservationSchema — clients cannot set mastery", () 
     expect(new Set(MASTERY_OBSERVATION_REJECTION_CODES).size).toBe(
       MASTERY_OBSERVATION_REJECTION_CODES.length,
     );
+  });
+});
+
+describe("LESSON_COMPLETION_OBSERVATION_KEYS — the split list a server uses before the strict schema", () => {
+  it("is exactly the strict schema's key set (so no contract key can be mistaken for an engagement sibling)", () => {
+    let inner: ZodTypeAny = lessonCompletionObservationSchema;
+    while (inner instanceof ZodEffects) inner = inner.innerType();
+    const shapeKeys = Object.keys((inner as ZodObject<ZodRawShape>).shape).sort();
+    expect([...LESSON_COMPLETION_OBSERVATION_KEYS].sort()).toEqual(shapeKeys);
+  });
+
+  it("the strict schema itself refuses the wire body's engagement siblings — which is why a server splits first", () => {
+    const wire = { beatsCompleted: 2, beatsTotal: 2, ...lessonCompletionObservationFixture };
+    const result = lessonCompletionObservationSchema.safeParse(wire);
+    expect(result.success).toBe(false);
+    const picked = Object.fromEntries(
+      Object.entries(wire).filter(([k]) => (LESSON_COMPLETION_OBSERVATION_KEYS as readonly string[]).includes(k)),
+    );
+    expect(lessonCompletionObservationSchema.safeParse(picked).success).toBe(true);
   });
 });
 
