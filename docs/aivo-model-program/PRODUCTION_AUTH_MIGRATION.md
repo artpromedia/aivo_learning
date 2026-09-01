@@ -226,11 +226,29 @@ violation; nothing there needed to change.
   (audience `model-serving:campaign.run`) is authoritative when set — an
   unreadable file fails the call closed (`WorkloadTokenUnavailable`), never a
   static downgrade; otherwise the legacy `x-runner-token`.
-- **platform-admin proxy** (reads + governance) and **the release pipeline**
-  (register/promote/rollback): not in this mission's code area — the exact
-  manifests/values they need are in `evidence/cc-05/k8s/` and the report's
-  `orchestratorActions`; until they present assertions they keep working only
-  in `dual` mode (the migration window), which is the point of the window.
+- **platform-admin proxy** (reads + governance) — **implemented** (follow-up,
+  2026-09-01): `apps/platform-admin/src/lib/platform-api/model-serving-identity.ts`
+  re-reads the projected token file **per request** (trimmed, never logged)
+  and the proxy sends `Authorization: Bearer` to model-serving-svc —
+  server-component reads (`server.ts` `svcJsonMeta`) present
+  `AIVO_WORKLOAD_TOKEN_FILE_MODEL_SERVING_READ` (audience `model-serving:read`);
+  browser-initiated governance mutations through the BFF route
+  (`app/api/bff/[svc]/[...path]/route.ts`; source-card decide / revoke) present
+  `AIVO_WORKLOAD_TOKEN_FILE_MODEL_SERVING_GOVERN` (audience
+  `model-serving:program.govern`). The human actor still travels as
+  `x-aivo-user` / `x-aivo-active-role`. When a file is unset, missing or empty
+  the proxy keeps its session bearer — which this gateway ignores on open
+  reads in `static` mode and **rejects** (`audience-foreign`, audited) in
+  `dual` / `identity`, so an unmounted pod fails visibly; governance
+  mutations need the mount in every mode (in `static`/`dual` the console has
+  never carried the static `x-service-token`). The Deployment mounts both
+  tokens via `infra/k8s/web/platform-admin/base/platform-admin.cc05.patch.yaml`
+  (container `app`). Tests: `apps/platform-admin/src/lib/__tests__/model-serving-identity.test.ts`,
+  `apps/platform-admin/src/app/api/bff/[svc]/[...path]/__tests__/bff-model-serving-identity.test.ts`.
+- **the release pipeline** (register/promote/rollback): not in this mission's
+  code area — the CI OIDC recipe is in §6.3; until it presents assertions it
+  keeps working only in `dual` mode (the migration window), which is the
+  point of the window.
 
 ### 3.8 Shared state across replicas — `shared_state.py` (review fix)
 
@@ -342,9 +360,14 @@ Rendered and kubeconform-validated values/manifests live in
   ConfigMap mount (layers on CC-09's `values-*-model-serving-svc.yaml`).
 - `training-campaign-job.cc05.yaml` — dedicated `training-campaign-runner`
   ServiceAccount, projected token with `audience: model-serving:campaign.run`.
-- `platform-admin.cc05.yaml` — two projected sources (`model-serving:read`,
-  `model-serving:program.govern`); the TS proxy must read the files and send
-  `Authorization: Bearer` (follow-up outside this mission).
+- `platform-admin.cc05.patch.yaml` — two projected sources (`model-serving:read`,
+  `model-serving:program.govern`); **applied** as
+  `infra/k8s/web/platform-admin/base/platform-admin.cc05.patch.yaml` (kustomize
+  `patches:` entry in the base kustomization; the container is `app`, the
+  base's container name — the evidence copy's `web-platform-admin` name renders
+  a second, imageless container instead of merging). The TS proxy reads the
+  files per request and sends `Authorization: Bearer` (§3.7). Rendered through
+  both overlays with `kustomize build` + kubeconform (4/4 valid each).
 - Release pipeline: request a CI OIDC token per operation with
   `audience: model-serving:<scope>` (`binding.register` per ladder step,
   `promote` for canary/production, `rollback`), and grant the environment
@@ -387,9 +410,12 @@ Rendered and kubeconform-validated values/manifests live in
 - **Cluster cutover not performed** (`BLOCKED_REAL_ENV`): no cluster, no
   issuer, no projected tokens exist in this environment. Every command in §6
   is the operator's to run; nothing was simulated as PASS.
-- **platform-admin proxy and the release pipeline** still send the static
-  token (their code is outside this mission); they are covered by the `dual`
-  window and must be cut over before Phase 3.
+- **The release pipeline** still sends the static token (its workflow is
+  outside this mission); it is covered by the `dual` window and must be cut
+  over before Phase 3. The **platform-admin proxy** now presents workload
+  identity (§3.7); a pod without the projected mount shows up in the gateway's
+  `auth_decision` log as `audience-foreign` rejections (dual/identity) rather
+  than working silently.
 - **Kubernetes `jti`**: projected tokens carry `jti` on ≥ 1.30
   (`ServiceAccountTokenJTI`); on older clusters single-use scopes must use CI
   OIDC tokens or `kubectl create token --audience … --duration 10m` (which

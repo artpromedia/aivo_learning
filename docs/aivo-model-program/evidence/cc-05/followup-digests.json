@@ -1,0 +1,15 @@
+{
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:40:34Z",
+  "scope": "cc-05 reviewed follow-up (implementer outside the original mission's file areas)",
+  "fileDigests": {
+    "apps/platform-admin/src/lib/platform-api/model-serving-identity.ts": "sha256:f315f6161d6d5342245fb8eac48786e3ef1ce8969ae87df764fcb547056dd998",
+    "apps/platform-admin/src/lib/platform-api/server.ts": "sha256:c593eecbf5be4fec51ad2c5450421f69e4f346a04ad791d100de38a86019ae46",
+    "apps/platform-admin/src/app/api/bff/[svc]/[...path]/route.ts": "sha256:37343f0329b07a9857f4eefd4618de86d28c49d65f9b1586b05f6f015282217e",
+    "apps/platform-admin/src/lib/__tests__/model-serving-identity.test.ts": "sha256:8a120349efd6f0551ea564772e7e792ac909e5ac8c425c45efab822ff4bdd6af",
+    "apps/platform-admin/src/app/api/bff/[svc]/[...path]/__tests__/bff-model-serving-identity.test.ts": "sha256:08a20ad73135913325e4e2478a1d185b24aed303fb5214f2f039d3f8f1b67577",
+    "infra/k8s/web/platform-admin/base/platform-admin.cc05.patch.yaml": "sha256:aef3d942cd5cb40000bc16b48f5d492afb14d5561aedb2241fbdcaa1cef95aab",
+    "infra/k8s/web/platform-admin/base/kustomization.yaml": "sha256:d8558dcbd8bdc9ac284f3ad45b7432eda1dc879187de664213106e0207e17e13",
+    "docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md": "sha256:3509cfc20fd3fd7f08f4c35f080c410692f28ca7b79307ec420d2d30dfd377a0"
+  }
+}

@@ -8,3 +8,17 @@ kind: Kustomization
 
 resources:
   - web-platform-admin.yaml
+
+# CC-05 — workload identity for the model-serving gateway: two projected
+# service-account tokens (audiences model-serving:read and
+# model-serving:program.govern) mounted read-only on the `app` container. The
+# console proxy (apps/platform-admin/src/lib/platform-api/model-serving-identity.ts)
+# re-reads them per request and sends `Authorization: Bearer`; without the
+# mount the console's model-serving reads/mutations fail visibly in `dual` /
+# `identity` (PRODUCTION_AUTH_MIGRATION.md §3.7). Rendered + kubeconform-
+# validated through both overlays.
+patches:
+  - path: platform-admin.cc05.patch.yaml   # copy from evidence/cc-05/k8s/
+    target:
+      kind: Deployment
+      name: web-platform-admin

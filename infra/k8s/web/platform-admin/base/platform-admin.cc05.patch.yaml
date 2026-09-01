@@ -1,0 +1,53 @@
+# CC-05 — strategic-merge patch for the platform-admin Deployment (kustomize
+# `patches:` entry in infra/k8s/web/platform-admin/base/kustomization.yaml).
+# Two projected service-account tokens, one audience per scope the console
+# proxy uses against model-serving-svc:
+#   model-serving:read            — server-component reads (readiness,
+#                                   deployment bindings, GET /model-program/*)
+#   model-serving:program.govern  — human-proxied governance mutations through
+#                                   the BFF route (source-card decide/revoke)
+# The TS proxy (apps/platform-admin/src/lib/platform-api/model-serving-identity.ts,
+# used by server.ts and app/api/bff/[svc]/[...path]/route.ts) re-reads the
+# files on every request and sends `Authorization: Bearer <token>`; the human
+# actor still travels as x-aivo-user / x-aivo-active-role. Without this mount
+# the console falls back to its session bearer, which the gateway ignores on
+# open reads in `static` mode and rejects in `dual` / `identity` — governance
+# mutations need the mount in every mode
+# (docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md §3.7).
+#
+# Copied from docs/aivo-model-program/evidence/cc-05/k8s/platform-admin.cc05.patch.yaml
+# with ONE correction: the container is named `app` (the base Deployment's
+# container name). A patch naming `web-platform-admin` renders as a SECOND,
+# imageless container instead of merging into the real one (verified with
+# `kustomize build`; kubeconform does not catch it because `image` is optional).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web-platform-admin
+spec:
+  template:
+    spec:
+      containers:
+        - name: app
+          env:
+            - name: AIVO_WORKLOAD_TOKEN_FILE_MODEL_SERVING_READ
+              value: /var/run/secrets/aivo/workload-identity/model-serving-read
+            - name: AIVO_WORKLOAD_TOKEN_FILE_MODEL_SERVING_GOVERN
+              value: /var/run/secrets/aivo/workload-identity/model-serving-program-govern
+          volumeMounts:
+            - name: aivo-workload-identity
+              mountPath: /var/run/secrets/aivo/workload-identity
+              readOnly: true
+      volumes:
+        - name: aivo-workload-identity
+          projected:
+            defaultMode: 0440
+            sources:
+              - serviceAccountToken:
+                  audience: model-serving:read
+                  expirationSeconds: 600
+                  path: model-serving-read
+              - serviceAccountToken:
+                  audience: model-serving:program.govern
+                  expirationSeconds: 600
+                  path: model-serving-program-govern
