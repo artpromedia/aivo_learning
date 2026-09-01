@@ -653,7 +653,18 @@ jobs:
           github.event.pull_request.head.repo.full_name == github.repository
         env:
           BASE: ${{ vars.EXPO_PUBLIC_STAGING_API_URL || 'https://staging.aivolearning.com' }}
-          EXPECTED_SHA: ${{ needs.plan.outputs.release_sha }}
+          # EXPECTED_SHA arms the script's exact-release comparison, so it is
+          # scoped exactly like the verify step's MODE above: strict on the
+          # post-deploy and operator lanes (where the resolved release IS
+          # deployed), empty on the PR/schedule lanes, which test CURRENT
+          # staging — a PR-lane release_sha is the un-merged merge SHA, a
+          # commit staging can never serve, so passing it here failed every
+          # PR run structurally ("fixture route AVAILABLE but on the WRONG
+          # release", run 33518039116) the moment the deployed fixture
+          # routes began reporting their sha. Cross-service consistency on
+          # the PR lane is still enforced by staging-release-verify's
+          # consistent mode in the step above.
+          EXPECTED_SHA: ${{ (github.event_name == 'workflow_run' || inputs.release_sha != '') && needs.plan.outputs.release_sha || '' }}
           FIXTURE_AUTH_TOKEN: ${{ secrets.FIXTURE_AUTH_TOKEN }}
         run: node scripts/e2e/fixture-route-diagnose.mjs
 
