@@ -106,6 +106,27 @@ tags:
     visible:
       id: "lesson-root-welcome"
     timeout: 30000
+# IDEMPOTENCY ACROSS ATTEMPTS AND RUNS: the resume offer is a welcome VARIANT
+# (contract doc 02 — lesson-root-welcome carrying lesson-resume-offer), and it
+# is DURABLE: an attempt that dies mid-lesson leaves an in-progress session on
+# the staging learner server-side, so the offer greets the NEXT execution too
+# — the per-flow retry, the next shard, tomorrow's run (33506173643 attempt 2
+# and 33518619846 attempt 1 both failed here on a session abandoned by an
+# earlier run's 480s timeout). Decline it EXPLICITLY by its contract id:
+# Start fresh re-prepares the lesson and lands on the true welcome step this
+# flow certifies. Never by copy, and never blindly — a fresh welcome skips
+# this block entirely.
+- runFlow:
+    when:
+      visible:
+        id: "lesson-resume-offer"
+    commands:
+      - tapOn:
+          id: "lesson-resume-start-fresh"
+      - extendedWaitUntil:
+          visible:
+            id: "lesson-start"
+          timeout: 30000
 - assertNotVisible:
     id: "lesson-step-counter"
 - assertVisible:
