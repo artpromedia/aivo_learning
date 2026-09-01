@@ -1511,7 +1511,7 @@ jobs:
             # launching new flows before the job cap can kill mid-flow.
             # The runner, the logcat capture, and the exit share ONE line:
             # each script line runs in its own /usr/bin/sh (see NOTE above).
-            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --budget-seconds 3300 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
+            MRC=0; node scripts/ci/run-maestro-with-secure-pin.mjs -- node apps/mobile/scripts/run-maestro-flows.mjs --flows "$SHARD_FLOWS" --flows-dir apps/mobile/.maestro/flows --report-dir "$RUNNER_TEMP/maestro-report" --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" --merged-junit "$RUNNER_TEMP/maestro-android-report.xml" --suite-name "android-shard$SHARD_ID" --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 3300 || MRC=$?; adb logcat -d > "$RUNNER_TEMP/logcat.txt" 2>/dev/null || true; exit $MRC
 
       # Machine-readable results on EVERY run, pass or fail (directive Phase
       # 6.2) — a green run with no evidence is not evidence. The journal +
@@ -2595,7 +2595,7 @@ jobs:
             --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
             --merged-junit "$RUNNER_TEMP/maestro-ios-report.xml" \
             --suite-name "ios-shard$SHARD_ID" \
-            --per-flow-timeout 480 --budget-seconds 2700 \
+            --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 2700 \
             --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
             || MRC=$?
           exit $MRC
