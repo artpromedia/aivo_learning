@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildTurnEndpoint, isForbiddenModelId, modelMatchesExpected } from "./live-client.js";
+import { LiveModelClient, buildTurnEndpoint, isForbiddenModelId, modelMatchesExpected } from "./live-client.js";
 
 test("buildTurnEndpoint appends turn path from bare origin", () => {
   assert.equal(
@@ -63,4 +63,98 @@ test("stub identities stay forbidden however they are dressed up", () => {
     assert.equal(isForbiddenModelId(id), true, id);
   }
   assert.equal(isForbiddenModelId("claude-sonnet-4-5"), false);
+});
+
+/* ------------------------------------------------- bounded transport retry */
+
+const GOOD_TURN = {
+  kind: "action",
+  action: { kind: "say", text: "hi" },
+  usage: { model: "claude-sonnet-4" },
+};
+
+function retryClient(): LiveModelClient {
+  return new LiveModelClient({
+    url: "https://app.aivolearning.com",
+    token: "t",
+    expectedModel: "claude-sonnet-4",
+    retryDelayMs: 1,
+  });
+}
+
+function resetErr(): Error {
+  return new TypeError("fetch failed", { cause: { code: "ECONNRESET" } });
+}
+
+function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json" },
+  });
+}
+
+async function withFetch<T>(impl: typeof fetch, fn: () => Promise<T>): Promise<T> {
+  const real = globalThis.fetch;
+  globalThis.fetch = impl;
+  try {
+    return await fn();
+  } finally {
+    globalThis.fetch = real;
+  }
+}
+
+test("one transport reset is retried and recovered: call succeeds, evidence stays valid but shows the retry", async () => {
+  const client = retryClient();
+  let calls = 0;
+  const result = await withFetch(
+    (async () => {
+      calls += 1;
+      if (calls === 1) throw resetErr();
+      return jsonResponse(GOOD_TURN);
+    }) as typeof fetch,
+    () => client.sessionCall({ scenarioId: "s", tutorKey: "nova", level: "3" }).callAiTurn({ roundtrip: 0 }),
+  );
+  assert.equal(result.kind, "action");
+  assert.equal(calls, 2);
+  // The recovered reset must NOT void evidence (the model WAS reached) …
+  assert.equal(client.transportFailures, 0);
+  assert.equal(client.liveRequests, 1);
+  // … but it must stay VISIBLE in the artifact.
+  assert.equal(client.transportRetries, 1);
+  assert.deepEqual(client.retrySummary(), [{ code: "network_ECONNRESET", count: 1 }]);
+});
+
+test("a second consecutive transport failure is terminal: exactly one retry, then a counted failure", async () => {
+  const client = retryClient();
+  let calls = 0;
+  await assert.rejects(
+    withFetch(
+      (async () => {
+        calls += 1;
+        throw resetErr();
+      }) as typeof fetch,
+      () => client.sessionCall({ scenarioId: "s", tutorKey: "nova", level: "3" }).callAiTurn({ roundtrip: 0 }),
+    ),
+  );
+  assert.equal(calls, 2); // one retry, never more — an outage must stay red
+  assert.equal(client.transportFailures, 1);
+  assert.equal(client.transportRetries, 1);
+  assert.deepEqual(client.failureSummary(), [{ code: "network_ECONNRESET", count: 1 }]);
+});
+
+test("a completed HTTP round trip is NEVER retried — status diagnoses are answers, not transport noise", async () => {
+  const client = retryClient();
+  let calls = 0;
+  await assert.rejects(
+    withFetch(
+      (async () => {
+        calls += 1;
+        return jsonResponse({ error: "nope" }, 503);
+      }) as typeof fetch,
+      () => client.sessionCall({ scenarioId: "s", tutorKey: "nova", level: "3" }).callAiTurn({ roundtrip: 0 }),
+    ),
+  );
+  assert.equal(calls, 1);
+  assert.equal(client.transportRetries, 0);
+  assert.deepEqual(client.failureSummary(), [{ code: "http_503", count: 1 }]);
 });
