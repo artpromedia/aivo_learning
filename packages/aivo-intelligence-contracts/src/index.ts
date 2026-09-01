@@ -19,6 +19,8 @@ export * from "./model-plane.js";
 export * from "./model-program.js";
 export * from "./tutor-capability-pack.js";
 export * from "./tutor-agent.js";
+export * from "./tutor-plan.js";
+export * from "./tutor-pedagogy.js";
 export * from "./envelopes.js";
 export * from "./explanation.js";
 export * from "./codecs.js";
