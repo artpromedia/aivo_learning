@@ -1,11 +1,16 @@
 {
   "$comment": "Machine-readable truth file for the AIVO open-weight model program (Red-Team Foundation, P0). This file is the single source of truth for what the program has actually achieved. Its assertions are cross-checked against code, artifacts, deployment manifests and registry fixtures by scripts/ci/check-model-program-truth.mjs, which fails CI on any contradiction. Statuses use the fixed vocabulary; a toy CPU run, a synthetic fixture, a mocked response, or a generated JSON file is NEVER PASS.",
   "schemaVersion": "1.0.0",
-  "statusVocabulary": ["PASS", "FAIL", "HOLD", "BLOCKED_REAL_ENV", "NOT_APPLICABLE"],
+  "statusVocabulary": [
+    "PASS",
+    "FAIL",
+    "HOLD",
+    "BLOCKED_REAL_ENV",
+    "NOT_APPLICABLE"
+  ],
   "startingCommit": "22a45266b1bfbb93537ec2dbd99dae5425be44bf",
   "auditPrompt": "Red-Team Audit, Fresh-Main Reconciliation, and P0 Foundation (Prompt 01)",
   "overallProductionDecision": "HOLD",
-
   "baseModelApproval": {
     "status": "HOLD",
     "approvedBaseModels": [],
@@ -15,7 +20,6 @@
       "ml/src/aivo_ml/training/config.py:172"
     ]
   },
-
   "realCorpusAvailability": {
     "status": "HOLD",
     "productionScaleCorpusAvailable": false,
@@ -27,7 +31,6 @@
       "docs/aivo-model-program/DATA_RIGHTS_PLAN.md"
     ]
   },
-
   "trainedArtifactAvailability": {
     "status": "BLOCKED_REAL_ENV",
     "productionGradeArtifactAvailable": false,
@@ -49,7 +52,6 @@
       "ml/artifacts/aivo-educore-v0.1.0/scorecard.json"
     ]
   },
-
   "baselineEvaluationStatus": {
     "status": "BLOCKED_REAL_ENV",
     "realEvaluationRun": false,
@@ -74,7 +76,6 @@
       "docs/aivo-model-program/evidence/cc-04/verification.md"
     ]
   },
-
   "gpuQualificationStatus": {
     "status": "BLOCKED_REAL_ENV",
     "note": "No real GPU qualification has been performed. No GPU credentials or hosts are available in this repository/CI environment. GPU smoke and FSDP2 qualification drivers exist on the stale branch but have never been executed against real GPUs. This is BLOCKED_REAL_ENV, never PASS.",
@@ -82,7 +83,6 @@
       "docs/aivo-model-program/MODEL_FAMILY_PLAN.md"
     ]
   },
-
   "productionPromotionStatus": {
     "status": "HOLD",
     "activeTrafficBindings": 0,
@@ -93,15 +93,16 @@
       "packages/db/drizzle/0215_binding_receipt_gate.sql"
     ]
   },
-
   "prohibitions": {
     "perLearnerModelWeights": {
       "prohibited": true,
-      "enforcement": "The canonical self-hosted gateway (model-serving-svc) accepts family-level artifacts only; the binding contract has no learner/tenant/adapter dimension. The web brain path's per-student LoRA is retired to a logged legacy-opt-in and returns null by default. The production config validator refuses any per-learner/per-tenant adapter registration.",
+      "enforcement": "The canonical self-hosted gateway (model-serving-svc) accepts family-level artifacts only; the binding contract has no learner/tenant/adapter dimension. The web brain's per-student adapter SERVING path was deleted at CC-06 (no resolveAdapter / serving probe / runtime URL exists; the legacy opt-in gates training bookkeeping only) and scripts/check-no-hosted-sdk-imports.mjs fails CI on any model-runtime URL outside model-serving-svc / the allowlisted ml runtime modules. The production config validator refuses any per-learner/per-tenant adapter registration.",
       "evidence": [
         "docs/aivo-model-program/PER_STUDENT_LORA_MIGRATION.md",
         "services/model-serving-svc/src/model_serving_svc/config_validator.py",
-        "packages/aivo-intelligence-contracts/src/model-plane.ts"
+        "packages/aivo-intelligence-contracts/src/model-plane.ts",
+        "apps/web/src/server/services/brain/personalization.ts",
+        "scripts/check-no-hosted-sdk-imports.mjs"
       ]
     },
     "hostedProviderEgressOnSelfHostedPlane": {
@@ -120,7 +121,6 @@
       ]
     }
   },
-
   "canonicalDocs": [
     "docs/aivo-model-program/CURRENT_STATE_AUDIT.md",
     "docs/aivo-model-program/MODEL_FAMILY_PLAN.md",
@@ -140,7 +140,6 @@
     "docs/aivo-model-program/ROLLBACK_RUNBOOK.md",
     "docs/aivo-model-program/COST_MODEL.md"
   ],
-
   "blockedRealEnvItems": [
     "Real GPU training of any production-grade artifact",
     "Real GPU qualification (smoke + FSDP2)",
@@ -154,7 +153,6 @@
     "Cost per successful learner interaction (no real measurements)",
     "Shadow and canary rollout (no registered candidate)"
   ],
-
   "servingPlaneStatus": {
     "status": "BLOCKED_REAL_ENV",
     "runpodResourcesCreated": 0,

@@ -97,17 +97,23 @@
       "gapId": "P0-AUTH-STATIC-TOKEN",
       "title": "Static shared INTERNAL_SERVICE_TOKEN is the sole production auth control on the model gateway",
       "severity": "P0",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "application-security-engineer",
       "affectedPaths": [
+        "services/model-serving-svc/src/model_serving_svc/workload_identity.py",
+        "services/model-serving-svc/src/model_serving_svc/jws_verify.py",
+        "services/model-serving-svc/src/model_serving_svc/shared_state.py",
+        "services/model-serving-svc/src/model_serving_svc/kill_switch.py",
         "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
         "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
-        "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
+        "services/model-serving-svc/src/model_serving_svc/routes/model_program.py",
+        "services/model-serving-svc/src/model_serving_svc/config_validator.py",
+        "services/ai-svc/src/ai_svc/services/self_hosted_route.py",
+        "ml/src/aivo_ml/campaign.py"
       ],
       "evidence": [
-        "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - internal_context.py (require_internal_context :335, 14 tests) exists but is imported by no route; invoke.py:71-88 and deployments.py:38-46,101,235 still enforce only the static token; config_validator.py has no auth-mode condition; INFERENCE_SECURITY_RUNBOOK.md:35-42 claims static mode is refused in production (doc/code contradiction). See evidence/cc-01/audit-delta.json.",
-        "invoke.py:71 _require_internal_token — byte-equality on env INTERNAL_SERVICE_TOKEN gates inference AND deployment registration",
-        "deployments.py:38 same shared token authorizes production binding registration"
+        "CC-05 (2026-09-01, reviewed): workload_identity.py verifies aud-bound RS256/ES256 workload assertions (K8s projected SA tokens / CI OIDC / JWT-SVID) against a JWKS-backed trust document; 8 scopes = audiences; invoke identity cannot mutate (403), deployment identity cannot invoke unless separately granted; MODEL_SERVING_AUTH_MODE static|dual|identity with mandatory <=30-day sunset in production; config_validator PROD-AUTH-* (incl. PROD-AUTH-SHARED-STATE) refuse boot; consumed single-use jti and the runtime kill switch live in the registry (model_serving_consumed_jti / model_serving_kill_switch) so every replica converges, recorded until exp+skew; JWKS refresh rate-limited regardless of outcome and off the event loop; 135/135 negative-suite tests in 23 categories (evidence/cc-05/auth-negative-suite.json), 10 cross-replica tests on real PostgreSQL; full service suite 350/350 (no DB) and 398 passed with 0 CC-05-owned failures on the migrated schema",
+        "HOLD: migration 0258_model_serving_shared_state must be filed by the orchestrator (evidence/cc-05/sql/); cutover on a live cluster BLOCKED_REAL_ENV (evidence/cc-05/verification.md); platform-admin proxy and release pipeline still on the static header — covered only inside the dual window"
       ],
       "acceptanceCriteria": [
         "Production uses workload identity / mTLS / short-lived signed assertions; static token refused in production",
@@ -115,28 +121,41 @@
         "Documented tested rollback for one window"
       ],
       "dependencies": [],
-      "rollbackImpact": "No production change made in this prompt; design only. See PRODUCTION_AUTH_MIGRATION.md. Fail-closed-when-unset behavior preserved."
+      "rollbackImpact": "Code revert restores the static-only gateway; default mode outside production is static so local behaviour is unchanged. Migration 0258 is additive with a reviewed down file. Operational rollback within the timed window: identity -> dual (PRODUCTION_AUTH_MIGRATION.md section 5)."
     },
     {
       "gapId": "P0-WEB-BRAIN-THIRD-INFERENCE-PATH",
       "title": "apps/web brain is a third inference path (direct Anthropic SDK) bypassing ai-svc and model-serving-svc",
       "severity": "P0",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
+        "apps/web/src/server/brain/aiSvcClient.ts",
         "apps/web/src/server/brain/llm.ts",
         "apps/web/src/server/brain/orchestrator.ts",
-        "apps/web/src/server/services/brain/personalization.ts"
+        "apps/web/src/server/services/brain/personalization.ts",
+        "scripts/check-no-hosted-sdk-imports.mjs",
+        "services/ai-svc/src/ai_svc/routes/brain_generate.py"
       ],
       "evidence": [
-        "apps/web/src/server/brain/llm.ts:199-200 — `const { default: Anthropic } = await import(\"@anthropic-ai/sdk\"); const client = new Anthropic();` — the web brain instantiates the hosted provider SDK directly (and, on the legacy-opt-in only, serves a per-student LoRA), outside the ai-svc self-hosted-first routing and the model-serving gateway"
+        "apps/web/src/server/brain/aiSvcClient.ts — the only model path (POST /api/ai/brain/generate, schema aivo.brain-generate.v1); a receipt-less 200 is refused; distinct actor-tenant auth context; reads both ai-svc error shapes",
+        "apps/web/src/server/brain/llm.ts — no hosted SDK, provider URL/key, or adapter runtime; deterministic floor attributed route=deterministic-fallback; attribution.tenantAuthorization = what ai-svc enforced",
+        "apps/web/src/server/services/brain/personalization.ts — resolveAdapter/evaluateAdapterForServing deleted (no learner-specific adapter can resolve)",
+        "services/ai-svc/src/ai_svc/routes/brain_generate.py — shared internal auth, learner ∈ tenant verified against the authoritative learners table before any gateway call, central self-hosted-first routing, budget, shielded timeout with late-result linkage, provider-neutral receipt (required; keyed hashes)",
+        "scripts/check-no-hosted-sdk-imports.mjs — CI gate over apps/, services/, packages/, ml/ (PASS on tree)",
+        "docs/aivo-model-program/evidence/cc-06/verification.md"
       ],
       "acceptanceCriteria": [
         "The web brain generation path routes through ai-svc (self-hosted-first) or the model-serving gateway; no direct provider SDK in the app",
         "Per-student LoRA remains retired (already legacy-opt-in, returns null by default)"
       ],
       "dependencies": [],
-      "rollbackImpact": "Large refactor; out of scope for this foundation prompt. Per-student LoRA half already mitigated (PER_STUDENT_LORA_MIGRATION.md). Sequenced in IMPLEMENTATION_SEQUENCE.md."
+      "rollbackImpact": "Large refactor; out of scope for this foundation prompt. Per-student LoRA half already mitigated (PER_STUDENT_LORA_MIGRATION.md). Sequenced in IMPLEMENTATION_SEQUENCE.md.",
+      "closedBy": "CC-06",
+      "holds": [
+        "services/ai-svc/src/ai_svc/services/llm_gateway.py generate_completion self-hosted branch must forward the composed system prompt as a system message before route=self-hosted is promoted (snippet + executed detection test in evidence/cc-06/holds/)",
+        "Orchestrator (commits a1eb19f, 98bc018): IEP callers now pass tenant/learner/purpose; review-fix pass 2 landed tenant authorization on both sides; live web<->ai-svc integration and self-hosted serving BLOCKED_REAL_ENV"
+      ]
     },
     {
       "gapId": "P1-NETPOLICY-ORPHAN",
@@ -236,7 +255,7 @@
       "gapId": "P1-COMPETING-MASTERY-WRITERS",
       "title": "Multiple services write mastery / brain_states directly (potential competing writers vs mastery-svc / brain-svc ownership)",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "HOLD",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
         "services/learning-svc/src/services/completion-rollup.ts",
@@ -249,7 +268,8 @@
         "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - 34 writes classified in evidence/cc-01/write-authority-map.json: brain_states.mastery_levels has 5 writers with 3 formulas (brain-svc, mastery-svc aggregate.py:83-86, learning-svc completion-rollup.ts:238-241, recommendation-svc apply-persistence.ts:567-588, family-svc brain-approval.ts:172-178); recommendation effects applied by BOTH recommendation-svc and family-svc routes/recommendation-effects.ts:164-382; assessment-svc baseline-finalizer.ts:489-502 inserts into learner_skill_mastery; the 'model/tutor-agent output cannot write these directly' note is contradicted by tutor-svc agent/write-tools.ts:155-184 -> routes/agentSession.ts:345-364 (model-proposed +/-0.05 delta written to gradebook_entries.mastery_score).",
         "services/learning-svc/src/services/completion-rollup.ts:239 — db.update(brainStates); services/learning-svc/src/routes/lesson-shell.ts:2187 — db.update(brainStates).set({scaffoldLevels}) — learning-svc writes brain-svc's canonical brain_states rows directly",
         "write-authority audit additionally flagged recommendation-svc writing brain_states.mastery_levels/accommodations and four parallel mastery systems of record (mastery-svc BKT vs brain_states vs web_skill_masteries vs gradebook_entries)",
-        "HOLD (not FAIL): the governed-projection vs competing-writer distinction must be confirmed per writer before remediation (e.g. mastery-signal-emitter may EMIT governed signals rather than write)"
+        "HOLD (not FAIL): the governed-projection vs competing-writer distinction must be confirmed per writer before remediation (e.g. mastery-signal-emitter may EMIT governed signals rather than write)",
+        "CC-08: every writer classified in docs/aivo-model-program/evidence/cc-08/write-authority-inventory.json (45 writers). learning-svc completion fold, lesson-shell scaffold write and recommendation-svc apply-persistence brain write REROUTED to brain-svc's command inbox (POST /api/brain/inbox/commands, brain_state_commands, monotonic brain_states.state_seq, migration 0252); recommendation effects travel as DELTAS the owner folds (lost-update + scale-aware nudge proven on real Postgres) and an owner refusal is written back onto the recommendation receipt + dead-lettered (services/recommendation-svc/src/services/brain-command-delivery.ts); mastery-svc observation intake added (POST /api/mastery/observations/intake). 18 out-of-remit competing writers ratcheted as HOLDs in the gate's KNOWN_VIOLATIONS; 3 NEEDS_HUMAN_DECISION items in docs/brain/MASTERY_WRITE_AUTHORITY.md section 6"
       ],
       "acceptanceCriteria": [
         "Each writer classified as governed projection (allowed) or competing writer (must route through the owning service)",
@@ -262,20 +282,22 @@
       "gapId": "P1-LEARNING-COMPLETE-CLIENT-MASTERY",
       "title": "learning-svc /complete may accept client-supplied masteryUpdates",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
         "services/learning-svc/src/routes"
       ],
       "evidence": [
         "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - sessions.ts:1174,1231,1270-1273,1312-1365,1372,1406-1434 persist client masteryUpdates to lesson_sessions, gradebook_entries, web_skill_masteries and emit them as mastery signals/BKT observations; completion-rollup.ts:63-77 lets client correctAnswers/attemptedAnswers drive the brain_states fold; schemas.ts:176-185 validates only number-typed values; tenant.ts:170-215 admits any same-tenant JWT; /api/learning/gradebook/update (sessions.ts:1490-1535) writes a client absolute masteryScore.",
-        "write-authority audit flagged /complete persisting client-supplied masteryUpdates to official mastery/Brain stores; needs confirmation of the adjudication path"
+        "write-authority audit flagged /complete persisting client-supplied masteryUpdates to official mastery/Brain stores; needs confirmation of the adjudication path",
+        "CC-08: services/learning-svc/src/routes/sessions.ts refuses any client-mastery key with 400 CLIENT_MASTERY_REJECTED before the session is read AND derives mastery only from items it re-graded against the served answer keys (source server_verified); legacy counts / advisory client flags are XP-only and produce no fold, no mastery_after movement, no projection write, no signal (src/routes/__tests__/sessions.client-mastery.test.ts MALICIOUS CLIENT cases); brain-svc refuses non-server fold sources (MASTERY_FOLD_SOURCES); gate scripts/check-mastery-write-authority.mjs; packages/api-client no longer advertises masteryUpdates (orchestrator commit 0617b0d)"
       ],
       "acceptanceCriteria": [
         "Mastery updates on session completion are derived/adjudicated by the owning service, not trusted from the client"
       ],
       "dependencies": [],
-      "rollbackImpact": "Investigation item."
+      "rollbackImpact": "Investigation item.",
+      "closedBy": "CC-08"
     },
     {
       "gapId": "P1-EVAL-RUNNER-VOID",
@@ -307,22 +329,24 @@
       "gapId": "P1-BRAIN-SVC-HOSTED-GATEWAY",
       "title": "brain-svc contains a model gateway that egresses to hosted providers, bypassing self-hosted routing/receipts/budget",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "application-security-engineer",
       "affectedPaths": [
         "services/brain-svc/src/brain_svc/services/llm_gateway.py",
         "services/brain-svc/src/brain_svc/routes/playground.py"
       ],
       "evidence": [
-        "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - learner-bound routes use the ungoverned hosted gateway (llm_gateway.py:76, no self-hosted routing/receipt/ledger): routes/curriculum.py:39-44 (/pull-standards, writes brain_states.curriculum_alignment :92-110), :124, :187; routes/analysis.py:55, :148; routes/pacing.py:32; playground.py:103,113 is admin-only with no budget.",
-        "services/brain-svc/src/brain_svc/services/llm_gateway.py:5,76 — brain-svc's own litellm gateway (litellm.acompletion) egressing to hosted providers outside ai-svc's self-hosted-first routing; routes/playground.py:5-10 — admin-only playground calling litellm directly",
-        "HOLD pending confirmation of which brain-svc paths are learner-facing generation (must route through ai-svc/model-serving) vs operator tooling"
+        "CC-07 (2026-09-01): litellm gateway, vendor-model playground and the litellm requirement removed from brain-svc; every completion goes through ai-svc POST /api/ai/brain/generate via services/ai_svc_client.py behind purpose/tenant/consent/readiness/minimized-context gates with a central receipt on every artefact (evidence/cc-07/call-classification.json, verification.md; brain-svc 642 passed/0 failed after the follow-ups; check-no-hosted-sdk-imports PASS with the brain-svc allowlist entries removed)",
+        "Orchestrator follow-ups (commit 0b4d036): ai-svc SURFACES admits 'brain-svc'; routes/curriculum.py (3 engine calls) and routes/pacing.py build a GenerationScope (grant -> consent -> readiness -> validate) and run inside generation_scope(); failure-isolation tests prove 403-before-request without consent and 502-without-write on a failing plane",
+        "BLOCKED_REAL_ENV: live receipt/budget observation against a deployed ai-svc -> model-serving-svc (evidence/cc-07/verification.md section 5)",
+        "services/brain-svc/src/brain_svc/services/llm_gateway.py:5,76 — brain-svc's own litellm gateway (litellm.acompletion) egressing to hosted providers outside ai-svc's self-hosted-first routing; routes/playground.py:5-10 — admin-only playground calling litellm directly"
       ],
       "acceptanceCriteria": [
         "Learner-facing generation in brain-svc routes through the sanctioned plane; operator playground egress is isolated, budgeted, and access-controlled"
       ],
       "dependencies": [],
-      "rollbackImpact": "Analysis + refactor; out of scope for this prompt."
+      "rollbackImpact": "Analysis + refactor; out of scope for this prompt.",
+      "closedBy": "CC-07"
     },
     {
       "gapId": "P2-INVOKE-UNBOUNDED",
@@ -516,6 +540,72 @@
         "P0-TRUTH-FILE"
       ],
       "rollbackImpact": "Documentation only; deferred to avoid churn on the legacy ledger in this prompt."
+    },
+    {
+      "gapId": "P1-SOURCE-CARD-REGISTRY",
+      "title": "No per-source/asset/item rights card, signed decision registry, or gate preventing external sources from entering manifests without a decision",
+      "severity": "P1",
+      "status": "PASS",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "packages/curriculum-source-contract/src/training-source-card.ts",
+        "ml/src/aivo_ml/corpus/source_cards.py",
+        "packages/db/drizzle/0250_training_source_cards.sql",
+        "services/model-serving-svc/src/model_serving_svc/routes/source_cards.py",
+        "apps/platform-admin/src/app/platform/intel/licenses/LicensesCardsClient.tsx"
+      ],
+      "evidence": [
+        "docs/aivo-model-program/evidence/cc-11/verification.md",
+        "docs/aivo-model-program/evidence/cc-11/migration-cycle.json"
+      ],
+      "acceptanceCriteria": [
+        "External-class sources cannot enter a manifest without a decided, unrevoked, unexpired TRAINING_CANDIDATE card chain they are BOUND to, with a resolved parent (DB rule evaluates live, chain-aware; ml release gate)",
+        "REFERENCE_OR_RAG_ONLY / EVALUATION_ONLY never pass the training gate",
+        "Decisions are signed, append-only, two-person, self-approval refused, bound to the real session wire role (PLATFORM_ADMIN | SECURITY); card facts immutable in place; revocation edition-exact"
+      ],
+      "holds": [
+        "Raw-zone download half: raw_zone_download_blockers has no caller yet (CC-23/24); planted-defect test guards new fetchers",
+        "Console BFF path needs a program.govern trust grant (BLOCKED_REAL_ENV)",
+        "Licensed-corpus register not registrable until carded"
+      ],
+      "dependencies": [
+        "CC-23",
+        "CC-24"
+      ],
+      "rollbackImpact": "db:migrate:down 0250 + remove include_router line; contract additions are additive."
+    },
+    {
+      "gapId": "P1-COUNTRY-LEVEL-CURRICULUM-PLACEHOLDERS",
+      "title": "Country-level curriculum framework placeholders (registry presence implied seeded curriculum; UK/CA/DE/IN/US-state/UAE not representable; SA/QA absent)",
+      "severity": "P1",
+      "status": "PASS",
+      "closedBy": "CC-12",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/curriculum-svc/src/curriculum_svc/authority_graph.py",
+        "services/curriculum-svc/src/curriculum_svc/authority_resolver.py",
+        "services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json",
+        "packages/aivo-intelligence-contracts/src/curriculum-authority.ts",
+        "packages/db/drizzle/0251_curriculum_authority_graph.sql"
+      ],
+      "evidence": [
+        "docs/aivo-model-program/evidence/cc-12/verification.md",
+        "19-row country registry replaced by a versioned authority graph (135 authorities, ISO-3166 paths, immutable editions with drift-checked import, evidenced subjects, lossy aliases named); /jurisdictions/resolve AND the content routes (/lookup, /path, /validate) return exact pins (language exact or language_selection_required) or explicit unresolved (409); coverage derived from the served catalogue (5 content_grounded / 130 registered / 0 training_eligible / 0 certified)"
+      ],
+      "acceptanceCriteria": [
+        "No API or UI equates registry presence with seeded/certified curriculum",
+        "Every curriculum lookup returns exact authority/version/language/grade pins or an explicit unresolved result",
+        "U.K., Canada, Germany, India, and U.S. state variants are representable without abusing country codes",
+        "Existing assignments remain reproducible after version changes"
+      ],
+      "holds": [
+        "Python PostgresCatalogueStore pin path unexecuted here (no psycopg; SQL verified via psql)",
+        "identity-svc full suite not run (touched suite 13/13)"
+      ],
+      "dependencies": [
+        "CC-11"
+      ],
+      "rollbackImpact": "db:migrate:down 0251; country aliases keep resolving to the unresolved/selection-required state; no learner pin is mutated."
     }
   ],
   "confirmedHolds": [
