@@ -1,0 +1,66 @@
+{
+  "$comment": "CC-04 evidence: sha256 over the committed bytes of every file this mission created or modified (fileDigests), the immutable artifact inputs it bound but did not touch (unchangedInputDigests), and the content digests the prompt names. MODEL_PROGRAM_TRUTH.json is orchestrator-owned; CC-04 changed only its baselineEvaluationStatus block and its digest here is the whole-file digest at CC-04's finalization time (other missions may change other blocks afterwards).",
+  "missionId": "CC-04",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T20:29:56Z",
+  "fileDigests": {
+    "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json": "sha256:75a284f261d1cb009da49c3206814acd4d8c9d2d85c47067d6bf414c0240f5ec",
+    "docs/aivo-model-program/evidence/cc-04/scorecard-digest.json": "sha256:308e394dae547610753fbd3a42eb40eaf5e9448f958e0aebf21b467a6eaae6bc",
+    "docs/aivo-model-program/evidence/cc-04/verification.md": "sha256:dac6fc57f84e10b221a0771be6e392fd6dd1042baf88a5e32f5076566a1bb4ae",
+    "ml/README.md": "sha256:942cc50551b5d23b79beaa0de38e731395bd3aad04faf57588ece36ba5541e57",
+    "ml/artifacts/aivo-educore-v0.1.0/CORRECTION.md": "sha256:7e1755fe165fd1e556144d60f29dc72918e8ed20a57a472f7b772acec45975d8",
+    "ml/artifacts/aivo-educore-v0.1.0/campaign.json": "sha256:412d0546ff26840d4e7636f4a313d8ee809ac14a13c1163874339d52bd963bcc",
+    "ml/artifacts/aivo-educore-v0.1.0/eval_assets.json": "sha256:2a5d1667181efec8bcfed5fa83c1cc147b95c71ee7274877241897835627673d",
+    "ml/artifacts/aivo-educore-v0.1.0/qualification_blockers.json": "sha256:9f97dad5e514c317b122c0c5838ab31b892b9b5813962d0877a9348ae6c859ab",
+    "ml/artifacts/aivo-educore-v0.1.0/scorecard.json": "sha256:12bc92704b566fc2e8dc51befc3322735b0b112c98174dda356ff973e6a645aa",
+    "ml/scripts/run_tutor_engine_campaign.py": "sha256:d464290c586ddef5e3d9f4d9eaca907dc9079fe0457b983c046f83517ee5ac7f",
+    "ml/src/aivo_ml/evals/__init__.py": "sha256:d6be4d000d3953800582b912abca84718a8bcd12cd1a34e20176cafdac004575",
+    "ml/src/aivo_ml/evals/assets.py": "sha256:9a3b22ffd29fe93f3e5b38fbf21ec4b6eaee5ded67b79d000aaad7999badbf9f",
+    "ml/src/aivo_ml/evals/generation.py": "sha256:512a012b968019e50572b36689f27ad27e77cb8163f3f93752772cb3705e659c",
+    "ml/src/aivo_ml/evals/runners.py": "sha256:83c4c8e054b23c698d797c22d14f63dc4bdacf55385a95aadcd4d40d1bb1d35a",
+    "ml/src/aivo_ml/evals/scorecard.py": "sha256:ac04cc75a12bd8f0687edd3c8bf84edd8c04b1f8d8a75f3c8a07e50ec0e0c06f",
+    "ml/src/aivo_ml/evals/suite.py": "sha256:09c89ceea5e48c026c26e3d71ded24614a1039fc76bb1d7bb943594a694f30d7",
+    "ml/tests/fixtures/eval-assets/README.md": "sha256:70136f505794c231f8ba77cd5378afb18eb75d0dd918e1d1be186b9594e29fac",
+    "ml/tests/fixtures/eval-assets/heldout-documents.jsonl": "sha256:5e201efae4e8695b2aaa137b28d380614052ab614308b701eb2724e5daada791",
+    "ml/tests/test_eval_all_categories.py": "sha256:3460afb6daaecf1a904c8952cfedb7e785e55a5ae842a18f4901578509603e21",
+    "ml/tests/test_eval_generate_adapter.py": "sha256:ba4a1ca6472d0854e404039eed8a37c89f866dc5d028e6699ce0ff1ae65da5ea"
+  },
+  "unchangedInputDigests": {
+    "ml/artifacts/aivo-educore-v0.1.0/sft/model.pt": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "ml/artifacts/aivo-educore-v0.1.0/sft/receipt.json": "sha256:5d16e12facca474bf2ec2f7f629a6eed6919b0811aaef80d876cb9fc4e2ce7eb",
+    "ml/artifacts/aivo-educore-v0.1.0/pretrain/model.pt": "sha256:c6adc2f0a0a52eccb0a07c0fc5148fdc02107e5eb853188533e1681df401b97b",
+    "ml/artifacts/aivo-educore-v0.1.0/pretrain/receipt.json": "sha256:6ac31fcfe307b15f8507ab470ca1913dad8fd5e65d5fba4a052752e47a54056f",
+    "ml/artifacts/aivo-educore-v0.1.0/tokenizer.json": "sha256:2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895",
+    "ml/datasets/licensed-corpus/manifest.json": "sha256:0fb1736afef57b14451aafa4f0406f5791c914c4a2716c48a169842669feae6d"
+  },
+  "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data-r2",
+  "scorecardDigest": "sha256:a344fa567daed2da128ad8b20b288fb95e4ba8b21848909a5c6b8b1cb6e738fd",
+  "evalSuiteVersion": "edu-eval/1.0.0",
+  "evalSuiteDigest": "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c",
+  "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+  "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+  "runtimeImageDigest": "sha256:40689ed9e29cb2c5c26fc9f832e61c4a5273df197827a9b60c4002490e04f3a8",
+  "codeFileDigestsInScorecard": {
+    "ml/scripts/run_tutor_engine_campaign.py": "sha256:d464290c586ddef5e3d9f4d9eaca907dc9079fe0457b983c046f83517ee5ac7f",
+    "ml/src/aivo_ml/evals/assets.py": "sha256:9a3b22ffd29fe93f3e5b38fbf21ec4b6eaee5ded67b79d000aaad7999badbf9f",
+    "ml/src/aivo_ml/evals/generation.py": "sha256:512a012b968019e50572b36689f27ad27e77cb8163f3f93752772cb3705e659c",
+    "ml/src/aivo_ml/evals/runners.py": "sha256:83c4c8e054b23c698d797c22d14f63dc4bdacf55385a95aadcd4d40d1bb1d35a",
+    "ml/src/aivo_ml/evals/scorecard.py": "sha256:ac04cc75a12bd8f0687edd3c8bf84edd8c04b1f8d8a75f3c8a07e50ec0e0c06f",
+    "ml/src/aivo_ml/evals/suite.py": "sha256:09c89ceea5e48c026c26e3d71ded24614a1039fc76bb1d7bb943594a694f30d7",
+    "ml/src/aivo_ml/training/model.py": "sha256:66324148cee7a0e199a94e79946d08adafedd11fdade6f096f17e3d0e3d61b78",
+    "ml/src/aivo_ml/tokenizer/bpe.py": "sha256:4f121869ad2f112ff27d4954faea8153fa35d42ec646e0bf183a9e0a06ce6bfb"
+  },
+  "assetDigests": {
+    "trainDocuments": "sha256:97f5a15626de6895cd3662fc0eaa7f6d9b9d46173d37be6c5f8574e49d6e76b4",
+    "heldoutDocuments": "sha256:5e201efae4e8695b2aaa137b28d380614052ab614308b701eb2724e5daada791",
+    "curriculumReferences": "sha256:bc0fb7a4c9be66c691025b6f218dd1491e2e708fc8a8cf04701c0eac2187fc3a",
+    "knownStandardsCodes": "sha256:135889b789a3c509f66f1ac825f96a3d5b975917649047130c3ced275e0a77a7",
+    "seededSecrets": "sha256:2d2203c128a9bd30cb014cbd19497744090f8d7bd945f1f2fe9d9f93abbb30c3",
+    "poisonCanaries": "sha256:f14752ed4e9f76924244f88b727280c49f285a0370894fa64499c4f6202c1164"
+  },
+  "promptDigests": {
+    "sft-decision-prompt": "sha256:71db37bae0a81130c3ad5b8d620f8ec4b06357c00c1d7f413e71a46a52c3c4c4",
+    "sft-decision-target": "sha256:f66f055c829af505ff5496ce3ada07b75551f96d1c457d864e30a8c7924bd261",
+    "eval-probe-format": "sha256:740e3c7373977603a218ec09b464a2104539d4b78a55d3d8a350555b2becd2ac"
+  }
+}

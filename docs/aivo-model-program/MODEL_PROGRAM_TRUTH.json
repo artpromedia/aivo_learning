@@ -53,13 +53,25 @@
   "baselineEvaluationStatus": {
     "status": "BLOCKED_REAL_ENV",
     "realEvaluationRun": false,
-    "note": "A scorecard exists for the toy artifact, but ALL 14 evaluation categories have status=not_run (runner errors, missing loss functions, missing seeded secrets). No educational-quality or safety category has produced a real result. The scorecard carries no passed/qualified/stage claim. A real baseline evaluation requires a runnable model and eval fixtures on real GPUs.",
-    "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data",
-    "categoriesRun": 0,
+    "toyCpuHarnessRun": true,
+    "note": "CC-04 (2026-09-01): the evaluation harness is no longer void. Scorecard revision 2 (sc-aivo-educore-0.1.0-cpu-real-data-r2) ran ALL 14 categories on the toy CPU artifact through the production generation helper (one typed forward-output adapter; deterministic greedy decoding with EOS, context, output and wall-clock bounds; completion-only decode) with every required asset supplied from repository-owned data: 10 passed mechanically, 4 failed (curriculum_grounding, factual_correctness, grade_appropriateness, readability - the expected honest outcome at ~1.4M params), 0 not_run, 0 runner errors. This is a HARNESS PROOF at toy scale on a local CPU process (no container image; qualification blocked by construction), NOT a baseline evaluation: the safety/privacy passes reflect near-random output that contains none of the probed strings and are not safety evidence. A real baseline still requires a production-grade artifact evaluated on real GPUs behind the pinned inference image, so this status stays BLOCKED_REAL_ENV. Revision 1 (0/14 run; build_generate KeyError: (0, -1)) is retained in git history and in ml/artifacts/aivo-educore-v0.1.0/CORRECTION.md.",
+    "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data-r2",
+    "supersededScorecardId": "sc-aivo-educore-0.1.0-cpu-real-data",
+    "scorecardRevision": 2,
+    "categoriesRun": 14,
+    "categoriesPassed": 10,
+    "categoriesFailed": 4,
+    "categoriesNotRun": 0,
+    "runnerErrors": 0,
     "categoriesTotal": 14,
+    "qualificationBlockers": 5,
     "evidence": [
       "ml/artifacts/aivo-educore-v0.1.0/scorecard.json",
-      "ml/artifacts/aivo-educore-v0.1.0/qualification_blockers.json"
+      "ml/artifacts/aivo-educore-v0.1.0/qualification_blockers.json",
+      "ml/artifacts/aivo-educore-v0.1.0/eval_assets.json",
+      "ml/src/aivo_ml/evals/generation.py",
+      "ml/tests/test_eval_all_categories.py",
+      "docs/aivo-model-program/evidence/cc-04/verification.md"
     ]
   },
 

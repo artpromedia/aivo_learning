@@ -17,8 +17,12 @@ enforced by `pnpm audit:model-program-truth`.
 trained on **CPU** on a tiny real corpus (vocab 640, ~1.6M tokens), with
 signed HMAC receipts for pretrain and SFT and an honest loss history. It
 proves the training/receipt/export machinery end-to-end; it proves **nothing**
-about educational quality, safety, or GPU/production readiness — its scorecard
-records all 14 evaluation categories as `not_run`. Specifically:
+about educational quality, safety, or GPU/production readiness. Its scorecard
+**revision 2** (CC-04, 2026-09-01) executes all 14 evaluation categories on
+CPU — 10 pass mechanically, the 4 pedagogical categories fail, 0 `not_run` —
+which proves the evaluation *harness*, not the model (revision 1 had crashed
+on every category; see `artifacts/aivo-educore-v0.1.0/CORRECTION.md`).
+Specifically:
 
 | Claim | Status |
 | --- | --- |
@@ -30,7 +34,8 @@ records all 14 evaluation categories as `not_run`. Specifically:
 | A tokenizer has been trained on a real corpus | **Yes (toy)** — vocab 640, 3072 docs |
 | A model has been pretrained | **Yes (toy CPU)** — `aivo-educore-v0.1.0`, from scratch |
 | A **production-grade** model has been trained | **No** — requires real GPUs (BLOCKED_REAL_ENV) |
-| A baseline evaluation has produced real results | **No** — all 14 categories `not_run` |
+| The eval harness executes every category without runner errors | **Yes (toy CPU)** — scorecard `sc-aivo-educore-0.1.0-cpu-real-data-r2`: 14/14 executed, 10 passed / 4 failed / 0 `not_run`; pinned by `tests/test_eval_all_categories.py` |
+| A baseline evaluation has produced real results | **No** — the toy-scale harness run above is not a baseline (local CPU process, no container image, ~1.4M params); BLOCKED_REAL_ENV until a production-grade artifact is evaluated on real GPUs |
 | Anything is servable by model-serving-svc | **No** — no active traffic-stage binding |
 
 The hosted-provider exit (GL-A8-2) depends on production-grade trained
@@ -92,6 +97,9 @@ src/aivo_ml/
   training/quantize.py      dynamic int8 + measured cost report
   tokenizer/manifest_tokenizer.py  tokenizer↔manifest digest binding
   evals/                    versioned edu eval suites + scorecards
+  evals/generation.py       typed forward-output adapter + bounded greedy
+                            generation (CC-04; the eval runner's ONLY model path)
+  evals/assets.py           content-addressed eval-asset supply (fail-closed)
   export.py                 content-addressed, tamper-refusing bundles
   runtime.py                minimal HTTP runtime (version-attributed)
   campaign.py               training-campaign runner (claims from

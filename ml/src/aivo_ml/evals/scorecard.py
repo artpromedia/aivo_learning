@@ -6,7 +6,18 @@ dataset manifests, the training receipt, the eval suite version (which
 freezes probes + thresholds), the code SHA, the runtime image, the data
 origin and the prompt versions in play. `qualification_blockers` is the
 fail-closed reading of one: anything missing, unbound or unpassed blocks.
+
+CC-04 additions (all additive; older scorecards deserialize unchanged):
+`codeFileDigests` (the eval code that ran, content-addressed — a commit SHA
+alone cannot bind an uncommitted tree), `promptDigests` (prompt/template
+content), `runtimeDescriptor` (what the runtime actually was), `assetDigests`
+(evaluation-asset provenance), `supersedes`/`scorecardRevision` (revision
+history). `runtimeImageDigest` must now be a real sha256 — the placeholder
+string the void v1 scorecard shipped with is refused — and a runtime
+descriptor that is not an OCI image is a qualification blocker: a local
+process run can bind honestly, but it can never qualify an artifact.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -22,9 +33,7 @@ from aivo_ml.evals.suite import (
 )
 
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
-_RFC3339_RE = re.compile(
-    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"
-)
+_RFC3339_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
 _DATA_ORIGINS = ("real", "synthetic", "mixed")
 
 
@@ -48,6 +57,20 @@ class ModelScorecard:
     #: Prompt-registry versions in play during evaluation (id → version).
     prompt_versions: dict[str, str] = field(default_factory=dict)
     notes: str = ""
+    #: Content digests of the evaluation code that produced this record
+    #: (repo-relative path → sha256:<hex>).
+    code_file_digests: dict[str, str] = field(default_factory=dict)
+    #: Prompt / template content digests in play (id → sha256:<hex>).
+    prompt_digests: dict[str, str] = field(default_factory=dict)
+    #: What the runtime actually was. When no container image exists,
+    #: `runtime_image_digest` is the digest OF this descriptor and `kind` says
+    #: so (anything but "oci-image" blocks qualification).
+    runtime_descriptor: dict[str, Any] = field(default_factory=dict)
+    #: Evaluation-asset provenance (asset name → sha256:<hex>).
+    asset_digests: dict[str, str] = field(default_factory=dict)
+    #: The scorecard id this record replaces, if any.
+    supersedes: str | None = None
+    scorecard_revision: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -66,6 +89,12 @@ class ModelScorecard:
             "results": [r.to_dict() for r in self.results],
             "promptVersions": dict(self.prompt_versions),
             "notes": self.notes,
+            "codeFileDigests": dict(self.code_file_digests),
+            "promptDigests": dict(self.prompt_digests),
+            "runtimeDescriptor": dict(self.runtime_descriptor),
+            "assetDigests": dict(self.asset_digests),
+            "supersedes": self.supersedes,
+            "scorecardRevision": self.scorecard_revision,
         }
 
     def digest(self) -> str:
@@ -90,6 +119,12 @@ class ModelScorecard:
             results=[CategoryResult.from_dict(r) for r in raw.get("results") or []],
             prompt_versions=dict(raw.get("promptVersions") or {}),
             notes=str(raw.get("notes", "")),
+            code_file_digests=dict(raw.get("codeFileDigests") or {}),
+            prompt_digests=dict(raw.get("promptDigests") or {}),
+            runtime_descriptor=dict(raw.get("runtimeDescriptor") or {}),
+            asset_digests=dict(raw.get("assetDigests") or {}),
+            supersedes=(str(raw["supersedes"]) if raw.get("supersedes") else None),
+            scorecard_revision=int(raw.get("scorecardRevision") or 1),
         )
 
     def validate(self) -> list[str]:
@@ -120,6 +155,22 @@ class ModelScorecard:
             issues.append("invalid:codeSha")
         if not self.runtime_image_digest.strip():
             issues.append("missing:runtimeImageDigest")
+        elif not _DIGEST_RE.match(self.runtime_image_digest):
+            # The void v1 scorecard shipped "local-cpu-run (no container image)"
+            # here. A placeholder where a digest belongs binds nothing.
+            issues.append("invalid:runtimeImageDigest")
+        for label, digests in (
+            ("codeFileDigest", self.code_file_digests),
+            ("promptDigest", self.prompt_digests),
+            ("assetDigest", self.asset_digests),
+        ):
+            for key, digest in digests.items():
+                if not _DIGEST_RE.match(str(digest or "")):
+                    issues.append(f"invalid:{label}:{key}")
+        if self.runtime_descriptor and not str(self.runtime_descriptor.get("kind") or "").strip():
+            issues.append("missing:runtimeDescriptor.kind")
+        if self.scorecard_revision < 1:
+            issues.append("invalid:scorecardRevision")
         if self.data_origin not in _DATA_ORIGINS:
             issues.append(f"invalid:dataOrigin:{self.data_origin!r}")
         if not _RFC3339_RE.match(self.evaluated_at or ""):
@@ -150,10 +201,13 @@ def qualification_blockers(scorecard: ModelScorecard, suite: EvalSuite) -> list[
     """
     blockers = list(scorecard.validate())
     if scorecard.eval_suite_version != suite.version:
-        blockers.append(
-            f"suite-version-mismatch:{scorecard.eval_suite_version}!={suite.version}"
-        )
+        blockers.append(f"suite-version-mismatch:{scorecard.eval_suite_version}!={suite.version}")
     if scorecard.eval_suite_digest != suite.digest():
         blockers.append("suite-digest-mismatch")
+    runtime_kind = str(scorecard.runtime_descriptor.get("kind") or "")
+    if scorecard.runtime_descriptor and runtime_kind != "oci-image":
+        # A local-process run (the toy CPU campaign) binds its runtime
+        # honestly but can never stand in for the pinned inference image.
+        blockers.append(f"runtime-not-container-image:{runtime_kind or 'unknown'}")
     blockers.extend(suite_result_blockers(suite, scorecard.results))
     return blockers

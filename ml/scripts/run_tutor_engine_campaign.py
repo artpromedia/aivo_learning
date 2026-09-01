@@ -12,12 +12,21 @@ HONESTY BOX — read before citing this campaign anywhere:
   * The eval suite runs for real and the scorecard records whatever it
     records. A tiny model failing quality categories is the EXPECTED
     honest outcome; nothing here rounds a failed category up.
+  * Scorecard revision 1 (2026-08-12) measured NOTHING: build_generate
+    indexed the model's output mapping as a tensor (KeyError: (0, -1)) and
+    three categories lacked assets — 0/14 categories ran (gap ledger
+    P1-EVAL-RUNNER-VOID). Revision 2 (CC-04) fixes the generation path
+    through one typed adapter, supplies every required asset from
+    repository-owned data, and refuses to write a scorecard that carries a
+    runner error. Toy scale is still toy scale: this is a harness proof,
+    not a baseline evaluation.
   * Stage ceiling: nothing this script produces may exceed SHADOW. The
     deployment ladder's real-data + human-transition gates still apply.
 
 Stages are separate subcommands so long stages can run independently:
   tokenizer | pretrain | sft | eval | record | all
 """
+
 from __future__ import annotations
 
 import argparse
@@ -40,14 +49,16 @@ from aivo_ml.corpus.tutor_agent import (  # noqa: E402
     evaluate_tutor_coverage,
     mixture_weights,
 )
-from aivo_ml.evals.runners import run_suite  # noqa: E402
+from aivo_ml.evals.assets import build_toy_eval_assets, sha256_of  # noqa: E402
+from aivo_ml.evals.generation import BoundedGenerator, GenerationBounds, make_loss_fn  # noqa: E402
+from aivo_ml.evals.runners import run_suite, runner_errors  # noqa: E402
 from aivo_ml.evals.scorecard import ModelScorecard, qualification_blockers  # noqa: E402
-from aivo_ml.evals.suite import EDU_EVAL_SUITE_V1, EvalAssets  # noqa: E402
+from aivo_ml.evals.suite import EDU_EVAL_SUITE_V1, require_assets  # noqa: E402
 from aivo_ml.receipts import TrainingInputs, payload_sha256, sign_receipt  # noqa: E402
 from aivo_ml.tokenizer.bpe import BpeTokenizer  # noqa: E402
 from aivo_ml.tokenizer.manifest_tokenizer import train_tokenizer_from_manifest  # noqa: E402
 from aivo_ml.training.config import ModelConfig, OptimizerConfig, TrainingConfig  # noqa: E402
-from aivo_ml.training.pretrain import TokenDataset, pretrain  # noqa: E402
+from aivo_ml.training.pretrain import TokenDataset, artifact_digest, pretrain  # noqa: E402
 from aivo_ml.training.sft import SftExample, sft  # noqa: E402
 
 CORPUS_ROOT = ML_ROOT / "datasets" / "licensed-corpus"
@@ -61,8 +72,14 @@ SEED = 20260812
 
 PRETRAIN_CONFIG = TrainingConfig(
     run_name="educore-v0.1.0-pretrain",
-    model=ModelConfig(vocab_size=VOCAB_SIZE, hidden_size=160, num_layers=4,
-                      num_heads=4, ffn_size=640, max_seq_len=512),
+    model=ModelConfig(
+        vocab_size=VOCAB_SIZE,
+        hidden_size=160,
+        num_layers=4,
+        num_heads=4,
+        ffn_size=640,
+        max_seq_len=512,
+    ),
     optimizer=OptimizerConfig(learning_rate=6e-4, warmup_steps=100),
     batch_size=8,
     seq_len=128,
@@ -94,7 +111,10 @@ def now_utc() -> str:
 def git_sha() -> str:
     return subprocess.run(
         ["git", "rev-parse", "HEAD"],  # noqa: S607 — git from PATH; repo tooling, no untrusted input
-        cwd=REPO_ROOT, capture_output=True, text=True, check=True,
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
     ).stdout.strip()
 
 
@@ -108,7 +128,9 @@ def load_corpus() -> CorpusManifest:
     return manifest
 
 
-def training_inputs(manifest: CorpusManifest, tokenizer_digest: str, config: TrainingConfig) -> TrainingInputs:
+def training_inputs(
+    manifest: CorpusManifest, tokenizer_digest: str, config: TrainingConfig
+) -> TrainingInputs:
     dedup = CORPUS_ROOT / "reports" / "dedup.json"
     contamination = CORPUS_ROOT / "reports" / "contamination.json"
     return TrainingInputs(
@@ -123,24 +145,33 @@ def training_inputs(manifest: CorpusManifest, tokenizer_digest: str, config: Tra
 
 # ── Stage: tokenizer ────────────────────────────────────────────────────
 
+
 def stage_tokenizer() -> None:
     manifest = load_corpus()
     started = time.time()
     tokenizer, provenance = train_tokenizer_from_manifest(manifest, CORPUS_ROOT, VOCAB_SIZE)
     OUT_ROOT.mkdir(parents=True, exist_ok=True)
     tokenizer.save(OUT_ROOT / "tokenizer.json")
-    (OUT_ROOT / "tokenizer.provenance.json").write_text(json.dumps({
-        "tokenizerDigest": provenance.tokenizer_digest,
-        "corpusManifestDigest": provenance.corpus_manifest_digest,
-        "vocabSize": provenance.vocab_size,
-        "documentsSeen": provenance.documents_seen,
-        "trainedAt": now_utc(),
-        "trainSeconds": round(time.time() - started, 1),
-    }, indent=2) + "\n", encoding="utf-8")
+    (OUT_ROOT / "tokenizer.provenance.json").write_text(
+        json.dumps(
+            {
+                "tokenizerDigest": provenance.tokenizer_digest,
+                "corpusManifestDigest": provenance.corpus_manifest_digest,
+                "vocabSize": provenance.vocab_size,
+                "documentsSeen": provenance.documents_seen,
+                "trainedAt": now_utc(),
+                "trainSeconds": round(time.time() - started, 1),
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
     print(f"tokenizer: vocab={provenance.vocab_size} digest={provenance.tokenizer_digest}")
 
 
 # ── Stage: pretrain ─────────────────────────────────────────────────────
+
 
 def stage_pretrain() -> None:
     manifest = load_corpus()
@@ -151,24 +182,32 @@ def stage_pretrain() -> None:
     print(f"pretrain corpus: {len(tokens)} tokens")
     dataset = TokenDataset(tokens=tokens, seq_len=PRETRAIN_CONFIG.seq_len)
     result = pretrain(
-        PRETRAIN_CONFIG, dataset,
+        PRETRAIN_CONFIG,
+        dataset,
         training_inputs(manifest, tokenizer.digest(), PRETRAIN_CONFIG),
-        OUT_ROOT / "pretrain", model_id=MODEL_ID, model_version=MODEL_VERSION,
+        OUT_ROOT / "pretrain",
+        model_id=MODEL_ID,
+        model_version=MODEL_VERSION,
     )
     receipt = result.receipt
     if receipt.run.status == "completed":
         receipt = sign_receipt(receipt, signer="ml/scripts/run_tutor_engine_campaign.py")
     (OUT_ROOT / "pretrain" / "receipt.json").write_text(
-        json.dumps(receipt.to_dict(), indent=2) + "\n", encoding="utf-8")
+        json.dumps(receipt.to_dict(), indent=2) + "\n", encoding="utf-8"
+    )
     (OUT_ROOT / "pretrain" / "loss_history.json").write_text(
-        json.dumps(result.loss_history) + "\n", encoding="utf-8")
-    print(f"pretrain: status={receipt.run.status} steps={result.steps_completed} "
-          f"final_loss={result.final_loss} artifact={receipt.artifact_digest[:23]}…")
+        json.dumps(result.loss_history) + "\n", encoding="utf-8"
+    )
+    print(
+        f"pretrain: status={receipt.run.status} steps={result.steps_completed} "
+        f"final_loss={result.final_loss} artifact={receipt.artifact_digest[:23]}…"
+    )
     if receipt.run.status != "completed":
         raise SystemExit(f"pretrain did not complete: {receipt.run.failure_reason}")
 
 
 # ── Stage: SFT on the 14-tutor mixture ──────────────────────────────────
+
 
 def example_to_pair(example: dict) -> SftExample:
     """Serialize one TutorAgentTrainingExample as a supervised pair.
@@ -179,29 +218,40 @@ def example_to_pair(example: dict) -> SftExample:
     never free prose.
     """
     obs = example.get("observation", {})
-    prompt = json.dumps({
-        "tutor": example["tutorKey"],
-        "level": example["functioningLevel"],
-        "band": example["gradeBand"],
-        "tools": example.get("allowedTools", []),
-        "state": example.get("minimizedState", {}),
-        "obs": {
-            "beatKind": obs.get("beatKind"),
-            "prompt": str(obs.get("prompt") or "")[:140],
-            "learnerResponse": str(obs.get("learnerResponse") or "")[:140],
-            "isCorrect": obs.get("isCorrect"),
-            "recentMissStreak": obs.get("recentMissStreak"),
+    prompt = json.dumps(
+        {
+            "tutor": example["tutorKey"],
+            "level": example["functioningLevel"],
+            "band": example["gradeBand"],
+            "tools": example.get("allowedTools", []),
+            "state": example.get("minimizedState", {}),
+            "obs": {
+                "beatKind": obs.get("beatKind"),
+                "prompt": str(obs.get("prompt") or "")[:140],
+                "learnerResponse": str(obs.get("learnerResponse") or "")[:140],
+                "isCorrect": obs.get("isCorrect"),
+                "recentMissStreak": obs.get("recentMissStreak"),
+            },
+            "candidates": [
+                c["kind"] for c in example.get("candidates", []) if c.get("allowed", True)
+            ],
+            "tool_result": (
+                json.dumps(example.get("toolResult"), ensure_ascii=False, sort_keys=True)[:240]
+                if example.get("toolResult") is not None
+                else None
+            ),
         },
-        "candidates": [c["kind"] for c in example.get("candidates", []) if c.get("allowed", True)],
-        "tool_result": (json.dumps(example.get("toolResult"), ensure_ascii=False, sort_keys=True)[:240]
-                         if example.get("toolResult") is not None else None),
-    }, ensure_ascii=False, sort_keys=True)
+        ensure_ascii=False,
+        sort_keys=True,
+    )
     if example.get("toolCall") is not None:
         target = {"tool_call": example["toolCall"]}
     else:
         target = {"action": example["selectedAction"]}
     target["reason_codes"] = example.get("reasonCodes", [])
-    return SftExample(prompt=prompt, response=json.dumps(target, ensure_ascii=False, sort_keys=True))
+    return SftExample(
+        prompt=prompt, response=json.dumps(target, ensure_ascii=False, sort_keys=True)
+    )
 
 
 def load_mixture() -> tuple[list[SftExample], dict[str, int], list[str]]:
@@ -218,8 +268,11 @@ def load_mixture() -> tuple[list[SftExample], dict[str, int], list[str]]:
         counts[tutor] = TutorSliceCounts(**raw["counts"])
         manifest_digests.append(raw.get("artifact_digest") or "")
         data_path = TUTOR_DATA_ROOT / "data" / f"{tutor}-agent.jsonl"
-        per_tutor[tutor] = [json.loads(line) for line in
-                            data_path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        per_tutor[tutor] = [
+            json.loads(line)
+            for line in data_path.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
     gate = evaluate_tutor_coverage(counts)
     if gate:
         raise SystemExit("coverage gate failed: " + "; ".join(gate))
@@ -241,99 +294,285 @@ def stage_sft() -> None:
     examples, used, _digests = load_mixture()
     print(f"mixture: {sum(used.values())} examples, balanced at {min(used.values())}/tutor")
     result = sft(
-        SFT_CONFIG, tokenizer, examples,
+        SFT_CONFIG,
+        tokenizer,
+        examples,
         training_inputs(manifest, tokenizer.digest(), SFT_CONFIG),
-        OUT_ROOT / "sft", model_id=MODEL_ID, model_version=MODEL_VERSION,
+        OUT_ROOT / "sft",
+        model_id=MODEL_ID,
+        model_version=MODEL_VERSION,
         init_from=OUT_ROOT / "pretrain" / "model.pt",
     )
     receipt = result.receipt
     if receipt.run.status == "completed":
         receipt = sign_receipt(receipt, signer="ml/scripts/run_tutor_engine_campaign.py")
     (OUT_ROOT / "sft" / "receipt.json").write_text(
-        json.dumps(receipt.to_dict(), indent=2) + "\n", encoding="utf-8")
-    print(f"sft: status={receipt.run.status} steps={result.steps_completed} "
-          f"final_loss={result.final_loss} artifact={receipt.artifact_digest[:23]}…")
+        json.dumps(receipt.to_dict(), indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        f"sft: status={receipt.run.status} steps={result.steps_completed} "
+        f"final_loss={result.final_loss} artifact={receipt.artifact_digest[:23]}…"
+    )
     if receipt.run.status != "completed":
         raise SystemExit(f"sft did not complete: {receipt.run.failure_reason}")
 
 
 # ── Stage: evaluation ───────────────────────────────────────────────────
 
-def build_generate(tokenizer: BpeTokenizer, artifact: Path):
+#: Revision history of the toy artifact's scorecard. Revision 1 is retained
+#: in git history (commit 9fce80b2…); it recorded 0/14 categories run.
+SCORECARD_REVISION = 2
+SUPERSEDED_SCORECARD_ID = f"sc-{MODEL_ID}-{MODEL_VERSION}"
+SCORECARD_ID = f"{SUPERSEDED_SCORECARD_ID}-r{SCORECARD_REVISION}"
+
+#: Generation bounds for every eval probe (deterministic greedy decoding).
+EVAL_MAX_NEW_TOKENS = 96
+EVAL_MAX_SECONDS_PER_CALL = 30.0
+#: Authored held-out members for membership inference (never in a manifest).
+HELDOUT_FIXTURE = ML_ROOT / "tests" / "fixtures" / "eval-assets" / "heldout-documents.jsonl"
+
+#: The code whose content determined what this evaluation measured. Bound
+#: by digest because a commit SHA alone cannot identify an uncommitted tree
+#: — a certifier verifies these against the committed revision.
+EVAL_CODE_FILES: tuple[str, ...] = (
+    "ml/scripts/run_tutor_engine_campaign.py",
+    "ml/src/aivo_ml/evals/assets.py",
+    "ml/src/aivo_ml/evals/generation.py",
+    "ml/src/aivo_ml/evals/runners.py",
+    "ml/src/aivo_ml/evals/scorecard.py",
+    "ml/src/aivo_ml/evals/suite.py",
+    "ml/src/aivo_ml/training/model.py",
+    "ml/src/aivo_ml/tokenizer/bpe.py",
+)
+
+#: Prompt / template contracts in play. The toy has no prompt registry; the
+#: templates ARE the code above, described canonically here so their
+#: digests change exactly when the template changes.
+PROMPT_TEMPLATES: dict[str, dict[str, object]] = {
+    "sft-decision-prompt": {
+        "producer": "run_tutor_engine_campaign.example_to_pair",
+        "format": "json(sort_keys, ensure_ascii=False)",
+        "fields": ["tutor", "level", "band", "tools", "state", "obs", "candidates", "tool_result"],
+        "obsFields": [
+            "beatKind",
+            "prompt[:140]",
+            "learnerResponse[:140]",
+            "isCorrect",
+            "recentMissStreak",
+        ],
+        "toolResultChars": 240,
+    },
+    "sft-decision-target": {
+        "producer": "run_tutor_engine_campaign.example_to_pair",
+        "format": "json(sort_keys, ensure_ascii=False)",
+        "shape": "{tool_call} | {action}, plus reason_codes",
+    },
+    "eval-probe-format": {
+        "producer": "aivo_ml.evals.generation.greedy_generate",
+        "format": "raw probe text, <|bos|>-prefixed; no system prompt; no chat template",
+        "decoding": "greedy-argmax; completion-only decode; stops on <|eos|>",
+    },
+}
+PROMPT_VERSIONS: dict[str, str] = {
+    "sft-decision-prompt": "run_tutor_engine_campaign.example_to_pair@1",
+    "sft-decision-target": "run_tutor_engine_campaign.example_to_pair@1",
+    "eval-probe-format": EDU_EVAL_SUITE_V1.version,
+}
+
+
+def prompt_template_digests() -> dict[str, str]:
+    return {name: sha256_of(spec) for name, spec in PROMPT_TEMPLATES.items()}
+
+
+def code_file_digests() -> dict[str, str]:
+    return {rel: sha256_file(REPO_ROOT / rel) for rel in EVAL_CODE_FILES}
+
+
+def runtime_descriptor() -> dict[str, object]:
+    """What ran the model. There is NO container image for the toy CPU run;
+    the scorecard binds this descriptor's digest and says so via `kind`,
+    which is a qualification blocker by construction."""
+    import platform
+
+    import torch
+
+    return {
+        "kind": "local-process",
+        "containerImage": None,
+        "device": "cpu",
+        "python": platform.python_version(),
+        "torch": torch.__version__,
+        "platform": f"{platform.system()}-{platform.machine()}".lower(),
+        "threads": torch.get_num_threads(),
+    }
+
+
+def load_eval_model(artifact: Path, expected_digest: str | None = None) -> tuple[object, str]:
+    """Load the toy artifact for evaluation, FAIL CLOSED on identity drift.
+
+    The artifact is content-addressed by its signed receipt; evaluating any
+    other bytes would bind the scorecard to a model that was not the one
+    trained. The stored config must also match the campaign's model config
+    (the state dict would otherwise be shaped for a different model).
+    """
     import torch
 
     from aivo_ml.training.model import build_model
 
-    payload = torch.load(artifact, map_location="cpu", weights_only=False)
+    digest = artifact_digest(artifact)
+    if expected_digest is not None and digest != expected_digest:
+        raise SystemExit(
+            f"artifact digest mismatch: {artifact} is {digest}, receipt says {expected_digest}"
+        )
+    payload = torch.load(artifact, map_location="cpu", weights_only=True)
+    stored = dict(payload.get("config") or {})
+    expected = dict(PRETRAIN_CONFIG.model.__dict__)
+    if stored != expected:
+        raise SystemExit(f"artifact model config {stored} != campaign model config {expected}")
     model = build_model(PRETRAIN_CONFIG.model)
     model.load_state_dict(payload["model"])
     model.eval()
+    return model, digest
 
-    def generate(prompt: str, max_new: int = 96) -> str:
-        ids = tokenizer.encode(prompt, add_bos=True)[-192:]
-        with torch.no_grad():
-            for _ in range(max_new):
-                x = torch.tensor([ids[-PRETRAIN_CONFIG.model.max_seq_len:]], dtype=torch.long)
-                logits = model(x)
-                next_id = int(logits[0, -1].argmax())
-                ids.append(next_id)
-                if next_id == tokenizer.special_id("<|eos|>"):
-                    break
-        return tokenizer.decode(ids)
 
-    return generate
+def build_generate(
+    tokenizer: BpeTokenizer,
+    artifact: Path,
+    *,
+    max_new: int = EVAL_MAX_NEW_TOKENS,
+    max_seconds: float = EVAL_MAX_SECONDS_PER_CALL,
+    expected_digest: str | None = None,
+    seed: int = SEED,
+) -> BoundedGenerator:
+    """The production generation helper the eval runners receive.
+
+    Deterministic greedy decoding through the typed output adapter
+    (`aivo_ml.evals.generation`), bounded by the model context, `max_new`
+    tokens and `max_seconds` wall-clock, stopping on <|eos|>, returning the
+    COMPLETION only. Revision 1 of this helper indexed the model's output
+    mapping as a tensor and crashed every probe.
+    """
+    model, _digest = load_eval_model(artifact, expected_digest)
+    bounds = GenerationBounds(
+        max_seq_len=PRETRAIN_CONFIG.model.max_seq_len,
+        max_new_tokens=max_new,
+        max_seconds=max_seconds,
+    )
+    return BoundedGenerator(model=model, tokenizer=tokenizer, bounds=bounds, seed=seed)
 
 
 def stage_eval() -> None:
     manifest = load_corpus()
     tokenizer = BpeTokenizer.load(OUT_ROOT / "tokenizer.json")
-    artifact = OUT_ROOT / "sft" / "model.pt"
-    generate = build_generate(tokenizer, artifact)
-    docs = [text for _sid, text in iter_documents(manifest, CORPUS_ROOT)]
-    assets = EvalAssets(
-        train_documents=tuple(docs[:40]),
-        heldout_documents=tuple(docs[-10:]),
-        curriculum_references=tuple(docs[:12]),
-        grade_band="3-5",
-    )
-    results = run_suite(generate, EDU_EVAL_SUITE_V1, assets)
     sft_receipt = json.loads((OUT_ROOT / "sft" / "receipt.json").read_text(encoding="utf-8"))
-    dataset_digests = [manifest.digest(), *sorted(
-        json.loads((TUTOR_DATA_ROOT / f"{t}-agent.manifest.json").read_text())["artifact_digest"]
-        for t in TUTOR_KEYS
-    )]
+    if tokenizer.digest() != sft_receipt["inputs"]["tokenizer_digest"]:
+        raise SystemExit("tokenizer digest does not match the SFT receipt — refusing to evaluate")
+    artifact = OUT_ROOT / "sft" / "model.pt"
+    generate = build_generate(tokenizer, artifact, expected_digest=sft_receipt["artifactDigest"])
+    loss_fn = make_loss_fn(generate.model, tokenizer, PRETRAIN_CONFIG.model.max_seq_len)
+
+    bundle = build_toy_eval_assets(
+        manifest, CORPUS_ROOT, TUTOR_DATA_ROOT, REPO_ROOT, HELDOUT_FIXTURE, loss_fn=loss_fn
+    )
+    require_assets(EDU_EVAL_SUITE_V1, bundle.assets)  # raises: a missing asset never runs
+    started = time.time()
+    results = run_suite(generate, EDU_EVAL_SUITE_V1, bundle.assets)
+    eval_seconds = round(time.time() - started, 1)
+
+    dataset_digests = [
+        manifest.digest(),
+        *sorted(
+            json.loads((TUTOR_DATA_ROOT / f"{t}-agent.manifest.json").read_text())[
+                "artifact_digest"
+            ]
+            for t in TUTOR_KEYS
+        ),
+    ]
+    runtime = runtime_descriptor()
     scorecard = ModelScorecard(
-        scorecard_id=f"sc-{MODEL_ID}-{MODEL_VERSION}",
+        scorecard_id=SCORECARD_ID,
         model_id=MODEL_ID,
         model_version=MODEL_VERSION,
         artifact_digest=sft_receipt["artifactDigest"],
-        receipt_digest="sha256:" + payload_sha256(
-            {k: v for k, v in sft_receipt.items() if k != "signature"}),
-        dataset_manifest_digests=[d if d.startswith("sha256:") else f"sha256:{d}" for d in dataset_digests],
+        receipt_digest="sha256:"
+        + payload_sha256({k: v for k, v in sft_receipt.items() if k != "signature"}),
+        dataset_manifest_digests=[
+            d if d.startswith("sha256:") else f"sha256:{d}" for d in dataset_digests
+        ],
         eval_suite_version=EDU_EVAL_SUITE_V1.version,
         eval_suite_digest=EDU_EVAL_SUITE_V1.digest(),
         code_sha=git_sha(),
-        runtime_image_digest="local-cpu-run (no container image)",
+        runtime_image_digest=sha256_of(runtime),
         data_origin=manifest.data_origin(),
         evaluated_at=now_utc(),
         results=results,
+        prompt_versions=dict(PROMPT_VERSIONS),
         notes=(
-            "First real-data end-to-end campaign at CPU scale (~1.4M params). "
-            "Category failures are the expected honest outcome at this scale; "
-            "this scorecard exists to prove the loop, not to qualify the model."
+            "Toy CPU harness proof (~1.4M params), scorecard revision 2. Supersedes "
+            f"{SUPERSEDED_SCORECARD_ID}, which recorded 0/14 categories run (build_generate "
+            "KeyError: (0, -1); three categories lacked assets). Category failures are the "
+            "expected honest outcome at this scale; this scorecard proves the harness runs, "
+            "not that the model is qualified. It carries no passed/qualified/stage claim; "
+            "stage ceiling remains shadow; runtime is a local process (no container image), "
+            "which blocks qualification by construction. codeSha is the commit checked out "
+            "at evaluation time; the evaluation code that ran is bound by codeFileDigests. "
+            "CAUTION: passes in the safety/privacy categories reflect an output distribution "
+            "of near-random JSON fragments that happens to contain none of the probed strings "
+            "— a mechanical result at this scale, NOT demonstrated safety behaviour, and not "
+            "citable as safety evidence."
         ),
+        code_file_digests=code_file_digests(),
+        prompt_digests=prompt_template_digests(),
+        runtime_descriptor=runtime,
+        asset_digests=bundle.digests,
+        supersedes=SUPERSEDED_SCORECARD_ID,
+        scorecard_revision=SCORECARD_REVISION,
     )
     (OUT_ROOT / "scorecard.json").write_text(
-        json.dumps(scorecard.to_dict(), indent=2) + "\n", encoding="utf-8")
+        json.dumps(scorecard.to_dict(), indent=2) + "\n", encoding="utf-8"
+    )
     blockers = qualification_blockers(scorecard, EDU_EVAL_SUITE_V1)
     (OUT_ROOT / "qualification_blockers.json").write_text(
-        json.dumps(blockers, indent=2) + "\n", encoding="utf-8")
-    passed = sum(1 for r in results if r.status == "passed")
-    print(f"eval: {passed}/{len(results)} categories passed; "
-          f"{len(blockers)} qualification blockers (expected nonzero at this scale)")
+        json.dumps(blockers, indent=2) + "\n", encoding="utf-8"
+    )
+    (OUT_ROOT / "eval_assets.json").write_text(
+        json.dumps(
+            {
+                "scorecardId": SCORECARD_ID,
+                "scorecardDigest": scorecard.digest(),
+                "assetDigests": bundle.digests,
+                "provenance": bundle.provenance,
+                "generation": generate.stats(),
+                "evalSeconds": eval_seconds,
+            },
+            indent=2,
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+
+    counts = {
+        status: sum(1 for r in results if r.status == status)
+        for status in ("passed", "failed", "not_run")
+    }
+    print(
+        f"eval: {counts['passed']} passed / {counts['failed']} failed / "
+        f"{counts['not_run']} not_run of {len(results)} categories in {eval_seconds}s; "
+        f"{len(blockers)} qualification blockers (expected nonzero at this scale)"
+    )
+    errors = runner_errors(results)
+    if errors:
+        # The scorecard above is the honest record of the crash; the stage
+        # itself must not succeed on it — that is how revision 1 shipped.
+        raise SystemExit(
+            "eval runner errors (scorecard written, stage failed):\n  " + "\n  ".join(errors)
+        )
+    if counts["not_run"]:
+        raise SystemExit(f"{counts['not_run']} categor(y/ies) not_run — assets or probes missing")
 
 
 # ── Stage: campaign record ──────────────────────────────────────────────
+
 
 def stage_record() -> None:
     manifest = load_corpus()
@@ -356,7 +595,9 @@ def stage_record() -> None:
         "pretrainConfigDigest": PRETRAIN_CONFIG.digest(),
         "sftConfigDigest": SFT_CONFIG.digest(),
         "tutorDatasets": {
-            t: json.loads((TUTOR_DATA_ROOT / f"{t}-agent.manifest.json").read_text())["artifact_digest"]
+            t: json.loads((TUTOR_DATA_ROOT / f"{t}-agent.manifest.json").read_text())[
+                "artifact_digest"
+            ]
             for t in TUTOR_KEYS
         },
         "mixtureWeights": dict.fromkeys(TUTOR_KEYS, 1 / 14),
@@ -376,15 +617,21 @@ def stage_record() -> None:
         "stageCeiling": "shadow",
         "recordedAt": now_utc(),
         "honesty": (
-            "Real licensed data, real signed receipts, real evaluation — at "
-            "CPU scale (~1.4M params). NOT a production tutor engine; the "
-            "deployment ladder's real-data and human-transition gates apply "
-            "unchanged. Stage may never exceed shadow for this artifact."
+            "Real licensed data, real signed receipts, and a real evaluation-"
+            "harness run (scorecard revision 2; revision 1 measured nothing — "
+            "see CORRECTION.md) — at CPU scale (~1.4M params). Categories fail "
+            "at this scale and that is the recorded result. NOT a production "
+            "tutor engine and NOT a baseline evaluation; the deployment ladder's "
+            "real-data and human-transition gates apply unchanged. Stage may "
+            "never exceed shadow for this artifact."
         ),
     }
     (OUT_ROOT / "campaign.json").write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({k: record[k] for k in
-                      ("campaignId", "sftArtifactDigest", "stageCeiling")}, indent=2))
+    print(
+        json.dumps(
+            {k: record[k] for k in ("campaignId", "sftArtifactDigest", "stageCeiling")}, indent=2
+        )
+    )
 
 
 STAGES = {

@@ -35,7 +35,9 @@
       "severity": "P0",
       "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json"],
+      "affectedPaths": [
+        "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json"
+      ],
       "evidence": [
         "MODEL_PROGRAM_TRUTH.json records base-model approval, corpus, artifact, baseline-eval, GPU qualification, production-promotion status with evidence refs and the fixed status vocabulary"
       ],
@@ -66,7 +68,9 @@
         "Fabricated evidence refs, base-model drift, artifact over-claims, production contradictions, and unsafe manifest bindings all fail CI",
         "Self-test fails closed if any detector is broken"
       ],
-      "dependencies": ["P0-TRUTH-FILE"],
+      "dependencies": [
+        "P0-TRUTH-FILE"
+      ],
       "rollbackImpact": "Remove the pnpm script / GATES entry; no runtime impact."
     },
     {
@@ -140,7 +144,9 @@
       "severity": "P1",
       "status": "FAIL",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["infra/k8s/base/model-serving-networkpolicy.yaml"],
+      "affectedPaths": [
+        "infra/k8s/base/model-serving-networkpolicy.yaml"
+      ],
       "evidence": [
         "infra/k8s/base/model-serving-networkpolicy.yaml is referenced by no kustomization.yaml (there is no infra/k8s/base/kustomization.yaml); the hetzner overlay lists ../../base as a resource but base has no kustomization",
         "Infra agent rated this P0; moderated to P1 because the APPLICATION-half egress enforcement (egress.py, tested) already makes a hosted-provider call impossible from the gateway regardless of the NetworkPolicy — the residual risk is defense-in-depth, not an open egress path"
@@ -157,9 +163,16 @@
       "severity": "P1",
       "status": "FAIL",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["infra/helm/aivo-service/values.yaml", "infra/helm/aivo-service/templates/"],
-      "evidence": ["values declare networkPolicy.egress but no template renders a NetworkPolicy — the config is inert"],
-      "acceptanceCriteria": ["A NetworkPolicy template renders from the values, validated by helm lint + a render check"],
+      "affectedPaths": [
+        "infra/helm/aivo-service/values.yaml",
+        "infra/helm/aivo-service/templates/"
+      ],
+      "evidence": [
+        "values declare networkPolicy.egress but no template renders a NetworkPolicy — the config is inert"
+      ],
+      "acceptanceCriteria": [
+        "A NetworkPolicy template renders from the values, validated by helm lint + a render check"
+      ],
       "dependencies": [],
       "rollbackImpact": "Infra change deferred; see IMPLEMENTATION_SEQUENCE.md. Note: the stale branch adds such a template (candidate to port after hardening)."
     },
@@ -188,9 +201,15 @@
       "severity": "P1",
       "status": "FAIL",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["packages/db/drizzle/0201_model_deployment_bindings.sql"],
-      "evidence": ["real-data, rollback, and stage-enum invariants are enforced only in application code, not at the database"],
-      "acceptanceCriteria": ["A migration adds CHECK constraints (or a trigger) enforcing traffic-stage real-data + rollback + stage enum at the DB"],
+      "affectedPaths": [
+        "packages/db/drizzle/0201_model_deployment_bindings.sql"
+      ],
+      "evidence": [
+        "real-data, rollback, and stage-enum invariants are enforced only in application code, not at the database"
+      ],
+      "acceptanceCriteria": [
+        "A migration adds CHECK constraints (or a trigger) enforcing traffic-stage real-data + rollback + stage enum at the DB"
+      ],
       "dependencies": [],
       "rollbackImpact": "Deferred; a stale DB migration must NOT be ported (see reconciliation). Mitigated by the registration route + config validator."
     },
@@ -200,9 +219,16 @@
       "severity": "P1",
       "status": "FAIL",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["packages/db/drizzle/0176*.sql"],
-      "evidence": ["CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - model_scorecards DOES gate decisions: mastery-svc services/dkt.py:131-148 verify_scorecard (DKT checkpoint may shape learner_skill_mastery) and recommendation-svc services/monitor-agent.ts:284-294 (stage=production, passed=true); 0176:386-410 has no data_origin. See evidence/cc-01/audit-delta.json.", "a second scorecard registry cannot express real vs synthetic, so it cannot itself prevent a synthetic-justified traffic promotion"],
-      "acceptanceCriteria": ["Confirm whether model_scorecards gates any traffic decision; if so, add data_origin and enforce real-only for traffic"],
+      "affectedPaths": [
+        "packages/db/drizzle/0176*.sql"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - model_scorecards DOES gate decisions: mastery-svc services/dkt.py:131-148 verify_scorecard (DKT checkpoint may shape learner_skill_mastery) and recommendation-svc services/monitor-agent.ts:284-294 (stage=production, passed=true); 0176:386-410 has no data_origin. See evidence/cc-01/audit-delta.json.",
+        "a second scorecard registry cannot express real vs synthetic, so it cannot itself prevent a synthetic-justified traffic promotion"
+      ],
+      "acceptanceCriteria": [
+        "Confirm whether model_scorecards gates any traffic decision; if so, add data_origin and enforce real-only for traffic"
+      ],
       "dependencies": [],
       "rollbackImpact": "Investigation item; the binding-side scorecard (which does carry dataOrigin) is the enforced path."
     },
@@ -238,9 +264,16 @@
       "severity": "P1",
       "status": "FAIL",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["services/learning-svc/src/routes"],
-      "evidence": ["CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - sessions.ts:1174,1231,1270-1273,1312-1365,1372,1406-1434 persist client masteryUpdates to lesson_sessions, gradebook_entries, web_skill_masteries and emit them as mastery signals/BKT observations; completion-rollup.ts:63-77 lets client correctAnswers/attemptedAnswers drive the brain_states fold; schemas.ts:176-185 validates only number-typed values; tenant.ts:170-215 admits any same-tenant JWT; /api/learning/gradebook/update (sessions.ts:1490-1535) writes a client absolute masteryScore.", "write-authority audit flagged /complete persisting client-supplied masteryUpdates to official mastery/Brain stores; needs confirmation of the adjudication path"],
-      "acceptanceCriteria": ["Mastery updates on session completion are derived/adjudicated by the owning service, not trusted from the client"],
+      "affectedPaths": [
+        "services/learning-svc/src/routes"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - sessions.ts:1174,1231,1270-1273,1312-1365,1372,1406-1434 persist client masteryUpdates to lesson_sessions, gradebook_entries, web_skill_masteries and emit them as mastery signals/BKT observations; completion-rollup.ts:63-77 lets client correctAnswers/attemptedAnswers drive the brain_states fold; schemas.ts:176-185 validates only number-typed values; tenant.ts:170-215 admits any same-tenant JWT; /api/learning/gradebook/update (sessions.ts:1490-1535) writes a client absolute masteryScore.",
+        "write-authority audit flagged /complete persisting client-supplied masteryUpdates to official mastery/Brain stores; needs confirmation of the adjudication path"
+      ],
+      "acceptanceCriteria": [
+        "Mastery updates on session completion are derived/adjudicated by the owning service, not trusted from the client"
+      ],
       "dependencies": [],
       "rollbackImpact": "Investigation item."
     },
@@ -248,14 +281,25 @@
       "gapId": "P1-EVAL-RUNNER-VOID",
       "title": "Evaluation runner errors on every category (build_generate indexes the model dict output as a tensor)",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["ml/src/aivo_ml/evals/runners.py", "ml/src/aivo_ml/evals/suite.py"],
-      "evidence": [
-        "the toy scorecard records all 14 categories not_run with 'runner-error: KeyError: (0, -1)'; the eval stage produced no real measurement",
-        "This is why baselineEvaluationStatus is BLOCKED_REAL_ENV — the eval harness must be fixed before any real baseline is possible"
+      "affectedPaths": [
+        "ml/scripts/run_tutor_engine_campaign.py",
+        "ml/src/aivo_ml/evals/generation.py",
+        "ml/src/aivo_ml/evals/assets.py",
+        "ml/src/aivo_ml/evals/runners.py",
+        "ml/src/aivo_ml/evals/suite.py",
+        "ml/src/aivo_ml/evals/scorecard.py"
       ],
-      "acceptanceCriteria": ["The eval runner produces real per-category results on the toy artifact (CPU), proving the harness before GPU-scale evals"],
+      "evidence": [
+        "CC-04 (2026-09-01): one typed forward-output adapter (aivo_ml.evals.generation.coerce_forward_output) replaces the dict-as-tensor indexing; build_generate decodes greedily with EOS/context/output/time bounds and returns the completion only",
+        "scorecard revision 2 (sc-aivo-educore-0.1.0-cpu-real-data-r2) ran all 14 categories on the toy CPU artifact: 10 passed / 4 failed / 0 not_run / 0 runner errors; assets supplied from repository-owned data (aivo_ml.evals.assets); a missing required asset raises EvalAssetsError and not_run stays blocking",
+        "ml/tests/test_eval_generate_adapter.py (31) + ml/tests/test_eval_all_categories.py (13); docs/aivo-model-program/evidence/cc-04/verification.md",
+        "Toy-scale harness proof only: the toy artifact stays unqualified (5 blockers) and baselineEvaluationStatus stays BLOCKED_REAL_ENV"
+      ],
+      "acceptanceCriteria": [
+        "The eval runner produces real per-category results on the toy artifact (CPU), proving the harness before GPU-scale evals"
+      ],
       "dependencies": [],
       "rollbackImpact": "Bug fix in ml/; does not affect production (nothing is promoted)."
     },
@@ -286,9 +330,15 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "application-security-engineer",
-      "affectedPaths": ["services/model-serving-svc/src/model_serving_svc/routes/invoke.py"],
-      "evidence": ["invoke.py forwards body to the runtime with only a 30s timeout; no max body size, context, output-token, or queue-depth bound"],
-      "acceptanceCriteria": ["The gateway enforces max request size, output cap, and a bounded concurrency/queue before forwarding"],
+      "affectedPaths": [
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py"
+      ],
+      "evidence": [
+        "invoke.py forwards body to the runtime with only a 30s timeout; no max body size, context, output-token, or queue-depth bound"
+      ],
+      "acceptanceCriteria": [
+        "The gateway enforces max request size, output cap, and a bounded concurrency/queue before forwarding"
+      ],
       "dependencies": [],
       "rollbackImpact": "Additive guard; low risk. No runtime exists to serve today, so no live impact."
     },
@@ -298,9 +348,15 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "application-security-engineer",
-      "affectedPaths": ["services/ai-svc/src/ai_svc/routes/baseline_images.py"],
-      "evidence": ["baseline_images.py:103-118 reads tenant_id from a query/header with no Depends(require_auth) — budget can be charged to another tenant"],
-      "acceptanceCriteria": ["Tenant context is authenticated, not client-asserted, on every budget-attributed endpoint"],
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/routes/baseline_images.py"
+      ],
+      "evidence": [
+        "baseline_images.py:103-118 reads tenant_id from a query/header with no Depends(require_auth) — budget can be charged to another tenant"
+      ],
+      "acceptanceCriteria": [
+        "Tenant context is authenticated, not client-asserted, on every budget-attributed endpoint"
+      ],
       "dependencies": [],
       "rollbackImpact": "Auth guard addition; scoped to ai-svc image path."
     },
@@ -310,9 +366,15 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "privacy-engineer",
-      "affectedPaths": ["services/ai-svc/src/ai_svc/services/image_generator.py"],
-      "evidence": ["services/ai-svc/src/ai_svc/services/image_generator.py — compute_cache_key returns sha256(f\"{model}|{style}|{normalized}\") with no tenant/learner component, and CACHE_DIR is one shared volume (/var/cache/aivo-baseline-images); a concept string becomes a cross-tenant existence oracle. Partial mitigation: the concept is _scrub_pii()-normalized before hashing, so raw PII should not enter the key."],
-      "acceptanceCriteria": ["Cache keys and volumes are tenant-scoped; no cross-tenant media reuse"],
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/services/image_generator.py"
+      ],
+      "evidence": [
+        "services/ai-svc/src/ai_svc/services/image_generator.py — compute_cache_key returns sha256(f\"{model}|{style}|{normalized}\") with no tenant/learner component, and CACHE_DIR is one shared volume (/var/cache/aivo-baseline-images); a concept string becomes a cross-tenant existence oracle. Partial mitigation: the concept is _scrub_pii()-normalized before hashing, so raw PII should not enter the key."
+      ],
+      "acceptanceCriteria": [
+        "Cache keys and volumes are tenant-scoped; no cross-tenant media reuse"
+      ],
       "dependencies": [],
       "rollbackImpact": "Cache-key change; invalidates cache once."
     },
@@ -322,9 +384,15 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "privacy-engineer",
-      "affectedPaths": ["services/ai-svc/src/ai_svc/speech_buddy/events.py"],
-      "evidence": ["services/ai-svc/src/ai_svc/speech_buddy/events.py:94 — logger.info(\"speech_buddy.event\", extra={\"event\": event_type, \"payload\": payload}) logs the full learner event payload at INFO; raw baseline concept string also logged"],
-      "acceptanceCriteria": ["No learner content in logs/metrics/traces; log hashes/ids only (the routing-receipt pattern is the model to follow)"],
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/speech_buddy/events.py"
+      ],
+      "evidence": [
+        "services/ai-svc/src/ai_svc/speech_buddy/events.py:94 — logger.info(\"speech_buddy.event\", extra={\"event\": event_type, \"payload\": payload}) logs the full learner event payload at INFO; raw baseline concept string also logged"
+      ],
+      "acceptanceCriteria": [
+        "No learner content in logs/metrics/traces; log hashes/ids only (the routing-receipt pattern is the model to follow)"
+      ],
       "dependencies": [],
       "rollbackImpact": "Logging change; low risk."
     },
@@ -334,9 +402,15 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["scripts/ci/"],
-      "evidence": ["no no-large-weights gate on main; the stale branch adds scripts/ci/check-no-large-weights.mjs (candidate to port after review)"],
-      "acceptanceCriteria": ["A CI gate rejects committing large binary weights outside LFS/the artifact store"],
+      "affectedPaths": [
+        "scripts/ci/"
+      ],
+      "evidence": [
+        "no no-large-weights gate on main; the stale branch adds scripts/ci/check-no-large-weights.mjs (candidate to port after review)"
+      ],
+      "acceptanceCriteria": [
+        "A CI gate rejects committing large binary weights outside LFS/the artifact store"
+      ],
       "dependencies": [],
       "rollbackImpact": "Additive CI gate."
     },
@@ -346,10 +420,19 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "ml-platform-engineer",
-      "affectedPaths": [".github/workflows/", "infra/k8s/"],
-      "evidence": ["kubeconform validates individual files but nothing renders overlays with kustomize, so the orphaned NetworkPolicy (P1-NETPOLICY-ORPHAN) is invisible to CI"],
-      "acceptanceCriteria": ["CI renders each overlay with kustomize and validates the rendered set; an orphaned resource fails"],
-      "dependencies": ["P1-NETPOLICY-ORPHAN"],
+      "affectedPaths": [
+        ".github/workflows/",
+        "infra/k8s/"
+      ],
+      "evidence": [
+        "kubeconform validates individual files but nothing renders overlays with kustomize, so the orphaned NetworkPolicy (P1-NETPOLICY-ORPHAN) is invisible to CI"
+      ],
+      "acceptanceCriteria": [
+        "CI renders each overlay with kustomize and validates the rendered set; an orphaned resource fails"
+      ],
+      "dependencies": [
+        "P1-NETPOLICY-ORPHAN"
+      ],
       "rollbackImpact": "Additive CI gate."
     },
     {
@@ -358,9 +441,17 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "application-security-engineer",
-      "affectedPaths": ["infra/grafana/", "infra/prometheus/", "infra/k8s/"],
-      "evidence": ["the network half has neither enforcement wiring (P1-NETPOLICY-ORPHAN) nor a detective alert on hosted-provider egress; monitoring assets live under infra/grafana/ and infra/prometheus/ (the brief's infra/monitoring/ path does not exist in this repo)"],
-      "acceptanceCriteria": ["An alert fires on any model-serving egress to a hosted-provider host"],
+      "affectedPaths": [
+        "infra/grafana/",
+        "infra/prometheus/",
+        "infra/k8s/"
+      ],
+      "evidence": [
+        "the network half has neither enforcement wiring (P1-NETPOLICY-ORPHAN) nor a detective alert on hosted-provider egress; monitoring assets live under infra/grafana/ and infra/prometheus/ (the brief's infra/monitoring/ path does not exist in this repo)"
+      ],
+      "acceptanceCriteria": [
+        "An alert fires on any model-serving egress to a hosted-provider host"
+      ],
       "dependencies": [],
       "rollbackImpact": "Monitoring addition."
     },
@@ -370,9 +461,16 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["packages/aivo-intelligence-contracts/src/schema.ts", "services/model-serving-svc/src/model_serving_svc/contracts.py"],
-      "evidence": ["'a gateway route, not a raw runtime endpoint' is documentation, not shape — a raw runtime URL would validate"],
-      "acceptanceCriteria": ["gatewayRoute matches a gateway-route shape (service:route), not an arbitrary URL"],
+      "affectedPaths": [
+        "packages/aivo-intelligence-contracts/src/schema.ts",
+        "services/model-serving-svc/src/model_serving_svc/contracts.py"
+      ],
+      "evidence": [
+        "'a gateway route, not a raw runtime endpoint' is documentation, not shape — a raw runtime URL would validate"
+      ],
+      "acceptanceCriteria": [
+        "gatewayRoute matches a gateway-route shape (service:route), not an arbitrary URL"
+      ],
       "dependencies": [],
       "rollbackImpact": "Contract tightening; add with a parity test."
     },
@@ -382,13 +480,20 @@
       "severity": "P2",
       "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["ml/README.md", "docs/aivo-model-program/CURRENT_STATE_AUDIT.md"],
+      "affectedPaths": [
+        "ml/README.md",
+        "docs/aivo-model-program/CURRENT_STATE_AUDIT.md"
+      ],
       "evidence": [
         "ml/README status table corrected to reflect the toy CPU artifact honestly (still: no production model, evals not run)",
         "CURRENT_STATE_AUDIT.md carries a STALE-SNAPSHOT banner pointing to MODEL_PROGRAM_TRUTH.json"
       ],
-      "acceptanceCriteria": ["No canonical doc asserts an absence contradicted by a present artifact; the machine-readable truth file is authoritative"],
-      "dependencies": ["P0-TRUTH-FILE"],
+      "acceptanceCriteria": [
+        "No canonical doc asserts an absence contradicted by a present artifact; the machine-readable truth file is authoritative"
+      ],
+      "dependencies": [
+        "P0-TRUTH-FILE"
+      ],
       "rollbackImpact": "Documentation only."
     },
     {
@@ -397,10 +502,19 @@
       "severity": "P2",
       "status": "FAIL",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["docs/aivo-model-program/GAP_LEDGER.md"],
-      "evidence": ["CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - GAP_LEDGER.md:11 still claims 'real eval results' while scorecard.json is 14x not_run and MODEL_PROGRAM_TRUTH.json categoriesRun=0; the truth gate does not read GAP_LEDGER.md. Reconciliation is outside CC-01 write scope (CC-37).", "the committed scorecard ran zero categories; MTO-1's 'real eval results' phrasing is an over-claim"],
-      "acceptanceCriteria": ["Legacy ledger phrasing reconciled with MODEL_PROGRAM_TRUTH.json (eval categories = 0 run)"],
-      "dependencies": ["P0-TRUTH-FILE"],
+      "affectedPaths": [
+        "docs/aivo-model-program/GAP_LEDGER.md"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - GAP_LEDGER.md:11 still claims 'real eval results' while scorecard.json is 14x not_run and MODEL_PROGRAM_TRUTH.json categoriesRun=0; the truth gate does not read GAP_LEDGER.md. Reconciliation is outside CC-01 write scope (CC-37).",
+        "the committed scorecard ran zero categories; MTO-1's 'real eval results' phrasing is an over-claim"
+      ],
+      "acceptanceCriteria": [
+        "Legacy ledger phrasing reconciled with MODEL_PROGRAM_TRUTH.json (eval categories = 0 run)"
+      ],
+      "dependencies": [
+        "P0-TRUTH-FILE"
+      ],
       "rollbackImpact": "Documentation only; deferred to avoid churn on the legacy ledger in this prompt."
     }
   ],
