@@ -17,8 +17,17 @@ export type {
   GradeBand,
   Skill,
   SkillGraph,
+  SkillGraphAttestation,
+  SkillGraphStatus,
   GraphIssue,
 } from "./types.js";
+
+export {
+  GRAPH_ATTESTATIONS,
+  getGraphAttestation,
+  graphBandCoverage,
+  isGraphProductionReady,
+} from "./attestations.js";
 
 export {
   validateGraph,
