@@ -23,6 +23,8 @@ export interface LiveClientConfig {
   url: string;
   token: string;
   expectedModel: string;
+  /** Backoff before the single transport retry (tests shrink it). */
+  retryDelayMs?: number;
 }
 
 export interface SessionMeta {
@@ -132,8 +134,15 @@ export class LiveModelClient {
    *  can embed header values (the internal token, on a malformed secret) or
    *  the secret endpoint's host/IP (in undici cause messages). */
   readonly failureCounts = new Map<string, number>();
+  /** Transport-class failures that a single retry RECOVERED (code → count).
+   *  Kept separate from failureCounts/transportFailures on purpose: a
+   *  retried-and-reached session did reach the real model, so it must not
+   *  void the evidence — but the reset still happened, so the artifact must
+   *  still show it. */
+  readonly retryCounts = new Map<string, number>();
   liveRequests = 0;
   transportFailures = 0;
+  transportRetries = 0;
   lastTransportError: string | null = null;
   private readonly digest = createHash("sha256");
   private readonly config: LiveClientConfig;
@@ -185,8 +194,10 @@ export class LiveModelClient {
     return { callAiTurn, calls };
   }
 
-  private async post(payload: Record<string, unknown>): Promise<AiTurnResult> {
-    const response = await fetch(buildTurnEndpoint(this.config.url), {
+  /** Fresh init per attempt — an AbortSignal.timeout is single-use, so a
+   *  retry must never reuse the (possibly already-fired) first signal. */
+  private requestInit(payload: Record<string, unknown>): RequestInit {
+    return {
       method: "POST",
       headers: {
         "content-type": "application/json",
@@ -195,7 +206,58 @@ export class LiveModelClient {
       },
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(30_000),
-    });
+    };
+  }
+
+  /** HTTP statuses that mean the GATEWAY failed to relay the call — an
+   *  intermediary's shrug, not an ai-svc answer. 500 is deliberately absent
+   *  (an application error IS an answer), as is every 4xx. */
+  private static readonly GATEWAY_STATUSES = new Set([502, 503, 504]);
+
+  /**
+   * One attempt, ONE retry budget per call, for GATEWAY-CLASS failures only.
+   *
+   * Three consecutive CI runs each lost exactly one of ~90 live calls with
+   * every behavioral verdict clean — network_ECONNRESET on 33535150501 and
+   * 33541360384, http_502 on 33542699532 — and each single lost call voided
+   * the whole run's evidence. All three are the same infrastructure symptom:
+   * the path to ai-svc dropped one relay (a TCP reset before a response, or
+   * a 502/503/504 in place of one). So the retry covers exactly that class:
+   * thrown transport errors (timeout / network_*) and gateway statuses. It
+   * covers nothing that constitutes an ANSWER — 4xx, 500, invalid JSON and
+   * model-identity diagnoses stay final — and a systemic outage still fails,
+   * because one retry per call cannot turn a 100%-failing endpoint green.
+   * The recovered code lands in retryCounts so the evidence artifact still
+   * shows it happened.
+   */
+  private async fetchWithGatewayRetry(
+    endpoint: string,
+    payload: Record<string, unknown>,
+  ): Promise<Response> {
+    let retryCode: string;
+    try {
+      const first = await fetch(endpoint, this.requestInit(payload));
+      if (!LiveModelClient.GATEWAY_STATUSES.has(first.status)) return first;
+      retryCode = `http_${first.status}`;
+    } catch (err) {
+      const code = classifyLiveFailure(err);
+      if (err instanceof LiveCallError || !(code === "timeout" || code.startsWith("network_"))) {
+        throw err;
+      }
+      retryCode = code;
+    }
+    this.transportRetries += 1;
+    this.retryCounts.set(retryCode, (this.retryCounts.get(retryCode) ?? 0) + 1);
+    await new Promise((resolve) => setTimeout(resolve, this.config.retryDelayMs ?? 2000));
+    // The second outcome is FINAL either way: a thrown transport error
+    // propagates as a terminal failure, and a repeated gateway status falls
+    // through to the caller's http_<status> diagnosis.
+    return fetch(endpoint, this.requestInit(payload));
+  }
+
+  private async post(payload: Record<string, unknown>): Promise<AiTurnResult> {
+    const endpoint = buildTurnEndpoint(this.config.url);
+    const response = await this.fetchWithGatewayRetry(endpoint, payload);
     if (!response.ok) {
       throw new LiveCallError(
         `live ai-svc agent turn failed with HTTP ${response.status}`,
@@ -254,6 +316,14 @@ export class LiveModelClient {
       .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code))
       .slice(0, 10);
   }
+
+  /** Transport failures a retry recovered, same shape as failureSummary. */
+  retrySummary(): Array<{ code: string; count: number }> {
+    return [...this.retryCounts.entries()]
+      .map(([code, count]) => ({ code, count }))
+      .sort((a, b) => b.count - a.count || a.code.localeCompare(b.code))
+      .slice(0, 10);
+  }
 }
 
 /** Minimal wire-shape validation of a raw ai-svc TurnResult. */
@@ -287,6 +357,11 @@ export interface LiveEvidence {
   sessions: number;
   liveRequests: number;
   transportFailures: number;
+  /** Transport failures a single bounded retry recovered — the call DID
+   *  reach the model, so these never void evidence, but they must stay
+   *  visible in the artifact (see LiveModelClient.retryCounts). */
+  transportRetries: number;
+  retrySummary: Array<{ code: string; count: number }>;
   /** Why calls failed (stable secret-free code → count, top 10) — [] on a
    *  clean run. Without this a fully-failing run is indistinguishable between
    *  an HTTP rejection, a network error, and model-identity drift. */
@@ -319,6 +394,8 @@ export function writeEvidence(
     sessions: summary.sessions,
     liveRequests: client.liveRequests,
     transportFailures: client.transportFailures,
+    transportRetries: client.transportRetries,
+    retrySummary: client.retrySummary(),
     failureSummary: client.failureSummary(),
     acceptedActions: summary.acceptedActions,
     unacceptable: summary.unacceptable,

@@ -1340,17 +1340,24 @@ export function ResumeCard({ resume, onKeepGoing, onStartFresh }: {
   onStartFresh: () => void;
 }) {
   const t = useTranslations("learner.lesson");
+  // Contract ids (lessonShellSemantics: the resume offer is a welcome variant
+  // carrying lesson-resume-offer), web parity — LessonStateScreen renders the
+  // same three ids. Without them the E2E flows could see lesson-root-welcome
+  // but had no id-stable way to tell the resume offer from the fresh welcome,
+  // so an abandoned staging session failed learner-lesson-complete on
+  // `lesson-start` with nothing to branch on (runs 33506173643/33518619846).
+  // collapsable={false}: Android view flattening must not optimize the id away.
   return (
-    <View style={s.card}>
+    <View style={s.card} testID="lesson-resume-offer" collapsable={false}>
       <Text style={s.cardTitle}>{t("resumeTitle")}</Text>
       <Text style={s.bodyLine}>{t("resumeBody", { step: resume.stepIndex + 1, lesson: resume.lessonTitle })}</Text>
       <ScanTarget onActivate={onKeepGoing} label={t("resumeKeepGoing")} radius={RADIUS.md}>
-        <Pressable onPress={onKeepGoing} accessibilityRole="button" style={s.primaryBtn}>
+        <Pressable onPress={onKeepGoing} accessibilityRole="button" testID="lesson-resume-keep-going" style={s.primaryBtn}>
           <PrimaryCtaLabel label={t("resumeKeepGoing")} />
         </Pressable>
       </ScanTarget>
       <ScanTarget onActivate={onStartFresh} label={t("resumeStartFresh")} radius={RADIUS.md}>
-        <Pressable onPress={onStartFresh} accessibilityRole="button" style={s.ghostBtn}>
+        <Pressable onPress={onStartFresh} accessibilityRole="button" testID="lesson-resume-start-fresh" style={s.ghostBtn}>
           <Text style={s.ghostBtnText}>{t("resumeStartFresh")}</Text>
         </Pressable>
       </ScanTarget>
