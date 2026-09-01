@@ -5,6 +5,13 @@ import { quotaWarningLevel } from "@aivo/billing-entitlements";
 import * as api from "@/lib/api";
 import type { LessonStageSession, QuotaWarningLevel } from "@/lib/contracts/types";
 import {
+  buildCompletionObservationPayload,
+  newAttemptId,
+  responseKeyOf,
+  responseKindOf,
+  type CapturedBeat,
+} from "./completionObservation";
+import {
   describeResponse,
   isCorrectResponse,
   normalizeStageBeats,
@@ -92,6 +99,14 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
   // the server can roll real evidence into mastery/engagement even if a
   // per-beat telemetry write was lost.
   const statsRef = React.useRef({ attempted: 0, correct: 0 });
+  // CC-08: per-beat OBSERVATIONS (item id, response identity, advisory
+  // verdict, time-on-beat, capture time). The completion write submits
+  // these — never a mastery value — and the server re-grades them against
+  // the plan it served. One attempt id per completion attempt (idempotency).
+  const capturesRef = React.useRef<CapturedBeat[]>([]);
+  const beatShownAtRef = React.useRef<number>(Date.now());
+  const sessionStartedAtRef = React.useRef<string>(new Date().toISOString());
+  const attemptIdRef = React.useRef<string | null>(null);
 
   React.useEffect(() => {
     if (!enabled) return;
@@ -103,6 +118,10 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
     setTutorReply(null);
     setBeatIndex(0);
     statsRef.current = { attempted: 0, correct: 0 };
+    capturesRef.current = [];
+    attemptIdRef.current = null;
+    sessionStartedAtRef.current = new Date().toISOString();
+    beatShownAtRef.current = Date.now();
 
     void api.startLessonSession(learnerId, tutorId, { topic }).then((result) => {
       if (cancelled) return;
@@ -159,12 +178,40 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
     async (sessionId: string, beatsTotal: number) => {
       setStatus("saving");
       setError(null);
-      const result = await api.completeLessonStageSession(sessionId, {
-        beatsCompleted: beatsTotal,
-        beatsTotal,
-        correctAnswers: statsRef.current.correct,
-        attemptedAnswers: statsRef.current.attempted,
-      });
+      // The attempt id is stable across retries of the SAME completion so the
+      // server treats a retry as a replay (idempotent), never a second count.
+      attemptIdRef.current ??= newAttemptId();
+      const contentVersion = session?.contentVersion ?? null;
+      const observation = contentVersion
+        ? buildCompletionObservationPayload({
+            sessionId,
+            attemptId: attemptIdRef.current,
+            contentVersion,
+            curriculumVersionId: session?.curriculumVersionId ?? null,
+            startedAt: session?.startedAt ?? sessionStartedAtRef.current,
+            completedAt: new Date().toISOString(),
+            activeMs: Date.now() - Date.parse(session?.startedAt ?? sessionStartedAtRef.current),
+            captures: capturesRef.current,
+          })
+        : undefined;
+      // CC-08: with the v2 observation the server re-grades every captured
+      // item against the keys it served — the runtime's own tally is NOT
+      // sent (client-claimed counts never reach mastery). Only a session
+      // started before the contract (no server-issued contentVersion) still
+      // sends the deprecated count-only body, which the server treats as
+      // XP/quality signals and never as mastery evidence.
+      const result = await api.completeLessonStageSession(
+        sessionId,
+        observation
+          ? { beatsCompleted: beatsTotal, beatsTotal }
+          : {
+              beatsCompleted: beatsTotal,
+              beatsTotal,
+              correctAnswers: statsRef.current.correct,
+              attemptedAnswers: statsRef.current.attempted,
+            },
+        observation,
+      );
       if (result.status === "success") {
         setStatus("complete");
       } else {
@@ -172,7 +219,7 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
         setError(result.error?.message ?? "Could not save the lesson session.");
       }
     },
-    [],
+    [session],
   );
 
   const next = React.useCallback(() => {
@@ -186,6 +233,7 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
       return;
     }
     setBeatIndex(beatIndex + 1);
+    beatShownAtRef.current = Date.now();
     setStatus("render");
   }, [beatIndex, beats.length, finishSession, session]);
 
@@ -229,6 +277,16 @@ export function useBeatRunner(options: UseBeatRunnerOptions): UseBeatRunnerResul
       };
       statsRef.current.attempted += 1;
       if (correct) statsRef.current.correct += 1;
+      const capturedAtMs = Date.now();
+      capturesRef.current.push({
+        beatId: currentBeat.id,
+        responseKind: responseKindOf(response.kind),
+        responseKey: responseKeyOf(response as { kind: string; choiceId?: string; value?: unknown }),
+        ...(typeof correct === "boolean" ? { correct } : {}),
+        responseMs: Math.max(0, capturedAtMs - beatShownAtRef.current),
+        capturedAt: new Date(capturedAtMs).toISOString(),
+      });
+      beatShownAtRef.current = capturedAtMs;
       const advanced = await api.advanceBeat(session.sessionId, {
         learnerId,
         beatId: currentBeat.id,

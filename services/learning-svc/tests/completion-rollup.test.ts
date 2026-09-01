@@ -3,7 +3,8 @@
  * evidence resolution (explicit counts win, beatProgress fallback, never
  * invented), the subject mastery fold (shared 25% EWMA, skill-map shape
  * preserved), the daily streak advance, deterministic badge rules, and the
- * DB writers (fake-db pattern from web-mastery-writer.test.ts).
+ * DB writers (fake-db pattern from web-mastery-writer.test.ts). CC-08: the
+ * brain fold is PROPOSED to brain-svc (outbox command), never written here.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -23,7 +24,7 @@ import {
   recordLessonEngagement,
   resolveSessionCorrectness,
   subjectAggregatePct,
-  writeSessionMasteryToBrainState,
+  proposeSessionMasteryToBrainState,
 } from "../src/services/completion-rollup.js";
 
 const log = { info: () => {}, warn: () => {} };
@@ -196,8 +197,16 @@ function fakeDb(state: FakeState) {
       },
     }),
     insert: (table: unknown) => ({
-      values: async (values: Record<string, unknown>) => {
+      values: (values: Record<string, unknown>) => {
         inserted.push({ table, values });
+        // Awaitable (engagement inserts) AND chainable (outbox enqueue:
+        // .onConflictDoNothing().returning()).
+        const chain = {
+          onConflictDoNothing: () => ({ returning: async () => [{ id: "outbox-1" }] }),
+          returning: async () => [{ id: "row-1" }],
+          then: (resolve: (v: unknown) => void) => resolve(undefined),
+        };
+        return chain;
       },
     }),
     update: (table: unknown) => ({
@@ -211,35 +220,88 @@ function fakeDb(state: FakeState) {
   return { db, inserted, updated };
 }
 
-test("writeSessionMasteryToBrainState updates the latest brain row (family subject key)", async () => {
+test("proposeSessionMasteryToBrainState PROPOSES the fold to brain-svc and never updates brain_states", async () => {
   const fake = fakeDb({
     brainRows: [{ id: "brain-1", masteryLevels: { math: { Fractions: 40 } } }],
     streakRows: [],
     badgeRows: [],
     completedCount: 0,
   });
-  const fold = await writeSessionMasteryToBrainState(fake.db as never, log, {
-    learnerId: "lrn-1",
+  const fold = await proposeSessionMasteryToBrainState(fake.db as never, log, {
+    tenantId: "33333333-3333-4333-8333-333333333333",
+    learnerId: "22222222-2222-4222-8222-222222222222",
+    sessionId: "11111111-1111-4111-8111-111111111111",
     subject: "Mathematics",
     topic: "Fractions",
-    correctness: { correct: 4, attempted: 4, ratio: 1, source: "body" },
+    correctness: { correct: 4, attempted: 4, ratio: 1, source: "server_verified" },
+    observedAt: new Date("2026-03-01T10:12:30Z"),
   });
   assert.equal(fold!.subjectKey, "math");
-  assert.equal(fake.updated.length, 1);
-  const written = fake.updated[0]!.values.masteryLevels as Record<string, Record<string, number>>;
-  assert.equal(written.math.Fractions, 55);
+  // The local fold is a PROJECTION of the expected movement (same pure EWMA the owner runs).
+  assert.equal((fold!.levels.math as Record<string, number>).Fractions, 55);
+  assert.equal(fold!.subjectAfter, 55);
+  // CC-08: brain_states is owned by brain-svc — no direct update, ever.
+  assert.equal(fake.updated.filter((u) => u.table === brainStates).length, 0);
+  assert.equal(fake.updated.length, 0);
+  // The evidence went to the owner's inbox through the transactional outbox.
+  assert.equal(fake.inserted.length, 1);
+  const outbox = fake.inserted[0]!.values;
+  assert.equal(outbox.eventType, "owner.command");
+  assert.equal(outbox.audience, "brain-svc");
+  assert.equal(outbox.targetPath, "/api/brain/inbox/commands");
+  assert.equal(outbox.idempotencyKey, "brain-cmd:mastery-fold:11111111-1111-4111-8111-111111111111:math");
+  const envelope = outbox.payload as Record<string, unknown>;
+  assert.equal(envelope.commandType, "brain.mastery_projection.fold");
+  assert.deepEqual(envelope.payload, {
+    subjectKey: "math",
+    topic: "Fractions",
+    correct: 4,
+    attempted: 4,
+    source: "server_verified",
+    proposedSubjectAfter: 55,
+    sessionId: "11111111-1111-4111-8111-111111111111",
+  });
+  assert.equal(fold!.command.idempotencyKey, outbox.idempotencyKey);
+  assert.equal(fold!.command.enqueued, true);
 });
 
-test("writeSessionMasteryToBrainState is update-only (no brain row → null, nothing written)", async () => {
+test("proposeSessionMasteryToBrainState is read-only when no brain row exists (null, nothing enqueued)", async () => {
   const fake = fakeDb({ brainRows: [], streakRows: [], badgeRows: [], completedCount: 0 });
-  const fold = await writeSessionMasteryToBrainState(fake.db as never, log, {
-    learnerId: "lrn-1",
+  const fold = await proposeSessionMasteryToBrainState(fake.db as never, log, {
+    tenantId: "33333333-3333-4333-8333-333333333333",
+    learnerId: "22222222-2222-4222-8222-222222222222",
+    sessionId: "11111111-1111-4111-8111-111111111111",
     subject: "Science",
-    correctness: { correct: 1, attempted: 2, ratio: 0.5, source: "beat_progress" },
+    correctness: { correct: 1, attempted: 2, ratio: 0.5, source: "lesson_shell" },
   });
   assert.equal(fold, null);
   assert.equal(fake.updated.length, 0);
   assert.equal(fake.inserted.length, 0);
+});
+
+test("proposeSessionMasteryToBrainState refuses client-claimed correctness (legacy counts, advisory flags, beat cursor)", async () => {
+  // The P0 vector: even a caller that bypasses the type system with a
+  // client-claimed source gets NO fold — nothing read, nothing enqueued.
+  for (const source of ["body", "client_reported", "beat_progress", "session", ""]) {
+    const fake = fakeDb({
+      brainRows: [{ id: "brain-1", masteryLevels: { math: 40 } }],
+      streakRows: [],
+      badgeRows: [],
+      completedCount: 0,
+    });
+    const warned: unknown[] = [];
+    const fold = await proposeSessionMasteryToBrainState(fake.db as never, { info: () => {}, warn: (o: unknown) => warned.push(o) }, {
+      tenantId: "33333333-3333-4333-8333-333333333333",
+      learnerId: "22222222-2222-4222-8222-222222222222",
+      sessionId: "11111111-1111-4111-8111-111111111111",
+      subject: "Mathematics",
+      correctness: { correct: 100, attempted: 100, ratio: 1, source: source as never },
+    });
+    assert.equal(fold, null, source);
+    assert.equal(fake.inserted.length, 0, source);
+    assert.equal(fake.updated.length, 0, source);
+    assert.equal((warned[0] as { event: string }).event, "completion_rollup.client_claimed_evidence_refused");
+  }
 });
 
 test("recordLessonEngagement creates streak + milestone + first badge for a new learner", async () => {

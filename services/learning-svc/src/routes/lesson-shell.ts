@@ -91,8 +91,9 @@ import {
   familySubjectKey,
   foldSubjectMastery,
   recordLessonEngagement,
-  writeSessionMasteryToBrainState,
+  proposeSessionMasteryToBrainState,
 } from "../services/completion-rollup.js";
+import { enqueueScaffoldEvidenceCommand } from "../services/brain-command-emitter.js";
 import { emitMasterySignals, emitMasteryObservations, type MasteryMovement } from "../services/mastery-signal-emitter.js";
 import { writeMasteryToWebStore } from "../services/web-mastery-writer.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
@@ -2088,14 +2089,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       let subjectAfter: number | null = null;
       if (graded.length > 0) {
         try {
-          const fold = await writeSessionMasteryToBrainState(db, request.log, {
+          // CC-08: brain-svc owns brain_states — the fold is PROPOSED as an
+          // owner command (transactional outbox); the local result is only
+          // this service's projection of the expected movement.
+          const fold = await proposeSessionMasteryToBrainState(db, request.log, {
+            tenantId: row.tenantId,
             learnerId: row.learnerId,
+            sessionId,
             subject: row.subject,
             topic: shellData.lesson.title,
-            correctness: { correct, attempted: graded.length, ratio: correct / graded.length, source: "lesson_shell" as any },
+            correctness: { correct, attempted: graded.length, ratio: correct / graded.length, source: "lesson_shell" },
+            observedAt: now,
           });
           subjectAfter = fold?.subjectAfter ?? null;
-          request.log.info({ event: "brain_updated", learnerId: row.learnerId, subject: row.subject, sessionId }, "brain mastery folded from lesson session");
+          request.log.info({ event: "brain_fold_proposed", learnerId: row.learnerId, subject: row.subject, sessionId, commandKey: fold?.command.idempotencyKey ?? null }, "brain mastery fold proposed to brain-svc from lesson session");
         } catch (err) {
           request.log.warn({ event: "lesson_shell.brain_fold_failed", err: String(err) }, "brain mastery fold failed (non-fatal)");
         }
@@ -2277,6 +2284,10 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // Phase 3 (G3): fold this session into the persisted scaffold ladder —
       // supports fade as independence is earned, return on struggle. Never
       // blocks completion; a level change is logged for parent transparency.
+      // CC-08: the ladder is OWNED by brain-svc — this service computes the
+      // proposal (kept here for scaffold_end) and sends the evidence as an
+      // owner command; brain-svc adjudicates and writes.
+      let proposedScaffoldLevels: ScaffoldLevels | null = null;
       try {
         const [brainNow] = await db
           .select({ id: brainStates.id, scaffoldLevels: brainStates.scaffoldLevels })
@@ -2300,11 +2311,28 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             scaffoldEvidence,
             { difficultyBand: (shellData.adaptation?.difficultyBand as string) ?? "on_grade", now },
           );
-          await db.update(brainStates).set({ scaffoldLevels: next }).where(eq(brainStates.id, brainNow.id));
+          // CC-08: brain-svc owns scaffold_levels. The evidence (and this
+          // service's proposal) go to the owner's inbox through the
+          // transactional outbox; brain-svc recomputes with the same fold,
+          // replays in observed order and writes with a monotonic state_seq.
+          proposedScaffoldLevels = next;
+          const scaffoldCommand = await enqueueScaffoldEvidenceCommand(db, {
+            tenantId: row.tenantId,
+            learnerId: row.learnerId,
+            sessionId,
+            difficultyBand: (shellData.adaptation?.difficultyBand as string) ?? "on_grade",
+            evidence: scaffoldEvidence,
+            proposedNext: next,
+            observedAt: now,
+          });
+          request.log.info(
+            { event: "lesson_shell.scaffold_command_enqueued", sessionId, commandKey: scaffoldCommand.idempotencyKey, enqueued: scaffoldCommand.enqueued, proposedChanges: changes.length },
+            "scaffold evidence proposed to brain-svc",
+          );
           if (changes.length > 0) {
             await logShellEvent(db, {
               sessionId, tenantId: row.tenantId, learnerId: row.learnerId, tutorSlug: shellData.tutorSlug,
-              eventType: "scaffold_adjusted", payload: { changes },
+              eventType: "scaffold_adjusted", payload: { changes, proposed: true, commandKey: scaffoldCommand.idempotencyKey },
             });
             // Support fading is one of the most parent-relevant adaptations
             // — every rung change is an explainability event (spec §17).
@@ -2319,13 +2347,20 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
                   reason: c.to < c.from
                     ? "two sessions in a row at 80%+ unaided accuracy — independence earned"
                     : "the learner needed solve-together help this session — support returns immediately",
-                  evidenceSources: [{ source: "lesson", detail: `session ${sessionId}`, at: now.toISOString() }],
+                  evidenceSources: [
+                    { source: "lesson", detail: `session ${sessionId}`, at: now.toISOString() },
+                    { source: "brain_command", detail: scaffoldCommand.idempotencyKey, at: now.toISOString() },
+                  ],
                   confidence: 0.85,
                   learnerFacingSummary: c.to < c.from ? "You did this with less help, amazing!" : "We added a bit more help for next time.",
+                  // CC-08: this is the PROPOSED rung from this session's evidence.
+                  // brain-svc (the ladder's owner) adjudicates the command and
+                  // may recompute; the family-facing wording says so instead of
+                  // presenting the proposal as an applied fact.
                   parentFacingSummary: c.to < c.from
-                    ? "Your learner succeeded twice in a row without help, so AIVO reduced the built-in support one step. The goal stays the same."
-                    : "Your learner needed some help this session, so AIVO brought one step of support back. This is normal and temporary.",
-                  teacherFacingSummary: `Scaffold rung ${c.from} → ${c.to} on ${c.skillCode} (evidence-based ${c.to < c.from ? "fade" : "restore"}).`,
+                    ? "Your learner succeeded twice in a row without help, so AIVO proposed reducing the built-in support one step. It takes effect once the learner's profile confirms it. The goal stays the same."
+                    : "Your learner needed some help this session, so AIVO proposed bringing one step of support back. It takes effect once the learner's profile confirms it. This is normal and temporary.",
+                  teacherFacingSummary: `Scaffold rung ${c.from} → ${c.to} on ${c.skillCode} PROPOSED (evidence-based ${c.to < c.from ? "fade" : "restore"}; pending owner adjudication, command ${scaffoldCommand.idempotencyKey}).`,
                 })),
               );
             } catch (err) {
@@ -2449,12 +2484,17 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
           // scaffold_end is THIS lesson's skill rung after the fold above —
           // keyed by the lesson's skillCode (the same key applyScaffoldEvidence
           // writes), never an arbitrary first entry of the ladder object.
-          const scaffoldNow = ((await db
-            .select({ scaffoldLevels: brainStates.scaffoldLevels })
-            .from(brainStates)
-            .where(eq(brainStates.learnerId, row.learnerId))
-            .orderBy(desc(brainStates.version))
-            .limit(1))[0]?.scaffoldLevels ?? {}) as ScaffoldLevels;
+          // CC-08: the fold is applied by brain-svc asynchronously, so the
+          // rung recorded here is the PROPOSED ladder this session computed
+          // (identical fold to the owner's); the stored ladder is only a
+          // fallback when no evidence was proposed.
+          const scaffoldNow = (proposedScaffoldLevels ??
+            ((await db
+              .select({ scaffoldLevels: brainStates.scaffoldLevels })
+              .from(brainStates)
+              .where(eq(brainStates.learnerId, row.learnerId))
+              .orderBy(desc(brainStates.version))
+              .limit(1))[0]?.scaffoldLevels ?? {})) as ScaffoldLevels;
           const endRung =
             scaffoldNow[shellData.lesson.skillCode]?.level ?? planRow.scaffoldStart ?? 1;
           await completeAdaptiveLessonPlan(db, { lessonSessionId: sessionId, scaffoldEnd: endRung });

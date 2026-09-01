@@ -10,7 +10,7 @@ from mastery_svc._observability import add_observability
 from mastery_svc.error_envelopes import install_error_envelope_handlers
 from mastery_svc.models import tables  # noqa: F401 — registers ORM models on Base.metadata
 from mastery_svc.models.database import Base, engine
-from mastery_svc.routes import health, mastery
+from mastery_svc.routes import health, mastery, observations
 
 
 @asynccontextmanager
@@ -115,4 +115,7 @@ app.add_middleware(
 
 app.include_router(health.router, tags=["Health"])
 app.include_router(health.router, prefix="/api/mastery", tags=["Health"])
+app.include_router(
+    observations.router, prefix="/api/mastery/observations", tags=["Observation Intake"]
+)
 app.include_router(mastery.router, prefix="/api/mastery", tags=["Mastery"])

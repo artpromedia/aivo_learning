@@ -559,20 +559,41 @@ test("completion persists scaffold_end for the lesson's skill, not the ladder's 
   });
   assert.equal(done.statusCode, 200, done.body);
 
-  // The folded ladder after this session: the decoy keeps rung 3; the
-  // lesson's own skill carries its real rung.
+  // CC-08: brain-svc OWNS the ladder — learning-svc no longer writes it.
+  // The stored row is untouched by completion (decoy AND lesson skill), and
+  // the session's evidence + proposed ladder went to the owner's inbox as a
+  // typed command in the transactional outbox.
   const [brainNow] = await db
-    .select({ scaffoldLevels: brainStates.scaffoldLevels })
+    .select({ scaffoldLevels: brainStates.scaffoldLevels, stateSeq: brainStates.stateSeq })
     .from(brainStates)
     .where(eq(brainStates.learnerId, fam.learnerId))
     .orderBy(desc(brainStates.version))
     .limit(1);
-  const ladder = (brainNow.scaffoldLevels ?? {}) as Record<string, { level: number }>;
-  assert.equal(ladder["zzz.unrelated-skill"].level, 3, "decoy untouched");
-  assert.ok(ladder[lessonSkill], "the lesson skill was folded into the ladder");
+  const stored = (brainNow.scaffoldLevels ?? {}) as Record<string, { level: number }>;
+  assert.equal(stored["zzz.unrelated-skill"].level, 3, "decoy untouched");
+  assert.equal(stored[lessonSkill], undefined, "learning-svc must not write the ladder");
+  assert.equal(brainNow.stateSeq, 0, "no owner apply happened in this process");
+
+  const { adaptiveEventOutbox } = await import("@aivo/db");
+  const [command] = await db
+    .select({ payload: adaptiveEventOutbox.payload, audience: adaptiveEventOutbox.audience })
+    .from(adaptiveEventOutbox)
+    .where(eq(adaptiveEventOutbox.idempotencyKey, `brain-cmd:scaffold:${sessionId}`));
+  assert.ok(command, "scaffold evidence command enqueued for brain-svc");
+  assert.equal(command.audience, "brain-svc");
+  const envelope = command.payload as {
+    commandType: string;
+    payload: { evidence: Array<{ skillCode: string }>; proposedNext: Record<string, { level: number }> };
+  };
+  assert.equal(envelope.commandType, "brain.scaffold.apply_evidence");
+  assert.ok(envelope.payload.evidence.some((e) => e.skillCode === lessonSkill), "evidence names the LESSON skill");
+  assert.ok(!envelope.payload.evidence.some((e) => e.skillCode === "zzz.unrelated-skill"), "no evidence for the decoy");
+  const proposed = envelope.payload.proposedNext;
+  assert.ok(proposed[lessonSkill], "the lesson skill is in the proposed ladder");
+  assert.equal(proposed["zzz.unrelated-skill"].level, 3, "proposal keeps the decoy at rung 3");
 
   const plan = await planRowFor(sessionId);
   assert.ok(plan);
-  assert.equal(plan.scaffoldEnd, ladder[lessonSkill].level, "scaffold_end = the LESSON skill's rung");
+  assert.equal(plan.scaffoldEnd, proposed[lessonSkill].level, "scaffold_end = the LESSON skill's proposed rung");
   assert.notEqual(plan.scaffoldEnd, 3, "regression: never the decoy first-key rung");
 });

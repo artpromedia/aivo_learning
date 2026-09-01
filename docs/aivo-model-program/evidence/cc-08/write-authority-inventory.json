@@ -1,0 +1,955 @@
+{
+  "$comment": "CC-08 write-authority inventory: every writer to brain_states, learner_skill_mastery, gradebook_entries, web_skill_masteries and related projections at base 1118c73a3d206b7e4e6f977187fa5679efc1ab5e, classified per docs/brain/MASTERY_WRITE_AUTHORITY.md. Line numbers are base-SHA positions (pre-edit) for rerouted writers and current positions for new/unchanged ones. Review follow-up (same day): mastery evidence sources closed to server-graded only; recommendation effects are deltas; api-client legacy type ratcheted; projection writers classified.",
+  "schemaVersion": 1,
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:30:00Z",
+  "canonicalTruth": {
+    "learner_skill_mastery": {
+      "owner": "mastery-svc",
+      "intake": "POST /api/mastery/observations/intake",
+      "ledger": "mastery_observation_intake"
+    },
+    "brain_states": {
+      "owner": "brain-svc",
+      "inbox": "POST /api/brain/inbox/commands",
+      "ledger": "brain_state_commands",
+      "monotonicVersion": "brain_states.state_seq"
+    },
+    "brain_states.mastery_levels": {
+      "kind": "projection",
+      "contentAuthority": "mastery-svc canonical subject mean",
+      "interimSource": "owner-adjudicated brain.mastery_projection.fold",
+      "precedence": "canonical mean supersedes the session fold"
+    },
+    "gradebook_entries": {
+      "kind": "projection",
+      "writer": "learning-svc (server-derived) / tutor-svc via service identity",
+      "replaySource": "lesson_sessions.mastery_after"
+    },
+    "web_skill_masteries": {
+      "kind": "projection",
+      "writer": "learning-svc (server-derived)",
+      "replaySource": "lesson_sessions.mastery_after"
+    }
+  },
+  "classificationVocabulary": [
+    "canonical_owner",
+    "read_projection",
+    "cache",
+    "migration_backfill",
+    "competing_authority",
+    "NEEDS_HUMAN_DECISION",
+    "test_fixture"
+  ],
+  "summary": {
+    "total": 45,
+    "byClassification": {
+      "canonical_owner": 14,
+      "migration_backfill": 3,
+      "read_projection": 6,
+      "competing_authority": 18,
+      "test_fixture": 1,
+      "NEEDS_HUMAN_DECISION": 2,
+      "cache": 1
+    },
+    "rerouted": [
+      "learning-svc.completion_rollup_fold",
+      "learning-svc.lesson_shell_scaffold",
+      "recommendation-svc.apply_persistence"
+    ],
+    "removed": [
+      "learning-svc.sessions_complete_client_mastery"
+    ],
+    "restricted": [
+      "learning-svc.gradebook_update"
+    ],
+    "holds": [
+      "CC-08-HOLD-FAMILY-BRAIN-APPROVAL",
+      "CC-08-HOLD-FAMILY-PARENT-MASTERY-AMENDMENT",
+      "CC-08-HOLD-FAMILY-RECOMMENDATION-EFFECTS",
+      "CC-08-HOLD-ASSESSMENT-CURRICULUM-ALIGNMENT",
+      "CC-08-HOLD-BASELINE-ANCHOR-ROWS",
+      "CC-08-HOLD-TUTOR-SESSION-COMPLETE-MASTERY",
+      "CC-08-HOLD-WEB-HOMEWORK-WRITEBACK",
+      "CC-08-HOLD-WEB-SPECIAL-NEEDS",
+      "CC-08-HOLD-WEB-LESSON-SHELL-FOLD",
+      "CC-08-HOLD-WEB-IEP-PATCHES",
+      "CC-08-HOLD-WEB-IEP-SAGA",
+      "CC-08-HOLD-WEB-ORCHESTRATOR-NUDGE",
+      "CC-08-HOLD-WEB-BRAIN-ADMIN",
+      "CC-08-HOLD-WEB-BRAIN-CLONE",
+      "CC-08-HOLD-WEB-BRAIN-CLONE-EVENTS",
+      "CC-08-HOLD-WEB-DATA-RIGHTS-ERASE",
+      "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES",
+      "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES-LEGACY"
+    ],
+    "needsHumanDecisionItems": [
+      "family-svc.parent_mastery_amendment",
+      "assessment-svc.baseline_anchor_rows",
+      "mastery-svc.aggregate_sync (disposition note)"
+    ],
+    "projectionWriters": {
+      "rule": "ts_projection (gradebook_entries / web_skill_masteries / web_mastery_maps)",
+      "allowed": [
+        "services/learning-svc/src/routes/sessions.ts",
+        "services/learning-svc/src/services/web-mastery-writer.ts",
+        "services/learning-svc/src/routes/governance.ts (erasure)",
+        "services/learning-svc/src/routes/test-helpers.ts (fixture)",
+        "services/tutor-svc/src/routes/agentSession.ts (supplemental nudge, existing row only)",
+        "packages/db/src/seed-demo.ts (seed)"
+      ],
+      "newWriter": "FAIL"
+    }
+  },
+  "writers": [
+    {
+      "id": "brain-svc.approve",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/routes/brain.py",
+      "line": 934,
+      "store": "brain_states",
+      "trigger": "POST /api/brain/{learner}/approve (parent approval, human gate)",
+      "fields": [
+        "approval_status",
+        "mastery_levels",
+        "active_accommodations",
+        "active_tutors",
+        "xai_explanation",
+        "learning_profile_revision_id",
+        "version"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner (human-approved lifecycle)",
+      "idempotency": "version bump + parent_approved snapshot",
+      "purpose": "parent approval flips the teach gate; parent_modifications fold (bounded by review flow)",
+      "classification": "canonical_owner",
+      "disposition": "keep"
+    },
+    {
+      "id": "brain-svc.amend",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/routes/brain.py",
+      "line": 1093,
+      "store": "brain_states",
+      "trigger": "POST /api/brain/{learner}/amend",
+      "fields": [
+        "mastery_levels",
+        "active_accommodations",
+        "active_tutors",
+        "approval_status"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner",
+      "idempotency": "version bump + parent_amended snapshot",
+      "purpose": "parent amendment (human gate)",
+      "classification": "canonical_owner",
+      "disposition": "keep"
+    },
+    {
+      "id": "brain-svc.decline",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/routes/brain.py",
+      "line": 1203,
+      "store": "brain_states",
+      "trigger": "POST /api/brain/{learner}/decline",
+      "fields": [
+        "approval_status"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner",
+      "idempotency": "snapshot",
+      "purpose": "parent decline",
+      "classification": "canonical_owner",
+      "disposition": "keep"
+    },
+    {
+      "id": "brain-svc.rollback",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/routes/brain.py",
+      "line": 1280,
+      "store": "brain_states",
+      "trigger": "POST /api/brain/{learner}/rollback",
+      "fields": [
+        "*snapshot fields"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner",
+      "idempotency": "snapshot version",
+      "purpose": "restore an earlier snapshot",
+      "classification": "canonical_owner",
+      "disposition": "keep"
+    },
+    {
+      "id": "brain-svc.engagement",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/routes/brain.py",
+      "line": 1791,
+      "store": "brain_states",
+      "trigger": "POST /api/brain/{learner}/engagement",
+      "fields": [
+        "episodic_memory"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner",
+      "idempotency": "none (append)",
+      "purpose": "engagement profile memory",
+      "classification": "canonical_owner",
+      "disposition": "keep"
+    },
+    {
+      "id": "brain-svc.curriculum",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/routes/curriculum.py",
+      "line": 93,
+      "store": "brain_states",
+      "trigger": "curriculum routes",
+      "fields": [
+        "curriculum_alignment"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner",
+      "idempotency": "row update",
+      "purpose": "curriculum alignment maintenance",
+      "classification": "canonical_owner",
+      "disposition": "keep"
+    },
+    {
+      "id": "brain-svc.clone_pipeline",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/services/clone_pipeline.py",
+      "line": 726,
+      "store": "brain_states",
+      "trigger": "clone job",
+      "fields": [
+        "* (INSERT)",
+        "version (UPDATE at 912)"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner",
+      "idempotency": "clone job id",
+      "purpose": "creates/regenerates the learner brain from the master template",
+      "classification": "canonical_owner",
+      "disposition": "keep"
+    },
+    {
+      "id": "brain-svc.master_brain",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/services/master_brain.py",
+      "line": 303,
+      "store": "brain_states",
+      "trigger": "master upgrade apply",
+      "fields": [
+        "mastery_levels",
+        "active_accommodations",
+        "active_tutors"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner (human-approved master upgrade)",
+      "idempotency": "main_brain_upgrade snapshot",
+      "purpose": "propagate an approved master-brain version",
+      "classification": "canonical_owner",
+      "disposition": "keep"
+    },
+    {
+      "id": "brain-svc.consolidation",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/services/consolidation.py",
+      "line": 227,
+      "store": "brain_states",
+      "trigger": "consolidation backfill (internal route)",
+      "fields": [
+        "consolidation fields"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner",
+      "idempotency": "backfill",
+      "purpose": "drift consolidation",
+      "classification": "migration_backfill",
+      "disposition": "keep"
+    },
+    {
+      "id": "brain-svc.inbox",
+      "service": "brain-svc",
+      "file": "services/brain-svc/src/brain_svc/services/inbox.py",
+      "line": 1,
+      "store": "brain_states + brain_state_commands",
+      "trigger": "POST /api/brain/inbox/commands (service identity only)",
+      "fields": [
+        "scaffold_levels",
+        "mastery_levels",
+        "active_accommodations",
+        "functioning_level_profile",
+        "sensory_profile",
+        "curriculum_alignment",
+        "state_seq"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "owner adjudication; canonical mastery mean supersedes session fold",
+      "idempotency": "unique idempotency_key; duplicate → stored verdict; ledger replay in observed order",
+      "purpose": "NEW (CC-08): the ONE adjudicated write path for non-owners",
+      "classification": "canonical_owner",
+      "disposition": "new"
+    },
+    {
+      "id": "mastery-svc.observe",
+      "service": "mastery-svc",
+      "file": "services/mastery-svc/src/mastery_svc/services/mastery_store.py",
+      "line": 75,
+      "store": "learner_skill_mastery, mastery_observations",
+      "trigger": "POST /api/mastery/observe (service/JWT)",
+      "fields": [
+        "p_mastery",
+        "theta",
+        "n_obs",
+        "independent_obs",
+        "supported_obs",
+        "access_barrier_count",
+        "last_evidence_at",
+        "recent_p",
+        "last_trend"
+      ],
+      "canonicalOwner": "mastery-svc",
+      "precedence": "owner (BKT/DKT)",
+      "idempotency": "event_id unique",
+      "purpose": "canonical per-skill mastery update",
+      "classification": "canonical_owner",
+      "disposition": "keep"
+    },
+    {
+      "id": "mastery-svc.intake",
+      "service": "mastery-svc",
+      "file": "services/mastery-svc/src/mastery_svc/services/observation_intake.py",
+      "line": 1,
+      "store": "learner_skill_mastery, mastery_observations, mastery_observation_intake",
+      "trigger": "POST /api/mastery/observations/intake (service identity only)",
+      "fields": [
+        "(via mastery_store.observe)",
+        "intake ledger"
+      ],
+      "canonicalOwner": "mastery-svc",
+      "precedence": "owner adjudication",
+      "idempotency": "observation_id=<session>:<attempt> unique + evidence_hash tamper check; per item event_id",
+      "purpose": "NEW (CC-08): versioned observation-batch intake with closed refusals",
+      "classification": "canonical_owner",
+      "disposition": "new"
+    },
+    {
+      "id": "mastery-svc.aggregate_sync",
+      "service": "mastery-svc",
+      "file": "services/mastery-svc/src/mastery_svc/services/aggregate.py",
+      "line": 84,
+      "store": "brain_states.mastery_levels (+ brain_state_snapshots mastery_threshold)",
+      "trigger": "after every accepted observation",
+      "fields": [
+        "mastery_levels[subject]",
+        "updated_at"
+      ],
+      "canonicalOwner": "brain-svc (row) / mastery-svc (content)",
+      "precedence": "canonical mean — wins over the session fold (brain inbox `superseded`)",
+      "idempotency": "recomputed mean (idempotent)",
+      "purpose": "per-subject projection refreshed from canonical rows",
+      "classification": "read_projection",
+      "disposition": "keep — gate enforces the statement sets mastery_levels only (mustOnlySet); NEEDS_HUMAN_DECISION whether to move it behind the brain inbox in a follow-up",
+      "needsHumanDecision": "whether to move this direct mastery_levels-only UPDATE behind the brain inbox (counted as the third NEEDS_HUMAN_DECISION item; classification stays read_projection)"
+    },
+    {
+      "id": "learning-svc.completion_rollup_fold",
+      "service": "learning-svc",
+      "file": "services/learning-svc/src/services/completion-rollup.ts",
+      "line": 214,
+      "store": "brain_states.mastery_levels",
+      "trigger": "POST /api/learning/sessions/:id/complete and lesson-shell /complete",
+      "fields": [
+        "mastery_levels[familySubject] (EWMA fold)"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "proposal only; owner replays ledger; canonical mean supersedes; only server-graded evidence may be proposed",
+      "idempotency": "brain-cmd:mastery-fold:<session>:<subject>",
+      "purpose": "family dashboard projection movement from session correctness",
+      "classification": "competing_authority",
+      "disposition": "REROUTED → brain.mastery_projection.fold command (outbox); no direct write remains (base: db.update(brainStates) at :239). Evidence source is a CLOSED vocabulary (server_verified | lesson_shell): client-claimed correctness (legacy correctAnswers/attemptedAnswers counts, advisory `correct` on items without an answer key, the beat-progress telemetry cursor) is XP/quality-only, is refused by the emitter (refusedReason client_claimed_source) and refused again by brain-svc (INVALID_PAYLOAD)"
+    },
+    {
+      "id": "learning-svc.lesson_shell_scaffold",
+      "service": "learning-svc",
+      "file": "services/learning-svc/src/routes/lesson-shell.ts",
+      "line": 2303,
+      "store": "brain_states.scaffold_levels",
+      "trigger": "POST /api/learning/lesson-shell/:id/complete",
+      "fields": [
+        "scaffold_levels"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "proposal only; owner replays ledger",
+      "idempotency": "brain-cmd:scaffold:<session>",
+      "purpose": "scaffold fading ladder",
+      "classification": "competing_authority",
+      "disposition": "REROUTED → brain.scaffold.apply_evidence command (outbox); base: db.update(brainStates).set({scaffoldLevels}) at :2303"
+    },
+    {
+      "id": "learning-svc.sessions_complete_client_mastery",
+      "service": "learning-svc",
+      "file": "services/learning-svc/src/routes/sessions.ts",
+      "line": 1174,
+      "store": "lesson_sessions.mastery_after, gradebook_entries, web_skill_masteries, recommendation signals",
+      "trigger": "POST /api/learning/sessions/:id/complete body.masteryUpdates",
+      "fields": [
+        "masteryAfter",
+        "masteryScore",
+        "web score",
+        "correctAnswers/attemptedAnswers (client-claimed, XP only)"
+      ],
+      "canonicalOwner": "mastery-svc (mastery) / learning-svc (projections)",
+      "precedence": "client value trusted (base)",
+      "idempotency": "none (base)",
+      "purpose": "client-supplied mastery persisted",
+      "classification": "competing_authority",
+      "disposition": "REMOVED → 400 CLIENT_MASTERY_REJECTED for any mastery key; mastery is derived ONLY from `verdict.verified` (items re-graded against the served answer keys). A legacy count-only body or a v2 body with only unverifiable items completes for XP/quality with NO fold, NO mastery_after movement, NO gradebook/web-store write and NO recommendation/BKT signal (sessions.client-mastery.test.ts MALICIOUS CLIENT cases); AIVO_LEGACY_COMPLETION_COUNTS=deny refuses the legacy body outright"
+    },
+    {
+      "id": "learning-svc.gradebook_update",
+      "service": "learning-svc",
+      "file": "services/learning-svc/src/routes/sessions.ts",
+      "line": 1491,
+      "store": "gradebook_entries",
+      "trigger": "POST /api/learning/gradebook/update",
+      "fields": [
+        "mastery_score",
+        "attempts_count",
+        "trend"
+      ],
+      "canonicalOwner": "learning-svc (projection)",
+      "precedence": "projection",
+      "idempotency": "upsert by learner+skill",
+      "purpose": "tutor-svc homework completion projection",
+      "classification": "read_projection",
+      "disposition": "RESTRICTED → service identity only: x-internal-service + x-service-token matching the SHARED @aivo/security secret (matchesInternalServiceToken; fails closed in production when unconfigured); 403 CLIENT_MASTERY_REJECTED otherwise"
+    },
+    {
+      "id": "learning-svc.sessions_complete_gradebook",
+      "service": "learning-svc",
+      "file": "services/learning-svc/src/routes/sessions.ts",
+      "line": 1339,
+      "store": "gradebook_entries",
+      "trigger": "session completion (server-derived)",
+      "fields": [
+        "mastery_score",
+        "attempts_count",
+        "trend"
+      ],
+      "canonicalOwner": "learning-svc (projection)",
+      "precedence": "projection of lesson_sessions.mastery_after",
+      "idempotency": "alreadyCompleted guard",
+      "purpose": "teacher gradebook",
+      "classification": "read_projection",
+      "disposition": "keep (now fed by server-derived values only)"
+    },
+    {
+      "id": "learning-svc.web_mastery_writer",
+      "service": "learning-svc",
+      "file": "services/learning-svc/src/services/web-mastery-writer.ts",
+      "line": 164,
+      "store": "web_skill_masteries, web_mastery_maps",
+      "trigger": "session completion",
+      "fields": [
+        "data.score",
+        "data.level",
+        "data.confidence"
+      ],
+      "canonicalOwner": "learning-svc (projection)",
+      "precedence": "projection (web EWMA)",
+      "idempotency": "deterministic surrogate id sm:<tenant>:<learner>:<skill> (delete+insert)",
+      "purpose": "web selection/path store",
+      "classification": "read_projection",
+      "disposition": "keep (server-derived inputs only)"
+    },
+    {
+      "id": "learning-svc.mastery_signal_emitter",
+      "service": "learning-svc",
+      "file": "services/learning-svc/src/services/mastery-signal-emitter.ts",
+      "line": 1,
+      "store": "adaptive_event_outbox (→ recommendation-svc /candidates, mastery-svc /observe, mastery-svc /observations/intake, brain-svc /inbox/commands)",
+      "trigger": "session completion",
+      "fields": [
+        "outbox rows"
+      ],
+      "canonicalOwner": "n/a (emitter)",
+      "precedence": "governed signal path",
+      "idempotency": "outbox idempotency keys",
+      "purpose": "EMITS governed signals; never writes owner tables",
+      "classification": "canonical_owner",
+      "disposition": "keep — confirmed EMITS, not writes (ledger HOLD note resolved)"
+    },
+    {
+      "id": "learning-svc.test_helpers",
+      "service": "learning-svc",
+      "file": "services/learning-svc/src/routes/test-helpers.ts",
+      "line": 252,
+      "store": "brain_states",
+      "trigger": "LEARNING_TEST_MODE fixture routes",
+      "fields": [
+        "* (INSERT)"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "n/a",
+      "idempotency": "converge-delete",
+      "purpose": "E2E fixture",
+      "classification": "test_fixture",
+      "disposition": "keep (env + token gated)"
+    },
+    {
+      "id": "recommendation-svc.apply_persistence",
+      "service": "recommendation-svc",
+      "file": "services/recommendation-svc/src/services/apply-persistence.ts",
+      "line": 568,
+      "store": "brain_states",
+      "trigger": "parent-approved recommendation apply",
+      "fields": [
+        "active_accommodations (list_add/list_remove)",
+        "functioning_level_profile (merge / nested list_add)",
+        "sensory_profile (merge)",
+        "curriculum_alignment (merge)",
+        "mastery_levels (mastery_nudge ±0.1, row scale)"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "human-approved effect; owner adjudicates (closed delta vocabulary, bounded scale-aware nudge, folds onto current row)",
+      "idempotency": "brain-cmd:recommendation-effect:<recommendationId>",
+      "purpose": "apply the approved effect",
+      "classification": "competing_authority",
+      "disposition": "REROUTED → brain.recommendation_effect.apply command in the SAME transaction (outbox) carrying DELTAS (effects[]: list_add / list_remove / merge / mastery_nudge) that brain-svc folds onto the row it locks — never a full-column replacement computed from this transaction's read (lost-update proof: test_two_effects_approved_before_either_is_delivered_both_land); mastery_nudge is bounded ±0.1 and applied in the stored leaf's scale (pct / fraction / nested map); the receipt's details.brainEffect is `pending` until the drain worker (brain-command-delivery.ts) records the owner's verdict — a 422 refusal flips it to `refused` and dead-letters the row. base: tx.update(brainStates) at :568"
+    },
+    {
+      "id": "family-svc.brain_approval",
+      "service": "family-svc",
+      "file": "services/family-svc/src/routes/brain-approval.ts",
+      "line": 137,
+      "store": "brain_states",
+      "trigger": "family-svc brain approval routes",
+      "fields": [
+        "approval_status (UPDATE :137)",
+        "* (INSERT :173)",
+        "body.masteryLevels read (:165)"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "competing with brain-svc /approve",
+      "idempotency": "canTeach short-circuit",
+      "purpose": "legacy web-path approval mirror",
+      "classification": "competing_authority",
+      "disposition": "HOLD",
+      "holdId": "CC-08-HOLD-FAMILY-BRAIN-APPROVAL"
+    },
+    {
+      "id": "family-svc.parent_mastery_amendment",
+      "service": "family-svc",
+      "file": "services/family-svc/src/routes/brain-approval.ts",
+      "line": 165,
+      "store": "brain_states.mastery_levels (via approval)",
+      "trigger": "parent review amendments (client body.masteryLevels)",
+      "fields": [
+        "mastery_levels"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "human gate (designed) but unbounded client value",
+      "idempotency": "n/a",
+      "purpose": "parent amends initial mastery during brain review",
+      "classification": "NEEDS_HUMAN_DECISION",
+      "disposition": "HOLD — decide whether parent amendments are bounded like the ±0.1 nudge and routed through brain-svc /amend",
+      "holdId": "CC-08-HOLD-FAMILY-PARENT-MASTERY-AMENDMENT"
+    },
+    {
+      "id": "family-svc.recommendation_effects",
+      "service": "family-svc",
+      "file": "services/family-svc/src/routes/recommendation-effects.ts",
+      "line": 169,
+      "store": "brain_states",
+      "trigger": "legacy recommendation effect handlers (family-svc)",
+      "fields": [
+        "active_accommodations",
+        "active_tutors",
+        "mastery_levels",
+        "functioning_level_profile",
+        "curriculum_alignment"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "competing with recommendation-svc v2 + brain inbox",
+      "idempotency": "brain_state_snapshots row",
+      "purpose": "legacy effect application",
+      "classification": "competing_authority",
+      "disposition": "HOLD",
+      "holdId": "CC-08-HOLD-FAMILY-RECOMMENDATION-EFFECTS"
+    },
+    {
+      "id": "assessment-svc.curriculum_alignment",
+      "service": "assessment-svc",
+      "file": "services/assessment-svc/src/services/curriculum-alignment.ts",
+      "line": 199,
+      "store": "brain_states.curriculum_alignment",
+      "trigger": "baseline finalize / placement",
+      "fields": [
+        "curriculum_alignment"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "competing (placement authority is assessment-svc, row owner is brain-svc)",
+      "idempotency": "latest-row update",
+      "purpose": "placement visible to learning-svc immediately",
+      "classification": "competing_authority",
+      "disposition": "HOLD",
+      "holdId": "CC-08-HOLD-ASSESSMENT-CURRICULUM-ALIGNMENT"
+    },
+    {
+      "id": "assessment-svc.baseline_anchor_rows",
+      "service": "assessment-svc",
+      "file": "services/assessment-svc/src/services/baseline-finalizer.ts",
+      "line": 490,
+      "store": "learner_skill_mastery",
+      "trigger": "baseline finalize",
+      "fields": [
+        "baseline:<subject> rows (p_mastery, theta, model_version=baseline-v2)"
+      ],
+      "canonicalOwner": "mastery-svc",
+      "precedence": "designed seam (GL-A6-7 θ reconciliation)",
+      "idempotency": "tx insert",
+      "purpose": "seed KT anchors from baseline θ",
+      "classification": "NEEDS_HUMAN_DECISION",
+      "disposition": "HOLD — intake endpoint for baseline anchors vs. keep as documented seed seam",
+      "holdId": "CC-08-HOLD-BASELINE-ANCHOR-ROWS"
+    },
+    {
+      "id": "tutor-svc.session_complete_client_mastery",
+      "service": "tutor-svc",
+      "file": "services/tutor-svc/src/routes/chat.ts",
+      "line": 638,
+      "store": "tutor_sessions.mastery_updates (+ XP signals)",
+      "trigger": "POST /api/tutor/session/:id/complete body.masteryUpdates",
+      "fields": [
+        "mastery_updates"
+      ],
+      "canonicalOwner": "mastery-svc",
+      "precedence": "client value trusted",
+      "idempotency": "none",
+      "purpose": "tutor session summary",
+      "classification": "competing_authority",
+      "disposition": "HOLD — derive from tutor-svc's own graded turns; refuse client masteryUpdates",
+      "holdId": "CC-08-HOLD-TUTOR-SESSION-COMPLETE-MASTERY"
+    },
+    {
+      "id": "tutor-svc.agent_supplemental_mastery",
+      "service": "tutor-svc",
+      "file": "services/tutor-svc/src/routes/agentSession.ts",
+      "line": 361,
+      "store": "gradebook_entries",
+      "trigger": "agent supplemental mastery (bounded delta)",
+      "fields": [
+        "mastery_score"
+      ],
+      "canonicalOwner": "learning-svc (projection)",
+      "precedence": "projection nudge (never creates truth)",
+      "idempotency": "existing row only",
+      "purpose": "tutor agent supplemental evidence",
+      "classification": "read_projection",
+      "disposition": "keep (projection; outside remit)"
+    },
+    {
+      "id": "tutor-svc.homework_gradebook",
+      "service": "tutor-svc",
+      "file": "services/tutor-svc/src/routes/homework.ts",
+      "line": 289,
+      "store": "gradebook_entries (via learning-svc /gradebook/update)",
+      "trigger": "homework session complete (server-derived completionQuality)",
+      "fields": [
+        "mastery_score=completionQuality*100"
+      ],
+      "canonicalOwner": "learning-svc (projection)",
+      "precedence": "projection",
+      "idempotency": "upsert",
+      "purpose": "homework projection into gradebook",
+      "classification": "read_projection",
+      "disposition": "keep (service identity call; server-derived)"
+    },
+    {
+      "id": "homework-svc.session_completed_event",
+      "service": "homework-svc",
+      "file": "services/homework-svc/src/lib/homework-events.ts",
+      "line": 219,
+      "store": "event: homework.session.completed (masteryUpdates=computeMasteryUpdates(problems))",
+      "trigger": "homework session close",
+      "fields": [
+        "masteryUpdates (server-derived per-skill ratios)"
+      ],
+      "canonicalOwner": "n/a (event)",
+      "precedence": "server-derived",
+      "idempotency": "event id",
+      "purpose": "event seam for consumers",
+      "classification": "canonical_owner",
+      "disposition": "keep (server-derived; consumer is the web write-back HOLD)"
+    },
+    {
+      "id": "apps-web.homeworkEvents",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/services/homework/homeworkEvents.ts",
+      "line": 88,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "masteryLevels (absolute set)"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "homework write-back into web-local brain mirror + MASTERY_UPDATED → IEP progress",
+      "classification": "competing_authority",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-HOMEWORK-WRITEBACK"
+    },
+    {
+      "id": "apps-web.service",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/services/special-needs/service.ts",
+      "line": 64,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "masteryLevels.reading (+0.04)"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "dyslexia blend nudge",
+      "classification": "competing_authority",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-SPECIAL-NEEDS"
+    },
+    {
+      "id": "apps-web.store",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/services/lesson-shell/store.ts",
+      "line": 766,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "masteryLevels (EWMA)"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "web lesson-shell fold (self-contained topology)",
+      "classification": "competing_authority",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-LESSON-SHELL-FOLD"
+    },
+    {
+      "id": "apps-web.patches",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/services/iep/patches.ts",
+      "line": 469,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "accommodations/tutors/version"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "IEP patch apply",
+      "classification": "competing_authority",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-IEP-PATCHES"
+    },
+    {
+      "id": "apps-web.saga",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/services/iep/saga.ts",
+      "line": 405,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "masteryLevels/accommodations/sensoryProfile (restore)"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "IEP saga rollback",
+      "classification": "competing_authority",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-IEP-SAGA"
+    },
+    {
+      "id": "apps-web.orchestrator",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/brain/orchestrator.ts",
+      "line": 226,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "masteryLevels (per-turn nudge)"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "per-turn nudge (documented web-local topology note)",
+      "classification": "cache",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-ORCHESTRATOR-NUDGE"
+    },
+    {
+      "id": "apps-web.admin",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/services/brain/admin.ts",
+      "line": 125,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "version"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "admin version bump",
+      "classification": "competing_authority",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-BRAIN-ADMIN"
+    },
+    {
+      "id": "apps-web.clone",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/services/brain/clone.ts",
+      "line": 119,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "approvalStatus/version/profile fields"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "clone/regenerate behind AIVO_BRAIN_CANONICAL_WRITES",
+      "classification": "competing_authority",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-BRAIN-CLONE"
+    },
+    {
+      "id": "apps-web.cloneEvents",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/services/brain/cloneEvents.ts",
+      "line": 183,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "* (INSERT)"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "clone event insert",
+      "classification": "competing_authority",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-BRAIN-CLONE-EVENTS"
+    },
+    {
+      "id": "apps-web.dataRights",
+      "service": "apps/web (server)",
+      "file": "apps/web/src/server/services/compliance/dataRights.ts",
+      "line": 108,
+      "store": "web-local brain_states mirror (apps/web/src/server/db/schema/brain.ts)",
+      "trigger": "web server path",
+      "fields": [
+        "(DELETE)"
+      ],
+      "canonicalOwner": "brain-svc (shared row) / apps/web (local mirror; CC-06 owns apps/web/src/server/brain/**)",
+      "precedence": "mirror; canonical brain-svc lifecycle behind AIVO_BRAIN_CANONICAL_WRITES",
+      "idempotency": "varies (absolute sets are replay-safe)",
+      "purpose": "data-rights erasure of the mirror row",
+      "classification": "canonical_owner",
+      "disposition": "HOLD (CC-06 decision: retire mirror writes or keep as web-local cache never shared-DB)",
+      "holdId": "CC-08-HOLD-WEB-DATA-RIGHTS-ERASE"
+    },
+    {
+      "id": "packages-db.seed_demo",
+      "service": "packages/db",
+      "file": "packages/db/src/seed-demo.ts",
+      "line": 220,
+      "store": "brain_states",
+      "trigger": "demo seed",
+      "fields": [
+        "* (INSERT)"
+      ],
+      "canonicalOwner": "brain-svc",
+      "precedence": "n/a",
+      "idempotency": "seed",
+      "purpose": "demo data",
+      "classification": "migration_backfill",
+      "disposition": "keep (never production)"
+    },
+    {
+      "id": "apps-web.seed",
+      "service": "apps/web",
+      "file": "apps/web/src/server/db/seed.ts",
+      "line": 119,
+      "store": "web-local brain_states",
+      "trigger": "dev seed",
+      "fields": [
+        "* (INSERT)"
+      ],
+      "canonicalOwner": "apps/web local",
+      "precedence": "n/a",
+      "idempotency": "seed",
+      "purpose": "dev data",
+      "classification": "migration_backfill",
+      "disposition": "keep (never production)"
+    },
+    {
+      "id": "api-client.complete_session_schema",
+      "service": "packages/api-client",
+      "file": "packages/api-client/src/learning/schemas.ts",
+      "line": 111,
+      "store": "(typed client contract) POST /api/learning/sessions/:id/complete",
+      "trigger": "generated client",
+      "fields": [
+        "masteryUpdates: z.record(z.number()).optional()"
+      ],
+      "canonicalOwner": "learning-svc contract",
+      "precedence": "stale client contract",
+      "idempotency": "n/a",
+      "purpose": "advertises masteryUpdates the server now refuses (400 CLIENT_MASTERY_REJECTED)",
+      "classification": "competing_authority",
+      "disposition": "HOLD — outside CC-08 assigned areas; orchestratorActions requests removal of masteryUpdates from the api-client schema",
+      "holdId": "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES"
+    },
+    {
+      "id": "api-client.legacy_client_type",
+      "service": "packages/api-client",
+      "file": "packages/api-client/src/learning-svc.ts",
+      "line": 613,
+      "store": "(typed client contract) POST /api/learning/sessions/:id/complete",
+      "trigger": "legacy generated client type",
+      "fields": [
+        "masteryUpdates?: { ... }"
+      ],
+      "canonicalOwner": "learning-svc contract",
+      "precedence": "stale client contract",
+      "idempotency": "n/a",
+      "purpose": "advertises masteryUpdates the server now refuses (400 CLIENT_MASTERY_REJECTED)",
+      "classification": "competing_authority",
+      "disposition": "HOLD — outside CC-08 assigned areas; orchestratorActions requests removal (same change as api-client.complete_session_schema); gate rule client_schema_mastery ratchets it",
+      "holdId": "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES-LEGACY"
+    }
+  ],
+  "masteryEvidenceSources": {
+    "accepted": [
+      "server_verified",
+      "lesson_shell"
+    ],
+    "refused": [
+      "body",
+      "client_reported",
+      "beat_progress",
+      "session",
+      "(missing)"
+    ],
+    "enforcedAt": [
+      "services/learning-svc/src/services/brain-command-emitter.ts (isMasteryEvidenceSource)",
+      "services/learning-svc/src/services/completion-rollup.ts (proposeSessionMasteryToBrainState)",
+      "services/brain-svc/src/brain_svc/services/inbox.py (MASTERY_FOLD_SOURCES)"
+    ]
+  }
+}

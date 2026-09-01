@@ -1,0 +1,145 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.4.0/LessonCompletionObservation.schema.json",
+  "contractVersion": "1.4.0",
+  "$ref": "#/definitions/LessonCompletionObservation",
+  "definitions": {
+    "LessonCompletionObservation": {
+      "type": "object",
+      "properties": {
+        "contractVersion": {
+          "type": "string",
+          "const": "2"
+        },
+        "attemptId": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 128
+        },
+        "sessionId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "learnerId": {
+          "$ref": "#/definitions/LessonCompletionObservation/properties/sessionId"
+        },
+        "tenantId": {
+          "$ref": "#/definitions/LessonCompletionObservation/properties/sessionId"
+        },
+        "contentVersion": {
+          "type": "string",
+          "pattern": "^cv1:[0-9a-f]{64}$"
+        },
+        "curriculumVersionId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LessonCompletionObservation/properties/sessionId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "skillGraphVersion": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "timings": {
+          "type": "object",
+          "properties": {
+            "startedAt": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+            },
+            "completedAt": {
+              "$ref": "#/definitions/LessonCompletionObservation/properties/timings/properties/startedAt"
+            },
+            "activeMs": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 43200000
+            }
+          },
+          "required": [
+            "startedAt",
+            "completedAt",
+            "activeMs"
+          ],
+          "additionalProperties": false
+        },
+        "observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "itemId": {
+                "$ref": "#/definitions/LessonCompletionObservation/properties/sessionId"
+              },
+              "skillId": {
+                "$ref": "#/definitions/LessonCompletionObservation/properties/sessionId"
+              },
+              "responseKind": {
+                "type": "string",
+                "enum": [
+                  "choice",
+                  "math",
+                  "number_line",
+                  "free_text",
+                  "voice",
+                  "scratch_pad",
+                  "none"
+                ]
+              },
+              "responseKey": {
+                "type": "string",
+                "maxLength": 256
+              },
+              "correct": {
+                "type": "boolean"
+              },
+              "responseMs": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 21600000
+              },
+              "capturedAt": {
+                "$ref": "#/definitions/LessonCompletionObservation/properties/timings/properties/startedAt"
+              },
+              "supported": {
+                "type": "boolean"
+              },
+              "hintsUsed": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              }
+            },
+            "required": [
+              "itemId",
+              "responseKind",
+              "responseMs",
+              "capturedAt"
+            ],
+            "additionalProperties": false
+          },
+          "maxItems": 500
+        },
+        "evidenceHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "contractVersion",
+        "attemptId",
+        "sessionId",
+        "contentVersion",
+        "timings",
+        "observations",
+        "evidenceHash"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}
