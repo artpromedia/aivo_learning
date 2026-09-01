@@ -1,0 +1,22 @@
+# CC-05 — model-serving-svc gateway: auth mode + trust document mount.
+# Phase 2 posture shown (dual with a sunset); Phase 3 sets identity and drops the sunset.
+env:
+  MODEL_SERVING_AUTH_MODE: "dual"
+  MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC: "2026-10-01T00:00:00Z"
+  MODEL_SERVING_WORKLOAD_TRUST_FILE: /var/run/aivo/workload-trust/trust.json
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+  - name: cache
+    mountPath: /home/nodejs/.cache
+  - name: workload-trust
+    mountPath: /var/run/aivo/workload-trust
+    readOnly: true
+volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: cache
+    emptyDir: {}
+  - name: workload-trust
+    configMap:
+      name: model-serving-workload-trust

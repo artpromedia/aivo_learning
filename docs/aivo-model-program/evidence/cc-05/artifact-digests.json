@@ -1,0 +1,125 @@
+{
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "branch": "claude/implement-prompts-2uba3c",
+  "mission": "CC-05",
+  "revision": "independent-review fixes (P1 x4, P2 x4)",
+  "generatedAtUtc": "2026-09-01T21:56:32Z",
+  "fileDigests": {
+    "services/model-serving-svc/src/model_serving_svc/workload_identity.py": "sha256:ec9a99e296ab57da25e8e322ce56652b91732a67bf19bd87f15ab012ee5b3423",
+    "services/model-serving-svc/src/model_serving_svc/jws_verify.py": "sha256:da350a189ff4518563c512b08244fd4d4694fc6082a6a015a28f7087e15cc017",
+    "services/model-serving-svc/src/model_serving_svc/kill_switch.py": "sha256:17630996dbf715fa466fc67aa8221c6073939e745f363a8b61073e4a781b7f54",
+    "services/model-serving-svc/src/model_serving_svc/shared_state.py": "sha256:2ab829f185ca475f2134a952f77548d20eb499f035f3e44fc8d59450866096ee",
+    "services/model-serving-svc/tests/workload_identity_testkit.py": "sha256:c1c0e472d9c6a68e5e4bbf0e369cd3a8911a1bd532c31ee72c38bc55e6be4e22",
+    "services/model-serving-svc/tests/test_workload_identity.py": "sha256:d48d64c32b1b4073bbfd5d09bc00a18956a38c747fcf5bc007321b5ed4d53cdd",
+    "services/model-serving-svc/tests/test_auth_negative_suite.py": "sha256:180f4a69149ce0be1fccc4b20b9f9c4b88ce9fc0b66d6ae676beee5331ac2f40",
+    "services/model-serving-svc/tests/test_shared_state_db.py": "sha256:a9b7cb2f5c7db97e39821c2cbc78f9c2572e40c4ef0960395aee275a60650efd",
+    "services/model-serving-svc/tests/test_shared_state_ddl.py": "sha256:06ae29678e2177164b990e6215b9ba2fb386d7d2f50bdea239a08ce186235e44",
+    "services/ai-svc/tests/test_self_hosted_workload_identity.py": "sha256:f9791e1222fe45ad5181262f9094e506880e4d50cc2d496fef7b293adeacd7df",
+    "ml/tests/test_campaign_client_auth.py": "sha256:f0f6257dd626b80b7d458db9f28aa909f505a80fe90e807f7dd1fbf8597ca2be",
+    "docs/aivo-model-program/evidence/cc-05/verification.md": "sha256:77b97dd7938ad44f73505ddedd8c67d1f6b7bdc5d33c038852df0ea13e56994c",
+    "docs/aivo-model-program/evidence/cc-05/auth-negative-suite.json": "sha256:ab207f4944bad7dfa3b0ca680905be3ad324c19d56a45d1d3603fc219d5f5e0e",
+    "docs/aivo-model-program/evidence/cc-05/scopes.json": "sha256:a795b4c6919f1d73acc5f04d0271a18a8bd8d7bea8e674a2964c6b03c6da2560",
+    "docs/aivo-model-program/evidence/cc-05/sql/0258_model_serving_shared_state.sql": "sha256:9b24f02e369b2c0c225727cba51e3c4362156822b21472a8ad6c09b6dd21badc",
+    "docs/aivo-model-program/evidence/cc-05/sql/0258_model_serving_shared_state.down.sql": "sha256:56d52d854926351381b5d8cd7a8445fba6c2191091a0516480339bbb744bbde5",
+    "docs/aivo-model-program/evidence/cc-05/k8s/render-validation.md": "sha256:e9bc5d7012e0ddeec8cc5fe04928a595034c763d034e1cf5b7b89d0ba3e606aa",
+    "docs/aivo-model-program/evidence/cc-05/k8s/ai-svc.values.cc05.yaml": "sha256:be9e1b1955b01082a65275924ddf889e1dc449559bd1d0ae94f71cd046742b92",
+    "docs/aivo-model-program/evidence/cc-05/k8s/model-serving-svc.values.cc05.yaml": "sha256:6c260095fde5761f08326bb1908c872aa99b1e62cb419b3510da70e7e6dc8abb",
+    "docs/aivo-model-program/evidence/cc-05/k8s/model-serving-workload-trust.configmap.example.yaml": "sha256:2bedc58a88f14d986f8c19953a622dd5708b3b6551137835389d74c12cba580f",
+    "docs/aivo-model-program/evidence/cc-05/k8s/training-campaign-job.cc05.yaml": "sha256:3a8a4c4b638d88c1ab06750492d47e55697e4a608903b73109b5e61292f401f9",
+    "docs/aivo-model-program/evidence/cc-05/k8s/platform-admin.cc05.patch.yaml": "sha256:27403052c54ec7dec5d2352d353fd58ab45e4b3f19a45d5f7876d5254d34c407",
+    "services/model-serving-svc/src/model_serving_svc/routes/invoke.py": "sha256:774f41c2215249358ddbf70e82175c60c7a0608099a8ddcafe0d88586650bc6f",
+    "services/model-serving-svc/src/model_serving_svc/routes/deployments.py": "sha256:a38ff43edea35c0b7b9c6f4b54d9c44c539383e61174a0428fb606d3c2b22d66",
+    "services/model-serving-svc/src/model_serving_svc/routes/model_program.py": "sha256:1037542f7043492eac5b25774c6e75aa55a5605962e0e99497debc535230c5a2",
+    "services/model-serving-svc/src/model_serving_svc/routes/readiness.py": "sha256:b57d6c1e99faa7008e56677e04a5aa3ee770f63a67dabf79e42bb7734669102e",
+    "services/model-serving-svc/src/model_serving_svc/main.py": "sha256:6fd5bee750036124a0329d8d79e0a329fae62cbc558b4ac6959ea4efa62a3a15",
+    "services/model-serving-svc/src/model_serving_svc/config_validator.py": "sha256:c5425bda355c07542782749078f31f52fac8d7d0aed8df24b7c4a9dc94c20cfe",
+    "services/model-serving-svc/tests/test_config_validator.py": "sha256:214990a6b7dc3798f73e3b606294f4d58311a4a8b62d2c5685ad5be2e969ee4b",
+    "services/ai-svc/src/ai_svc/services/self_hosted_route.py": "sha256:8fb40071403dfc189941e6c9e00a4e79976806a00a7ead408a56802cbe14f035",
+    "ml/src/aivo_ml/campaign.py": "sha256:2cedbea565b4947fd6c900c24e6f4c1c2df6cefc8c43fc0cc7aec3a051f8126c",
+    "docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md": "sha256:d2cfec264e5cf5281893ef214e398838e29549cd611db79fcaa966f3075e5255"
+  },
+  "createdFiles": [
+    "services/model-serving-svc/src/model_serving_svc/workload_identity.py",
+    "services/model-serving-svc/src/model_serving_svc/jws_verify.py",
+    "services/model-serving-svc/src/model_serving_svc/kill_switch.py",
+    "services/model-serving-svc/src/model_serving_svc/shared_state.py",
+    "services/model-serving-svc/tests/workload_identity_testkit.py",
+    "services/model-serving-svc/tests/test_workload_identity.py",
+    "services/model-serving-svc/tests/test_auth_negative_suite.py",
+    "services/model-serving-svc/tests/test_shared_state_db.py",
+    "services/model-serving-svc/tests/test_shared_state_ddl.py",
+    "services/ai-svc/tests/test_self_hosted_workload_identity.py",
+    "ml/tests/test_campaign_client_auth.py",
+    "docs/aivo-model-program/evidence/cc-05/verification.md",
+    "docs/aivo-model-program/evidence/cc-05/auth-negative-suite.json",
+    "docs/aivo-model-program/evidence/cc-05/scopes.json",
+    "docs/aivo-model-program/evidence/cc-05/sql/0258_model_serving_shared_state.sql",
+    "docs/aivo-model-program/evidence/cc-05/sql/0258_model_serving_shared_state.down.sql",
+    "docs/aivo-model-program/evidence/cc-05/k8s/render-validation.md",
+    "docs/aivo-model-program/evidence/cc-05/k8s/ai-svc.values.cc05.yaml",
+    "docs/aivo-model-program/evidence/cc-05/k8s/model-serving-svc.values.cc05.yaml",
+    "docs/aivo-model-program/evidence/cc-05/k8s/model-serving-workload-trust.configmap.example.yaml",
+    "docs/aivo-model-program/evidence/cc-05/k8s/training-campaign-job.cc05.yaml",
+    "docs/aivo-model-program/evidence/cc-05/k8s/platform-admin.cc05.patch.yaml"
+  ],
+  "modifiedFiles": [
+    "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+    "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
+    "services/model-serving-svc/src/model_serving_svc/routes/model_program.py",
+    "services/model-serving-svc/src/model_serving_svc/routes/readiness.py",
+    "services/model-serving-svc/src/model_serving_svc/main.py",
+    "services/model-serving-svc/src/model_serving_svc/config_validator.py",
+    "services/model-serving-svc/tests/test_config_validator.py",
+    "services/ai-svc/src/ai_svc/services/self_hosted_route.py",
+    "ml/src/aivo_ml/campaign.py",
+    "docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md"
+  ],
+  "sharedFileNote": "services/model-serving-svc/src/model_serving_svc/main.py also carries CC-11's concurrent hunks (source_cards import + include_router); CC-05's hunk is the health() body (killSwitch + authMode + sharedState). Digest above is of the file as found at generation time.",
+  "contentDigests": {
+    "exampleTrustDocumentCanonicalJson": "sha256:84b05ad2281ff3bbec1ac29b2852c8c2dd1f2476a329c3af92c20f98311c16c5",
+    "fullSuiteNoDbJunitXml": "sha256:f57ad46ec2f97897c08d70abaa989bb3d7007d52488e649f662ea8f63880a4ea",
+    "fullSuiteDbJunitXml": "sha256:d1cc634d87e9667398491310e20f5eea4c2cb1f86d9da57085c9ec31d52d8ee0",
+    "migrationForwardSql": "sha256:9b24f02e369b2c0c225727cba51e3c4362156822b21472a8ad6c09b6dd21badc",
+    "migrationDownSql": "sha256:56d52d854926351381b5d8cd7a8445fba6c2191091a0516480339bbb744bbde5"
+  },
+  "testTotals": {
+    "model-serving CC-05 suites (no DB: test_workload_identity + test_auth_negative_suite + test_config_validator + test_shared_state_ddl)": {
+      "passed": 170,
+      "failed": 0,
+      "skipped": 0
+    },
+    "model-serving test_shared_state_db (PostgreSQL)": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    "model-serving full (no DB)": {
+      "passed": 350,
+      "failed": 0,
+      "skipped": 64
+    },
+    "model-serving full (DATABASE_URL=aivo_cc05_registry)": {
+      "passed": 398,
+      "failed": 16,
+      "skipped": 0,
+      "note": "all 16 failures are CC-11's tests/test_source_cards_api.py (source-card-contract-module-unavailable); 0 CC-05-owned failures"
+    },
+    "auth-negative-suite.json": {
+      "passed": 135,
+      "failed": 0,
+      "skipped": 0,
+      "categories": 23,
+      "missing": 0
+    },
+    "ai-svc bounded": {
+      "passed": 40,
+      "failed": 0,
+      "skipped": 0
+    },
+    "ml": {
+      "passed": 11,
+      "failed": 0,
+      "skipped": 0
+    }
+  }
+}

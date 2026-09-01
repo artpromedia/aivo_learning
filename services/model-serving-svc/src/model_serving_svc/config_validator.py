@@ -44,13 +44,34 @@ Conditions checked (all P0):
 Conditions 5 and 6 also live in `contracts.validate_binding` (registration
 time); repeating them here catches a row that reached the table before a gate
 was tightened, or a binding activated by a path that bypassed registration.
+
+Production authentication (CC-05, `workload_identity.py`) — conditions 8-11
+and 13 are evaluated ONLY when the environment is production (a static dev
+token is legitimate locally); 12 whenever a trust document is configured:
+
+  8. PROD-AUTH-STATIC — `MODEL_SERVING_AUTH_MODE` is `static` or unset, so the
+     shared `INTERNAL_SERVICE_TOKEN` would be the sole production auth control.
+  9. PROD-AUTH-MODE-UNKNOWN — the auth mode is not static/dual/identity.
+ 10. PROD-AUTH-DUAL-SUNSET — `dual` mode without a parseable, timezone-aware
+     `MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC`, or one more than 30 days out:
+     the dual-accept window is timed by construction.
+ 11. PROD-AUTH-TRUST-UNCONFIGURED — `dual`/`identity` mode with neither
+     `MODEL_SERVING_WORKLOAD_TRUST_FILE` nor `MODEL_SERVING_WORKLOAD_TRUST_JSON`.
+ 12. PROD-AUTH-TRUST-INVALID — the trust document is unparsable/unsafe, or (in
+     production) an issuer's JWKS file cannot be read and parsed at boot.
+ 13. PROD-AUTH-SHARED-STATE — `dual`/`identity` mode without `DATABASE_URL`:
+     consumed single-use assertions and the runtime kill switch live in the
+     registry (`shared_state.py`) so every replica converges; without it they
+     are per-process, which a 3..20-replica production gateway may not run.
 """
+
 from __future__ import annotations
 
 import json
 import os
 import re
 import sys
+import time
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from typing import Any
@@ -291,19 +312,129 @@ def _check_bindings(bindings: Iterable[dict]) -> list[Violation]:
     return out
 
 
+def _check_auth(env: dict[str, str], now: float | None = None) -> list[Violation]:
+    """CC-05: the production authentication posture (conditions 8-13)."""
+    from model_serving_svc import workload_identity as wi
+    from model_serving_svc.jws_verify import JwkError, parse_jwks
+
+    out: list[Violation] = []
+    current = time.time() if now is None else now
+    mode = wi.auth_mode(env)
+    raw_mode = env.get(wi.AUTH_MODE_ENV, "")
+    production = is_production(env)
+    if production:
+        if mode not in wi.AUTH_MODES:
+            out.append(
+                Violation(
+                    code="PROD-AUTH-MODE-UNKNOWN",
+                    message="the model-plane auth mode is not one of static/dual/identity",
+                    detail=f"{wi.AUTH_MODE_ENV}={raw_mode!r}",
+                )
+            )
+        elif mode == "static":
+            out.append(
+                Violation(
+                    code="PROD-AUTH-STATIC",
+                    message="the static shared service token would be the sole production auth control",
+                    detail=f"{wi.AUTH_MODE_ENV}={raw_mode!r} (unset means static); set dual with a "
+                    f"{wi.SUNSET_ENV} during migration, or identity after cutover "
+                    "(docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md)",
+                )
+            )
+        elif mode == "dual":
+            sunset = wi.parse_sunset(env.get(wi.SUNSET_ENV))
+            if sunset is None:
+                out.append(
+                    Violation(
+                        code="PROD-AUTH-DUAL-SUNSET",
+                        message="dual-accept mode in production has no valid static-token sunset",
+                        detail=f"{wi.SUNSET_ENV}={env.get(wi.SUNSET_ENV, '')!r} must be an ISO-8601 "
+                        "timestamp with a timezone (e.g. 2026-10-01T00:00:00Z)",
+                    )
+                )
+            elif sunset.timestamp() > current + wi.MAX_DUAL_WINDOW_DAYS * 86400:
+                out.append(
+                    Violation(
+                        code="PROD-AUTH-DUAL-SUNSET",
+                        message="the dual-accept window exceeds the maximum migration window",
+                        detail=f"{wi.SUNSET_ENV}={env.get(wi.SUNSET_ENV, '')!r} is more than "
+                        f"{wi.MAX_DUAL_WINDOW_DAYS} days out",
+                    )
+                )
+        if mode in ("dual", "identity") and not wi.trust_configured(env):
+            out.append(
+                Violation(
+                    code="PROD-AUTH-TRUST-UNCONFIGURED",
+                    message="workload identity is enabled but no trust document is configured",
+                    detail=f"set {wi.TRUST_FILE_ENV} (mounted trust document) or {wi.TRUST_JSON_ENV}",
+                )
+            )
+        if mode in ("dual", "identity") and not env.get("DATABASE_URL", "").strip():
+            out.append(
+                Violation(
+                    code="PROD-AUTH-SHARED-STATE",
+                    message="workload identity is enabled but the gateway has no registry for "
+                    "cross-replica state",
+                    detail="DATABASE_URL is unset: consumed single-use assertions and the runtime "
+                    "kill switch would be per-process (model_serving_consumed_jti / "
+                    "model_serving_kill_switch, shared_state.py); a multi-replica production "
+                    "gateway may not run that way",
+                )
+            )
+    if wi.trust_configured(env):
+        try:
+            trust = wi.load_trust_document(env)
+        except wi.TrustConfigError as exc:
+            out.append(
+                Violation(
+                    code="PROD-AUTH-TRUST-INVALID",
+                    message="the workload trust document is unparsable or unsafe",
+                    detail="; ".join(exc.problems),
+                )
+            )
+        else:
+            if production and trust is not None:
+                for cfg in trust.issuers.values():
+                    if not cfg.jwks_file:
+                        continue
+                    try:
+                        with open(cfg.jwks_file, encoding="utf-8") as handle:
+                            keys = parse_jwks(json.load(handle))
+                    except (OSError, ValueError, JwkError) as exc:
+                        out.append(
+                            Violation(
+                                code="PROD-AUTH-TRUST-INVALID",
+                                message="an issuer's JWKS file cannot be loaded at boot",
+                                detail=f"issuer {cfg.issuer!r} jwksFile={cfg.jwks_file!r}: "
+                                f"{type(exc).__name__}",
+                            )
+                        )
+                        continue
+                    if not keys:
+                        out.append(
+                            Violation(
+                                code="PROD-AUTH-TRUST-INVALID",
+                                message="an issuer's JWKS file holds no signature keys",
+                                detail=f"issuer {cfg.issuer!r} jwksFile={cfg.jwks_file!r}",
+                            )
+                        )
+    return out
+
+
 # ── Public API ────────────────────────────────────────────────────────────
 
 
 def validate_production_config(
     env: dict[str, str] | None = None,
     bindings: Iterable[dict] | None = None,
+    now: float | None = None,
 ) -> list[Violation]:
     """Return every fail-closed violation in the current configuration.
 
     `bindings` are the ACTIVE deployment bindings the caller wishes to check
     (each a dict shaped like a `ModelDeploymentBinding`). Passing an empty
     list checks only the environment; passing the live active bindings checks
-    the registry state too.
+    the registry state too. `now` pins the clock for the timed auth checks.
     """
     env = _env(env)
     bindings = list(bindings or [])
@@ -314,19 +445,21 @@ def validate_production_config(
     violations.extend(_check_dynamic_lora(env))
     violations.extend(_check_per_entity_adapter(env, bindings))
     violations.extend(_check_bindings(bindings))
+    violations.extend(_check_auth(env, now))
     return violations
 
 
 def assert_production_safe(
     env: dict[str, str] | None = None,
     bindings: Iterable[dict] | None = None,
+    now: float | None = None,
 ) -> list[Violation]:
     """Fail closed in production. Returns the (possibly empty) violation list
     so a non-production caller can still surface findings; raises
     `ProductionConfigError` when running in production AND any violation
     exists."""
     env = _env(env)
-    violations = validate_production_config(env, bindings)
+    violations = validate_production_config(env, bindings, now)
     if violations and is_production(env):
         raise ProductionConfigError(violations)
     return violations
@@ -351,8 +484,69 @@ def _load_bindings_arg(argv: list[str]) -> list[dict]:
 
 # ── Self-test (mutation-proof, house auditor pattern) ─────────────────────
 
+# A syntactically valid trust document (no file is read at parse time).
+_SELF_TEST_TRUST = json.dumps(
+    {
+        "issuers": [
+            {
+                "issuer": "https://kubernetes.default.svc.cluster.local",
+                "jwksUrl": "https://kubernetes.default.svc/openid/v1/jwks",
+            }
+        ],
+        "grants": [
+            {
+                "issuer": "https://kubernetes.default.svc.cluster.local",
+                "subject": "system:serviceaccount:aivo-prod:ai-svc",
+                "scopes": ["invoke"],
+            }
+        ],
+    }
+)
+
 _SELF_TEST_CASES: list[tuple[str, dict[str, Any]]] = [
-    ("HOSTED-ENDPOINT", {"env": {"AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL": "https://api.openai.com/v1"}}),
+    ("PROD-AUTH-STATIC", {"env": {"AIVO_ENV": "production"}}),
+    (
+        "PROD-AUTH-MODE-UNKNOWN",
+        {"env": {"AIVO_ENV": "production", "MODEL_SERVING_AUTH_MODE": "bogus"}},
+    ),
+    (
+        "PROD-AUTH-DUAL-SUNSET",
+        {
+            "env": {
+                "AIVO_ENV": "production",
+                "MODEL_SERVING_AUTH_MODE": "dual",
+                "MODEL_SERVING_WORKLOAD_TRUST_JSON": _SELF_TEST_TRUST,
+            }
+        },
+    ),
+    (
+        "PROD-AUTH-TRUST-UNCONFIGURED",
+        {"env": {"AIVO_ENV": "production", "MODEL_SERVING_AUTH_MODE": "identity"}},
+    ),
+    (
+        "PROD-AUTH-SHARED-STATE",
+        {
+            "env": {
+                "AIVO_ENV": "production",
+                "MODEL_SERVING_AUTH_MODE": "identity",
+                "MODEL_SERVING_WORKLOAD_TRUST_JSON": _SELF_TEST_TRUST,
+            }
+        },
+    ),
+    (
+        "PROD-AUTH-TRUST-INVALID",
+        {
+            "env": {
+                "AIVO_ENV": "production",
+                "MODEL_SERVING_AUTH_MODE": "identity",
+                "MODEL_SERVING_WORKLOAD_TRUST_JSON": '{"issuers": [], "grants": []}',
+            }
+        },
+    ),
+    (
+        "HOSTED-ENDPOINT",
+        {"env": {"AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL": "https://api.openai.com/v1"}},
+    ),
     ("UNPINNED-REVISION", {"env": {"AIVO_ARTIFACT_DIGEST": "latest"}}),
     ("REMOTE-CODE", {"env": {"AIVO_MODEL_TRUST_REMOTE_CODE": "1"}}),
     ("DYNAMIC-LORA", {"env": {"VLLM_ALLOW_RUNTIME_LORA_UPDATING": "1"}}),
@@ -404,7 +598,9 @@ def run_self_test() -> _SelfTestResult:
         codes = {v.code for v in found}
         if code not in codes:
             result.ok = False
-            result.problems.append(f"planted {code} violation NOT detected (got {sorted(codes) or 'none'})")
+            result.problems.append(
+                f"planted {code} violation NOT detected (got {sorted(codes) or 'none'})"
+            )
         else:
             result.detail.append(f"ok  planted {code} detected")
     # Clean control: a fully-pinned, real-data, rollback-backed production
@@ -430,6 +626,25 @@ def run_self_test() -> _SelfTestResult:
         )
     else:
         result.detail.append("ok  clean control stayed clean")
+    # Production control (CC-05): identity mode with a valid trust document
+    # must be clean, proving the auth checks flag posture, not production itself.
+    production_env = {
+        **clean_env,
+        "AIVO_ENV": "production",
+        "MODEL_SERVING_AUTH_MODE": "identity",
+        "MODEL_SERVING_WORKLOAD_TRUST_JSON": _SELF_TEST_TRUST,
+        # The registry that carries cross-replica state (never connected here).
+        "DATABASE_URL": "postgresql://registry.invalid/aivo",
+    }
+    production_control = validate_production_config(production_env, clean_bindings)
+    if production_control:
+        result.ok = False
+        result.problems.append(
+            "clean PRODUCTION identity control produced violation(s): "
+            + ", ".join(v.code for v in production_control)
+        )
+    else:
+        result.detail.append("ok  clean production identity control stayed clean")
     return result
 
 

@@ -19,31 +19,51 @@ further promotion, never silently grandfathered.
 POST /internal/deployments/{id}/rollback — one-call rollback automation:
 deactivates the binding and re-activates its rollback target.
 
+POST /internal/kill-switch — engage/release the runtime kill-switch lever
+for a model (kill_switch.py — registry-backed so EVERY replica converges;
+a store failure answers 503 and never claims a cluster-wide stop);
+GET /internal/kill-switch reads both levers and the store posture.
+
 GET /deployments — the registry, honestly: rows straight from the table.
+
+**Authorization (CC-05).** Every mutation is bound to its own workload-
+identity scope (workload_identity.py) — a distinct audience per operation,
+verified against the trust document's subject grants:
+
+    binding.register  register at offline / shadow / staging
+    promote           register at canary / production (a TRAFFIC stage)
+    rollback          POST /internal/deployments/{id}/rollback
+    kill-switch       POST /internal/kill-switch
+    read              GET /deployments, GET /internal/kill-switch
+
+An inference identity (`invoke`) can call none of these; a deployment
+identity cannot invoke learner traffic unless separately granted `invoke`.
+The legacy static `x-service-token` is accepted only in `static`
+(local/test) mode or during the timed `dual` window.
 """
+
 from __future__ import annotations
 
 import json
-import os
+import logging
 from typing import Any
 
-from fastapi import APIRouter, Body, Header, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import text
 
+from model_serving_svc import kill_switch
+from model_serving_svc.contracts import AIVO_MODEL_FAMILY, TRAFFIC_STAGES
 from model_serving_svc.db import get_session
+from model_serving_svc.workload_identity import (
+    WorkloadPrincipal,
+    require_kill_switch,
+    require_read,
+    require_register_or_promote,
+    require_rollback,
+)
 
 router = APIRouter()
-
-
-def _require_internal_token(x_service_token: str | None) -> None:
-    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
-    if not token:
-        raise HTTPException(
-            status_code=503,
-            detail="INTERNAL_SERVICE_TOKEN is not configured; registration disabled",
-        )
-    if x_service_token != token:
-        raise HTTPException(status_code=401, detail="service token required")
+logger = logging.getLogger("model-serving-svc.deployments")
 
 
 def _registry_unavailable() -> HTTPException:
@@ -61,7 +81,11 @@ def _registry_unavailable() -> HTTPException:
 
 
 @router.get("/deployments")
-def list_deployments(modelId: str | None = None, active: bool | None = None) -> dict[str, Any]:
+def list_deployments(
+    modelId: str | None = None,
+    active: bool | None = None,
+    principal: WorkloadPrincipal = Depends(require_read),
+) -> dict[str, Any]:
     session = get_session()
     if session is None:
         raise _registry_unavailable()
@@ -75,15 +99,19 @@ def list_deployments(modelId: str | None = None, active: bool | None = None) -> 
             clauses.append("active = :active")
             params["active"] = active
         where = f"WHERE {' AND '.join(clauses)}" if clauses else ""
-        rows = session.execute(
-            text(
-                "SELECT deployment_id, model_id, model_version, artifact_digest, stage, "  # noqa: S608 — clauses are literals above; values bound
-                "scorecard, gateway_route, activated_at, rollback_deployment_id, active, "
-                "receipt_status, receipt_digest "
-                f"FROM model_deployment_bindings {where} ORDER BY activated_at DESC"
-            ),
-            params,
-        ).mappings().all()
+        rows = (
+            session.execute(
+                text(
+                    "SELECT deployment_id, model_id, model_version, artifact_digest, stage, "  # noqa: S608 — clauses are literals above; values bound
+                    "scorecard, gateway_route, activated_at, rollback_deployment_id, active, "
+                    "receipt_status, receipt_digest "
+                    f"FROM model_deployment_bindings {where} ORDER BY activated_at DESC"
+                ),
+                params,
+            )
+            .mappings()
+            .all()
+        )
         return {"deployments": [dict(r) for r in rows]}
     finally:
         session.close()
@@ -92,13 +120,28 @@ def list_deployments(modelId: str | None = None, active: bool | None = None) -> 
 @router.post("/internal/deployments")
 def register_deployment(
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_register_or_promote),
 ) -> dict[str, Any]:
     from aivo_ml.receipts import TrainingReceipt, evaluate_promotion, keyring_from_env
 
     from model_serving_svc.contracts import required_predecessor_stage, validate_binding
 
-    _require_internal_token(x_service_token)
+    # CC-05 separation of duties, decided BEFORE any validation detail is
+    # revealed: a traffic stage is a promotion and needs `promote`; anything
+    # below traffic needs `binding.register`. The dependency above admitted a
+    # caller holding at least one of the two; this pins the right one.
+    stage = body.get("stage")
+    needed = "promote" if stage in TRAFFIC_STAGES else "binding.register"
+    if not principal.has_scope(needed):
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "error": "forbidden",
+                "reason": "scope-not-granted",
+                "message": f"registering at stage {stage!r} requires the {needed} scope; "
+                f"the caller holds {sorted(principal.scopes)}",
+            },
+        )
     receipt_raw = body.pop("receipt", None)
     issues = validate_binding(body)
     if issues:
@@ -113,8 +156,10 @@ def register_deployment(
             status_code=422,
             detail={
                 "error": "binding_rejected",
-                "issues": ["receipt:required — registration without a signed "
-                           "training receipt is not accepted (ADR 0018)"],
+                "issues": [
+                    "receipt:required — registration without a signed "
+                    "training receipt is not accepted (ADR 0018)"
+                ],
             },
         )
     try:
@@ -213,6 +258,18 @@ def register_deployment(
             },
         )
         session.commit()
+        logger.info(
+            json.dumps(
+                {
+                    "event": "deployment_registered",
+                    "deploymentId": body["deploymentId"],
+                    "modelId": body["modelId"],
+                    "stage": body["stage"],
+                    "deactivatedPrevious": previous[0] if previous else None,
+                    "actor": principal.audit(),
+                }
+            )
+        )
         # Confirmed durable state — the row exists WITH its evidence.
         return {
             "registered": True,
@@ -228,11 +285,10 @@ def register_deployment(
 @router.post("/internal/deployments/{deployment_id}/rollback")
 def rollback_deployment(
     deployment_id: str,
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_rollback),
 ) -> dict[str, Any]:
     """One-call rollback: deactivate this binding, re-activate its
     rollback target. Fail closed — no rollback pointer, no rollback."""
-    _require_internal_token(x_service_token)
     session = get_session()
     if session is None:
         raise _registry_unavailable()
@@ -279,8 +335,7 @@ def rollback_deployment(
                 detail={
                     "error": "rollback_rejected",
                     "issues": [
-                        f"rollback-target-mismatch:{target[0]}/{target[1]}"
-                        f"!={model_id}/{stage}"
+                        f"rollback-target-mismatch:{target[0]}/{target[1]}!={model_id}/{stage}"
                     ],
                 },
             )
@@ -299,6 +354,18 @@ def rollback_deployment(
             {"did": rollback_target},
         )
         session.commit()
+        logger.info(
+            json.dumps(
+                {
+                    "event": "deployment_rolled_back",
+                    "deactivated": deployment_id,
+                    "activated": rollback_target,
+                    "modelId": model_id,
+                    "stage": stage,
+                    "actor": principal.audit(),
+                }
+            )
+        )
         return {
             "rolledBack": True,
             "deactivated": deployment_id,
@@ -306,3 +373,68 @@ def rollback_deployment(
         }
     finally:
         session.close()
+
+
+@router.get("/internal/kill-switch")
+def kill_switch_state(
+    principal: WorkloadPrincipal = Depends(require_read),
+) -> dict[str, Any]:
+    """Both kill-switch levers (durable env list + runtime switch)."""
+    return kill_switch.snapshot()
+
+
+@router.post("/internal/kill-switch")
+def set_kill_switch(
+    body: dict = Body(default_factory=dict),
+    principal: WorkloadPrincipal = Depends(require_kill_switch),
+) -> dict[str, Any]:
+    """Engage or release the RUNTIME kill-switch lever for one model.
+
+    Requires the `kill-switch` scope — an inference or deployment identity
+    cannot trip it. The lever lives in the registry so every replica stops
+    within `convergenceSeconds`; the response carries `propagation`
+    (`all-replicas` / `this-process-only` without a registry) and
+    `replicaLocal` so an operator is never told a cluster-wide stop happened
+    when it did not — a failed registry write answers 503 (the lever is
+    engaged on this replica only, best effort, and the body says so). The
+    env lever (`AIVO_MODEL_KILL_SWITCH`) is not releasable here and the
+    response says when it still applies. Every change is audited with the
+    actor subject and the mandatory reason."""
+    model_id = body.get("modelId")
+    engaged = body.get("engaged")
+    reason = body.get("reason")
+    issues: list[str] = []
+    if not isinstance(model_id, str) or model_id not in AIVO_MODEL_FAMILY:
+        issues.append(f"unknown-model-id:{model_id!r}")
+    if not isinstance(engaged, bool):
+        issues.append("engaged:must-be-boolean")
+    if not isinstance(reason, str) or not reason.strip():
+        issues.append("reason:required")
+    if issues:
+        raise HTTPException(
+            status_code=422, detail={"error": "kill_switch_rejected", "issues": issues}
+        )
+    assert isinstance(model_id, str) and isinstance(reason, str)  # narrowed above
+    actor = f"{principal.subject} ({principal.auth_mode}; request {principal.request_id})"
+    try:
+        if engaged:
+            record = kill_switch.engage(model_id, actor=actor, reason=reason.strip())
+        else:
+            record = kill_switch.release(model_id, actor=actor, reason=reason.strip())
+    except kill_switch.KillSwitchStoreError as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={
+                "error": "kill_switch_store_unavailable",
+                "reason": f"kill-switch-store-{exc.status}",
+                "message": (
+                    "the shared kill-switch store could not be written; the lever is engaged "
+                    "on THIS replica only (best effort) — use the durable env lever "
+                    "AIVO_MODEL_KILL_SWITCH or retry"
+                    if engaged
+                    else "the shared kill-switch store could not be written; nothing was released"
+                ),
+                "killSwitch": exc.record,
+            },
+        ) from None
+    return {"killSwitch": record, "state": kill_switch.snapshot()}

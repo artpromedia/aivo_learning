@@ -21,16 +21,18 @@ The honesty rules the payload encodes:
     show that a stage was earned on real data (invariant 19) — or that it
     was not.
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY, DEPLOYMENT_STAGES, TRAFFIC_STAGES
 from model_serving_svc.db import get_session
+from model_serving_svc.workload_identity import WorkloadPrincipal, require_read
 
 router = APIRouter()
 
@@ -50,8 +52,14 @@ def _registry_unavailable() -> HTTPException:
 
 
 @router.get("/readiness")
-def readiness_matrix() -> dict[str, Any]:
-    """One row per AIVO model family member, composed from real bindings."""
+def readiness_matrix(
+    principal: WorkloadPrincipal = Depends(require_read),
+) -> dict[str, Any]:
+    """One row per AIVO model family member, composed from real bindings.
+
+    Read access (CC-05): open in `static`/`dual` mode as before; in
+    `identity` mode the console proxy must present a `model-serving:read`
+    workload assertion."""
     session = get_session()
     if session is None:
         raise _registry_unavailable()
@@ -96,9 +104,7 @@ def readiness_matrix() -> dict[str, Any]:
             {b["stage"] for b in bindings},
             key=lambda s: DEPLOYMENT_STAGES.index(s) if s in DEPLOYMENT_STAGES else 99,
         )
-        active_traffic = [
-            b for b in bindings if b["active"] and b["stage"] in TRAFFIC_STAGES
-        ]
+        active_traffic = [b for b in bindings if b["active"] and b["stage"] in TRAFFIC_STAGES]
         serving = active_traffic[0] if active_traffic else None
         scorecard = (serving or bindings[0]).get("scorecard") or {}
         models.append(

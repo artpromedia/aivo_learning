@@ -40,7 +40,23 @@ Rollout controls (Model Training Operationalization, Phase 8):
 
 It does NOT claim the exit is complete: with an empty allowlist (the
 default) behavior is exactly the hosted cascade as before.
+
+Gateway authentication (CC-05 — workload identity):
+
+  * When `AIVO_WORKLOAD_TOKEN_FILE` names a readable projected
+    service-account token (audience `model-serving:invoke`), every call
+    carries it as `Authorization: Bearer …`. The file is re-read per call
+    so the kubelet's rotation is picked up without a restart.
+  * Otherwise, OUTSIDE production only, the legacy `x-service-token`
+    (`INTERNAL_SERVICE_TOKEN`) is sent — the local/test path.
+  * In production with no workload token the self-hosted plane is NOT
+    attempted: the call falls back (counted, logged as
+    `workload-token-unavailable`) rather than ever sending a static secret.
+  * Bearer material is never logged. AIVO model ids still never reach a
+    vendor SDK: a blocked self-hosted call for an `aivo-*` id is a fallback
+    the hosted loop SKIPS (`is_aivo_model`), not a retry against a provider.
 """
+
 from __future__ import annotations
 
 import collections
@@ -81,6 +97,49 @@ _outcomes: dict[str, collections.deque[tuple[float, bool]]] = {}
 # Per-model canary halt: monotonic deadline + the recorded reason.
 _halted_until: dict[str, float] = {}
 _halt_reasons: dict[str, str] = {}
+
+
+WORKLOAD_ASSERTION_PATH_ENV = "AIVO_WORKLOAD_TOKEN_FILE"
+_PRODUCTION_ENV_KEYS = ("AIVO_ENV", "APP_ENV", "ENVIRONMENT", "NODE_ENV", "DEPLOY_ENV")
+
+
+def is_production_like() -> bool:
+    """Same convention as model-serving-svc's config validator."""
+    return any(
+        os.environ.get(key, "").strip().lower() in ("production", "prod")
+        for key in _PRODUCTION_ENV_KEYS
+    )
+
+
+def _read_workload_token() -> str | None:
+    """The projected workload assertion, re-read on every call (rotation)."""
+    path = os.environ.get(WORKLOAD_ASSERTION_PATH_ENV, "").strip()
+    if not path:
+        return None
+    try:
+        with open(path, encoding="utf-8") as handle:
+            token = handle.read().strip()
+    except OSError:
+        return None
+    return token or None
+
+
+def gateway_auth_headers() -> tuple[dict[str, str], str | None]:
+    """Headers for the model-serving gateway, or the reason none can be sent.
+
+    Returns ``(headers, blocker)``. ``blocker`` is set ONLY when the call
+    must not be attempted at all: production without a workload token.
+    A static secret is never sent from production.
+    """
+    token = _read_workload_token()
+    if token:
+        return {"authorization": f"Bearer {token}"}, None
+    if is_production_like():
+        return {}, "workload-token-unavailable"
+    static = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    if static:
+        return {"x-service-token": static}, None
+    return {}, None
 
 
 def self_hosted_enabled() -> bool:
@@ -305,10 +364,7 @@ def _record_outcome(model_id: str, served: bool) -> None:
     fallback_rate = sum(1 for _, ok in window if not ok) / len(window)
     limit = _canary_max_fallback_rate()
     if fallback_rate > limit:
-        reason = (
-            f"fallback-rate {fallback_rate:.2f} > {limit:.2f} "
-            f"over {len(window)} attempts"
-        )
+        reason = f"fallback-rate {fallback_rate:.2f} > {limit:.2f} over {len(window)} attempts"
         _halted_until[model_id] = now + halt_seconds
         _halt_reasons[model_id] = reason
         window.clear()
@@ -381,7 +437,7 @@ async def try_self_hosted(
         return None
     url = gateway_url()
     assert url is not None  # guarded by should_try_self_hosted
-    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    headers, auth_blocker = gateway_auth_headers()
     _counters["attempted"] += 1
 
     def _fall_back(reason: str) -> None:
@@ -408,12 +464,19 @@ async def try_self_hosted(
             )
         )
 
+    if auth_blocker is not None:
+        # Production with no projected workload token: never send a static
+        # secret; fall back visibly (the breaker keeps the cost to one probe
+        # per window) and let the missing volume show up in the counters.
+        _fall_back(auth_blocker)
+        return None
+
     try:
         async with httpx.AsyncClient(timeout=_timeout_seconds()) as client:
             resp = await client.post(
                 f"{url.rstrip('/')}/api/model-serving/v1/{model_id}/invoke",
                 json=payload,
-                headers={"x-service-token": token} if token else {},
+                headers=headers,
             )
     except httpx.HTTPError as exc:
         _fall_back(f"unreachable:{type(exc).__name__}")

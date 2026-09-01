@@ -11,8 +11,20 @@ unavailable model is unavailable, visibly.
 Runtime resolution: the binding's gatewayRoute names THIS gateway's route;
 the actual backing runtime (vLLM/ONNX/triton…) is addressed per model via
 `AIVO_MODEL_RUNTIME_<MODEL-ID>_URL` (e.g. AIVO_MODEL_RUNTIME_AIVO_KT_URL).
-Kill switch: `AIVO_MODEL_KILL_SWITCH` is a comma-separated model-id list.
+Kill switch: `AIVO_MODEL_KILL_SWITCH` (env) or the registry-backed runtime
+lever engaged through the `kill-switch` scope on ANY replica — see
+kill_switch.py. When the shared lever cannot be read and the last-known
+state is too old, the gateway fails CLOSED (`kill-switch-state-unavailable`).
+
+Authorization (CC-05): both routes require the `invoke` scope — a
+workload assertion whose audience is `model-serving:invoke` from a subject
+granted `invoke` in the trust document (workload_identity.py). The invoke
+identity can NEVER register, promote, roll back or kill-switch a
+deployment: those routes demand different audiences. The legacy static
+`x-service-token` is accepted only in `static` (local/test) mode or during
+the timed `dual` window, never in production after cutover.
 """
+
 from __future__ import annotations
 
 import os
@@ -20,13 +32,15 @@ import time
 from typing import Any
 
 import httpx
-from fastapi import APIRouter, Body, Header, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
+from model_serving_svc import kill_switch
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import get_session
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
+from model_serving_svc.workload_identity import WorkloadPrincipal, require_invoke
 
 router = APIRouter()
 
@@ -47,9 +61,10 @@ def _unavailable(model_id: str, reason_codes: list[str]) -> JSONResponse:
     )
 
 
-def _kill_switched(model_id: str) -> bool:
-    raw = os.environ.get("AIVO_MODEL_KILL_SWITCH", "")
-    return model_id in {m.strip() for m in raw.split(",") if m.strip()}
+def _kill_switch_block(model_id: str) -> str | None:
+    """Either lever — the durable env list or the shared runtime switch —
+    wins; an unreadable shared lever fails closed (kill_switch.py)."""
+    return kill_switch.blocking_reason(model_id)
 
 
 def _runtime_url(model_id: str) -> str | None:
@@ -68,43 +83,35 @@ def _runtime_timeout_seconds() -> float:
     return 30.0
 
 
-def _require_internal_token(x_service_token: str | None) -> None:
-    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
-    if not token:
-        raise HTTPException(
-            status_code=503,
-            detail="INTERNAL_SERVICE_TOKEN is not configured; the gateway is closed",
-        )
-    if x_service_token != token:
-        raise HTTPException(status_code=401, detail="service token required")
-
-
 @router.post("/v1/{model_id}/invoke")
 async def invoke(
     model_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_invoke),
 ) -> Any:
-    _require_internal_token(x_service_token)
-
     if model_id not in AIVO_MODEL_FAMILY:
         raise HTTPException(status_code=404, detail=f"unknown model id: {model_id}")
-    if _kill_switched(model_id):
-        return _unavailable(model_id, ["kill-switch"])
+    blocked = _kill_switch_block(model_id)
+    if blocked is not None:
+        return _unavailable(model_id, [blocked])
 
     session = get_session()
     if session is None:
         return _unavailable(model_id, ["registry-database-unconfigured"])
     try:
-        binding = session.execute(
-            text(
-                """SELECT deployment_id, model_version, artifact_digest, stage
+        binding = (
+            session.execute(
+                text(
+                    """SELECT deployment_id, model_version, artifact_digest, stage
                    FROM model_deployment_bindings
                    WHERE model_id = :mid AND active = true AND stage IN ('canary', 'production')
                    ORDER BY activated_at DESC LIMIT 1"""
-            ),
-            {"mid": model_id},
-        ).mappings().first()
+                ),
+                {"mid": model_id},
+            )
+            .mappings()
+            .first()
+        )
     finally:
         session.close()
 
@@ -199,7 +206,7 @@ async def _call_runtime(model_id: str, body: dict) -> dict | None:
 async def shadow_invoke(
     model_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_invoke),
 ) -> Any:
     """Dark-launch evaluation (GL-A8-5): serve the PRODUCTION binding to the
     caller exactly as /invoke would, and — when an active shadow binding
@@ -207,11 +214,11 @@ async def shadow_invoke(
     return a non-authoritative comparison alongside. The shadow result is
     NEVER served to the learner and a shadow failure never affects the
     response; this is how a candidate earns promotion out of `shadow`."""
-    _require_internal_token(x_service_token)
     if model_id not in AIVO_MODEL_FAMILY:
         raise HTTPException(status_code=404, detail=f"unknown model id: {model_id}")
-    if _kill_switched(model_id):
-        return _unavailable(model_id, ["kill-switch"])
+    blocked = _kill_switch_block(model_id)
+    if blocked is not None:
+        return _unavailable(model_id, [blocked])
 
     production = _active_binding(model_id, _TRAFFIC_STAGES)
     if production is None:
@@ -223,7 +230,9 @@ async def shadow_invoke(
     shadow_binding = _active_binding(model_id, ("shadow",))
     shadow_block: dict[str, Any] | None = None
     if shadow_binding is not None:
-        shadow_runtime_key = "AIVO_MODEL_SHADOW_RUNTIME_" + model_id.upper().replace("-", "_") + "_URL"
+        shadow_runtime_key = (
+            "AIVO_MODEL_SHADOW_RUNTIME_" + model_id.upper().replace("-", "_") + "_URL"
+        )
         shadow_url = os.environ.get(shadow_runtime_key)
         shadow_output = None
         if shadow_url and is_egress_allowed(shadow_url):

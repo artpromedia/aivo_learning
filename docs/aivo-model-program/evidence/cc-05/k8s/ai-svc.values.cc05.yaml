@@ -1,0 +1,26 @@
+# CC-05 — ai-svc (the ONLY application caller of the model gateway):
+# projected service-account token, audience = the ONE scope this caller needs.
+# Helm replaces lists, so the chart's tmp/cache entries are repeated here.
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+  - name: cache
+    mountPath: /home/nodejs/.cache
+  - name: aivo-workload-identity
+    mountPath: /var/run/secrets/aivo/workload-identity
+    readOnly: true
+volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: cache
+    emptyDir: {}
+  - name: aivo-workload-identity
+    projected:
+      defaultMode: 0440
+      sources:
+        - serviceAccountToken:
+            audience: model-serving:invoke
+            expirationSeconds: 600
+            path: model-serving-invoke
+env:
+  AIVO_WORKLOAD_TOKEN_FILE: /var/run/secrets/aivo/workload-identity/model-serving-invoke

@@ -4,16 +4,19 @@ The durable API over migration 0214: training sources, grants, dataset
 manifest versions (build → reports → human approval), the base-model
 registry, and the campaign state machine with its runner protocol.
 
-Auth model:
-  * `x-service-token` (INTERNAL_SERVICE_TOKEN) — platform operations,
-    proxied by identity-svc/platform-admin which authenticates the human
-    and forwards their user id as `actorId`. Every human decision row
-    records that id; the two-person rules compare them.
-  * `x-runner-token` (AIVO_TRAINING_RUNNER_TOKEN) — the training runner's
-    NARROW credential: claim / heartbeat / suspend / complete / fail and
-    nothing else. A runner can never approve, qualify, or promote —
-    HUMAN_ONLY_TRANSITIONS is enforced structurally (those edges only
-    exist on the token-gated transition route).
+Auth model (CC-05 — workload identity, see workload_identity.py):
+  * scope `program.govern` — platform operations, proxied by
+    identity-svc/platform-admin which authenticates the human and forwards
+    their user id as `actorId`. Every human decision row records that id;
+    the two-person rules compare them. Legacy credential in `static`/`dual`
+    mode: `x-service-token` (INTERNAL_SERVICE_TOKEN).
+  * scope `campaign.run` — the training runner's NARROW identity: claim /
+    heartbeat / suspend / complete / fail and nothing else. A runner can
+    never approve, qualify, or promote — HUMAN_ONLY_TRANSITIONS is enforced
+    structurally (those edges only exist on the govern-scoped transition
+    route). Legacy credential: `x-runner-token` (AIVO_TRAINING_RUNNER_TOKEN).
+  * scope `read` — the GET routes (open in static/dual mode, mandatory in
+    identity mode).
 
 Truth rules enforced here:
   * Training never executes in this process. The service flips states and
@@ -26,6 +29,7 @@ Truth rules enforced here:
     digests the approver saw; revocation tombstones the source and flags
     every past manifest that used it.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -34,7 +38,7 @@ import os
 import uuid as uuid_mod
 from typing import Any
 
-from fastapi import APIRouter, Body, Header, HTTPException
+from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError
 
@@ -49,32 +53,16 @@ from model_serving_svc.model_program import (
     validate_report_submission,
     validate_source_registration,
 )
+from model_serving_svc.workload_identity import (
+    WorkloadPrincipal,
+    require_campaign_run,
+    require_program_govern,
+    require_read,
+)
 
 router = APIRouter()
 
 _UUID_ERROR = "actorId must be the authenticated user's uuid"
-
-
-def _require_internal_token(x_service_token: str | None) -> None:
-    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
-    if not token:
-        raise HTTPException(
-            status_code=503,
-            detail="INTERNAL_SERVICE_TOKEN is not configured; model-program APIs disabled",
-        )
-    if x_service_token != token:
-        raise HTTPException(status_code=401, detail="service token required")
-
-
-def _require_runner_token(x_runner_token: str | None) -> None:
-    token = os.environ.get("AIVO_TRAINING_RUNNER_TOKEN", "")
-    if not token:
-        raise HTTPException(
-            status_code=503,
-            detail="AIVO_TRAINING_RUNNER_TOKEN is not configured; runner protocol disabled",
-        )
-    if x_runner_token != token:
-        raise HTTPException(status_code=401, detail="runner token required")
 
 
 def _unavailable() -> HTTPException:
@@ -153,9 +141,8 @@ def _record_event(
 @router.post("/internal/model-program/sources")
 def register_source(
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    _require_internal_token(x_service_token)
     actor = _actor(body)
     issues = validate_source_registration(body)
     if issues:
@@ -199,17 +186,23 @@ def register_source(
 
 
 @router.get("/model-program/sources")
-def list_sources() -> dict[str, Any]:
+def list_sources(
+    principal: WorkloadPrincipal = Depends(require_read),
+) -> dict[str, Any]:
     session = _session()
     try:
-        rows = session.execute(
-            text(
-                """SELECT id, source_key, source_class, title, rights_holder,
+        rows = (
+            session.execute(
+                text(
+                    """SELECT id, source_key, source_class, title, rights_holder,
                           license_identifier, agreement_reference, data_origin,
                           tombstoned, created_at
                    FROM training_sources ORDER BY created_at DESC"""
+                )
             )
-        ).mappings().all()
+            .mappings()
+            .all()
+        )
         return {"sources": [dict(r) for r in rows]}
     finally:
         session.close()
@@ -219,11 +212,10 @@ def list_sources() -> dict[str, Any]:
 def record_grant(
     source_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
     """Record a dated human training-use grant. Automation never calls this
     — the proxying surface authenticates a human and forwards their id."""
-    _require_internal_token(x_service_token)
     actor = _actor(body)
     issues: list[str] = []
     scope = body.get("scope")
@@ -273,12 +265,11 @@ def record_grant(
 def revoke_source(
     source_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
     """Tombstone a source: revocation row (insert-only history), tombstone
     flag, and `contains_revoked_source` on every manifest that used it —
     the flag the promotion gate reads for NEW promotions."""
-    _require_internal_token(x_service_token)
     actor = _actor(body)
     reason = body.get("reason")
     if not isinstance(reason, str) or not reason.strip():
@@ -343,9 +334,8 @@ def revoke_source(
 @router.post("/internal/model-program/manifests")
 def create_manifest_draft(
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    _require_internal_token(x_service_token)
     actor = _actor(body)
     issues = []
     name = body.get("datasetName")
@@ -396,12 +386,11 @@ def _grant_row(session: Any, source_id: str) -> Any:
 def build_manifest(
     manifest_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
     """Freeze a manifest version: sources (each with a LIVE grant), shards,
     digest, stats. One shot — only a draft can build, and nothing after
     build can change the digest, the source set or the shard set."""
-    _require_internal_token(x_service_token)
     _actor(body)
     issues: list[str] = []
     digest = body.get("manifestDigest")
@@ -445,14 +434,18 @@ def build_manifest(
             if not sid:
                 issues.append(f"sources[{i}].sourceId:required")
                 continue
-            source = session.execute(
-                text(
-                    """SELECT id, source_key, tombstoned, license_identifier,
+            source = (
+                session.execute(
+                    text(
+                        """SELECT id, source_key, tombstoned, license_identifier,
                               license_snapshot, data_origin
                        FROM training_sources WHERE id = :sid"""
-                ),
-                {"sid": sid},
-            ).mappings().first()
+                    ),
+                    {"sid": sid},
+                )
+                .mappings()
+                .first()
+            )
             if source is None:
                 issues.append(f"sources[{i}]:unknown-source:{sid}")
                 continue
@@ -576,9 +569,8 @@ def build_manifest(
 def submit_report(
     manifest_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    _require_internal_token(x_service_token)
     issues = validate_report_submission(body)
     if issues:
         raise HTTPException(status_code=422, detail={"error": "report_rejected", "issues": issues})
@@ -633,12 +625,11 @@ def submit_report(
 def decide_manifest(
     manifest_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
     """The dated human approval. The approver signs WHAT THEY SAW: the
     manifest digest and every report digest, all of which must match the
     rows at decision time."""
-    _require_internal_token(x_service_token)
     actor = _actor(body)
     decision = body.get("decision")
     if decision not in ("approved", "rejected"):
@@ -729,67 +720,97 @@ def decide_manifest(
 
 
 @router.get("/model-program/manifests")
-def list_manifests(status: str | None = None) -> dict[str, Any]:
+def list_manifests(
+    status: str | None = None,
+    principal: WorkloadPrincipal = Depends(require_read),
+) -> dict[str, Any]:
     session = _session()
     try:
         where = "WHERE status = :status" if status else ""
-        rows = session.execute(
-            text(
-                "SELECT id, dataset_name, version, manifest_digest, data_origin, "  # noqa: S608
-                "status, contains_revoked_source, built_at, created_at "
-                f"FROM training_dataset_manifests {where} ORDER BY created_at DESC"
-            ),
-            {"status": status} if status else {},
-        ).mappings().all()
+        rows = (
+            session.execute(
+                text(
+                    "SELECT id, dataset_name, version, manifest_digest, data_origin, "  # noqa: S608
+                    "status, contains_revoked_source, built_at, created_at "
+                    f"FROM training_dataset_manifests {where} ORDER BY created_at DESC"
+                ),
+                {"status": status} if status else {},
+            )
+            .mappings()
+            .all()
+        )
         return {"manifests": [dict(r) for r in rows]}
     finally:
         session.close()
 
 
 @router.get("/model-program/manifests/{manifest_id}")
-def get_manifest(manifest_id: str) -> dict[str, Any]:
+def get_manifest(
+    manifest_id: str,
+    principal: WorkloadPrincipal = Depends(require_read),
+) -> dict[str, Any]:
     session = _session()
     try:
-        manifest = session.execute(
-            text("SELECT * FROM training_dataset_manifests WHERE id = :mid"),
-            {"mid": manifest_id},
-        ).mappings().first()
+        manifest = (
+            session.execute(
+                text("SELECT * FROM training_dataset_manifests WHERE id = :mid"),
+                {"mid": manifest_id},
+            )
+            .mappings()
+            .first()
+        )
         if manifest is None:
             raise HTTPException(status_code=404, detail="unknown manifest")
-        sources = session.execute(
-            text(
-                """SELECT ms.source_id, s.source_key, ms.weight, ms.document_count,
+        sources = (
+            session.execute(
+                text(
+                    """SELECT ms.source_id, s.source_key, ms.weight, ms.document_count,
                           ms.token_count, ms.grant_id
                    FROM training_dataset_manifest_sources ms
                    JOIN training_sources s ON s.id = ms.source_id
                    WHERE ms.manifest_id = :mid"""
-            ),
-            {"mid": manifest_id},
-        ).mappings().all()
-        shards = session.execute(
-            text(
-                """SELECT shard_index, sha256, byte_size, document_count,
+                ),
+                {"mid": manifest_id},
+            )
+            .mappings()
+            .all()
+        )
+        shards = (
+            session.execute(
+                text(
+                    """SELECT shard_index, sha256, byte_size, document_count,
                           token_count, storage_key
                    FROM training_dataset_shards WHERE manifest_id = :mid
                    ORDER BY shard_index"""
-            ),
-            {"mid": manifest_id},
-        ).mappings().all()
-        reports = session.execute(
-            text(
-                """SELECT report_kind, report_digest, status, summary, created_at
+                ),
+                {"mid": manifest_id},
+            )
+            .mappings()
+            .all()
+        )
+        reports = (
+            session.execute(
+                text(
+                    """SELECT report_kind, report_digest, status, summary, created_at
                    FROM training_dataset_reports WHERE manifest_id = :mid"""
-            ),
-            {"mid": manifest_id},
-        ).mappings().all()
-        approvals = session.execute(
-            text(
-                """SELECT decision, decided_by, decided_at, manifest_digest_seen, reason
+                ),
+                {"mid": manifest_id},
+            )
+            .mappings()
+            .all()
+        )
+        approvals = (
+            session.execute(
+                text(
+                    """SELECT decision, decided_by, decided_at, manifest_digest_seen, reason
                    FROM training_dataset_approvals WHERE manifest_id = :mid
                    ORDER BY decided_at"""
-            ),
-            {"mid": manifest_id},
-        ).mappings().all()
+                ),
+                {"mid": manifest_id},
+            )
+            .mappings()
+            .all()
+        )
         return {
             "manifest": dict(manifest),
             "sources": [dict(r) for r in sources],
@@ -807,11 +828,10 @@ def get_manifest(manifest_id: str) -> dict[str, Any]:
 @router.post("/internal/model-program/base-models")
 def register_base_model_candidate(
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
     """A CANDIDATE. Downloadable never implies approved — approval is a
     separate dated human decision over a recorded evaluation."""
-    _require_internal_token(x_service_token)
     actor = _actor(body)
     issues: list[str] = []
     for field in ("modelRef", "displayName", "licenseIdentifier"):
@@ -859,9 +879,8 @@ def register_base_model_candidate(
 def record_base_model_evaluation(
     base_model_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    _require_internal_token(x_service_token)
     _actor(body)
     issues: list[str] = []
     report = body.get("evaluationReport")
@@ -915,9 +934,8 @@ def record_base_model_evaluation(
 def decide_base_model(
     base_model_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    _require_internal_token(x_service_token)
     actor = _actor(body)
     decision = body.get("decision")
     if decision not in ("approved", "rejected"):
@@ -978,16 +996,22 @@ def decide_base_model(
 
 
 @router.get("/model-program/base-models")
-def list_base_models() -> dict[str, Any]:
+def list_base_models(
+    principal: WorkloadPrincipal = Depends(require_read),
+) -> dict[str, Any]:
     session = _session()
     try:
-        rows = session.execute(
-            text(
-                """SELECT id, model_ref, display_name, license_identifier, status,
+        rows = (
+            session.execute(
+                text(
+                    """SELECT id, model_ref, display_name, license_identifier, status,
                           weights_digest, approved_by, approved_at, created_at
                    FROM base_model_registry ORDER BY created_at DESC"""
+                )
             )
-        ).mappings().all()
+            .mappings()
+            .all()
+        )
         return {"baseModels": [dict(r) for r in rows]}
     finally:
         session.close()
@@ -999,9 +1023,8 @@ def list_base_models() -> dict[str, Any]:
 @router.post("/internal/model-program/campaigns")
 def create_campaign(
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
-    _require_internal_token(x_service_token)
     actor = _actor(body)
     issues = validate_campaign_draft(body)
     if issues:
@@ -1032,8 +1055,7 @@ def create_campaign(
                     detail={
                         "error": "campaign_rejected",
                         "issues": [
-                            "baseModelRef:not-approved:"
-                            + (f"{base[1]}" if base else "unknown")
+                            "baseModelRef:not-approved:" + (f"{base[1]}" if base else "unknown")
                         ],
                     },
                 )
@@ -1050,9 +1072,7 @@ def create_campaign(
             if manifest is None:
                 manifest_issues.append(f"manifest-unknown:{entry['manifestId']}")
             elif manifest[0] != "approved":
-                manifest_issues.append(
-                    f"manifest-not-approved:{entry['manifestId']}:{manifest[0]}"
-                )
+                manifest_issues.append(f"manifest-not-approved:{entry['manifestId']}:{manifest[0]}")
         if manifest_issues:
             session.rollback()
             raise HTTPException(
@@ -1124,12 +1144,11 @@ _DEMOTIONS = {("canary", "staging"), ("production", "canary")}
 def transition_campaign(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    principal: WorkloadPrincipal = Depends(require_program_govern),
 ) -> dict[str, Any]:
     """Every non-runner state change, human decisions included. The closed
     transition map is the only path; human-only edges additionally record
     the deciding actor and enforce the two-person rule where it applies."""
-    _require_internal_token(x_service_token)
     actor = _actor(body)
     to_status = body.get("toStatus")
     if to_status not in TRAINING_CAMPAIGN_STATES:
@@ -1139,15 +1158,19 @@ def transition_campaign(
         )
     session = _session()
     try:
-        campaign = session.execute(
-            text(
-                """SELECT status, created_by, family_member, model_version,
+        campaign = (
+            session.execute(
+                text(
+                    """SELECT status, created_by, family_member, model_version,
                           artifact_digest, receipt_digest, receipt,
                           eval_suite_version, code_sha
                    FROM training_campaigns WHERE id = :cid FOR UPDATE"""
-            ),
-            {"cid": campaign_id},
-        ).mappings().first()
+                ),
+                {"cid": campaign_id},
+            )
+            .mappings()
+            .first()
+        )
         if campaign is None:
             raise HTTPException(status_code=404, detail="unknown campaign")
         from_status, created_by = campaign["status"], str(campaign["created_by"])
@@ -1268,19 +1291,27 @@ def transition_campaign(
 
 
 def _campaign_document(session: Any, campaign_id: str) -> dict[str, Any]:
-    campaign = session.execute(
-        text("SELECT * FROM training_campaigns WHERE id = :cid"), {"cid": campaign_id}
-    ).mappings().first()
-    manifests = session.execute(
-        text(
-            """SELECT cm.role, cm.manifest_id, m.dataset_name, m.version,
+    campaign = (
+        session.execute(
+            text("SELECT * FROM training_campaigns WHERE id = :cid"), {"cid": campaign_id}
+        )
+        .mappings()
+        .first()
+    )
+    manifests = (
+        session.execute(
+            text(
+                """SELECT cm.role, cm.manifest_id, m.dataset_name, m.version,
                       m.manifest_digest, m.data_origin, m.storage_uri
                FROM training_campaign_manifests cm
                JOIN training_dataset_manifests m ON m.id = cm.manifest_id
                WHERE cm.campaign_id = :cid"""
-        ),
-        {"cid": campaign_id},
-    ).mappings().all()
+            ),
+            {"cid": campaign_id},
+        )
+        .mappings()
+        .all()
+    )
     doc = dict(campaign or {})
     doc["manifests"] = [dict(m) for m in manifests]
     return doc
@@ -1289,12 +1320,11 @@ def _campaign_document(session: Any, campaign_id: str) -> dict[str, Any]:
 @router.post("/internal/model-program/campaigns/claim")
 def claim_campaign(
     body: dict = Body(default_factory=dict),
-    x_runner_token: str | None = Header(default=None, alias="x-runner-token"),
+    principal: WorkloadPrincipal = Depends(require_campaign_run),
 ) -> dict[str, Any]:
     """SKIP LOCKED claim of the next runnable campaign: queued, a
     checkpointed suspension, or a running campaign whose lease expired
     (stale-worker recovery). The claim bumps `attempt`."""
-    _require_runner_token(x_runner_token)
     runner_id = body.get("runnerId")
     if not isinstance(runner_id, str) or not runner_id.strip():
         raise HTTPException(status_code=422, detail="runnerId required")
@@ -1359,9 +1389,8 @@ def _held_campaign(session: Any, campaign_id: str, runner_id: str) -> Any:
 def heartbeat(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
-    x_runner_token: str | None = Header(default=None, alias="x-runner-token"),
+    principal: WorkloadPrincipal = Depends(require_campaign_run),
 ) -> dict[str, Any]:
-    _require_runner_token(x_runner_token)
     runner_id = str(body.get("runnerId") or "")
     session = _session()
     try:
@@ -1385,11 +1414,10 @@ def heartbeat(
 def suspend_campaign(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
-    x_runner_token: str | None = Header(default=None, alias="x-runner-token"),
+    principal: WorkloadPrincipal = Depends(require_campaign_run),
 ) -> dict[str, Any]:
     """Clean preemption: record the checkpoint, release the lease, leave
     the campaign claimable (checkpointed) for a resume."""
-    _require_runner_token(x_runner_token)
     runner_id = str(body.get("runnerId") or "")
     checkpoint = body.get("checkpoint")
     if not isinstance(checkpoint, dict) or not checkpoint:
@@ -1419,7 +1447,7 @@ def suspend_campaign(
 def complete_campaign(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
-    x_runner_token: str | None = Header(default=None, alias="x-runner-token"),
+    principal: WorkloadPrincipal = Depends(require_campaign_run),
 ) -> dict[str, Any]:
     """Completion is proved, not asserted: the runner submits the SIGNED
     training receipt and this service verifies it — signature, completed
@@ -1429,7 +1457,6 @@ def complete_campaign(
     signing key, or with the wrong corpus, cannot complete a campaign."""
     from aivo_ml.receipts import TrainingReceipt, keyring_from_env, verify_receipt
 
-    _require_runner_token(x_runner_token)
     runner_id = str(body.get("runnerId") or "")
     receipt_raw = body.get("receipt")
     artifact_digest = body.get("artifactDigest")
@@ -1453,9 +1480,7 @@ def complete_campaign(
         if receipt.model_id != campaign[2]:
             issues.append(f"receipt-model-id-mismatch:{receipt.model_id}!={campaign[2]}")
         if receipt.model_version != campaign[3]:
-            issues.append(
-                f"receipt-model-version-mismatch:{receipt.model_version}!={campaign[3]}"
-            )
+            issues.append(f"receipt-model-version-mismatch:{receipt.model_version}!={campaign[3]}")
         if receipt.track != campaign[4]:
             issues.append(f"receipt-track-mismatch:{receipt.track}!={campaign[4]}")
         if receipt.inputs.config_digest != campaign[5]:
@@ -1513,9 +1538,8 @@ def complete_campaign(
 def fail_campaign(
     campaign_id: str,
     body: dict = Body(default_factory=dict),
-    x_runner_token: str | None = Header(default=None, alias="x-runner-token"),
+    principal: WorkloadPrincipal = Depends(require_campaign_run),
 ) -> dict[str, Any]:
-    _require_runner_token(x_runner_token)
     runner_id = str(body.get("runnerId") or "")
     reason = body.get("reason")
     if not isinstance(reason, str) or not reason.strip():
@@ -1540,38 +1564,52 @@ def fail_campaign(
 
 
 @router.get("/model-program/campaigns")
-def list_campaigns(status: str | None = None) -> dict[str, Any]:
+def list_campaigns(
+    status: str | None = None,
+    principal: WorkloadPrincipal = Depends(require_read),
+) -> dict[str, Any]:
     session = _session()
     try:
         where = "WHERE status = :status" if status else ""
-        rows = session.execute(
-            text(
-                "SELECT id, campaign_name, family_member, model_version, track, "  # noqa: S608
-                "status, attempt, artifact_digest, created_at, updated_at "
-                f"FROM training_campaigns {where} ORDER BY created_at DESC"
-            ),
-            {"status": status} if status else {},
-        ).mappings().all()
+        rows = (
+            session.execute(
+                text(
+                    "SELECT id, campaign_name, family_member, model_version, track, "  # noqa: S608
+                    "status, attempt, artifact_digest, created_at, updated_at "
+                    f"FROM training_campaigns {where} ORDER BY created_at DESC"
+                ),
+                {"status": status} if status else {},
+            )
+            .mappings()
+            .all()
+        )
         return {"campaigns": [dict(r) for r in rows]}
     finally:
         session.close()
 
 
 @router.get("/model-program/campaigns/{campaign_id}")
-def get_campaign(campaign_id: str) -> dict[str, Any]:
+def get_campaign(
+    campaign_id: str,
+    principal: WorkloadPrincipal = Depends(require_read),
+) -> dict[str, Any]:
     session = _session()
     try:
         doc = _campaign_document(session, campaign_id)
         if not doc.get("id"):
             raise HTTPException(status_code=404, detail="unknown campaign")
-        events = session.execute(
-            text(
-                """SELECT from_status, to_status, actor, reason, details, created_at
+        events = (
+            session.execute(
+                text(
+                    """SELECT from_status, to_status, actor, reason, details, created_at
                    FROM training_campaign_events WHERE campaign_id = :cid
                    ORDER BY created_at"""
-            ),
-            {"cid": campaign_id},
-        ).mappings().all()
+                ),
+                {"cid": campaign_id},
+            )
+            .mappings()
+            .all()
+        )
         doc["events"] = [dict(e) for e in events]
         return {"campaign": doc}
     finally:

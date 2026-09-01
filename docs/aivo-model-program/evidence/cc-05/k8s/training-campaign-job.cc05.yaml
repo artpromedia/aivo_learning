@@ -1,0 +1,133 @@
+# CC-05 render-validated proposal for infra/k8s/training-campaign-job.yaml (orchestratorActions).
+# CC-05 — dedicated runner identity. The Job's projected token (below) is
+# minted for THIS service account, so the trust document's grant
+# `system:serviceaccount:aivo-ml:training-campaign-runner -> campaign.run`
+# names a real, narrow subject rather than the namespace's `default` SA.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: training-campaign-runner
+  namespace: aivo-ml
+  labels:
+    app.kubernetes.io/name: training-campaign-runner
+    app.kubernetes.io/part-of: aivo-model-program
+automountServiceAccountToken: false
+---
+# AIVO training-campaign runner Job template (Phase 4).
+#
+# Training NEVER executes inside an API service process. This Job runs the
+# aivo-ml campaign runner (ml/src/aivo_ml/campaign.py), which claims ONE
+# queued campaign from model-serving-svc over the narrow runner token,
+# re-validates every pin fail-closed, trains, signs the receipt, and
+# submits it for service-side verification. The Job exits after one
+# campaign (--once); a queue drains by submitting Jobs, not by a
+# long-lived daemon with training privileges.
+#
+# Secrets this needs (never inline):
+#   aivo-training-runner:
+#     AIVO_TRAINING_RUNNER_TOKEN  — legacy runner credential (static/dual modes only;
+#                                   CC-05: the projected workload token below replaces it)
+#     AIVO_TRAINING_RECEIPT_KEY_V1 (V<N>…) — the receipt signing keyring
+#
+# Storage:
+#   corpus-store  — read-only PVC with approved corpus dirs (corpus.json +
+#                   shards, laid out per dataset manifest storage_uri)
+#   training-work — scratch PVC for checkpoints/shards/artifacts
+#
+# GPU: adjust nvidia.com/gpu and the image for the cluster's runtime; the
+# template is valid on CPU (the pipeline-proof path) as shipped.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: training-campaign-
+  namespace: aivo-ml
+  labels:
+    app.kubernetes.io/name: training-campaign-runner
+    app.kubernetes.io/part-of: aivo-model-program
+spec:
+  backoffLimit: 0 # retries are CAMPAIGN state (attempt/max_attempts), not pod restarts
+  activeDeadlineSeconds: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: training-campaign-runner
+    spec:
+      restartPolicy: Never
+      # CC-05: a dedicated identity whose PROJECTED token (audience
+      # model-serving:campaign.run, 10 min) is the runner's credential. The
+      # legacy API-server token is still not mounted (automount false); the
+      # projected volume is explicit and audience-bound.
+      serviceAccountName: training-campaign-runner
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: runner
+          # Built from ml/ (aivo-ml + torch); pin by digest at deploy time.
+          image: ghcr.io/artpromedia/aivo-ml-runner:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+            - -m
+            - aivo_ml.campaign
+            - --once
+            - --corpus-root=/corpora
+            - --work-dir=/work
+          env:
+            - name: AIVO_MODEL_PROGRAM_URL
+              value: http://model-serving-svc.aivo.svc.cluster.local/api/model-serving
+            - name: AIVO_TRAINING_RUNNER_ID
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+            # CC-05: workload assertion for the campaign service (campaign.run scope).
+            - name: AIVO_WORKLOAD_TOKEN_FILE
+              value: /var/run/secrets/aivo/workload-identity/model-serving-campaign-run
+          envFrom:
+            - secretRef:
+                name: aivo-training-runner
+          resources:
+            requests:
+              cpu: "4"
+              memory: 16Gi
+            limits:
+              cpu: "8"
+              memory: 32Gi
+              # nvidia.com/gpu: "1"   # uncomment on GPU pools
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: corpus-store
+              mountPath: /corpora
+              readOnly: true
+            - name: training-work
+              mountPath: /work
+            - name: tmp
+              mountPath: /tmp
+            - name: aivo-workload-identity
+              mountPath: /var/run/secrets/aivo/workload-identity
+              readOnly: true
+      volumes:
+        - name: corpus-store
+          persistentVolumeClaim:
+            claimName: aivo-corpus-store
+            readOnly: true
+        - name: training-work
+          persistentVolumeClaim:
+            claimName: aivo-training-work
+        - name: tmp
+          emptyDir: {}
+        - name: aivo-workload-identity
+          projected:
+            defaultMode: 0440
+            sources:
+              - serviceAccountToken:
+                  audience: model-serving:campaign.run
+                  expirationSeconds: 600
+                  path: model-serving-campaign-run

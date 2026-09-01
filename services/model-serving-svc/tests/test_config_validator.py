@@ -1,4 +1,5 @@
 """Tests for the fail-closed production configuration validator (P0)."""
+
 from __future__ import annotations
 
 import json
@@ -101,7 +102,9 @@ def test_synthetic_scorecard_on_traffic_binding_is_flagged():
 
 
 def test_non_traffic_binding_is_not_checked_for_rollback_or_scorecard():
-    bindings = [{"deploymentId": "d1", "stage": "staging", "scorecard": {"dataOrigin": "synthetic"}}]
+    bindings = [
+        {"deploymentId": "d1", "stage": "staging", "scorecard": {"dataOrigin": "synthetic"}}
+    ]
     codes = _codes({}, bindings)
     assert "MISSING-ROLLBACK" not in codes
     assert "SYNTHETIC-SCORECARD" not in codes
@@ -143,7 +146,148 @@ def test_assert_production_safe_reports_but_does_not_raise_outside_production():
 
 
 def test_assert_production_safe_clean_env_returns_empty():
-    assert assert_production_safe({"AIVO_ENV": "production"}) == []
+    # CC-05 tightened this: production is only "clean" with a production auth
+    # posture (identity mode + a trust document). Bare production is now a
+    # PROD-AUTH-STATIC violation — see the auth section below.
+    assert assert_production_safe({**PRODUCTION_IDENTITY_ENV}) == []
+
+
+# ── CC-05: production authentication posture (conditions 8-12) ───────────
+
+_TRUST_OK = json.dumps(
+    {
+        "issuers": [
+            {
+                "issuer": "https://kubernetes.default.svc.cluster.local",
+                "jwksUrl": "https://kubernetes.default.svc/openid/v1/jwks",
+            }
+        ],
+        "grants": [
+            {
+                "issuer": "https://kubernetes.default.svc.cluster.local",
+                "subject": "system:serviceaccount:aivo-prod:ai-svc",
+                "scopes": ["invoke"],
+            }
+        ],
+    }
+)
+PRODUCTION_IDENTITY_ENV = {
+    "AIVO_ENV": "production",
+    "MODEL_SERVING_AUTH_MODE": "identity",
+    "MODEL_SERVING_WORKLOAD_TRUST_JSON": _TRUST_OK,
+    # The registry that carries cross-replica state (never connected by the validator).
+    "DATABASE_URL": "postgresql://registry.invalid/aivo",
+}
+
+
+def test_bare_production_is_a_static_auth_violation():
+    with pytest.raises(ProductionConfigError) as exc:
+        assert_production_safe({"AIVO_ENV": "production"})
+    assert [v.code for v in exc.value.violations] == ["PROD-AUTH-STATIC"]
+
+
+def test_explicit_static_mode_is_refused_in_production_but_reported_elsewhere():
+    assert "PROD-AUTH-STATIC" in _codes(
+        {"AIVO_ENV": "production", "MODEL_SERVING_AUTH_MODE": "static"}
+    )
+    # Local/test: static is legitimate and produces NO violation.
+    assert "PROD-AUTH-STATIC" not in _codes(
+        {"AIVO_ENV": "development", "MODEL_SERVING_AUTH_MODE": "static"}
+    )
+    assert "PROD-AUTH-STATIC" not in _codes({"MODEL_SERVING_AUTH_MODE": "static"})
+
+
+def test_unknown_auth_mode_is_flagged_in_production():
+    assert "PROD-AUTH-MODE-UNKNOWN" in _codes(
+        {"AIVO_ENV": "production", "MODEL_SERVING_AUTH_MODE": "mesh"}
+    )
+
+
+@pytest.mark.parametrize("sunset", ["", "not-a-date", "2026-10-01T00:00:00"])
+def test_dual_mode_without_a_valid_aware_sunset_is_flagged(sunset):
+    env = {
+        "AIVO_ENV": "production",
+        "MODEL_SERVING_AUTH_MODE": "dual",
+        "MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC": sunset,
+        "MODEL_SERVING_WORKLOAD_TRUST_JSON": _TRUST_OK,
+    }
+    assert "PROD-AUTH-DUAL-SUNSET" in _codes(env)
+
+
+def test_dual_mode_window_is_bounded_to_thirty_days():
+    from model_serving_svc.config_validator import validate_production_config
+
+    now = 1_800_000_000.0  # fixed clock
+    base = {
+        "AIVO_ENV": "production",
+        "MODEL_SERVING_AUTH_MODE": "dual",
+        "MODEL_SERVING_WORKLOAD_TRUST_JSON": _TRUST_OK,
+    }
+    from datetime import UTC, datetime, timedelta
+
+    inside = (datetime.fromtimestamp(now, UTC) + timedelta(days=29)).isoformat()
+    outside = (datetime.fromtimestamp(now, UTC) + timedelta(days=31)).isoformat()
+    ok = validate_production_config(
+        {**base, "MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC": inside}, [], now=now
+    )
+    assert "PROD-AUTH-DUAL-SUNSET" not in {v.code for v in ok}
+    bad = validate_production_config(
+        {**base, "MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC": outside}, [], now=now
+    )
+    assert "PROD-AUTH-DUAL-SUNSET" in {v.code for v in bad}
+
+
+def test_identity_mode_without_a_trust_document_is_flagged():
+    assert "PROD-AUTH-TRUST-UNCONFIGURED" in _codes(
+        {"AIVO_ENV": "production", "MODEL_SERVING_AUTH_MODE": "identity"}
+    )
+
+
+def test_invalid_trust_document_is_flagged_in_any_environment():
+    env = {"MODEL_SERVING_WORKLOAD_TRUST_JSON": '{"issuers": [], "grants": []}'}
+    assert "PROD-AUTH-TRUST-INVALID" in _codes(env)
+    assert "PROD-AUTH-TRUST-INVALID" in _codes({"MODEL_SERVING_WORKLOAD_TRUST_JSON": "{not json"})
+
+
+def test_unreadable_jwks_file_fails_closed_at_production_boot(tmp_path):
+    trust = json.loads(_TRUST_OK)
+    trust["issuers"][0] = {
+        "issuer": "https://kubernetes.default.svc.cluster.local",
+        "jwksFile": str(tmp_path / "missing-jwks.json"),
+    }
+    env = {
+        "AIVO_ENV": "production",
+        "MODEL_SERVING_AUTH_MODE": "identity",
+        "MODEL_SERVING_WORKLOAD_TRUST_JSON": json.dumps(trust),
+    }
+    assert "PROD-AUTH-TRUST-INVALID" in _codes(env)
+    # Outside production the file is not required to exist at validation time.
+    assert "PROD-AUTH-TRUST-INVALID" not in _codes({**env, "AIVO_ENV": "development"})
+
+
+def test_production_identity_posture_is_clean():
+    assert _codes(PRODUCTION_IDENTITY_ENV) == set()
+
+
+@pytest.mark.parametrize("mode", ["identity", "dual"])
+def test_workload_identity_without_a_registry_is_flagged_in_production(mode):
+    """Consumed single-use assertions and the runtime kill switch live in the
+    registry so every replica converges; a production gateway may not run
+    them per-process (condition 13)."""
+    env = {k: v for k, v in PRODUCTION_IDENTITY_ENV.items() if k != "DATABASE_URL"}
+    env["MODEL_SERVING_AUTH_MODE"] = mode
+    env["MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC"] = "2999-01-01T00:00:00Z"
+    codes = _codes(env)
+    assert "PROD-AUTH-SHARED-STATE" in codes
+    assert "PROD-AUTH-SHARED-STATE" not in _codes(
+        {**env, "DATABASE_URL": "postgresql://r.invalid/a"}
+    )
+    # Outside production a registry-less local run is legitimate; static mode
+    # never consults the shared store, so it is not flagged either.
+    assert "PROD-AUTH-SHARED-STATE" not in _codes({**env, "AIVO_ENV": "development"})
+    assert "PROD-AUTH-SHARED-STATE" not in _codes(
+        {"AIVO_ENV": "production", "MODEL_SERVING_AUTH_MODE": "static"}
+    )
 
 
 # ── Self-test + CLI ───────────────────────────────────────────────────────
@@ -172,7 +316,11 @@ def test_cli_bindings_file(tmp_path, capsys):
         json.dumps(
             {
                 "deployments": [
-                    {"deploymentId": "d1", "stage": "production", "scorecard": {"dataOrigin": "synthetic"}}
+                    {
+                        "deploymentId": "d1",
+                        "stage": "production",
+                        "scorecard": {"dataOrigin": "synthetic"},
+                    }
                 ]
             }
         )
