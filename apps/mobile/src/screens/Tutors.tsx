@@ -9,6 +9,7 @@ import type { TutorShellDefinition } from "@aivo/lesson-shell";
 import { useApp, useRouteIntent, useSessionUserId } from "@mobile/AppContext";
 import { navIntent } from "@mobile/routeParity";
 import { useData } from "@mobile/useData";
+import { tutorCardEntitlementTestId } from "@mobile/lib/tutorEntitlement";
 import { useTranslations, useLocale } from "@mobile/i18n";
 import { relativeDay } from "@mobile/presentation";
 import { speak } from "@mobile/speak";
@@ -403,7 +404,15 @@ export function Tutors({ tablet }: { tablet?: boolean }) {
                         </View>
                         <Text style={[s.tutorSubject, { color: shell?.color ?? C.primary }]} numberOfLines={1}>{subjectLabel}</Text>
                         <Text style={s.tutorPromise} numberOfLines={2}>{promiseFor(tut.id)}</Text>
-                        <Text style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}>
+                        {/* Semantic entitlement state (WS2): the flows assert
+                            tutors-card-<slug>-unlocked/-locked by id on the
+                            EXISTING verb line — a locked manifest tutor fails
+                            as a named entitlement verdict, never an anonymous
+                            "(Jump back in|Meet .*)" scroll timeout. */}
+                        <Text
+                          testID={tutorCardEntitlementTestId(tut)}
+                          style={[s.tutorVerb, { color: locked ? C.warmInkSoft : shell?.color ?? C.primary }]}
+                        >
                           {verb} <Text accessibilityElementsHidden>→</Text>
                         </Text>
                       </View>

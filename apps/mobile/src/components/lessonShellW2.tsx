@@ -216,7 +216,11 @@ export function StageRoadmap({ variant, stageIndex, tutor }: StageRoadmapProps) 
             />
           ))}
         </View>
-        <Text style={w.topBarLabel}>{items[clamped].label}</Text>
+        {/* lesson-step-counter: the stable STEP-PROGRESS anchor the lifecycle
+            flows assert by id (state-contract response WS1) — an invisible
+            testID on the EXISTING stage label, never test-only content. The
+            visible copy stays free to change. */}
+        <Text style={w.topBarLabel} testID="lesson-step-counter">{items[clamped].label}</Text>
       </View>
     );
   }
@@ -259,7 +263,9 @@ export function StageRoadmap({ variant, stageIndex, tutor }: StageRoadmapProps) 
           </Text>
         </View>
       ))}
-      <Text style={w.railFooter}>{t("stageOf", { current: clamped + 1, total: STAGE_KEYS.length })}</Text>
+      {/* Same lesson-step-counter contract as the phone top bar: the tablet
+          rail's existing "Stage n of N" footer carries the id. */}
+      <Text style={w.railFooter} testID="lesson-step-counter">{t("stageOf", { current: clamped + 1, total: STAGE_KEYS.length })}</Text>
     </View>
   );
 }

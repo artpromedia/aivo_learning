@@ -40,24 +40,45 @@ tags:
 - extendedWaitUntil:
     visible: "All tutors"
     timeout: 20000
-# First unlocked tutor card (verb "Meet {name}" / "Jump back in") opens its
-# preview; locked cards read "See why" and never match this pattern.
+# THE EXACT MANIFEST TUTOR (WS2): the leased fixture manifest supplies the
+# lesson tutor slug and the preflight health gate has already proven it
+# UNLOCKED through the learner-facing entitlement endpoint. The old broad
+# first-match on "(Jump back in|Meet .*)" silently excluded locked cards, so
+# an all-locked catalog (iOS run 33433327407) died as an anonymous scroll
+# timeout instead of a named entitlement verdict.
+#
+# Presentation-independent: a collapsed catalog exposes only tutors-show-all —
+# open it before scrolling the grid.
+- runFlow:
+    when:
+      visible:
+        id: "tutors-show-all"
+    commands:
+      - tapOn:
+          id: "tutors-show-all"
 # SCROLL first: discovery stacks Continue-with, Recently-visited and the
-# want-to-do chips above the grid, so at "All tutors" every card is below
-# the fold — absent from the a11y tree (run 33386506732; the run-185
-# offscreen class). Center it so the tap never lands under the tab bar.
+# want-to-do chips above the grid, so every card can sit below the fold —
+# absent from the a11y tree (run 33386506732; the run-185 offscreen class).
+# Center it so the tap never lands under the tab bar.
 - scrollUntilVisible:
     element:
-      text: "(Jump back in|Meet .*)"
+      id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
     direction: DOWN
     timeout: 20000
     centerElement: true
+# The card's semantic entitlement state, asserted BY ID: a locked manifest
+# tutor fails here with the state in the hierarchy — never a copy mismatch.
+- assertVisible:
+    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}-unlocked"
 - tapOn:
-    text: "(Jump back in|Meet .*)"
-    index: 0
+    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+# The preview proves it is for the manifest-selected tutor (per-tutor id on
+# the hero name), then the copy anchor keeps its one canary.
 - extendedWaitUntil:
-    visible: "What we can do together"
+    visible:
+      id: "tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}"
     timeout: 20000
+- assertVisible: "What we can do together"
 # The preview CTA starts the real lesson shell for THAT tutor. The workbench
 # cards above it (Spark/Chrono/Pixel/Harmony ship several per tutor) push the
 # CTA below the fold — CENTER it, not merely reveal it: a bottom-edge
@@ -71,14 +92,30 @@ tags:
     centerElement: true
 - tapOn:
     id: "tutor-preview-start"
-# The stage boots the real shell session: the compact stage header shows the
-# step counter once prepare returns the lesson.
+# LESSON-SHELL STATE CONTRACT (WS1): the stage exposes exactly one semantic
+# root per machine state (lesson-shell-<state>, TutorStage). After
+# tutor-preview-start the shell is CORRECTLY in the WELCOME state (Get Ready ·
+# Why this lesson? · lesson-start available) — the old wait here expected
+# "Step 1 of.*", which is the ACTIVE-step expectation AND web-only copy the
+# mobile shell never renders (run 33433327407, android shard 3). Lifecycle
+# waits ride stable ids; translated copy stays free to change.
 - extendedWaitUntil:
-    visible: "Step 1 of.*"
+    visible:
+      id: "lesson-shell-welcome"
     timeout: 30000
+- assertVisible:
+    id: "lesson-start"
 # Welcome card → begin the lesson.
 - tapOn:
     id: "lesson-start"
+# The shell advances to the ACTIVE step state; the step counter is asserted
+# by its stable id, never by copy.
+- extendedWaitUntil:
+    visible:
+      id: "lesson-shell-active"
+    timeout: 30000
+- assertVisible:
+    id: "lesson-step-counter"
 # Advance the shell steps. Each iteration taps whichever control the current
 # step offers (scored Next first — while it shows, everything else is
 # disabled) and stops once the server-confirmed completion card renders.

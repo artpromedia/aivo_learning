@@ -25,22 +25,35 @@ tags:
 - extendedWaitUntil:
     visible: "All tutors"
     timeout: 20000
-# First unlocked tutor card (verb "Meet {name}" / "Jump back in") opens its
-# preview; locked cards read "See why" and never match this pattern.
+# THE EXACT MANIFEST TUTOR (WS2): the leased manifest supplies the tutor
+# slug; the card's semantic entitlement state is asserted BY ID, so a locked
+# manifest tutor fails as a named entitlement verdict — never the anonymous
+# scroll timeout the broad "(Jump back in|Meet .*)" first-match produced.
+# A collapsed catalog exposes only tutors-show-all — open it first.
+- runFlow:
+    when:
+      visible:
+        id: "tutors-show-all"
+    commands:
+      - tapOn:
+          id: "tutors-show-all"
 # SCROLL first: the tutor grid sits below the fold at "All tutors"
 # (run 33386506732; the run-185 offscreen class).
 - scrollUntilVisible:
     element:
-      text: "(Jump back in|Meet .*)"
+      id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
     direction: DOWN
     timeout: 20000
     centerElement: true
+- assertVisible:
+    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}-unlocked"
 - tapOn:
-    text: "(Jump back in|Meet .*)"
-    index: 0
+    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
 - extendedWaitUntil:
-    visible: "What we can do together"
+    visible:
+      id: "tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}"
     timeout: 20000
+- assertVisible: "What we can do together"
 # The preview CTA starts the real lesson shell for THAT tutor. The workbench
 # cards push the CTA below the fold on longer previews — reveal it first and
 # tap the stable id (spec §6) rather than the copy.

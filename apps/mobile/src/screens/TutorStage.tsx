@@ -14,6 +14,7 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { queueExplainerEvent, queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
@@ -886,7 +887,27 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           <Text style={s.usageBannerText}>{t("states.weeklyLimitTitle", { tutor: tutorName })}</Text>
         </View>
       ) : null}
-      {body}
+      {/* THE ONE SEMANTIC ROOT (lesson-shell state contract): an invisible
+          testID derived from the same machine snapshot the branches above
+          render from, in the same precedence order — the suite's lifecycle
+          assertions (lesson-shell-welcome → lesson-start →
+          lesson-shell-active) ride this id, never translated copy.
+          collapsable={false}: Android view flattening must not optimize the
+          id away. */}
+      <View
+        testID={`lesson-shell-${lessonShellSemanticState({
+          status: session.status,
+          systemState: session.systemState ?? null,
+          stepKind: session.step?.kind ?? null,
+          phase: session.phase,
+          awaitingNext: session.awaitingNext,
+          onBreak: Boolean(session.onBreak),
+          errorCode: session.errorCode ?? null,
+        })}`}
+        collapsable={false}
+      >
+        {body}
+      </View>
       {breakNudge}
       {supportSheet}
       {methodSheet}
