@@ -117,6 +117,12 @@ interface CliArgs {
   lane: string | null;
   /** Local lease directory; without it (and without the fixture route) `preflight` fails honestly. */
   leaseDir: string | null;
+  /** Exact deployed release SHA (plan job output) — recorded as manifest.releaseSha. */
+  releaseSha: string | null;
+  /** Lease only this subset of mutableLeases.resources (lane preflights). */
+  leaseResources: string[] | null;
+  /** Bounded wait for a held lease before failing (seconds). */
+  leaseWaitSeconds: number | null;
 }
 
 function usage(): never {
@@ -153,6 +159,11 @@ function usage(): never {
       "                          platforms so two lanes never share a mutable-identity lease owner (default: platform)",
       "  --lease-dir <path>      LOCAL lease store (a shared directory, atomic via O_EXCL). Hosted CI leases through",
       "                          the staging fixture-lease route instead, which FIXTURE_AUTH_TOKEN unlocks.",
+      "  --release-sha <sha>     exact deployed 40-hex release SHA (plan job output) — recorded as manifest.releaseSha;",
+      "                          consumers refuse a manifest for any other release (absent = all-zeros, never adoptable)",
+      "  --lease-resources <a,b> lease only this subset of required-state.yaml mutableLeases.resources (lane preflights",
+      "                          hold exactly what their shard's flows touch; unknown names fail before any API call)",
+      "  --lease-wait-seconds <n> bounded wait for a HELD lease before failing (concurrent runs serialize here)",
       "",
       "credentials come from env ONLY (E2E_STAGING_PARENT_EMAIL/PASSWORD, MAESTRO_LEARNER_PIN (4 digits;",
       "legacy MAESTRO_LEARNER_PIN_D1..D4 also accepted), MAESTRO_{CAREGIVER,TEACHER,THERAPIST}_{EMAIL,PASSWORD}, ...);",
@@ -201,6 +212,21 @@ function parseArgs(argv: string[]): CliArgs {
     secretsOut: get("--secrets-out"),
     lane: get("--lane"),
     leaseDir: get("--lease-dir"),
+    releaseSha: get("--release-sha"),
+    leaseResources: (() => {
+      const raw = get("--lease-resources");
+      if (raw === null) return null;
+      const names = raw.split(",").map((s) => s.trim()).filter((s) => s.length > 0);
+      if (names.length === 0) usage();
+      return names;
+    })(),
+    leaseWaitSeconds: (() => {
+      const raw = get("--lease-wait-seconds");
+      if (raw === null) return null;
+      const n = Number(raw);
+      if (!Number.isFinite(n) || n < 0) usage();
+      return n;
+    })(),
   };
 }
 
@@ -790,6 +816,9 @@ async function main(): Promise<void> {
       env: process.env,
       only: args.only ?? undefined,
       lane: args.lane ?? undefined,
+      releaseSha: args.releaseSha ?? process.env.RELEASE_SHA ?? undefined,
+      leaseResources: args.leaseResources ?? undefined,
+      leaseWaitSeconds: args.leaseWaitSeconds ?? undefined,
     },
     { api, log, ...(leaseStore ? { leaseStore } : {}) },
   );

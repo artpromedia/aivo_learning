@@ -9,6 +9,8 @@ export interface PermissionDeniedProps {
   actionLabel?: string;
   onAction?: () => void;
   actionHref?: string;
+  /** Stable id for the action (design/e2e-state-contracts doc 09). */
+  actionTestId?: string;
   icon?: React.ReactNode;
   className?: string;
 }
@@ -19,6 +21,7 @@ export function PermissionDenied({
   actionLabel,
   onAction,
   actionHref,
+  actionTestId,
   icon,
   className,
 }: PermissionDeniedProps) {
@@ -38,11 +41,11 @@ export function PermissionDenied({
       {actionLabel && (
         <div className="mt-5 flex justify-center">
           {actionHref ? (
-            <Button variant="secondary" size="sm" href={actionHref}>
+            <Button variant="secondary" size="sm" href={actionHref} data-testid={actionTestId}>
               {actionLabel}
             </Button>
           ) : (
-            <Button variant="secondary" size="sm" onClick={onAction}>
+            <Button variant="secondary" size="sm" onClick={onAction} data-testid={actionTestId}>
               {actionLabel}
             </Button>
           )}

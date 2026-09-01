@@ -212,7 +212,11 @@ export function TutorPreview({ tablet }: { tablet?: boolean }) {
         {/* Hero band · tutor tint wash + canonical identity. */}
         <View style={[s.hero, { backgroundColor: shell.tint }]}>
           <TutorTile tutorId={tutorId} size={tablet ? 110 : 88} tintOverride="#fff" />
-          <Text style={s.heroName}>{shell.name}</Text>
+          {/* WS2 flow contract: the preview PROVES it is for the manifest-
+              selected tutor — an invisible per-tutor id on the existing hero
+              name, asserted as tutor-preview-for-${MAESTRO_LESSON_TUTOR_SLUG}
+              before tutor-preview-start is tapped. */}
+          <Text style={s.heroName} testID={`tutor-preview-for-${tutorId}`}>{shell.name}</Text>
           <View style={s.subjectBadge}>
             <Text style={s.subjectBadgeText}>{subjectLabel}</Text>
           </View>

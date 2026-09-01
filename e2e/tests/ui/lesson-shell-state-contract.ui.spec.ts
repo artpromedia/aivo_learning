@@ -1,0 +1,126 @@
+import { test, expect, type Browser } from "@playwright/test";
+import { mintCookie, type Role } from "../../utils/session";
+
+/**
+ * Lesson-shell semantic state contract (design/e2e-state-contracts docs
+ * 02 + 09 + 10 §A-S1). The suite asserts STATE, never copy:
+ *
+ *   • `lesson-shell-root[data-state]` is present with exactly ONE mounted
+ *     `lesson-root-<state>` view at a time;
+ *   • Invariant W1: `lesson-step-counter` is ABSENT from the DOM on the
+ *     welcome screen (roadmap, zero fill, no numerals) and appears only
+ *     after activating `lesson-start`;
+ *   • the resume offer is a welcome variant carrying `lesson-resume-offer`
+ *     with its two id-addressed CTAs.
+ *
+ * Copy assertions live only in the i18n catalog tests — every selector here
+ * is an id or a data-* attribute.
+ */
+
+const LEARNER_ID = "liam"; // Free plan: entitled to Nova (core tutor).
+const TUTOR = "nova";
+
+let appUp = false;
+
+test.beforeAll(async ({ request }) => {
+  try {
+    appUp = (await request.get("/api/health")).ok();
+  } catch {
+    appUp = false;
+  }
+});
+
+test.beforeEach(() => {
+  test.skip(!appUp, "apps/web not reachable (webServer not booted / E2E_BASE_URL down)");
+});
+
+async function learnerContext(browser: Browser, baseURL: string) {
+  const context = await browser.newContext({ reducedMotion: "reduce" });
+  const role: Role = "learner";
+  const [name, value] = mintCookie(role, LEARNER_ID).split("=");
+  await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const }]);
+  return context;
+}
+
+test("W1: the step counter does not exist before lesson-start, and exists after", async ({ browser, baseURL, request }) => {
+  // A fresh session lands on the welcome state (prepare→welcome).
+  const [name, value] = mintCookie("learner", LEARNER_ID).split("=");
+  await request.post(`${baseURL}/api/lesson-shell/prepare`, {
+    headers: { cookie: `${name}=${value}`, "content-type": "application/json" },
+    data: { learnerId: LEARNER_ID, tutorSlug: TUTOR, mode: "lesson", startFresh: true },
+  });
+
+  const context = await learnerContext(browser, baseURL!);
+  const page = await context.newPage();
+  await page.goto(`/learner/stage/${TUTOR}`);
+
+  const root = page.locator('[data-testid="lesson-shell-root"]');
+  await root.waitFor({ timeout: 60_000 });
+
+  // A relaunch of a fresh session may surface the resume offer for the
+  // session minted above — that offer is a WELCOME variant and must also
+  // carry no counter; taking "start fresh" by id lands on welcome proper.
+  const resumeOffer = page.getByTestId("lesson-resume-offer");
+  if (await resumeOffer.isVisible().catch(() => false)) {
+    await expect(page.getByTestId("lesson-step-counter")).toHaveCount(0);
+    await page.getByTestId("lesson-resume-start-fresh").click();
+  }
+
+  await page.getByTestId("lesson-root-welcome").waitFor({ timeout: 60_000 });
+  await expect(root).toHaveAttribute("data-state", "welcome");
+  // Invariant W1 — absent from the DOM, not merely hidden.
+  await expect(page.getByTestId("lesson-step-counter")).toHaveCount(0);
+  await expect(page.getByTestId("lesson-start")).toBeVisible();
+
+  await page.getByTestId("lesson-start").click();
+
+  // Past welcome: one in-context state root mounts and the counter exists.
+  await expect(page.getByTestId("lesson-step-counter")).toHaveCount(1, { timeout: 60_000 });
+  const state = await root.getAttribute("data-state");
+  expect(["step", "feedback", "reflection", "speech", "movement"]).toContain(state);
+
+  await context.close();
+});
+
+test("exactly one lesson-root-* state view is mounted at a time", async ({ browser, baseURL }) => {
+  const context = await learnerContext(browser, baseURL!);
+  const page = await context.newPage();
+  await page.goto(`/learner/stage/${TUTOR}`);
+  await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
+
+  const roots = page.locator('[data-testid^="lesson-root-"]');
+  await expect(roots).toHaveCount(1);
+  const state = await page.locator('[data-testid="lesson-shell-root"]').getAttribute("data-state");
+  await expect(page.getByTestId(`lesson-root-${state}`)).toHaveCount(1);
+
+  await context.close();
+});
+
+test("the resume offer is id-addressable and counter-free", async ({ browser, baseURL, request }) => {
+  // Mint an in-progress session so the next visit shows the resume offer.
+  const [name, value] = mintCookie("learner", LEARNER_ID).split("=");
+  await request.post(`${baseURL}/api/lesson-shell/prepare`, {
+    headers: { cookie: `${name}=${value}`, "content-type": "application/json" },
+    data: { learnerId: LEARNER_ID, tutorSlug: TUTOR, mode: "lesson" },
+  });
+
+  const context = await learnerContext(browser, baseURL!);
+  const page = await context.newPage();
+  await page.goto(`/learner/stage/${TUTOR}`);
+  await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
+
+  const resumeOffer = page.getByTestId("lesson-resume-offer");
+  if (await resumeOffer.isVisible().catch(() => false)) {
+    // The offer is a welcome variant: no counter, both CTAs by id.
+    await expect(page.locator('[data-testid="lesson-shell-root"]')).toHaveAttribute("data-state", "welcome");
+    await expect(page.getByTestId("lesson-step-counter")).toHaveCount(0);
+    await expect(page.getByTestId("lesson-resume-keep-going")).toBeVisible();
+    await expect(page.getByTestId("lesson-resume-start-fresh")).toBeVisible();
+  } else {
+    // The runtime opened straight into the shell — the single-root contract
+    // still holds; the resume branch is covered when the offer materializes.
+    await expect(page.locator('[data-testid^="lesson-root-"]')).toHaveCount(1);
+  }
+
+  await context.close();
+});

@@ -1771,6 +1771,7 @@
       "metaRecent": "{when}に{name}に会ったよ",
       "lockedNotInPlan": "{name}はまだきみのプランに入っていません",
       "lockedExpansion": "{name}との{subject}は拡張パックの内容です。アカウントの大人がオンにできます。お願いしてみる？",
+      "lockRaceBanner": "更新されました：{name} を使うにはプランの変更が必要になりました。",
       "askGrownupCta": "大人にお願いする",
       "backToTutors": "チューター一覧に戻る",
       "lockSending": "メッセージを送信中…",
@@ -6325,6 +6326,11 @@
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "このエリアは別のロール用です",
+      "deniedBody": "お使いのアカウントにはこのエリアへのアクセス権がありません。誤りと思われる場合は、学校のAIVO管理者にお問い合わせください。",
+      "deniedCta": "ホームに戻る"
+    },
     "nav": {
       "home": "ホーム",
       "students": "生徒",
@@ -17825,7 +17831,9 @@
         "tapToStart": "自分の顔をタップして学習を始めよう！",
         "noProfiles": "まず大人にこの端末でサインインしてもらってください。そうすると、あなたのプロフィールがここに表示されます。",
         "secureBold": "AIVO による安全なサインイン。",
-        "secureRest": " あなたの情報は暗号化され、常に保護されています。"
+        "secureRest": " あなたの情報は暗号化され、常に保護されています。",
+        "persistenceCleared": "この端末に保存されていたサインイン情報をリセットしました。アカウントは安全です。もう一度サインインしてください。",
+        "signingOut": "サインアウトしています…"
       },
       "specialNeeds": {
         "saveError": "そのサポートの試行を保存できませんでした。",
@@ -18247,6 +18255,9 @@
         "pendingInvitation": "保留中の招待",
         "accepting": "承認しています…",
         "acceptCta": "承認して評価を行う",
+        "acceptedTitle": "参加しました！🎉",
+        "acceptedSub": "{role}としてのアクセスの設定が完了しました。すぐに始められます。",
+        "acceptedCta": "続ける",
         "declining": "辞退しています…",
         "declineCta": "招待を辞退する",
         "note": "招待した家族があなたのアクセスを管理し、いつでも変更または削除できます。あなたが見られるのは家族が共有した内容のみです。",

@@ -71,6 +71,7 @@ export function WelcomeCard({ lesson, renderProfile, tutor, busy, onStart, onNot
       <div className="flex flex-col gap-2.5 sm:flex-row">
         <button
           type="button"
+          data-testid="lesson-start"
           disabled={busy}
           onClick={onStart}
           className={cn(

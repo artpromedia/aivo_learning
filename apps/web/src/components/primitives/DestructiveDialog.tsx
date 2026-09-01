@@ -46,6 +46,15 @@ export interface DestructiveDialogProps {
   /** Present ⇒ the destructive action is blocked: amber reason card instead of confirm UI. */
   blockedReason?: React.ReactNode;
   confirmMode: "two-stage" | "type-to-confirm";
+  /** Stable id + base machine state on the dialog root (design/e2e-state-contracts
+   *  doc 05). The dialog merges its OWN facts on top of `dataState`: `deleting`
+   *  while the write is pending, `armed` while a two-stage arm is live. */
+  dataTestId?: string;
+  dataState?: string;
+  /** Stable ids for the confirm button / type-to-confirm input / blocked card. */
+  confirmTestId?: string;
+  typeTestId?: string;
+  blockedTestId?: string;
   /** Exact string to type in type-to-confirm mode (matched trimmed, case-sensitive). */
   confirmText?: string;
   /** Label above the type-to-confirm input. */
@@ -81,6 +90,11 @@ export function DestructiveDialog({
   cancelLabel,
   pending,
   error,
+  dataTestId,
+  dataState,
+  confirmTestId,
+  typeTestId,
+  blockedTestId,
   children,
 }: DestructiveDialogProps) {
   const tc = useTranslations("common");
@@ -154,12 +168,17 @@ export function DestructiveDialog({
       ? (armedLabel ?? confirmLabel)
       : confirmLabel;
 
+  const mergedState = pending ? "deleting" : armed ? "armed" : dataState;
+
   return (
     <Modal
       open={open}
       onClose={guardedClose}
       hideClose
       size="md"
+      role="alertdialog"
+      dataTestId={dataTestId}
+      dataState={mergedState}
       icon={
         <div className={cn("grid size-[52px] place-items-center rounded-[14px]", blockedReason ? "bg-amber-50" : "bg-red-50")}>
           {blockedReason ? (
@@ -187,6 +206,7 @@ export function DestructiveDialog({
               onClick={activate}
               className={cn(confirmMode === "two-stage" && armed && "ring-2 ring-error ring-offset-2")}
               data-armed={armed || undefined}
+              data-testid={confirmTestId}
             >
               {confirmButtonLabel}
             </Button>
@@ -213,7 +233,7 @@ export function DestructiveDialog({
         )}
 
         {!loading && blockedReason && (
-          <div className="rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13.5px] leading-relaxed text-amber-800">
+          <div data-testid={blockedTestId} className="rounded-[14px] border border-amber-200 bg-amber-50 px-4 py-3.5 text-[13.5px] leading-relaxed text-amber-800">
             {blockedReason}
           </div>
         )}
@@ -237,6 +257,7 @@ export function DestructiveDialog({
             <Input
               id={inputId}
               ref={typeInputRef}
+              data-testid={typeTestId}
               value={typed}
               disabled={pending}
               onChange={(e) => setTyped(e.target.value)}

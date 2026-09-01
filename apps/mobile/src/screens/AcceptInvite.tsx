@@ -73,6 +73,11 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
   const [busy, setBusy] = React.useState<"accept" | "decline" | null>(null);
   const [acceptErr, setAcceptErr] = React.useState<string | null>(null);
   const [consumed, setConsumed] = React.useState(false);
+  // Invitation-accepted confirmation (doc 04): the server confirmed the join;
+  // the moment gets its own state (auth-invite-accepted) with ONE forward
+  // action, so acceptance is a fact the learner sees — never a silent
+  // navigation. The token/hold is consumed server-side by the accept.
+  const [accepted, setAccepted] = React.useState<{ role: PendingInvite["role"]; learner: { id: string; name: string } } | null>(null);
   const onAcceptPress = async () => {
     if (!v || busy) return;
     setBusy("accept");
@@ -91,7 +96,7 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
       setAcceptErr(t("acceptFailed"));
       return;
     }
-    onAccept(v.role, { id: v.learnerId, name: displayName({ firstName: nameFor(v.learnerId) }, t("learnerFallback")) });
+    setAccepted({ role: v.role, learner: { id: v.learnerId, name: displayName({ firstName: nameFor(v.learnerId) }, t("learnerFallback")) } });
   };
 
   // Decline is a real server mutation (family-svc flips the row to DECLINED and
@@ -118,7 +123,22 @@ export function AcceptInvite({ token, onAccept, onCancel }: { token?: string; on
 
       <View style={s.card}>
         <Image source={CLOUD} style={s.cloud} />
-        {r.status === "loading" ? (
+        {accepted ? (
+          <View style={{ alignSelf: "stretch", alignItems: "center" }} testID="auth-invite-accepted" accessibilityLiveRegion="assertive">
+            <Text style={s.title} accessibilityRole="header">{t("acceptedTitle")}</Text>
+            <Text style={s.sub}>{t("acceptedSub", { role: t(ROLE_LABEL[accepted.role]) })}</Text>
+            <Pressable
+              onPress={() => onAccept(accepted.role, accepted.learner)}
+              accessibilityRole="button"
+              testID="auth-invite-accepted-continue"
+              style={[s.cta, shadowPurple(10)]}
+            >
+              <LinearGradient colors={GRADIENT_CTA} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={s.ctaGrad}>
+                <Text style={s.ctaText}>{t("acceptedCta")}</Text>
+              </LinearGradient>
+            </Pressable>
+          </View>
+        ) : r.status === "loading" ? (
           <View style={{ paddingVertical: 24 }}>
             <ActivityIndicator color={C.primary} />
             <Text style={[s.sub, { marginTop: 10 }]}>{t("loading")}</Text>

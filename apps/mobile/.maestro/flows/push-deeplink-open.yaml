@@ -16,6 +16,14 @@
 #   expired/consumed/... → auth-invite-unavailable-<reason>              (FIXTURE)
 #   tokenless link       → no navigation at all                          (PASS)
 #
+# WS3 (state-contract response, run 33433327407): after verifying the branch
+# the flow now PROVES the full hold lifecycle — the undismissed invite
+# survives a relaunch (persisted hold, product behavior under certification),
+# dismissal via the gate's own Back-to-sign-in clears memory AND secure
+# persistence, and the dismissal itself survives a relaunch. The old flow
+# left the hold behind, and iOS clearState (which never touches the
+# Keychain) handed the gate to every later signed-out flow.
+#
 # MAESTRO_INVITE_TOKEN: a seeded invitation token from EITHER system.
 appId: com.aivo.mobile
 name: push-deeplink-open
@@ -64,12 +72,10 @@ tags:
       # Collaboration invite: sign-in required, token held for post-auth application.
       - assertVisible:
           id: "auth-invite-gate-signin-cta"
-      # The dismissal/back action carries ONE stable id on every gate branch
-      # (and on the Welcome surface): auth-invite-back-to-sign-in. It clears
-      # the held token from memory AND secure persistence — a dismissed invite
-      # must not reappear on the next launch.
-      - assertVisible:
-          id: "auth-invite-back-to-sign-in"
+# The dismissal/back action carries ONE stable id on every gate branch (and
+# on the Welcome surface): auth-invite-back-to-sign-in.
+- assertVisible:
+    id: "auth-invite-back-to-sign-in"
 # Neither branch = an unavailable state or nothing at all: fail loudly, named.
 - assertNotVisible:
     id: "auth-invite-unavailable-expired"
@@ -81,6 +87,68 @@ tags:
     id: "auth-invite-unavailable-invalid"
 - assertNotVisible:
     id: "auth-invite-unavailable-server_error"
+# ── PERSISTENCE UNDER CERTIFICATION (WS3-D) ────────────────────────────────
+# An UNDISMISSED held invite survives a relaunch (the hold is persisted in
+# secure storage and rehydrated on mount — this is product behavior, kept
+# observable on purpose; nothing here wipes SecureStore wholesale).
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "auth-invite-gate"
+    timeout: 30000
+# ── DISMISSAL (WS3-A) — the flow leak behind run 33433327407 ───────────────
+# The old flow verified the gate and never dismissed it; iOS clearState does
+# not clear the Keychain, so the held invite blanketed every later flow
+# expecting auth-signed-out-root (its own tokenless leg below, then
+# rbac-learner-denied-parent-billing 19 seconds later). Dismiss through the
+# gate's own control — it clears the held token from memory AND secure
+# persistence — and then PROVE it stays dismissed across a relaunch.
+- extendedWaitUntil:
+    notVisible:
+      id: "auth-invite-gate-probing"
+    timeout: 20000
+- tapOn:
+    id: "auth-invite-back-to-sign-in"
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+# Removed from memory: no invitation surface stays mounted.
+- assertNotVisible:
+    id: "auth-invite-gate"
+- assertNotVisible:
+    id: "auth-invite-welcome"
+- assertNotVisible:
+    id: "auth-invite-gate-signin"
+# Removed from secure persistence: a dismissed invite must NOT reappear on
+# the next launch (this relaunch deliberately keeps state — clearState would
+# prove nothing on iOS and too much on Android).
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+- assertVisible:
+    id: "auth-signed-out-root"
+- assertNotVisible:
+    id: "auth-invite-gate"
+- assertNotVisible:
+    id: "auth-invite-welcome"
+- assertNotVisible:
+    id: "auth-invite-gate-signin"
+- assertNotVisible:
+    id: "auth-invite-unavailable-expired"
+- assertNotVisible:
+    id: "auth-invite-unavailable-consumed"
+- assertNotVisible:
+    id: "auth-invite-unavailable-unknown"
+- assertNotVisible:
+    id: "auth-invite-unavailable-invalid"
+- assertNotVisible:
+    id: "auth-invite-unavailable-server_error"
+# ── MALFORMED (tokenless) LINK — after the dismissal is proven ─────────────
 # A malformed link (no token) must NOT crash or navigate — the parser degrades to a
 # no-op. Relaunch clean and verify the app simply stays on the signed-out root.
 - launchApp:

@@ -6,17 +6,26 @@
 // 2026-08-28): one JSON that answers, without reading logs, "did this lane
 // run its plan, and if not, WHOSE failure is it?"
 //
-// Failure classes (all three FAIL the aggregate verdict — none is advisory):
-//   infra_failure         simulator/emulator provisioning, runtime corruption,
-//                         device unavailable, install failure, driver death —
-//                         the journal records classification "infrastructure",
-//                         or the runner never executed at all.
-//   product_test_failure  the app launched, Maestro executed, an assertion
-//                         said no (classification "product-failure"). Never
-//                         retried, never downgraded.
-//   test_plan_failure     the plan itself broke: zero flows selected, planned
-//                         flows missing from the journal, or flows recorded
-//                         not-executed (budget exhaustion).
+// Failure classes (ALL fail the aggregate verdict — none is advisory):
+//   infra_failure               simulator/emulator provisioning, runtime
+//                               corruption, device unavailable, install
+//                               failure, driver death — the journal records
+//                               classification "infrastructure", or the
+//                               runner never executed at all.
+//   product_test_failure        the app launched, Maestro executed, an
+//                               assertion said no ("product-failure"). Never
+//                               retried, never downgraded.
+//   state_contamination_failure a flow failed inside the normalize-auth-state
+//                               contract — a PREVIOUS flow's residue (held
+//                               invitation, restored session) made this one
+//                               start from a non-normalized auth state
+//                               (classification "state-contamination"). The
+//                               defect belongs to the leaking flow, not the
+//                               one that tripped here.
+//   test_plan_failure           the plan itself broke: zero flows selected,
+//                               planned flows missing from the journal, or
+//                               flows recorded not-executed (budget
+//                               exhaustion).
 //
 // The runner's own exit code and the certification manifest remain the
 // GATES; this file is the classification evidence the verdict + humans read.
@@ -39,7 +48,7 @@ import { fileURLToPath } from "node:url";
 /**
  * Fold journal final records + the plan into the lane result. Pure.
  */
-export function buildLaneResult({ journalEntries, plannedFlows, lane, platform, deviceInfo = null }) {
+export function buildLaneResult({ journalEntries, plannedFlows, lane, platform, deviceInfo = null, manifestDigest = null, manifestGeneration = null }) {
   const finals = new Map();
   for (const e of journalEntries) {
     if (e.kind === "flow-final") finals.set(e.flow, e);
@@ -69,6 +78,9 @@ export function buildLaneResult({ journalEntries, plannedFlows, lane, platform, 
   if (flows.some((f) => f.status === "failed" && f.classification === "product-failure")) {
     failureClasses.push("product_test_failure");
   }
+  if (flows.some((f) => f.status === "failed" && f.classification === "state-contamination")) {
+    failureClasses.push("state_contamination_failure");
+  }
   if (plannedFlows.length === 0 || executed === 0 || notExecuted > 0 || missing > 0) {
     failureClasses.push("test_plan_failure");
   }
@@ -84,6 +96,10 @@ export function buildLaneResult({ journalEntries, plannedFlows, lane, platform, 
     lane,
     platform,
     device: deviceInfo,
+    // The exact fixture-manifest generation this lane executed against —
+    // recorded so evidence can never be mistaken for another generation's.
+    ...(manifestDigest ? { manifestDigest } : {}),
+    ...(manifestGeneration ? { manifestGeneration } : {}),
     counts: { planned: plannedFlows.length, executed, passed, failed, notExecuted, missing },
     invariants,
     ok:
@@ -124,6 +140,10 @@ if (isMain) {
   const journalPath = arg("journal", "");
   const deviceInfoPath = arg("device-info", "");
   const out = arg("out", "");
+  // Ambient from the manifest-adoption step (MANIFEST_DIGEST/MANIFEST_GENERATION
+  // in GITHUB_ENV) unless passed explicitly.
+  const manifestDigest = arg("manifest-digest", process.env.MANIFEST_DIGEST ?? null) || null;
+  const manifestGeneration = arg("manifest-generation", process.env.MANIFEST_GENERATION ?? null) || null;
 
   let deviceInfo = null;
   if (deviceInfoPath && existsSync(deviceInfoPath)) {
@@ -142,6 +162,8 @@ if (isMain) {
           lane,
           platform,
           device: deviceInfo,
+          ...(manifestDigest ? { manifestDigest } : {}),
+          ...(manifestGeneration ? { manifestGeneration } : {}),
           counts: { planned: plannedFlows.length, executed: 0, passed: 0, failed: 0, notExecuted: 0, missing: plannedFlows.length },
           invariants: { plannedEqualsAccounted: true, executedEqualsPassedPlusFailed: true, zeroExecuted: true },
           ok: false,
@@ -149,7 +171,7 @@ if (isMain) {
           reason: "no journal — the per-flow runner never executed (provisioning or install died first)",
           flows: plannedFlows.map((flow) => ({ flow, status: "missing", classification: "missing" })),
         }
-      : buildLaneResult({ journalEntries, plannedFlows, lane, platform, deviceInfo });
+      : buildLaneResult({ journalEntries, plannedFlows, lane, platform, deviceInfo, manifestDigest, manifestGeneration });
 
   const rendered = `${JSON.stringify(result, null, 2)}\n`;
   if (out) writeFileSync(out, rendered);

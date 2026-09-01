@@ -14,6 +14,7 @@ import { BackToHome } from "@mobile/components/LearnerBits";
 import { ScanTarget, useRenderProfileSwitchScan } from "@mobile/components/SwitchScan";
 import { speak, stopSpeaking } from "@mobile/speak";
 import { useLessonSession } from "@/lib/lesson-shell/useLessonSession";
+import { lessonShellSemanticState } from "@mobile/lib/lessonShellSemantics";
 import { sendLessonShellEventDurable } from "@/lib/api/lesson-shell";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { queueExplainerEvent, queueLessonShellCompletion } from "@/lib/offline/offlineOutbox";
@@ -701,7 +702,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
               entirely for Non-Verbal via the shared contract). */}
           {shellPresentation.stageUi === "side" ? (
             <View style={s.railCol}>
-              <StageRoadmap variant="side" stageIndex={session.stageIndex} tutor={shellTutor} />
+              <StageRoadmap variant="side" stageIndex={session.stageIndex} tutor={shellTutor} started={session.step?.kind !== "welcome"} />
             </View>
           ) : null}
           <View style={{ flex: 1.2 }}>{promptCard}{activity}{feedback}{sayBubble}</View>
@@ -875,7 +876,7 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           the SHARED contract (none for Non-Verbal; none for Low-Verbal on
           narrow). The tablet side rail renders inside the body's rail column. */}
       {inLesson && !tablet && shellPresentation.stageUi === "top" ? (
-        <StageRoadmap variant="top" stageIndex={session.stageIndex} tutor={shellTutor} />
+        <StageRoadmap variant="top" stageIndex={session.stageIndex} tutor={shellTutor} started={session.step?.kind !== "welcome"} />
       ) : null}
       {/* One polite status line for the MOST RECENT applied agent action
           (spec §2), near the roadmap, shown ~4s, never a spinner,
@@ -886,7 +887,31 @@ export function TutorStage({ tablet }: { tablet?: boolean }) {
           <Text style={s.usageBannerText}>{t("states.weeklyLimitTitle", { tutor: tutorName })}</Text>
         </View>
       ) : null}
-      {body}
+      {/* THE ONE SEMANTIC ROOT (shared lesson-shell state contract, docs
+          02/09): the constant `lesson-shell-root` container plus exactly one
+          `lesson-root-<state>` view, derived from the same machine snapshot
+          the branches above render from — the suite's lifecycle assertions
+          (lesson-root-welcome → lesson-start → lesson-root-step) ride these
+          ids, never translated copy. Mobile testID ≡ web data-testid.
+          collapsable={false}: Android view flattening must not optimize the
+          ids away. */}
+      <View testID="lesson-shell-root" collapsable={false}>
+        <View
+          testID={`lesson-root-${lessonShellSemanticState({
+            status: session.status,
+            systemState: session.systemState ?? null,
+            stepKind: session.step?.kind ?? null,
+            phase: session.phase,
+            awaitingNext: session.awaitingNext,
+            onBreak: Boolean(session.onBreak),
+            online: session.online,
+            errorCode: session.errorCode ?? null,
+          })}`}
+          collapsable={false}
+        >
+          {body}
+        </View>
+      </View>
       {breakNudge}
       {supportSheet}
       {methodSheet}

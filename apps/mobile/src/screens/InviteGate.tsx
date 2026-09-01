@@ -85,6 +85,12 @@ export function InviteGate({
           <View style={s.center} testID="auth-invite-gate-probing" accessibilityRole="summary" accessibilityLiveRegion="polite">
             <ActivityIndicator color={C.primary} />
             <Text style={s.body}>{t("probing")}</Text>
+            {/* Doc 04: the ONE universal back action exists in EVERY branch —
+                the probe may hang, and the learner must never be trapped
+                behind it. Same id, same dismissal semantics, always last. */}
+            <Pressable onPress={onBack} accessibilityRole="button" testID="auth-invite-back-to-sign-in" style={s.ghost}>
+              <Text style={s.ghostText}>{t("returnToSignIn")}</Text>
+            </Pressable>
           </View>
         ) : state.k === "identity" ? (
           // The caller swaps in WelcomeAccept on this callback; this is the one-frame

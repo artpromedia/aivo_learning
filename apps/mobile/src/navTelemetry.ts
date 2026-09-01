@@ -13,6 +13,9 @@
  *   route_intent_dropped{reason}     — e.g. invite_precedence
  *   route_intent_parked{reason}      — e.g. focus_mode
  *   route_intent_stale{ageDays}      — >30 days old, still applied
+ *   launch_decision{origin,decision,restoreOutcome}
+ *                                    — the S5 normalizer's verdict for a
+ *                                      session launch (design/e2e-state-contracts)
  */
 
 export interface NavEvent {
@@ -22,7 +25,8 @@ export interface NavEvent {
     | "route_intent_deduped"
     | "route_intent_dropped"
     | "route_intent_parked"
-    | "route_intent_stale";
+    | "route_intent_stale"
+    | "launch_decision";
   data: Record<string, string | number>;
   at: string;
 }

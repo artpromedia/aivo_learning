@@ -49,6 +49,8 @@ interface Cta {
   href?: string;
   onClick?: () => void;
   variant: "primary" | "ghost";
+  /** Stable id (design/e2e-state-contracts doc 09) — invisible semantic hook. */
+  testId?: string;
 }
 
 /**
@@ -74,7 +76,12 @@ export function LessonStateScreen({
   const tutor = tutorOrFallback(tutorIn, tutorSlug);
   const name = tutor.name;
 
-  const backCta = (label: string, variant: Cta["variant"] = "primary"): Cta => ({ label, href: "/learner/stages", variant });
+  const backCta = (label: string, variant: Cta["variant"] = "primary"): Cta => ({
+    label,
+    href: "/learner/stages",
+    variant,
+    testId: "lesson-gate-back",
+  });
 
   let title: string;
   let sub: string;
@@ -100,6 +107,7 @@ export function LessonStateScreen({
           // learner session.
           href: `/learner/baseline?learnerId=${encodeURIComponent(learnerId)}`,
           variant: "primary",
+          testId: "lesson-gate-baseline-start",
         },
         backCta(t("states.baselineCta2"), "ghost"),
       ];
@@ -137,7 +145,7 @@ export function LessonStateScreen({
       title = t("states.unavailableTitle", { tutor: name });
       sub = t("states.unavailableSub");
       ctas = [
-        { label: t("states.unavailableCta"), onClick: onRetry, variant: "primary" },
+        { label: t("states.unavailableCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
         backCta(t("states.unavailableCta2"), "ghost"),
       ];
       break;
@@ -148,7 +156,7 @@ export function LessonStateScreen({
       title = t("states.variantPreparingTitle", { tutor: name });
       sub = t("states.variantPreparingSub");
       ctas = [
-        { label: t("states.variantPreparingCta"), onClick: onRetry, variant: "primary" },
+        { label: t("states.variantPreparingCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" },
         backCta(t("states.variantPreparingCta2"), "ghost"),
       ];
       break;
@@ -163,8 +171,8 @@ export function LessonStateScreen({
       title = t("resumeTitle");
       sub = t("resumeBody", { step: (resume?.stepIndex ?? 0) + 1, lesson: resume?.lessonTitle ?? "" });
       ctas = [
-        { label: t("resumeKeepGoing"), onClick: onResumeKeepGoing, variant: "primary" },
-        { label: t("resumeStartFresh"), onClick: onResumeStartFresh, variant: "ghost" },
+        { label: t("resumeKeepGoing"), onClick: onResumeKeepGoing, variant: "primary", testId: "lesson-resume-keep-going" },
+        { label: t("resumeStartFresh"), onClick: onResumeStartFresh, variant: "ghost", testId: "lesson-resume-start-fresh" },
       ];
       break;
     case "offline":
@@ -173,13 +181,21 @@ export function LessonStateScreen({
       // (Mid-lesson offline keeps the banner + working lesson — never this.)
       title = t("states.offlineTitle");
       sub = t("states.offlineSub");
-      ctas = [{ label: t("states.offlineCta"), onClick: onRetry, variant: "primary" }];
+      ctas = [{ label: t("states.offlineCta"), onClick: onRetry, variant: "primary", testId: "lesson-gate-retry" }];
       break;
   }
 
+  // Doc 02 roles: progress-shaped cards announce politely as status; gate
+  // cards are polite alerts. The resume offer carries its doc-09 anchor.
+  const role = state === "offline" ? "status" : state === "resume" ? undefined : "alert";
   return (
     <div className="mx-auto max-w-md px-4 py-14">
-      <div className="rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card">
+      <div
+        role={role}
+        aria-live={role === "alert" ? "polite" : undefined}
+        data-testid={state === "resume" ? "lesson-resume-offer" : undefined}
+        className="rounded-card border border-subtle bg-card px-8 py-10 text-center shadow-card"
+      >
         <div
           className="relative mx-auto mb-4 grid size-16 place-items-center rounded-full text-[30px]"
           style={{ background: tutor.tint, border: `1px solid ${tutor.border}` }}
@@ -199,11 +215,11 @@ export function LessonStateScreen({
         <div className="mt-6 flex flex-col items-center justify-center gap-2.5 sm:flex-row">
           {ctas.map((cta) =>
             cta.href ? (
-              <Button key={cta.label} variant={cta.variant} size="sm" href={cta.href}>
+              <Button key={cta.label} variant={cta.variant} size="sm" href={cta.href} data-testid={cta.testId}>
                 {cta.label}
               </Button>
             ) : (
-              <Button key={cta.label} variant={cta.variant} size="sm" onClick={cta.onClick}>
+              <Button key={cta.label} variant={cta.variant} size="sm" onClick={cta.onClick} data-testid={cta.testId}>
                 {cta.label}
               </Button>
             ),

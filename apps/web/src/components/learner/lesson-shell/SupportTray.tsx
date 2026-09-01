@@ -250,6 +250,15 @@ export function SupportTray({
   const tileMinHeight = (rep: SupportRepresentation) =>
     Math.max(rep === "iconic" ? 84 : 72, floorTarget);
 
+  /** Doc-09 stable ids for the contract supports (invisible semantic hooks). */
+  const SUPPORT_TESTIDS: Partial<Record<TrayItem["id"], string>> = {
+    hint: "lesson-support-hint",
+    show_differently: "lesson-support-another-way",
+    read_aloud: "lesson-support-read-aloud",
+    break: "lesson-support-break",
+    ask_tutor: "lesson-support-ask-tutor",
+  };
+
   const row = (item: TrayItem) => {
     const rep = representationFor(item.id);
     const iconic = rep === "iconic";
@@ -258,6 +267,7 @@ export function SupportTray({
         key={item.id}
         type="button"
         data-tray-id={item.id}
+        data-testid={SUPPORT_TESTIDS[item.id]}
         data-representation={rep}
         onClick={() => press(item)}
         className={cn(

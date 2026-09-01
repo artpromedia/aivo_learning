@@ -181,15 +181,18 @@ test.describe("honest states without family-svc (no stubs)", () => {
     const { context, page } = await teacherPage(browser, baseURL!);
     await page.goto("/teacher/quizzes");
     await expect(page.getByRole("heading", { name: "Quizzes", level: 1 })).toBeVisible();
-    // family-svc unreachable → the list is an ErrorState with retry — never invented rows.
-    await expect(page.getByRole("heading", { name: "Something went wrong" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Try again" })).toBeVisible();
+    // family-svc unreachable → the area root is UNAVAILABLE (5xx/network split,
+    // never denied) with its id-addressed retry — asserted by state, not copy.
+    await expect(page.getByTestId("teacher-quizzes-root-unavailable")).toHaveAttribute("data-state", "unavailable");
+    await expect(page.getByTestId("teacher-quizzes-retry")).toBeVisible();
 
-    // The create WRITE fails honestly: error toast, no navigation, no fabricated quiz.
-    await page.getByRole("button", { name: "New quiz" }).click();
-    await page.getByLabel("Title").fill("Will not exist");
-    await page.getByRole("button", { name: "Create", exact: true }).click();
-    await expect(page.getByText("Couldn’t create the quiz")).toBeVisible();
+    // The create WRITE fails honestly: the dialog re-gates to save-failed with
+    // the values preserved — no navigation, no fabricated quiz.
+    await page.getByTestId("teacher-quizzes-new").click();
+    await page.getByTestId("teacher-quiz-form-title").fill("Will not exist");
+    await page.getByTestId("teacher-quiz-form-submit").click();
+    await expect(page.getByTestId("teacher-quiz-form-dialog")).toHaveAttribute("data-state", "save-failed");
+    await expect(page.getByTestId("teacher-quiz-form-title")).toHaveValue("Will not exist");
     expect(page.url()).toContain("/teacher/quizzes");
     await context.close();
   });
@@ -198,8 +201,8 @@ test.describe("honest states without family-svc (no stubs)", () => {
     const { context, page } = await teacherPage(browser, baseURL!);
     await page.goto("/teacher/assignments");
     await expect(page.getByRole("heading", { name: "Assignments & grades", level: 1 })).toBeVisible();
-    await expect(page.getByText("Grade categories")).toBeVisible(); // panel title (styled div)
-    await expect(page.getByRole("button", { name: "Try again" }).first()).toBeVisible();
+    await expect(page.getByTestId("teacher-assignments-root-unavailable")).toHaveAttribute("data-state", "unavailable");
+    await expect(page.getByTestId("teacher-assignments-retry")).toBeVisible();
     await context.close();
   });
 
@@ -209,7 +212,7 @@ test.describe("honest states without family-svc (no stubs)", () => {
     const page = await context.newPage();
     await page.goto("/teacher/quizzes");
     await expect(page.getByRole("heading", { name: "You don’t have access to this area" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "New quiz" })).toHaveCount(0);
+    await expect(page.getByTestId("teacher-quizzes-new")).toHaveCount(0);
     await context.close();
   });
 });
@@ -224,19 +227,20 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
     const state = freshState();
     await stubFamily(page, state);
     await page.goto("/teacher/quizzes");
-    await expect(page.getByText("Fractions checkpoint")).toBeVisible();
+    await expect(page.getByTestId("teacher-quizzes-root-ready")).toHaveAttribute("data-state", "ready");
+    await expect(page.locator('[data-testid="teacher-quiz-row"][data-id="q-draft"]')).toBeVisible();
 
     // Every row exposes the overflow menu with a Delete item (never hidden).
     await page.getByRole("button", { name: "Actions for “Reading sprint”" }).click();
     await page.getByRole("menuitem", { name: "Delete quiz" }).click();
 
-    // Published → amber reason card, counts straight from the impact payload.
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("already has 3 submissions")).toBeVisible();
-    await expect(dialog.getByText("a published quiz can’t be deleted")).toBeVisible();
-    // No armed/typed confirm UI exists in the blocked state.
-    await expect(dialog.getByRole("button", { name: "Delete quiz" })).toHaveCount(0);
-    await dialog.getByRole("button", { name: "Close" }).click();
+    // Published → the machine-readable BLOCKED state: amber reason card from
+    // the server impact payload; the confirm control does not exist at all.
+    const dialog = page.getByTestId("teacher-quiz-delete-dialog");
+    await expect(dialog).toHaveAttribute("data-state", "blocked");
+    await expect(page.getByTestId("teacher-quiz-delete-blocked")).toBeVisible();
+    await expect(page.getByTestId("teacher-quiz-delete-confirm")).toHaveCount(0);
+    await page.getByRole("button", { name: "Close" }).click();
     await context.close();
   });
 
@@ -248,17 +252,18 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
     await page.getByRole("button", { name: "Actions for “Fractions checkpoint”" }).click();
     await page.getByRole("menuitem", { name: "Delete quiz" }).click();
 
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("2 questions")).toBeVisible(); // server impact row
-    const confirm = dialog.getByRole("button", { name: "Delete quiz" });
+    const dialog = page.getByTestId("teacher-quiz-delete-dialog");
+    await expect(dialog).toHaveAttribute("data-state", "confirmable");
+    const confirm = page.getByTestId("teacher-quiz-delete-confirm");
     await confirm.click(); // first activation only ARMS
-    await expect(dialog.getByRole("button", { name: "Yes, delete draft" })).toBeVisible();
+    await expect(dialog).toHaveAttribute("data-state", "armed");
+    await expect(confirm).toHaveAttribute("data-armed", "true");
     expect(state.writes.length).toBe(0); // nothing deleted yet
-    await dialog.getByRole("button", { name: "Yes, delete draft" }).click();
+    await confirm.click(); // second activation deletes
 
     // Success ONLY after the 200: banner, list re-read (row gone), focus on the heading.
-    await expect(page.getByText("“Fractions checkpoint” was deleted.")).toBeVisible();
-    await expect(page.getByText("Fractions checkpoint", { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId("teacher-quiz-deleted-banner")).toBeVisible();
+    await expect(page.locator('[data-testid="teacher-quiz-row"][data-id="q-draft"]')).toHaveCount(0);
     const del = state.writes.find((w) => w.method === "DELETE");
     expect(del?.path).toBe("/api/family/teacher/quizzes/q-draft");
     expect(del?.ifMatch).toBe(V1); // the impact read's version rode If-Match
@@ -274,9 +279,9 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
     await page.getByRole("button", { name: "Actions for “Legacy quiz”" }).click();
     await page.getByRole("menuitem", { name: "Delete quiz" }).click();
 
-    const dialog = page.getByRole("dialog");
-    const input = dialog.getByLabel("Type the quiz title to confirm");
-    const confirm = dialog.getByRole("button", { name: "Delete quiz" });
+    const dialog = page.getByTestId("teacher-quiz-delete-dialog");
+    const input = page.getByTestId("teacher-quiz-delete-type");
+    const confirm = page.getByTestId("teacher-quiz-delete-confirm");
     await input.fill("legacy quiz"); // wrong case
     await expect(confirm).toBeDisabled();
     await input.fill("  Legacy quiz  "); // trimmed exact enables
@@ -291,14 +296,15 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
     await expect(dialog.getByRole("alert").filter({ hasText: "storage exploded" })).toBeVisible();
     await expect(input).toHaveValue("  Legacy quiz  ");
 
-    // Second attempt: 403 → owner-only message, dialog stays.
+    // Second attempt: 403 → FORBIDDEN, a distinct state from a conflict —
+    // the dialog stays open with the context preserved.
     await confirm.click();
-    await expect(dialog.getByText("Only the quiz owner can delete it.")).toBeVisible();
+    await expect(dialog).toHaveAttribute("data-state", "forbidden");
     await expect(dialog).toBeVisible();
 
     // Third attempt (no override left): real 200 → gone.
     await confirm.click();
-    await expect(page.getByText("“Legacy quiz” was deleted.")).toBeVisible();
+    await expect(page.getByTestId("teacher-quiz-deleted-banner")).toBeVisible();
     await context.close();
   });
 
@@ -309,8 +315,8 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
     await page.goto("/teacher/quizzes");
     await page.getByRole("button", { name: "Actions for “Fractions checkpoint”" }).click();
     await page.getByRole("menuitem", { name: "Delete quiz" }).click();
-    const dialog = page.getByRole("dialog");
-    const confirm = dialog.getByRole("button", { name: "Delete quiz" });
+    const dialog = page.getByTestId("teacher-quiz-delete-dialog");
+    const confirm = page.getByTestId("teacher-quiz-delete-confirm");
 
     // Someone published it since the impact read: DELETE → 409 state_changed,
     // and the refreshed impact now reports published → the blocked card.
@@ -320,10 +326,11 @@ test.describe("quiz deletion — F1 gate (AC-01..AC-05)", () => {
     state.quizzes.find((q) => q.id === "q-draft")!.status = "published";
     state.quizzes.find((q) => q.id === "q-draft")!.updatedAt = V2;
 
-    await confirm.click();
-    await dialog.getByRole("button", { name: "Yes, delete draft" }).click();
-    await expect(dialog.getByText("a published quiz can’t be deleted")).toBeVisible();
-    await expect(page.getByText("was deleted")).toHaveCount(0); // nothing pretended success
+    await confirm.click(); // arm
+    await confirm.click(); // fire → 409 → re-gate on fresh truth
+    await expect(dialog).toHaveAttribute("data-state", "blocked");
+    await expect(page.getByTestId("teacher-quiz-delete-blocked")).toBeVisible();
+    await expect(page.getByTestId("teacher-quiz-deleted-banner")).toHaveCount(0); // nothing pretended success
     await context.close();
   });
 });

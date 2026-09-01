@@ -3,7 +3,7 @@ import * as React from "react";
 import { AppState as RNAppState, BackHandler } from "react-native";
 import * as SecureStore from "expo-secure-store";
 import type { Role } from "@mobile/shared";
-import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
+import { signIn as authSignIn, verifyMfa as authVerifyMfa, pinLogin as authPinLogin, signOut as authSignOut, restoreSession, consumePersistenceCleared, ensureFreshToken, setActiveRole as authSetActiveRole, currentActiveRole, acceptInviteWithPassword as authAcceptInvite, type AuthUser, type SignInResult, type AcceptInviteResult } from "@mobile/auth";
 import { rememberDeviceFamily } from "@mobile/familyDevice";
 import { resetPushRegistration } from "@mobile/push";
 import { noteScreenContext } from "@mobile/crashReport";
@@ -25,6 +25,7 @@ import {
   isPersistableNav,
   navStateKey,
   SessionNavAuthority,
+  type SessionOrigin,
 } from "@mobile/navigation/sessionLifecycle";
 import { activationV2Enabled } from "@mobile/features/activation-v2/flag";
 import type { RouteIntent, RouteIntentSource } from "@mobile/routeParity";
@@ -37,6 +38,7 @@ import {
   type PendingDeepLink,
 } from "@mobile/pendingLink";
 import { emitNavEvent } from "@mobile/navTelemetry";
+import { normalizeLaunchState, launchDecisionEvent, type LaunchInput } from "@aivo/ui-state-contracts";
 // Type-only import (erased at runtime) — the guard decision logic itself
 // lives in src/focus/focusGuard.ts and registers through the interceptor.
 import type { FocusNavAttempt } from "@mobile/focus/focusGuard";
@@ -109,6 +111,14 @@ interface AppState {
    */
   completeClerkSignIn: (user: AuthUser, opts?: { parentOnboarding?: boolean }) => void;
   logout: () => void;
+  /** Sign-out lifecycle (doc 04): true while the local teardown runs — the
+   *  scrim (auth-signout-progress) blocks double-taps, then signed-out. */
+  signingOut: boolean;
+  /** One-time secure-persistence-cleared note (doc 04): the cold launch found
+   *  unreadable persisted state and treated it as signed out. Cleared by
+   *  ackPersistenceCleared once the sign-in screen has said so. */
+  persistenceCleared: boolean;
+  ackPersistenceCleared: () => void;
   /** All roles the signed-in user may act as (ADR 0020 multi-role). One entry when single-role. */
   availableRoles: Role[];
   /** Switch the active role (sends the x-aivo-active-role header; server re-validates + re-scopes). */
@@ -194,6 +204,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [nav, setNav] = React.useState<NavState>(() => initialNavState("home"));
   const [activeLearnerId, setActiveLearnerIdState] = React.useState<string | null>(null);
   const [scenario, setScenario] = React.useState<Scenario>("populated");
+  const [signingOut, setSigningOut] = React.useState(false);
+  const [persistenceCleared, setPersistenceCleared] = React.useState(false);
+  const ackPersistenceCleared = React.useCallback(() => setPersistenceCleared(false), []);
   const [pendingInviteToken, setPendingInviteTokenState] = React.useState<string | null>(null);
   const [pendingResetToken, setPendingResetToken] = React.useState<string | null>(null);
   const [pendingDeepLink, setPendingDeepLinkState] = React.useState<PendingDeepLink | null>(null);
@@ -211,6 +224,35 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (t) void savePendingInviteToken(t);
     else void clearPendingInviteToken();
   }, []);
+  // Ref mirror for the launch-decision emission below: the restore effect must
+  // read the CURRENT hold without re-running on hold changes.
+  const pendingInviteTokenRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    pendingInviteTokenRef.current = pendingInviteToken;
+  }, [pendingInviteToken]);
+
+  /**
+   * S5 launch normalizer (design/e2e-state-contracts doc 07/08 §5): the same
+   * pure decision table the suites verify, evaluated on the REAL inputs at
+   * the moment a signed-in launch decision concludes, and emitted as the
+   * `launch_decision` breadcrumb — so tests and crash reports read the
+   * decision instead of inferring it from rendered pixels. The normalizer
+   * adds no surface: the landing screen's existing root id is the proof.
+   */
+  const emitLaunchDecision = React.useCallback(
+    (i: { origin: SessionOrigin | null; role: Role; heldInvite: string | null; restoreOutcome: LaunchInput["restoreOutcome"] }) => {
+      const input: LaunchInput<Role> = {
+        session: { valid: true, role: i.role },
+        origin: (i.origin ?? null) as LaunchInput["origin"],
+        heldInvite: i.heldInvite ? { token: i.heldInvite } : null,
+        restoreOutcome: i.restoreOutcome,
+        online: true,
+      };
+      const e = launchDecisionEvent(input, normalizeLaunchState(input));
+      emitNavEvent("launch_decision", { origin: e.origin, decision: e.decision, restoreOutcome: e.restoreOutcome });
+    },
+    [],
+  );
 
   // ── Navigation ───────────────────────────────────────────────────────────
   // `screen`/`detail`/`stageTutor` are DERIVED from the stack's top entry, so a
@@ -428,6 +470,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // correct outcome for a new explicit session).
       restoreDecision.current = { key, decided: true };
       emitNavEvent("nav_source", { rung: "P4" });
+      emitLaunchDecision({ origin: authority.current.origin, role: authRole, heldInvite: pendingInviteTokenRef.current, restoreOutcome: null });
       return;
     }
     if (restoreDecision.current?.key === key) return; // read already in flight
@@ -447,6 +490,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       if (outcome.kind === "restored") {
         setNav(outcome.nav);
         emitNavEvent("nav_source", { rung: "P3" });
+        emitLaunchDecision({ origin: authority.current.origin, role: authRole, heldInvite: pendingInviteTokenRef.current, restoreOutcome: outcome });
       } else if (outcome.kind === "superseded") {
         // A newer route (launch intent, held link, user tap) or a newer
         // session won while the read was in flight — restoring now would
@@ -457,6 +501,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         emitNavEvent("nav_source", { rung: "P4" });
       }
       // "unavailable": storage unreadable — start at home, which is always valid.
+      if (outcome.kind !== "restored") {
+        emitLaunchDecision({ origin: authority.current.origin, role: authRole, heldInvite: pendingInviteTokenRef.current, restoreOutcome: outcome });
+      }
     });
     return () => { alive = false; };
   }, [currentUser?.userId, authRole]);
@@ -480,7 +527,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     let alive = true;
     restoreSession().then((u) => {
-      if (!alive || !u) return;
+      if (!alive) return;
+      if (!u && consumePersistenceCleared()) setPersistenceCleared(true);
+      if (!u) return;
       if (authority.current.origin !== null) return; // an explicit session already owns navigation
       authority.current.beginSession("cold_restore");
       setCurrentUser(u);
@@ -627,7 +676,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       void invalidatePersistedNav((k) => SecureStore.deleteItemAsync(k), userId, authRole);
     }
     authority.current.endSession();
-    void authSignOut(); resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null);
+    // Sign-out lifecycle (doc 04): the scrim shows while the local teardown
+    // (secure-store deletes + Clerk teardown) runs, so a second tap cannot
+    // race it; local state clears REGARDLESS of any server-side outcome —
+    // a user is never trapped signed-in.
+    setSigningOut(true);
+    void authSignOut().finally(() => setSigningOut(false));
+    resetPushRegistration(); setCurrentUser(null); setAuthRole(null); resetNav(); setActiveLearnerIdState(null);
     // A held link must never apply to the next user (handoff §01.1): drop the
     // in-memory route hold and both persisted holds. The in-memory INVITE
     // token deliberately survives — the account-mismatch "Switch account"
@@ -680,8 +735,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [authRole, availableRoles, resetNav, interceptNav]);
 
   const value = React.useMemo<AppState>(
-    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
-    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
+    () => ({ authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, role: authRole ?? "learner", screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, setPendingDeepLink, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario, setScenario }),
+    [authRole, currentUser, signIn, verifyMfa, signInLearner, completeClerkSignIn, logout, signingOut, persistenceCleared, ackPersistenceCleared, availableRoles, switchRole, screen, setScreen, navigate, goBack, canGoBack, activeTab, registerNavGuard, setNavConfirm, registerRouteInterceptor, interceptNav, detail, setDetail, intent, pendingDeepLink, pendingInviteToken, pendingResetToken, acceptPasswordInvite, stageTutor, setStageTutor, activeLearnerId, setActiveLearnerId, scenario],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

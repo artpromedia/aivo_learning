@@ -66,6 +66,9 @@
       "@aivo/state-contract": [
         "../../packages/state-contract/src/index"
       ],
+      "@aivo/ui-state-contracts": [
+        "../../packages/ui-state-contracts/src/index"
+      ],
       "@aivo/iep-contracts": [
         "../../packages/iep-contracts/src/index"
       ]

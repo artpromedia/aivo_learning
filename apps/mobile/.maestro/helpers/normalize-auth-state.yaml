@@ -1,0 +1,142 @@
+# Universal auth-state normalizer (state-contract response, WS3-B).
+#
+# WHY THIS EXISTS: on iOS, launchApp's clearState does NOT touch the Keychain —
+# the session AND the held invitation live in expo-secure-store, so a previous
+# flow's residue hands the next flow a restored signed-in shell, a restored
+# lesson, or a restored INVITATION GATE. legacy-door recovered the signed-in
+# shapes but not the invitation ones: iOS run 33433327407's shard 2 landed on
+# `#auth-invite-welcome / #auth-invite-gate` ("Secure invitation … Back to
+# sign-in") left behind by push-deeplink-open, and both push-deeplink-open's
+# own relaunch leg and rbac-learner-denied-parent-billing then failed their
+# `auth-signed-out-root` waits on residue that was never theirs.
+#
+# WHAT IT DOES: recover a normalized SIGNED-OUT state from every reachable
+# launch shape, using ONLY real user-visible dismissal/sign-out controls:
+#   • signed-out root                      → nothing to do
+#   • invitation probing                   → wait for the probe to resolve
+#   • invitation gate (identity welcome, collaboration sign-in gate,
+#     unavailable)                         → the gate's own Back-to-sign-in
+#     control (clears the held token from memory AND secure persistence —
+#     the product's real dismissal path, Login.tsx → clearPendingInviteToken)
+#   • adult signed-in shell                → header sign-out
+#   • learner signed-in shell              → learner menu → sign out
+#   • restored lesson screen (no header)   → Back, then the learner walk-out
+# and then HARD-ASSERT auth-signed-out-root. The hard assert carries the
+# normalize-auth-state label, so a failure here is classified
+# state-contamination (the leaking flow's defect), never a product verdict
+# against the innocent flow that tripped on the residue.
+#
+# The initial and final states are recorded in the flow log (evalScript
+# console lines) so every run names what it found and what it left behind.
+#
+# It deliberately clears NOTHING wholesale: a held deep-link ROUTE (rule R6)
+# renders no gate and is left alone, and SecureStore is never globally wiped —
+# the persistence behaviors under certification stay observable
+# (deeplink-held-through-relaunch, push-deeplink-open's persistence leg).
+#
+# Preconditions: the app is RUNNING (launched by the caller).
+appId: com.aivo.mobile
+---
+# Let the JS tree mount whichever root restored (a VIEW intent landing before
+# the tree exists is dropped by the platform — same reasoning as legacy-door).
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+    optional: true
+# ── Invitation residue ──────────────────────────────────────────────────────
+# A restored held invitation re-opens the gate on launch (App.tsx rehydrates
+# the persisted hold). Wait out the probe, then dismiss through the gate's own
+# control — present on the collaboration sign-in gate, the unavailable
+# branches, AND the identity Welcome surface (all render auth-invite-gate).
+- runFlow:
+    when:
+      visible:
+        id: "auth-invite-gate"
+    commands:
+      - evalScript: '${console.log("normalize-auth-state: initial=invitation-gate (held invite residue) — dismissing via auth-invite-back-to-sign-in")}'
+      - extendedWaitUntil:
+          notVisible:
+            id: "auth-invite-gate-probing"
+          timeout: 20000
+          optional: true
+      - tapOn:
+          id: "auth-invite-back-to-sign-in"
+      - extendedWaitUntil:
+          visible:
+            id: "auth-signed-out-root"
+          timeout: 15000
+          optional: true
+# ── Signed-in residue (adult shell, learner shell, restored lesson) ────────
+- runFlow:
+    when:
+      visible:
+        id: "auth-signed-in-shell"
+    commands:
+      - evalScript: '${console.log("normalize-auth-state: initial=signed-in-shell (restored session residue) — walking out via the in-app sign-out")}'
+      # Adult chrome: the header's own Sign out.
+      - tapOn:
+          id: "auth-sign-out"
+          optional: true
+      # Learner chrome: sign out lives at the BOTTOM of the header menu
+      # sheet — scroll it into view before tapping (run #236: nine iOS
+      # walk-outs died on a clipped, unscrolled sign-out).
+      - runFlow:
+          when:
+            visible:
+              id: "learner-menu"
+          commands:
+            - tapOn:
+                id: "learner-menu"
+            - scrollUntilVisible:
+                element:
+                  id: "learner-sign-out"
+                direction: DOWN
+                timeout: 20000
+                optional: true
+            - tapOn:
+                id: "learner-sign-out"
+      # A restored LESSON suppresses the learner header entirely — pop back
+      # once to a chromed screen, then walk out through the menu. Keyed on
+      # the signed-in shell still being up, so a sign-out already dispatched
+      # above skips this recovery instead of racing its transition.
+      - runFlow:
+          when:
+            visible:
+              id: "auth-signed-in-shell"
+          commands:
+            - tapOn:
+                text: "Back"
+                optional: true
+            - runFlow:
+                when:
+                  visible:
+                    id: "learner-menu"
+                commands:
+                  - tapOn:
+                      id: "learner-menu"
+                  - scrollUntilVisible:
+                      element:
+                        id: "learner-sign-out"
+                      direction: DOWN
+                      timeout: 20000
+                      optional: true
+                  - tapOn:
+                      id: "learner-sign-out"
+# ── The normalized-state contract ──────────────────────────────────────────
+# HARD assert: whatever launch shape arrived, the device is now signed out
+# with no invitation surface mounted. The labels put "normalize-auth-state"
+# into the JUnit failure text, which the per-flow runner classifies as
+# state-contamination — the LEAKING flow's defect, never this flow's.
+- extendedWaitUntil:
+    visible:
+      id: "auth-signed-out-root"
+    timeout: 30000
+    label: "normalize-auth-state: hard wait for auth-signed-out-root"
+- assertVisible:
+    id: "auth-signed-out-root"
+    label: "normalize-auth-state: final=signed-out root visible"
+- assertNotVisible:
+    id: "auth-invite-gate"
+    label: "normalize-auth-state: final=no invitation gate mounted"
+- evalScript: '${console.log("normalize-auth-state: final=signed-out (normalized)")}'

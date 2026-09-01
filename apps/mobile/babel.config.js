@@ -46,6 +46,7 @@ module.exports = function babelConfig(api) {
             "@aivo/nav-registry": "../../packages/nav-registry/src/index",
             "@aivo/identity-display": "../../packages/identity-display/src/index",
             "@aivo/state-contract": "../../packages/state-contract/src/index",
+            "@aivo/ui-state-contracts": "../../packages/ui-state-contracts/src/index",
             // Canonical IEP wire contracts (types + closed vocabularies only,
             // this app never imports the `/schema` Zod entry, so no runtime
             // dependency is pulled into the RN bundle). Same source-aliasing

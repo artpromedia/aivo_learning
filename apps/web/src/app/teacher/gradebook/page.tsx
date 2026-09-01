@@ -12,6 +12,7 @@ import { Modal } from "@/components/primitives/Modal";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
+import { TeacherStateRegion } from "@/components/states/TeacherStateRegion";
 
 function Cell({ pct }: { pct: number | undefined }) {
   if (pct == null) return <span className="text-[13px] text-muted-faint">—</span>;
@@ -42,14 +43,15 @@ export default function TeacherGradebookPage() {
       <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
 
       <div className="mt-4">
-        {gb.status === "loading" && <Loading label={tc("states.loading")} />}
-        {gb.status === "error" && (
-          <ErrorState onRetry={gb.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} />
-        )}
-        {gb.status === "success" && !hasData && (
-          <EmptyState title={t("empty")} body={t("emptyBody")} variant="compact" />
-        )}
-        {gb.status === "success" && hasData && (
+        <TeacherStateRegion
+          area="gradebook"
+          status={gb.status}
+          errorCode={gb.error?.code}
+          empty={!hasData}
+          loading={<Loading label={tc("states.loading")} />}
+          unavailable={<ErrorState onRetry={gb.reload} retryLabel={tc("actions.tryAgain")} helpLabel={tc("actions.getHelp")} retryTestId="teacher-gradebook-retry" />}
+          emptyView={<EmptyState title={t("empty")} body={t("emptyBody")} variant="compact" />}
+        >
           <div className="overflow-x-auto rounded-[18px] border border-default bg-card">
             <div className="min-w-[640px]">
               {/* header */}
@@ -83,7 +85,7 @@ export default function TeacherGradebookPage() {
               </div>
             </div>
           </div>
-        )}
+        </TeacherStateRegion>
       </div>
 
       <Modal

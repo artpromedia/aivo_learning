@@ -67,7 +67,11 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
 
   if (variant === "chips") {
     return (
-      <ol aria-label={t("a11y.roadmap")} className="flex gap-2 overflow-x-auto py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <ol
+        data-testid="lesson-roadmap"
+        aria-label={t("a11y.roadmap")}
+        className="flex gap-2 overflow-x-auto py-1.5 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
         {items.map(({ stage, label, state, aria }, i) => (
           <li key={stage} aria-label={aria} aria-current={state === "current" ? "step" : undefined} className="shrink-0">
             <span
@@ -98,7 +102,7 @@ export function LessonRoadmap({ currentIndex, tutor, variant }: LessonRoadmapPro
   // W2 §4.3 side rail: "My lesson" header, name-only rows, stage footer.
   const currentNumber = Math.min(currentIndex + 1, items.length);
   return (
-    <nav aria-label={t("a11y.roadmap")} className="rounded-[18px] border border-subtle bg-[#FCFAF7] p-3 shadow-card">
+    <nav data-testid="lesson-roadmap" aria-label={t("a11y.roadmap")} className="rounded-[18px] border border-subtle bg-[#FCFAF7] p-3 shadow-card">
       <div
         className="mb-2 px-1 text-[10.5px] font-extrabold uppercase tracking-[0.06em]"
         style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}

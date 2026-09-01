@@ -41,6 +41,7 @@ import {
 import { useResult } from "@/lib/api/useResult";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
+import { ctaKindFor, TUTOR_IDS } from "@aivo/ui-state-contracts";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { INTEREST_EMOJI } from "@/components/learner/discovery/InterestControlSheet";
@@ -128,9 +129,36 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
     trackLearnerEvent("tutor_preview_started", { tutor: tutorId });
   }, [previewable, tutorId]);
 
+  // Lock-race (doc 03): the preview rendered from an unlocked card, and a
+  // fresher entitlement read now says locked. A fact change, not a failure —
+  // the banner names it; a cold relaunch shows the plain locked screen (the
+  // race is a moment, not a state to persist). Entitlements revalidate on
+  // window focus so a server-side flip is actually observable here.
+  const sawUnlockedRef = React.useRef<string | null>(null);
+  React.useEffect(() => {
+    if (previewable) sawUnlockedRef.current = tutorId;
+  }, [previewable, tutorId]);
+  const lockRace = sawUnlockedRef.current === tutorId && entryForEvent != null && !entryForEvent.unlocked;
+  const lockRaceReported = React.useRef(false);
+  React.useEffect(() => {
+    if (!lockRace || lockRaceReported.current) return;
+    lockRaceReported.current = true;
+    trackLearnerEvent("tutor_lock_race_shown", { tutor: tutorId });
+  }, [lockRace, tutorId]);
+  const reloadEntitlements = tutors.reload;
+  React.useEffect(() => {
+    const revalidate = () => reloadEntitlements();
+    window.addEventListener("focus", revalidate);
+    return () => window.removeEventListener("focus", revalidate);
+  }, [reloadEntitlements]);
+  const lockRaceBannerRef = React.useRef<HTMLParagraphElement | null>(null);
+  React.useEffect(() => {
+    if (lockRace) lockRaceBannerRef.current?.focus();
+  }, [lockRace]);
+
   if (tutors.status === "loading") {
     return (
-      <main id="main" className="mx-auto max-w-[760px] px-6 py-8">
+      <main id="main" data-testid={TUTOR_IDS.previewFor("loading")} className="mx-auto max-w-[760px] px-6 py-8">
         <Loading label={tc("states.loading")} />
       </main>
     );
@@ -144,7 +172,9 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
   }
 
   const entry = (tutors.data ?? []).find((tut) => tut.id === tutorId);
-  const locked = entry ? !entry.unlocked : false;
+  // FAIL CLOSED (doc 03): a tutor missing from the entitlement payload is
+  // locked with reason unknown — never rendered unlocked on absent evidence.
+  const locked = entry ? !entry.unlocked : true;
   const subjectLabel = entry ? tt(`subjects.${entry.subject}` as never) : shell.subject;
   const samples = SAMPLE_GLYPHS[shell.archetype];
 
@@ -160,10 +190,27 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
     return (
       <main
         id="main"
+        data-testid={TUTOR_IDS.previewFor(lockRace ? "lock-race" : "locked")}
         className="min-h-[60vh]"
         style={{ background: "var(--learner-warm-page, #FAF7F4)" }}
       >
         <div className="mx-auto flex max-w-[640px] flex-col gap-4 px-6 py-7">
+          {lockRace && (
+            <p
+              ref={lockRaceBannerRef}
+              tabIndex={-1}
+              role="alert"
+              aria-live="polite"
+              className="rounded-2xl px-4 py-3 text-[13.5px] font-extrabold"
+              style={{
+                background: "var(--session-saving-bg, #FEF3C7)",
+                color: "var(--session-saving-fg, #8A5A00)",
+                border: "1.5px solid var(--session-saving-fg, #8A5A00)",
+              }}
+            >
+              {t("lockRaceBanner", { name: shell.name })}
+            </p>
+          )}
           <div className="flex items-center gap-3.5">
             <Link
               href="/learner/stages"
@@ -201,6 +248,7 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
                 <div className="mt-1 flex flex-wrap justify-center gap-2.5">
                   <button
                     type="button"
+                    data-testid={TUTOR_IDS.previewLockedAsk}
                     onClick={askGrownup}
                     className="inline-flex min-h-[52px] items-center rounded-pill px-6 font-heading text-[16.5px] font-semibold text-white hover:bg-[var(--brand-700,#6D28D9)]"
                     style={{ background: "var(--aivo-primary, #7C3AED)" }}
@@ -297,10 +345,24 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
       : undefined;
   const recommended =
     runs.status === "success" && (runs.data ?? []).some((r) => r.tutorId === tutorId && r.status === "ready");
+  // CTA semantics are machine-readable (data-cta-kind, doc 03) — derived from
+  // the same real reads the meta line uses, through the shared contract fn.
+  const tutorRuns = runs.status === "success" ? (runs.data ?? []).filter((r) => r.tutorId === tutorId) : [];
+  const ctaKind =
+    ctaKindFor(
+      { state: "unlocked", freshness: "live", refreshedAt: new Date(0).toISOString() },
+      {
+        activeSession: null, // resume lives on the stage page, not the preview
+        lastCompletedAt: lastVisit?.completedAt ?? null,
+        lifetimeSessions: tutorRuns.filter((r) => r.completedAt).length,
+        madeForYou: recommended,
+      },
+    ) ?? "meet";
 
   return (
     <main
       id="main"
+      data-testid={TUTOR_IDS.previewFor("ready")}
       className="min-h-[60vh]"
       style={{ background: "var(--learner-warm-page, #FAF7F4)" }}
     >
@@ -413,6 +475,8 @@ export function TutorPreviewClient({ learnerId, tutorId }: { learnerId: string; 
             <div className="mt-1 flex flex-wrap items-center gap-2.5">
               <Link
                 href={`/learner/stage/${tutorId}`}
+                data-testid={TUTOR_IDS.startCta}
+                data-cta-kind={ctaKind}
                 className="inline-flex min-h-14 items-center rounded-pill px-[26px] font-heading text-lg font-semibold text-white transition-transform active:scale-[0.98]"
                 style={{
                   background: "linear-gradient(135deg, var(--aivo-primary, #7C3AED), var(--brand-700, #6D28D9))",

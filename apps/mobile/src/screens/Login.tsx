@@ -58,7 +58,7 @@ const kidColor = (name: string) => KID_PALETTE[(name.charCodeAt(0) || 0) % KID_P
  * from Auth.dc.html.
  */
 export function Login() {
-  const { signInLearner, signIn, verifyMfa, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken } = useApp();
+  const { signInLearner, signIn, verifyMfa, pendingInviteToken, setPendingInviteToken, pendingResetToken, setPendingResetToken, persistenceCleared, ackPersistenceCleared } = useApp();
   const t = useTranslations("mobile.pages.login");
   const ta = useTranslations("auth");
   const [mode, setMode] = React.useState<"adult" | "learner">("adult");
@@ -265,6 +265,12 @@ export function Login() {
   return (
     <View style={{ flex: 1 }}>
     <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" testID="auth-signed-out-root">
+      {/* Secure-persistence-cleared (doc 04): the cold launch found unreadable
+          saved sign-in state and treated it as signed out. Said ONCE, plainly;
+          nothing else was deleted; the account is untouched. */}
+      {persistenceCleared ? (
+        <PersistenceClearedNote text={t("persistenceCleared")} onGone={ackPersistenceCleared} />
+      ) : null}
       <View style={s.card} testID={mode === "adult" ? "auth-legacy-screen" : undefined}>
         <Image source={LOGO} style={s.logo} />
 
@@ -392,7 +398,20 @@ export function Login() {
   );
 }
 
+/** One-time status line for a cleared/corrupt saved sign-in (doc 04). */
+function PersistenceClearedNote({ text, onGone }: { text: string; onGone: () => void }) {
+  // One-time: the note retires itself once this sign-in screen goes away.
+  React.useEffect(() => () => onGone(), [onGone]);
+  return (
+    <View style={s.persistenceNote} accessibilityRole="summary" accessibilityLiveRegion="polite" testID="auth-persistence-cleared-note">
+      <Text style={s.persistenceNoteText}>{text}</Text>
+    </View>
+  );
+}
+
 const s = StyleSheet.create({
+  persistenceNote: { backgroundColor: C.warnWash, borderWidth: 1, borderColor: C.warnBorder, borderRadius: RADIUS.md, padding: 12, marginBottom: 12 },
+  persistenceNoteText: { fontSize: 12.5, color: C.warnInk, fontWeight: "700", lineHeight: 18 },
   scroll: { flexGrow: 1, justifyContent: "center", padding: 18, paddingVertical: 32 },
   card: { backgroundColor: "#fff", borderRadius: 30, padding: 22, maxWidth: 440, width: "100%", alignSelf: "center", ...shadow(14) },
   logo: { height: 30, width: 110, resizeMode: "contain", alignSelf: "center", marginBottom: 18 },

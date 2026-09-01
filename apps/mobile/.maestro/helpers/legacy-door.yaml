@@ -36,86 +36,19 @@ appId: com.aivo.mobile
 # card), so this wait is correct in every auth mode; once it is visible the
 # mount effects that registered the listener have long since flushed.
 #
-# BUT the launch state itself is unknown on iOS: the whole session — access
-# and refresh tokens, user, role, persisted nav, active learner — lives in
-# expo-secure-store, i.e. the KEYCHAIN, which launchApp's clearState does NOT
-# touch (it clears the app's data container; Keychain items belong to the
-# system store). A flow that ended — or died — signed in hands the next flow
-# a fully restored session, sometimes deep inside restored navigation: run
-# #235's iOS shards lost 12 flows this way, every one failing this door
-# assert while the PREVIOUS flow's shell sat on screen. So the signed-out
-# wait is OPTIONAL — a signed-in restore leaves it unmet — and when the
-# signed-in shell is what arrived instead, walk out through the app's own
-# sign-out before the hard assert below. (Android's clearState is `pm clear`,
-# which does wipe Keystore-backed storage — the guard no-ops there.)
-- extendedWaitUntil:
-    visible:
-      id: "auth-signed-out-root"
-    timeout: 30000
-    optional: true
+# BUT the launch state itself is unknown on iOS: the session AND the held
+# invitation live in expo-secure-store, i.e. the KEYCHAIN, which launchApp's
+# clearState does NOT touch. A flow that ended — or died — signed in (run
+# #235: 12 flows), inside a restored lesson, or holding an invitation
+# (run 33433327407: the invite gate blanketed two later flows) hands this
+# door its residue. The UNIVERSAL normalizer recovers every reachable launch
+# shape through real user-visible controls and hard-asserts the signed-out
+# root — with the normalize-auth-state label, so residue is classified
+# state-contamination against the LEAKING flow, never this one.
+# (Android's clearState is `pm clear`, which does wipe Keystore-backed
+# storage — the normalizer no-ops there.)
 - runFlow:
-    when:
-      visible:
-        id: "auth-signed-in-shell"
-    commands:
-      # Adult chrome: the header's own Sign out.
-      - tapOn:
-          id: "auth-sign-out"
-          optional: true
-      # Learner chrome: sign out lives at the BOTTOM of the header menu
-      # sheet — below ten nav rows and three preference blocks — so scroll
-      # it into view before tapping (run #236: all nine iOS walk-outs died
-      # on a clipped, unscrolled sign-out).
-      - runFlow:
-          when:
-            visible:
-              id: "learner-menu"
-          commands:
-            - tapOn:
-                id: "learner-menu"
-            - scrollUntilVisible:
-                element:
-                  id: "learner-sign-out"
-                direction: DOWN
-                timeout: 20000
-                optional: true
-            - tapOn:
-                id: "learner-sign-out"
-      # A restored LESSON suppresses the learner header entirely — pop back
-      # once to a chromed screen, then walk out through the menu. Keyed on
-      # the signed-in shell still being up, so a sign-out already dispatched
-      # above skips this recovery instead of racing its transition.
-      - runFlow:
-          when:
-            visible:
-              id: "auth-signed-in-shell"
-          commands:
-            - tapOn:
-                text: "Back"
-                optional: true
-            - runFlow:
-                when:
-                  visible:
-                    id: "learner-menu"
-                commands:
-                  - tapOn:
-                      id: "learner-menu"
-                  - scrollUntilVisible:
-                      element:
-                        id: "learner-sign-out"
-                      direction: DOWN
-                      timeout: 20000
-                      optional: true
-                  - tapOn:
-                      id: "learner-sign-out"
-      - extendedWaitUntil:
-          visible:
-            id: "auth-signed-out-root"
-          timeout: 30000
-- extendedWaitUntil:
-    visible:
-      id: "auth-signed-out-root"
-    timeout: 30000
+    file: normalize-auth-state.yaml
 - openLink: "aivo://signin?method=legacy"
 # iOS only: SpringBoard confirms custom-scheme opens with `Open in "AIVO
 # Learning"?`. Confirm it — an unconfirmed dialog outlives the step and
