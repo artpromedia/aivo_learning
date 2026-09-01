@@ -4411,6 +4411,7 @@
       "metaRecent": "you visited {name} {when}",
       "lockedNotInPlan": "{name} isn't in your plan yet",
       "lockedExpansion": "{subject} with {name} is part of the expansion pack. A grown-up on your account can turn it on. Want to ask them?",
+      "lockRaceBanner": "Just updated: {name} needs a plan change now.",
       "askGrownupCta": "Ask my grown-up",
       "backToTutors": "Back to my tutors",
       "lockSending": "Sending your note…",
@@ -6433,6 +6434,11 @@
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "This area belongs to another role",
+      "deniedBody": "Your account doesn't have access to this area. If that seems wrong, ask your school's AIVO administrator.",
+      "deniedCta": "Back to my home"
+    },
     "nav": {
       "home": "Home",
       "students": "Students",
@@ -18480,7 +18486,9 @@
         "tapToStart": "Tap your face to start learning!",
         "noProfiles": "Ask a grown-up to sign in on this device first — then your profile will show up here.",
         "secureBold": "Secure sign-in powered by AIVO.",
-        "secureRest": " Your information is encrypted and always protected."
+        "secureRest": " Your information is encrypted and always protected.",
+        "persistenceCleared": "We reset your saved sign-in on this device. Your account is safe — sign in again.",
+        "signingOut": "Signing out…"
       },
       "specialNeeds": {
         "saveError": "Could not save that support attempt.",
@@ -18902,6 +18910,9 @@
         "pendingInvitation": "Pending invitation",
         "accepting": "Accepting…",
         "acceptCta": "Accept & provide assessment",
+        "acceptedTitle": "You're in! 🎉",
+        "acceptedSub": "Your {role} access is set up. You can start right away.",
+        "acceptedCta": "Continue",
         "declining": "Declining…",
         "declineCta": "Decline invitation",
         "note": "The inviting family controls your access and can change or remove it anytime. You'll only ever see what they share.",

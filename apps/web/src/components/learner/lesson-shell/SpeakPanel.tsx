@@ -215,6 +215,7 @@ export function SpeakPanel({ step, tutor, awaitingNext, largeText, realSpeechCap
             <>
               <button
                 type="button"
+                data-testid="lesson-speak-record"
                 disabled={awaitingNext}
                 aria-label={t("a11y.micButton")}
                 aria-pressed={micActive}

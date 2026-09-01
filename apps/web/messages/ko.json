@@ -1768,6 +1768,7 @@
       "metaRecent": "{when}에 {name}을(를) 만났어요",
       "lockedNotInPlan": "{name}은(는) 아직 네 플랜에 없어요",
       "lockedExpansion": "{name}와(과) 함께하는 {subject}은(는) 확장 팩에 들어 있어요. 계정의 어른이 켜 줄 수 있어요. 부탁해 볼까요?",
+      "lockRaceBanner": "방금 업데이트됨: 이제 {name}을(를) 이용하려면 플랜 변경이 필요해요.",
       "askGrownupCta": "어른에게 부탁하기",
       "backToTutors": "내 튜터 목록으로",
       "lockSending": "쪽지를 보내는 중…",
@@ -6091,6 +6092,11 @@
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "이 영역은 다른 역할의 공간이에요",
+      "deniedBody": "계정에 이 영역에 대한 접근 권한이 없어요. 잘못된 것 같다면 학교의 AIVO 관리자에게 문의하세요.",
+      "deniedCta": "내 홈으로 돌아가기"
+    },
     "nav": {
       "home": "홈",
       "students": "학생",
@@ -17590,7 +17596,9 @@
         "tapToStart": "얼굴을 탭하여 학습을 시작하세요!",
         "noProfiles": "먼저 어른에게 이 기기에서 로그인하도록 요청하세요 — 그러면 프로필이 여기에 표시됩니다.",
         "secureBold": "AIVO가 제공하는 보안 로그인.",
-        "secureRest": " 회원님의 정보는 암호화되어 항상 보호됩니다."
+        "secureRest": " 회원님의 정보는 암호화되어 항상 보호됩니다.",
+        "persistenceCleared": "이 기기에 저장된 로그인 정보를 재설정했어요. 계정은 안전해요. 다시 로그인해 주세요.",
+        "signingOut": "로그아웃 중…"
       },
       "specialNeeds": {
         "saveError": "해당 지원 시도를 저장할 수 없습니다.",
@@ -18012,6 +18020,9 @@
         "pendingInvitation": "대기 중인 초대",
         "accepting": "수락하는 중…",
         "acceptCta": "수락하고 평가 제공",
+        "acceptedTitle": "함께하게 됐어요! 🎉",
+        "acceptedSub": "{role} 권한 설정이 완료되었어요. 바로 시작할 수 있어요.",
+        "acceptedCta": "계속",
         "declining": "거절하는 중…",
         "declineCta": "초대 거절",
         "note": "초대한 가족이 귀하의 접근 권한을 관리하며 언제든지 변경하거나 제거할 수 있습니다. 귀하는 그들이 공유한 내용만 볼 수 있습니다.",

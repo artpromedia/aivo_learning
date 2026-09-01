@@ -184,10 +184,10 @@ export function CompleteOverlay({
         )}
 
         <div className="mt-6 flex flex-col gap-2.5">
-          <Button variant="primary" href="/learner/stages" fullWidth>
+          <Button variant="primary" href="/learner/stages" fullWidth data-testid="lesson-complete-done">
             {t("completeBack")}
           </Button>
-          <Button variant="secondary" href="/learner/stages?summary=1" fullWidth>
+          <Button variant="secondary" href="/learner/stages?summary=1" fullWidth data-testid="lesson-complete-next">
             {t("completeShow")}
           </Button>
         </div>

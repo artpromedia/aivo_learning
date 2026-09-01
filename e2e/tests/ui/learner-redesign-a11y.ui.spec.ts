@@ -491,14 +491,15 @@ test.describe("/learner/stages", () => {
 /** Opens Nova's lesson, taking the resume offer when the runtime shows one. */
 async function openLesson(page: Page): Promise<void> {
   await page.goto("/learner/stage/nova");
-  const keepGoing = page.getByRole("button", { name: /keep going/i });
+  // Semantic state contract: lifecycle waits ride stable ids, never copy.
+  const keepGoing = page.getByTestId("lesson-resume-keep-going");
   try {
     await keepGoing.waitFor({ timeout: 8_000 });
     await keepGoing.click();
   } catch {
-    // No resume gate: the session opened straight into a step.
+    // No resume gate: the session opened straight into the shell.
   }
-  await page.locator('header [role="status"]').first().waitFor({ timeout: 60_000 });
+  await page.locator('[data-testid="lesson-shell-root"]').waitFor({ timeout: 60_000 });
 }
 
 test("the support tray keeps its FAB contract, shows every floor item, and Escape returns focus", async ({

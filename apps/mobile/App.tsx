@@ -554,7 +554,8 @@ function AdultApp({ tablet }: { tablet: boolean }) {
 }
 
 function Shell() {
-  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav } = useApp();
+  const { authRole, setPendingInviteToken, setPendingResetToken, navigate, pendingDeepLink, setPendingDeepLink, pendingInviteToken, interceptNav, signingOut } = useApp();
+  const tLogin = useTranslations("mobile.pages.login");
   const { width } = useWindowDimensions();
   const tablet = width >= 820;
   const [booted, setBooted] = React.useState(false);
@@ -826,6 +827,20 @@ function Shell() {
               verbatim behind it; flag OFF renders Login directly, unchanged. */}
           {activationV2Enabled() ? <ActivationWelcome /> : <Login />}
         </SafeAreaView>
+        {/* Sign-out lifecycle (doc 04): the scrim covers the transition while
+            the local teardown runs, so nothing is tappable mid-sign-out. */}
+        {signingOut ? (
+          <View
+            testID="auth-signout-progress"
+            accessibilityRole="progressbar"
+            accessibilityLiveRegion="polite"
+            style={{ position: "absolute", inset: 0, backgroundColor: "rgba(15,23,42,0.45)", alignItems: "center", justifyContent: "center" }}
+          >
+            <View style={{ backgroundColor: "#fff", borderRadius: 16, paddingHorizontal: 22, paddingVertical: 16 }}>
+              <Text style={{ fontWeight: "800", fontSize: 14.5, color: C.slateInk }}>{tLogin("signingOut")}</Text>
+            </View>
+          </View>
+        ) : null}
       </View>
     );
   }

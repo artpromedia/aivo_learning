@@ -58,6 +58,14 @@ import { WhyLessonPanel } from "./WhyLessonPanel";
 import { WhyThisChip } from "./WhyThisChip";
 import { FOCUS_RING, highContrastIdentity, PRIMARY_CTA_STYLE, ringStyle, stepPromptText, stepReadAloudText, stepVisualsFirst, tutorInk, tutorOrFallback } from "./identity";
 import { ExplainerCard } from "./explainer/ExplainerCard";
+import {
+  LESSON_IDS,
+  deriveLessonShellUiState,
+  lessonStarted,
+  stepCounterAllowed,
+  type LessonSessionSnapshot,
+  type LessonShellUiState,
+} from "@aivo/ui-state-contracts";
 
 /**
  * The learner's language, named in that language ("español", not "es"). Falls
@@ -94,6 +102,25 @@ const MODALITY_NAME_KEYS = {
   kinesthetic: "modalityKinesthetic",
   reading: "modalityReading",
 } as const;
+
+/**
+ * Semantic state contract (design/e2e-state-contracts doc 02/09): one constant
+ * container (`lesson-shell-root` + data-state) and exactly ONE mounted state
+ * view (`lesson-root-<state>`) per render, whatever branch produced it. Both
+ * wrappers are `display: contents`, so the DOM gains the hooks without any
+ * layout change; the ids are invisible semantic anchors, never copy.
+ */
+function ShellStateRoot({ uiState, children }: { uiState: LessonShellUiState; children: React.ReactNode }) {
+  return (
+    <div data-testid={LESSON_IDS.root} data-state={uiState} className="contents">
+      {/* The surface's single write-only live region (doc 06). */}
+      <div id="lesson-live" data-testid={LESSON_IDS.live} role="status" aria-live="polite" className="sr-only" />
+      <div data-testid={`lesson-root-${uiState}`} className="contents">
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export interface LessonShellClientProps {
   learnerId: string;
@@ -333,7 +360,9 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // top of the shell while navigator.onLine is false; the saved lesson keeps
   // playing and telemetry queues durably (flushed on reconnect by the hook).
   const offlineBanner = !view.online ? (
-    <div className="px-4 pt-3">
+    // Doc 02 "reconnecting": a strip over the live step, never a screen swap —
+    // the id marks the transport-loss banner the state contract asserts.
+    <div className="px-4 pt-3" data-testid={LESSON_IDS.reconnectBanner}>
       <StateBanner variant="offline" icon="📴">
         {t("offlineBanner")}
       </StateBanner>
@@ -347,9 +376,33 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     </div>
   ) : null;
 
+  // ------------------------------------------------------- semantic state
+  // ONE derivation (shared with the mobile shell via @aivo/ui-state-contracts)
+  // turns the hook's status/phase/kind soup into the surface's data-state.
+  const sessionSnapshot: LessonSessionSnapshot = {
+    status: view.status,
+    systemState:
+      view.status === "systemState" && view.systemState && view.systemState !== "ready" && view.systemState !== "resume"
+        ? view.systemState
+        : null,
+    stepKind: view.step?.kind ?? null,
+    phase: view.phase,
+    awaitingNext: view.awaitingNext,
+    onBreak: !!view.onBreak,
+    online: view.online,
+    errorCode: view.errorCode ?? null,
+  };
+  const uiState = deriveLessonShellUiState(sessionSnapshot);
+  const started = lessonStarted(sessionSnapshot);
+  // Invariant W1: the "Step x of y" counter may not exist in the DOM until the
+  // learner has started the lesson (welcome IS step 0 — it shows the roadmap
+  // with zero fill and no numerals).
+  const showStepCounter = stepCounterAllowed(started, uiState);
+
   // ---------------------------------------------------------------- states
   if (view.status === "loading") {
     return (
+      <ShellStateRoot uiState={uiState}>
       <div role="status" className="mx-auto max-w-md px-6 py-16 text-center">
         <img src="/assets/cloud-coach.png" alt="" aria-hidden className="mx-auto h-20 w-auto motion-safe:animate-floaty" />
         <h2 className="mt-4 font-heading text-xl font-bold text-ink">{t("states.loadingTitle", { tutor: tutor.name })}</h2>
@@ -364,6 +417,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
           </div>
         </div>
       </div>
+      </ShellStateRoot>
     );
   }
 
@@ -373,70 +427,84 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     // stage, offline keeps the banner + the working lesson, never a gate.
     if (!view.online) {
       return (
+        <ShellStateRoot uiState={uiState}>
+          <LessonStateScreen
+            state="offline"
+            tutor={view.tutor}
+            tutorSlug={tutorSlug}
+            learnerId={learnerId}
+            context={view.stateContext}
+            onRetry={() => view.start()}
+          />
+        </ShellStateRoot>
+      );
+    }
+    return (
+      <ShellStateRoot uiState={uiState}>
+        <div className="mx-auto max-w-md px-4 py-16">
+          <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.gateRetry} />
+        </div>
+      </ShellStateRoot>
+    );
+  }
+
+  if (view.status === "systemState" && view.systemState && view.systemState !== "ready" && view.systemState !== "resume") {
+    return (
+      <ShellStateRoot uiState={uiState}>
         <LessonStateScreen
-          state="offline"
+          state={view.systemState}
           tutor={view.tutor}
           tutorSlug={tutorSlug}
           learnerId={learnerId}
           context={view.stateContext}
           onRetry={() => view.start()}
         />
-      );
-    }
-    return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <ErrorState onRetry={() => view.start()} />
-      </div>
-    );
-  }
-
-  if (view.status === "systemState" && view.systemState && view.systemState !== "ready" && view.systemState !== "resume") {
-    return (
-      <LessonStateScreen
-        state={view.systemState}
-        tutor={view.tutor}
-        tutorSlug={tutorSlug}
-        learnerId={learnerId}
-        context={view.stateContext}
-        onRetry={() => view.start()}
-      />
+      </ShellStateRoot>
     );
   }
 
   if (view.status === "resumeOffer") {
     if (!view.resume) {
+      // Invariant broken (a resume offer without the saved-session facts is a
+      // schema-invalid response): terminal by contract — restart is the way out.
       return (
-        <div className="mx-auto max-w-md px-4 py-16">
-          <ErrorState onRetry={() => view.start({ startFresh: true })} />
-        </div>
+        <ShellStateRoot uiState="error-terminal">
+          <div className="mx-auto max-w-md px-4 py-16">
+            <ErrorState onRetry={() => view.start({ startFresh: true })} retryTestId={LESSON_IDS.terminalRestart} />
+          </div>
+        </ShellStateRoot>
       );
     }
     // The designed resume gate card (spec §2), same strings, same start
     // flows (Keep going resumes the saved session, Start fresh replaces it).
     return (
-      <LessonStateScreen
-        state="resume"
-        tutor={view.tutor}
-        tutorSlug={tutorSlug}
-        learnerId={learnerId}
-        context={view.stateContext}
-        onRetry={() => view.start()}
-        resume={{ stepIndex: view.resume.stepIndex, lessonTitle: view.resume.lessonTitle }}
-        onResumeKeepGoing={() => {
-          setResumedFlash(true);
-          resumeStepRef.current = view.resume!.stepIndex;
-          view.start({ resumeSessionId: view.resume!.sessionId });
-        }}
-        onResumeStartFresh={() => view.start({ startFresh: true })}
-      />
+      <ShellStateRoot uiState={uiState}>
+        <LessonStateScreen
+          state="resume"
+          tutor={view.tutor}
+          tutorSlug={tutorSlug}
+          learnerId={learnerId}
+          context={view.stateContext}
+          onRetry={() => view.start()}
+          resume={{ stepIndex: view.resume.stepIndex, lessonTitle: view.resume.lessonTitle }}
+          onResumeKeepGoing={() => {
+            setResumedFlash(true);
+            resumeStepRef.current = view.resume!.stepIndex;
+            view.start({ resumeSessionId: view.resume!.sessionId });
+          }}
+          onResumeStartFresh={() => view.start({ startFresh: true })}
+        />
+      </ShellStateRoot>
     );
   }
 
   if (view.status === "saving") {
     return (
-      <div className="grid place-items-center px-4 py-24">
-        <Loading label={t("completeSaving")} />
-      </div>
+      <ShellStateRoot uiState={uiState}>
+        <div className="grid place-items-center px-4 py-24">
+          <Loading label={t("completeSaving")} />
+        </div>
+      </ShellStateRoot>
     );
   }
 
@@ -444,7 +512,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     // The completion write failed, be honest instead of celebrating. Offline,
     // the banner explains why; the hook retries on its own when we're back.
     return (
-      <>
+      <ShellStateRoot uiState={uiState}>
         {offlineBanner}
         <div className="mx-auto max-w-md px-4 py-16">
           <ErrorState
@@ -452,21 +520,30 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
             body={t("completeErrorBody")}
             onRetry={view.retryCompletion}
             retryLabel={t("tryAgain")}
+            retryTestId={LESSON_IDS.errorRetry}
           />
         </div>
-      </>
+      </ShellStateRoot>
     );
   }
 
   if (view.status === "complete") {
     if (!view.summary) {
+      // A completion without its summary is a schema-invalid response —
+      // terminal by contract, never an optimistic celebration.
       return (
-        <div className="mx-auto max-w-md px-4 py-16">
-          <ErrorState onRetry={() => view.start()} />
-        </div>
+        <ShellStateRoot uiState="error-terminal">
+          <div className="mx-auto max-w-md px-4 py-16">
+            <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.terminalRestart} />
+          </div>
+        </ShellStateRoot>
       );
     }
-    return <CompleteOverlay summary={view.summary} tutor={tutor} />;
+    return (
+      <ShellStateRoot uiState={uiState}>
+        <CompleteOverlay summary={view.summary} tutor={tutor} />
+      </ShellStateRoot>
+    );
   }
 
   // ---------------------------------------------------------------- inStep
@@ -474,9 +551,11 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   const lesson = view.lesson;
   if (view.status !== "inStep" || !step || !lesson) {
     return (
-      <div className="mx-auto max-w-md px-4 py-16">
-        <ErrorState onRetry={() => view.start()} />
-      </div>
+      <ShellStateRoot uiState="error-terminal">
+        <div className="mx-auto max-w-md px-4 py-16">
+          <ErrorState onRetry={() => view.start()} retryTestId={LESSON_IDS.terminalRestart} />
+        </div>
+      </ShellStateRoot>
     );
   }
 
@@ -484,7 +563,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
   // cause-and-effect screen (one tile + Help/Break; motion budget zero).
   if (shellPresentation.bespokePreSymbolic) {
     return (
-      <>
+      <ShellStateRoot uiState={uiState}>
         <PreSymbolicLesson
           tutor={tutor}
           speak={(text) => view.readAloud(text)}
@@ -496,7 +575,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
         {view.onBreak && (
           <BreakOverlay onResume={() => void view.endBreak()} onEndSave={() => void handleExit()} saving={exiting} />
         )}
-      </>
+      </ShellStateRoot>
     );
   }
 
@@ -604,9 +683,13 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
             {t("noHintPenaltyBadge")}
           </span>
         )}
-        <span className="ml-auto text-[11.5px] font-extrabold text-muted">
-          {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
-        </span>
+        {/* Invariant W1: absent from the DOM (not hidden) until START_LESSON —
+            the welcome screen shows the roadmap with zero fill, no numerals. */}
+        {showStepCounter && (
+          <span data-testid={LESSON_IDS.stepCounter} className="ml-auto text-[11.5px] font-extrabold text-muted">
+            {t("stepOf", { current: view.stepIndex + 1, total: lesson.steps.length })}
+          </span>
+        )}
       </div>
 
       {/* Applied switch_modality (spec §2): one polite SR line per applied
@@ -716,6 +799,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     // activates the highlighted control, ArrowRight advances in 2-switch
     // step-scan (autoScan off so the highlight never drifts between presses).
     // With aacEnabled false the provider renders children untouched.
+    <ShellStateRoot uiState={uiState}>
     <AACTargetProvider
       enabled={aacScanEnabled}
       inputMethod={aacMethod}
@@ -989,6 +1073,7 @@ export function LessonShellClient({ learnerId, tutorSlug, mode = "lesson", realS
     </div>
       </AACScanRoot>
     </AACTargetProvider>
+    </ShellStateRoot>
   );
 }
 
@@ -1014,6 +1099,7 @@ function ShellNextButton({
     <button
       ref={aac.ref}
       type="button"
+      data-testid={LESSON_IDS.next}
       onClick={onNext}
       data-aac-highlighted={aac.isHighlighted || undefined}
       className={cn(

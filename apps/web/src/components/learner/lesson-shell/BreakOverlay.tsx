@@ -74,7 +74,7 @@ export function BreakOverlay({ onResume, onEndSave, saving }: BreakOverlayProps)
         <p className="mx-auto mt-1.5 max-w-sm text-[12.5px] font-bold text-muted-faint">{t("breakSaved")}</p>
       </div>
       <div className="flex flex-col items-center gap-2.5 sm:flex-row">
-        <Button variant="primary" onClick={onResume} disabled={saving}>
+        <Button variant="primary" onClick={onResume} disabled={saving} data-testid="lesson-break-resume">
           {t("breakResume")}
         </Button>
         <Button variant="ghost" onClick={onEndSave} loading={saving}>

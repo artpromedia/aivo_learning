@@ -18,6 +18,8 @@ export interface ErrorStateProps {
   /** fully-formatted reference line, e.g. t('common.states.errorRef', { ref }) */
   refText?: string;
   className?: string;
+  /** Stable id for the retry control (design/e2e-state-contracts doc 09). */
+  retryTestId?: string;
 }
 
 export function ErrorState({
@@ -29,6 +31,7 @@ export function ErrorState({
   helpLabel,
   refText,
   className,
+  retryTestId,
 }: ErrorStateProps) {
   // Localized defaults (F-47): ~106 call sites relied on hardcoded English strings.
   // Explicit props still override, but the fallbacks are now translated.
@@ -57,6 +60,7 @@ export function ErrorState({
             variant="dark"
             size="sm"
             onClick={onRetry}
+            data-testid={retryTestId}
             leftIcon={<RotateCcw className="size-4" aria-hidden />}
           >
             {resolvedRetryLabel}

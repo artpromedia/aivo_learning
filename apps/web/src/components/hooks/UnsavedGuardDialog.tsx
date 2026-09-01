@@ -24,6 +24,8 @@ export function UnsavedGuardDialog({ guard, body }: { guard: UnsavedGuard; body?
       onClose={guard.keepEditing}
       hideClose
       size="sm"
+      role="alertdialog"
+      dataTestId="teacher-form-discard-dialog"
       initialFocus={keepRef}
       icon={
         <div className="grid size-[52px] place-items-center rounded-[14px] bg-amber-50">
@@ -39,12 +41,13 @@ export function UnsavedGuardDialog({ guard, body }: { guard: UnsavedGuard; body?
           <button
             ref={keepRef}
             type="button"
+            data-testid="teacher-form-discard-keep"
             onClick={guard.keepEditing}
             className="inline-flex w-full min-h-[44px] items-center justify-center rounded-input bg-slate-900 px-[22px] py-3 font-heading text-base font-semibold text-white hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             {t("unsaved.keepEditing")}
           </button>
-          <Button variant="ghost" shape="rounded" fullWidth onClick={guard.discard}>
+          <Button variant="ghost" shape="rounded" fullWidth onClick={guard.discard} data-testid="teacher-form-discard-discard">
             {t("unsaved.discard")}
           </Button>
         </>

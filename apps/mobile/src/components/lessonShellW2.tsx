@@ -179,6 +179,13 @@ export interface StageRoadmapProps {
   variant: "side" | "top";
   stageIndex: number;
   tutor: TutorShellIdentity;
+  /**
+   * Invariant W1 (shared state contract, doc 02): true only after
+   * START_LESSON. Before it, the roadmap renders with zero fill and NO
+   * numerals — the `lesson-step-counter` anchor and the "Stage n of N"
+   * numeral line must not exist on the welcome screen.
+   */
+  started: boolean;
 }
 
 /**
@@ -186,7 +193,7 @@ export interface StageRoadmapProps {
  * and every item exposes a state-bearing accessibility label. Which variant
  * (or none) renders is the caller's read of shellPresentation.stageUi.
  */
-export function StageRoadmap({ variant, stageIndex, tutor }: StageRoadmapProps) {
+export function StageRoadmap({ variant, stageIndex, tutor, started }: StageRoadmapProps) {
   const t = useTranslations("learner.lesson");
   const clamped = Math.min(Math.max(stageIndex, 0), STAGE_KEYS.length - 1);
   const items = STAGE_KEYS.map((key, i) => {
@@ -219,8 +226,11 @@ export function StageRoadmap({ variant, stageIndex, tutor }: StageRoadmapProps) 
         {/* lesson-step-counter: the stable STEP-PROGRESS anchor the lifecycle
             flows assert by id (state-contract response WS1) — an invisible
             testID on the EXISTING stage label, never test-only content. The
-            visible copy stays free to change. */}
-        <Text style={w.topBarLabel} testID="lesson-step-counter">{items[clamped].label}</Text>
+            visible copy stays free to change. Invariant W1: the anchor exists
+            only after START_LESSON; the welcome screen keeps the plain label. */}
+        <Text style={w.topBarLabel} testID={started ? "lesson-step-counter" : undefined}>
+          {items[clamped].label}
+        </Text>
       </View>
     );
   }
@@ -264,8 +274,14 @@ export function StageRoadmap({ variant, stageIndex, tutor }: StageRoadmapProps) 
         </View>
       ))}
       {/* Same lesson-step-counter contract as the phone top bar: the tablet
-          rail's existing "Stage n of N" footer carries the id. */}
-      <Text style={w.railFooter} testID="lesson-step-counter">{t("stageOf", { current: clamped + 1, total: STAGE_KEYS.length })}</Text>
+          rail's existing "Stage n of N" footer carries the id. Invariant W1:
+          numerals (and the anchor) are absent until START_LESSON — the
+          welcome rail shows the six named rows with zero fill only. */}
+      {started && (
+        <Text style={w.railFooter} testID="lesson-step-counter">
+          {t("stageOf", { current: clamped + 1, total: STAGE_KEYS.length })}
+        </Text>
+      )}
     </View>
   );
 }

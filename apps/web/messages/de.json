@@ -1768,6 +1768,7 @@
       "metaRecent": "du hast {name} {when} besucht",
       "lockedNotInPlan": "{name} ist noch nicht in deinem Plan",
       "lockedExpansion": "{subject} mit {name} gehört zum Erweiterungspaket. Eine erwachsene Person in deinem Konto kann es aktivieren. Möchtest du sie fragen?",
+      "lockRaceBanner": "Gerade aktualisiert: {name} braucht jetzt eine Plan-Änderung.",
       "askGrownupCta": "Meine erwachsene Person fragen",
       "backToTutors": "Zurück zu meinen Tutoren",
       "lockSending": "Deine Nachricht wird gesendet…",
@@ -6091,6 +6092,11 @@
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "Dieser Bereich gehört zu einer anderen Rolle",
+      "deniedBody": "Dein Konto hat keinen Zugriff auf diesen Bereich. Wenn das falsch erscheint, wende dich an die AIVO-Administration deiner Schule.",
+      "deniedCta": "Zurück zu meiner Startseite"
+    },
     "nav": {
       "home": "Startseite",
       "students": "Schüler",
@@ -17590,7 +17596,9 @@
         "tapToStart": "Tippe auf dein Gesicht, um mit dem Lernen zu beginnen!",
         "noProfiles": "Bitte zuerst einen Erwachsenen, sich auf diesem Gerät anzumelden — dann erscheint dein Profil hier.",
         "secureBold": "Sichere Anmeldung, unterstützt von AIVO.",
-        "secureRest": " Deine Daten sind verschlüsselt und stets geschützt."
+        "secureRest": " Deine Daten sind verschlüsselt und stets geschützt.",
+        "persistenceCleared": "Wir haben die gespeicherte Anmeldung auf diesem Gerät zurückgesetzt. Dein Konto ist sicher — melde dich einfach neu an.",
+        "signingOut": "Abmeldung läuft…"
       },
       "specialNeeds": {
         "saveError": "Dieser Unterstützungsversuch konnte nicht gespeichert werden.",
@@ -18012,6 +18020,9 @@
         "pendingInvitation": "Ausstehende Einladung",
         "accepting": "Wird angenommen…",
         "acceptCta": "Annehmen und Bewertung durchführen",
+        "acceptedTitle": "Du bist dabei! 🎉",
+        "acceptedSub": "Dein Zugang als {role} ist eingerichtet. Du kannst sofort loslegen.",
+        "acceptedCta": "Weiter",
         "declining": "Wird abgelehnt…",
         "declineCta": "Einladung ablehnen",
         "note": "Die einladende Familie steuert deinen Zugriff und kann ihn jederzeit ändern oder entfernen. Du siehst nur, was sie teilt.",

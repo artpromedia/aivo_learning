@@ -1768,6 +1768,7 @@
       "metaRecent": "você visitou {name} {when}",
       "lockedNotInPlan": "{name} ainda não está no seu plano",
       "lockedExpansion": "{subject} com {name} faz parte do pacote de expansão. Um adulto da sua conta pode ativá-lo. Quer pedir a ele?",
+      "lockRaceBanner": "Atualizado agora: {name} precisa de uma mudança de plano.",
       "askGrownupCta": "Pedir ao meu adulto",
       "backToTutors": "Voltar para meus tutores",
       "lockSending": "Enviando seu recado…",
@@ -6091,6 +6092,11 @@
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "Esta área pertence a outro papel",
+      "deniedBody": "Sua conta não tem acesso a esta área. Se isso parecer errado, fale com o administrador do AIVO da sua escola.",
+      "deniedCta": "Voltar ao meu início"
+    },
     "nav": {
       "home": "Início",
       "students": "Alunos",
@@ -17590,7 +17596,9 @@
         "tapToStart": "Toque no seu rosto para começar a aprender!",
         "noProfiles": "Peça a um adulto para entrar neste dispositivo primeiro — então seu perfil aparecerá aqui.",
         "secureBold": "Login seguro com tecnologia AIVO.",
-        "secureRest": " Suas informações estão criptografadas e sempre protegidas."
+        "secureRest": " Suas informações estão criptografadas e sempre protegidas.",
+        "persistenceCleared": "Redefinimos o login salvo neste dispositivo. Sua conta está segura — entre novamente.",
+        "signingOut": "Saindo…"
       },
       "specialNeeds": {
         "saveError": "Não foi possível salvar essa tentativa de apoio.",
@@ -18012,6 +18020,9 @@
         "pendingInvitation": "Convite pendente",
         "accepting": "Aceitando…",
         "acceptCta": "Aceitar e fazer a avaliação",
+        "acceptedTitle": "Você entrou! 🎉",
+        "acceptedSub": "Seu acesso como {role} está pronto. Você já pode começar.",
+        "acceptedCta": "Continuar",
         "declining": "Recusando…",
         "declineCta": "Recusar convite",
         "note": "A família que convida controla seu acesso e pode alterá-lo ou removê-lo a qualquer momento. Você só verá o que eles compartilharem.",

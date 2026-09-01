@@ -1768,6 +1768,7 @@
       "metaRecent": "visitaste a {name} {when}",
       "lockedNotInPlan": "{name} aún no está en tu plan",
       "lockedExpansion": "{subject} con {name} es parte del paquete de expansión. Un adulto de tu cuenta puede activarlo. ¿Quieres pedírselo?",
+      "lockRaceBanner": "Recién actualizado: {name} ahora necesita un cambio de plan.",
       "askGrownupCta": "Preguntar a mi adulto",
       "backToTutors": "Volver a mis tutores",
       "lockSending": "Enviando tu nota…",
@@ -6091,6 +6092,11 @@
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "Esta área pertenece a otro rol",
+      "deniedBody": "Tu cuenta no tiene acceso a esta área. Si crees que es un error, consulta con el administrador de AIVO de tu escuela.",
+      "deniedCta": "Volver a mi inicio"
+    },
     "nav": {
       "home": "Inicio",
       "students": "Estudiantes",
@@ -17590,7 +17596,9 @@
         "tapToStart": "¡Toca tu cara para empezar a aprender!",
         "noProfiles": "Pídele a un adulto que inicie sesión primero en este dispositivo; luego tu perfil aparecerá aquí.",
         "secureBold": "Inicio de sesión seguro con tecnología de AIVO.",
-        "secureRest": " Tu información está cifrada y siempre protegida."
+        "secureRest": " Tu información está cifrada y siempre protegida.",
+        "persistenceCleared": "Restablecimos el inicio de sesión guardado en este dispositivo. Tu cuenta está segura: inicia sesión de nuevo.",
+        "signingOut": "Cerrando sesión…"
       },
       "specialNeeds": {
         "saveError": "No se pudo guardar ese intento de apoyo.",
@@ -18012,6 +18020,9 @@
         "pendingInvitation": "Invitación pendiente",
         "accepting": "Aceptando…",
         "acceptCta": "Aceptar y realizar la evaluación",
+        "acceptedTitle": "¡Ya estás dentro! 🎉",
+        "acceptedSub": "Tu acceso como {role} está listo. Puedes empezar ahora mismo.",
+        "acceptedCta": "Continuar",
         "declining": "Rechazando…",
         "declineCta": "Rechazar invitación",
         "note": "La familia que te invita controla tu acceso y puede cambiarlo o eliminarlo en cualquier momento. Solo verás lo que ellos compartan.",

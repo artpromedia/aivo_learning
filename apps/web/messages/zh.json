@@ -1768,6 +1768,7 @@
       "metaRecent": "你{when}见过 {name}",
       "lockedNotInPlan": "{name} 还不在你的计划里",
       "lockedExpansion": "和 {name} 学{subject}属于扩展包。你账户里的大人可以开通。要问问他们吗？",
+      "lockRaceBanner": "刚刚更新：现在需要更改方案才能使用 {name}。",
       "askGrownupCta": "问问我的大人",
       "backToTutors": "返回我的导师",
       "lockSending": "正在发送你的小纸条…",
@@ -6091,6 +6092,11 @@
     }
   },
   "teacher": {
+    "states": {
+      "deniedTitle": "此区域属于其他角色",
+      "deniedBody": "您的账户无权访问此区域。如果您认为有误，请联系学校的 AIVO 管理员。",
+      "deniedCta": "返回我的主页"
+    },
     "nav": {
       "home": "首页",
       "students": "学生",
@@ -17590,7 +17596,9 @@
         "tapToStart": "点击你的头像开始学习吧！",
         "noProfiles": "请先让一位大人在此设备上登录——然后你的个人资料就会显示在这里。",
         "secureBold": "由 AIVO 提供的安全登录。",
-        "secureRest": " 您的信息已加密并始终受到保护。"
+        "secureRest": " 您的信息已加密并始终受到保护。",
+        "persistenceCleared": "我们已重置此设备上保存的登录信息。您的账户是安全的，请重新登录。",
+        "signingOut": "正在退出登录…"
       },
       "specialNeeds": {
         "saveError": "无法保存该辅助尝试。",
@@ -18012,6 +18020,9 @@
         "pendingInvitation": "待处理的邀请",
         "accepting": "正在接受…",
         "acceptCta": "接受并进行评估",
+        "acceptedTitle": "加入成功！🎉",
+        "acceptedSub": "您的{role}访问权限已设置好，可以立即开始。",
+        "acceptedCta": "继续",
         "declining": "正在拒绝…",
         "declineCta": "拒绝邀请",
         "note": "邀请方家庭控制您的访问权限，可随时更改或撤销。您只能看到他们分享的内容。",

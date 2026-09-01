@@ -42,6 +42,7 @@ export function MovePanel({ step, tutor, largeText, awaitingNext, onSubmit, onTi
     <div className="flex flex-wrap items-center gap-5">
       <button
         type="button"
+        data-testid="lesson-move-done"
         onClick={tap}
         disabled={awaitingNext}
         className={cn(

@@ -1,41 +1,57 @@
 /**
- * lessonShellSemantics — the canonical lesson-shell STATE CONTRACT the E2E
- * suite drives (mobile E2E state-contract response, WS1).
+ * lessonShellSemantics — the mobile face of the shared lesson-shell state
+ * contract (design/e2e-state-contracts docs 02 + 09; mobile E2E WS1).
  *
  * WHY: run 33433327407's Android shard 3 waited on `"Step 1 of.*"` — copy the
- * MOBILE shell never renders (learner.lesson.stepOf's only consumer is the
- * web LessonShellClient) — and waited for it in the WELCOME state, before
+ * MOBILE shell never renders — and waited for it in the WELCOME state, before
  * lesson-start was ever tapped. Lifecycle assertions must ride stable
- * semantic identifiers, not translated visual copy, so the copy stays free to
- * change without breaking the lifecycle contract.
+ * semantic identifiers, not translated visual copy.
  *
- * THE CONTRACT: at any instant the stage exposes EXACTLY ONE semantic root,
- * `lesson-shell-<state>`, derived from the shared useLessonSession machine
- * (status × systemState × step.kind × feedback phase × break overlay) in the
- * SAME precedence order TutorStage dispatches its render branches — the root
- * can never disagree with what is on screen. Canonical states:
+ * THE CONTRACT is @aivo/ui-state-contracts (`deriveLessonShellUiState`) — the
+ * SAME derivation the web LessonShellClient mounts as `data-state`; mobile
+ * `testID` ≡ web `data-testid`, string-for-string. This module is that
+ * derivation's dependency-free twin: the mobile app consumes workspace
+ * packages by babel/metro alias only (no bare npm deps), and the node-runner
+ * unit battery resolves no aliases — so, exactly like RecoveryCard's
+ * recovery-kind-parity contract, the logic lives here WITHOUT imports and
+ * `lesson-shell-semantics.test.ts` proves it byte-identical to the package
+ * over the ENTIRE input space. Editing one side without the other fails CI.
  *
- *   preparing          the prepare call is in flight
- *   welcome            the welcome card (Get Ready · Why this lesson? ·
- *                      lesson-start available)
- *   active             a non-welcome step is on stage, no feedback pending
- *   feedback           a scored step's verdict is showing (right/wrong/
- *                      support, or the Next CTA is armed)
- *   paused             the break overlay covers the step
- *   resume             the resume-offer card
- *   completing         the durable completion write is in flight
- *   completed          the server-confirmed completion card
- *   baseline-required / missing-brain / empty-curriculum /
- *   subscription-needed / weekly-limit-reached / tutor-unavailable …
- *                      the server prepare gates (systemState), hyphenated
- *   error-<code>       recoverable/terminal errors (prepare|answer|save|
- *                      complete)
+ * At any instant the stage exposes EXACTLY ONE state root,
+ * `lesson-root-<state>`, inside the constant `lesson-shell-root` container.
+ * Canonical states (doc 02): preparing · welcome (the resume offer is a
+ * welcome variant carrying lesson-resume-offer) · step · feedback ·
+ * reflection · speech · movement · paused · reconnecting · completing ·
+ * completed · the prepare gates (baseline-required, profile-missing,
+ * service-unavailable, offline, subscription-needed, weekly-limit-reached,
+ * empty-curriculum, learner-inactive) · error-recoverable · error-terminal.
  *
  * The ids are INVISIBLE (testID only — no visible test-only content) and are
- * asserted by .maestro/flows/learner-lesson-*.yaml. Unit tests
- * (lesson-shell-semantics.test.ts) prove each machine state emits exactly one
- * root.
+ * asserted by .maestro/flows/learner-lesson-*.yaml.
  */
+
+export type LessonShellUiState =
+  | "preparing"
+  | "welcome"
+  | "step"
+  | "feedback"
+  | "reflection"
+  | "speech"
+  | "movement"
+  | "paused"
+  | "reconnecting"
+  | "completing"
+  | "completed"
+  | "baseline-required"
+  | "profile-missing"
+  | "service-unavailable"
+  | "offline"
+  | "error-recoverable"
+  | "error-terminal"
+  | "subscription-needed"
+  | "weekly-limit-reached"
+  | "empty-curriculum"
+  | "learner-inactive";
 
 /** The inputs the derivation reads — a projection of useLessonSession. */
 export interface LessonShellSemanticInput {
@@ -58,56 +74,97 @@ export interface LessonShellSemanticInput {
   awaitingNext?: boolean;
   /** The break overlay covers the step. */
   onBreak?: boolean;
+  /** The shared hook's navigator.onLine mirror (loss mid-step ⇒ reconnecting). */
+  online?: boolean;
   /** Session error code when status === "error" (prepare | answer | save). */
   errorCode?: string | null;
 }
 
-/** `snake_case`/`camelCase` server states → hyphenated id segments. */
-function segment(value: string): string {
-  return value
-    .trim()
-    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
-    .replace(/[_\s]+/g, "-")
-    .toLowerCase()
-    .replace(/[^a-z0-9-]/g, "")
-    .replace(/-+/g, "-");
-}
-
-/**
- * The canonical semantic STATE for a machine snapshot — exactly one, always.
- * Precedence mirrors TutorStage's render dispatch, so the root and the pixels
- * can never disagree.
- */
-export function lessonShellSemanticState(s: LessonShellSemanticInput): string {
-  switch (s.status) {
-    case "loading":
-      return "preparing";
-    case "error":
-      return `error-${segment(s.errorCode || "prepare")}`;
-    case "systemState":
-      return segment(s.systemState || "unavailable");
-    case "resumeOffer":
-      return "resume";
-    case "saving":
-      return "completing";
-    case "completeError":
-      return "error-complete";
-    case "complete":
-      return "completed";
-    case "inStep": {
-      if (s.onBreak) return "paused";
-      if (s.stepKind === "welcome") return "welcome";
-      const phase = s.phase ?? "idle";
-      if (s.awaitingNext || (phase !== "idle" && phase !== "accepted")) return "feedback";
-      return "active";
-    }
+/** prepare.status → gate state (doc 02 mapping — parity-pinned to the package). */
+function gateState(status: string): LessonShellUiState {
+  switch (status) {
+    case "baseline_required":
+      return "baseline-required";
+    case "missing_brain":
+      return "profile-missing";
+    case "subscription_needed":
+      return "subscription-needed";
+    case "weekly_limit_reached":
+      return "weekly-limit-reached";
+    case "empty_curriculum":
+      return "empty-curriculum";
+    case "learner_inactive":
+      return "learner-inactive";
+    case "tutor_unavailable":
+    case "content_variant_unavailable":
     default:
-      // Unreachable by type; fail HONESTLY visible rather than silently green.
-      return "unknown";
+      return "service-unavailable";
   }
 }
 
-/** The full semantic root id (`lesson-shell-<state>`). */
+/**
+ * The canonical semantic STATE for a machine snapshot — exactly one, always,
+ * and the same one the web shell stamps as `data-state`.
+ */
+export function lessonShellSemanticState(s: LessonShellSemanticInput): LessonShellUiState {
+  const online = s.online ?? true;
+  switch (s.status) {
+    case "loading":
+      return online ? "preparing" : "offline";
+    case "systemState":
+      return gateState(s.systemState || "tutor_unavailable");
+    case "resumeOffer":
+      return "welcome"; // the resume offer is a welcome variant (lesson-resume-offer)
+    case "saving":
+      return "completing";
+    case "complete":
+      return "completed";
+    case "completeError":
+      return "error-recoverable"; // the summary retries with the same client_event_id
+    case "error":
+      if (!online) return "offline";
+      return (s.errorCode || "prepare") === "prepare" ? "service-unavailable" : "error-recoverable";
+    case "inStep": {
+      if (s.onBreak) return "paused";
+      if (s.errorCode) return "error-recoverable"; // failed post keeps the step + retries idempotently
+      if (s.stepKind === "welcome") return "welcome";
+      if (!online) return "reconnecting"; // banner over the live step, never a swap
+      const phase = s.phase ?? "idle";
+      if (s.awaitingNext || (phase !== "idle" && phase !== "accepted")) return "feedback";
+      if (s.stepKind === "speak") return "speech";
+      if (s.stepKind === "move") return "movement";
+      if (s.stepKind === "reflect" || s.stepKind === "exit") return "reflection";
+      return "step";
+    }
+    default:
+      // Unreachable by type; fail HONESTLY visible rather than silently green.
+      return "error-terminal";
+  }
+}
+
+/** The full state-root id (`lesson-root-<state>`, doc 09). */
 export function lessonShellSemanticId(s: LessonShellSemanticInput): string {
-  return `lesson-shell-${lessonShellSemanticState(s)}`;
+  return `lesson-root-${lessonShellSemanticState(s)}`;
+}
+
+/**
+ * Invariant W1: the step/stage counter may exist in the DOM only after
+ * START_LESSON (welcome IS step 0), and only in the in-context states.
+ */
+export function lessonShellCounterAllowed(s: LessonShellSemanticInput): boolean {
+  const started =
+    s.status === "loading" || s.status === "systemState" || s.status === "resumeOffer"
+      ? false
+      : s.status !== "inStep" || s.stepKind !== "welcome";
+  if (!started) return false;
+  const state = lessonShellSemanticState(s);
+  return (
+    state === "step" ||
+    state === "feedback" ||
+    state === "reflection" ||
+    state === "speech" ||
+    state === "movement" ||
+    state === "reconnecting" ||
+    state === "error-recoverable"
+  );
 }

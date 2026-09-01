@@ -54,6 +54,7 @@ import { useResult } from "@/lib/api/useResult";
 import { useLearnerPresentation } from "@/hooks/useLearnerPresentation";
 import { useMediaFlag } from "@/hooks/useMediaFlag";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
+import { TUTOR_IDS } from "@aivo/ui-state-contracts";
 import { openHelp } from "@/lib/help";
 import { EmptyState } from "@/components/states/EmptyState";
 import {
@@ -351,7 +352,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
 
         {/* Loading skeleton (W1 §7.3 discLoading). */}
         {tutors.status === "loading" && (
-          <div role="status" aria-label={t("loadingTutors")}>
+          <div role="status" aria-label={t("loadingTutors")} data-testid={TUTOR_IDS.rootFor("loading")} data-state="loading">
             <div className="grid gap-3" style={{ gridTemplateColumns: recCols }}>
               {Array.from({ length: 6 }).map((_, i) => (
                 <div
@@ -377,6 +378,10 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
         {/* Registry unavailable (W1 §7.3 discEmpty): truthful recovery. */}
         {tutors.status === "error" && (
           <div
+            role="alert"
+            aria-live="polite"
+            data-testid={TUTOR_IDS.rootFor("registry-unavailable")}
+            data-state="registry-unavailable"
             className="mx-auto flex w-full max-w-[520px] flex-col items-center gap-3 bg-white px-6 py-[34px] text-center"
             style={{
               borderRadius: p.vars.radius,
@@ -396,6 +401,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
             <div className="mt-1 flex flex-wrap justify-center gap-2.5">
               <button
                 type="button"
+                data-testid={TUTOR_IDS.retry}
                 onClick={tutors.reload}
                 className="inline-flex min-h-12 items-center rounded-pill px-6 text-[14.5px] font-extrabold text-white"
                 style={{ background: "var(--aivo-primary, #7C3AED)" }}
@@ -423,11 +429,13 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
         )}
 
         {tutors.status === "success" && (tutors.data?.length ?? 0) === 0 && (
-          <EmptyState title={t("empty")} body={t("emptyBody")} illustration="coach" />
+          <div role="status" data-testid={TUTOR_IDS.rootFor("empty")} data-state="empty">
+            <EmptyState title={t("empty")} body={t("emptyBody")} illustration="coach" />
+          </div>
         )}
 
         {tutors.status === "success" && (tutors.data?.length ?? 0) > 0 && (
-          <>
+          <div className="contents" data-testid={TUTOR_IDS.rootFor("ready")} data-state="ready">
             {/* 1 · Continue with… (W1 §7.3 body §1), a real in-progress run.
                 The resume link is the SHELL route (singular "stage"). */}
             {inProgress && (
@@ -455,6 +463,8 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                     </span>
                   </span>
                   <span
+                    data-testid={TUTOR_IDS.startCta}
+                    data-cta-kind="continue"
                     className="inline-flex min-h-12 shrink-0 items-center rounded-pill px-5 text-[14px] font-extrabold text-white"
                     style={{ background: "var(--aivo-primary, #7C3AED)" }}
                   >
@@ -638,7 +648,7 @@ export function StagesClient({ learnerId }: { learnerId: string }) {
                 </span>
               </span>
             </Link>
-          </>
+          </div>
         )}
       </div>
 
@@ -807,6 +817,7 @@ function TutorCard({
   return (
     <Link
       href={`/learner/stages/${tutor.id}`}
+      data-testid={`tutors-card-${tutor.id}`}
       aria-label={locked ? t("cardLocked", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) }) : t("cardAria", { name: tutor.name, subject: tt(`subjects.${tutor.subject}` as never) })}
       className="flex items-start gap-3 p-3.5 text-left transition-shadow hover:shadow-[0_8px_22px_rgba(31,27,22,0.10)]"
       style={{
@@ -856,7 +867,11 @@ function TutorCard({
         <span className="block text-[12.5px] font-semibold leading-snug" style={{ color: "var(--learner-warm-ink-soft, #6B6459)" }}>
           {promise}
         </span>
+        {/* Entitlement state contract (doc 03/09): exactly ONE of
+            tutors-card-<slug>-unlocked / -locked mounts per card — an
+            invisible hook on the EXISTING verb line, mobile testID parity. */}
         <span
+          data-testid={`tutors-card-${tutor.id}-${locked ? "locked" : "unlocked"}`}
           className="mt-1 block text-[12.5px] font-extrabold"
           style={{ color: locked ? "var(--learner-warm-ink-soft, #6B6459)" : shell?.color ?? "var(--aivo-primary, #7C3AED)" }}
         >

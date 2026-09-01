@@ -92,27 +92,32 @@ tags:
     centerElement: true
 - tapOn:
     id: "tutor-preview-start"
-# LESSON-SHELL STATE CONTRACT (WS1): the stage exposes exactly one semantic
-# root per machine state (lesson-shell-<state>, TutorStage). After
-# tutor-preview-start the shell is CORRECTLY in the WELCOME state (Get Ready ·
-# Why this lesson? · lesson-start available) — the old wait here expected
-# "Step 1 of.*", which is the ACTIVE-step expectation AND web-only copy the
-# mobile shell never renders (run 33433327407, android shard 3). Lifecycle
-# waits ride stable ids; translated copy stays free to change.
+# LESSON-SHELL STATE CONTRACT (WS1 / design e2e-state-contracts doc 02): the
+# stage exposes exactly one semantic root per machine state
+# (lesson-root-<state> inside the constant lesson-shell-root container —
+# mobile testID ≡ web data-testid). After tutor-preview-start the shell is
+# CORRECTLY in the WELCOME state (Get Ready · Why this lesson? · lesson-start
+# available) — the old wait here expected "Step 1 of.*", which is the
+# ACTIVE-step expectation AND web-only copy the mobile shell never renders
+# (run 33433327407, android shard 3). Lifecycle waits ride stable ids;
+# translated copy stays free to change. Invariant W1: the step counter id
+# must NOT exist yet on the welcome screen.
 - extendedWaitUntil:
     visible:
-      id: "lesson-shell-welcome"
+      id: "lesson-root-welcome"
     timeout: 30000
+- assertNotVisible:
+    id: "lesson-step-counter"
 - assertVisible:
     id: "lesson-start"
 # Welcome card → begin the lesson.
 - tapOn:
     id: "lesson-start"
 # The shell advances to the ACTIVE step state; the step counter is asserted
-# by its stable id, never by copy.
+# by its stable id, never by copy (it may exist only after START_LESSON).
 - extendedWaitUntil:
     visible:
-      id: "lesson-shell-active"
+      id: "lesson-root-step"
     timeout: 30000
 - assertVisible:
     id: "lesson-step-counter"
