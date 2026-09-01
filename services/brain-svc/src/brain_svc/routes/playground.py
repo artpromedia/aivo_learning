@@ -1,57 +1,113 @@
-"""
-AI Prompt Playground endpoint.
+"""Operator AI playground — an access-controlled, budget-isolated call through
+the governed plane (CC-07, P1-BRAIN-SVC-HOSTED-GATEWAY).
 
-Used by the admin AI Playground UI to test tutor system prompts and model
-configurations against real LLM providers via litellm. Admin-only.
+Before CC-07 this endpoint called the vendor SDK directly with a vendor model
+chosen by the caller, no budget, no receipt. It now:
+
+  * is admin-only (``PLATFORM_ADMIN`` / ``DISTRICT_ADMIN``) with a kill switch
+    (``AIVO_BRAIN_PLAYGROUND_ENABLED=false`` → 403 ``playground_disabled``);
+  * never lets the caller pick a vendor: ``model`` is ``governed-default`` or
+    an AIVO family id (``aivo-…``); anything else is refused (400) — hosted
+    fallback is a CENTRAL decision inside ai-svc;
+  * charges an ISOLATED operator budget tenant (``AIVO_PLAYGROUND_BUDGET_TENANT``,
+    default ``operator-playground``), never a learner tenant's daily cap, so an
+    operator can neither drain a district's budget nor evade a cap;
+  * carries no learner context (no ``learner_id``; the transcript is the
+    operator's own text) and is audited per call with the actor id/role;
+  * returns the central routing receipt with every answer, and the budget
+    refusal / unavailability envelopes on failure. ``temperature`` is accepted
+    for request compatibility and not forwarded (central sampling policy).
 """
+
 import logging
+import os
 from typing import Literal
 
-import litellm
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from brain_svc.auth import AuthClaims, require_auth
+from brain_svc.services.ai_svc_client import (
+    MAX_TOKENS_CEILING,
+    OPERATOR_ROLES,
+    GenerationBudgetRefused,
+    GenerationRefused,
+    GenerationScope,
+    GenerationUnavailable,
+    OperatorGrant,
+    generate,
+    http_exception_for,
+    is_aivo_family,
+    playground_budget_tenant,
+    record_refusal,
+)
 
 logger = logging.getLogger("brain-svc.playground")
 
 router = APIRouter()
 
+ADMIN_ROLES = OPERATOR_ROLES
+GOVERNED_DEFAULT = "governed-default"
+DEFAULT_SYSTEM_PROMPT = (
+    "You are an AIVO tutor persona under evaluation by a platform operator. "
+    "Answer the operator's test transcript."
+)
+MAX_TRANSCRIPT_MESSAGES = 40
 
-# Map the UI's friendly model id -> a concrete litellm model string.
-# Keep this list in sync with apps/web .../ai/playground/page.tsx MODELS.
-# NOTE: target strings must be valid litellm model identifiers (verified against
-# litellm.model_cost). UI labels are stable; backend remaps to real model names.
-MODEL_MAP: dict[str, str] = {
-    # OpenAI (latest GPT-5.5 family; gpt-5.5-mini does not exist in litellm,
-    # so fall back to gpt-5-mini for the "mini" variant).
-    "gpt-5.5": "gpt-5.5",
-    "gpt-5.5-mini": "gpt-5-mini",
-    # Anthropic (latest Claude 4 series).
-    "claude-opus-4-7": "claude-opus-4-7",
-    "claude-sonnet-4-6": "claude-sonnet-4-6",
-    "claude-haiku-4-5": "claude-haiku-4-5",
-    # Google Gemini (3.x preview line; "gemini/" prefix uses AI Studio REST API
-    # with GOOGLE_API_KEY rather than Vertex which would require google-auth).
-    "gemini-3.0-pro": "gemini/gemini-3-pro-preview",
-    "gemini-3.0-flash": "gemini/gemini-3-flash-preview",
-}
 
-ADMIN_ROLES = {"PLATFORM_ADMIN", "DISTRICT_ADMIN"}
+def playground_enabled() -> bool:
+    raw = os.environ.get("AIVO_BRAIN_PLAYGROUND_ENABLED", "true").strip().lower()
+    return raw not in {"0", "false", "no", "off"}
 
 
 class PlaygroundMessage(BaseModel):
     role: Literal["user", "assistant", "system"]
-    content: str
+    content: str = Field(..., min_length=1, max_length=8000)
 
 
 class PlaygroundRequest(BaseModel):
-    model: str = Field(..., description="UI model id, e.g. 'claude-opus-4-7'")
-    tutorKey: str | None = None
-    systemPrompt: str = ""
-    messages: list[PlaygroundMessage]
+    # ``governed-default`` (central routing decides) or an AIVO family id.
+    # Vendor ids are refused: hosted selection is never a caller decision.
+    model: str = Field(GOVERNED_DEFAULT, max_length=128)
+    tutorKey: str | None = Field(None, max_length=64)
+    systemPrompt: str = Field("", max_length=12000)
+    messages: list[PlaygroundMessage] = Field(..., max_length=MAX_TRANSCRIPT_MESSAGES)
     temperature: float = 0.7
     maxTokens: int = Field(500, ge=1, le=4000)
+
+
+def resolve_model_family(requested: str | None) -> str | None:
+    """``governed-default``/empty → None (central routing); ``aivo-…`` → that
+    family; anything else (a vendor id) → 400."""
+    value = (requested or "").strip()
+    if not value or value == GOVERNED_DEFAULT:
+        return None
+    if is_aivo_family(value):
+        return value
+    raise HTTPException(
+        status_code=400,
+        detail={
+            "code": "vendor-model-not-a-caller-decision",
+            "message": (
+                f"Unsupported model {value!r}: hosted provider selection is a central routing "
+                f"decision. Use {GOVERNED_DEFAULT!r} or an AIVO family id (aivo-…)."
+            ),
+            "retryable": False,
+        },
+    )
+
+
+def flatten_transcript(messages: list[PlaygroundMessage]) -> tuple[str | None, str]:
+    """Fold a multi-turn transcript into the governed single-turn contract:
+    in-transcript ``system`` lines join the system prompt; the rest becomes a
+    labelled transcript whose last line is the operator's question."""
+    system_lines = [m.content.strip() for m in messages if m.role == "system" and m.content.strip()]
+    turns = [m for m in messages if m.role != "system"]
+    if len(turns) == 1 and turns[0].role == "user":
+        prompt = turns[0].content.strip()
+    else:
+        prompt = "\n".join(f"{m.role.upper()}: {m.content.strip()}" for m in turns)
+    return ("\n".join(system_lines) or None), prompt
 
 
 @router.post("")
@@ -61,76 +117,67 @@ async def playground_complete(
 ):
     if auth.role not in ADMIN_ROLES:
         raise HTTPException(status_code=403, detail="Admin access required")
+    if not playground_enabled():
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "playground_disabled",
+                "message": "the operator playground is disabled (AIVO_BRAIN_PLAYGROUND_ENABLED)",
+                "retryable": False,
+            },
+        )
 
-    litellm_model = MODEL_MAP.get(body.model)
-    if not litellm_model:
-        raise HTTPException(status_code=400, detail=f"Unsupported model: {body.model}")
+    model_family = resolve_model_family(body.model)
 
-    chat: list[dict] = []
-    if body.systemPrompt.strip():
-        chat.append({"role": "system", "content": body.systemPrompt.strip()})
-    for m in body.messages:
-        chat.append({"role": m.role, "content": m.content})
-
-    if not any(m["role"] == "user" for m in chat):
+    if not any(m.role == "user" for m in body.messages):
         raise HTTPException(status_code=400, detail="At least one user message is required")
 
-    # GPT-5 reasoning models consume part of max_tokens for internal reasoning,
-    # so a small max_tokens can yield empty visible output. Ensure a reasonable
-    # floor for those models, and use max_completion_tokens which is the
-    # OpenAI-recommended parameter for the GPT-5 family.
-    completion_budget = body.maxTokens
-    extra_kwargs: dict = {}
-    if litellm_model.startswith("gpt-5") or litellm_model.startswith("openai/gpt-5"):
-        completion_budget = max(body.maxTokens, 800)
-        extra_kwargs["max_completion_tokens"] = completion_budget
-    else:
-        extra_kwargs["max_tokens"] = completion_budget
+    transcript_system, prompt = flatten_transcript(body.messages)
+    system_parts = [p for p in (body.systemPrompt.strip(), transcript_system) if p]
+    system_prompt = "\n\n".join(system_parts) or DEFAULT_SYSTEM_PROMPT
 
-    # Some reasoning models (Claude 4 series, GPT-5 series) deprecate
-    # `temperature`. Only pass it for models known to still accept it.
-    supports_temperature = not (
-        litellm_model.startswith("gpt-5")
-        or litellm_model.startswith("openai/gpt-5")
-        or litellm_model.startswith("claude-opus-4")
-        or litellm_model.startswith("claude-sonnet-4")
-        or litellm_model.startswith("claude-haiku-4")
+    scope = GenerationScope(
+        purpose="operator_playground",
+        operator=OperatorGrant(
+            actor_sub=str(auth.sub),
+            actor_role=str(auth.role),
+            actor_tenant_id=getattr(auth, "tenant_id", None),
+            budget_tenant_id=playground_budget_tenant(),
+        ),
+        model_family=model_family,
     )
-    if supports_temperature:
-        extra_kwargs["temperature"] = body.temperature
-
     try:
-        response = await litellm.acompletion(
-            model=litellm_model,
-            messages=chat,
-            **extra_kwargs,
-        )
-    except Exception as e:
-        # Retry without temperature if the provider rejected it as deprecated.
-        if "temperature" in str(e).lower() and "temperature" in extra_kwargs:
-            extra_kwargs.pop("temperature", None)
-            try:
-                response = await litellm.acompletion(
-                    model=litellm_model,
-                    messages=chat,
-                    **extra_kwargs,
-                )
-            except Exception as e2:
-                logger.warning("Playground model %s failed: %s", litellm_model, e2)
-                raise HTTPException(status_code=502, detail=f"Model call failed: {e2}") from e2
-        else:
-            logger.warning("Playground model %s failed: %s", litellm_model, e)
-            raise HTTPException(status_code=502, detail=f"Model call failed: {e}") from e
+        scope.validate()
+    except GenerationRefused as exc:
+        raise http_exception_for(record_refusal(exc, scope), request_id=scope.request_id) from exc
 
-    content = response.choices[0].message.content if response.choices else ""
-    usage = getattr(response, "usage", None)
+    logger.debug(
+        "playground temperature=%s is not forwarded (central sampling policy)", body.temperature
+    )
+    try:
+        result = await generate(
+            scope=scope,
+            system=system_prompt,
+            prompt=prompt,
+            max_tokens=min(body.maxTokens, MAX_TOKENS_CEILING),
+        )
+    except (GenerationRefused, GenerationBudgetRefused, GenerationUnavailable) as exc:
+        raise http_exception_for(exc, request_id=scope.request_id) from exc
+
     return {
-        "response": content,
-        "model": litellm_model,
+        "response": result.content,
+        # The AIVO family or the opaque "hosted" label — never a vendor id.
+        "model": result.model_family,
+        "route": result.route,
+        "requestedModel": body.model,
         "tutorKey": body.tutorKey,
+        "requestId": result.request_id,
+        "budgetTenant": scope.tenant_id,
+        "receipt": result.receipt_reference(),
         "usage": {
-            "promptTokens": getattr(usage, "prompt_tokens", 0) or 0,
-            "completionTokens": getattr(usage, "completion_tokens", 0) or 0,
-            "totalTokens": getattr(usage, "total_tokens", 0) or 0,
+            "promptTokens": result.prompt_tokens,
+            "completionTokens": result.completion_tokens,
+            "totalTokens": result.prompt_tokens + result.completion_tokens,
+            "costCents": result.cost_cents,
         },
     }
