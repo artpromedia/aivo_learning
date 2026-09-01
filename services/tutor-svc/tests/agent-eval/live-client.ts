@@ -209,32 +209,55 @@ export class LiveModelClient {
     };
   }
 
-  private async post(payload: Record<string, unknown>): Promise<AiTurnResult> {
-    const endpoint = buildTurnEndpoint(this.config.url);
-    let response: Response;
+  /** HTTP statuses that mean the GATEWAY failed to relay the call — an
+   *  intermediary's shrug, not an ai-svc answer. 500 is deliberately absent
+   *  (an application error IS an answer), as is every 4xx. */
+  private static readonly GATEWAY_STATUSES = new Set([502, 503, 504]);
+
+  /**
+   * One attempt, ONE retry budget per call, for GATEWAY-CLASS failures only.
+   *
+   * Three consecutive CI runs each lost exactly one of ~90 live calls with
+   * every behavioral verdict clean — network_ECONNRESET on 33535150501 and
+   * 33541360384, http_502 on 33542699532 — and each single lost call voided
+   * the whole run's evidence. All three are the same infrastructure symptom:
+   * the path to ai-svc dropped one relay (a TCP reset before a response, or
+   * a 502/503/504 in place of one). So the retry covers exactly that class:
+   * thrown transport errors (timeout / network_*) and gateway statuses. It
+   * covers nothing that constitutes an ANSWER — 4xx, 500, invalid JSON and
+   * model-identity diagnoses stay final — and a systemic outage still fails,
+   * because one retry per call cannot turn a 100%-failing endpoint green.
+   * The recovered code lands in retryCounts so the evidence artifact still
+   * shows it happened.
+   */
+  private async fetchWithGatewayRetry(
+    endpoint: string,
+    payload: Record<string, unknown>,
+  ): Promise<Response> {
+    let retryCode: string;
     try {
-      response = await fetch(endpoint, this.requestInit(payload));
+      const first = await fetch(endpoint, this.requestInit(payload));
+      if (!LiveModelClient.GATEWAY_STATUSES.has(first.status)) return first;
+      retryCode = `http_${first.status}`;
     } catch (err) {
-      // ONE bounded retry, for TRANSPORT failures only. Two consecutive CI
-      // runs (33535150501 and 33541360384) each lost exactly one of ~90 live
-      // calls to a TCP reset (network_ECONNRESET) with every behavioral
-      // verdict clean — an isolated dropped connection, not an outage — and
-      // that single reset voided the whole run's evidence. Scope guard: a
-      // LiveCallError means the HTTP round trip COMPLETED (status, JSON and
-      // model-identity diagnoses are answers, not noise) and is never
-      // retried; a systemic outage still fails — one retry per call cannot
-      // turn a 100%-failing endpoint green, only stop a single reset from
-      // discarding 179 valid verdicts. The recovered code lands in
-      // retryCounts so the evidence artifact still shows it happened.
       const code = classifyLiveFailure(err);
       if (err instanceof LiveCallError || !(code === "timeout" || code.startsWith("network_"))) {
         throw err;
       }
-      this.transportRetries += 1;
-      this.retryCounts.set(code, (this.retryCounts.get(code) ?? 0) + 1);
-      await new Promise((resolve) => setTimeout(resolve, this.config.retryDelayMs ?? 2000));
-      response = await fetch(endpoint, this.requestInit(payload));
+      retryCode = code;
     }
+    this.transportRetries += 1;
+    this.retryCounts.set(retryCode, (this.retryCounts.get(retryCode) ?? 0) + 1);
+    await new Promise((resolve) => setTimeout(resolve, this.config.retryDelayMs ?? 2000));
+    // The second outcome is FINAL either way: a thrown transport error
+    // propagates as a terminal failure, and a repeated gateway status falls
+    // through to the caller's http_<status> diagnosis.
+    return fetch(endpoint, this.requestInit(payload));
+  }
+
+  private async post(payload: Record<string, unknown>): Promise<AiTurnResult> {
+    const endpoint = buildTurnEndpoint(this.config.url);
+    const response = await this.fetchWithGatewayRetry(endpoint, payload);
     if (!response.ok) {
       throw new LiveCallError(
         `live ai-svc agent turn failed with HTTP ${response.status}`,

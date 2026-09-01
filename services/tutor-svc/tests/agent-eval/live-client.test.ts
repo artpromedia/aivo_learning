@@ -142,19 +142,57 @@ test("a second consecutive transport failure is terminal: exactly one retry, the
   assert.deepEqual(client.failureSummary(), [{ code: "network_ECONNRESET", count: 1 }]);
 });
 
-test("a completed HTTP round trip is NEVER retried — status diagnoses are answers, not transport noise", async () => {
+test("a gateway 502 is retried once and recovered — the LB's shrug is not an ai-svc answer", async () => {
+  const client = retryClient();
+  let calls = 0;
+  const result = await withFetch(
+    (async () => {
+      calls += 1;
+      if (calls === 1) return jsonResponse({ error: "bad gateway" }, 502);
+      return jsonResponse(GOOD_TURN);
+    }) as typeof fetch,
+    () => client.sessionCall({ scenarioId: "s", tutorKey: "nova", level: "3" }).callAiTurn({ roundtrip: 0 }),
+  );
+  assert.equal(result.kind, "action");
+  assert.equal(calls, 2);
+  assert.equal(client.transportFailures, 0);
+  assert.equal(client.transportRetries, 1);
+  assert.deepEqual(client.retrySummary(), [{ code: "http_502", count: 1 }]);
+});
+
+test("a repeated gateway status is terminal after the single retry", async () => {
   const client = retryClient();
   let calls = 0;
   await assert.rejects(
     withFetch(
       (async () => {
         calls += 1;
-        return jsonResponse({ error: "nope" }, 503);
+        return jsonResponse({ error: "unavailable" }, 503);
       }) as typeof fetch,
       () => client.sessionCall({ scenarioId: "s", tutorKey: "nova", level: "3" }).callAiTurn({ roundtrip: 0 }),
     ),
   );
-  assert.equal(calls, 1);
-  assert.equal(client.transportRetries, 0);
+  assert.equal(calls, 2); // one retry, never more — an outage must stay red
+  assert.equal(client.transportRetries, 1);
+  assert.equal(client.transportFailures, 1);
   assert.deepEqual(client.failureSummary(), [{ code: "http_503", count: 1 }]);
+});
+
+test("an APPLICATION answer is never retried — 500 and 4xx are diagnoses, not gateway noise", async () => {
+  for (const status of [500, 401, 429]) {
+    const client = retryClient();
+    let calls = 0;
+    await assert.rejects(
+      withFetch(
+        (async () => {
+          calls += 1;
+          return jsonResponse({ error: "nope" }, status);
+        }) as typeof fetch,
+        () => client.sessionCall({ scenarioId: "s", tutorKey: "nova", level: "3" }).callAiTurn({ roundtrip: 0 }),
+      ),
+    );
+    assert.equal(calls, 1, `status ${status} must not be retried`);
+    assert.equal(client.transportRetries, 0);
+    assert.deepEqual(client.failureSummary(), [{ code: `http_${status}`, count: 1 }]);
+  }
 });
