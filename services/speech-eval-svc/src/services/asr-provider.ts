@@ -108,7 +108,7 @@ export class AiSvcTranscribeProvider implements AsrProvider {
   constructor(opts: AiSvcTranscribeOptions) {
     this.baseUrl = opts.baseUrl.replace(/\/+$/, "");
     this.internalToken = opts.internalToken;
-    this.fetchImpl = opts.fetchImpl ?? fetch;
+    this.fetchImpl = opts.fetchImpl ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
     this.timeoutMs = opts.timeoutMs ?? 15_000;
   }
 
