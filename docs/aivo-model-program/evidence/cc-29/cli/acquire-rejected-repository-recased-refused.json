@@ -1,0 +1,33 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/acquire_base_model.py",
+    "acquire",
+    "--candidate",
+    "<scratch>/cand-fresh.json",
+    "--revision",
+    "cccccccccccccccccccccccccccccccccccccccc",
+    "--cache-root",
+    "<scratch>/cache-acquire-rejected-repository-recased-refused",
+    "--provider",
+    "localdir",
+    "--local-root",
+    "<scratch>/repos",
+    "--registry-dir",
+    "<scratch>/registry-rejected"
+  ],
+  "exitCode": 1,
+  "note": "a re-cased repository spelling still resolves to the rejection",
+  "payloadBytesWritten": false,
+  "refusalReceiptsWritten": 1,
+  "result": {
+    "issues": [
+      "candidate-rejected:fresh: the canonical registry records a signed rejection \u2014 a rejected candidate is never acquired again",
+      "modelRef-differs-from-registry-record",
+      "candidate-rejected:tiny:matched-by-repository: the canonical registry records a signed rejection \u2014 a rejected candidate is never acquired again under any slug, revision or repository spelling",
+      "modelRef-differs-from-registry-record:hf:acme/TINY!=hf:Acme/Tiny"
+    ],
+    "outcome": "failed"
+  },
+  "stderr": ""
+}

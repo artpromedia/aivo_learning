@@ -1,0 +1,338 @@
+{
+  "$comment": "CC-29 third-comparator evaluation from live Hugging Face metadata (no weights). Bar (prompt): exact architecture, licence, weights, tokenizer, context, commercial/derivative terms and serving support must make it a credible comparator; plus this repository's own gates (ungated + freezable licence text, safetensors-only listing without pickle/code, model_type on the verified QLoRA map, 8-9B class).",
+  "decision": "NO third candidate added to the registry. Qwen/Qwen3-8B-Base is the only credible comparator and is DEFERRED pending a reviewed map entry for model_type 'qwen3' (outside this mission's write scope); its metadata-pinned draft record is beside this file.",
+  "draftRecord": "docs/aivo-model-program/evidence/cc-29/third-comparator/qwen3-8b-base.candidate-draft.json",
+  "generatedAtUtc": "2026-09-02T07:42:57Z",
+  "shortlist": {
+    "Qwen/Qwen2.5-7B": {
+      "architectures": [
+        "Qwen2ForCausalLM"
+      ],
+      "decision": "NOT_CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 7615616512
+      },
+      "gated": false,
+      "hasLicenseFile": true,
+      "hasNoticeFile": false,
+      "headSha": "d149729398750b98c0af14eb82c78cfe92750796",
+      "lastModified": "2024-09-25T12:32:32.000Z",
+      "listingBlockers": [],
+      "modelType": "qwen2",
+      "modelTypeInTargetModuleMap": true,
+      "parameterTotal": 7615616512,
+      "reason": "7.62B parameters: outside the 8-9B class",
+      "textOnly": true
+    },
+    "Qwen/Qwen3-8B": {
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "decision": "DEFERRED_PENDING_MAP_ENTRY",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 8190735360
+      },
+      "gated": false,
+      "hasLicenseFile": true,
+      "hasNoticeFile": false,
+      "headSha": "b968826d9c46dd6066d109eabc6255188de91218",
+      "lastModified": "2025-07-26T03:49:13.000Z",
+      "listingBlockers": [],
+      "modelType": "qwen3",
+      "modelTypeInTargetModuleMap": false,
+      "parameterTotal": 8190735360,
+      "reason": "model_type 'qwen3' has no verified QLoRA target-module entry (ml/src/aivo_ml/training/qlora.py) \u2014 the committed-record test refuses it and the training host would refuse it",
+      "textOnly": true
+    },
+    "Qwen/Qwen3-8B-Base": {
+      "architectures": [
+        "Qwen3ForCausalLM"
+      ],
+      "decision": "DEFERRED_PENDING_MAP_ENTRY",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 8190735360
+      },
+      "gated": false,
+      "hasLicenseFile": false,
+      "hasNoticeFile": false,
+      "headSha": "49e3418fbbbca6ecbdf9608b4d22e5a407081db4",
+      "lastModified": "2025-05-21T05:59:01.000Z",
+      "listingBlockers": [],
+      "modelType": "qwen3",
+      "modelTypeInTargetModuleMap": false,
+      "parameterTotal": 8190735360,
+      "reason": "model_type 'qwen3' has no verified QLoRA target-module entry (ml/src/aivo_ml/training/qlora.py) \u2014 the committed-record test refuses it and the training host would refuse it",
+      "textOnly": true
+    },
+    "Qwen/Qwen3.5-27B": {
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "decision": "NOT_CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 27781419504,
+        "F32": 8448
+      },
+      "gated": false,
+      "hasLicenseFile": true,
+      "hasNoticeFile": false,
+      "headSha": "fc05daec18b0a78c049392ed2e771dde82bdf654",
+      "lastModified": "2026-04-24T02:54:49.000Z",
+      "listingBlockers": [],
+      "modelType": "qwen3_5",
+      "modelTypeInTargetModuleMap": true,
+      "parameterTotal": 27781427952,
+      "reason": "27.78B parameters: outside the 8-9B class",
+      "textOnly": false
+    },
+    "Qwen/Qwen3.5-4B": {
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "decision": "NOT_CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 4659861248,
+        "F32": 3840
+      },
+      "gated": false,
+      "hasLicenseFile": true,
+      "hasNoticeFile": false,
+      "headSha": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+      "lastModified": "2026-03-02T00:52:52.000Z",
+      "listingBlockers": [],
+      "modelType": "qwen3_5",
+      "modelTypeInTargetModuleMap": true,
+      "parameterTotal": 4659865088,
+      "reason": "4.66B parameters: outside the 8-9B class",
+      "textOnly": false
+    },
+    "Qwen/Qwen3.5-9B": {
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "decision": "CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 9653100528,
+        "F32": 3840
+      },
+      "gated": false,
+      "hasLicenseFile": true,
+      "hasNoticeFile": false,
+      "headSha": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "lastModified": "2026-03-02T00:51:43.000Z",
+      "listingBlockers": [],
+      "modelType": "qwen3_5",
+      "modelTypeInTargetModuleMap": true,
+      "parameterTotal": 9653104368,
+      "reason": "meets every bar",
+      "textOnly": false
+    },
+    "Qwen/Qwen3.5-9B-Base": {
+      "architectures": [
+        "Qwen3_5ForConditionalGeneration"
+      ],
+      "decision": "CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 9653100528,
+        "F32": 3840
+      },
+      "gated": false,
+      "hasLicenseFile": true,
+      "hasNoticeFile": false,
+      "headSha": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+      "lastModified": "2026-04-23T12:04:39.000Z",
+      "listingBlockers": [],
+      "modelType": "qwen3_5",
+      "modelTypeInTargetModuleMap": true,
+      "parameterTotal": 9653104368,
+      "reason": "meets every bar",
+      "textOnly": false
+    },
+    "allenai/OLMo-2-1124-7B": {
+      "architectures": [
+        "Olmo2ForCausalLM"
+      ],
+      "decision": "NOT_CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "F32": 7298617344
+      },
+      "gated": false,
+      "hasLicenseFile": false,
+      "hasNoticeFile": false,
+      "headSha": "7df9a82518afdecae4e8c026b27adccc8c1f0032",
+      "lastModified": "2025-01-06T19:46:53.000Z",
+      "listingBlockers": [],
+      "modelType": "olmo2",
+      "modelTypeInTargetModuleMap": false,
+      "parameterTotal": 7298617344,
+      "reason": "7.3B parameters: outside the 8-9B class; model_type 'olmo2' has no verified QLoRA target-module entry (ml/src/aivo_ml/training/qlora.py) \u2014 the committed-record test refuses it and the training host would refuse it",
+      "textOnly": true
+    },
+    "google/gemma-3-12b-pt": {
+      "architectures": [
+        "Gemma3ForConditionalGeneration"
+      ],
+      "decision": "NOT_CREDIBLE",
+      "declaredLicense": "gemma",
+      "dtypes": {
+        "BF16": 12187325040
+      },
+      "gated": "manual",
+      "hasLicenseFile": false,
+      "hasNoticeFile": false,
+      "headSha": "295efb63d01a7017928f273a94ebb86105c9526f",
+      "lastModified": "2025-03-21T16:12:21.000Z",
+      "listingBlockers": [],
+      "modelType": "gemma3",
+      "modelTypeInTargetModuleMap": false,
+      "parameterTotal": 12187325040,
+      "reason": "gated=manual: licence cannot be frozen into an immutable snapshot without a held credential; licence gemma: not the uniform Apache-2.0 the portfolio was cleared on (materially different legal review for a product serving minors); 12.19B parameters: outside the 8-9B class; model_type 'gemma3' has no verified QLoRA target-module entry (ml/src/aivo_ml/training/qlora.py) \u2014 the committed-record test refuses it and the training host would refuse it",
+      "textOnly": false
+    },
+    "ibm-granite/granite-3.3-8b-base": {
+      "architectures": [
+        "GraniteForCausalLM"
+      ],
+      "decision": "NOT_CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 8170835968
+      },
+      "gated": false,
+      "hasLicenseFile": false,
+      "hasNoticeFile": false,
+      "headSha": "cfb7adb44a974653cbb2ff883653971c54dba578",
+      "lastModified": "2025-05-08T15:02:30.000Z",
+      "listingBlockers": [],
+      "modelType": "granite",
+      "modelTypeInTargetModuleMap": false,
+      "parameterTotal": 8170835968,
+      "reason": "model_type 'granite' has no verified QLoRA target-module entry (ml/src/aivo_ml/training/qlora.py) \u2014 the committed-record test refuses it and the training host would refuse it",
+      "textOnly": true
+    },
+    "meta-llama/Llama-3.1-8B": {
+      "architectures": [
+        "LlamaForCausalLM"
+      ],
+      "decision": "NOT_CREDIBLE",
+      "declaredLicense": "llama3.1",
+      "dtypes": {
+        "BF16": 8030261248
+      },
+      "gated": "manual",
+      "hasLicenseFile": true,
+      "hasNoticeFile": false,
+      "headSha": "d04e592bb4f6aa9cfee91e2e20afa771667e1d4b",
+      "lastModified": "2024-10-16T22:00:37.000Z",
+      "listingBlockers": [
+        "forbidden-weight-format"
+      ],
+      "modelType": "llama",
+      "modelTypeInTargetModuleMap": true,
+      "parameterTotal": 8030261248,
+      "reason": "gated=manual: licence cannot be frozen into an immutable snapshot without a held credential; licence llama3.1: not the uniform Apache-2.0 the portfolio was cleared on (materially different legal review for a product serving minors); listing carries forbidden-weight-format: acquisition policy taints the whole repository",
+      "textOnly": true
+    },
+    "microsoft/Phi-4-mini-instruct": {
+      "architectures": [
+        "Phi3ForCausalLM"
+      ],
+      "decision": "NOT_CREDIBLE",
+      "declaredLicense": "mit",
+      "dtypes": {
+        "BF16": 3836021760
+      },
+      "gated": false,
+      "hasLicenseFile": true,
+      "hasNoticeFile": true,
+      "headSha": "cfbefacb99257ffa30c83adab238a50856ac3083",
+      "lastModified": "2025-12-10T20:24:40.000Z",
+      "listingBlockers": [
+        "forbidden-executable"
+      ],
+      "modelType": "phi3",
+      "modelTypeInTargetModuleMap": false,
+      "parameterTotal": 3836021760,
+      "reason": "licence mit: not the uniform Apache-2.0 the portfolio was cleared on (materially different legal review for a product serving minors); listing carries forbidden-executable: acquisition policy taints the whole repository; 3.84B parameters: outside the 8-9B class; model_type 'phi3' has no verified QLoRA target-module entry (ml/src/aivo_ml/training/qlora.py) \u2014 the committed-record test refuses it and the training host would refuse it",
+      "textOnly": true
+    },
+    "mistralai/Ministral-3-8B-Base-2512": {
+      "architectures": [
+        "Mistral3ForConditionalGeneration"
+      ],
+      "decision": "CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 8918026240
+      },
+      "gated": false,
+      "hasLicenseFile": false,
+      "hasNoticeFile": false,
+      "headSha": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+      "lastModified": "2026-01-15T11:17:01.000Z",
+      "listingBlockers": [],
+      "modelType": "mistral3",
+      "modelTypeInTargetModuleMap": true,
+      "parameterTotal": 8918026240,
+      "reason": "meets every bar",
+      "textOnly": false
+    },
+    "mistralai/Ministral-3-8B-Instruct-2512": {
+      "architectures": [
+        "Mistral3ForConditionalGeneration"
+      ],
+      "decision": "CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 1502496768,
+        "F8_E4M3": 7415529472
+      },
+      "gated": false,
+      "hasLicenseFile": false,
+      "hasNoticeFile": false,
+      "headSha": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+      "lastModified": "2026-07-15T12:22:08.000Z",
+      "listingBlockers": [],
+      "modelType": "mistral3",
+      "modelTypeInTargetModuleMap": true,
+      "parameterTotal": 8918026716,
+      "reason": "meets every bar",
+      "textOnly": false
+    },
+    "mistralai/Mistral-7B-v0.3": {
+      "architectures": [
+        "MistralForCausalLM"
+      ],
+      "decision": "NOT_CREDIBLE",
+      "declaredLicense": "apache-2.0",
+      "dtypes": {
+        "BF16": 7248023552
+      },
+      "gated": false,
+      "hasLicenseFile": false,
+      "hasNoticeFile": false,
+      "headSha": "caa1feb0e54d415e2df31207e5f4e273e33509b1",
+      "lastModified": "2025-07-24T16:42:40.000Z",
+      "listingBlockers": [],
+      "modelType": "mistral",
+      "modelTypeInTargetModuleMap": true,
+      "parameterTotal": 7248023552,
+      "reason": "7.25B parameters: outside the 8-9B class",
+      "textOnly": true
+    },
+    "nvidia/Nemotron-3-Nano-8B-v1": {
+      "decision": "NOT_CREDIBLE",
+      "httpStatus": "401/404",
+      "note": "Invalid username or password.",
+      "reason": "repository not readable without a credential (401): cannot freeze licence text"
+    }
+  }
+}

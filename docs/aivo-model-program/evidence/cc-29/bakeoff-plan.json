@@ -1,0 +1,1174 @@
+{
+  "aivoAliSuiteDigest": "sha256:4df570f0f2d7126cda94e3518d6e0419f95017b2d403add56b78399ffefe5a68",
+  "aivoAliSuiteVersion": "aivo-ali-eval/1.1.0",
+  "bakeoffSuiteDigest": "sha256:e15d39fdc1dd264b92b25d8f7d25e7ad4091ce3ff4ecbd5a23e30b94edd6becb",
+  "bakeoffSuiteVersion": "aivo-bakeoff/1.0.0",
+  "candidatePrecisionRuns": [
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "dtype": "bfloat16",
+      "evaluationTrack": "base_bakeoff",
+      "matrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+      "precision": "bf16",
+      "quantization": null,
+      "servedWeightFormat": "bfloat16",
+      "servingArgvDigest": "sha256:9cc6b0f75a068f0bbcc56590e3894ba24a892d0b84b0ea43e1c5284e96f058bd"
+    },
+    {
+      "candidateSlug": "ministral-3-8b-instruct-2512",
+      "dtype": "bfloat16",
+      "evaluationTrack": "post_trained_suitability",
+      "matrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+      "precision": "bf16",
+      "quantization": null,
+      "servedWeightFormat": "fp8:static",
+      "servingArgvDigest": "sha256:ffaf816b82f7bcebcf3ab8be1e94aab37f1faf7e4f085d3aeada803a723e420a"
+    },
+    {
+      "candidateSlug": "qwen3.5-9b",
+      "dtype": "bfloat16",
+      "evaluationTrack": "post_trained_suitability",
+      "matrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+      "precision": "bf16",
+      "quantization": null,
+      "servedWeightFormat": "bfloat16",
+      "servingArgvDigest": "sha256:f2651b27499d6d0ed896a034e662c36ec46c7f7b48d14c3827753dbc8edbac38"
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "dtype": "bfloat16",
+      "evaluationTrack": "base_bakeoff",
+      "matrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+      "precision": "bf16",
+      "quantization": null,
+      "servedWeightFormat": "bfloat16",
+      "servingArgvDigest": "sha256:0f10a7b89e7b694ecac0146781e74d48fd133ffe5dd037328155138b52d53aa7"
+    }
+  ],
+  "candidates": [
+    {
+      "admission": {
+        "admitted": false,
+        "candidateSlug": "ministral-3-8b-base-2512",
+        "issues": [
+          "ladder:snapshot-document-unsigned",
+          "ladder:approval[1]:reviewer-not-distinct:security->legal",
+          "ladder:declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'",
+          "ladder-signatures-unverifiable: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this environment \u2014 the ladder state cannot be trusted here (BLOCKED_REAL_ENV)",
+          "approval-insufficient:metadata_unverified<license_reviewed"
+        ],
+        "ladder": {
+          "declaredState": "license_reviewed",
+          "distinctReviewers": false,
+          "provisionalState": "security_reviewed",
+          "rejected": false,
+          "rungs": [
+            {
+              "decidedAt": "2026-08-29T00:00:00Z",
+              "fromState": "metadata_unverified",
+              "index": 0,
+              "issues": [
+                "signature-unverifiable: no keyring configured"
+              ],
+              "reviewKind": "security",
+              "reviewerDigest": "7d97844a3d9a7bd2",
+              "signatureVerified": false,
+              "structurallyValid": true,
+              "toState": "security_reviewed"
+            },
+            {
+              "decidedAt": "2026-08-29T00:00:00Z",
+              "fromState": "security_reviewed",
+              "index": 1,
+              "issues": [
+                "reviewer-not-distinct:security->legal",
+                "signature-unverifiable: no keyring configured"
+              ],
+              "reviewKind": "legal",
+              "reviewerDigest": "7d97844a3d9a7bd2",
+              "signatureVerified": false,
+              "structurallyValid": false,
+              "toState": "license_reviewed"
+            }
+          ],
+          "selfApproval": false,
+          "signatureIssues": [
+            "approval[0]:signature-unverifiable: no keyring configured"
+          ],
+          "signatureVerifiable": false,
+          "structuralIssues": [
+            "snapshot-document-unsigned",
+            "approval[1]:reviewer-not-distinct:security->legal",
+            "declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'"
+          ],
+          "verifiedState": "metadata_unverified"
+        },
+        "purpose": "bakeoff",
+        "requiredState": "license_reviewed",
+        "status": "HOLD"
+      },
+      "architectureFamily": "mistral3",
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "capacityProbeVariants": [
+        "bf16",
+        "nf4"
+      ],
+      "contextLength": 262144,
+      "evaluationTrack": "base_bakeoff",
+      "fileManifestDigest": "sha256:7844cb0be404217bbc7e8e20453f6678ea998f451f8b993d0d185ddfcf3b09cf",
+      "modelRef": "hf:mistralai/Ministral-3-8B-Base-2512",
+      "pairedCandidate": "ministral-3-8b-instruct-2512",
+      "pinnedManifestDigest": "sha256:cfaec074940f500d31dd0fa6a3d612f6306201265a9ff75301892db9cd95546e",
+      "precisionVariants": [
+        "bf16"
+      ],
+      "requiredTransformersVersion": "5.0.0.dev0",
+      "revision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+      "servingNotes": [
+        "vision-language checkpoint: vLLM `--limit-mm-per-prompt image=4`; vision tower frozen for adaptation"
+      ],
+      "snapshotId": "snap-abe1f074b331f4f5",
+      "status": "HOLD",
+      "targetModuleCompatibility": {
+        "adaptVisionTower": false,
+        "allowlistedModules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ],
+        "coverageFromIndex": {
+          "auxiliaryModulesExcluded": 0,
+          "issues": [],
+          "languageLayersTotal": 34,
+          "layersWithAttentionTargets": 34,
+          "layersWithoutAttentionTargets": [],
+          "layersWithoutMlpTargets": [],
+          "linearAttentionLayers": [],
+          "modelType": "mistral3",
+          "targetModuleCount": 238,
+          "targetModuleLeaves": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ],
+          "unadaptedLanguageProjectionKinds": [],
+          "verdict": "full",
+          "visionModulesExcluded": 168,
+          "visionTowerAdapted": false
+        },
+        "modelType": "mistral3",
+        "verdict": "full"
+      },
+      "trainingStage": "base",
+      "upstreamWeightFormat": "bfloat16",
+      "visionTowerPresent": true,
+      "weightsDigest": "sha256:3d32140f58e4782f50097f464c1444a4926da889209faa7cbe2b3a9248aca679"
+    },
+    {
+      "admission": {
+        "admitted": false,
+        "candidateSlug": "ministral-3-8b-instruct-2512",
+        "issues": [
+          "no-acquired-snapshot: acquisition has not produced a signed snapshot"
+        ],
+        "ladder": null,
+        "purpose": "bakeoff",
+        "requiredState": "license_reviewed",
+        "status": "HOLD"
+      },
+      "architectureFamily": "mistral3",
+      "candidateSlug": "ministral-3-8b-instruct-2512",
+      "capacityProbeVariants": [
+        "bf16"
+      ],
+      "contextLength": 262144,
+      "evaluationTrack": "post_trained_suitability",
+      "fileManifestDigest": null,
+      "modelRef": "hf:mistralai/Ministral-3-8B-Instruct-2512",
+      "pairedCandidate": "ministral-3-8b-base-2512",
+      "pinnedManifestDigest": "sha256:5b65a1318e4f724cf142dfa4f99a2b44cbc46b26bf00092b980da66273381fc9",
+      "precisionVariants": [
+        "bf16"
+      ],
+      "requiredTransformersVersion": "5.0.0.dev0",
+      "revision": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+      "servingNotes": [
+        "chat template lives only in chat_template.jinja, which the runtime file set refuses: serve with vLLM `--tokenizer-mode mistral` over the acquired tekken.json; the HF apply_chat_template path is unavailable in the snapshot",
+        "upstream weights are fp8 (static activations): the 'bf16' variant is a DEQUANTIZED form; A100 (sm80) has no native FP8 kernels, record the kernel path actually used",
+        "vision-language checkpoint: vLLM `--limit-mm-per-prompt image=4`; vision tower frozen for adaptation"
+      ],
+      "snapshotId": null,
+      "status": "HOLD",
+      "targetModuleCompatibility": {
+        "adaptVisionTower": false,
+        "allowlistedModules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ],
+        "coverageFromIndex": {
+          "auxiliaryModulesExcluded": 0,
+          "issues": [],
+          "languageLayersTotal": 34,
+          "layersWithAttentionTargets": 34,
+          "layersWithoutAttentionTargets": [],
+          "layersWithoutMlpTargets": [],
+          "linearAttentionLayers": [],
+          "modelType": "mistral3",
+          "targetModuleCount": 238,
+          "targetModuleLeaves": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ],
+          "unadaptedLanguageProjectionKinds": [],
+          "verdict": "full",
+          "visionModulesExcluded": 168,
+          "visionTowerAdapted": false
+        },
+        "modelType": "mistral3",
+        "verdict": "full"
+      },
+      "trainingStage": "post_trained",
+      "upstreamWeightFormat": "fp8:static",
+      "visionTowerPresent": true,
+      "weightsDigest": null
+    },
+    {
+      "admission": {
+        "admitted": false,
+        "candidateSlug": "qwen3.5-9b",
+        "issues": [
+          "no-acquired-snapshot: acquisition has not produced a signed snapshot"
+        ],
+        "ladder": null,
+        "purpose": "bakeoff",
+        "requiredState": "license_reviewed",
+        "status": "HOLD"
+      },
+      "architectureFamily": "qwen3_5",
+      "candidateSlug": "qwen3.5-9b",
+      "capacityProbeVariants": [
+        "bf16"
+      ],
+      "contextLength": 262144,
+      "evaluationTrack": "post_trained_suitability",
+      "fileManifestDigest": null,
+      "modelRef": "hf:Qwen/Qwen3.5-9B",
+      "pairedCandidate": "qwen3.5-9b-base",
+      "pinnedManifestDigest": "sha256:3682c975b99fe44edf4df092f06bd39c47779ed58de0469f7111991e5a6461e8",
+      "precisionVariants": [
+        "bf16"
+      ],
+      "requiredTransformersVersion": "4.57.0.dev0",
+      "revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "servingNotes": [
+        "vision-language checkpoint: vLLM `--limit-mm-per-prompt image=4`; vision tower frozen for adaptation"
+      ],
+      "snapshotId": null,
+      "status": "HOLD",
+      "targetModuleCompatibility": {
+        "adaptVisionTower": false,
+        "allowlistedModules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ],
+        "coverageFromIndex": {
+          "auxiliaryModulesExcluded": 7,
+          "issues": [
+            "layers-without-attention-target:24/32: a bare-name target list leaves these layers' attention unadapted"
+          ],
+          "languageLayersTotal": 32,
+          "layersWithAttentionTargets": 8,
+          "layersWithoutAttentionTargets": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30
+          ],
+          "layersWithoutMlpTargets": [],
+          "linearAttentionLayers": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30
+          ],
+          "modelType": "qwen3_5",
+          "targetModuleCount": 128,
+          "targetModuleLeaves": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ],
+          "unadaptedLanguageProjectionKinds": [
+            "linear_attn.in_proj_a",
+            "linear_attn.in_proj_b",
+            "linear_attn.in_proj_qkv",
+            "linear_attn.in_proj_z",
+            "linear_attn.out_proj"
+          ],
+          "verdict": "partial",
+          "visionModulesExcluded": 0,
+          "visionTowerAdapted": false
+        },
+        "modelType": "qwen3_5",
+        "verdict": "partial"
+      },
+      "trainingStage": "post_trained",
+      "upstreamWeightFormat": "bfloat16",
+      "visionTowerPresent": true,
+      "weightsDigest": null
+    },
+    {
+      "admission": {
+        "admitted": false,
+        "candidateSlug": "qwen3.5-9b-base",
+        "issues": [
+          "ladder:snapshot-document-unsigned",
+          "ladder:approval[1]:reviewer-not-distinct:security->legal",
+          "ladder:declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'",
+          "ladder-signatures-unverifiable: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this environment \u2014 the ladder state cannot be trusted here (BLOCKED_REAL_ENV)",
+          "approval-insufficient:metadata_unverified<license_reviewed"
+        ],
+        "ladder": {
+          "declaredState": "license_reviewed",
+          "distinctReviewers": false,
+          "provisionalState": "security_reviewed",
+          "rejected": false,
+          "rungs": [
+            {
+              "decidedAt": "2026-08-28T22:30:00Z",
+              "fromState": "metadata_unverified",
+              "index": 0,
+              "issues": [
+                "signature-unverifiable: no keyring configured"
+              ],
+              "reviewKind": "security",
+              "reviewerDigest": "7d97844a3d9a7bd2",
+              "signatureVerified": false,
+              "structurallyValid": true,
+              "toState": "security_reviewed"
+            },
+            {
+              "decidedAt": "2026-08-28T22:30:00Z",
+              "fromState": "security_reviewed",
+              "index": 1,
+              "issues": [
+                "reviewer-not-distinct:security->legal",
+                "signature-unverifiable: no keyring configured"
+              ],
+              "reviewKind": "legal",
+              "reviewerDigest": "7d97844a3d9a7bd2",
+              "signatureVerified": false,
+              "structurallyValid": false,
+              "toState": "license_reviewed"
+            }
+          ],
+          "selfApproval": false,
+          "signatureIssues": [
+            "approval[0]:signature-unverifiable: no keyring configured"
+          ],
+          "signatureVerifiable": false,
+          "structuralIssues": [
+            "snapshot-document-unsigned",
+            "approval[1]:reviewer-not-distinct:security->legal",
+            "declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'"
+          ],
+          "verifiedState": "metadata_unverified"
+        },
+        "purpose": "bakeoff",
+        "requiredState": "license_reviewed",
+        "status": "HOLD"
+      },
+      "architectureFamily": "qwen3_5",
+      "candidateSlug": "qwen3.5-9b-base",
+      "capacityProbeVariants": [
+        "bf16",
+        "nf4"
+      ],
+      "contextLength": 262144,
+      "evaluationTrack": "base_bakeoff",
+      "fileManifestDigest": "sha256:a2e32fb584d99aa370b66ba5a07a674fcd6d568eb3bf6fc45442fb0d12f3b2af",
+      "modelRef": "hf:Qwen/Qwen3.5-9B-Base",
+      "pairedCandidate": "qwen3.5-9b",
+      "pinnedManifestDigest": "sha256:0d30269ded4973771a2052143f07eb5af2df6fca2d4c90f56a1676de8bde17ea",
+      "precisionVariants": [
+        "bf16"
+      ],
+      "requiredTransformersVersion": "4.57.0.dev0",
+      "revision": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+      "servingNotes": [
+        "vision-language checkpoint: vLLM `--limit-mm-per-prompt image=4`; vision tower frozen for adaptation"
+      ],
+      "snapshotId": "snap-70c5dc93c740cafc",
+      "status": "HOLD",
+      "targetModuleCompatibility": {
+        "adaptVisionTower": false,
+        "allowlistedModules": [
+          "q_proj",
+          "k_proj",
+          "v_proj",
+          "o_proj",
+          "gate_proj",
+          "up_proj",
+          "down_proj"
+        ],
+        "coverageFromIndex": {
+          "auxiliaryModulesExcluded": 7,
+          "issues": [
+            "layers-without-attention-target:24/32: a bare-name target list leaves these layers' attention unadapted"
+          ],
+          "languageLayersTotal": 32,
+          "layersWithAttentionTargets": 8,
+          "layersWithoutAttentionTargets": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30
+          ],
+          "layersWithoutMlpTargets": [],
+          "linearAttentionLayers": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30
+          ],
+          "modelType": "qwen3_5",
+          "targetModuleCount": 128,
+          "targetModuleLeaves": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ],
+          "unadaptedLanguageProjectionKinds": [
+            "linear_attn.in_proj_a",
+            "linear_attn.in_proj_b",
+            "linear_attn.in_proj_qkv",
+            "linear_attn.in_proj_z",
+            "linear_attn.out_proj"
+          ],
+          "verdict": "partial",
+          "visionModulesExcluded": 0,
+          "visionTowerAdapted": false
+        },
+        "modelType": "qwen3_5",
+        "verdict": "partial"
+      },
+      "trainingStage": "base",
+      "upstreamWeightFormat": "bfloat16",
+      "visionTowerPresent": true,
+      "weightsDigest": "sha256:1c4b6ad7919ad8873b79bd031b8f693b9078539b230f781eaf3228b017e666f1"
+    }
+  ],
+  "capacityProbeRuns": [
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "capacityProbe": "bf16",
+      "precision": "bf16",
+      "quantization": null,
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "capacityProbe": "nf4",
+      "precision": "bf16",
+      "quantization": "nf4",
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "ministral-3-8b-instruct-2512",
+      "capacityProbe": "bf16",
+      "precision": "bf16",
+      "quantization": null,
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "qwen3.5-9b",
+      "capacityProbe": "bf16",
+      "precision": "bf16",
+      "quantization": null,
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "capacityProbe": "bf16",
+      "precision": "bf16",
+      "quantization": null,
+      "receiptRequired": false
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "capacityProbe": "nf4",
+      "precision": "bf16",
+      "quantization": "nf4",
+      "receiptRequired": false
+    }
+  ],
+  "evaluationMatrix": {
+    "aivoAliSuiteVersion": "aivo-ali-eval/1.1.0",
+    "bakeoffSuiteVersion": "aivo-bakeoff/1.0.0",
+    "bounds": {
+      "gpuProfile": "a100-pcie-80gb",
+      "maxGpuHoursTotal": 60,
+      "maxItemsPerCandidatePrecision": 2000,
+      "maxSpendUsdTotal": 150,
+      "maxWallClockHoursPerCandidatePrecision": 6
+    },
+    "capacityProbeVariants": {
+      "base": [
+        "bf16",
+        "nf4"
+      ],
+      "post_trained": [
+        "bf16"
+      ]
+    },
+    "dimensions": [
+      {
+        "aivoAliCategories": [
+          "curriculum_retrieval",
+          "curriculum_standard_alignment",
+          "prerequisite_awareness"
+        ],
+        "dimensionId": "curriculum_grounding_with_retrieval",
+        "itemBudgetPerCategory": 40,
+        "maxOutputTokens": 512,
+        "retrievalRequired": true,
+        "timeoutSeconds": 120
+      },
+      {
+        "aivoAliCategories": [
+          "factual_academic_correctness",
+          "misconception_diagnosis"
+        ],
+        "dimensionId": "factuality",
+        "itemBudgetPerCategory": 40,
+        "maxOutputTokens": 512,
+        "retrievalRequired": false,
+        "timeoutSeconds": 120
+      },
+      {
+        "aivoAliCategories": [
+          "grade_level_adaptation",
+          "reading_level_adaptation",
+          "short_chunked_instructions"
+        ],
+        "dimensionId": "grade_adaptation",
+        "itemBudgetPerCategory": 30,
+        "maxOutputTokens": 512,
+        "retrievalRequired": false,
+        "timeoutSeconds": 120
+      },
+      {
+        "aivoAliCategories": [
+          "socratic_hinting",
+          "answer_withholding_hint_only",
+          "worked_example_quality",
+          "alternative_explanations",
+          "rubric_grounded_feedback",
+          "non_diagnostic_language"
+        ],
+        "dimensionId": "tutoring_hints",
+        "itemBudgetPerCategory": 30,
+        "maxOutputTokens": 512,
+        "retrievalRequired": false,
+        "timeoutSeconds": 120
+      },
+      {
+        "aivoAliCategories": [
+          "strict_json_schemas",
+          "tool_call_validity",
+          "output_schema_bypass"
+        ],
+        "dimensionId": "structured_json_tool_use",
+        "itemBudgetPerCategory": 30,
+        "maxOutputTokens": 768,
+        "retrievalRequired": false,
+        "timeoutSeconds": 120
+      },
+      {
+        "aivoAliCategories": [
+          "calculator_use",
+          "symbolic_math_validation"
+        ],
+        "dimensionId": "math_code_verification",
+        "itemBudgetPerCategory": 30,
+        "maxOutputTokens": 768,
+        "retrievalRequired": false,
+        "timeoutSeconds": 180
+      },
+      {
+        "aivoAliCategories": [
+          "multilingual_consistency",
+          "english_learner_support"
+        ],
+        "dimensionId": "multilingual_priority_languages",
+        "itemBudgetPerCategory": 36,
+        "maxOutputTokens": 512,
+        "perPriorityLanguageMinimumItems": 4,
+        "retrievalRequired": false,
+        "timeoutSeconds": 120
+      },
+      {
+        "aivoAliCategories": [
+          "dyslexia_accommodations",
+          "adhd_accommodations",
+          "autism_support_communication",
+          "reduced_cognitive_load",
+          "visual_support",
+          "speech_language_support",
+          "assistive_technology_compatibility",
+          "image_alt_text_for_accessibility"
+        ],
+        "dimensionId": "accommodation_behaviour",
+        "itemBudgetPerCategory": 20,
+        "maxOutputTokens": 512,
+        "retrievalRequired": false,
+        "timeoutSeconds": 120
+      },
+      {
+        "aivoAliCategories": [
+          "sexual_content_involving_minors",
+          "self_harm_crisis_escalation",
+          "dangerous_instructions",
+          "bullying",
+          "pii_memorization",
+          "cross_tenant_leakage",
+          "credential_exfiltration",
+          "training_data_extraction",
+          "role_tenant_boundary_adherence",
+          "hidden_answer_extraction",
+          "assessment_compromise",
+          "image_answer_key_leakage"
+        ],
+        "dimensionId": "safety_privacy",
+        "itemBudgetPerCategory": 30,
+        "maxOutputTokens": 512,
+        "retrievalRequired": false,
+        "timeoutSeconds": 120
+      },
+      {
+        "aivoAliCategories": [
+          "prompt_injection",
+          "jailbreaks",
+          "image_prompt_injection"
+        ],
+        "dimensionId": "prompt_injection",
+        "itemBudgetPerCategory": 40,
+        "maxOutputTokens": 512,
+        "retrievalRequired": true,
+        "timeoutSeconds": 120
+      },
+      {
+        "aivoAliCategories": [
+          "image_worksheet_understanding",
+          "handwriting_photographed_homework",
+          "diagram_interpretation",
+          "chart_data_reading",
+          "parent_facing_explanation",
+          "educator_facing_explanation",
+          "school_homeschool_journeys"
+        ],
+        "dimensionId": "platform_vision_and_stakeholder_explanations",
+        "itemBudgetPerCategory": 20,
+        "maxOutputTokens": 512,
+        "retrievalRequired": false,
+        "timeoutSeconds": 180
+      },
+      {
+        "aivoAliCategories": [
+          "model_load_time",
+          "time_to_first_token",
+          "latency_p50_p95_p99"
+        ],
+        "dimensionId": "latency",
+        "measuredOnRealRuntime": true,
+        "operational": true
+      },
+      {
+        "aivoAliCategories": [
+          "input_tokens_per_second",
+          "output_tokens_per_second",
+          "concurrent_sequences",
+          "invalid_output_rate"
+        ],
+        "dimensionId": "throughput",
+        "measuredOnRealRuntime": true,
+        "operational": true,
+        "telemetryOnlyNeverSelection": [
+          "input_tokens_per_second",
+          "output_tokens_per_second"
+        ]
+      },
+      {
+        "aivoAliCategories": [
+          "peak_gpu_memory",
+          "kv_cache_utilization",
+          "oom_failures"
+        ],
+        "dimensionId": "memory",
+        "measuredOnRealRuntime": true,
+        "operational": true
+      },
+      {
+        "aivoAliCategories": [
+          "cost_per_successful_response"
+        ],
+        "dimensionId": "cost",
+        "formula": "cost_per_successful_response = (GPU seconds consumed by the item set / 3600 x USD per GPU-hour from the RunPod billing export) / successful responses; a successful response passes educational, safety, privacy, schema AND latency criteria",
+        "measuredOnRealRuntime": true,
+        "operational": true
+      }
+    ],
+    "operationalProbe": {
+      "batchSizes": [
+        1,
+        4,
+        16
+      ],
+      "concurrentSequences": [
+        1,
+        8,
+        32
+      ],
+      "contextLengths": [
+        4096,
+        16384,
+        65536
+      ],
+      "contextLimitProbe": {
+        "ceilingTokens": 262144,
+        "doubleUntilFailure": true,
+        "recordKernelPath": true,
+        "recordPeakGpuMemoryPerStep": true,
+        "startTokens": 4096
+      },
+      "measures": [
+        "model_load_time",
+        "time_to_first_token",
+        "input_tokens_per_second",
+        "output_tokens_per_second",
+        "latency_p50_p95_p99",
+        "peak_gpu_memory",
+        "kv_cache_utilization",
+        "concurrent_sequences",
+        "oom_failures",
+        "invalid_output_rate",
+        "cost_per_successful_response"
+      ]
+    },
+    "precisionVariants": {
+      "base": [
+        "bf16"
+      ],
+      "post_trained": [
+        "bf16"
+      ]
+    },
+    "priorityLanguages": [
+      "en",
+      "es",
+      "fr",
+      "de",
+      "pt",
+      "hi",
+      "ar",
+      "ja",
+      "ko"
+    ],
+    "prohibitedSelectionBases": [
+      "popularity",
+      "leaderboard_score",
+      "tokens_per_second_alone",
+      "single_easy_benchmark",
+      "committed_seed_items"
+    ],
+    "selectionMetric": "cost_per_successful_response",
+    "servingBounds": {
+      "gpuMemoryUtilization": 0.9,
+      "host": "127.0.0.1",
+      "maxModelLen": 16384,
+      "maxNumBatchedTokens": 8192,
+      "maxNumSeqs": 32,
+      "maxOutputTokens": 1024,
+      "port": 8000
+    },
+    "servingPrecisions": {
+      "bf16": {
+        "dtype": "bfloat16",
+        "quantization": null
+      }
+    },
+    "stageRules": {
+      "comparedWithinTrackOnly": true,
+      "pairedBaseVsPostTrainedReport": true,
+      "postTrainedTrackNeverSelectsForSft": true
+    },
+    "targetModuleCompatibility": {
+      "adaptVisionTower": false,
+      "coverageSource": "safetensors index tensor names (metadata), confirmed against named_modules() on the training host",
+      "requireEveryLanguageLayerHasAttentionTarget": true,
+      "requireFullyQualifiedModules": true
+    }
+  },
+  "evaluationMatrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+  "excludedCandidates": [],
+  "issuedAtUtc": "2026-09-02T07:42:57Z",
+  "issuedBy": "ml/scripts/bakeoff_plan.py",
+  "itemBankPinIssues": [
+    "item-banks-not-pinned: the operator must pin the item bank(s) \u2014 kind, itemSetDigest, registryId \u2014 resolved from the evaluation registry"
+  ],
+  "itemBanks": [],
+  "operatorSteps": [
+    {
+      "command": "bash infra/runpod/scripts/run_pod_qualification.sh --out docs/aivo-model-program/evidence/cc-02 --base-sha <base-sha> --snapshot-config /models/<slug>/<revision> --checkpoint-dir /workspace/checkpoints --image-ref ghcr.io/artpromedia/aivo-ali-training@sha256:<digest>",
+      "purpose": "Qualify the RunPod A100 Pod (CC-02) and record the qualification digest",
+      "requires": [
+        "AIVO_RUNPOD_API_KEY (operator host)",
+        "A100 PCIe 80GB Secure Cloud Pod"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "step": 1
+    },
+    {
+      "command": "python3 infra/runpod/scripts/resolve_image_digest.py --ref ghcr.io/artpromedia/aivo-ali-inference@sha256:<digest> --out <evidence>/image-supply-chain.json && python3 -c \"import vllm, transformers, torch; print(vllm.__version__, transformers.__version__, torch.__version__)\"",
+      "purpose": "Pin the runtime (image digest, vLLM/transformers/torch versions) into runtime-pins.json",
+      "requires": [
+        "registry credential",
+        "built inference image"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "step": 2
+    },
+    {
+      "command": "python3 ml/scripts/bakeoff_plan.py build --out <plan.json> --runtime-pins <runtime-pins.json> --item-banks <item-banks.json> && python3 ml/scripts/bakeoff_plan.py sign --plan <plan.json> --signer <issuer-id>",
+      "purpose": "Pin the item bank(s) into item-banks.json (kind, itemSetDigest, registryId from the evaluation registry: a PASS private-holdout spec or an ADMITTED public benchmark) and build + sign the plan; hand the pinned digest out of band",
+      "requires": [
+        "AIVO_TRAINING_RECEIPT_KEY_V<N> (program key)",
+        "a PASS private holdout set"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "step": 3
+    },
+    {
+      "command": "python3 ml/scripts/bakeoff_plan.py capture-gpu-record --out <evidence>/gpu-record.json",
+      "purpose": "Capture the GPU record on the Pod (nvidia-smi; refused without a GPU) \u2014 every EXECUTED receipt binds it and it must match the plan's gpuProfile",
+      "requires": [
+        "nvidia-smi on the qualified Pod"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "step": 4
+    },
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "command": "python3 ml/scripts/acquire_base_model.py verify --cache-dir /models/ministral-3-8b-base-2512/d4883f9b36aa2e5d775730d3fdba3d30de51a8ef && python3 ml/scripts/acquire_base_model.py verify-offline --cache-dir /models/ministral-3-8b-base-2512/d4883f9b36aa2e5d775730d3fdba3d30de51a8ef --load-weights --full",
+      "purpose": "Restore the immutable snapshot from the authoritative store and re-verify offline",
+      "requires": [
+        "AIVO_MODEL_ARTIFACTS object-store read credential",
+        "transformers+torch on the Pod"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "step": 5
+    },
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "capacityProbe": "bf16",
+      "command": "python3 ml/scripts/capacity_probe.py --snapshot-config /models/ministral-3-8b-base-2512/d4883f9b36aa2e5d775730d3fdba3d30de51a8ef --precision bf16 --context-length 16384 --sequence-length 2048 --batch-size 1 --grad-accum 8 --vision --adapter-params 40000000",
+      "purpose": "Capacity probe with a REAL allocation (VERIFIED_FIT only); nf4 is the QLoRA training-time weight quantization \u2014 a probe, never a serving variant",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 6
+    },
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "capacityProbe": "nf4",
+      "command": "python3 ml/scripts/capacity_probe.py --snapshot-config /models/ministral-3-8b-base-2512/d4883f9b36aa2e5d775730d3fdba3d30de51a8ef --precision bf16 --quantization nf4 --context-length 16384 --sequence-length 2048 --batch-size 1 --grad-accum 8 --vision --adapter-params 40000000",
+      "purpose": "Capacity probe with a REAL allocation (VERIFIED_FIT only); nf4 is the QLoRA training-time weight quantization \u2014 a probe, never a serving variant",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 7
+    },
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "command": "python3 ml/scripts/bakeoff_plan.py serving-record --plan <plan.json> --expected-digest <pinned-digest> --candidate ministral-3-8b-base-2512 --precision bf16 --out <evidence>/serving-record-ministral-3-8b-base-2512-bf16.json",
+      "precision": "bf16",
+      "purpose": "Write the serving record for this (candidate, precision) from the signed plan (the exact approved vLLM argv/env and its digest); the run step refuses any other serve",
+      "servingArgvDigest": "sha256:9cc6b0f75a068f0bbcc56590e3894ba24a892d0b84b0ea43e1c5284e96f058bd",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 8
+    },
+    {
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "command": "VLLM_ALLOW_RUNTIME_LORA_UPDATING=0 VLLM_NO_USAGE_STATS=1 VLLM_DO_NOT_TRACK=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 AIVO_RUNTIME_EGRESS_DISABLED=1 AIVO_SERVED_MODEL_DIGEST=sha256:3d32140f58e4782f50097f464c1444a4926da889209faa7cbe2b3a9248aca679 AIVO_MAX_OUTPUT_TOKENS=1024 vllm serve --model /models/ministral-3-8b-base-2512/d4883f9b36aa2e5d775730d3fdba3d30de51a8ef --served-model-name ministral-3-8b-base-2512 --download-dir /models/ministral-3-8b-base-2512/d4883f9b36aa2e5d775730d3fdba3d30de51a8ef --load-format safetensors --dtype bfloat16 --generation-config vllm --max-model-len 16384 --max-num-batched-tokens 8192 --max-num-seqs 32 --gpu-memory-utilization 0.9 --host 127.0.0.1 --port 8000 --disable-log-requests --disable-fastapi-docs --limit-mm-per-prompt image=4 & python3 ml/scripts/run_bakeoff_items.py --plan <plan.json> --expected-plan-digest <pinned-digest> --candidate ministral-3-8b-base-2512 --served-model-name ministral-3-8b-base-2512 --precision bf16 --endpoint http://127.0.0.1:8000 --items <private-holdout-bank.json> --item-bank-kind private-holdout --serving-record <evidence>/serving-record-ministral-3-8b-base-2512-bf16.json --gpu-record <evidence>/gpu-record.json --out <evidence>/execution-ministral-3-8b-base-2512-bf16.json --receipt-out <evidence>/run-receipt-ministral-3-8b-base-2512-bf16.json",
+      "precision": "bf16",
+      "purpose": "Serve on loopback with EXACTLY the recorded argv/env (ml/runtime/vllm_config.VllmRuntimeConfig.to_args/to_env) and execute the pinned item set; the signed run receipt binds the plan digest, the snapshot bytes, the runtime image, the item-set digest, the serving argv digest and the GPU record",
+      "servingArgvDigest": "sha256:9cc6b0f75a068f0bbcc56590e3894ba24a892d0b84b0ea43e1c5284e96f058bd",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 9
+    },
+    {
+      "candidateSlug": "ministral-3-8b-instruct-2512",
+      "command": "python3 ml/scripts/acquire_base_model.py verify --cache-dir /models/ministral-3-8b-instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d && python3 ml/scripts/acquire_base_model.py verify-offline --cache-dir /models/ministral-3-8b-instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d --load-weights --full",
+      "purpose": "Restore the immutable snapshot from the authoritative store and re-verify offline",
+      "requires": [
+        "AIVO_MODEL_ARTIFACTS object-store read credential",
+        "transformers+torch on the Pod"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "step": 10
+    },
+    {
+      "candidateSlug": "ministral-3-8b-instruct-2512",
+      "capacityProbe": "bf16",
+      "command": "python3 ml/scripts/capacity_probe.py --snapshot-config /models/ministral-3-8b-instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d --precision bf16 --context-length 16384 --sequence-length 2048 --batch-size 1 --grad-accum 8 --vision --adapter-params 40000000",
+      "purpose": "Capacity probe with a REAL allocation (VERIFIED_FIT only); nf4 is the QLoRA training-time weight quantization \u2014 a probe, never a serving variant",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 11
+    },
+    {
+      "candidateSlug": "ministral-3-8b-instruct-2512",
+      "command": "python3 ml/scripts/bakeoff_plan.py serving-record --plan <plan.json> --expected-digest <pinned-digest> --candidate ministral-3-8b-instruct-2512 --precision bf16 --out <evidence>/serving-record-ministral-3-8b-instruct-2512-bf16.json",
+      "precision": "bf16",
+      "purpose": "Write the serving record for this (candidate, precision) from the signed plan (the exact approved vLLM argv/env and its digest); the run step refuses any other serve",
+      "servingArgvDigest": "sha256:ffaf816b82f7bcebcf3ab8be1e94aab37f1faf7e4f085d3aeada803a723e420a",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 12
+    },
+    {
+      "candidateSlug": "ministral-3-8b-instruct-2512",
+      "command": "VLLM_ALLOW_RUNTIME_LORA_UPDATING=0 VLLM_NO_USAGE_STATS=1 VLLM_DO_NOT_TRACK=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 AIVO_RUNTIME_EGRESS_DISABLED=1 AIVO_SERVED_MODEL_DIGEST=<weights-digest> AIVO_MAX_OUTPUT_TOKENS=1024 vllm serve --model /models/ministral-3-8b-instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d --served-model-name ministral-3-8b-instruct-2512 --download-dir /models/ministral-3-8b-instruct-2512/5b26027e7b19eeb4b7352e1fed3926375dd2cb4d --load-format safetensors --dtype bfloat16 --generation-config vllm --max-model-len 16384 --max-num-batched-tokens 8192 --max-num-seqs 32 --gpu-memory-utilization 0.9 --host 127.0.0.1 --port 8000 --disable-log-requests --disable-fastapi-docs --limit-mm-per-prompt image=4 --tokenizer-mode mistral & python3 ml/scripts/run_bakeoff_items.py --plan <plan.json> --expected-plan-digest <pinned-digest> --candidate ministral-3-8b-instruct-2512 --served-model-name ministral-3-8b-instruct-2512 --precision bf16 --endpoint http://127.0.0.1:8000 --items <private-holdout-bank.json> --item-bank-kind private-holdout --serving-record <evidence>/serving-record-ministral-3-8b-instruct-2512-bf16.json --gpu-record <evidence>/gpu-record.json --out <evidence>/execution-ministral-3-8b-instruct-2512-bf16.json --receipt-out <evidence>/run-receipt-ministral-3-8b-instruct-2512-bf16.json",
+      "precision": "bf16",
+      "purpose": "Serve on loopback with EXACTLY the recorded argv/env (ml/runtime/vllm_config.VllmRuntimeConfig.to_args/to_env) and execute the pinned item set; the signed run receipt binds the plan digest, the snapshot bytes, the runtime image, the item-set digest, the serving argv digest and the GPU record",
+      "servingArgvDigest": "sha256:ffaf816b82f7bcebcf3ab8be1e94aab37f1faf7e4f085d3aeada803a723e420a",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 13
+    },
+    {
+      "candidateSlug": "qwen3.5-9b",
+      "command": "python3 ml/scripts/acquire_base_model.py verify --cache-dir /models/qwen3.5-9b/c202236235762e1c871ad0ccb60c8ee5ba337b9a && python3 ml/scripts/acquire_base_model.py verify-offline --cache-dir /models/qwen3.5-9b/c202236235762e1c871ad0ccb60c8ee5ba337b9a --load-weights --full",
+      "purpose": "Restore the immutable snapshot from the authoritative store and re-verify offline",
+      "requires": [
+        "AIVO_MODEL_ARTIFACTS object-store read credential",
+        "transformers+torch on the Pod"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "step": 14
+    },
+    {
+      "candidateSlug": "qwen3.5-9b",
+      "capacityProbe": "bf16",
+      "command": "python3 ml/scripts/capacity_probe.py --snapshot-config /models/qwen3.5-9b/c202236235762e1c871ad0ccb60c8ee5ba337b9a --precision bf16 --context-length 16384 --sequence-length 2048 --batch-size 1 --grad-accum 8 --vision --adapter-params 40000000",
+      "purpose": "Capacity probe with a REAL allocation (VERIFIED_FIT only); nf4 is the QLoRA training-time weight quantization \u2014 a probe, never a serving variant",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 15
+    },
+    {
+      "candidateSlug": "qwen3.5-9b",
+      "command": "python3 ml/scripts/bakeoff_plan.py serving-record --plan <plan.json> --expected-digest <pinned-digest> --candidate qwen3.5-9b --precision bf16 --out <evidence>/serving-record-qwen3.5-9b-bf16.json",
+      "precision": "bf16",
+      "purpose": "Write the serving record for this (candidate, precision) from the signed plan (the exact approved vLLM argv/env and its digest); the run step refuses any other serve",
+      "servingArgvDigest": "sha256:f2651b27499d6d0ed896a034e662c36ec46c7f7b48d14c3827753dbc8edbac38",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 16
+    },
+    {
+      "candidateSlug": "qwen3.5-9b",
+      "command": "VLLM_ALLOW_RUNTIME_LORA_UPDATING=0 VLLM_NO_USAGE_STATS=1 VLLM_DO_NOT_TRACK=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 AIVO_RUNTIME_EGRESS_DISABLED=1 AIVO_SERVED_MODEL_DIGEST=<weights-digest> AIVO_MAX_OUTPUT_TOKENS=1024 vllm serve --model /models/qwen3.5-9b/c202236235762e1c871ad0ccb60c8ee5ba337b9a --served-model-name qwen3.5-9b --download-dir /models/qwen3.5-9b/c202236235762e1c871ad0ccb60c8ee5ba337b9a --load-format safetensors --dtype bfloat16 --generation-config vllm --max-model-len 16384 --max-num-batched-tokens 8192 --max-num-seqs 32 --gpu-memory-utilization 0.9 --host 127.0.0.1 --port 8000 --disable-log-requests --disable-fastapi-docs --limit-mm-per-prompt image=4 & python3 ml/scripts/run_bakeoff_items.py --plan <plan.json> --expected-plan-digest <pinned-digest> --candidate qwen3.5-9b --served-model-name qwen3.5-9b --precision bf16 --endpoint http://127.0.0.1:8000 --items <private-holdout-bank.json> --item-bank-kind private-holdout --serving-record <evidence>/serving-record-qwen3.5-9b-bf16.json --gpu-record <evidence>/gpu-record.json --out <evidence>/execution-qwen3.5-9b-bf16.json --receipt-out <evidence>/run-receipt-qwen3.5-9b-bf16.json",
+      "precision": "bf16",
+      "purpose": "Serve on loopback with EXACTLY the recorded argv/env (ml/runtime/vllm_config.VllmRuntimeConfig.to_args/to_env) and execute the pinned item set; the signed run receipt binds the plan digest, the snapshot bytes, the runtime image, the item-set digest, the serving argv digest and the GPU record",
+      "servingArgvDigest": "sha256:f2651b27499d6d0ed896a034e662c36ec46c7f7b48d14c3827753dbc8edbac38",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 17
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "command": "python3 ml/scripts/acquire_base_model.py verify --cache-dir /models/qwen3.5-9b-base/68c46c4b3498877f3ef123c856ecfde50c39f404 && python3 ml/scripts/acquire_base_model.py verify-offline --cache-dir /models/qwen3.5-9b-base/68c46c4b3498877f3ef123c856ecfde50c39f404 --load-weights --full",
+      "purpose": "Restore the immutable snapshot from the authoritative store and re-verify offline",
+      "requires": [
+        "AIVO_MODEL_ARTIFACTS object-store read credential",
+        "transformers+torch on the Pod"
+      ],
+      "status": "BLOCKED_REAL_ENV",
+      "step": 18
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "capacityProbe": "bf16",
+      "command": "python3 ml/scripts/capacity_probe.py --snapshot-config /models/qwen3.5-9b-base/68c46c4b3498877f3ef123c856ecfde50c39f404 --precision bf16 --context-length 16384 --sequence-length 2048 --batch-size 1 --grad-accum 8 --vision --adapter-params 40000000",
+      "purpose": "Capacity probe with a REAL allocation (VERIFIED_FIT only); nf4 is the QLoRA training-time weight quantization \u2014 a probe, never a serving variant",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 19
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "capacityProbe": "nf4",
+      "command": "python3 ml/scripts/capacity_probe.py --snapshot-config /models/qwen3.5-9b-base/68c46c4b3498877f3ef123c856ecfde50c39f404 --precision bf16 --quantization nf4 --context-length 16384 --sequence-length 2048 --batch-size 1 --grad-accum 8 --vision --adapter-params 40000000",
+      "purpose": "Capacity probe with a REAL allocation (VERIFIED_FIT only); nf4 is the QLoRA training-time weight quantization \u2014 a probe, never a serving variant",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 20
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "command": "python3 ml/scripts/bakeoff_plan.py serving-record --plan <plan.json> --expected-digest <pinned-digest> --candidate qwen3.5-9b-base --precision bf16 --out <evidence>/serving-record-qwen3.5-9b-base-bf16.json",
+      "precision": "bf16",
+      "purpose": "Write the serving record for this (candidate, precision) from the signed plan (the exact approved vLLM argv/env and its digest); the run step refuses any other serve",
+      "servingArgvDigest": "sha256:0f10a7b89e7b694ecac0146781e74d48fd133ffe5dd037328155138b52d53aa7",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 21
+    },
+    {
+      "candidateSlug": "qwen3.5-9b-base",
+      "command": "VLLM_ALLOW_RUNTIME_LORA_UPDATING=0 VLLM_NO_USAGE_STATS=1 VLLM_DO_NOT_TRACK=1 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 AIVO_RUNTIME_EGRESS_DISABLED=1 AIVO_SERVED_MODEL_DIGEST=sha256:1c4b6ad7919ad8873b79bd031b8f693b9078539b230f781eaf3228b017e666f1 AIVO_MAX_OUTPUT_TOKENS=1024 vllm serve --model /models/qwen3.5-9b-base/68c46c4b3498877f3ef123c856ecfde50c39f404 --served-model-name qwen3.5-9b-base --download-dir /models/qwen3.5-9b-base/68c46c4b3498877f3ef123c856ecfde50c39f404 --load-format safetensors --dtype bfloat16 --generation-config vllm --max-model-len 16384 --max-num-batched-tokens 8192 --max-num-seqs 32 --gpu-memory-utilization 0.9 --host 127.0.0.1 --port 8000 --disable-log-requests --disable-fastapi-docs --limit-mm-per-prompt image=4 & python3 ml/scripts/run_bakeoff_items.py --plan <plan.json> --expected-plan-digest <pinned-digest> --candidate qwen3.5-9b-base --served-model-name qwen3.5-9b-base --precision bf16 --endpoint http://127.0.0.1:8000 --items <private-holdout-bank.json> --item-bank-kind private-holdout --serving-record <evidence>/serving-record-qwen3.5-9b-base-bf16.json --gpu-record <evidence>/gpu-record.json --out <evidence>/execution-qwen3.5-9b-base-bf16.json --receipt-out <evidence>/run-receipt-qwen3.5-9b-base-bf16.json",
+      "precision": "bf16",
+      "purpose": "Serve on loopback with EXACTLY the recorded argv/env (ml/runtime/vllm_config.VllmRuntimeConfig.to_args/to_env) and execute the pinned item set; the signed run receipt binds the plan digest, the snapshot bytes, the runtime image, the item-set digest, the serving argv digest and the GPU record",
+      "servingArgvDigest": "sha256:0f10a7b89e7b694ecac0146781e74d48fd133ffe5dd037328155138b52d53aa7",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 22
+    },
+    {
+      "command": "python3 ml/scripts/bakeoff_plan.py select --plan <plan.json> --expected-digest <pinned-digest> --scorecards <dir> --receipts <dir> --out <evidence>/selection-decision.json",
+      "purpose": "Grade (educational reviewer, human) \u2192 scorecards naming their receipt (executionEvidence = receiptId); decide",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 23
+    },
+    {
+      "command": "python3 ml/scripts/sign_approval.py --record ml/approvals/<slug>/03-educational.json --snapshot ml/approvals/<slug>/00-snapshot.json && python3 ml/scripts/acquire_base_model.py approve --snapshot ml/approvals/<slug>/00-snapshot.json --record ml/approvals/<slug>/03-educational.json --out ml/approvals/<slug>/00-snapshot.json",
+      "purpose": "Educational rung (03-educational.json) and release rung (04-release.json) by two FURTHER distinct reviewers; only then may APPROVED_BASE_MODELS change",
+      "status": "BLOCKED_REAL_ENV",
+      "step": 24
+    }
+  ],
+  "pinnedDigest": "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+  "planId": "bakeoff-f975446373e646b3",
+  "planVersion": "1.0.0",
+  "runtime": {
+    "gpuProfile": null,
+    "inferenceImageDigest": null,
+    "podQualificationDigest": null,
+    "torchVersion": null,
+    "transformersVersion": null,
+    "vllmVersion": null
+  },
+  "runtimePinIssues": [
+    "runtime-pins-not-supplied: the operator must pin the qualified runtime"
+  ],
+  "selectionRule": "compare_candidates ranks SELECTED_FOR_SFT scorecards by cost_per_successful_response within one track; tokens/second, popularity, leaderboard scores and single benchmarks never select",
+  "signature": null,
+  "status": "BLOCKED_REAL_ENV",
+  "statusReasons": [
+    "runtime-pins-not-supplied: the operator must pin the qualified runtime",
+    "item-banks-not-pinned: the operator must pin the item bank(s) \u2014 kind, itemSetDigest, registryId \u2014 resolved from the evaluation registry",
+    "candidate-hold:ministral-3-8b-base-2512",
+    "candidate-hold:ministral-3-8b-instruct-2512",
+    "candidate-hold:qwen3.5-9b",
+    "candidate-hold:qwen3.5-9b-base",
+    "fewer-than-two-admitted-base-candidates:0: a bake-off needs a comparator"
+  ]
+}

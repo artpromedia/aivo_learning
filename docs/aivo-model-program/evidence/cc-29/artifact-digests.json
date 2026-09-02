@@ -1,0 +1,277 @@
+{
+  "$comment": "CC-29 artifact digests (sha256 of the bytes at report time) over every file this mission created or modified, the evidence bundle (excluding this file and verification.md), and the content digests the mission names. MODEL_ACQUISITION_RUNBOOK.md and BASELINE_BAKEOFF.md are canonical docs other missions may also touch; their digests are the bytes at this report.",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "contentDigests": {
+    "aivoAliSuiteDigest": "sha256:4df570f0f2d7126cda94e3518d6e0419f95017b2d403add56b78399ffefe5a68",
+    "apache2CanonicalNormalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "approvedBaseModels": {},
+    "bakeoffPlanId": "bakeoff-f975446373e646b3",
+    "bakeoffPlanPinnedDigest": "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+    "bakeoffPlanSigned": false,
+    "bakeoffPlanStatus": "BLOCKED_REAL_ENV",
+    "bakeoffSuiteDefinitionDigest": "sha256:e15d39fdc1dd264b92b25d8f7d25e7ad4091ce3ff4ecbd5a23e30b94edd6becb",
+    "candidatePrecisionRunServingArgvDigests": {
+      "ministral-3-8b-base-2512:bf16": "sha256:9cc6b0f75a068f0bbcc56590e3894ba24a892d0b84b0ea43e1c5284e96f058bd",
+      "ministral-3-8b-instruct-2512:bf16": "sha256:ffaf816b82f7bcebcf3ab8be1e94aab37f1faf7e4f085d3aeada803a723e420a",
+      "qwen3.5-9b-base:bf16": "sha256:0f10a7b89e7b694ecac0146781e74d48fd133ffe5dd037328155138b52d53aa7",
+      "qwen3.5-9b:bf16": "sha256:f2651b27499d6d0ed896a034e662c36ec46c7f7b48d14c3827753dbc8edbac38"
+    },
+    "evaluationMatrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+    "itemBanksPinned": [],
+    "pinnedRevisions": {
+      "ministral-3-8b-base-2512": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+      "ministral-3-8b-instruct-2512": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+      "qwen3.5-9b": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "qwen3.5-9b-base": "68c46c4b3498877f3ef123c856ecfde50c39f404"
+    },
+    "pinnedUpstreamManifestDigests": {
+      "ministral-3-8b-base-2512": "sha256:cfaec074940f500d31dd0fa6a3d612f6306201265a9ff75301892db9cd95546e",
+      "ministral-3-8b-instruct-2512": "sha256:5b65a1318e4f724cf142dfa4f99a2b44cbc46b26bf00092b980da66273381fc9",
+      "qwen3.5-9b": "sha256:3682c975b99fe44edf4df092f06bd39c47779ed58de0469f7111991e5a6461e8",
+      "qwen3.5-9b-base": "sha256:0d30269ded4973771a2052143f07eb5af2df6fca2d4c90f56a1676de8bde17ea"
+    },
+    "servingPrecisions": {
+      "bf16": {
+        "dtype": "bfloat16",
+        "quantization": null
+      }
+    }
+  },
+  "evidenceDigests": {
+    "docs/aivo-model-program/evidence/cc-29/apache-2.0-canonical.json": {
+      "bytes": 485,
+      "sha256": "sha256:887ecf265ae87701ea743a4c0185893b948e0e281d8e5781ac2960c93423c51a"
+    },
+    "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.digest.json": {
+      "bytes": 832,
+      "sha256": "sha256:9dcef5405ee8d12b47caa79c84712dc7ccdfc71266c68ce5684ced1db015a3e7"
+    },
+    "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json": {
+      "bytes": 49465,
+      "sha256": "sha256:5bc9bacb47957cd9ecc3275f2ea1962a49d6218d84fe11f101e38983d4e3c142"
+    },
+    "docs/aivo-model-program/evidence/cc-29/candidate-registry-recheck.json": {
+      "bytes": 31900,
+      "sha256": "sha256:59e31c2e298eb39fe7124dfe4dc177cfd663cc1ce9e37966d8a62afbb401050e"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/acquire-prior-ladder-rejection-refused.json": {
+      "bytes": 1092,
+      "sha256": "sha256:c3fa9b8be221f7e247d65ab77d2a53570889addac071ccab3d87392832d7bd76"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/acquire-registered-clean-completed.json": {
+      "bytes": 3770,
+      "sha256": "sha256:5e6d650dd95fdae6b1578f9e46810f4dca1d14c00af23a2b73962da4e8b95eef"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/acquire-rejected-modelref-novel-slug-refused.json": {
+      "bytes": 1069,
+      "sha256": "sha256:ad54b98d40eec22a192f1a89c296a4de068a91a15e842b26d1d6944e36895cdc"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/acquire-rejected-refused.json": {
+      "bytes": 1009,
+      "sha256": "sha256:760b30916cacc7fae0840b89d6c44a83db8607ce78c3d81a60c4fef85f65ed59"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/acquire-rejected-repository-recased-refused.json": {
+      "bytes": 1132,
+      "sha256": "sha256:b704ee61c435d564881beac74590ece310c556589274a8f43a800c127eed2a1c"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/acquire-rejected-slugless-refused.json": {
+      "bytes": 1031,
+      "sha256": "sha256:7cde9fac5b42218be0d971eff78e976cfa51205e6fe89592439fc2bec6802bf0"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/acquire-unregistered-refused.json": {
+      "bytes": 876,
+      "sha256": "sha256:61cd07ead71671ea285d4d136741779e328b86e43ab987f4e56fd40d89957938"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/approve-distinct-accepted.json": {
+      "bytes": 116,
+      "sha256": "sha256:9f7efc2916790db559ffebf911c0fe3e61b59b6959098b4930ea5d4af7a983f1"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/approve-non-distinct-refused.json": {
+      "bytes": 308,
+      "sha256": "sha256:86c4382ce8ccafdecb79bc11a502bd083abad53ce1214460dfe44f9d12fc1804"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/approve-tool-identity-refused.json": {
+      "bytes": 337,
+      "sha256": "sha256:50ee699c187dbbcc6b7d110c2344da1a3eb5596018fe2cbb858d8099ceb8dcad"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/capture-gpu-record-blocked.json": {
+      "bytes": 571,
+      "sha256": "sha256:84db2c7a77abacbdde0c86dbef0970889d278a2a3d4a35afd8cf63b9f9c8fb5b"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/legal-request.json": {
+      "bytes": 3154,
+      "sha256": "sha256:28185320a5a2ba196fe6d5bc620d5b12ac74fabe187f4cb73c18dda7b8a9f4f5"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/offline-load-synthetic.json": {
+      "bytes": 2188,
+      "sha256": "sha256:49588ee4a0f788e4a4efcc2ea4c29e261ad3b5d9a3f89b4b39db26684cc63649"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/plan-build.json": {
+      "bytes": 1259,
+      "sha256": "sha256:b64ea26e5e487d59c0e81391a7de8692388cfc76f23272f3c6a05df1cc5f07fd"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/plan-sign-no-key.json": {
+      "bytes": 491,
+      "sha256": "sha256:fd3b54d524393a7c1dd17ba7f3be5df7e1503203017a2ac55b76223f046b7415"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/plan-verify-no-digest.json": {
+      "bytes": 512,
+      "sha256": "sha256:36c68aa2f9d99acd98deb2923cdf9a4dd6beac644c941e35e41f05268536ca6d"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/plan-verify-unsigned.json": {
+      "bytes": 605,
+      "sha256": "sha256:0640255adfd4d074b31ddb7ba9e7ad69fa4b2a0be841fb9b2e8fa0ff71486119"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/run-dry-under-unsigned-plan-refused.json": {
+      "bytes": 526,
+      "sha256": "sha256:fa3ac0da525bf00b220e89e2b043a3af4253883c9ed7057fa44c14ec17585350"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/run-live-under-blocked-plan-refused.json": {
+      "bytes": 694,
+      "sha256": "sha256:ba9be682c906aee2a50bbdbed8100e4febe1654e8f43e45b647beab6a9ea2a66"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/run-live-without-plan-refused.json": {
+      "bytes": 549,
+      "sha256": "sha256:82240207cad7720b16fb1b425d3d661b2324e542549e74e504117aeb948286d6"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/select.json": {
+      "bytes": 2435,
+      "sha256": "sha256:a5ddd55bdb4f6867a32ff796dfc29071cf8bbfd2fd87c078af5aa7378b01e0c4"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/serving-record-under-blocked-plan-refused.json": {
+      "bytes": 638,
+      "sha256": "sha256:2dc9e35338d99c4cd56e3bfdb7d25701d8318d69a6e755ae6713607687939378"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/validate-registry.json": {
+      "bytes": 664,
+      "sha256": "sha256:bf932e4f1639eb96f37423cf665e68c2ace9a9eaef4386281620a6f2e1ec13e4"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/validate-suite.json": {
+      "bytes": 214,
+      "sha256": "sha256:6827c652d3087d0aadc1f832c785d328ae61297711b82187e40c9dd55d69bfb4"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/verify-ladder-ministral-3-8b-base-2512.json": {
+      "bytes": 6334,
+      "sha256": "sha256:928d174caaf3037deb36ccce2f3c54e40445312318fecf4e1132c9dfc944f03b"
+    },
+    "docs/aivo-model-program/evidence/cc-29/cli/verify-ladder-qwen3.5-9b-base.json": {
+      "bytes": 6316,
+      "sha256": "sha256:2af5d9a74d13d6b14b0a4ac3dc6cc30b9a31291f3d96a9839ff6bbc9e207c7ae"
+    },
+    "docs/aivo-model-program/evidence/cc-29/ladder-verdicts/ministral-3-8b-base-2512.json": {
+      "bytes": 5946,
+      "sha256": "sha256:997b15c3a2b292c45d6bba0b3ea32ee0812e29a57de069b652b30b625c3b367c"
+    },
+    "docs/aivo-model-program/evidence/cc-29/ladder-verdicts/qwen3.5-9b-base.json": {
+      "bytes": 5928,
+      "sha256": "sha256:f641efd08f62e25c30411bcd70330bf14e764e744da11c6b6cf63fdad4b70747"
+    },
+    "docs/aivo-model-program/evidence/cc-29/legal-review-requests/ministral-3-8b-base-2512.legal-review-request.json": {
+      "bytes": 9831,
+      "sha256": "sha256:cefbbe87b1118e00e0a229d12c4e2dd5a4a5a1a0c39a816b5afc351c10634add"
+    },
+    "docs/aivo-model-program/evidence/cc-29/legal-review-requests/ministral-3-8b-instruct-2512.legal-review-request.json": {
+      "bytes": 8928,
+      "sha256": "sha256:8b8884cd2bd5639f95989fd2ae60d9a133ff098f8d068f71dda829cfaad7dc98"
+    },
+    "docs/aivo-model-program/evidence/cc-29/legal-review-requests/qwen3.5-9b-base.legal-review-request.json": {
+      "bytes": 9603,
+      "sha256": "sha256:2fbfff3c75e5f6aad7771cafc22b978f87661afc85e8b69cc67cf1c547a80b80"
+    },
+    "docs/aivo-model-program/evidence/cc-29/legal-review-requests/qwen3.5-9b.legal-review-request.json": {
+      "bytes": 8792,
+      "sha256": "sha256:10cca5c45b7c887963de095288439d87fa19cee008cb9f622661100ca6c07e2a"
+    },
+    "docs/aivo-model-program/evidence/cc-29/offline-load-synthetic.json": {
+      "bytes": 1327,
+      "sha256": "sha256:3347262186298f89bf2a7998b7a76130e022b724900e6bef53a5df92d46618d7"
+    },
+    "docs/aivo-model-program/evidence/cc-29/operator-steps-executability.json": {
+      "bytes": 807,
+      "sha256": "sha256:625d0e1a2512cd3e53560db09572ffd862de4de0f7bc732235d6c654f3f42235"
+    },
+    "docs/aivo-model-program/evidence/cc-29/precision-and-item-bank-binding.json": {
+      "bytes": 5522,
+      "sha256": "sha256:9844c219d2259c816186646876f36223826ad66c750b6f741f46a92cfe718714"
+    },
+    "docs/aivo-model-program/evidence/cc-29/registry-validation.json": {
+      "bytes": 398,
+      "sha256": "sha256:de992c1db1a3e82d441101a35dddf3473ffabfcb2e5d63b0ac04076a542b2bed"
+    },
+    "docs/aivo-model-program/evidence/cc-29/runtime-file-classification.json": {
+      "bytes": 3489,
+      "sha256": "sha256:904e527c8f24439a87b1b21a8679a03959476275645681b16943ac0abfc93520"
+    },
+    "docs/aivo-model-program/evidence/cc-29/selection-decision.json": {
+      "bytes": 3700,
+      "sha256": "sha256:ff8b2125b1c3de07c39e3fea775bce4e6f2d6f9a177e6814de980102c8d6ea92"
+    },
+    "docs/aivo-model-program/evidence/cc-29/third-comparator/qwen3-8b-base.candidate-draft.json": {
+      "bytes": 4798,
+      "sha256": "sha256:1636367ec518f1937749e83283e1bdb6465db848a950511848fc9b1cfa0b8bcf"
+    },
+    "docs/aivo-model-program/evidence/cc-29/third-comparator/third-comparator-evaluation.json": {
+      "bytes": 12624,
+      "sha256": "sha256:d040f12891a3c476b9a90dffb64cab9d662d33ad2dbb0a029cd5229cd5cdc904"
+    },
+    "docs/aivo-model-program/evidence/cc-29/upstream-recheck/ministral-3-8b-base-2512.recheck.json": {
+      "bytes": 10514,
+      "sha256": "sha256:c9df3d2c4e15685037f391672e555e6789ab9a8d74001ce7f4ae6d24e8a5bba9"
+    },
+    "docs/aivo-model-program/evidence/cc-29/upstream-recheck/ministral-3-8b-instruct-2512.recheck.json": {
+      "bytes": 9956,
+      "sha256": "sha256:b9099726e792de97daf9d4320955e372081102d2f0a7b47cd156570c9e82616e"
+    },
+    "docs/aivo-model-program/evidence/cc-29/upstream-recheck/qwen3.5-9b-base.recheck.json": {
+      "bytes": 11481,
+      "sha256": "sha256:8d92ed6af3fe8343de1fada81a5b1b9a066603d85bdf2ee78152839761a48aeb"
+    },
+    "docs/aivo-model-program/evidence/cc-29/upstream-recheck/qwen3.5-9b.recheck.json": {
+      "bytes": 11053,
+      "sha256": "sha256:25ef581e56e23db40ae4c09dd1fb51ee94d216c8970d8816a3baf3fead437f51"
+    },
+    "docs/aivo-model-program/evidence/cc-29/upstream-recheck/reproducibility.json": {
+      "bytes": 1350,
+      "sha256": "sha256:b6f81d1fb7527ee8b30719b21f286c3ac8d89f7bfb8376e13d2aeebaa7298ad0"
+    }
+  },
+  "fileDigests": {
+    "docs/aivo-model-program/BASELINE_BAKEOFF.md": "sha256:750a14d0b5a6c937ea67349030f14885af1c808a0fa4d531d5d14438ddf1d94b",
+    "docs/aivo-model-program/MODEL_ACQUISITION_RUNBOOK.md": "sha256:c349ecbf79080f45a09a734d274ea4138b951c2050df4fbc32ac09ccfae626ac",
+    "ml/acquisition-candidates/ministral-3-8b-base-2512.json": "sha256:675b28d77191fa1ab24c300329c938ea47e969f152897149c6714c43f3899b02",
+    "ml/acquisition-candidates/ministral-3-8b-instruct-2512.json": "sha256:dffeb4f773f49b629f82ee4b7a0d9fe6365ee517dec6d8088fedc11ce2ec6940",
+    "ml/acquisition-candidates/qwen3.5-9b-base.json": "sha256:849f1ecf0aae030c9c53a3931b3faad6551bb6f6dc792bff2849dafc5d18d19a",
+    "ml/acquisition-candidates/qwen3.5-9b.json": "sha256:1e6935316ebf539c721ec210632075250941d7f27b0d538c2d938f030f564e7d",
+    "ml/evals/bakeoff/bakeoff-suite-v1.json": "sha256:050fa2318b023ebdf8d1eedf09be8ce3abb35f7bc1fb74be0794cac48a5dfbca",
+    "ml/scripts/acquire_base_model.py": "sha256:3a75a0b4b638956e7053370f38f7e28819c2fb7633669d68581a3033f077b0e4",
+    "ml/scripts/bakeoff_plan.py": "sha256:e75511319425860ecc32e801d1ac141420b06843fc3ce0b9e61302a0eb1bf3d7",
+    "ml/scripts/run_bakeoff_items.py": "sha256:f99709eff4044e17076b784648f3be5a65eec2bd3fab0260d89054de8e7317f4",
+    "ml/src/aivo_ml/acquisition/approvals.py": "sha256:8488d4cad09b6f7eaae99747c121fcd0e34194a6b2f2a054b192b0f354824184",
+    "ml/src/aivo_ml/acquisition/bakeoff_plan.py": "sha256:ef6292f26ec5d5010bf4e6b435090fb6ea4915f6743a9aff8e78768e376661a3",
+    "ml/src/aivo_ml/acquisition/candidate_registry.py": "sha256:0bac4a301725e6a65ce2d3e58d507bb744bcf1af589a0c0ac7a36bb6f8b14d28",
+    "ml/src/aivo_ml/acquisition/inspection.py": "sha256:b367acdfe92f6b5322b46bf60524898dc6ee5d18d3bc4eed04b6988f6c2c69ab",
+    "ml/src/aivo_ml/acquisition/legal_review.py": "sha256:6686c250dbeed2fe278e0127de2f7a49dd62a79a03980082f36efd3c8361407a",
+    "ml/src/aivo_ml/acquisition/offline_load.py": "sha256:0805fea438d139c55479a02ab8ed90d80849ad425b135a96e759baac6bf9e71f",
+    "ml/src/aivo_ml/acquisition/policy.py": "sha256:a63679ebad524e8a8d1216560c05a43b9ba50f3a19347f455bc79aa8076f9caf",
+    "ml/src/aivo_ml/acquisition/service.py": "sha256:661db2733c09221d4ba68f2be11642036b4361a2b8e70d1c4e0fb7406864fa12",
+    "ml/src/aivo_ml/acquisition/upstream_recheck.py": "sha256:380c717fad641821bfc826b1d99cbfe5d81e95cbd7ef84502623b002ddc52de8",
+    "ml/tests/test_bakeoff_candidate_registry.py": "sha256:b084a7f7a0fd7d339947a12d393f534bccc3ffe25d0ddcc72623e595d786d59b",
+    "ml/tests/test_bakeoff_ladder.py": "sha256:e504454af705b04022481de88457cbdf2e1d054cf5bcd02181f162e9e63d5b6e",
+    "ml/tests/test_bakeoff_offline_load.py": "sha256:ff0c44ee56198eb32e0f90123515e0e7598f18dbf76cfa7d2312db6bfa982260",
+    "ml/tests/test_bakeoff_plan.py": "sha256:4a0a54c75d6c1f8ae021dcee15de9b2b72ada8144e6377ec2a64f3428b45d021"
+  },
+  "fullSuite": {
+    "command": "cd ml && python -m pytest tests -q -p no:cacheprovider",
+    "exitCode": 0,
+    "failed": 0,
+    "passed": 2025,
+    "seconds": 689.66,
+    "skipped": 0
+  },
+  "generatedAtUtc": "2026-09-02T12:06:07Z",
+  "headShaAtReport": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+  "mission": "CC-29",
+  "missionStartUtc": "2026-09-02T06:56:40Z",
+  "programStartUtc": "2026-09-01T19:55:22Z",
+  "reviewFixPasses": 2
+}

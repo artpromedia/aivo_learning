@@ -1,0 +1,33 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/acquire_base_model.py",
+    "acquire",
+    "--candidate",
+    "<scratch>/cand-tiny-3.json",
+    "--revision",
+    "cccccccccccccccccccccccccccccccccccccccc",
+    "--cache-root",
+    "<scratch>/cache-acquire-prior-ladder-rejection-refused",
+    "--provider",
+    "localdir",
+    "--local-root",
+    "<scratch>/repos",
+    "--registry-dir",
+    "<scratch>/registry-clean",
+    "--approvals-dir",
+    "<scratch>/approvals"
+  ],
+  "exitCode": 1,
+  "note": "registry record metadata_unverified, but <approvals>/tiny/00-snapshot.json carries a signed rejection rung (synthetic key): the ladder is recomputed and the re-acquisition refused",
+  "payloadBytesWritten": false,
+  "refusalReceiptsWritten": 1,
+  "result": {
+    "issues": [
+      "candidate-rejected-by-ladder:tiny: the existing snapshot document carries a signed rejection rung \u2014 terminal; never re-acquired"
+    ],
+    "outcome": "failed"
+  },
+  "signingKey": "SYNTHETIC test key in the evidence shell (not the program key); the ladder rungs it signs are fixtures",
+  "stderr": ""
+}

@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/bakeoff_plan.py",
+    "verify",
+    "--plan",
+    "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json"
+  ],
+  "exitCode": 1,
+  "result": {
+    "command": "verify",
+    "computedDigest": "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+    "expectedDigest": null,
+    "issues": [
+      "plan-digest-not-pinned: the expected digest must be handed out of band",
+      "plan-unsigned"
+    ],
+    "verified": false
+  },
+  "stderr": ""
+}

@@ -71,6 +71,14 @@ DEFAULT_ALLOWED_FILE_PATTERNS: tuple[str, ...] = (
     "merges.txt",
     "vocab*",
 )
+# CC-29 (recorded decision, not a knob): ``chat_template.jinja`` is NOT
+# acquirable. The CC-10 runtime file set refuses it (test-pinned), so a
+# snapshot carrying it would never pass the Pod startup gate. Post-trained
+# checkpoints whose template lives only in that file (mistralai's 2512
+# series; tokenizer_config.json carries no `chat_template` key) are served
+# through vLLM's mistral tokenizer mode over the acquired ``tekken.json``;
+# Qwen3.5 carries the identical template inside tokenizer_config.json. The
+# upstream recheck records where each candidate's template lives.
 
 #: SPDX identifiers a model card's YAML front matter may declare to satisfy
 #: the license role when the repository ships NO standalone LICENSE file
@@ -182,11 +190,31 @@ DEFAULT_MAX_TENSOR_ELEMENTS = 1 << 40
 #: shards with their ``<stem>.safetensors.index.json``. ``consolidated`` is
 #: the Mistral-native stem the cache acquires when it is the ONLY weight set.
 WEIGHT_FILE_STEMS: tuple[str, ...] = ("model", "consolidated")
-WEIGHT_SHARD_RE = re.compile(r"^(model|consolidated)-(\d{5})-of-(\d{5})\.safetensors$")
+#: CC-29: Qwen names its shards ``model.safetensors-NNNNN-of-NNNNN.safetensors``
+#: (the stem carries the extension). The acquired Qwen3.5-9B-Base snapshot
+#: (ml/approvals/qwen3.5-9b-base) is named that way; the previous pattern
+#: classified all four shards as ``unexpected`` and the runtime gate would
+#: have refused the very snapshot the ladder cleared. The optional
+#: ``.safetensors`` infix is the only widening; stem and numbering are unchanged.
+WEIGHT_SHARD_RE = re.compile(
+    r"^(model|consolidated)(?:\.safetensors)?-(\d{5})-of-(\d{5})\.safetensors$"
+)
 WEIGHT_INDEX_SUFFIX = ".safetensors.index.json"
 
 #: Config / tokenizer files a stock (no custom code) load may read.
-RUNTIME_CONFIG_FILES: tuple[str, ...] = ("config.json", "generation_config.json", "params.json")
+RUNTIME_CONFIG_FILES: tuple[str, ...] = (
+    "config.json",
+    "generation_config.json",
+    "params.json",
+    # CC-29: every portfolio candidate is a vision-language checkpoint whose
+    # processor configuration ships beside config.json; the snapshots
+    # acquired under Prompt 02 carry these files and the runtime gate must
+    # classify what acquisition accepted (they get the same remote-code
+    # inspection as config.json).
+    "processor_config.json",
+    "preprocessor_config.json",
+    "video_preprocessor_config.json",
+)
 RUNTIME_TOKENIZER_FILES: tuple[str, ...] = (
     "tokenizer.json",
     "tokenizer_config.json",
@@ -200,7 +228,10 @@ RUNTIME_TOKENIZER_FILES: tuple[str, ...] = (
     "tekken.json",
 )
 #: License/notice/model-card text the mirror carries; never executed.
-RUNTIME_DOC_FILE_PATTERNS: tuple[str, ...] = ("LICENSE*", "NOTICE*", "README*", "*.md")
+#: CC-29: ``*.txt`` — the acquisition allowlist already admits plain text
+#: (mistralai ships SYSTEM_PROMPT.txt); the runtime set accepts what
+#: acquisition accepted, still through the suffix-chain check.
+RUNTIME_DOC_FILE_PATTERNS: tuple[str, ...] = ("LICENSE*", "NOTICE*", "README*", "*.md", "*.txt")
 #: Sidecars the cache writes beside the acquired files.
 RUNTIME_SIDECAR_FILES: tuple[str, ...] = ("acquisition_manifest.json", "sbom.json")
 

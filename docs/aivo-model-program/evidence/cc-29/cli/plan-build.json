@@ -1,0 +1,37 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/bakeoff_plan.py",
+    "build",
+    "--out",
+    "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json",
+    "--now",
+    "2026-09-02T07:42:57Z"
+  ],
+  "exitCode": 1,
+  "result": {
+    "candidates": {
+      "ministral-3-8b-base-2512": "HOLD",
+      "ministral-3-8b-instruct-2512": "HOLD",
+      "qwen3.5-9b": "HOLD",
+      "qwen3.5-9b-base": "HOLD"
+    },
+    "command": "build",
+    "itemBanks": [],
+    "out": "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json",
+    "pinnedDigest": "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+    "planId": "bakeoff-f975446373e646b3",
+    "signed": false,
+    "status": "BLOCKED_REAL_ENV",
+    "statusReasons": [
+      "runtime-pins-not-supplied: the operator must pin the qualified runtime",
+      "item-banks-not-pinned: the operator must pin the item bank(s) \u2014 kind, itemSetDigest, registryId \u2014 resolved from the evaluation registry",
+      "candidate-hold:ministral-3-8b-base-2512",
+      "candidate-hold:ministral-3-8b-instruct-2512",
+      "candidate-hold:qwen3.5-9b",
+      "candidate-hold:qwen3.5-9b-base",
+      "fewer-than-two-admitted-base-candidates:0: a bake-off needs a comparator"
+    ]
+  },
+  "stderr": ""
+}

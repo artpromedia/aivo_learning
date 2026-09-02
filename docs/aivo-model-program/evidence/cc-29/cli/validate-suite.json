@@ -1,0 +1,14 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/bakeoff_plan.py",
+    "validate-suite"
+  ],
+  "exitCode": 0,
+  "result": {
+    "command": "validate-suite",
+    "issues": [],
+    "valid": true
+  },
+  "stderr": ""
+}

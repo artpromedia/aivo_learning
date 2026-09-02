@@ -1,0 +1,41 @@
+{
+  "allStatuses": [
+    "BLOCKED_REAL_ENV"
+  ],
+  "buildStep": 3,
+  "capacityProbeSteps": [
+    6,
+    7,
+    11,
+    15,
+    19,
+    20
+  ],
+  "everyRunStepCarries": [
+    "--precision",
+    "--items",
+    "--item-bank-kind private-holdout",
+    "--serving-record",
+    "--gpu-record",
+    "--receipt-out",
+    "--out"
+  ],
+  "gpuRecordStep": 4,
+  "note": "proved by ml/tests/test_bakeoff_plan.py::test_operator_steps_are_executable_as_written (real argparse parsers; vLLM argv == ml/runtime/vllm_config.VllmRuntimeConfig.to_args() == serving_spec(entry, precision)['argv'])",
+  "placeholdersAreSingleTokens": true,
+  "runSteps": [
+    9,
+    13,
+    17,
+    22
+  ],
+  "selectFlag": "--expected-digest",
+  "selectStep": 23,
+  "servingRecordSteps": [
+    8,
+    12,
+    16,
+    21
+  ],
+  "stepCount": 24
+}

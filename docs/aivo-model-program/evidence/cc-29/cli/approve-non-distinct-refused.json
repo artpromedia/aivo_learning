@@ -1,0 +1,10 @@
+{
+  "exitCode": 1,
+  "result": {
+    "approved": false,
+    "issues": [
+      "reviewer-not-distinct:security->legal: the reviewer of approval[0] may not sign another rung of the same snapshot \u2014 security, legal, educational and release reviews need distinct signed reviewers"
+    ]
+  },
+  "stderr": ""
+}

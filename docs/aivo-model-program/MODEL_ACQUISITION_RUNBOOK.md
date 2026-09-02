@@ -70,3 +70,94 @@ metadata approves nothing.
 the offline synthetic smoke (localdir acquisition → offline verify → dry-run
 training plan), schema validation and receipt verification on every ml/ change
 — no network, no GPUs, synthetic fixtures only.
+
+## 5. CC-29 — registry re-check, separation of duties, rejection, admission (2026-09-02)
+
+Code: `ml/src/aivo_ml/acquisition/{candidate_registry,upstream_recheck,legal_review,bakeoff_plan}.py`,
+additive extensions of `approvals.py` / `service.py` / `offline_load.py` / `policy.py` / `inspection.py`;
+CLI `ml/scripts/acquire_base_model.py` (new subcommands) and `ml/scripts/bakeoff_plan.py`;
+tests `ml/tests/test_bakeoff_*.py`; evidence `docs/aivo-model-program/evidence/cc-29/`.
+
+### 5.1 Re-check the CURRENT upstream repository — metadata only, never weights
+
+```bash
+# HEAD vs pinned revision, listing with the LFS sha256 of every weight shard, small metadata /
+# licence files hashed here, config/tokenizer/index facts, drift against the record, cross-check
+# against the acquired snapshot. --write merges the `upstreamRecheck` block into the record.
+python3 ml/scripts/acquire_base_model.py recheck-upstream --all \
+  --out docs/aivo-model-program/evidence/cc-29/upstream-recheck --write
+python3 ml/scripts/acquire_base_model.py validate-registry        # closed allowlists, provenance, pairing
+```
+
+The client refuses `*.safetensors` (and any pickle/archive/executable shape) structurally — there is no
+code path that downloads a weight file. A moved upstream HEAD is RECORDED as drift, never followed: the
+pin changes only by a reviewed edit of the record. `validate-registry` refuses an invented
+`architectureFamily` (must be a `model_type` on `MODEL_TYPE_ARCHITECTURES`, traceable to a config.json
+read at the pinned revision), an unsupported architecture class, a target module outside
+`LORA_TARGET_MODULE_ALLOWLIST` (parity with the training map is test-pinned), a record that asserts a
+snapshot id / weights digest / reviewed licence, a mutable revision, a non-reciprocal pairing, and
+`adaptVisionTower: true` (the vision tower is frozen by default everywhere).
+
+Target-module coverage is computed from the checkpoint's OWN tensor names in the safetensors index
+(metadata). Finding recorded on the Qwen3.5-9B records: only 8 of 32 language-model layers carry
+`q/k/v/o_proj`; 24 are Gated DeltaNet linear-attention blocks a bare-name target list never touches.
+
+### 5.2 Separation of duties on the ladder
+
+`approve` is now the GOVERNED path (`apply_approval_governed`): the reviewer may not be acquisition
+tooling (`cli:`/`bot:`/`agent:`/`svc:`/`ml/…` identities), the human who ran the acquisition
+(`--operator`, recorded as `acquiredByOperator` inside the signed snapshot), the snapshot signer, or a
+reviewer who already signed another rung of the same snapshot. Every consumer (bake-off planner,
+training admission, `verify-ladder`) RECOMPUTES the ladder with `verify_ladder`: a ladder assembled
+through the mechanical `apply_approval` with one reviewer on two rungs is stopped at the duplicate, a
+document that declares a state its valid chain does not reach is reported, and without the program key
+the honest state is `BLOCKED_REAL_ENV` (never trusted).
+
+```bash
+python3 ml/scripts/acquire_base_model.py acquire … --operator <your id>      # recorded; you may not approve it
+python3 ml/scripts/sign_approval.py --record ml/approvals/<slug>/02-legal.json --snapshot ml/approvals/<slug>/00-snapshot.json
+python3 ml/scripts/acquire_base_model.py approve --snapshot … --record … --out …   # governed
+python3 ml/scripts/acquire_base_model.py verify-ladder --snapshot ml/approvals/<slug>/00-snapshot.json \
+  --registry-record ml/acquisition-candidates/<slug>.json
+```
+
+A signed REJECTION (`toState: rejected`, any of the four review kinds, from any rung) is terminal: nothing
+advances from it, the registry record may carry `approvalState: rejected`, and `acquire` refuses a
+rejected candidate BEFORE any byte moves (a listing is never requested); the bake-off planner excludes
+it; training admission refuses it whatever a snapshot document claims.
+
+**How `acquire` resolves the candidate (review fix, 2026-09-02).** The shipped CLI resolves the candidate
+document against EVERY committed registry record by `candidateSlug` AND by `modelRef` AND by the upstream
+repository name at any revision, case-insensitively (`candidate_registry.resolve_registry_record`). A
+rejected record reached any of those ways refuses (`candidate-rejected:<slug>:matched-by-slug|modelRef|repository`)
+— re-submitting a rejected candidate under a fresh slug, a fresh revision or `hf:acme/tiny` instead of
+`hf:Acme/Tiny` changes nothing. A candidate that matches NO record is refused
+(`candidate-not-in-registry`): an unregistered candidate is never acquired. An existing
+`ml/approvals/<slug>/00-snapshot.json` (`--approvals-dir`) has its ladder recomputed and a signed rejection
+rung there refuses too (`candidate-rejected-by-ladder`). Every refusal is written as a failed acquisition
+receipt and no listing is requested (`test_cli_acquire_refuses_a_rejected_candidate_reached_through_any_identity`,
+`test_cli_acquire_refuses_an_unregistered_candidate`,
+`test_cli_acquire_refuses_a_prior_signed_rejection_in_the_approvals_tree`;
+`evidence/cc-29/cli/acquire-*-refused.json`).
+
+### 5.3 Offline load — two loaders, one honest document
+
+`verify-offline --full` runs the transformers loader AND a transformers-free structural loader in the
+same socket-disabled subprocess (network refusal is PROBED; a harness whose probe does not raise is a
+FAIL). The structural loader proves config (no `auto_map`/`trust_remote_code`, a `model_type`),
+`tokenizer.json` through the `tokenizers` library, every indexed tensor from every shard (no extra, no
+missing, decoded), and the sidecar manifest — with a pickle/archive/executable beside the weights or a
+symlink refused. It runs in CI on a tiny synthetic model; the transformers load of a REAL candidate is
+`BLOCKED_REAL_ENV` wherever transformers is absent and must run on the Pod.
+
+### 5.4 Environment truth (2026-09-02)
+
+| item | status | notes / operator action |
+|---|---|---|
+| Upstream recheck of all four records | PASS | live metadata only, no weights; re-run §5.1 before any acquisition |
+| Acquisition refuses a rejected candidate under ANY identity, an unregistered candidate, and a prior signed rejection | PASS | CLI planted-defect tests + `evidence/cc-29/cli/acquire-*-refused.json` (synthetic registry, synthetic key) |
+| Committed ladders (`ml/approvals/*/00-snapshot.json`) | HOLD | the snapshot documents are UNSIGNED and one identity signed both rungs: re-acquire on the Pod with the program key (`--operator`), re-sign security by reviewer A, legal by reviewer B (distinct); `verify-ladder` must report `distinctReviewers: true`, no structural issues |
+| Ladder signature verification here | BLOCKED_REAL_ENV | no `AIVO_TRAINING_RECEIPT_KEY_V<N>` in this environment |
+| Real candidate offline load | BLOCKED_REAL_ENV | `verify-offline --cache-dir /models/<slug>/<revision> --load-weights --full` on the Pod (the report names the snapshot by its redacted `<snapshot-root>/<org>/<name>/<revision>` identity, never a host path) |
+| Rejected candidate cannot be trained through an alternate path | HOLD | acquisition, the bake-off planner and `training_admission` refuse a signed rejection; `run_qlora` (`ml/src/aivo_ml/training/qlora.py`, outside CC-29's areas) still trusts `config.base_approval_state` — wire `training_admission(load_registry()[0].get(slug), snapshot_document, keyring)` before any real run |
+| Third comparator | HOLD | Qwen/Qwen3-8B-Base deferred pending a reviewed `qwen3` target-module map entry (`evidence/cc-29/third-comparator/`) |

@@ -62,5 +62,285 @@
     "numKeyValueHeads": 8,
     "vocabSize": 131072,
     "note": "Captured from the acquired bytes. VISION-LANGUAGE model (Mistral3ForConditionalGeneration, 218 of 531 tensors in the vision tower). No standalone LICENSE file ships in the repository; the license role was satisfied by the frozen model card's front-matter declaration (apache-2.0) under the closed declaration allowlist. consolidated.safetensors (17.8GB Mistral-native duplicate of the sharded weights) was recorded and NOT acquired."
+  },
+  "pairedCandidate": "ministral-3-8b-instruct-2512",
+  "upstreamRecheck": {
+    "recheckVersion": "1.0.0",
+    "recheckedAtUtc": "2026-09-02T07:33:47Z",
+    "pinnedRevision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+    "headCommitAtRecheck": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+    "pinnedRevisionIsHead": true,
+    "gated": false,
+    "upstreamDeclaredLicense": "apache-2.0",
+    "upstreamLicenseLink": null,
+    "safetensorsParameterTotal": 8918026240,
+    "safetensorsParameters": {
+      "BF16": 8918026240
+    },
+    "weightsDownloaded": false,
+    "fileManifestPinned": [
+      {
+        "path": ".gitattributes",
+        "byteSize": 1618,
+        "sha256": null,
+        "digestSource": "not-obtainable-without-download",
+        "gitBlobOid": "0d4cb185280917cac60ef7195f2a6250b2b90d83",
+        "lfsSize": null,
+        "policyDisposition": "not-allowlisted"
+      },
+      {
+        "path": "README.md",
+        "byteSize": 11686,
+        "sha256": "f5d150548bca8d3b64bc7f2ce4b6bed3d12f044f07b640920b46bb3616b52728",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "44f3d9fa9308fa120f839f0234c1ccf2c84f24c5",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "config.json",
+        "byteSize": 1547,
+        "sha256": "5aae04beb9f2a9949eb1df870cf47ba292012a066bdcdcb115a9ac43425f8086",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "03e03146fcd00c01a19dfeefa5cc2e69081ff31d",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "consolidated.safetensors",
+        "byteSize": 17836115976,
+        "sha256": "ef7c6362e00fab75edf09f0565f72f0f57c95b44b1c63ff41294957e646b1c19",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "69ea90ff8add013443ba5701708c569643afd8af",
+        "lfsSize": 17836115976,
+        "policyDisposition": "redundant-not-acquired"
+      },
+      {
+        "path": "generation_config.json",
+        "byteSize": 131,
+        "sha256": "e0923390059f84a9180b00e5501778acc45ea9856cd7f2fd68208b360927c677",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "add11cbc06647495098ee6dd5c9cbc96841a445a",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model-00001-of-00004.safetensors",
+        "byteSize": 4984292952,
+        "sha256": "222a3c0637bbdbe038d63435b070afe9ccf7296bb8c1efba86a4cf8c32fbbc4a",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "36cb5864fd95dff2847546f697dcada4d667effb",
+        "lfsSize": 4984292952,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model-00002-of-00004.safetensors",
+        "byteSize": 4999804256,
+        "sha256": "ee052e4df7866df44364839386e3e12cf394d7c3c1eba0bd204b5f772bf2c700",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "84f673eb850dfa0debb1e3bd7832075d13817474",
+        "lfsSize": 4999804256,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model-00003-of-00004.safetensors",
+        "byteSize": 4915917680,
+        "sha256": "da5253873e7031434b86f2883ee0591685c3ebf302cb3629d9b6882894ad142f",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "66cc3535cca19422bd5e1b875995ad1807da10da",
+        "lfsSize": 4915917680,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model-00004-of-00004.safetensors",
+        "byteSize": 2936108304,
+        "sha256": "988e9b3ec707e6e5b25dda8a908cd052d996cfe3382a9127717b5726d2c5b2dd",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "981303fd995b8ee3d0868c1d00c07f9100912ee2",
+        "lfsSize": 2936108304,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "model.safetensors.index.json",
+        "byteSize": 52675,
+        "sha256": "639a9c27a864b0be21e9e0fd1313f120d24c45563723797ebf611c6fce75b822",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "c2b0eca7d7b6eaf9f94917e48f678c947db5f4e1",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "params.json",
+        "byteSize": 1098,
+        "sha256": "f1436e0548c9d66a1bd3db0e3b7c82734bd8c1b64788fa4a6c366a5e12901931",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "ab8216614d16eafb153643fffe36992f9f454e88",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "processor_config.json",
+        "byteSize": 976,
+        "sha256": "ece2373c2ae391bce18785a1810543bc6173a1f28b6767cffab2c35dbea5f002",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "a37d728b12fd27ac60a437894bd51de83449bf30",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "special_tokens_map.json",
+        "byteSize": 147085,
+        "sha256": "486a0ad6c426d698f63d5332a78923f0529789f6f0a32fbc86433cd7dcc14693",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "1a339be8e293fc04bace0e5ec4ca86c7990a618d",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tekken.json",
+        "byteSize": 16753777,
+        "sha256": "e29d19ea32eb7e26e6c0572d57cb7f9eca0f4420e0e0fe6ae1cf3be94da1c0d6",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "304dbfef609652f3dba52afcc0f4aca665178b39",
+        "lfsSize": 16753777,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer.json",
+        "byteSize": 17078110,
+        "sha256": "577575622324b2e099e2648be26bdeb5e5815ffe66d7004e9e3ddbf421db6bf1",
+        "digestSource": "lfs-pointer",
+        "gitBlobOid": "e6bf7dbf890c2968534bb2f900705272286dc115",
+        "lfsSize": 17078110,
+        "policyDisposition": "acquirable"
+      },
+      {
+        "path": "tokenizer_config.json",
+        "byteSize": 198076,
+        "sha256": "f3a437d1214f6b61c8eae19d1256b0ebbf567793f6dcc1f63f4a30b829f85235",
+        "digestSource": "fetched-metadata-file",
+        "gitBlobOid": "a0eeb06d09b8a240ad7b9c8287955f7bc52033f4",
+        "lfsSize": null,
+        "policyDisposition": "acquirable"
+      }
+    ],
+    "pinnedManifestDigest": "sha256:cfaec074940f500d31dd0fa6a3d612f6306201265a9ff75301892db9cd95546e",
+    "weightFilesDigestPinned": true,
+    "config": {
+      "available": true,
+      "architectures": [
+        "Mistral3ForConditionalGeneration"
+      ],
+      "modelType": "mistral3",
+      "transformersVersionDeclared": "5.0.0.dev0",
+      "dtype": "bfloat16",
+      "maxPositionEmbeddings": 262144,
+      "numHiddenLayers": 34,
+      "hiddenSize": 4096,
+      "numAttentionHeads": 32,
+      "numKeyValueHeads": 8,
+      "vocabSize": 131072,
+      "ropeType": "yarn",
+      "ropeFactor": 16.0,
+      "ropeOriginalMaxPositionEmbeddings": 16384,
+      "visionConfigPresent": true,
+      "visionModelType": "pixtral",
+      "quantizationConfig": null
+    },
+    "tokenizer": {
+      "tokenizerClass": "LlamaTokenizerFast",
+      "tokenizerClassReviewed": true,
+      "modelMaxLength": 1000000000000000019884624838656,
+      "chatTemplateLocation": "none",
+      "chatTemplateFileAcquirableUnderPolicy": false,
+      "chatTemplateIdenticalInBothLocations": null,
+      "mistralNativeTokenizerPresent": true
+    },
+    "safetensorsIndex": {
+      "available": true,
+      "totalSizeBytes": 17836052480,
+      "tensors": 531,
+      "visionTensors": 222,
+      "weightScaleTensors": 0,
+      "shards": [
+        "model-00001-of-00004.safetensors",
+        "model-00002-of-00004.safetensors",
+        "model-00003-of-00004.safetensors",
+        "model-00004-of-00004.safetensors"
+      ],
+      "targetModuleCoverage": {
+        "modelType": "mistral3",
+        "verdict": "full",
+        "targetModuleLeaves": [
+          "down_proj",
+          "gate_proj",
+          "k_proj",
+          "o_proj",
+          "q_proj",
+          "up_proj",
+          "v_proj"
+        ],
+        "languageLayersTotal": 34,
+        "layersWithAttentionTargets": 34,
+        "layersWithoutAttentionTargets": [],
+        "layersWithoutMlpTargets": [],
+        "linearAttentionLayers": [],
+        "unadaptedLanguageProjectionKinds": [],
+        "visionTowerAdapted": false,
+        "visionModulesExcluded": 168,
+        "auxiliaryModulesExcluded": 0,
+        "issues": [],
+        "targetModuleCount": 238
+      }
+    },
+    "license": {
+      "licenseFile": null,
+      "noticeFile": null,
+      "modelCardFrontMatter": {
+        "license": "apache-2.0",
+        "library_name": "vllm"
+      },
+      "modelCardDeclaresExtraGatedDescription": true,
+      "modelCardLicenseStatements": [
+        "- **Apache 2.0 License**: Open-source license allowing usage and modification for both commercial and non-commercial purposes.",
+        "This model is licensed under the [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0.txt)."
+      ],
+      "licenseRoleSatisfiedBy": "model-card-front-matter-declaration",
+      "modelCardSha256": "f5d150548bca8d3b64bc7f2ce4b6bed3d12f044f07b640920b46bb3616b52728"
+    },
+    "driftFindings": [],
+    "issues": [],
+    "status": "PASS",
+    "paramsJson": {
+      "maxPositionEmbeddings": 262144,
+      "quantization": null
+    },
+    "snapshotCrossCheck": {
+      "snapshotId": "snap-abe1f074b331f4f5",
+      "snapshotRevision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+      "revisionMatches": true,
+      "filesMatched": [
+        "README.md",
+        "config.json",
+        "generation_config.json",
+        "model-00001-of-00004.safetensors",
+        "model-00002-of-00004.safetensors",
+        "model-00003-of-00004.safetensors",
+        "model-00004-of-00004.safetensors",
+        "model.safetensors.index.json",
+        "params.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "tekken.json",
+        "tokenizer.json",
+        "tokenizer_config.json"
+      ],
+      "filesMismatched": [],
+      "snapshotFilesWithoutUpstreamDigest": [],
+      "upstreamFilesNotInSnapshot": [
+        ".gitattributes",
+        "consolidated.safetensors"
+      ]
+    }
   }
 }

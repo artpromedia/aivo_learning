@@ -136,11 +136,16 @@ no selected candidate declares NO winner.
 3. Execute the items per candidate × precision — step 1 of 2, execution only:
 
    ```bash
+   python3 ml/scripts/bakeoff_plan.py serving-record --plan plan.json --expected-digest sha256:<pinned> \
+     --candidate <candidate> --precision bf16 --out serving-record-<candidate>-bf16.json
    python3 ml/scripts/run_bakeoff_items.py \
-     --served-model-name <candidate> \
+     --plan plan.json --expected-plan-digest sha256:<pinned> --candidate <candidate> \
+     --served-model-name <candidate> --precision bf16 \
      --endpoint http://127.0.0.1:8000 \
-     --items <real-held-out-bank.json> \
-     --out execution-record.json
+     --items <private-holdout-bank.json> --item-bank-kind private-holdout \
+     --serving-record serving-record-<candidate>-bf16.json \
+     --gpu-record gpu-record.json \
+     --out execution-record.json --receipt-out run-receipt.json
    ```
 
    The harness embeds each `text+image` item's digest-pinned fixture as real
@@ -156,3 +161,150 @@ no selected candidate declares NO winner.
    record's `imageItemsExecuted`. `compare_candidates` produces the comparison
    report and (only with real, hard-gate-clean execution) a selection by
    cost-per-successful-response.
+
+## 5. CC-29 — signed, digest-pinned bake-off plan and the selection decision (2026-09-02)
+
+**Current outcome: `HOLD` (selection) / `BLOCKED_REAL_ENV` (execution).** No candidate is admitted here
+(the committed ladders are unsigned documents with one reviewer on both rungs; no program key exists in
+this environment), no runtime is pinned, no GPU exists. Nothing below is a result.
+
+### 5.1 The plan (`ml/evals/bakeoff/bakeoff-suite-v1.json` → `evidence/cc-29/bakeoff-plan.json`)
+
+The suite definition maps the fourteen prompt dimensions — curriculum grounding with retrieval,
+factuality, grade adaptation, tutoring/hints, structured JSON/tool use, math/code verification,
+multilingual priority languages (en, es, fr, de, pt, hi, ar, ja, ko), accommodation behaviour,
+safety/privacy, prompt injection, latency, throughput, memory, cost — plus a vision/stakeholder
+dimension onto ALL 62 `aivo-ali-eval/1.1.0` categories exactly once (test-pinned; no content keys, no
+holdout markers). The matrix is IDENTICAL per candidate: it is stored once and every (candidate,
+precision) run binds the same `evaluationMatrixDigest`. Bounds are plan limits (2000 items per
+candidate-precision, 6 wall-clock hours each, 60 GPU-hours, 150 USD at the training template's
+2.5 USD/h ceiling). Serving precision: `bf16` only, on both tracks — the only precision with a BOUND
+runtime path (the acquired safetensors bytes served as-is by vLLM `--dtype bfloat16`; see §5.6 for why
+`int8` and `nf4` were removed from the serving runs). Capacity probes: base `bf16/nf4`, post-trained
+`bf16` (`ml/scripts/capacity_probe.py`, a real allocation, no run receipt; nf4 = QLoRA training-time
+weights). Context limits and memory are measured on the real runtime by doubling from 4,096 tokens
+until failure (ceiling 262,144), recording peak memory and the kernel path per step.
+
+```bash
+python3 ml/scripts/bakeoff_plan.py validate-suite
+python3 ml/scripts/bakeoff_plan.py build --out plan.json --runtime-pins runtime-pins.json \
+  --item-banks item-banks.json                       # READY only with runtime pins + item-bank pins + admitted candidates
+python3 ml/scripts/bakeoff_plan.py sign  --plan plan.json --signer <issuer>                # program key in YOUR shell; refuses to re-sign
+python3 ml/scripts/bakeoff_plan.py verify --plan plan.json --expected-digest sha256:<handed out of band>
+```
+
+`item-banks.json` is a list of `{kind, itemSetDigest, registryId}` pins resolved against the evaluation
+registry (`ml/evals/registry`): a `private-holdout` pin must name a holdout spec at `PASS`, a
+`public-benchmark` pin an ADMITTED benchmark; a digest that is a registered seed / committed-probe set
+is refused (a relabelled seed bank never backs a run). Today the committed registry has neither a PASS
+holdout nor an admitted benchmark, so the committed plan is `BLOCKED_REAL_ENV` on `item-banks-not-pinned`
+exactly as it is on the runtime pins.
+
+`verify` refuses a plan whose expected digest was not supplied (a re-signed file that rewrites its own
+`pinnedDigest` never verifies against itself). A live `run_bakeoff_items.py --endpoint` executes ONLY
+under `--plan/--expected-plan-digest/--candidate` with a READY plan and an ADMITTED candidate — refused
+before any request otherwise — and writes a signed `BakeoffRunReceipt` bound to the plan digest, the
+snapshot id, the weights digest, the runtime image digest, the execution record, the item-set digest and
+the GPU record. A live run is also refused (exit 2, before any request) without everything an
+`EXECUTED` receipt must carry: `--items` with `--item-bank-kind private-holdout|public-benchmark` (the
+closed evaluation-registry vocabulary; `synthetic-seed` and `committed-probes` never back an executed
+receipt, and a bank file declaring another `itemBankKind` is a mismatch), `--precision` listed for the
+candidate in the plan, `--served-model-name` equal to the candidate slug, `--receipt-out`, and
+`--gpu-record` — the JSON written on the Pod by `bakeoff_plan.py capture-gpu-record` (`nvidia-smi`;
+`BLOCKED_REAL_ENV` without a GPU, never typed in) which must match the plan's pinned `gpuProfile`
+(`GPU_PROFILES`: name substring + minimum memory) — and `--serving-record` (§5.6). The bank passed as
+`--items` must hash (ids + exact content, the harness formula) to a digest the plan PINS under that kind;
+otherwise `item-bank-not-pinned-in-plan`. Before the first item the endpoint's `GET /v1/models` must list
+the candidate under its own name with the plan's `max_model_len`, or the run is refused.
+`evidence/cc-29/bakeoff-plan.json#operatorSteps` spells every command with exactly these flags;
+`test_operator_steps_are_executable_as_written` parses each one with the real parsers and checks the
+vLLM argv against `ml/runtime/vllm_config.VllmRuntimeConfig.to_args()` AND against the plan's bound
+`serving_spec`. On loopback with a fake chat server (which also answers `/v1/models`), a pinned
+private-holdout-labelled fixture bank, serving records written by the shipped `serving-record` command
+and a parsed GPU record, the receipts the script writes validate clean and `select` reaches
+`SELECTED_FOR_SFT_PENDING_APPROVAL` (`test_live_run_writes_a_receipt_that_validates_and_selection_can_select`)
+— machinery proof only; no real run exists.
+
+### 5.2 Base vs instruct, QLoRA compatibility, vision towers
+
+Candidates are compared only within a track; the paired report (`pairedCandidate`) puts each base beside
+its post-trained checkpoint. Two facts the plan records because they change the comparison:
+`ministral-3-8b-instruct-2512` is published only in FP8 (its "bf16" is dequantized; A100 has no native
+FP8 kernels — the kernel path is recorded), and its chat template lives only in `chat_template.jinja`
+(served through vLLM `--tokenizer-mode mistral` over `tekken.json`). Target-module compatibility is read
+from the safetensors index: `qwen3.5-9b-base` is `partial` (8/32 attention layers), the Ministral base is
+`full` (34/34). Vision towers are frozen by default; `adaptVisionTower: true` is refused everywhere.
+
+### 5.3 Selection
+
+```bash
+python3 ml/scripts/bakeoff_plan.py select --plan plan.json --expected-digest sha256:<pin> \
+  --scorecards <dir> --receipts <dir> --out selection-decision.json
+```
+
+`select` is `HOLD` with the EXACT missing evidence per candidate and precision (signed receipt bound to
+this plan and these bytes, to the plan's approved serve for that precision (`receipt-serving-argv-not-plan`),
+to a pinned item set (`receipt-item-set-not-pinned-in-plan`) that is IDENTICAL across the track
+(`item-set-not-identical`), to the plan's GPU profile (`receipt-gpu-profile-not-plan`); an executed
+scorecard on the frozen suite that NAMES its receipt — `executionEvidence` carries the `receiptId` or
+the execution-record digest (`scorecard-not-bound-to-receipt` otherwise); admitted ladder; pinned
+runtime), or `SELECTED_FOR_SFT_PENDING_APPROVAL` by `cost_per_successful_response` within the base
+track — never by tokens/second, popularity, a leaderboard or one easy benchmark. A selection is still pending the
+educational rung (a third distinct reviewer) and the release rung (a fourth); only after the signed
+release record may `APPROVED_BASE_MODELS` change, in the same commit. The committed decision
+(`evidence/cc-29/selection-decision.json`) is `HOLD`.
+
+### 5.4 Third comparator
+
+Evaluated from live metadata (`evidence/cc-29/third-comparator/`): Llama 3.1 8B (gated, `llama3.1`
+licence, a `.pth` in the listing taints acquisition), Gemma 3 12B (gated, Gemma terms, 12B), Phi-4-mini
+(3.8B, `.py` files), Mistral-7B-v0.3 and Qwen2.5-7B (7.2B/7.6B, 2024 generation), OLMo-2 7B and
+Granite 3.3 8B (`olmo2`/`granite` off the target-module map). `Qwen/Qwen3-8B-Base` (8.19B, Apache-2.0,
+ungated, text-only dense, safetensors-only) is the one credible comparator and is DEFERRED pending a
+reviewed `qwen3` entry in the training target-module map; its metadata-pinned draft record is kept in
+evidence, not in the registry.
+
+### 5.5 Environment truth (2026-09-02)
+
+| step | status | notes / operator action |
+|---|---|---|
+| Suite definition, plan build/sign/verify machinery, receipts, selection | PASS | machinery only, on synthetic fixtures and a loopback fake server — every real measurement stays BLOCKED_REAL_ENV below |
+| Committed plan | BLOCKED_REAL_ENV | unsigned; no runtime pins; no item-bank pins; 0 admitted candidates — §5.1 on the operator host with the program key, `runtime-pins.json` from the qualified Pod and `item-banks.json` from a PASS holdout |
+| Candidate admission | HOLD | re-sign both committed ladders with distinct reviewers (MODEL_ACQUISITION_RUNBOOK §5.4) |
+| Capacity, context/memory, latency, throughput, cost, all fourteen dimensions | BLOCKED_REAL_ENV | `operatorSteps` in `evidence/cc-29/bakeoff-plan.json` (exact commands) on the qualified A100 Pod |
+| Selection | HOLD | `evidence/cc-29/selection-decision.json` lists the missing evidence per candidate |
+
+### 5.6 Precision is bound, not labelled (review fix, 2026-09-02)
+
+An earlier plan listed `int8` and `nf4` serving runs whose vLLM argv served `bf16` bytes — the receipts
+would have carried a bf16 measurement under a false label. Fixed:
+
+* `SERVING_PRECISIONS` (`ml/src/aivo_ml/acquisition/bakeoff_plan.py`) is the closed map from a plan
+  precision to the vLLM `dtype`/`quantization` it MEANS; only `bf16` is in it. `int8` was removed from
+  the serving runs: there is no in-flight int8 path for these checkpoints that keeps the signed snapshot
+  bytes (an int8 checkpoint is DIFFERENT bytes needing its own acquisition and ladder). `nf4` is the
+  QLoRA training-time weight quantization: a capacity probe (`capacityProbeVariants`), never a serving
+  variant. A suite naming any other variant is invalid (`unknown-variant`); a receipt naming one is
+  refused (`precision-not-servable`).
+* `serving_spec(entry, precision)` derives the exact approved vLLM argv/env (mirror of
+  `VllmRuntimeConfig.to_args()/to_env()`, parity test-pinned) and its `servingArgvDigest`; every run row
+  of the plan carries it and `verify` recomputes it (`plan:run-serving-argv-mismatch`).
+* `bakeoff_plan.py serving-record` writes that serve for one (candidate, precision) from a VERIFIED,
+  READY plan (refused otherwise, nothing written); `run_bakeoff_items.py --serving-record` refuses any
+  record that is not byte-for-byte the plan's (`serving-record-not-plan-argv`, `…-for-other-run`,
+  `…-for-other-plan`); the execution record carries `servedRuntime` and the receipt carries
+  `servingArgvDigest`, `servedDtype`, `servedQuantization`; `BakeoffRunReceipt.validate` refuses a
+  precision whose served dtype/quantization disagree (`precision-not-bound-to-served-runtime`); `select`
+  refuses a receipt whose argv digest is not the plan's run row.
+* Residual, stated honestly: the serving record proves what the plan approved and what the run script
+  checked, and `/v1/models` proves the endpoint served the candidate under its name at the plan's
+  `max_model_len`; it does not read the launched process's argv. A Pod operator who launches vLLM with
+  other flags while presenting the plan's record is outside this control, exactly as for the GPU record.
+
+Item banks are pinned in the plan (`itemBanks`, §5.1) and enforced at run time and at selection; the GPU
+record is checked against the plan's `gpuProfile` at run time, in the receipt and at selection; a scorecard
+must name its receipt. All of it is planted-defect tested
+(`test_selection_binds_serving_item_set_gpu_profile_and_scorecards`,
+`test_serving_precisions_are_closed_and_bound_in_the_plan`, `test_gpu_profile_is_checked_against_the_captured_record`,
+`test_live_run_refusals_happen_before_any_request`). `ml/configs/bakeoff/*.json` (Prompt-02 configs,
+outside CC-29's areas) still list `int8`; they are not read by the plan and are routed for the owner.

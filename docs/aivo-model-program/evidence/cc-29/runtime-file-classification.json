@@ -1,0 +1,80 @@
+{
+  "$comment": "aivo_ml.acquisition.weights_validation.classify_runtime_file over the ACQUIRED snapshot listings (base candidates) and the pinned upstream listings (instruct candidates, acquirable files only). Before CC-29 the Qwen shard naming model.safetensors-NNNNN-of-NNNNN.safetensors and the VLM processor configs classified as 'unexpected' \u2014 the Pod startup gate would have refused the acquired Qwen3.5-9B-Base snapshot.",
+  "classification": {
+    "ministral-3-8b-base-2512": {
+      "README.md": "doc",
+      "config.json": "config",
+      "generation_config.json": "config",
+      "model-00001-of-00004.safetensors": "weight",
+      "model-00002-of-00004.safetensors": "weight",
+      "model-00003-of-00004.safetensors": "weight",
+      "model-00004-of-00004.safetensors": "weight",
+      "model.safetensors.index.json": "weight-index",
+      "params.json": "config",
+      "processor_config.json": "config",
+      "special_tokens_map.json": "tokenizer",
+      "tekken.json": "tokenizer",
+      "tokenizer.json": "tokenizer",
+      "tokenizer_config.json": "tokenizer"
+    },
+    "ministral-3-8b-instruct-2512": {
+      ".gitattributes": "not-acquired:not-allowlisted",
+      "README.md": "doc",
+      "SYSTEM_PROMPT.txt": "doc",
+      "chat_template.jinja": "not-acquired:not-allowlisted",
+      "config.json": "config",
+      "consolidated.safetensors": "not-acquired:redundant-not-acquired",
+      "generation_config.json": "config",
+      "model-00001-of-00003.safetensors": "weight",
+      "model-00002-of-00003.safetensors": "weight",
+      "model-00003-of-00003.safetensors": "weight",
+      "model.safetensors.index.json": "weight-index",
+      "params.json": "config",
+      "processor_config.json": "config",
+      "tekken.json": "tokenizer",
+      "tokenizer.json": "tokenizer",
+      "tokenizer_config.json": "tokenizer"
+    },
+    "qwen3.5-9b": {
+      ".gitattributes": "not-acquired:not-allowlisted",
+      "LICENSE": "doc",
+      "README.md": "doc",
+      "chat_template.jinja": "not-acquired:not-allowlisted",
+      "config.json": "config",
+      "merges.txt": "tokenizer",
+      "model.safetensors-00001-of-00004.safetensors": "weight",
+      "model.safetensors-00002-of-00004.safetensors": "weight",
+      "model.safetensors-00003-of-00004.safetensors": "weight",
+      "model.safetensors-00004-of-00004.safetensors": "weight",
+      "model.safetensors.index.json": "weight-index",
+      "preprocessor_config.json": "config",
+      "tokenizer.json": "tokenizer",
+      "tokenizer_config.json": "tokenizer",
+      "video_preprocessor_config.json": "config",
+      "vocab.json": "tokenizer"
+    },
+    "qwen3.5-9b-base": {
+      "LICENSE": "doc",
+      "README.md": "doc",
+      "config.json": "config",
+      "merges.txt": "tokenizer",
+      "model.safetensors-00001-of-00004.safetensors": "weight",
+      "model.safetensors-00002-of-00004.safetensors": "weight",
+      "model.safetensors-00003-of-00004.safetensors": "weight",
+      "model.safetensors-00004-of-00004.safetensors": "weight",
+      "model.safetensors.index.json": "weight-index",
+      "preprocessor_config.json": "config",
+      "tokenizer.json": "tokenizer",
+      "tokenizer_config.json": "tokenizer",
+      "video_preprocessor_config.json": "config",
+      "vocab.json": "tokenizer"
+    }
+  },
+  "generatedAtUtc": "2026-09-02T07:42:57Z",
+  "unexpected": {
+    "ministral-3-8b-base-2512": [],
+    "ministral-3-8b-instruct-2512": [],
+    "qwen3.5-9b": [],
+    "qwen3.5-9b-base": []
+  }
+}

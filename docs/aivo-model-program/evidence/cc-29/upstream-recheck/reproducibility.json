@@ -1,0 +1,34 @@
+{
+  "$comment": "Second live recheck run (metadata only) compared with the committed upstreamRecheck blocks after removing the timestamp: a deterministic recheck reproduces every pinned digest, fact and finding.",
+  "candidates": {
+    "ministral-3-8b-base-2512": {
+      "differingKeys": [],
+      "identicalExceptTimestamp": true,
+      "pinnedManifestDigest": "sha256:cfaec074940f500d31dd0fa6a3d612f6306201265a9ff75301892db9cd95546e",
+      "pinnedRevisionIsHead": true,
+      "status": "PASS"
+    },
+    "ministral-3-8b-instruct-2512": {
+      "differingKeys": [],
+      "identicalExceptTimestamp": true,
+      "pinnedManifestDigest": "sha256:5b65a1318e4f724cf142dfa4f99a2b44cbc46b26bf00092b980da66273381fc9",
+      "pinnedRevisionIsHead": true,
+      "status": "PASS"
+    },
+    "qwen3.5-9b": {
+      "differingKeys": [],
+      "identicalExceptTimestamp": true,
+      "pinnedManifestDigest": "sha256:3682c975b99fe44edf4df092f06bd39c47779ed58de0469f7111991e5a6461e8",
+      "pinnedRevisionIsHead": true,
+      "status": "PASS"
+    },
+    "qwen3.5-9b-base": {
+      "differingKeys": [],
+      "identicalExceptTimestamp": true,
+      "pinnedManifestDigest": "sha256:0d30269ded4973771a2052143f07eb5af2df6fca2d4c90f56a1676de8bde17ea",
+      "pinnedRevisionIsHead": true,
+      "status": "PASS"
+    }
+  },
+  "secondRunAtUtc": "2026-09-02T08:00:05Z"
+}

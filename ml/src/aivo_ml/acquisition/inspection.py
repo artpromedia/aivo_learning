@@ -49,6 +49,10 @@ REVIEWED_TOKENIZER_CLASSES: tuple[str, ...] = (
     "Qwen2TokenizerFast",
     "GPT2Tokenizer",
     "GPT2TokenizerFast",
+    # CC-29: transformers v5's generic fast tokenizer class (the pinned
+    # mistralai/Ministral-3-8B-Instruct-2512 revision declares it). It is a
+    # stock class over the `tokenizers` library — no custom code.
+    "TokenizersBackend",
 )
 
 

@@ -45,7 +45,11 @@ jobs:
           ( cd ml && python -m pytest -q \
               tests/test_acquisition.py \
               tests/test_release_gates.py \
-              tests/test_bakeoff_training_promotion.py )
+              tests/test_bakeoff_training_promotion.py \
+              tests/test_bakeoff_candidate_registry.py \
+              tests/test_bakeoff_ladder.py \
+              tests/test_bakeoff_offline_load.py \
+              tests/test_bakeoff_plan.py )
 
   offline-training-smoke:
     name: Offline synthetic training smoke (dry run, no GPU)

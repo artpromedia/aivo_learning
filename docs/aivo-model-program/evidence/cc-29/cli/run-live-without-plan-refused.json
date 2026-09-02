@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/run_bakeoff_items.py",
+    "--served-model-name",
+    "qwen3.5-9b-base",
+    "--endpoint",
+    "http://127.0.0.1:9",
+    "--out",
+    "<scratch>/never-written.json"
+  ],
+  "exitCode": 2,
+  "note": "loopback port 9 (discard) \u2014 refused before any request",
+  "result": {
+    "issues": [
+      "live-run-without-plan: a real endpoint may only be exercised under a signed, digest-pinned bake-off plan (--plan/--expected-plan-digest/--candidate)"
+    ],
+    "outcome": "refused"
+  },
+  "stderr": ""
+}

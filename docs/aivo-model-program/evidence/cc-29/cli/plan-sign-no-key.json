@@ -1,0 +1,21 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/bakeoff_plan.py",
+    "sign",
+    "--plan",
+    "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json",
+    "--signer",
+    "release-authority"
+  ],
+  "exitCode": 2,
+  "note": "no program key here; nothing written (plan file digest unchanged)",
+  "result": {
+    "command": "sign",
+    "issues": [
+      "no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment; nothing written"
+    ],
+    "outcome": "BLOCKED_REAL_ENV"
+  },
+  "stderr": ""
+}
