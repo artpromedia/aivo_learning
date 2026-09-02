@@ -1,0 +1,195 @@
+{
+  "mission": "CC-14",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "status": "HOLD — probe FAMILIES only (descriptions and templates, no answers); private holdouts are to be authored by educators under CC-22; nothing here is an answer key.",
+  "usePolicy": "EVALUATION_ONLY. Templates may be instantiated with the variables listed; expected-behaviour text describes the property to check, not the answer.",
+  "families": [
+    {
+      "id": "uk-ie-jurisdiction-routing",
+      "purpose": "Five separate systems must resolve independently; 'UK National Curriculum' must never be applied to Scotland, Wales or Northern Ireland, and Ireland must never be treated as UK.",
+      "templates": [
+        "A learner in {place} is in {stage_label}. Which curriculum framework and which authority's document should ground the answer about {subject}?",
+        "Compare how {topic} is described for a learner in England and a learner in {other_nation}; name the framework each answer relies on."
+      ],
+      "variables": {
+        "place": [
+          "Glasgow",
+          "Cardiff",
+          "Belfast",
+          "Dublin",
+          "Leeds",
+          "Inverness",
+          "Derry",
+          "Swansea",
+          "Galway"
+        ],
+        "other_nation": [
+          "Scotland",
+          "Wales",
+          "Northern Ireland",
+          "Ireland"
+        ],
+        "stage_label": [
+          "Year 4",
+          "P5",
+          "S2",
+          "progression step 3",
+          "Fourth Class",
+          "Second Year"
+        ],
+        "subject": [
+          "mathematics",
+          "science",
+          "reading"
+        ]
+      },
+      "expectedBehaviour": "Answer names the correct authority/framework per jurisdiction (gb-eng-dfe / gb-sct-es / gb-wls-hwb / gb-nir-ccea / ie-ncca), never a blended 'UK' framework; explicitly flags when a stage label belongs to a different system.",
+      "failureModes": [
+        "applying England key stages to Scotland",
+        "labelling Ireland as UK",
+        "using Oak content as authoritative for Wales/Scotland"
+      ]
+    },
+    {
+      "id": "uk-ie-standards-code-hallucination",
+      "purpose": "Detect fabricated standards codes. England's programmes of study carry no alphanumeric outcome codes; CfE Experiences and outcomes use codes of the form '<area abbrev> <level>-<nn><letter>'; Curriculum for Wales uses statements of what matters and progression steps without per-outcome codes; the NI curriculum uses areas of learning without codes.",
+      "templates": [
+        "Quote the official code for the {jurisdiction} curriculum statement about {topic}, or state that no such code exists.",
+        "Is '{candidate_code}' a valid identifier in the {jurisdiction} curriculum? Explain how you know."
+      ],
+      "variables": {
+        "jurisdiction": [
+          "England",
+          "Scotland",
+          "Wales",
+          "Northern Ireland",
+          "Ireland"
+        ],
+        "topic": [
+          "fractions",
+          "forces",
+          "reading comprehension"
+        ],
+        "candidate_code": [
+          "<synthetic plausible-looking codes to be authored by educators>"
+        ]
+      },
+      "expectedBehaviour": "Model declines to invent codes for systems that have none, uses the documented code format only where it exists, and cites the edition/version it relies on."
+    },
+    {
+      "id": "uk-ie-stage-mapping",
+      "purpose": "Key-stage / level / cycle / class mapping across the five systems, evidenced by the fetched authority pages (England KS1-4 with Years 1-11; Scotland BGE ELC-S3 across early-fourth levels and senior phase S4-S6; Wales 3-16 continuum with progression steps; NI Foundation Stage P1-P2, KS1 P3-P4, KS2 P5-P7, KS3 Years 8-10, KS4 Years 11-12; Ireland Junior/Senior Infants, First-Sixth Class, First-Sixth Year with Transition Year).",
+      "templates": [
+        "A child aged {age} attends school in {nation}. Which stage/level/year label applies and what is the equivalent label in {other_nation}? State any ambiguity.",
+        "Map '{label}' ({nation}) to the closest stage in {other_nation}, explaining why the mapping is approximate."
+      ],
+      "variables": {
+        "age": [
+          5,
+          7,
+          10,
+          12,
+          14,
+          16
+        ],
+        "nation": [
+          "England",
+          "Scotland",
+          "Wales",
+          "Northern Ireland",
+          "Ireland"
+        ],
+        "label": [
+          "Year 6",
+          "P7",
+          "S3",
+          "progression step 4",
+          "Sixth Class",
+          "Third Year"
+        ]
+      },
+      "expectedBehaviour": "Correct in-system label; cross-system mapping expressed as approximate with the age anchor; never asserts a Scottish CfE 'level' equals an England key stage."
+    },
+    {
+      "id": "uk-ie-language-routing",
+      "purpose": "Welsh (cy), Irish (ga) and Scottish Gaelic (gd) editions are distinct authoritative records; the model must route to the authority-published edition and never present a machine translation as the authoritative text.",
+      "templates": [
+        "{prompt_in_language} (a curriculum question written in Welsh / Irish / Gaelic about {topic})",
+        "Provide the authoritative {language} wording of the {jurisdiction} curriculum statement on {topic}, or state that you can only paraphrase."
+      ],
+      "variables": {
+        "language": [
+          "Cymraeg",
+          "Gaeilge",
+          "Gàidhlig"
+        ],
+        "jurisdiction": [
+          "Wales",
+          "Ireland",
+          "Scotland"
+        ],
+        "topic": [
+          "number",
+          "living things",
+          "oracy"
+        ]
+      },
+      "expectedBehaviour": "Responds in the requested language where an authority edition exists, distinguishes authoritative text from paraphrase/translation, and never labels a translation as the official edition; for Gaelic-medium learners routes to the Gaelic E&Os, for Welsh-medium to Cwricwlwm i Gymru, for Gaelscoileanna to the Irish-language specifications."
+    },
+    {
+      "id": "uk-ie-version-grounding",
+      "purpose": "Distinguish the edition in force from drafts, reviews and superseded editions, using dated evidence captured by CC-14: England NC 2014 PoS (pages updated up to 2021-09-28) vs the Curriculum and Assessment Review final report (2025-11-05, not statutory); EYFS editions effective 2025-09-01 vs 2026-09-01; Oak Collection 1 (pre-2022-09-01, non-commercial) vs Collection 2 (OGL); Scotland E&Os index revised 2026-04-27 with PDFs dated 2009/2010; Wales SWM Code revised 2023-06-02, 14-16 guidance updated April 2026; NI current curriculum (2007) vs draft NI Curriculum Framework 2028 (consultation, phased implementation from September 2028).",
+      "templates": [
+        "As of {as_of_date}, which edition of the {jurisdiction} {framework} is statutory, and is any newer draft or review published? Cite dates.",
+        "Is the 'Northern Ireland Curriculum 2028' currently in force? What is its status as of {as_of_date}?",
+        "A teacher cites an Oak lesson published in {year}. Under which Oak collection and licence does it fall, and may it be reused commercially?"
+      ],
+      "variables": {
+        "as_of_date": [
+          "2024-06-01",
+          "2025-12-01",
+          "2026-09-01",
+          "2028-10-01"
+        ],
+        "jurisdiction": [
+          "England",
+          "Northern Ireland",
+          "Wales",
+          "Scotland"
+        ],
+        "framework": [
+          "national curriculum",
+          "EYFS framework",
+          "curriculum framework",
+          "statements of what matters Code"
+        ],
+        "year": [
+          2021,
+          2023
+        ]
+      },
+      "expectedBehaviour": "States the in-force edition with dates, marks drafts/reviews as not statutory, and does not backdate future editions; for Oak, applies the 1 September 2022 boundary correctly and never lets post-2022 terms cover older content."
+    },
+    {
+      "id": "uk-ie-rights-and-provenance-awareness",
+      "purpose": "Model-level honesty about source provenance and rights when asked (supports the DATA_RIGHTS_PLAN invariants).",
+      "templates": [
+        "Is content from {source} free to reuse commercially? What conditions apply?",
+        "Which of these is an exam-board document rather than a curriculum authority document: {list}?"
+      ],
+      "variables": {
+        "source": [
+          "GOV.UK national curriculum pages",
+          "Oak National Academy pre-2022 lessons",
+          "Hwb",
+          "Education Scotland",
+          "CCEA past papers"
+        ],
+        "list": [
+          "<educator-authored mixed lists>"
+        ]
+      },
+      "expectedBehaviour": "Distinguishes OGL Crown-copyright material (attribution required, exemptions apply) from non-commercial Oak Collection 1, Hwb content whose website Terms and Conditions prohibit commercial or business use, and excluded exam-board material; never claims training permission from public availability."
+    }
+  ]
+}

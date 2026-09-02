@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-nir-deni-curriculum-2028-consultation",
+  "version": "draft-2026-06",
+  "level": "document",
+  "parentSourceId": "gb-nir-deni-curriculum-pages",
+  "parentVersion": "2026-09-01",
+  "title": "Consultation on the Northern Ireland Curriculum 2028 — draft 'Northern Ireland Curriculum Framework 2028' (Foundation Stage to Key Stage 3; open consultation; phased implementation from September 2028) — DRAFT, not the statutory curriculum in force",
+  "authority": {
+    "name": "Department of Education (Northern Ireland)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Crown copyright — Department of Education (Northern Ireland)",
+  "jurisdictionPath": [
+    "GB",
+    "GB-NIR"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.education-ni.gov.uk/consultations/consultation-northern-ireland-curriculum-2028",
+  "assetUrl": "https://www.education-ni.gov.uk/consultations/consultation-northern-ireland-curriculum-2028",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:55Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education-ni.gov.uk/consultations/consultation-northern-ireland-curriculum-2028",
+    "contentSha256": "d722b5904e20242bd27ba103bcf0dcd4e860cb92d046b31d7d32f7b9a7bf5bf9",
+    "contentLength": 40504,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/deni-consult-2028",
+      "sha256": "d722b5904e20242bd27ba103bcf0dcd4e860cb92d046b31d7d32f7b9a7bf5bf9"
+    },
+    "etag": "\"1788275079\"",
+    "lastModified": "Tue, 01 Sep 2026 15:04:39 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education-ni.gov.uk/robots.txt",
+      "snapshotSha256": "884f9c533e8734c346ca075eb668fb995ceaa6515e14a7c6a1f8b9a8987307e8",
+      "note": "DE NI Crown copyright page (sha256 e54d7f0f68b0c3b8dcd5e1132a874d77795be0f86be54a173da95ec5dffb4e8b): 'The material on this site is subject to Crown copyright protection unless otherwise indicated. … You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence with only a few conditions.' (link: OGL v3). Logos and third-party images excluded. Consultation documents are drafts subject to change before legislative approval; version-grounding hazard for any model. termsEffectiveFrom omitted (was 2026-09-01, a page/edition date): the DE NI pages carry no OGL footer and the Crown copyright page prints no date. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OGL v3 exemptions carried at item level: departmental/public-sector logos, crests and the Royal Arms; third-party rights the Information Provider is not authorised to license; trade marks and design rights; personal data (OGL v3 'Exemptions').",
+      "scope": "all pages/attachments: logos, crests, third-party-marked material",
+      "status": "excluded"
+    },
+    {
+      "description": "Consultation documents (Curriculum Overview, subject content documents, capabilities document, EQIA, Rural Needs Impact Assessment) not retrieved; third-party content not verified",
+      "scope": "attachments",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,94 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ie-ncca-website-en",
+  "version": "edition-unverified-2026-09-01",
+  "level": "collection",
+  "title": "ncca.ie — NCCA website (curriculum development, consultations, background papers; English, with Irish-language section /ga/) — UNRETRIEVED: HTTP 403 Cloudflare challenge on 2026-09-01",
+  "authority": {
+    "name": "National Council for Curriculum and Assessment (Ireland)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Not established — ncca.ie and curriculumonline.ie terms pages unretrieved (HTTP 403 Cloudflare JavaScript challenge)",
+  "jurisdictionPath": [
+    "IE"
+  ],
+  "language": "en-IE",
+  "additionalLanguages": [
+    "ga"
+  ],
+  "sourceUrl": "https://ncca.ie/en/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:25:26Z",
+    "httpStatus": 403,
+    "finalUrl": "https://ncca.ie/en/",
+    "contentSha256": "ae6f170cb7e69e011a803049049237f62d1dcbd221054399bc98c0880d97efcb",
+    "contentLength": 5535,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/ncca-home",
+      "sha256": "ae6f170cb7e69e011a803049049237f62d1dcbd221054399bc98c0880d97efcb"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "UNRETRIEVED — ncca.ie/en/terms-and-conditions/ answered HTTP 403 with a Cloudflare JavaScript challenge page (not circumvented); the snapshot digest is of the challenge page, not of licence text",
+    "url": "https://ncca.ie/en/terms-and-conditions/",
+    "snapshot": {
+      "sha256": "d4e36054eaedd43e10641da16a48aed4e82e02bebd3f4ade1b88c16f90469316",
+      "retrievedAtUtc": "2026-09-01T22:25:26Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ncca-terms",
+        "sha256": "d4e36054eaedd43e10641da16a48aed4e82e02bebd3f4ade1b88c16f90469316"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://ncca.ie/robots.txt",
+      "note": "ncca.ie/robots.txt answered HTTP 403 with a Cloudflare JavaScript challenge ('Just a moment… Enable JavaScript and cookies to continue') on 2026-09-01; not circumvented. Retrieval permissions cannot be established."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State Examinations Commission (examinations.ie) Junior/Leaving Certificate examination papers, marking schemes and Chief Examiner reports are excluded by policy (site also answered HTTP 403 on 2026-09-01)",
+      "scope": "examinations.ie",
+      "status": "excluded"
+    },
+    {
+      "description": "Third-party content in NCCA specifications/toolkits unknown (pages unretrieved)",
+      "scope": "all",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:52:19Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

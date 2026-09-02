@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "oak-lesson-ks2-maths-adjacent-multiples-of-eight",
+  "version": "2025",
+  "level": "page_or_item",
+  "parentSourceId": "oak-national-academy-collection-2-post-2022",
+  "parentVersion": "2022-09-01",
+  "title": "Oak lesson page: 'Explain the relationship between adjacent multiples of eight' (Maths, Primary, Key Stage 2, Year 3; in-page notice '© Oak National Academy Limited (2025), licensed on Open Government Licence version 3.0')",
+  "authority": {
+    "name": "Oak National Academy",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Oak National Academy Limited (company no. 14174888) and third-party rightsholders as marked in each resource",
+  "jurisdictionPath": [
+    "GB",
+    "GB-ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.thenational.academy/teachers/programmes/maths-primary-ks2/units/2-4-and-8-times-tables-using-times-tables-to-solve-problems/lessons/explain-the-relationship-between-adjacent-multiples-of-eight",
+  "assetUrl": "https://www.thenational.academy/teachers/programmes/maths-primary-ks2/units/2-4-and-8-times-tables-using-times-tables-to-solve-problems/lessons/explain-the-relationship-between-adjacent-multiples-of-eight",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:16Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.thenational.academy/teachers/programmes/maths-primary-ks2/units/2-4-and-8-times-tables-using-times-tables-to-solve-problems/lessons/explain-the-relationship-between-adjacent-multiples-of-eight",
+    "contentSha256": "2cd09f50f9706406adb8d71590e7f4979b78818a6f99beca5e71edc43a986e25",
+    "contentLength": 543851,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/oak-lesson-ks2-maths",
+      "sha256": "2cd09f50f9706406adb8d71590e7f4979b78818a6f99beca5e71edc43a986e25"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "A [subject] lesson by Oak National Academy licensed under Open Government Licence (OGL); link: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.thenational.academy/robots.txt",
+      "snapshotSha256": "c3d6dce0ec49e88cd5603c79e3a57da8345ffbb9920e8f2aa49f1b7217932b65",
+      "note": "thenational.academy robots.txt disallows /api and /_next/image only; lesson pages allowed. In-page notice: 'This content is © Oak National Academy Limited (2025), licensed on Open Government Licence version 3.0' (year only). termsEffectiveFrom = 2022-09-01, the boundary the Oak T&Cs define for OGL-licensed content (lesson page is dynamic markup; raw digest not expected to be reproducible — see retrieval-log.json volatile flag). termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+    },
+    "termsEffectiveFrom": "2022-09-01"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Lesson resources (slides PPTX, worksheet PPTX/PDF, starter/exit quiz PDFs, lesson video) not retrieved; third-party assets marked inside them not verified",
+      "scope": "downloadable resources and video",
+      "status": "unresolved"
+    },
+    {
+      "description": "Oak logo/brand assets on slides and worksheets (registered trade marks)",
+      "scope": "brand assets",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

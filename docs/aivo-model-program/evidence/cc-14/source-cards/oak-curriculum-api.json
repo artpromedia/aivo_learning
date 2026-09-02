@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "oak-curriculum-api",
+  "version": "terms-2026-07-31",
+  "level": "collection",
+  "title": "Oak Curriculum API (open-api.thenational.academy) — API key required; API Terms and Conditions updated 31 July 2026; content under OGL v3.0 'except where otherwise stated'",
+  "authority": {
+    "name": "Oak National Academy",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Oak National Academy Limited (company no. 14174888) and third-party rightsholders as marked in each resource",
+  "jurisdictionPath": [
+    "GB",
+    "GB-ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://open-api.thenational.academy/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:24:57Z",
+    "httpStatus": 200,
+    "finalUrl": "https://open-api.thenational.academy/",
+    "contentSha256": "45c79ec2212fd773befde9e82be7ca34c20495f34a338314b3894b9b1dc6e351",
+    "contentLength": 94541,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/oak-openapi",
+      "sha256": "45c79ec2212fd773befde9e82be7ca34c20495f34a338314b3894b9b1dc6e351"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "A [subject] lesson by Oak National Academy licensed under Open Government Licence (OGL); link: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.thenational.academy/legal/terms-and-conditions-api-version",
+      "snapshotSha256": "d2af5275398db2f8ded3c85cff05f8c7a3ace06f85833591e043207dca51a414",
+      "note": "API Terms and Conditions (updated 31 July 2026; page is dynamic markup — raw sha256 e429f04732ad859ea091dde42ed90967bafad00658af60e7d2d7b40d937b0f70 on 2026-09-01 and 6918931887d1253f35bce6df266d28e32cc7c80f421d7d1d17a69087f2cabe20 on 2026-09-02 at the same length; snapshotSha256 above is the normalised verbatim-text digest, 17,276 UTF-8 bytes, identical across both fetches): 'This lesson content, which is hosted in our OpenAPI … is made available to use under OGL, except where otherwise stated. … Lessons in the API contain assets that are either owned by Oak or are third party assets under an OGL compatible licence.' Contractual monitoring clause (same T&Cs): 'We may remotely monitor and audit your use of the API and the API Data to ensure you complying with these terms and conditions and you hereby consent to such monitoring and auditing, including the use of any remote monitoring tools by us for this purpose.' The usage-data statement is NOT in the T&Cs: it appears on the API overview docs page (retrieval-log key oak-api-overview, sha256 66ca74d87fa8a429e0563b8c56f31ff7f543880c715b49cafaa7573e288ac38b): 'We'll request access to usage data when you use our API to fully understand the reach and impact of our content.' Access requires an API key issued on request and acceptance of the API T&Cs; rate limit 1000 requests/hour/user standard (oak-api-limits). Contractual acceptance, the monitoring/audit consent, usage-data sharing and per-asset third-party terms must be reviewed by legal before any programmatic retrieval. termsEffectiveFrom = printed 'Updated 31 July 2026'. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+    },
+    "termsEffectiveFrom": "2026-07-31"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Third-party assets delivered through the API under OGL-compatible licences (CC BY, CC BY-SA, CC0 per Oak's licensing guide) — per-asset licence and attribution must be honoured; share-alike assets propagate obligations",
+      "scope": "assets returned by GET /lessons/{lesson}/assets and embedded media",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "robots.unclear",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

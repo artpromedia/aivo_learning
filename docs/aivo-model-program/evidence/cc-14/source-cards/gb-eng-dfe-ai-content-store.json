@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-eng-dfe-ai-content-store",
+  "version": "2026-04-16",
+  "level": "collection",
+  "title": "DfE AI Content Store — described on GOV.UK (28 Aug 2024, 13 Jan 2025, 16 Apr 2026 press releases); no public licence, API or SDK terms page located on GOV.UK as of 2026-09-01",
+  "authority": {
+    "name": "Department for Education (England)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Not established — DfE-hosted store of curriculum guidance, lesson plans and anonymised pupil work; item rights vary and no store-level licence was located",
+  "jurisdictionPath": [
+    "GB",
+    "GB-ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.gov.uk/government/news/edtech-and-ai-companies-invited-to-help-build-safe-ai-tutoring-tools-for-disadvantaged-pupils",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:33:11Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gov.uk/government/news/edtech-and-ai-companies-invited-to-help-build-safe-ai-tutoring-tools-for-disadvantaged-pupils",
+    "contentSha256": "3ab3adf470cd351f60820eda7fda139f8ecfa2c8d37308c429c1c4c88b39d90a",
+    "contentLength": 88703,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-ai-tutoring-2026",
+      "sha256": "3ab3adf470cd351f60820eda7fda139f8ecfa2c8d37308c429c1c4c88b39d90a"
+    },
+    "etag": "W/\"3ab3adf470cd351f60820eda7fda139f\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence/API/SDK terms located (GOV.UK search API queries 'content store' and 'content store artificial intelligence education' returned no terms page)",
+    "url": "https://www.gov.uk/government/news/edtech-and-ai-companies-invited-to-help-build-safe-ai-tutoring-tools-for-disadvantaged-pupils",
+    "snapshot": {
+      "sha256": "3ab3adf470cd351f60820eda7fda139f8ecfa2c8d37308c429c1c4c88b39d90a",
+      "retrievedAtUtc": "2026-09-01T22:33:11Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-ai-tutoring-2026",
+        "sha256": "3ab3adf470cd351f60820eda7fda139f8ecfa2c8d37308c429c1c4c88b39d90a"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.gov.uk/government/news/edtech-and-ai-companies-invited-to-help-build-safe-ai-tutoring-tools-for-disadvantaged-pupils",
+      "note": "Access is described as 'exploratory access to a library of publicly available, high-quality materials to support testing, evaluation, and development activities' (GOV.UK, 16 April 2026); no API/SDK terms, rate limits or item-level exclusion list were located. The 2024/2025 releases describe pooling 'curriculum guidance, lesson plans and anonymised pupil work/assessments' — anonymised pupil work implies child-data handling terms that must be captured before any access."
+    }
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "Press releases state the store pools 'anonymised pupil assessments' / 'anonymised pupil work'; de-identification standard and terms not published."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Item-level licences inside the store are unknown (mix of Crown-copyright guidance, Oak/other lesson plans and pupil work); every item requires its own card before use",
+      "scope": "all items",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:52:19Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

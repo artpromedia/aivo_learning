@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-sct-es-cfe-eos",
+  "version": "2017-01-01.rev2026-04-27",
+  "level": "collection",
+  "title": "Curriculum for Excellence — Experiences and outcomes (Education Scotland index page: published 01/01/2017, last updated 27/04/2026; English and Gaelic PDF sets, early to fourth level, ELC to S3)",
+  "authority": {
+    "name": "Education Scotland (Scottish Government executive agency)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Crown copyright — Education Scotland (website terms: '© Crown copyright 2022'); some photographs/videos are third-party copyright",
+  "jurisdictionPath": [
+    "GB",
+    "GB-SCT"
+  ],
+  "language": "en-GB",
+  "additionalLanguages": [
+    "gd"
+  ],
+  "sourceUrl": "https://education.gov.scot/curriculum-for-excellence/experiences-and-outcomes/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:07Z",
+    "httpStatus": 200,
+    "finalUrl": "https://education.gov.scot/curriculum-for-excellence/experiences-and-outcomes/",
+    "contentSha256": "9336337bbdd06924911b8800dfd76ef1832e660e95eef589a4598c387c01b7a6",
+    "contentLength": 84524,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/es-eos2",
+      "sha256": "9336337bbdd06924911b8800dfd76ef1832e660e95eef589a4598c387c01b7a6"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://education.gov.scot/robots.txt",
+      "note": "education.gov.scot/robots.txt answered HTTP 500 with an empty body at retrieval (2026-09-01); crawl permissions cannot be established until it resolves. Single-page terms fetches only were performed. termsEffectiveFrom omitted (was 2017-01-01, a page/edition date): education.gov.scot pages carry no OGL footer; the site terms of use say only '© Crown copyright 2022' (year). termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Photographs and videos identified as third-party copyright are not covered by Crown copyright (terms of use); Education Scotland logo excluded",
+      "scope": "images, videos, logos site-wide",
+      "status": "excluded"
+    },
+    {
+      "description": "Experiences-and-outcomes PDFs (all-areas 2.27 MB; per-area 152 KB–692 KB as stated on the page; English and Gaelic) carry no in-document licence notice; each PDF needs its own card and authority confirmation",
+      "scope": "all E&Os PDF attachments",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

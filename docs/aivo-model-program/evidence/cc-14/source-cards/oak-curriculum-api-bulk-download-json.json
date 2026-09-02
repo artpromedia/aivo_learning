@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "oak-curriculum-api-bulk-download-json",
+  "version": "terms-2026-07-31",
+  "level": "document",
+  "parentSourceId": "oak-curriculum-api",
+  "parentVersion": "terms-2026-07-31",
+  "title": "Oak Curriculum API bulk download — 'lesson and curriculum text-based data … provided as a single JSON for each national curriculum subject and educational phase' (API key required)",
+  "authority": {
+    "name": "Oak National Academy",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Oak National Academy Limited (company no. 14174888) and third-party rightsholders as marked in each resource",
+  "jurisdictionPath": [
+    "GB",
+    "GB-ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://open-api.thenational.academy/bulk-download",
+  "assetUrl": "https://open-api.thenational.academy/bulk-download",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:14Z",
+    "httpStatus": 200,
+    "finalUrl": "https://open-api.thenational.academy/bulk-download",
+    "contentSha256": "9bf7bef939bc344830dbf0072c4019a2ad8f07b6e2627c9fc6b4eba36b0bc762",
+    "contentLength": 105429,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/oak-bulk-download",
+      "sha256": "9bf7bef939bc344830dbf0072c4019a2ad8f07b6e2627c9fc6b4eba36b0bc762"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "A [subject] lesson by Oak National Academy licensed under Open Government Licence (OGL); link: https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.thenational.academy/legal/terms-and-conditions-api-version",
+      "snapshotSha256": "d2af5275398db2f8ded3c85cff05f8c7a3ace06f85833591e043207dca51a414",
+      "note": "Bulk JSON files are gated behind an API key ('You will need to authorise yourself with an API key to download resources'); sizes not published on the page; governed by the API T&Cs (see oak-curriculum-api). snapshotSha256 = normalised verbatim-text digest of the API T&Cs (raw page digest volatile; see oak-curriculum-api note and retrieval-log.json derivedTextSnapshot). termsEffectiveFrom = printed 'Updated 31 July 2026'. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+    },
+    "termsEffectiveFrom": "2026-07-31"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Third-party text passages/assets referenced inside the bulk JSON — must be resolved per item from the asset licence fields once a sample is legally obtained",
+      "scope": "bulk JSON items",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "robots.unclear",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

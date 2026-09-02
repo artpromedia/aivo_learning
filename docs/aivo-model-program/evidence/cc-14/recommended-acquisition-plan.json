@@ -1,0 +1,218 @@
+{
+  "mission": "CC-14",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "status": "NOT_APPROVED — requires CC-23 human approval",
+  "governingGates": [
+    "CC-11 raw-zone download gate: nothing may be fetched into the raw zone before a complete card AND a signed two-person decision exist (TRAINING_SOURCE_CARD.md §6).",
+    "Collections enter a manifest only when every known descendant is eligible or listed in excludedSourceIds; HOLD/REJECTED descendants must be excluded by id.",
+    "Estimates below are ESTIMATES with their basis; measured values are labelled measured (HEAD Content-Length or retrieved byte length).",
+    "Review round 2 (2026-09-02): the collection card gb-eng-dfe-nc-2014 is HOLD_RIGHTS_UNCLEAR (15 of 17 descendants unverified). Because the manifest gate requires every ancestor to be live-eligible, the two wave-1 PDFs cannot enter a manifest until the collection is decided with the unverified page cards excluded by id (or the PDFs are re-carded as root cards with their own evidence); legal must also confirm the governing OGL version (v2/v3) for the 2013 in-document notices."
+  ],
+  "firstWave": {
+    "scope": "England only — GOV.UK national-curriculum PDFs whose OGL v3 evidence is verified or verifiable with a single-file fetch; nothing from Scotland, Wales, Northern Ireland, Ireland, Oak or the DfE AI Content Store enters wave 1.",
+    "priority": "P0",
+    "items": [
+      {
+        "sourceId": "gb-eng-dfe-nc-2014-maths-ks1-2-pdf",
+        "bytesMeasured": 499934,
+        "pagesMeasured": 47,
+        "gradeBand": "KS1-KS2 (Years 1-6)",
+        "domain": "mathematics",
+        "language": "en-GB",
+        "state": "TRAINING_CANDIDATE (suggestion) — awaiting two-person decision",
+        "parentGate": "parent gb-eng-dfe-nc-2014 is HOLD — decide the collection with excludedSourceIds naming the 15 unverified page cards, or re-card this PDF as a root, before any manifest",
+        "ogl_version": "notice unversioned (2013); link resolves to v3 today; legal to confirm governing version"
+      },
+      {
+        "sourceId": "gb-eng-dfe-nc-2014-science-ks1-2-pdf",
+        "bytesMeasured": 250526,
+        "pagesMeasured": 34,
+        "gradeBand": "KS1-KS2 (Years 1-6)",
+        "domain": "science",
+        "language": "en-GB",
+        "state": "TRAINING_CANDIDATE (suggestion) — awaiting two-person decision",
+        "parentGate": "parent gb-eng-dfe-nc-2014 is HOLD — decide the collection with excludedSourceIds naming the 15 unverified page cards, or re-card this PDF as a root, before any manifest",
+        "ogl_version": "notice unversioned (2013); link resolves to v3 today; legal to confirm governing version"
+      }
+    ],
+    "followOnInSameWave": {
+      "description": "The remaining 14 PoS attachments (HEAD-measured) after each is carded with its in-document notice checked — English KS1-2 first for domain balance, then KS3/KS4 maths, English, science, then foundation subjects.",
+      "attachments": [
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7585a1ed915d731495a9dd/KS4_English_PoS_FINAL_170714.pdf",
+          "page": "govuk-nc-english",
+          "headStatus": "200",
+          "bytes": 174907
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7b8761ed915d4147620f6b/SECONDARY_national_curriculum_-_English2.pdf",
+          "page": "govuk-nc-english",
+          "headStatus": "200",
+          "bytes": 442057
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7c8e4ded915d48c24108e2/English_Glossary.pdf",
+          "page": "govuk-nc-english",
+          "headStatus": "200",
+          "bytes": 406596
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7ccc06ed915d63cc65ce61/English_Appendix_1_-_Spelling.pdf",
+          "page": "govuk-nc-english",
+          "headStatus": "200",
+          "bytes": 293306
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7d913aed915d3fb959486f/English_Appendix_2_-_Vocabulary_grammar_and_punctuation.pdf",
+          "page": "govuk-nc-english",
+          "headStatus": "200",
+          "bytes": 330912
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7de93840f0b62305b7f8ee/PRIMARY_national_curriculum_-_English_220714.pdf",
+          "page": "govuk-nc-english",
+          "headStatus": "200",
+          "bytes": 1068791
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7db9e9e5274a5eaea65f58/Master_final_national_curriculum_28_Nov.pdf",
+          "page": "govuk-nc-framework",
+          "headStatus": "200",
+          "bytes": 2918955
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7c1408e5274a1f5cc75a68/SECONDARY_national_curriculum_-_Mathematics.pdf",
+          "page": "govuk-nc-maths",
+          "headStatus": "200",
+          "bytes": 209954
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7c5b95e5274a7ee501a6e5/Mathematics_Appendix_1.pdf",
+          "page": "govuk-nc-maths",
+          "headStatus": "200",
+          "bytes": 254231
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7da548ed915d2ac884cb07/PRIMARY_national_curriculum_-_Mathematics_220714.pdf",
+          "page": "govuk-nc-maths",
+          "headStatus": "200",
+          "bytes": 499934
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7dc9dced915d2ac884d8ef/KS4_maths_PoS_FINAL_170714.pdf",
+          "page": "govuk-nc-maths",
+          "headStatus": "200",
+          "bytes": 319478
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a81a9abe5274a2e8ab55319/PRIMARY_national_curriculum.pdf",
+          "page": "govuk-nc-primary",
+          "headStatus": "200",
+          "bytes": 2290080
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7d563de5274a2af0ae2ffa/SECONDARY_national_curriculum_-_Science_220714.pdf",
+          "page": "govuk-nc-science",
+          "headStatus": "200",
+          "bytes": 165020
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a7efc65ed915d74e33f3ac9/Science_KS4_PoS_7_November_2014.pdf",
+          "page": "govuk-nc-science",
+          "headStatus": "200",
+          "bytes": 281381
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5a806ebd40f0b62305b8b1fa/PRIMARY_national_curriculum_-_Science.pdf",
+          "page": "govuk-nc-science",
+          "headStatus": "200",
+          "bytes": 250526
+        },
+        {
+          "url": "https://assets.publishing.service.gov.uk/media/5da7291840f0b6598f806433/Secondary_national_curriculum_corrected_PDF.pdf",
+          "page": "govuk-nc-secondary",
+          "headStatus": "200",
+          "bytes": 2290116
+        }
+      ],
+      "bytesMeasuredTotal_allSixteenAttachments": 12196244,
+      "bytesMeasuredTotal_note": "Two of the 16 are already retrieved and carded; total includes them. The three combined framework/primary/secondary PDFs duplicate the per-subject text and should be excluded from the manifest to avoid duplication (choose per-subject PDFs).",
+      "estimatedPages_allSixteen": 1316,
+      "estimationBasis": "bytes-per-page ratio of the two retrieved PDFs (750460 bytes / 81 pages = 9265 bytes/page) applied to the HEAD-measured total; duplicates not removed.",
+      "estimatedWordsRange": [
+        329000,
+        592200
+      ],
+      "estimatedWords_basis": "assumed 250-450 words per page of DfE PoS layout (not measured); to be replaced by measured token counts at shard build."
+    },
+    "balance": {
+      "gradeBands": "KS1-2 first (two verified PDFs), then KS3-4; Reception/EYFS after EYFS PDFs are carded",
+      "domains": "mathematics, science first (verified); English next (largest, 1,068,791 bytes, glossary/appendices need passage check); foundation subjects last",
+      "languages": "en-GB only in wave 1; cy/gd/ga editions only ever from authority-published editions (none eligible yet)"
+    },
+    "rateLimits": {
+      "www.gov.uk / assets.publishing.service.gov.uk": "no published limit; robots.txt permits publications; plan: single worker, ≤ 1 request per 2 s, conditional requests with ETag, 30 s timeout, 5 MB file cap"
+    },
+    "byteBudget": {
+      "wave1CapBytes": 15000000,
+      "basis": "≈1.2× the HEAD-measured total of all 16 attachments"
+    },
+    "stopConditions": [
+      "any HTTP 403/429 or three consecutive 5xx from the host",
+      "robots.txt or OGL page digest differs from the card snapshot (re-card before continuing)",
+      "any retrieved PDF whose in-document notice is missing or names a licence other than OGL, or which contains unmarked third-party passages/figures → HOLD that item",
+      "PII detector hit on any item",
+      "byte budget exceeded",
+      "revocation or licence-change notice from DfE/TNA"
+    ]
+  },
+  "laterWaves": [
+    {
+      "wave": 2,
+      "priority": "P1",
+      "scope": "Oak Collection 2 via the Oak Curriculum API / bulk JSON — only after legal acceptance of the API T&Cs (2026-07-31), a per-asset licence manifest, brand-asset stripping and exclusion of sign-in-gated and exam-board-keyed content.",
+      "itemsEstimate": "≥ 18,023 lesson pages (LOWER BOUND: count of '/lessons/' URLs in the first 5,000,000 bytes of the teachers sitemap, truncated at the mission cap; the full sitemap is larger)",
+      "bytesEstimate": "unknown — bulk JSON sizes are not published; one lesson HTML page measured 543,851 bytes (mostly framework markup, not lesson text)",
+      "rateLimit": "1000 requests/hour/user standard (API limits page); bulk JSON per subject/phase reduces call volume",
+      "stopConditions": [
+        "API key revoked/expired",
+        "asset licence field missing or not OGL-compatible → HOLD item",
+        "share-alike asset encountered without propagation plan",
+        "trademark asset not stripped"
+      ]
+    },
+    {
+      "wave": 2,
+      "priority": "P1",
+      "scope": "Scotland E&Os + Benchmarks (English and Gaelic PDF sets) — after Education Scotland confirms OGL v3 applies to the PDFs and robots.txt resolves.",
+      "itemsEstimate": "E&Os: 1 all-areas PDF + 17 per-area English PDFs + 16 Gaelic PDFs listed on the index page; Benchmarks: ~37 PDF links listed (counted from page hrefs)",
+      "bytesEstimate": "E&Os all-areas PDF 2.27 MB (size stated on page); per-area PDFs 152 KB-692 KB (stated); two sampled: 467,386 + 333,202 bytes measured; Benchmarks sizes not stated",
+      "languages": "en-GB and gd as separate manifests"
+    },
+    {
+      "wave": 3,
+      "priority": "P1",
+      "scope": "Wales — statutory Codes (SWM Code en/cy measured 309,431 / 321,510 bytes; Progression Code 603 KB stated) after WG confirmation; Hwb AoLE guidance (6 areas × 2 languages; sampled HTML pages 121,627-140,532 bytes measured) only after an explicit Welsh Government grant that supersedes the Hwb Terms and Conditions, which prohibit commercial or business use of the website ('You must not to use our Website for any commercial or business purposes') — the six Hwb cards are suggested REJECTED absent that grant."
+    },
+    {
+      "wave": 4,
+      "priority": "P2",
+      "scope": "Northern Ireland (CCEA statutory curriculum en/ga; DE NI 2028 draft = evaluation/reference only) and Ireland (NCCA specifications en/ga) — blocked until outreach yields terms and retrievable access; no sizes can be estimated honestly (no page was retrievable)."
+    },
+    {
+      "wave": "never (as-is)",
+      "scope": "Oak Collection 1 (pre-2022-09-01): REJECTED for commercial training absent a separate written grant; DfE AI Content Store: HOLD until store terms exist; all exam-board materials: excluded by policy."
+    }
+  ],
+  "exclusionsByPolicy": [
+    "Exam-board papers, mark schemes, specifications: AQA, Edexcel/Pearson, OCR, Eduqas/WJEC, SQA, CCEA (qualifications), SEC (examinations.ie)",
+    "Copyrighted passages/exemplar texts inside curriculum documents (e.g. English appendices/glossary need passage check)",
+    "Answer keys / quiz answers (Oak quiz 'with answers' PDFs) — evaluation-only at most",
+    "Commercial publisher material; third-party media, logos, brand assets",
+    "Any asset whose rights are not granted at item level"
+  ],
+  "reviewRound2": {
+    "date": "2026-09-02T00:26:36Z",
+    "note": "counts: TRAINING_CANDIDATE 2 (both PDFs, parent-gated), HOLD 39, REJECTED 7; wave 1 remains NOT_APPROVED"
+  }
+}

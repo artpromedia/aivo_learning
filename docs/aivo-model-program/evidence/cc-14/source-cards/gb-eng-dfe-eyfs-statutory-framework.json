@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-eng-dfe-eyfs-statutory-framework",
+  "version": "2026-09-01",
+  "level": "document",
+  "title": "Early years foundation stage (EYFS) statutory framework — editions taking effect 1 September 2026 (GOV.UK publication page; separate framework from the national curriculum)",
+  "authority": {
+    "name": "Department for Education (England)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Crown copyright — Department for Education (England)",
+  "jurisdictionPath": [
+    "GB",
+    "GB-ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.gov.uk/government/publications/early-years-foundation-stage-framework--2",
+  "assetUrl": "https://www.gov.uk/government/publications/early-years-foundation-stage-framework--2",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:25Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gov.uk/government/publications/early-years-foundation-stage-framework--2",
+    "contentSha256": "fea7e2a9ea5d6e1b9180d47b30c8b565d6fdcfd5bf5ef3d1bc46f490e5d8b294",
+    "contentLength": 98545,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/govuk-eyfs",
+      "sha256": "fea7e2a9ea5d6e1b9180d47b30c8b565d6fdcfd5bf5ef3d1bc46f490e5d8b294"
+    },
+    "etag": "W/\"fea7e2a9ea5d6e1b9180d47b30c8b565\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.gov.uk/robots.txt",
+      "snapshotSha256": "459835d29527b9c00f00f6af00f45c73a909af1944e81fefa153f585e1857305",
+      "note": "GOV.UK robots.txt (2026-08-27) disallows only /*/print$ and /search/all*; no AI-specific restriction on publications. termsEffectiveFrom = printed 'Published 31 March 2014 Last updated 1 September 2026' on the OGL-footered publication page revision retrieved (the framework's statutory date coincides but is NOT the basis; the fetch date is not the basis either). termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+    },
+    "termsEffectiveFrom": "2026-09-01"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OGL v3 exemptions carried at item level: departmental/public-sector logos, crests and the Royal Arms; third-party rights the Information Provider is not authorised to license; trade marks and design rights; personal data (OGL v3 'Exemptions').",
+      "scope": "all pages/attachments: logos, crests, third-party-marked material",
+      "status": "excluded"
+    },
+    {
+      "description": "Attached framework PDFs (childminders; group and school-based providers; early years qualification requirements) not retrieved; third-party content not verified",
+      "scope": "attachments",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ie-doe-govie-department-of-education",
+  "version": "edition-unverified-2026-09-01",
+  "level": "collection",
+  "title": "Department of Education (Ireland) on gov.ie — circulars and curriculum policy publications — UNRETRIEVED: HTTP 403 'Request blocked' (CloudFront/AWS WAF) on 2026-09-01; gov.ie copyright/PSI pages also 403",
+  "authority": {
+    "name": "Department of Education (Ireland)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Not established — gov.ie copyright and re-use pages unretrieved (HTTP 403)",
+  "jurisdictionPath": [
+    "IE"
+  ],
+  "language": "en-IE",
+  "additionalLanguages": [
+    "ga"
+  ],
+  "sourceUrl": "https://www.gov.ie/en/organisation/department-of-education/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:25:31Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.gov.ie/en/organisation/department-of-education/",
+    "contentSha256": "002cbe7abf964570110161c7e9a8d30a7b72ffc83e47cca20000cdb012f2450b",
+    "contentLength": 919,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/govie-doe",
+      "sha256": "002cbe7abf964570110161c7e9a8d30a7b72ffc83e47cca20000cdb012f2450b"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "UNRETRIEVED — www.gov.ie/en/help/9debb-copyright/ answered HTTP 403 (CloudFront 'Request blocked'); the snapshot digest is of the 919-byte block page, not of licence text",
+    "url": "https://www.gov.ie/en/help/9debb-copyright/",
+    "snapshot": {
+      "sha256": "8f7eba31f4350de82ef3011ca53afe0c618a948779c8664f9a0e808d4b0ac3fa",
+      "retrievedAtUtc": "2026-09-01T22:25:28Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/govie-copyright",
+        "sha256": "8f7eba31f4350de82ef3011ca53afe0c618a948779c8664f9a0e808d4b0ac3fa"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.gov.ie/robots.txt",
+      "note": "www.gov.ie/robots.txt answered HTTP 403 'Request blocked' (CloudFront / AWS WAF) on 2026-09-01; retrieval permissions cannot be established from this environment. Context only (NOT applicable to these pages): the data.gov.ie Open Data Licence page (retrieved HTTP 200, sha256 fcd568a943c84d15a350379f1069781eb706df54cc35faac68ff9d5cb33aec5d) states datasets on data.gov.ie use the Creative Commons Attribution (CC BY 4.0) licence 'at a minimum' — that licence covers data.gov.ie datasets, not Department of Education publications or NCCA specifications, and must not be read as a wrapper licence for them."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Third-party content in Department publications unknown (pages unretrieved)",
+      "scope": "all",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:52:19Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

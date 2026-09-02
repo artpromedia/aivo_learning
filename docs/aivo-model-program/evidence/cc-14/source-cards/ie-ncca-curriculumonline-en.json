@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ie-ncca-curriculumonline-en",
+  "version": "edition-unverified-2026-09-01",
+  "level": "collection",
+  "title": "curriculumonline.ie — NCCA curriculum specifications (Primary Curriculum, Junior Cycle, Senior Cycle; English) — UNRETRIEVED: HTTP 403 Cloudflare challenge on 2026-09-01; editions could not be enumerated",
+  "authority": {
+    "name": "National Council for Curriculum and Assessment (Ireland)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Not established — ncca.ie and curriculumonline.ie terms pages unretrieved (HTTP 403 Cloudflare JavaScript challenge)",
+  "jurisdictionPath": [
+    "IE"
+  ],
+  "language": "en-IE",
+  "sourceUrl": "https://www.curriculumonline.ie/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:25:27Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.curriculumonline.ie/",
+    "contentSha256": "f27c37f865564a8ab32eecb01ba123a4a216695b0d7c4d8d40399cad1cbb9fef",
+    "contentLength": 5520,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/curriculumonline-home",
+      "sha256": "f27c37f865564a8ab32eecb01ba123a4a216695b0d7c4d8d40399cad1cbb9fef"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "UNRETRIEVED — ncca.ie/en/terms-and-conditions/ answered HTTP 403 with a Cloudflare JavaScript challenge page (not circumvented); the snapshot digest is of the challenge page, not of licence text",
+    "url": "https://ncca.ie/en/terms-and-conditions/",
+    "snapshot": {
+      "sha256": "d4e36054eaedd43e10641da16a48aed4e82e02bebd3f4ade1b88c16f90469316",
+      "retrievedAtUtc": "2026-09-01T22:25:26Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ncca-terms",
+        "sha256": "d4e36054eaedd43e10641da16a48aed4e82e02bebd3f4ade1b88c16f90469316"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.curriculumonline.ie/robots.txt",
+      "snapshotSha256": "2d7e6188e061d08b0df9c7ab2e262864d928a3de98de13856eebf68d59e840d0",
+      "note": "curriculumonline.ie/robots.txt (HTTP 200) disallows only /cmsctx/ and /admin, but every content page answered HTTP 403 with a Cloudflare JavaScript challenge on 2026-09-01; not circumvented. Automated retrieval is de facto refused."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State Examinations Commission (examinations.ie) Junior/Leaving Certificate examination papers, marking schemes and Chief Examiner reports are excluded by policy (site also answered HTTP 403 on 2026-09-01)",
+      "scope": "examinations.ie",
+      "status": "excluded"
+    },
+    {
+      "description": "Third-party content in NCCA specifications/toolkits unknown (pages unretrieved)",
+      "scope": "all",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:52:19Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

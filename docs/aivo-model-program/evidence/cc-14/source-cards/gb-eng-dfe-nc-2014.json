@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-eng-dfe-nc-2014",
+  "version": "2014-09-01",
+  "level": "collection",
+  "title": "National curriculum in England — GOV.UK collection (statutory programmes of study, key stages 1–4; collection page last updated 16 July 2014)",
+  "authority": {
+    "name": "Department for Education (England)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Crown copyright — Department for Education (England)",
+  "jurisdictionPath": [
+    "GB",
+    "GB-ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.gov.uk/government/collections/national-curriculum",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:24:50Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gov.uk/government/collections/national-curriculum",
+    "contentSha256": "f3e09f7af657d8bdd7f18e8f71798cc42a1d3662e840183450384f705f50fe5b",
+    "contentLength": 88777,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-collection",
+      "sha256": "f3e09f7af657d8bdd7f18e8f71798cc42a1d3662e840183450384f705f50fe5b"
+    },
+    "etag": "W/\"f3e09f7af657d8bdd7f18e8f71798cc4\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.gov.uk/robots.txt",
+      "snapshotSha256": "459835d29527b9c00f00f6af00f45c73a909af1944e81fefa153f585e1857305",
+      "note": "GOV.UK robots.txt (2026-08-27) disallows only /*/print$ and /search/all*; no AI-specific restriction on publications. Collection page footer: 'All content is available under the Open Government Licence v3.0, except where otherwise stated © Crown copyright — Published 14 October 2013 Last updated 16 July 2014'. termsEffectiveFrom = that printed 'Last updated' date of the OGL-footered page revision retrieved (basis documented in verification.md; not the curriculum's statutory date). Descendant rule (§3): 17 known descendant cards — 15 publication-page cards HOLD (third_party.unresolved: 14 of 16 PDF attachments unverified) and 2 PDF cards TRAINING_CANDIDATE — so this collection is HOLD and cannot be granted until each page card is decided or excluded by id. Page digest is volatile: raw sha256 f3e09f7af657d8bdd7f18e8f71798cc42a1d3662e840183450384f705f50fe5b on 2026-09-01 and 5c29f5af20e9f2f05a08787c16efca2d4e6902efef9fb9e062813a389348a568 on 2026-09-02 at the same length (GOV.UK weak ETag = digest prefix); normalised-text digest 16ca585ce7f88b57e290f871f5f9fba7e785a8c578aee66c38d332a325dc1b59 is identical across both fetches (method: retrieval-log.json derivedTextSnapshot)."
+    },
+    "termsEffectiveFrom": "2014-07-16"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OGL v3 exemptions carried at item level: departmental/public-sector logos, crests and the Royal Arms; third-party rights the Information Provider is not authorised to license; trade marks and design rights; personal data (OGL v3 'Exemptions').",
+      "scope": "all pages/attachments: logos, crests, third-party-marked material",
+      "status": "excluded"
+    },
+    {
+      "description": "Descendant rule (TRAINING_SOURCE_CARD.md §3): 15 of the 17 known descendant cards are HOLD_RIGHTS_UNCLEAR because 14 of the 16 PDF attachments published under this collection were not retrieved/verified (third-party passages, figures and exemplars inside them are unverified). The collection-level OGL v3 footer does not cover attachments nobody has verified; the collection cannot be granted until every listed descendant is decided or excluded by id (excludedSourceIds on the rights record).",
+      "scope": "unverified descendants (by id): gb-eng-dfe-nc-2014-art-and-design-pos, gb-eng-dfe-nc-2014-citizenship-pos, gb-eng-dfe-nc-2014-computing-pos, gb-eng-dfe-nc-2014-design-and-technology-pos, gb-eng-dfe-nc-2014-english-pos, gb-eng-dfe-nc-2014-framework-ks1-4, gb-eng-dfe-nc-2014-geography-pos, gb-eng-dfe-nc-2014-history-pos, gb-eng-dfe-nc-2014-languages-pos, gb-eng-dfe-nc-2014-maths-pos, gb-eng-dfe-nc-2014-music-pos, gb-eng-dfe-nc-2014-physical-education-pos, gb-eng-dfe-nc-2014-primary-ks1-2, gb-eng-dfe-nc-2014-science-pos, gb-eng-dfe-nc-2014-secondary-ks3-4; verified descendants: gb-eng-dfe-nc-2014-maths-ks1-2-pdf, gb-eng-dfe-nc-2014-science-ks1-2-pdf",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}
