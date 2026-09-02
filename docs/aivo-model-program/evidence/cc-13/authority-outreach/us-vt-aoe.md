@@ -1,6 +1,6 @@
 # Authority outreach packet — Vermont Agency of Education (`us-vt-aoe`)
 
-**Status:** DRAFT — not sent. Discovery mission CC-13, generated 2026-09-01T22:54:35Z. No approval or grant is implied.
+**Status:** DRAFT — not sent. Discovery mission CC-13, generated 2026-09-02T01:41:05Z. No approval or grant is implied.
 
 ## What AIVO retrieved (evidence)
 - Source card: `us-vt-aoe-standards-portal` (suggested `REJECTED`)
@@ -19,6 +19,7 @@
 7. **Jurisdiction / governing law** — and confirmation of the authority's ownership of the text (vs. embedded national frameworks such as CCSS/NGSS/CSTA/NCAS/SHAPE/C3/WIDA/ACTFL/Jump$tart, which AIVO will license separately).
 8. **Automated access** — permission for a low-rate fetcher (identified User-Agent, ≤ 1 req/3 s) or delivery of an official bulk copy; robots.txt/content-signal exceptions where applicable.
 9. **Third-party content** — identification of contractor/vendor-authored passages, exemplar texts, images, assessment items to exclude.
+10. **Officially supplied translated editions** — list of languages/editions the authority publishes (e.g., Spanish), who holds the translation rights (authority, county office, contractor), and whether the same grant covers them; AIVO cards each translation as its own (source, edition, language) card.
 
 ## Intended uses
 - Reference/RAG grounding of standards codes and statements for learners in this jurisdiction (curriculum sync — separate from training rights).

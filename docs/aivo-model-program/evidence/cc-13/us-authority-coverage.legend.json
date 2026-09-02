@@ -18,6 +18,16 @@
  },
  "national_framework_card_id": "the shared national framework card that would also need a grant for that subject family (ela/math only when the page evidences CCSS)",
  "grades": "K-12 = US-K12 grade scheme; per-subject grade spans UNVERIFIED",
- "languages": "en-US; CA adds 'es' because the CDE page lists Spanish-language ELA standards PDFs",
+ "languages": "en-US from the CC-12 graph; '|es' is added ONLY where an official full translated edition of the standards is evidenced (LA ela/math: 'Spanish Translation' PDFs linked on the fetched LDOE page). CA's Spanish PDFs are parent overviews (parent_overview_*_es.pdf), not editions of the standards \u2014 corrected on 2026-09-02",
+ "official_translation_evidence": {
+  "NOT_ENUMERATED": "officially supplied translated editions were NOT enumerated for this authority/subject in this wave \u2014 documented scope gap (authority-graph-gaps.json \u2192 scopeGaps.official-translated-editions), HOLD",
+  "ES_OFFICIAL_TRANSLATION_PDF_LINKED": "an official '(Spanish Translation)' PDF of the standards is linked on the fetched authority page (HEAD-checked; fetch-log headOnlyAssets); not carded",
+  "ES_PARENT_OVERVIEW_ONLY": "the fetched authority page lists Spanish parent-overview PDFs of the standards, not a translated edition of the standards",
+  "ES_PARENT_OVERVIEW_ONLY+SDCOE_CCSS_EN_ESPANOL": "as above, plus the CCSSO/CDE-permitted 'Common Core en Espa\u00f1ol' translation managed by the San Diego County Office of Education (fetch key tr-ccss-espanol-sdcoe; translation by a county office, licence not fetched; not carded)",
+  "SDCOE_CCSS_EN_ESPANOL_PERMITTED_TRANSLATION": "CCSSO and CDE granted permission for the SDCOE Spanish translation of the CCSS (tr-ccss-espanol-sdcoe); the translation's own public-licence page was not fetched",
+  "ES_DISTINCT_STANDARD_SLAR_TEKS": "Texas 'Spanish language arts and reading TEKS, Adopted 2017' is a distinct Spanish-language standard, not a translation (tr-tx-tea-elar)",
+  "UNRETRIEVED_TLS": "authority host unreachable through the egress proxy (TLS); translations known to be published there could not be verified",
+  "UNRETRIEVED_HTTP_202": "authority site answered a bot challenge; nothing verified"
+ },
  "adoption_date": "UNVERIFIED unless the fetched page states an adoption/approval statement (then the statement is repeated verbatim-derived)"
 }

@@ -17,6 +17,7 @@
     "retrieval:us-ccss-2010-ela-ada-pdf"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/789ceff56b51d4f60aa93cfa840e2c695fd8d54309cda0484c3b1c4611f32724",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/789ceff56b51d4f60aa93cfa840e2c695fd8d54309cda0484c3b1c4611f32724",
    "notes": [
     "single-document retrieval (application/pdf, 2,691,685 bytes, ETag \"291265-605e19bf9e92a\", Last-Modified 2023-09-21); text streams are font-embedded so no verbatim copyright notice could be extracted offline; the Math PDF and the two non-ADA PDFs were HEAD-checked only (see fetch-log)"
@@ -35,6 +36,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b57344609ae02ba923a7d4b5c4a126682a31f6cb0e493145b111f0e434759fc5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b57344609ae02ba923a7d4b5c4a126682a31f6cb0e493145b111f0e434759fc5",
    "notes": [
     "learning.ccsso.org page HTTP 404"
@@ -51,9 +53,11 @@
    "retrievalOutcome": "RETRIEVED",
    "operativeQuote": "English Language Arts Standards English Language Arts Standards (ADA Compliant) Mathematics Standards Mathematics Standards (ADA Compliant) © 2026 Common Core State Standards Initiative Common Core State Standards",
    "roles": [
+    "licence-snapshot",
     "retrieval:us-ccss-2010"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2ad9cd23655b052ea6a0687106e5efebbb141ffa1084d4f1ba1e7e6cd6bb636e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2ad9cd23655b052ea6a0687106e5efebbb141ffa1084d4f1ba1e7e6cd6bb636e",
    "notes": [
     "corestandards.org home page (WordPress, '© 2026 Common Core State Standards Initiative') links four PDF editions uploaded 2023-09-21; thecorestandards.org (named by CT SDE as the 'NEW NATIONAL COMMON CORE STANDARDS WEBSITE') answers HTTP 403 (Cloudflare challenge) to every page and its robots.txt declares Content-Signal ai-train=no"
@@ -72,6 +76,7 @@
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/09c9877710714481c59c8f11d7b6e440367a04ea02ad6c784f9e0a71f8a55132",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/09c9877710714481c59c8f11d7b6e440367a04ea02ad6c784f9e0a71f8a55132",
    "notes": [
     "HTTP 404 on corestandards.org"
@@ -92,6 +97,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7ef9ca5668105e619daedff0fe33502daf81f63434afa6788d77effa5048c476",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7ef9ca5668105e619daedff0fe33502daf81f63434afa6788d77effa5048c476"
   },
   "ccss-corestandards-terms": {
@@ -107,6 +113,7 @@
     "terms-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/5367e2304d25268261286d7878400fc350cca056fe1049d3fb0b2dc939e3da8d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/5367e2304d25268261286d7878400fc350cca056fe1049d3fb0b2dc939e3da8d",
    "notes": [
     "HTTP 404 on corestandards.org"
@@ -125,6 +132,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7d04f7431bbfa41a04bcc7e6b98b9de0d919756c4c671c5785c99fff45f16402",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7d04f7431bbfa41a04bcc7e6b98b9de0d919756c4c671c5785c99fff45f16402"
   },
   "ccss-csp-api-terms": {
@@ -142,6 +150,7 @@
     "retrieval:us-ccss-csp-api-2010"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3b2fb34d8c3b90875e23c37c854fa79e0b510c01fef3603c1646e732544eafaa",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3b2fb34d8c3b90875e23c37c854fa79e0b510c01fef3603c1646e732544eafaa",
    "notes": [
     "commonstandardsproject.com landing page is a JavaScript shell (77 characters of text); the CC BY 3.0 US claim is recorded from the vendored API payloads in the repository, not from a retrieved terms page"
@@ -160,6 +169,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c7595ada32c9913cec4ddd19d03c6669df43e22e26b693205760e63121a4580c",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c7595ada32c9913cec4ddd19d03c6669df43e22e26b693205760e63121a4580c"
   },
   "ccss-public-license": {
@@ -175,6 +185,7 @@
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2bfbe08357631b25b59b346aa3632bec5050abef4a42b4850ca2ffb33e34063c",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2bfbe08357631b25b59b346aa3632bec5050abef4a42b4850ca2ffb33e34063c",
    "notes": [
     "first attempt, HTTP 403"
@@ -191,10 +202,10 @@
    "retrievalOutcome": "UNRETRIEVED",
    "operativeQuote": "Just a moment... Enable JavaScript and cookies to continue",
    "roles": [
-    "licence-snapshot",
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/74de3d4792a40cf5f02aa0333af9816cdbc23b9e3f1874e0102c3abd25457e09",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/74de3d4792a40cf5f02aa0333af9816cdbc23b9e3f1874e0102c3abd25457e09",
    "notes": [
     "HTTP 403 Cloudflare 'Just a moment...' challenge (cf-mitigated: challenge); licence text not retrieved"
@@ -213,6 +224,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/627920b648e4700b15b4edc6e17a856a9993fad61c9aea62be252a820556adc2",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/627920b648e4700b15b4edc6e17a856a9993fad61c9aea62be252a820556adc2"
   },
   "ccss-terms-of-use": {
@@ -228,6 +240,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ead9d04da51f984eec608b30f09c645333104668b38c23322723083f94130e25",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ead9d04da51f984eec608b30f09c645333104668b38c23322723083f94130e25"
   },
   "ccss-terms-of-use-ua": {
@@ -243,6 +256,7 @@
     "terms-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/01afcb2d341c36ede050f3cbc7af02106499bc7d982fa7e021893dabe8647af2",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/01afcb2d341c36ede050f3cbc7af02106499bc7d982fa7e021893dabe8647af2",
    "notes": [
     "HTTP 403 Cloudflare challenge"
@@ -261,6 +275,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6ca0bc4f655fed3946dd78b35ffef9fe88df1a16ed9cc9ae280981affbcf5cbc",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6ca0bc4f655fed3946dd78b35ffef9fe88df1a16ed9cc9ae280981affbcf5cbc",
    "notes": [
     "PDF attempt"
@@ -279,6 +294,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d1cfd38543f9e238e35fc83fb898ac5cd5f8773a0e65e256ef4361d7d0bb419d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d1cfd38543f9e238e35fc83fb898ac5cd5f8773a0e65e256ef4361d7d0bb419d"
   },
   "ngss-home-ua": {
@@ -294,6 +310,7 @@
     "retrieval:us-ngss-2013"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e020d5b54b34477cd526d40f1cddc2454bf321280ecee81bfc4b08a33a77503d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e020d5b54b34477cd526d40f1cddc2454bf321280ecee81bfc4b08a33a77503d",
    "notes": [
     "HTTP 202 + meta-refresh to /.well-known/sgcaptcha/ (Imperva) on every attempt: /, /terms-use, /trademark-and-copyright, /search-standards, /robots.txt, /sites/default/files/AllDCI.pdf; also with a browser-like User-Agent"
@@ -312,6 +329,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/38c1a31a71d6901222294a461d6f49d5b1f63a36192f94e5f12b6c81165e83fd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/38c1a31a71d6901222294a461d6f49d5b1f63a36192f94e5f12b6c81165e83fd",
    "notes": [
     "bare-host attempt"
@@ -330,6 +348,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c49317bc23f71d118e054ebd71b0b8e3b69f8ab3e69f203aafb6526e2f63cf44",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c49317bc23f71d118e054ebd71b0b8e3b69f8ab3e69f203aafb6526e2f63cf44",
    "notes": [
     "NSTA NGSS hub attempt (HTTP 403)"
@@ -348,6 +367,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/bcef739b7f08d3ff10e8450a1b16fc3031f452fc4cf7fb7c6aa6b760bfbb684d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/bcef739b7f08d3ff10e8450a1b16fc3031f452fc4cf7fb7c6aa6b760bfbb684d"
   },
   "ngss-robots-ua": {
@@ -363,6 +383,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f6f2422043f2771765a2653ae579efd3d0f72a09e74f8e226f5007fcc63dea59",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f6f2422043f2771765a2653ae579efd3d0f72a09e74f8e226f5007fcc63dea59"
   },
   "ngss-standards-topic": {
@@ -378,6 +399,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2ad80764c826273f60aad70b09fb804917ca2ba2ac0ac44514dd172cbe32ecb8",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2ad80764c826273f60aad70b09fb804917ca2ba2ac0ac44514dd172cbe32ecb8"
   },
   "ngss-terms-of-use": {
@@ -393,6 +415,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/22191c6da738e6be706a8ed32b65fa7f665a578a8422787155b770392d4c60dc",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/22191c6da738e6be706a8ed32b65fa7f665a578a8422787155b770392d4c60dc"
   },
   "ngss-terms-of-use-ua": {
@@ -409,6 +432,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/058a16ff5527ecb4f4908c6de94bbb74d8f06add57a531ebae213170f30309d2",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/058a16ff5527ecb4f4908c6de94bbb74d8f06add57a531ebae213170f30309d2",
    "notes": [
     "terms page attempt"
@@ -427,6 +451,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4ecb0bce52e6281b96c095ff91386b54ee507f48e38fbd9d86b530f600b6499e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4ecb0bce52e6281b96c095ff91386b54ee507f48e38fbd9d86b530f600b6499e"
   },
   "ngss-trademark-copyright-ua": {
@@ -442,6 +467,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f957175e8290429845f97cc12b2559f01e9ccfc5ca888f189a205497a68ef9ef",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f957175e8290429845f97cc12b2559f01e9ccfc5ca888f189a205497a68ef9ef",
    "notes": [
     "trademark/copyright page attempt"

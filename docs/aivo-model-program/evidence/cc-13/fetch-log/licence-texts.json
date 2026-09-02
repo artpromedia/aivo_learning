@@ -16,6 +16,7 @@
     "licence-snapshot"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/69274f67745f7425294e4c3ff8e7698258df8525c4099d3856b2d85e4b90c394",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/69274f67745f7425294e4c3ff8e7698258df8525c4099d3856b2d85e4b90c394"
   },
   "lic-cc-by-4.0": {
@@ -32,6 +33,7 @@
     "licence-snapshot"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333"
   },
   "lic-cc-by-nc-3.0": {
@@ -48,6 +50,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a4b64c1e6792e305e3a179156e49b332319d67c2f24c9cc603889df22538db37",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a4b64c1e6792e305e3a179156e49b332319d67c2f24c9cc603889df22538db37"
   },
   "lic-cc-by-nc-4.0": {
@@ -64,6 +67,7 @@
     "licence-snapshot"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f4048cdd87e96bb2d08efc2a2dc1a5824a759123959a404edbce3dade336f5fe",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f4048cdd87e96bb2d08efc2a2dc1a5824a759123959a404edbce3dade336f5fe"
   },
   "lic-cc-by-nc-sa-3.0": {
@@ -80,6 +84,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/bb28d465e14eb35a3db774f0a9e40cba6ac4fa8f8b379eb3be92bc03a32f86c7",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/bb28d465e14eb35a3db774f0a9e40cba6ac4fa8f8b379eb3be92bc03a32f86c7"
   },
   "lic-cc-by-nc-sa-4.0": {
@@ -96,6 +101,7 @@
     "licence-snapshot"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27"
   },
   "lic-cc-by-nd-4.0": {
@@ -112,6 +118,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1b251c189664746ec46198b31fcf711db366c07e3271305c5f4fcdbb067b6e9f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1b251c189664746ec46198b31fcf711db366c07e3271305c5f4fcdbb067b6e9f"
   },
   "lic-cc-by-sa-4.0": {
@@ -128,6 +135,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246"
   },
   "lic-cc-robots": {
@@ -144,6 +152,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d7a6362bab284aaa0b08d19dcbd455a2054914002c9859e14061e15e071f4705",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d7a6362bab284aaa0b08d19dcbd455a2054914002c9859e14061e15e071f4705"
   },
   "lic-cc0-1.0": {
@@ -160,6 +169,7 @@
     "licence-snapshot"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/001e3d1c905c18b1d034b34200cc952026abb38457c2294c23eaef7f6bda64df",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/001e3d1c905c18b1d034b34200cc952026abb38457c2294c23eaef7f6bda64df"
   }
  }

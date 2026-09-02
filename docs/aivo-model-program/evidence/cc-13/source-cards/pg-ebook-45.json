@@ -1,9 +1,9 @@
 {
   "cardContractVersion": "1.0.0",
   "sourceId": "pg-ebook-45",
-  "version": "pg-45-release-2008-06-27",
+  "version": "pg-45-text-2025-04-29",
   "level": "page_or_item",
-  "title": "Project Gutenberg #45: Anne of Green Gables — Montgomery, L. M. (Lucy Maud), 1874-1942 (bibrec 'Copyright': Public domain in the USA.; LoC class: PZ: Language and Literatures: Juvenile belles lettres; reading level: Reading ease score: 81.8 (6th grade). Easy to read.)",
+  "title": "Project Gutenberg #45: Anne of Green Gables — Montgomery, L. M. (Lucy Maud), 1874-1942 (bibrec 'Copyright': Public domain in the USA.; last update Apr 29, 2025; LoC: PZ: Language and Literatures: Juvenile belles lettres; reading ease 81.8 (6th grade)) — fingerprint: sha256 of pg45.txt as retrieved 2026-09-02, 606,693 B raw incl. PG boilerplate; a differing digest or a later bibrec 'Last Update' at acquisition = new card revision",
   "authority": {
     "name": "Project Gutenberg Literary Archive Foundation",
     "kind": "nonprofit_organization"
@@ -13,28 +13,29 @@
     "US"
   ],
   "language": "en",
-  "sourceUrl": "https://www.gutenberg.org/policy/permission.html",
+  "sourceUrl": "https://www.gutenberg.org/ebooks/45",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-01T22:34:57Z",
+    "retrievedAtUtc": "2026-09-02T01:38:43Z",
     "httpStatus": 200,
-    "finalUrl": "https://www.gutenberg.org/ebooks/45",
-    "contentSha256": "a9750075b0aecb410db73efa86d98d18453e8650332a8df3b1f2cc4cb9a58323",
-    "contentLength": 24281,
+    "finalUrl": "https://www.gutenberg.org/cache/epub/45/pg45.txt",
+    "contentSha256": "89a5e9fb2e0bb44562a969785385366f94e1da736aebee7d9cdf459eb0b5f9f6",
+    "contentLength": 606693,
     "evidenceObjectRef": {
-      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/a9750075b0aecb410db73efa86d98d18453e8650332a8df3b1f2cc4cb9a58323",
-      "sha256": "a9750075b0aecb410db73efa86d98d18453e8650332a8df3b1f2cc4cb9a58323"
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/89a5e9fb2e0bb44562a969785385366f94e1da736aebee7d9cdf459eb0b5f9f6",
+      "sha256": "89a5e9fb2e0bb44562a969785385366f94e1da736aebee7d9cdf459eb0b5f9f6"
     },
-    "mediaType": "text/html;charset=utf-8"
+    "lastModified": "Tue, 01 Sep 2026 07:43:12 GMT",
+    "mediaType": "text/plain; charset=utf-8"
   },
   "licence": {
     "identifier": "public-domain",
-    "name": "Bibliographic record copyright status: 'Public domain in the USA.' (release date Jun 27, 2008; last update Apr 29, 2025); US publication-date basis to be re-checked against the PG catalog 'Rights' field at acquisition",
+    "name": "Bibrec 2026-09-02 (sha256 0ea7ddbcdacd…): 'Copyright: Public domain in the USA.'; release 2008-06-27; last update 2025-04-29; contentSha256 = raw canonical UTF-8 text file (PG boilerplate included, stripped at acquisition); PD basis re-checked against pg_",
     "url": "https://www.gutenberg.org/policy/permission.html",
     "snapshot": {
       "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
       "retrievedAtUtc": "2026-09-01T22:27:02Z",
       "evidenceObjectRef": {
-        "uri": "s3://aivo-rights-evidence/cc-13/licence/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
         "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11"
       }
     },
@@ -47,7 +48,7 @@
     "trademarkRestrictions": "does_not_apply",
     "robotsOrApiTerms": {
       "status": "does_not_apply",
-      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain",
+      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain. Discovery fingerprints (2026-09-02) were 30 single-file fetches at ≤ 1 request / 3 s, one pass, identified User-Agent",
       "url": "https://www.gutenberg.org/robots.txt",
       "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973"
     },
@@ -60,7 +61,7 @@
   },
   "thirdPartyExclusions": [
     {
-      "description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate",
+      "description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate. The card's contentSha256 fingerprints the RAW file (boilerplate included); the acquisition ledger must record the raw digest (manifest provenance.contentSha256) and the stripped-payload digest separately",
       "scope": "header/footer per ebook",
       "licenceIdentifier": "custom-terms",
       "status": "excluded"
@@ -68,7 +69,7 @@
   ],
   "automation": {
     "extractor": "cc13-discovery-extractor/1",
-    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
     "discoveredBy": "CC-13",
     "suggestedClassification": "TRAINING_CANDIDATE",
     "issues": [
@@ -77,7 +78,7 @@
   },
   "review": {},
   "decisions": [],
-  "assetUrl": "https://www.gutenberg.org/ebooks/45",
+  "assetUrl": "https://www.gutenberg.org/cache/epub/45/pg45.txt",
   "parentSourceId": "pg-public-domain-k12-literature",
-  "parentVersion": "2026-09-01"
+  "parentVersion": "2026-09-02"
 }

@@ -1,6 +1,6 @@
 # Authority outreach packet — California Department of Education (`us-ca-cde`)
 
-**Status:** DRAFT — not sent. Discovery mission CC-13, generated 2026-09-01T22:54:35Z. No approval or grant is implied.
+**Status:** DRAFT — not sent. Discovery mission CC-13, generated 2026-09-02T01:41:05Z. No approval or grant is implied.
 
 ## What AIVO retrieved (evidence)
 - Source card: `us-ca-cde-standards-portal` (suggested `HOLD_RIGHTS_UNCLEAR`)
@@ -10,7 +10,7 @@
 - Blocker summary: no licence stated; state copyright; explicit grant required; embedded national frameworks / third-party items unresolved
 
 ## Requested grant scope (all items must be answered in writing)
-1. **Commercial model training** on the authority's standards text and official supporting documents — yes/no, and for which exact editions/versions (list): CCSS for ELA adopted August 2010 (modified March 2013 publication version); Spanish PDFs published, CCSS for Mathematics adopted August 2010, modified January 2013 (April 2014 electronic version), California Next Generation Science Standards (page heading), Physical Education Model Content Standards adopted Jan 2005.
+1. **Commercial model training** on the authority's standards text and official supporting documents — yes/no, and for which exact editions/versions (list): CCSS for ELA adopted August 2010 (modified March 2013 publication version); Spanish parent-overview PDFs listed (not a translated edition), CCSS for Mathematics adopted August 2010, modified January 2013 (April 2014 electronic version), California Next Generation Science Standards (page heading), Physical Education Model Content Standards adopted Jan 2005.
 2. **Adaptation / derived weights** — permission to create and retain model weights derived in part from the licensed text; whether outputs may be distributed commercially.
 3. **Evaluation use** — permission to build private, training-excluded evaluation items from the text.
 4. **Storage / retention** — retention period for raw and derived copies; deletion obligations on revocation.
@@ -19,6 +19,7 @@
 7. **Jurisdiction / governing law** — and confirmation of the authority's ownership of the text (vs. embedded national frameworks such as CCSS/NGSS/CSTA/NCAS/SHAPE/C3/WIDA/ACTFL/Jump$tart, which AIVO will license separately).
 8. **Automated access** — permission for a low-rate fetcher (identified User-Agent, ≤ 1 req/3 s) or delivery of an official bulk copy; robots.txt/content-signal exceptions where applicable.
 9. **Third-party content** — identification of contractor/vendor-authored passages, exemplar texts, images, assessment items to exclude.
+10. **Officially supplied translated editions** — list of languages/editions the authority publishes (e.g., Spanish), who holds the translation rights (authority, county office, contractor), and whether the same grant covers them; AIVO cards each translation as its own (source, edition, language) card.
 
 ## Intended uses
 - Reference/RAG grounding of standards codes and statements for learners in this jurisdiction (curriculum sync — separate from training rights).

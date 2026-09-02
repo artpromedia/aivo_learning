@@ -17,6 +17,7 @@
     "retrieval:cdc-health-education-materials"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4238d8179e7c53a2dbb82d10751d2b272be5aa2bf7c9ccc455333ab0674b6a8b",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4238d8179e7c53a2dbb82d10751d2b272be5aa2bf7c9ccc455333ab0674b6a8b"
   },
   "fed-cdc-robots": {
@@ -34,6 +35,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2837016c20845bf0f86ecfad68dbb4d37993338ee4584abd502087da48ea5ca7",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2837016c20845bf0f86ecfad68dbb4d37993338ee4584abd502087da48ea5ca7"
   },
   "fed-census-policies": {
@@ -49,6 +51,7 @@
     "terms-page"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/5e67200634c798be4b20e668e015603774d0ceed62c958169b8a591f19d70893",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/5e67200634c798be4b20e668e015603774d0ceed62c958169b8a591f19d70893"
   },
   "fed-census-sis": {
@@ -64,6 +67,7 @@
     "retrieval:census-statistics-in-schools"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f8cd4aadf93eefbe32ecb68bba54620b0f5b9e49f389966d1bea1e4a5e744017",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f8cd4aadf93eefbe32ecb68bba54620b0f5b9e49f389966d1bea1e4a5e744017"
   },
   "fed-copyright-gov-circ1": {
@@ -81,6 +85,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a37450360b4b440cb10ccfd9ce37cb92ea8193884c5700948df942aa1c62920f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a37450360b4b440cb10ccfd9ce37cb92ea8193884c5700948df942aa1c62920f",
    "notes": [
     "fetched for context; no card (403 or no K-12 instructional corpus identified)"
@@ -101,6 +106,7 @@
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
    "notes": [
     "HTTP 404 (old URL)"
@@ -123,6 +129,7 @@
     "retrieval:us-ed-gov-website-content"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4"
   },
   "fed-ed-notices": {
@@ -140,6 +147,7 @@
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/26b1d70e2c521725c4c63e4fde3aa3ce6a746ec89229da8fb2c668c3a7c902a1",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/26b1d70e2c521725c4c63e4fde3aa3ce6a746ec89229da8fb2c668c3a7c902a1",
    "notes": [
     "HTTP 404"
@@ -160,6 +168,7 @@
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cc098d8f15c10b1b6f148f98d6f330800c87dd504f124647da9437afaf97e975",
    "notes": [
     "HTTP 404"
@@ -180,6 +189,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fbcae90a2f80559c010f4dacc92b0dae76dd39885096e48bf6d517a5ff3ef65e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fbcae90a2f80559c010f4dacc92b0dae76dd39885096e48bf6d517a5ff3ef65e"
   },
   "fed-energy-policies": {
@@ -199,6 +209,7 @@
     "retrieval:doe-energy-gov-education"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f"
   },
   "fed-energy-robots": {
@@ -215,6 +226,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e"
   },
   "fed-epa-policies": {
@@ -232,6 +244,7 @@
     "terms-page"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/bd2821ec5d57c50e9fa90cdb5e90cc905f3444b9b597bd6f1a1a55565e9dfea9",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/bd2821ec5d57c50e9fa90cdb5e90cc905f3444b9b597bd6f1a1a55565e9dfea9",
    "notes": [
     "no copyright section in extracted text"
@@ -252,6 +265,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/48c441ffe97205c15534e9827d603504d44aeef04ab57e0f6772fdbd9bf49db5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/48c441ffe97205c15534e9827d603504d44aeef04ab57e0f6772fdbd9bf49db5"
   },
   "fed-epa-students": {
@@ -269,6 +283,7 @@
     "retrieval:epa-students-resources"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b6ab800cffd14579ab116aa91831801fc9a49e9af133a2f7cbf28f99907df07b",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b6ab800cffd14579ab116aa91831801fc9a49e9af133a2f7cbf28f99907df07b"
   },
   "fed-fema-ready-kids": {
@@ -284,6 +299,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/56e96588e151de5cc24d1b5be15544c90d8041431aebe0cbd4e1b34443394411",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/56e96588e151de5cc24d1b5be15544c90d8041431aebe0cbd4e1b34443394411",
    "notes": [
     "fetched for context; no card (403 or no K-12 instructional corpus identified)"
@@ -303,6 +319,7 @@
     "retrieval:federal-reserve-education"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0cadd7ae9dc8ec1ca57f824e51309ec73bce268917b50bbb6d88574b95fd796e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0cadd7ae9dc8ec1ca57f824e51309ec73bce268917b50bbb6d88574b95fd796e"
   },
   "fed-frb-terms": {
@@ -318,6 +335,7 @@
     "terms-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c0b47531770d444d38a19e786a28e647f27a8a611c7cd5a38aeebcb5b77f62d5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c0b47531770d444d38a19e786a28e647f27a8a611c7cd5a38aeebcb5b77f62d5",
    "notes": [
     "HTTP 404"
@@ -339,6 +357,7 @@
     "retrieval:govinfo-us-government-publications"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/5189ea6f00ac5b788b6937d6024e9f5924ed958305e31afc7d94f7e4bc40c0a9",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/5189ea6f00ac5b788b6937d6024e9f5924ed958305e31afc7d94f7e4bc40c0a9"
   },
   "fed-govinfo-robots": {
@@ -356,6 +375,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/628d45022bceabd6fb36b85c8b63425f01baba5cef77eb982469e763a074f66a",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/628d45022bceabd6fb36b85c8b63425f01baba5cef77eb982469e763a074f66a",
    "notes": [
     "fetched for context; no card (403 or no K-12 instructional corpus identified)"
@@ -377,6 +397,7 @@
     "retrieval:loc-teacher-resources"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893"
   },
   "fed-loc-robots": {
@@ -393,6 +414,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/994f1660f526307cafb387d72d060c4691731bc3dea614961dc3e0cc2a5c9121",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/994f1660f526307cafb387d72d060c4691731bc3dea614961dc3e0cc2a5c9121"
   },
   "fed-loc-teachers": {
@@ -408,6 +430,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d5ff700475e6c2adead3c63f75165768a54e1ec70005e7aaf4a9bf9caf6978a8",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d5ff700475e6c2adead3c63f75165768a54e1ec70005e7aaf4a9bf9caf6978a8",
    "notes": [
     "HTTP 403"
@@ -426,6 +449,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/dd60de6638fcff3c3bbc6848152a9f89e6f5e6dbed5db58dc5649ed0b0593300",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/dd60de6638fcff3c3bbc6848152a9f89e6f5e6dbed5db58dc5649ed0b0593300",
    "notes": [
     "HTTP 403"
@@ -446,6 +470,7 @@
     "retrieval:nara-docsteach-activities"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c7f7d71c51f44da97e516bdf5c8b4720518129cbd01e050ec9196fb53610b285",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c7f7d71c51f44da97e516bdf5c8b4720518129cbd01e050ec9196fb53610b285"
   },
   "fed-nara-privacy": {
@@ -464,6 +489,7 @@
     "retrieval:nara-website-and-catalog"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/bb875ed82af099e2569f2fc0ec3538974a45b8b215a22deb3be8a27c59e666df",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/bb875ed82af099e2569f2fc0ec3538974a45b8b215a22deb3be8a27c59e666df"
   },
   "fed-nara-robots": {
@@ -481,6 +507,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/52241387bc893b04f252896af26960be1e6c72573b7e473e35a5712dd9e862c8",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/52241387bc893b04f252896af26960be1e6c72573b7e473e35a5712dd9e862c8"
   },
   "fed-nasa-learning": {
@@ -496,6 +523,7 @@
     "landing"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6ebf90780b0ad97d636e17ecb2acbc016277ccd3f0fb28c8d7fe53b26cd962de",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6ebf90780b0ad97d636e17ecb2acbc016277ccd3f0fb28c8d7fe53b26cd962de"
   },
   "fed-nasa-media-guidelines": {
@@ -513,6 +541,7 @@
     "retrieval:nasa-learning-resources"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6"
   },
   "fed-nasa-robots": {
@@ -528,6 +557,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/44d72c5ad1a94bb45f25caaba917c39b39b383af3a121b59a5a7e46fbe3ccb05",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/44d72c5ad1a94bb45f25caaba917c39b39b383af3a121b59a5a7e46fbe3ccb05"
   },
   "fed-nces-home": {
@@ -545,6 +575,7 @@
     "retrieval:us-nces-statistics"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b6238f139872ff7d7164edd1b6c806bf41c2249d989335b0c9015ea7fc342c03",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b6238f139872ff7d7164edd1b6c806bf41c2249d989335b0c9015ea7fc342c03"
   },
   "fed-nea-edsitement": {
@@ -562,6 +593,7 @@
     "retrieval:neh-edsitement"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7ec71f4912497cd9ad3a2bee3d6597d19da88d1b06597eb5ae9e3d7e19b60fb6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7ec71f4912497cd9ad3a2bee3d6597d19da88d1b06597eb5ae9e3d7e19b60fb6"
   },
   "fed-nih-policies": {
@@ -577,6 +609,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cd972c06a543e3857d3ab10f056be6803babb4a646c19274c9ee40f8ee32e02e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cd972c06a543e3857d3ab10f056be6803babb4a646c19274c9ee40f8ee32e02e",
    "notes": [
     "fetched for context; no card (403 or no K-12 instructional corpus identified)"
@@ -595,6 +628,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b9ecc8c1787162ddc7ba1ac01dc522804074d5bb5fca9c1040b94bd0e7ea831a",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b9ecc8c1787162ddc7ba1ac01dc522804074d5bb5fca9c1040b94bd0e7ea831a",
    "notes": [
     "fetched for context; no card (403 or no K-12 instructional corpus identified)"
@@ -614,6 +648,7 @@
     "retrieval:nist-educational-resources"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e61618fac06773b9073aa69af585424e56c3af55cb6a3dc84a31bbb2166e406e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e61618fac06773b9073aa69af585424e56c3af55cb6a3dc84a31bbb2166e406e"
   },
   "fed-nist-robots": {
@@ -630,6 +665,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0fed8806709b6ff2716921723b5077d1c19d152f760db983af60988cae0031dd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0fed8806709b6ff2716921723b5077d1c19d152f760db983af60988cae0031dd"
   },
   "fed-noaa-disclaimer": {
@@ -647,6 +683,7 @@
     "retrieval:noaa-education-resources"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/683da81de95d575c6d146874d4a0fb1bbfbb74d83f0927e4403620a996c93e26",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/683da81de95d575c6d146874d4a0fb1bbfbb74d83f0927e4403620a996c93e26"
   },
   "fed-noaa-education": {
@@ -662,6 +699,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7da6bc4c97f9677043b8037b357ac8dbe857f788dcfd738085a36be35bceb9e6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7da6bc4c97f9677043b8037b357ac8dbe857f788dcfd738085a36be35bceb9e6",
    "notes": [
     "HTTP 403/404"
@@ -680,6 +718,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/600f1ecfddd12ff7f738261885bba05a65a1ae6629e4363c0424b611fe4ab0d7",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/600f1ecfddd12ff7f738261885bba05a65a1ae6629e4363c0424b611fe4ab0d7",
    "notes": [
     "HTTP 403/404"
@@ -700,6 +739,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/33a0b91dee90606649004eab8b9d854c1bb1c1ce6f4e2a5ac6358af47521fe48",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/33a0b91dee90606649004eab8b9d854c1bb1c1ce6f4e2a5ac6358af47521fe48",
    "notes": [
     "HTTP 403/404"
@@ -720,6 +760,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b80cf9796699a563dbc1dbd5380a07adf3a4942ac7ab3a38756f2b2cd01c9fab",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b80cf9796699a563dbc1dbd5380a07adf3a4942ac7ab3a38756f2b2cd01c9fab",
    "notes": [
     "HTTP 403/404"
@@ -738,6 +779,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d682dc72d96459fce3d24398ea5f6c5e60c8b0a98994aa75fb1c9ded1f36aa07",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d682dc72d96459fce3d24398ea5f6c5e60c8b0a98994aa75fb1c9ded1f36aa07"
   },
   "fed-noaa-robots-ua": {
@@ -755,6 +797,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/af12890ccf1bde874ad7620207972e38f1ae39a53fabdfdce002e2589247e6e6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/af12890ccf1bde874ad7620207972e38f1ae39a53fabdfdce002e2589247e6e6"
   },
   "fed-nps-disclaimer": {
@@ -772,6 +815,7 @@
     "retrieval:nps-education-materials"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4"
   },
   "fed-nps-robots": {
@@ -789,6 +833,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7fdf9eb41209068c7a8663b838beb34efcf30f31dd709b1643c724554b4e2a8c",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7fdf9eb41209068c7a8663b838beb34efcf30f31dd709b1643c724554b4e2a8c"
   },
   "fed-nps-teachers": {
@@ -804,6 +849,7 @@
     "landing"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/dbaf04214030917e6070b35aeaf3567be5d3088d90e7ab09a7c75d722011ed3f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/dbaf04214030917e6070b35aeaf3567be5d3088d90e7ab09a7c75d722011ed3f"
   },
   "fed-nsf-policies": {
@@ -821,6 +867,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/29393b67c94ea30915dfe63f5ffb1760bc780fe5128cc4755fba939b9a0207fb",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/29393b67c94ea30915dfe63f5ffb1760bc780fe5128cc4755fba939b9a0207fb",
    "notes": [
     "fetched for context; no card (403 or no K-12 instructional corpus identified)"
@@ -841,6 +888,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/88878d4072212c49d433a5d92ca48dc48709f99794d32de9bb7ff65347a1701e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/88878d4072212c49d433a5d92ca48dc48709f99794d32de9bb7ff65347a1701e",
    "notes": [
     "fetched for context; no card (403 or no K-12 instructional corpus identified)"
@@ -859,6 +907,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fdbc63994b4e27d35e4caf4b886788de4b6e396ddc8c7ce563e2f4923297ebc9",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fdbc63994b4e27d35e4caf4b886788de4b6e396ddc8c7ce563e2f4923297ebc9",
    "notes": [
     "HTTP 403"
@@ -877,6 +926,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/458fbaad847f285bf9ce8e042d914e4f5a52bd1846de9c3a84fabb54d3bf31c7",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/458fbaad847f285bf9ce8e042d914e4f5a52bd1846de9c3a84fabb54d3bf31c7",
    "notes": [
     "HTTP 403"
@@ -895,6 +945,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/5b0838a681529c175af82922e0733edc3f369c61bdbf83536981d2560f5fab87",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/5b0838a681529c175af82922e0733edc3f369c61bdbf83536981d2560f5fab87"
   },
   "fed-si-terms": {
@@ -911,6 +962,7 @@
     "retrieval:smithsonian-learning-lab"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9"
   },
   "fed-si-terms-ua": {
@@ -926,6 +978,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d6285f2b561e16962011fd2d3a452f6f8935373cd24daede6478283940e4f93d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d6285f2b561e16962011fd2d3a452f6f8935373cd24daede6478283940e4f93d",
    "notes": [
     "HTTP 403"
@@ -947,6 +1000,7 @@
     "legal-basis"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9"
   },
   "fed-uscode-17-105": {
@@ -964,6 +1018,7 @@
     "licence-snapshot"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37"
   },
   "fed-usda-policies": {
@@ -979,6 +1034,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fddf5654351e96e0644a4eff2550b87a75523a85ace4c012b5c5f4ac7e8ea279",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fddf5654351e96e0644a4eff2550b87a75523a85ace4c012b5c5f4ac7e8ea279",
    "notes": [
     "fetched for context; no card (403 or no K-12 instructional corpus identified)"

@@ -15,6 +15,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/117c6f4d34b2d6b5133820d41977fdd4d4b44b29d37f285efdee3052db1f4a8e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/117c6f4d34b2d6b5133820d41977fdd4d4b44b29d37f285efdee3052db1f4a8e"
   },
   "nat-actfl-standards": {
@@ -31,6 +32,7 @@
     "retrieval:actfl-world-readiness-standards"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041"
   },
   "nat-advancecte-cctc": {
@@ -48,6 +50,7 @@
     "retrieval:advance-cte-career-clusters-cctc"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01"
   },
   "nat-advancecte-robots": {
@@ -63,6 +66,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/288dd49e598e16b6c5daa1fd84c546fc2a33f889b02acf7719e37cd78f040297",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/288dd49e598e16b6c5daa1fd84c546fc2a33f889b02acf7719e37cd78f040297"
   },
   "nat-c3-framework": {
@@ -79,6 +83,7 @@
     "retrieval:ncss-c3-framework"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1"
   },
   "nat-casel-framework": {
@@ -96,6 +101,7 @@
     "landing"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fd3759838725b20ff2aff2c5508bf428f75ff5d3bdc76e3cfd33656c8b7aee93",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fd3759838725b20ff2aff2c5508bf428f75ff5d3bdc76e3cfd33656c8b7aee93"
   },
   "nat-casel-robots": {
@@ -113,6 +119,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/af7cf556c6af339443b265bdc0b20c451332c91a0d83b21c551ec211debbee4f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/af7cf556c6af339443b265bdc0b20c451332c91a0d83b21c551ec211debbee4f"
   },
   "nat-casel-terms": {
@@ -132,6 +139,7 @@
     "retrieval:casel-sel-framework"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193"
   },
   "nat-cee-resources": {
@@ -147,6 +155,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2001690c0e9f68f68ac25cda3747aab4b3b0901a63158ad2ea8217b6e55ae2a0",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2001690c0e9f68f68ac25cda3747aab4b3b0901a63158ad2ea8217b6e55ae2a0",
    "notes": [
     "HTTP 404"
@@ -165,6 +174,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/717d52937e84ce58442acd6960c169d7f551e0d70e3920f42e6cb571d39ba449",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/717d52937e84ce58442acd6960c169d7f551e0d70e3920f42e6cb571d39ba449"
   },
   "nat-cee-standards": {
@@ -182,6 +192,7 @@
     "retrieval:cee-national-standards-financial-literacy"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/45bd80d66e2de7e4427b50f9fcaa627ff78d76062ea66b177ae6054bc2a53bdc"
   },
   "nat-cee-standards-2": {
@@ -197,6 +208,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/48d5ab48816eef39eec97fd05aaf4017349ecbea7a38dd748df8891b4f1d0229",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/48d5ab48816eef39eec97fd05aaf4017349ecbea7a38dd748df8891b4f1d0229",
    "notes": [
     "HTTP 404"
@@ -217,6 +229,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/99df813be5326a385ef8306d459aaf962f2b14f423c18002c7ec27309ac4c1c2",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/99df813be5326a385ef8306d459aaf962f2b14f423c18002c7ec27309ac4c1c2"
   },
   "nat-csta-standards": {
@@ -235,6 +248,7 @@
     "retrieval:csta-k12-cs-standards"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48"
   },
   "nat-csta-standards-2": {
@@ -251,6 +265,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a347aaa37c3ee8e4505a029b50d49a0a0c5dab79a89a97a8bae6364d01041d21",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a347aaa37c3ee8e4505a029b50d49a0a0c5dab79a89a97a8bae6364d01041d21"
   },
   "nat-iste-robots": {
@@ -266,6 +281,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/dcb86a07c282e177bd6b355b845ff3671aeeadcff59cc632d65662c41ce78eb3",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/dcb86a07c282e177bd6b355b845ff3671aeeadcff59cc632d65662c41ce78eb3"
   },
   "nat-iste-standards": {
@@ -284,6 +300,7 @@
     "retrieval:iste-standards"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a"
   },
   "nat-jumpstart-robots": {
@@ -300,6 +317,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "nat-jumpstart-standards": {
@@ -316,6 +334,7 @@
     "retrieval:jumpstart-national-standards-personal-finance"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c84fc033bfcee90f1b3ac76d4ed4649d780e44f8fe9b0889a66a253b991659b4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c84fc033bfcee90f1b3ac76d4ed4649d780e44f8fe9b0889a66a253b991659b4"
   },
   "nat-jumpstart-standards-2": {
@@ -331,6 +350,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d70910bc7af606058bb85544687b6e0a0d1c024bc48b3e276ebb6299aa22668b",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d70910bc7af606058bb85544687b6e0a0d1c024bc48b3e276ebb6299aa22668b",
    "notes": [
     "HTTP 404"
@@ -351,6 +371,7 @@
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a2b03d9ffbc2ae99235053b8060c3c3cb545e039a14ec9536e98dd2539482410",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a2b03d9ffbc2ae99235053b8060c3c3cb545e039a14ec9536e98dd2539482410",
    "notes": [
     "HTTP 404"
@@ -371,6 +392,7 @@
     "landing"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2041f2feb3773b104ffe26f7854a475812dc1c9d90022aab75dc7bdc7ae79e00",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2041f2feb3773b104ffe26f7854a475812dc1c9d90022aab75dc7bdc7ae79e00"
   },
   "nat-ncas-robots": {
@@ -388,6 +410,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2a787f20489a257692bad5f16ae5ceb28876cd38d8d9cde9c84a2d3835e30bab",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2a787f20489a257692bad5f16ae5ceb28876cd38d8d9cde9c84a2d3835e30bab"
   },
   "nat-ncas-standards-2": {
@@ -406,6 +429,7 @@
     "retrieval:ncas-national-core-arts-standards"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e"
   },
   "nat-ncss-robots": {
@@ -422,6 +446,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d"
   },
   "nat-nctm-standards": {
@@ -437,6 +462,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ae458f0f40aa9f3396db3876a118d6e81a59de43dc5623e95ca0d8bf2a502519",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ae458f0f40aa9f3396db3876a118d6e81a59de43dc5623e95ca0d8bf2a502519"
   },
   "nat-nhes-standards": {
@@ -453,6 +479,7 @@
     "retrieval:nhes-national-health-education-standards-3e"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3864e0568e7ab2627283fa1943b385dbd6b2d319f9fb35a4ac8f000c9f5efed0",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3864e0568e7ab2627283fa1943b385dbd6b2d319f9fb35a4ac8f000c9f5efed0"
   },
   "nat-shape-robots": {
@@ -469,6 +496,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/88aa70ca04f8310c9c11d76c54cf4732ea2ef9ac3a9036eeafd9c12f5db5961d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/88aa70ca04f8310c9c11d76c54cf4732ea2ef9ac3a9036eeafd9c12f5db5961d"
   },
   "nat-shape-standards": {
@@ -487,6 +515,7 @@
     "retrieval:shape-america-pe-standards"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39"
   },
   "nat-wida-eld": {
@@ -505,6 +534,7 @@
     "retrieval:wida-eld-standards-framework-2020"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/decb7efef16210644653227ebde5ab3c85805626be301bc0cafd79101fe1695c"
   },
   "nat-wida-robots": {
@@ -522,6 +552,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a96e0c229ea537f658a94a7e5623f17399742e2ee92039aabd4461a7b95d5a57",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a96e0c229ea537f658a94a7e5623f17399742e2ee92039aabd4461a7b95d5a57"
   },
   "nat-wida-terms": {
@@ -539,6 +570,7 @@
     "terms-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9d53038ba56bee48b8023b5c41f37c712be235b4b321c244438748d86496c7a6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9d53038ba56bee48b8023b5c41f37c712be235b4b321c244438748d86496c7a6",
    "notes": [
     "HTTP 404"
@@ -559,6 +591,7 @@
     "terms-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/df7d23b53a49bb7f4922a1cd276c01b50cc9a26c75619cdab024ca46ef1bd42e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/df7d23b53a49bb7f4922a1cd276c01b50cc9a26c75619cdab024ca46ef1bd42e",
    "notes": [
     "HTTP 404"

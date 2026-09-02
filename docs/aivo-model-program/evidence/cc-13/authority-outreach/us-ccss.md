@@ -1,13 +1,13 @@
 # Authority outreach packet — Common Core State Standards (NGA Center / CCSSO) (`us-ccss`)
 
-**Status:** DRAFT — not sent. Discovery mission CC-13, generated 2026-09-01T22:54:35Z. No approval or grant is implied.
+**Status:** DRAFT — not sent. Discovery mission CC-13, generated 2026-09-02T01:41:05Z. No approval or grant is implied.
 
 ## What AIVO retrieved (evidence)
 - Source card: `us-ccss-2010` (suggested `REJECTED`)
 - Retrieval: HTTP 200 at https://corestandards.org/ on 2026-09-01T22:26:57Z, sha256 2ad9cd23655b052e…
-- Licence evidence: custom-terms — CCSS Public License — TEXT UNRETRIEVED (HTTP 403 Cloudflare challenge on 2026-09-01); snapshot digest is of the challenge response, not of licence text
+- Licence evidence: rights-not-established — CCSS Public License TEXT UNRETRIEVED (thecorestandards.org HTTP 403 challenge; corestandards.org/public-license/ 404) — snapshot = corestandards.org landing page, sole rights statement '© 2026 Common Core State Standards Initiative'
 - robots/API terms: applies — robots.txt carries an explicit machine-readable content signal 'search=yes,ai-train=no,use=reference' (Cloudflare Content Signals; ai-train=no) plus per-agent Disallow: / rules for AI crawlers
-- Blocker summary: custom/unresolved terms (custom-terms); robots/content-signal forbids AI training or crawling; embedded national frameworks / third-party items unresolved
+- Blocker summary: no licence stated; state copyright; explicit grant required; robots/content-signal forbids AI training or crawling; embedded national frameworks / third-party items unresolved
 
 ## Requested grant scope (all items must be answered in writing)
 1. **Commercial model training** on the authority's standards text and official supporting documents — yes/no, and for which exact editions/versions (list): editions UNVERIFIED — please list current and prior editions with effective dates.
@@ -19,6 +19,7 @@
 7. **Jurisdiction / governing law** — and confirmation of the authority's ownership of the text (vs. embedded national frameworks such as CCSS/NGSS/CSTA/NCAS/SHAPE/C3/WIDA/ACTFL/Jump$tart, which AIVO will license separately).
 8. **Automated access** — permission for a low-rate fetcher (identified User-Agent, ≤ 1 req/3 s) or delivery of an official bulk copy; robots.txt/content-signal exceptions where applicable.
 9. **Third-party content** — identification of contractor/vendor-authored passages, exemplar texts, images, assessment items to exclude.
+10. **Officially supplied translated editions** — list of languages/editions the authority publishes (e.g., Spanish), who holds the translation rights (authority, county office, contractor), and whether the same grant covers them; AIVO cards each translation as its own (source, edition, language) card.
 
 ## Intended uses
 - Reference/RAG grounding of standards codes and statements for learners in this jurisdiction (curriculum sync — separate from training rights).

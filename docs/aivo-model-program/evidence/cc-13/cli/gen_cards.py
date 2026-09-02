@@ -33,7 +33,14 @@ SCHEMA = load_card_schema()
 NOW = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 EXTRACTOR = "cc13-discovery-extractor/1"
 DISCOVERED_BY = "CC-13"
-EVIDENCE_BUCKET = "s3://aivo-rights-evidence/cc-13"  # planned, NOT provisioned (BLOCKED_REAL_ENV)
+# Evidence-object URI convention (fix pass 2026-09-02, reviewer P2): the rights-evidence object store is NOT
+# provisioned (BLOCKED_REAL_ENV). Cards therefore carry a self-describing 'blocked-real-env://' URI whose path is
+# the planned content-addressed location (bucket aivo-rights-evidence, prefix cc-13/{retrieval,licence}/<sha256>).
+# Same convention as cc-19/cc-20/cc-21. It is never a stored-object claim: once the store exists the operator
+# re-fetches, uploads, compares digests and re-issues the cards with the s3:// URI as a new evidence revision.
+EVIDENCE_BUCKET = "blocked-real-env://aivo-rights-evidence/cc-13"
+PLANNED_STORE = "s3://aivo-rights-evidence/cc-13"  # planned location once provisioned (operator action)
+FIX_PASS_DATE = "2026-09-02"
 SNAPSHOT_VERSION = "portal-snapshot-2026-09-01"
 
 fetch_log: dict[str, dict] = {}
@@ -120,8 +127,11 @@ def log_fetch(key: str, role: str, operative_quote: str | None, note: str | None
             "roles": [],
             "evidence_object_ref": None,
             "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-            "plannedEvidenceObjectRef": (
+            "cardEvidenceObjectRef": (
                 f"{EVIDENCE_BUCKET}/retrieval/{m['contentSha256']}" if m.get("contentSha256") else None
+            ),
+            "plannedEvidenceObjectRef": (
+                f"{PLANNED_STORE}/retrieval/{m['contentSha256']}" if m.get("contentSha256") else None
             ),
             "bytesCommitted": False,
             "notes": [],
@@ -366,11 +376,20 @@ def ccss_cards() -> None:
         {"description": "Public-licence text could not be retrieved (thecorestandards.org/public-license/ HTTP 403 Cloudflare challenge; corestandards.org/public-license/ HTTP 404); any purpose limitation or example-excluding clause is unverified", "scope": "whole collection", "status": "unresolved"},
     ]
     rb = robots_auto("ccss-robots")  # thecorestandards.org: Content-Signal ai-train=no
+    # Fix pass 2026-09-02 (reviewer P2): no licence text was ever seen, so the identifier is
+    # 'rights-not-established' (as for NGSS) and the snapshot is the retrieved corestandards.org landing
+    # page (its footer is the only rights statement retrieved). The Cloudflare challenge-response digest
+    # stays in the fetch log (key ccss-public-license-ua) and is no longer presented as a licence snapshot.
+    ccss_lic_name = (
+        "CCSS Public License TEXT UNRETRIEVED (thecorestandards.org HTTP 403 challenge; corestandards.org/public-license/ 404) "
+        "— snapshot = corestandards.org landing page, sole rights statement '© 2026 Common Core State Standards Initiative'"
+    )
+    assert len(ccss_lic_name) <= 255, len(ccss_lic_name)
     lic = licence(
-        "custom-terms",
-        "ccss-public-license-ua",
-        "https://www.thecorestandards.org/public-license/",
-        "CCSS Public License — TEXT UNRETRIEVED (HTTP 403 Cloudflare challenge on 2026-09-01); snapshot digest is of the challenge response, not of licence text",
+        "rights-not-established",
+        "ccss-corestandards-home",
+        "https://corestandards.org/",
+        ccss_lic_name,
         commercial="unclear",
         training="unclear",
         redistribution="unclear",
@@ -379,13 +398,12 @@ def ccss_cards() -> None:
         no_derivatives="unclear",
         trademark="unclear",
         robots_terms=rb,
-        effective_from="2010-06-02",
     )
     build(
         source_id="us-ccss-2010",
         version="2010-06-02",
         level="collection",
-        title="Common Core State Standards for ELA/Literacy and Mathematics (2010 edition) — official site corestandards.org / thecorestandards.org; licence text UNRETRIEVED",
+        title="Common Core State Standards for ELA/Literacy and Mathematics (2010 edition) — official site corestandards.org / thecorestandards.org; Public License text UNRETRIEVED (rights not established; terms effective date unknown)",
         authority_name="National Governors Association Center for Best Practices and Council of Chief State School Officers (Common Core State Standards Initiative)",
         authority_kind="standards_consortium",
         rights_owner="National Governors Association Center for Best Practices and Council of Chief State School Officers (© 2010, per vendored descriptor us-ccss-csp)",
@@ -927,9 +945,49 @@ def federal_cards() -> None:
 # ═══════════════════════════════════════════════════════════════════════
 # 7. Project Gutenberg — collection, boilerplate asset, and per-item cards
 # ═══════════════════════════════════════════════════════════════════════
-def gutenberg_cards() -> None:
-    items = json.loads((SCR / "pg_items.json").read_text())
-    rb = robots("pg-robots", "does_not_apply", "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain")
+PG_IDS = [1, 5, 11, 12, 16, 21, 45, 55, 74, 76, 84, 98, 113, 120, 205, 215, 236, 289, 514, 1228, 1257, 1342, 1400, 1661, 1952, 2591, 2701, 2781, 14474, 19942]
+PG_COLLECTION_VERSION = FIX_PASS_DATE
+BIBREC_FIELDS = {"Author": "author", "Title": "title", "Language": "language", "Category": "category", "Release Date": "releaseDate", "Last Update": "lastUpdate", "Copyright": "copyrightStatus", "Reading Level": "readingLevel", "Original Publication": "originalPublication", "eBook-No.": "ebookNo"}
+
+
+def parse_bibrec(key: str) -> dict:
+    """Parse the PG bibliographic-record table (<th>label</th><td>value</td> rows) of a fetched bibrec page."""
+    b = (FETCH / f"{key}.body").read_bytes().decode("utf-8", "replace")
+    rec: dict = {"subjects": [], "loccClasses": []}
+    for m in re.finditer(r"<tr[^>]*>(.*?)</tr>", b, flags=re.S):
+        cells = re.findall(r"<t[hd][^>]*>(.*?)</t[hd]>", m.group(1), flags=re.S)
+        if len(cells) < 2:
+            continue
+        label = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", cells[0]))).strip()
+        value = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", cells[1]))).strip()
+        if label == "Subject":
+            rec["subjects"].append(value)
+        elif label == "LoC Class":
+            rec["loccClasses"].append(value)
+        elif label in BIBREC_FIELDS and BIBREC_FIELDS[label] not in rec:
+            rec[BIBREC_FIELDS[label]] = value
+    rec["loccClass"] = rec["loccClasses"][0] if rec["loccClasses"] else None
+    return rec
+
+
+def pg_iso(d: str | None) -> str | None:
+    if not d:
+        return None
+    try:
+        return datetime.strptime(d, "%b %d, %Y").strftime("%Y-%m-%d")
+    except ValueError:
+        return None
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 7. Project Gutenberg — collection, boilerplate asset, and per-item cards
+#    Fix pass 2026-09-02 (reviewer P1): each item card now (a) pins its version to the bibrec 'Last Update'
+#    date, (b) fingerprints the canonical UTF-8 text file (assetUrl = the exact URL the acquisition script
+#    fetches: https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt) and (c) uses the bibrec page as sourceUrl.
+#    The 2026-09-01 bibrec fetches are kept in the fetch log as superseded rights-record evidence.
+# ═══════════════════════════════════════════════════════════════════════
+def gutenberg_cards() -> dict:
+    rb = robots("pg-robots", "does_not_apply", "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain. Discovery fingerprints (2026-09-02) were 30 single-file fetches at ≤ 1 request / 3 s, one pass, identified User-Agent")
     log_fetch("pg-robot-access-2", "api-terms", quote("pg-robot-access-2", r"The Project Gutenberg website is intended for human users only", after=400))
     log_fetch("pg-terms", "terms-page", quote("pg-terms", r"This website is intended for human users only", after=400))
     pd_quote = quote("pg-permission", r"The vast majority of Project Gutenberg eBooks are in the public domain in the US", after=400)
@@ -937,15 +995,15 @@ def gutenberg_cards() -> None:
     strip_quote = quote("pg-license", r"If you strip the Project Gutenberg license and all references to Project Gutenberg from the text", before=120, after=400)
     log_fetch("pg-license", "licence-page", strip_quote)
     boiler_tp = [
-        {"description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate", "scope": "header/footer per ebook", "licenceIdentifier": "custom-terms", "status": "excluded"},
+        {"description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate. The card's contentSha256 fingerprints the RAW file (boilerplate included); the acquisition ledger must record the raw digest (manifest provenance.contentSha256) and the stripped-payload digest separately", "scope": "header/footer per ebook", "licenceIdentifier": "custom-terms", "status": "excluded"},
         {"description": "Items whose bibrec 'Copyright' status is anything other than 'Public domain in the USA.' (copyrighted works distributed with permission) are excluded by rule and must never be fetched", "scope": "copyrighted PG items", "status": "excluded"},
         {"description": "Public-domain status is asserted for the USA only; other jurisdictions are not determined", "scope": "non-US jurisdictions", "status": "excluded"},
     ]
     build(
         source_id="pg-public-domain-k12-literature",
-        version="2026-09-01",
+        version=PG_COLLECTION_VERSION,
         level="collection",
-        title="Project Gutenberg — bounded K-12 sample of eBooks whose bibliographic record states 'Public domain in the USA.' (30 items carded individually); PG boilerplate stripped from payload, attribution retained",
+        title="Project Gutenberg — bounded K-12 sample of 30 eBooks whose bibliographic record states 'Public domain in the USA.' (each carded individually with its text-file sha256 fingerprint and bibrec 'Last Update' version pin, 2026-09-02); PG boilerplate stripped from payload, attribution retained",
         authority_name="Project Gutenberg Literary Archive Foundation",
         authority_kind="nonprofit_organization",
         rights_owner="Public domain in the USA (per item); Project Gutenberg trademark and licence boilerplate © Project Gutenberg Literary Archive Foundation (excluded)",
@@ -956,13 +1014,13 @@ def gutenberg_cards() -> None:
         lic=licence("public-domain", "pg-license", "https://www.gutenberg.org/policy/license.html", "Project Gutenberg Permission How-To + License: 'The vast majority of Project Gutenberg eBooks are in the public domain in the US ... includes any commercial use, republishing in any format, making derivative works'; 'If you strip the Project Gutenberg license and all references to Project Gutenberg from the text, you are left with a text unrestricted by U.S. intellectual property law'", commercial="permitted", training="permitted", redistribution="permitted", attribution="not_required", share_alike="does_not_apply", no_derivatives="does_not_apply", trademark="does_not_apply", robots_terms=rb, effective_from="1971-12-01", attribution_text="Text from Project Gutenberg eBook #<id> (public domain in the USA); Project Gutenberg name and licence removed from the payload as required by the PG License; attribution evidence retained in the acquisition ledger"),
         third_party=boiler_tp,
         retrieval_quote=pd_quote,
-        log_note="termsEffectiveFrom = release date of PG #1 (Dec 1, 1971), the earliest item in the sample — a bound, not a licence date",
+        log_note="termsEffectiveFrom = release date of PG #1 (Dec 1, 1971), the earliest item in the sample — a bound, not a licence date; collection version 2026-09-02 = the date the 30 item fingerprints were pinned",
     )
     build(
         source_id="pg-licence-trademark-boilerplate",
-        version="2026-09-01",
+        version=PG_COLLECTION_VERSION,
         level="embedded_asset",
-        parent=("pg-public-domain-k12-literature", "2026-09-01"),
+        parent=("pg-public-domain-k12-literature", PG_COLLECTION_VERSION),
         title="Project Gutenberg License text and 'Project Gutenberg' trademark boilerplate embedded in every eBook header/footer — trademark-restricted; must be stripped from the payload (excluded asset)",
         authority_name="Project Gutenberg Literary Archive Foundation",
         authority_kind="nonprofit_organization",
@@ -976,39 +1034,118 @@ def gutenberg_cards() -> None:
         third_party=[],
         retrieval_quote=strip_quote,
     )
-    def iso(d: str | None) -> str | None:
-        if not d:
-            return None
-        try:
-            return datetime.strptime(d, "%b %d, %Y").strftime("%Y-%m-%d")
-        except ValueError:
-            return None
-    for key, it in sorted(items.items(), key=lambda kv: kv[1]["id"]):
-        pid = it["id"]
+    previous = json.loads((SCR / "pg_items.r1.json").read_text())  # 2026-09-01 bibrec records (superseded)
+    metadata: dict = {}
+    total_text_bytes = 0
+    for pid in PG_IDS:
+        bkey, tkey, old_key = f"pg-bibrec-{pid}-r2", f"pg-text-{pid}", f"pg-ebook-{pid}"
+        it = parse_bibrec(bkey)
+        if it.get("ebookNo") != str(pid):
+            raise SystemExit(f"{bkey}: bibrec eBook-No. {it.get('ebookNo')!r} != {pid}")
+        bm, tm = meta(bkey), meta(tkey)
+        if tm["finalUrl"] != f"https://www.gutenberg.org/cache/epub/{pid}/pg{pid}.txt" or int(tm["httpStatus"]) != 200:
+            raise SystemExit(f"{tkey}: unexpected retrieval {tm['httpStatus']} {tm['finalUrl']}")
+        raw = (FETCH / f"{tkey}.body").read_bytes()
+        text = raw.decode("utf-8", "replace")
+        markers = ("*** START OF THE PROJECT GUTENBERG EBOOK" in text) and ("*** END OF THE PROJECT GUTENBERG EBOOK" in text)
+        head = text[:4096]
+        title_marker = bool(it.get("title")) and re.sub(r"\W+", " ", it["title"][:24]).strip().lower() in re.sub(r"\W+", " ", head).lower()
+        hdr_rel = re.search(r"Release date:\s*([^\n\[]+)", head)
+        hdr_upd = re.search(r"Most recently updated:\s*([^\n\]]+)", head)
+        total_text_bytes += int(tm["contentLength"])
         status = it.get("copyrightStatus") or "UNSTATED"
         is_pd = status.strip().lower().startswith("public domain in the usa")
-        rel = iso(it.get("releaseDate"))
+        rel, upd = pg_iso(it.get("releaseDate")), pg_iso(it.get("lastUpdate"))
         lang = "en" if (it.get("language") or "").lower().startswith("english") else "und"
         loc = it.get("loccClass") or "not stated"
-        build(
-            source_id=f"pg-ebook-{pid}",
-            version=f"pg-{pid}-release-{rel or 'unknown'}",
+        ease = re.search(r"Reading ease score:\s*([0-9.]+)\s*\(([^)]*)\)", it.get("readingLevel") or "")
+        ease_s = f"reading ease {ease.group(1)} ({ease.group(2)})" if ease else "reading level not stated"
+        prev = previous.get(old_key, {})
+        lic_name = (
+            f"Bibrec {bm['retrievedAtUtc'][:10]} (sha256 {bm['contentSha256'][:12]}…): 'Copyright: {status}'; release {rel}; last update {upd}; "
+            f"contentSha256 = raw canonical UTF-8 text file (PG boilerplate included, stripped at acquisition); PD basis re-checked against pg_catalog.csv at acquisition"
+        )
+        title = (
+            f"Project Gutenberg #{pid}: {it.get('title')} — {it.get('author')} (bibrec 'Copyright': {status}; last update {it.get('lastUpdate')}; LoC: {loc}; {ease_s}) — "
+            f"fingerprint: sha256 of pg{pid}.txt as retrieved {tm['retrievedAtUtc'][:10]}, {int(tm['contentLength']):,} B raw incl. PG boilerplate; a differing digest or a later bibrec 'Last Update' at acquisition = new card revision"
+        )
+        if len(title) > 500:
+            raise SystemExit(f"{old_key}: title {len(title)} > 500")
+        card = build(
+            source_id=old_key,
+            version=f"pg-{pid}-text-{upd or 'unknown'}",
             level="page_or_item",
-            parent=("pg-public-domain-k12-literature", "2026-09-01"),
-            title=f"Project Gutenberg #{pid}: {it.get('title')} — {it.get('author')} (bibrec 'Copyright': {status}; LoC class: {loc}; reading level: {it.get('readingLevel') or 'not stated'})",
+            parent=("pg-public-domain-k12-literature", PG_COLLECTION_VERSION),
+            title=title,
             authority_name="Project Gutenberg Literary Archive Foundation",
             authority_kind="nonprofit_organization",
             rights_owner="Public domain in the USA (no rights holder) per the PG bibliographic record" if is_pd else f"NOT public domain per bibrec ('{status}')",
             jurisdiction=["US"],
             language=lang,
-            source_url="https://www.gutenberg.org/policy/permission.html",
-            asset_url=f"https://www.gutenberg.org/ebooks/{pid}",
-            retrieval_key=key,
-            lic=licence("public-domain" if is_pd else "custom-terms", "pg-permission", "https://www.gutenberg.org/policy/permission.html", f"Bibliographic record copyright status: '{status}' (release date {it.get('releaseDate')}; last update {it.get('lastUpdate')}); US publication-date basis to be re-checked against the PG catalog 'Rights' field at acquisition", commercial="permitted" if is_pd else "unclear", training="permitted" if is_pd else "unclear", redistribution="permitted" if is_pd else "unclear", attribution="not_required", share_alike="does_not_apply", no_derivatives="does_not_apply", trademark="does_not_apply", robots_terms=rb, effective_from=rel, attribution_text=f"{it.get('author')}. {it.get('title')}. Project Gutenberg eBook #{pid} (public domain in the USA). PG boilerplate removed from the payload."),
+            source_url=f"https://www.gutenberg.org/ebooks/{pid}",
+            asset_url=f"https://www.gutenberg.org/cache/epub/{pid}/pg{pid}.txt",
+            retrieval_key=tkey,
+            retrieval_role="content-fingerprint",
+            lic=licence("public-domain" if is_pd else "custom-terms", "pg-permission", "https://www.gutenberg.org/policy/permission.html", lic_name, commercial="permitted" if is_pd else "unclear", training="permitted" if is_pd else "unclear", redistribution="permitted" if is_pd else "unclear", attribution="not_required", share_alike="does_not_apply", no_derivatives="does_not_apply", trademark="does_not_apply", robots_terms=rb, effective_from=rel, attribution_text=f"{it.get('author')}. {it.get('title')}. Project Gutenberg eBook #{pid} (public domain in the USA). PG boilerplate removed from the payload."),
             third_party=boiler_tp[:1],
-            retrieval_quote=quote(key, r"Copyright Public domain in the USA", before=0, after=120),
-            log_note=f"bibrec metadata: language={it.get('language')}, LoC={loc}, subjects={it.get('subjects')}, readingLevel={it.get('readingLevel')}; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)",
+            retrieval_quote=quote(tkey, r"The Project Gutenberg eBook of", after=260),
+            log_note=(
+                f"canonical UTF-8 text file (single-file discovery fingerprint, 2026-09-02 pass, ≤ 1 request / 3 s): PG START/END markers {'found' if markers else 'NOT found'}; "
+                f"bibrec title marker {'found' if title_marker else 'NOT found'} in the header; header 'Release date' = {hdr_rel.group(1).strip() if hdr_rel else 'n/a'}; header 'Most recently updated' = {hdr_upd.group(1).strip() if hdr_upd else 'n/a'}; "
+                f"{'EXCEEDS the ~1 MB per-source sample guidance (recorded honestly; bytes not committed)' if int(tm['contentLength']) > 1_000_000 else 'within the ~1 MB per-source sample guidance'}"
+            ),
         )
+        log_fetch(
+            bkey,
+            f"item-rights-record:{old_key}",
+            quote(bkey, r"Copyright Public domain in the USA", before=0, after=120),
+            f"bibrec metadata (2026-09-02 re-fetch): language={it.get('language')}, LoC={loc}, subjects={it.get('subjects')}, readingLevel={it.get('readingLevel')}, release={it.get('releaseDate')}, lastUpdate={it.get('lastUpdate')} (2026-09-01 record said lastUpdate={prev.get('lastUpdate')}); original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition); the bibrec page changes daily (download counters) and is NOT a content fingerprint — the card's version pins the 'Last Update' date and contentSha256 fingerprints the text file",
+        )
+        log_fetch(old_key, f"superseded-bibrec:{old_key}", None, f"2026-09-01 bibrec fetch, superseded on 2026-09-02 by {bkey}: the bibliographic page is volatile (download counters) and was wrongly used as the item's assetUrl/contentSha256; the item card now fingerprints {tkey}")
+        metadata[old_key] = {
+            "id": pid, **{k: it.get(k) for k in ("author", "title", "language", "loccClass", "copyrightStatus", "releaseDate", "lastUpdate", "originalPublication", "category", "readingLevel")}, "subjects": it["subjects"],
+            "bibrecFetchKey": bkey, "bibrecSha256": bm["contentSha256"], "bibrecRetrievedAtUtc": bm["retrievedAtUtc"],
+            "textFile": {"url": tm["finalUrl"], "fetchKey": tkey, "sha256": tm["contentSha256"], "bytes": int(tm["contentLength"]), "lastModified": tm.get("lastModified"), "etag": tm.get("etag"), "retrievedAtUtc": tm["retrievedAtUtc"], "pgMarkersFound": markers, "titleMarkerFound": title_marker, "headerReleaseDate": hdr_rel.group(1).strip() if hdr_rel else None, "headerMostRecentlyUpdated": hdr_upd.group(1).strip() if hdr_upd else None},
+            "cardVersion": card["version"],
+            "previousRecord2026_09_01": {"fetchKey": old_key, "lastUpdate": prev.get("lastUpdate"), "releaseDate": prev.get("releaseDate"), "copyrightStatus": prev.get("copyrightStatus")},
+        }
+    (OUT / "cli").mkdir(exist_ok=True)
+    (OUT / "cli" / "gutenberg-bibrec-metadata.json").write_text(json.dumps({
+        "note": "Parsed from the 2026-09-02 re-fetched bibliographic records (pg-bibrec-<id>-r2) plus the text-file fingerprint (pg-text-<id>); the 2026-09-01 records are kept under previousRecord2026_09_01. Bytes were not committed.",
+        "textFilesTotalBytes": total_text_bytes,
+        "items": metadata,
+    }, indent=1, ensure_ascii=False) + "\n")
+    return {"count": len(metadata), "totalBytes": total_text_bytes, "over1MB": sorted(k for k, v in metadata.items() if v["textFile"]["bytes"] > 1_000_000), "largest": max(metadata.values(), key=lambda v: v["textFile"]["bytes"])["textFile"]}
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# 8. Officially supplied translated editions — scope-gap evidence only (no cards; fix pass 2026-09-02)
+# ═══════════════════════════════════════════════════════════════════════
+def translation_evidence() -> None:
+    log_fetch("tr-ccss-espanol-sdcoe", "translation-evidence", quote("tr-ccss-espanol-sdcoe", r"The CCSSO and the CDE are involved only in granting permission to translate", before=200, after=400), "San Diego County Office of Education 'Common Core en Español' (redirected from commoncore-espanol.sdcoe.net): a CCSSO/CDE-permitted Spanish translation and linguistic augmentation of the CCSS ELA/Math standards, managed by SDCOE (not by the standards authority); page links a 'Public License' that was not fetched — no card issued; scope gap recorded in authority-graph-gaps.json")
+    log_fetch("tr-tx-tea-elar", "translation-evidence", quote("tr-tx-tea-elar", r"Vertical alignment: K-12 Spanish language arts and reading TEKS", before=120, after=280), "TEA ELAR subject page: 'Spanish language arts and reading TEKS, Adopted 2017' is a distinct Spanish-language standard (SLAR), not a translation of the English TEKS; footer '© Copyright 2026 Texas Education Agency. All Rights Reserved.' — no card issued")
+    log_fetch("st-la-standards", "translation-evidence", quote("st-la-standards", r"K-12 Louisiana Student Standards for ELA \(Spanish Translation\)", before=60, after=300), "doe.louisiana.gov academic-standards page lists official 'K-12 Louisiana Student Standards for ELA (Spanish Translation)' and '... Math (Spanish Translation)' PDFs (HEAD-checked only, see headOnlyAssets) — official translated editions exist; not carded in this wave")
+    log_fetch("st-ca-standards", "translation-evidence", quote("st-ca-standards", r"Del kindergarten al segundo grado, artes del lenguaje", before=40, after=300), "cde.ca.gov standards page lists Spanish-language PDFs whose file names are parent_overview_*_es.pdf (parent overviews of the ELA/Math/Science standards, hosted on a CloudFront bucket) and 'Desarrollo de inglés (Spanish)' (eldspan.pdf, HEAD 404 on 2026-09-02) — NOT full Spanish editions of the standards themselves")
+
+
+def head_only_assets() -> dict:
+    """HEAD-only checks (no bytes) recorded from head/<key>.headers."""
+    out: dict = {}
+    hd = SCR / "head"
+    for hf in sorted(hd.glob("*.headers")):
+        key = hf.name[: -len(".headers")]
+        lines = hf.read_text(errors="replace").splitlines()
+        statuses = [l for l in lines if l.startswith("HTTP/") and "Connection Established" not in l]
+        rec = {"key": key, "httpStatus": int(statuses[-1].split()[1]) if statuses else None, "checkedAtUtc": (hd / f"{key}.ts").read_text().strip() if (hd / f"{key}.ts").exists() else None, "note": "HEAD only; bytes not retrieved"}
+        for l in lines:
+            low = l.lower()
+            for h, f in (("content-length:", "contentLength"), ("last-modified:", "lastModified"), ("etag:", "etag"), ("content-type:", "mediaType")):
+                if low.startswith(h):
+                    rec[f] = l.split(":", 1)[1].strip()
+        if "contentLength" in rec:
+            rec["contentLength"] = int(rec["contentLength"])
+        out[key] = rec
+    return out
 
 
 def main() -> None:
@@ -1022,18 +1159,25 @@ def main() -> None:
     im_cards()
     oer_and_national_cards()
     federal_cards()
-    gutenberg_cards()
+    pg_summary = gutenberg_cards()
+    translation_evidence()
     # unretrievable authorities (no bytes → no card)
     for code, (aid, name, why) in UNRETRIEVABLE_STATES.items():
         for k in [k for k in fetch_log if False]:
             pass
-    # record every remaining attempt (any meta file not yet logged)
+    # record every remaining attempt (any meta file not yet logged), including the fix-pass mishaps
     for mf in sorted(FETCH.glob("*.meta.json")):
         key = mf.name[: -len(".meta.json")]
-        if key not in fetch_log:
+        if key in fetch_log:
+            continue
+        if key.endswith(".timeout1"):
+            log_fetch(key, "attempt-timed-out", None, "2026-09-02 pass: connection timed out at the egress proxy after 30 s (curl 28); retried once, sequentially, after the pass — the retry is recorded under the key without the .timeout1 suffix")
+        elif key.startswith("pg-bibrec-wrongid-"):
+            log_fetch(key, "attempt-mistaken-request", None, "2026-09-02 retry-script defect: the ebook id was derived by stripping non-digits from the key ('-r2' contributed a trailing 2), so this request went to an unrelated ebook; the bytes were not used anywhere; the intended bibrec page was fetched afterwards under pg-bibrec-<id>-r2. Recorded because every request made is recorded")
+        else:
             log_fetch(key, "attempt-not-used-on-a-card", None)
     def shard_of(k: str) -> str:
-        for pfx, name in (("st-", "states"), ("pg-", "gutenberg"), ("fed-", "federal"), ("nat-", "national-frameworks"), ("oer-", "open-publishers"), ("im-", "illustrative-mathematics"), ("our-", "illustrative-mathematics"), ("ccss-", "ccss-ngss"), ("ngss-", "ccss-ngss"), ("lic-", "licence-texts")):
+        for pfx, name in (("st-", "states"), ("pg-", "gutenberg"), ("fed-", "federal"), ("nat-", "national-frameworks"), ("oer-", "open-publishers"), ("im-", "illustrative-mathematics"), ("our-", "illustrative-mathematics"), ("ccss-", "ccss-ngss"), ("ngss-", "ccss-ngss"), ("lic-", "licence-texts"), ("tr-", "translations")):
             if k.startswith(pfx):
                 return name
         return "other"
@@ -1047,15 +1191,25 @@ def main() -> None:
         (OUT / "fetch-log" / f"{name}.json").write_text(json.dumps({"shard": name, "count": len(entries), "fetches": entries}, indent=1, ensure_ascii=False) + "\n")
     (OUT / "fetch-log.json").write_text(json.dumps({
         "generatedAtUtc": NOW,
-        "method": "curl -sSL --max-time 30 --max-filesize 5000000 -D <headers> -o <body> <url> (single-page fetches through the egress proxy; ≤ 3 parallel; Project Gutenberg bibrec pages sequential with a 3 s wait); sha256sum over the received bytes",
+        "method": "curl -sSL --max-time 30 --max-filesize 5000000 -D <headers> -o <body> <url> (single-page fetches through the egress proxy; ≤ 3 parallel; Project Gutenberg bibrec pages sequential with a 3 s wait); sha256sum over the received bytes. Fix pass 2026-09-02: the 30 PG bibliographic records were re-fetched and each item's canonical UTF-8 text file was fetched ONCE (sequential, 3 s wait between every request, single worker) to establish content fingerprints; two translation-evidence pages fetched; three PDFs HEAD-checked",
         "userAgents": ["aivo-cc13-rights-discovery/1 (single-page terms fetch; contact: platform operator)", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 aivo-cc13-rights-discovery/1 (retries of challenge-blocked hosts only)"],
-        "evidenceStoreStatus": "BLOCKED_REAL_ENV — the rights-evidence object store (planned s3://aivo-rights-evidence/cc-13/{retrieval,licence}/<sha256>) is not provisioned; fetched bytes were NOT committed and exist only in the discovery session's scratchpad; every card's evidenceObjectRef is the planned content-addressed location and its sha256 is the measured digest of the bytes retrieved on 2026-09-01",
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV — the rights-evidence object store (planned s3://aivo-rights-evidence/cc-13/{retrieval,licence}/<sha256>) is not provisioned; fetched bytes were NOT committed and exist only in the discovery session's scratchpad. Every card's evidenceObjectRef.uri uses the self-describing scheme blocked-real-env://aivo-rights-evidence/cc-13/{retrieval,licence}/<sha256> (same path as the planned store; same convention as cc-19/cc-20/cc-21) so a certifier can see from the card alone that no object was stored; evidenceObjectRef.sha256 is the measured digest of the retrieved bytes. Per-fetch records carry cardEvidenceObjectRef (what the card says) and plannedEvidenceObjectRef (the s3 location once provisioned)",
+        "evidenceUriConvention": {"cards": f"{EVIDENCE_BUCKET}/{{retrieval|licence}}/<sha256>", "plannedStore": f"{PLANNED_STORE}/{{retrieval|licence}}/<sha256>", "rule": "a blocked-real-env:// URI is never a stored-object claim; provisioning + upload + digest comparison re-issues the cards with s3:// URIs as a new evidence revision"},
+        "fixPass2026-09-02": {
+            "reason": "independent review: PG item cards fingerprinted the volatile bibliographic page and pinned the release date, so no acquired text could bind to them",
+            "gutenbergTextFiles": {**pg_summary, "profile": "30 single-file GETs of https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt (the exact URL ml/scripts/acquire_licensed_corpus.py fetches), sequential, 3 s wait, identified User-Agent, one pass; bytes NOT committed", "guidanceNote": "items over 1,000,000 B exceed the ~1 MB per-source validation-sample guidance; recorded honestly, not repeated"},
+            "bibrecRefetch": "30 bibliographic records re-fetched (keys pg-bibrec-<id>-r2); the 2026-09-01 records (keys pg-ebook-<id>) are kept as superseded rights-record evidence",
+            "translationEvidence": "keys tr-* (2 pages) + HEAD-only PDFs in headOnlyAssets; no translation card issued — scope gap recorded",
+        },
         "bytesCommitted": False,
         "unretrievableAuthoritiesWithoutCards": {code: {"authorityId": aid, "name": name, "reason": why} for code, (aid, name, why) in UNRETRIEVABLE_STATES.items()},
         "headOnlyAssets": {
             "https://corestandards.org/wp-content/uploads/2023/09/ELA_Standards1.pdf": {"httpStatus": 200, "contentLength": 1663111, "lastModified": "Thu, 21 Sep 2023 17:13:24 GMT", "etag": "\"196087-605e19c16db58\"", "note": "HEAD only; bytes not retrieved"},
             "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf": {"httpStatus": 200, "contentLength": 1242082, "lastModified": "Thu, 21 Sep 2023 17:13:25 GMT", "etag": "\"12f3e2-605e19c264c7b\"", "note": "HEAD only; bytes not retrieved"},
             "https://corestandards.org/wp-content/uploads/2023/09/ADA-Compliant-Math-Standards.pdf": {"httpStatus": 200, "contentLength": 666113, "lastModified": "Thu, 21 Sep 2023 17:13:23 GMT", "etag": "\"a2a01-605e19c09bbf5\"", "note": "HEAD only; bytes not retrieved"},
+            "https://doe.louisiana.gov/docs/default-source/teacher-toolbox-resources/k-12-louisiana-student-standards-for-ela-(spanish-translation).pdf": {**head_only_assets().get("tr-la-ela-spanish-pdf", {}), "role": "translation-evidence (official Spanish translation of the Louisiana ELA standards, linked from the fetched LDOE page)"},
+            "https://doe.louisiana.gov/docs/default-source/teacher-toolbox-resources/k-12-louisiana-student-standards-for-math-(spanish-translation).pdf": {**head_only_assets().get("tr-la-math-spanish-pdf", {}), "role": "translation-evidence (official Spanish translation of the Louisiana Math standards)"},
+            "https://www.cde.ca.gov/sp/el/er/documents/eldspan.pdf": {**head_only_assets().get("tr-ca-eld-spanish-pdf", {}), "role": "translation-evidence attempt (CDE 'Desarrollo de inglés (Spanish)' link from the fetched standards page — HEAD 404)"},
         },
         "fieldNote": "per-fetch records omit fields that are null/empty/false (evidence_object_ref is null and bytesCommitted is false for every record — see evidenceStoreStatus)",
         "shards": {name: {"file": f"fetch-log/{name}.json", "count": len(entries)} for name, entries in sorted(shards.items())},

@@ -1,9 +1,9 @@
 {
   "cardContractVersion": "1.0.0",
   "sourceId": "pg-ebook-21",
-  "version": "pg-21-release-2008-06-25",
+  "version": "pg-21-text-2025-10-15",
   "level": "page_or_item",
-  "title": "Project Gutenberg #21: Three hundred Aesop’s fables — Aesop, 621? BCE-565? BCE (bibrec 'Copyright': Public domain in the USA.; LoC class: PA: Language and Literatures: Classical Languages and Literature; reading level: Reading ease score: 74.0 (7th grade). Fairly easy to read.)",
+  "title": "Project Gutenberg #21: Three hundred Aesop’s fables Translated by George Fyler Townsend — Aesop, 621? BCE-565? BCE (bibrec 'Copyright': Public domain in the USA.; last update Oct 15, 2025; LoC: PA: Language and Literatures: Classical Languages and Literature; reading ease 74.0 (7th grade)) — fingerprint: sha256 of pg21.txt as retrieved 2026-09-02, 272,338 B raw incl. PG boilerplate; a differing digest or a later bibrec 'Last Update' at acquisition = new card revision",
   "authority": {
     "name": "Project Gutenberg Literary Archive Foundation",
     "kind": "nonprofit_organization"
@@ -13,28 +13,29 @@
     "US"
   ],
   "language": "en",
-  "sourceUrl": "https://www.gutenberg.org/policy/permission.html",
+  "sourceUrl": "https://www.gutenberg.org/ebooks/21",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-01T22:33:22Z",
+    "retrievedAtUtc": "2026-09-02T01:32:46Z",
     "httpStatus": 200,
-    "finalUrl": "https://www.gutenberg.org/ebooks/21",
-    "contentSha256": "90d7bc594f3630bd18245388496e9a03c50e9635a839d7e87ffd1fc6581d00e1",
-    "contentLength": 23453,
+    "finalUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt",
+    "contentSha256": "48f2d310226e175250988747ba4c81ff832a218b83c141b38c6dc047a25c1958",
+    "contentLength": 272338,
     "evidenceObjectRef": {
-      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/90d7bc594f3630bd18245388496e9a03c50e9635a839d7e87ffd1fc6581d00e1",
-      "sha256": "90d7bc594f3630bd18245388496e9a03c50e9635a839d7e87ffd1fc6581d00e1"
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/48f2d310226e175250988747ba4c81ff832a218b83c141b38c6dc047a25c1958",
+      "sha256": "48f2d310226e175250988747ba4c81ff832a218b83c141b38c6dc047a25c1958"
     },
-    "mediaType": "text/html;charset=utf-8"
+    "lastModified": "Tue, 01 Sep 2026 07:35:12 GMT",
+    "mediaType": "text/plain; charset=utf-8"
   },
   "licence": {
     "identifier": "public-domain",
-    "name": "Bibliographic record copyright status: 'Public domain in the USA.' (release date Jun 25, 2008; last update Oct 15, 2025); US publication-date basis to be re-checked against the PG catalog 'Rights' field at acquisition",
+    "name": "Bibrec 2026-09-02 (sha256 7793ace9be96…): 'Copyright: Public domain in the USA.'; release 2008-06-25; last update 2025-10-15; contentSha256 = raw canonical UTF-8 text file (PG boilerplate included, stripped at acquisition); PD basis re-checked against pg_",
     "url": "https://www.gutenberg.org/policy/permission.html",
     "snapshot": {
       "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
       "retrievedAtUtc": "2026-09-01T22:27:02Z",
       "evidenceObjectRef": {
-        "uri": "s3://aivo-rights-evidence/cc-13/licence/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
         "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11"
       }
     },
@@ -47,12 +48,12 @@
     "trademarkRestrictions": "does_not_apply",
     "robotsOrApiTerms": {
       "status": "does_not_apply",
-      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain",
+      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain. Discovery fingerprints (2026-09-02) were 30 single-file fetches at ≤ 1 request / 3 s, one pass, identified User-Agent",
       "url": "https://www.gutenberg.org/robots.txt",
       "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973"
     },
     "termsEffectiveFrom": "2008-06-25",
-    "attributionText": "Aesop, 621? BCE-565? BCE. Three hundred Aesop’s fables. Project Gutenberg eBook #21 (public domain in the USA). PG boilerplate removed from the payload."
+    "attributionText": "Aesop, 621? BCE-565? BCE. Three hundred Aesop’s fables Translated by George Fyler Townsend. Project Gutenberg eBook #21 (public domain in the USA). PG boilerplate removed from the payload."
   },
   "privacy": {
     "childData": "none",
@@ -60,7 +61,7 @@
   },
   "thirdPartyExclusions": [
     {
-      "description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate",
+      "description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate. The card's contentSha256 fingerprints the RAW file (boilerplate included); the acquisition ledger must record the raw digest (manifest provenance.contentSha256) and the stripped-payload digest separately",
       "scope": "header/footer per ebook",
       "licenceIdentifier": "custom-terms",
       "status": "excluded"
@@ -68,7 +69,7 @@
   ],
   "automation": {
     "extractor": "cc13-discovery-extractor/1",
-    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
     "discoveredBy": "CC-13",
     "suggestedClassification": "TRAINING_CANDIDATE",
     "issues": [
@@ -77,7 +78,7 @@
   },
   "review": {},
   "decisions": [],
-  "assetUrl": "https://www.gutenberg.org/ebooks/21",
+  "assetUrl": "https://www.gutenberg.org/cache/epub/21/pg21.txt",
   "parentSourceId": "pg-public-domain-k12-literature",
-  "parentVersion": "2026-09-01"
+  "parentVersion": "2026-09-02"
 }

@@ -1,5 +1,5 @@
 {
- "generatedAtUtc": "2026-09-01T22:54:35Z",
+ "generatedAtUtc": "2026-09-02T01:41:05Z",
  "note": "One entry per non-TRAINING_CANDIDATE card plus the three authorities without a card. 'recommendedHumanClassification' is CC-13's suggestion for the reviewers; it is NOT a decision and never widens what the card evidence supports.",
  "blockers": {
   "actfl-world-readiness-standards": {
@@ -569,24 +569,24 @@
   "us-ccss-2010-ela-ada-pdf": {
    "suggestedClassification": "REJECTED",
    "recommendedHumanClassification": "REFERENCE_OR_RAG_ONLY at most (standards codes/statements for grounding, as the pack matrix records); robots Content-Signal ai-train=no forbids training unless CCSSO grants it in writing; Content-Signal 'use=reference' is the operator's stated permitted AI use",
-   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; robots.disallows; third_party.excluded; third_party.unresolved",
-   "blockerSummary": "custom/unresolved terms (custom-terms); robots/content-signal forbids AI training or crawling; embedded national frameworks / third-party items unresolved",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; robots.disallows; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "blockerSummary": "no licence stated; state copyright; explicit grant required; robots/content-signal forbids AI training or crawling; embedded national frameworks / third-party items unresolved",
    "exactGrantNeeded": "NGA Center/CCSSO written grant: commercial model training + derived weights on the 2010 standards text (excluding Appendix B/C exemplars and marks); or confirmation that the Public License / commercial licence programme covers AI training; AND lifting of the robots.txt Content-Signal ai-train=no for AIVO's fetcher (or a delivered copy)",
    "authorityContactChannelType": "CCSSO licensing / Common Core State Standards Initiative contact (via thecorestandards.org contact page — not retrievable through the proxy)",
    "retrievalStatus": 200,
-   "licenceIdentifier": "custom-terms",
+   "licenceIdentifier": "rights-not-established",
    "robotsOrApiTerms": "applies",
    "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
   },
   "us-ccss-2010": {
    "suggestedClassification": "REJECTED",
    "recommendedHumanClassification": "REFERENCE_OR_RAG_ONLY at most (standards codes/statements for grounding, as the pack matrix records); robots Content-Signal ai-train=no forbids training unless CCSSO grants it in writing; Content-Signal 'use=reference' is the operator's stated permitted AI use",
-   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.identifier_unresolved; licence.model_training_unclear; licence.redistribution_unclear; licence.trademark_unclear; robots.disallows; third_party.excluded; third_party.unresolved",
-   "blockerSummary": "custom/unresolved terms (custom-terms); robots/content-signal forbids AI training or crawling; embedded national frameworks / third-party items unresolved",
+   "blocker": "licence.ambiguous; licence.commercial_unclear; licence.model_training_unclear; licence.redistribution_unclear; licence.rights_not_established; licence.trademark_unclear; robots.disallows; terms.no_effective_from; third_party.excluded; third_party.unresolved",
+   "blockerSummary": "no licence stated; state copyright; explicit grant required; robots/content-signal forbids AI training or crawling; embedded national frameworks / third-party items unresolved",
    "exactGrantNeeded": "NGA Center/CCSSO written grant: commercial model training + derived weights on the 2010 standards text (excluding Appendix B/C exemplars and marks); or confirmation that the Public License / commercial licence programme covers AI training; AND lifting of the robots.txt Content-Signal ai-train=no for AIVO's fetcher (or a delivered copy)",
    "authorityContactChannelType": "CCSSO licensing / Common Core State Standards Initiative contact (via thecorestandards.org contact page — not retrievable through the proxy)",
    "retrievalStatus": 200,
-   "licenceIdentifier": "custom-terms",
+   "licenceIdentifier": "rights-not-established",
    "robotsOrApiTerms": "applies",
    "humanDecision": "pending — no reviewer, no signed decision (discovery output)"
   },

@@ -18,6 +18,7 @@
     "retrieval:ck12-flexbooks"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0",
    "notes": [
     "terms-of-use page also retrieved (info.ck12.org/terms-of-use) with the same §4.2 prohibition"
@@ -36,6 +37,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/de196c32bbfef1d7efbc09ef9914b32270c053bb1c05a68705a07c34b5f1a8c6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/de196c32bbfef1d7efbc09ef9914b32270c053bb1c05a68705a07c34b5f1a8c6"
   },
   "oer-ck12-terms": {
@@ -53,6 +55,7 @@
     "terms-page"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e71e5878aa843101b26175b509f294e8e2664934df3fe4912a8a08a914070d76",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e71e5878aa843101b26175b509f294e8e2664934df3fe4912a8a08a914070d76"
   },
   "oer-coreknowledge-about": {
@@ -68,6 +71,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1df847a18fea7f05f242649dfd4bce0de5edfa3deefb3d20ac5c421249d358b4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1df847a18fea7f05f242649dfd4bce0de5edfa3deefb3d20ac5c421249d358b4"
   },
   "oer-coreknowledge-ckla": {
@@ -84,6 +88,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a92ed62c15ba3063e926b369d340c1267bec43a1e86e9e23b3655010a037a56a",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a92ed62c15ba3063e926b369d340c1267bec43a1e86e9e23b3655010a037a56a"
   },
   "oer-coreknowledge-copyright": {
@@ -99,6 +104,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fb09e757c48b40d1ecb3f210c01ce664f6e7e2ceee2fdb272b3888808486bc83",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fb09e757c48b40d1ecb3f210c01ce664f6e7e2ceee2fdb272b3888808486bc83"
   },
   "oer-coreknowledge-robots": {
@@ -116,6 +122,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/56586b690662996a1fb291a873c69542cd3698eee13e7ee3ecc5bd53370ab70b",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/56586b690662996a1fb291a873c69542cd3698eee13e7ee3ecc5bd53370ab70b"
   },
   "oer-coreknowledge-terms": {
@@ -133,6 +140,7 @@
     "retrieval:core-knowledge-ckla-ckhg"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7965f577b30ee98281bf01ac46686c006cb5c4f0b2106de6be703e1b506b8f9d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7965f577b30ee98281bf01ac46686c006cb5c4f0b2106de6be703e1b506b8f9d",
    "notes": [
     "no effective date stated"
@@ -187,6 +195,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b76e7ad22d3359b0e24edd5e52e93bd804fe680d37656066466cb6234bf97cf0",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b76e7ad22d3359b0e24edd5e52e93bd804fe680d37656066466cb6234bf97cf0"
   },
   "oer-eureka-terms": {
@@ -202,6 +211,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f17805683a86ca8f8ac13460d912ac180a2fe7c7ddf23b15a12196c7a8d605fd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f17805683a86ca8f8ac13460d912ac180a2fe7c7ddf23b15a12196c7a8d605fd"
   },
   "oer-eureka-terms-2": {
@@ -217,6 +227,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f17805683a86ca8f8ac13460d912ac180a2fe7c7ddf23b15a12196c7a8d605fd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f17805683a86ca8f8ac13460d912ac180a2fe7c7ddf23b15a12196c7a8d605fd"
   },
   "oer-fishtank-robots": {
@@ -233,6 +244,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ea330c2363b88ad6e10fea19f8f1e2ed9348c232dcba1837b4f92a352728e696",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ea330c2363b88ad6e10fea19f8f1e2ed9348c232dcba1837b4f92a352728e696"
   },
   "oer-fishtank-terms": {
@@ -248,6 +260,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e30e13f8fe0ee727372eec6fa40de78b7f81d44cc138f1ddeb345a14af6fa405",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e30e13f8fe0ee727372eec6fa40de78b7f81d44cc138f1ddeb345a14af6fa405"
   },
   "oer-fishtank-terms-2": {
@@ -264,6 +277,7 @@
     "retrieval:fishtank-learning-curriculum"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/77dea461281ad62791fbdce5695d4f29bf0a253c066cb8f63a9219444786f3e2",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/77dea461281ad62791fbdce5695d4f29bf0a253c066cb8f63a9219444786f3e2"
   },
   "oer-khan-robots": {
@@ -279,6 +293,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
   },
   "oer-khan-tos": {
@@ -295,6 +310,7 @@
     "retrieval:khan-academy"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
    "notes": [
     "already listed as deliberately excluded (CC-BY-NC-SA) in ml/datasets/licensed-corpus/RIGHTS_REGISTER.md"
@@ -316,6 +332,7 @@
     "retrieval:mit-ocw"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/54d15902efc52c9be0f9354f2fae8026f79bdf7a79bafaa9cef66c588b7a91be",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/54d15902efc52c9be0f9354f2fae8026f79bdf7a79bafaa9cef66c588b7a91be"
   },
   "oer-nroc-terms": {
@@ -333,6 +350,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6f1e7bdfadbfd334212da14a33f1fbf547c26a67a2a111f4b84956b0374fd8f7",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6f1e7bdfadbfd334212da14a33f1fbf547c26a67a2a111f4b84956b0374fd8f7"
   },
   "oer-oercommons-robots": {
@@ -348,6 +366,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/58bf2215b395dcac74c009aa98701854e43cbe54a1cd3a95fee6a647ca9910d4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/58bf2215b395dcac74c009aa98701854e43cbe54a1cd3a95fee6a647ca9910d4"
   },
   "oer-oercommons-terms": {
@@ -363,6 +382,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/58bf2215b395dcac74c009aa98701854e43cbe54a1cd3a95fee6a647ca9910d4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/58bf2215b395dcac74c009aa98701854e43cbe54a1cd3a95fee6a647ca9910d4"
   },
   "oer-openscied-home": {
@@ -379,6 +399,7 @@
     "retrieval:openscied-6-12-science"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010"
   },
   "oer-openscied-license": {
@@ -394,6 +415,7 @@
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/435c1fe71111789ba9c7c324a5488f159190e447da148b0ee8d3e8760949bcec",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/435c1fe71111789ba9c7c324a5488f159190e447da148b0ee8d3e8760949bcec",
    "notes": [
     "HTTP 404"
@@ -414,6 +436,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c58e4a3bb3d28ab555811dd31040a9f4db5aba522e173ffcb88fecc37ccf8de4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c58e4a3bb3d28ab555811dd31040a9f4db5aba522e173ffcb88fecc37ccf8de4"
   },
   "oer-openscied-terms": {
@@ -429,6 +452,7 @@
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/07c14fd391644701ec95838da6c6dd2597da861a1bfed6bcc09f4f202856dd61",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/07c14fd391644701ec95838da6c6dd2597da861a1bfed6bcc09f4f202856dd61",
    "notes": [
     "HTTP 404"
@@ -447,6 +471,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d6a41c5d86b1c135d7e59865d276da85f1e2fc3775f02f791040f3b1ec7871a4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d6a41c5d86b1c135d7e59865d276da85f1e2fc3775f02f791040f3b1ec7871a4",
    "notes": [
     "client-rendered shell / API 400"
@@ -467,6 +492,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
    "notes": [
     "client-rendered shell / API 400"
@@ -487,6 +513,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
    "notes": [
     "client-rendered shell / API 400"
@@ -507,6 +534,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/254f55cf69abe88ba64e4e7c9308c44fd7b6627d70f77165594cdbee2d3c4068",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/254f55cf69abe88ba64e4e7c9308c44fd7b6627d70f77165594cdbee2d3c4068"
   },
   "oer-openstax-subjects": {
@@ -524,6 +552,7 @@
     "landing-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
    "notes": [
     "client-rendered shell / API 400"
@@ -545,6 +574,7 @@
     "retrieval:openstax-k12-textbooks"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
    "notes": [
     "high-value candidate for a follow-up fetch with a rendering client or the OpenStax CMS API; do not assume CC BY"
@@ -564,6 +594,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e9d8dadf6b81223b67df12661ce8ad9fbf7ea7edb27c1ac758e637b893f5cf5b",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e9d8dadf6b81223b67df12661ce8ad9fbf7ea7edb27c1ac758e637b893f5cf5b"
   },
   "oer-openupresources-terms": {
@@ -579,6 +610,7 @@
     "terms-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/18460e2bdffe0e80262282d1c2c33d0327b9d9cf39c50a9fdf2796cba7682094",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/18460e2bdffe0e80262282d1c2c33d0327b9d9cf39c50a9fdf2796cba7682094",
    "notes": [
     "HTTP 404"
@@ -599,6 +631,7 @@
     "retrieval:phet-interactive-simulations"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7"
   },
   "oer-phet-robots": {
@@ -615,6 +648,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9873a4da84a63c9ca04fddc011fe0e79e1342b95c9a93659cf8e5ad628c2bb56",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9873a4da84a63c9ca04fddc011fe0e79e1342b95c9a93659cf8e5ad628c2bb56"
   },
   "oer-siyavula-skip": {
@@ -630,6 +664,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/caf9556af4bfebdf1a6e2b8f7c90b21e9bc8fb1f334dd349a4f3ea731f417aa4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/caf9556af4bfebdf1a6e2b8f7c90b21e9bc8fb1f334dd349a4f3ea731f417aa4"
   },
   "oer-uen-home": {
@@ -645,6 +680,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/42dbd1e4ffbaaa8b575af2794460866f2fcfeda1dcc795762dc38bea3798ccfa",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/42dbd1e4ffbaaa8b575af2794460866f2fcfeda1dcc795762dc38bea3798ccfa"
   },
   "oer-uen-robots": {
@@ -662,6 +698,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9709b30701198c4e61b918572f67152b129e7d72594fd98650a07241933c285c",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9709b30701198c4e61b918572f67152b129e7d72594fd98650a07241933c285c"
   },
   "oer-utah-oer": {
@@ -677,6 +714,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/eaf6b82f8070c5ddf7feb87c0757ebbee82b8a900fa5cebb2bec14aca7b8e908",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/eaf6b82f8070c5ddf7feb87c0757ebbee82b8a900fa5cebb2bec14aca7b8e908"
   },
   "oer-wikimedia-tos": {
@@ -693,6 +731,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/aa51578678e56e7f0eaa3fa7841c01c9def22fc1b4864e48d642c76fe553fd09",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/aa51578678e56e7f0eaa3fa7841c01c9def22fc1b4864e48d642c76fe553fd09"
   }
  }

@@ -15,6 +15,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cf17b02ad65bf753a70a3c00ebb13a2ec8319ead2f5dbc14c0a7db29e3bdab2c",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cf17b02ad65bf753a70a3c00ebb13a2ec8319ead2f5dbc14c0a7db29e3bdab2c"
   },
   "st-ak-standards": {
@@ -33,6 +34,7 @@
     "retrieval:us-ak-deed-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae",
    "notes": [
     "page lists editions: ELA (2012), Mathematics (2012), Science Standards of Alaska (2019), Social Studies (2024), Computer Science (2019), Digital Literacy (2019), Arts (2015), Cultural Standards (1998), WIDA ELD (2020)"
@@ -51,6 +53,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b56a1cfe920844ab481505bb1deaf369696349c25fe597946f50a5603e9753ea",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b56a1cfe920844ab481505bb1deaf369696349c25fe597946f50a5603e9753ea"
   },
   "st-al-standards": {
@@ -68,6 +71,7 @@
     "retrieval:us-al-alsde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9",
    "notes": [
     "alabamaachieves.org/academic-standards/ redirected to the Academic Standards FAQ knowledge-base page (2,185,025 bytes); 'Terms of Use' linked but not fetched"
@@ -122,6 +126,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9760e8f6395023d92f605c26e4fe98bf28e9adbc7e9ddd0cd6a6db8f38fa0ce5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9760e8f6395023d92f605c26e4fe98bf28e9adbc7e9ddd0cd6a6db8f38fa0ce5"
   },
   "st-az-standards": {
@@ -138,6 +143,7 @@
     "retrieval:us-az-ade-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21",
    "notes": [
     "azed.gov answered HTTP 403 (Cloudflare challenge) for the standards page and robots.txt"
@@ -157,6 +163,7 @@
     "terms-page"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e900c6d9a4b4e6aaeec69c0a57269b422fd7a8efe09235712226e9f3802af326",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e900c6d9a4b4e6aaeec69c0a57269b422fd7a8efe09235712226e9f3802af326"
   },
   "st-ca-robots": {
@@ -174,6 +181,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7f85d8369a0bfc363dafaf9a305820afbc4ffad60bc001a092caf28ef445f825",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7f85d8369a0bfc363dafaf9a305820afbc4ffad60bc001a092caf28ef445f825"
   },
   "st-ca-standards": {
@@ -185,14 +193,18 @@
    "contentLength": 61626,
    "mediaType": "text/html",
    "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "sh Language Arts/Literacy (PDF) Spanish Del kindergarten al segundo grado, artes del lenguaje de inglés (Spanish) (PDF) Del tercer al quinto grado, artes del lenguaje de inglés (Spanish) (PDF) Del sexto al octavo grado, artes del lenguaje de inglés (Spanish) (PDF) Del noveno al décimo segundo grado,",
    "roles": [
     "licence-snapshot",
-    "retrieval:us-ca-cde-standards-portal"
+    "retrieval:us-ca-cde-standards-portal",
+    "translation-evidence"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/95534571943f0054e899774ea203233885d460816310ee3e96d014cd9f973b42",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/95534571943f0054e899774ea203233885d460816310ee3e96d014cd9f973b42",
    "notes": [
-    "cde.ca.gov/be/st/ss/ lists: CCSS for ELA adopted August 2010 (modified March 2013 publication version); CCSS for Mathematics adopted August 2010 and modified January 2013 (April 2014 electronic version); California NGSS; PE Model Content Standards adopted Jan 2005; Spanish-language PDFs of the ELA standards are published by CDE; the Conditions of Use page (retrieved) covers privacy/disclaimers only and states no reuse licence"
+    "cde.ca.gov/be/st/ss/ lists: CCSS for ELA adopted August 2010 (modified March 2013 publication version); CCSS for Mathematics adopted August 2010 and modified January 2013 (April 2014 electronic version); California NGSS; PE Model Content Standards adopted Jan 2005; Spanish-language PDFs of the ELA standards are published by CDE; the Conditions of Use page (retrieved) covers privacy/disclaimers only and states no reuse licence",
+    "cde.ca.gov standards page lists Spanish-language PDFs whose file names are parent_overview_*_es.pdf (parent overviews of the ELA/Math/Science standards, hosted on a CloudFront bucket) and 'Desarrollo de inglés (Spanish)' (eldspan.pdf, HEAD 404 on 2026-09-02) — NOT full Spanish editions of the standards themselves"
    ]
   },
   "st-co-robots": {
@@ -210,6 +222,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/278e83bcf567badfebcdea4d5d20ca9898e4449fe4eb2e3b5a08227b4ca9b762",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/278e83bcf567badfebcdea4d5d20ca9898e4449fe4eb2e3b5a08227b4ca9b762"
   },
   "st-co-standards": {
@@ -226,6 +239,7 @@
     "retrieval:us-co-cde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8a3825a4cb93f86505caa165c7c86ce257fc3f89617f69080c3efeef5b6248dd",
    "notes": [
     "redirected to ed.cde.state.co.us (robots.txt fetched for www.cde.state.co.us only); page states the State Board adopted the CCSS in August 2010 and CDE released the Colorado Academic Standards for Mathematics and Reading, Writing and Communicating in December 2010 incorporating the entire CCSS"
@@ -244,6 +258,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/806e02b7231ba8bd34ca171af14579a1e981d18fceebba130b1edc4057c58044",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/806e02b7231ba8bd34ca171af14579a1e981d18fceebba130b1edc4057c58044"
   },
   "st-ct-robots": {
@@ -261,6 +276,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a48b77ecb2303d4483fe619219075211227ad714e7c96b564ede5e6da0754199",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a48b77ecb2303d4483fe619219075211227ad714e7c96b564ede5e6da0754199"
   },
   "st-ct-standards": {
@@ -278,6 +294,7 @@
     "retrieval:us-ct-csde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5",
    "notes": [
     "page: 'The Connecticut Core Standards, adopted by the State Board of Education in 2010' (CCSS ELA/Math) and points to thecorestandards.org as the new national CCSS website; portal.ct.gov/policies (retrieved) is a privacy notice with no reuse licence"
@@ -297,6 +314,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4cbd7524c776b95e1e7e1b7f2bedeee01048515cd6fe56ec8bc8977eee32fe69",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4cbd7524c776b95e1e7e1b7f2bedeee01048515cd6fe56ec8bc8977eee32fe69"
   },
   "st-dc-standards": {
@@ -313,6 +331,7 @@
     "retrieval:us-dc-osse-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7a98f3d1ac4dacfb8803191d4d210469778e1017ae09ecd2ccba6bf1de2acdd5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7a98f3d1ac4dacfb8803191d4d210469778e1017ae09ecd2ccba6bf1de2acdd5",
    "notes": [
     "osse.dc.gov standards pages answered HTTP 404 (two URLs); dc.gov terms (retrieved) state that, except third-party or otherwise-noted content, 'content on this site is licensed under a Creative Commons Attribution 3.0 License' — whether that covers osse.dc.gov standards documents is unverified"
@@ -332,6 +351,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/91e7dfb6779de28108b20c35fcebd96e8430b7b6d007c8c54b5665623d89c74a",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/91e7dfb6779de28108b20c35fcebd96e8430b7b6d007c8c54b5665623d89c74a"
   },
   "st-dc-terms": {
@@ -350,6 +370,7 @@
     "terms-page"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/484a0ac8040c0d9f083bcceac19e03edc7c4aca646ca763ce3233a1e4a7279b7",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/484a0ac8040c0d9f083bcceac19e03edc7c4aca646ca763ce3233a1e4a7279b7"
   },
   "st-de-home": {
@@ -365,6 +386,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1064cdcd546bae1802c43e4ab5cbe6e16885cd0c327a7331118c91886dbb004d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1064cdcd546bae1802c43e4ab5cbe6e16885cd0c327a7331118c91886dbb004d"
   },
   "st-de-robots": {
@@ -380,6 +402,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f1c73566a5c98392b184fe389b1ea93c205f270addb46afd874532155be43e76",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f1c73566a5c98392b184fe389b1ea93c205f270addb46afd874532155be43e76"
   },
   "st-de-standards": {
@@ -396,6 +419,7 @@
     "retrieval:us-de-ddoe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f",
    "notes": [
     "education.delaware.gov answered HTTP 403 (Cloudflare challenge) for the standards page and the home page"
@@ -416,6 +440,7 @@
     "retrieval:us-fl-cpalms-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6"
   },
   "st-fl-cpalms-terms": {
@@ -431,6 +456,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/90b2d35cd5e08370ed20db81197dd9da1a4dbb421f71293fd5733ea49eb7b3e1",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/90b2d35cd5e08370ed20db81197dd9da1a4dbb421f71293fd5733ea49eb7b3e1"
   },
   "st-fl-robots": {
@@ -446,6 +472,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7bc184a54fd0a3317719523da95dccfed2692496b17616aa2414520c31e6ae39",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7bc184a54fd0a3317719523da95dccfed2692496b17616aa2414520c31e6ae39"
   },
   "st-fl-standards": {
@@ -462,6 +489,7 @@
     "retrieval:us-fl-fdoe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cd98b826f42feb0d4b13212279c1f9a5e3c84dce618404ac8294d8439402cfa1",
    "notes": [
     "fldoe.org answered HTTP 403 (Akamai) for /academics/standards/ and robots.txt; B.E.S.T. standards are published through CPALMS (Florida State University; separate card us-fl-cpalms-portal)"
@@ -481,6 +509,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2718de748bb66f020dc294f1c0d6eac20a2d7fcd326a609f502ffbabbcf1e6e8",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2718de748bb66f020dc294f1c0d6eac20a2d7fcd326a609f502ffbabbcf1e6e8"
   },
   "st-ga-robots": {
@@ -497,6 +526,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab"
   },
   "st-ga-standards": {
@@ -514,6 +544,7 @@
     "retrieval:us-ga-gadoe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
    "notes": [
     "georgiastandards.org now redirects to gadoe.org/georgiastandards-sunset/ (client-rendered page, 58 characters of text) — GeorgiaStandards.org has been retired; gadoe.org home is also a client-rendered shell"
@@ -533,6 +564,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/36f296ff5de3ee2da65d778e03f19f3242c89d50b313b4896d6a9f3aef91c423",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/36f296ff5de3ee2da65d778e03f19f3242c89d50b313b4896d6a9f3aef91c423"
   },
   "st-hi-home": {
@@ -551,6 +583,7 @@
     "retrieval:us-hi-hidoe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f",
    "notes": [
     "standards page HTTP 404; standardstoolkit.k12.hi.us unreachable through the proxy (CONNECT 502); authority home page retrieved instead"
@@ -570,6 +603,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9c8fd67b67ae21ec44834b3e533aa9d60a87657555cf347b37e61b5b2f4d66ea",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9c8fd67b67ae21ec44834b3e533aa9d60a87657555cf347b37e61b5b2f4d66ea"
   },
   "st-hi-standards": {
@@ -585,6 +619,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/eb87c0162bc4093ecb093dd459eb8e19fbcefc8ca1fd16c4edd5f0a27a42b453",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/eb87c0162bc4093ecb093dd459eb8e19fbcefc8ca1fd16c4edd5f0a27a42b453"
   },
   "st-hi-toolkit": {
@@ -614,6 +649,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1da5c0fe7055b01e2f3feac0fcc8c7733599d5259e4eafa26be3ede6efa100b5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1da5c0fe7055b01e2f3feac0fcc8c7733599d5259e4eafa26be3ede6efa100b5"
   },
   "st-ia-standards": {
@@ -632,6 +668,7 @@
     "retrieval:us-ia-doe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd",
    "notes": [
     "Iowa Core standards page; policies linked, not fetched"
@@ -651,6 +688,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/56275776415dbbe78f0bd819a39a283bb5629ab1044bda6bf035ea5b32338811",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/56275776415dbbe78f0bd819a39a283bb5629ab1044bda6bf035ea5b32338811"
   },
   "st-id-standards": {
@@ -668,6 +706,7 @@
     "retrieval:us-id-sde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f",
    "notes": [
     "redirected to /about-us/departments/content-and-curriculum/idaho-content-standards/; lists ELA/Literacy, Mathematics, Science, Social Studies, Computer Science (K-8 computational thinking; 9-12 CS), Health, PE, World Languages; cites IDAPA 08.02.03.102; editions not dated on the page"
@@ -688,6 +727,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ed3a96184fb66bffa0db1fa9f1457a92750d3216626089055eec3b50c842010e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ed3a96184fb66bffa0db1fa9f1457a92750d3216626089055eec3b50c842010e"
   },
   "st-il-standards": {
@@ -705,6 +745,7 @@
     "retrieval:us-il-isbe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/888cef5fb9782154c965f13b6268566ff8f51553b25e708db11af03cf31c5b9d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/888cef5fb9782154c965f13b6268566ff8f51553b25e708db11af03cf31c5b9d",
    "notes": [
     "isbe.net Learning-Standards page (SharePoint); references the Revised IL Learning Standards for Social Science (2022 rollout); no copyright/licence statement found"
@@ -724,6 +765,7 @@
     "terms-page"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fec1c6eff79952640d08fd7a5cc340eebbd9615bab3d44a7da084c9d1ca30cf6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fec1c6eff79952640d08fd7a5cc340eebbd9615bab3d44a7da084c9d1ca30cf6"
   },
   "st-in-robots": {
@@ -741,6 +783,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/742779b93a1cf23c6a0b5c43cb401d8df27e272f8dc83fcc8025e6494927129f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/742779b93a1cf23c6a0b5c43cb401d8df27e272f8dc83fcc8025e6494927129f"
   },
   "st-in-standards": {
@@ -758,6 +801,7 @@
     "retrieval:us-in-idoe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87",
    "notes": [
     "page lists Indiana Academic Standards editions: Mathematics (2023), Science & K-8 Computer Science (2023), Social Studies (2026), Personal Finance (2023), Fine Arts (2023), Health and Wellness (2023), Early Learning (2023); IN.gov policies page (retrieved) states 'Copyright © 2026 State of Indiana - All rights reserved.'"
@@ -813,6 +857,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/56a009aef042825c03d1155055ee101a6992487244346c1cc522840d3195c6d8",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/56a009aef042825c03d1155055ee101a6992487244346c1cc522840d3195c6d8"
   },
   "st-ky-standards": {
@@ -831,6 +876,7 @@
     "retrieval:us-ky-kde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa",
    "notes": [
     "kystandards.org (KDE standards site)"
@@ -849,6 +895,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c2f6ded54dffa1c78d21b25046fa77197be607b9dd05ad299eba7db94df4788c",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c2f6ded54dffa1c78d21b25046fa77197be607b9dd05ad299eba7db94df4788c"
   },
   "st-la-standards": {
@@ -860,14 +907,18 @@
    "contentLength": 183082,
    "mediaType": "text/html; charset=utf-8",
    "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "r Computer Science K-12 Louisiana Student Standards for ELA K-12 Louisiana Student Standards for ELA (Spanish Translation) K-12 Louisiana Student Standards for Math K-12 Louisiana Student Standards for Math (Spanish Translation) K-12 Louisiana Student Standards for Science K-12 Louisiana Student Sta",
    "roles": [
     "licence-snapshot",
-    "retrieval:us-la-ldoe-standards-portal"
+    "retrieval:us-la-ldoe-standards-portal",
+    "translation-evidence"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127",
    "notes": [
-    "redirected to doe.louisiana.gov/school-system-leaders/academic-strategy/louisiana-student-standards; robots.txt HTTP 404"
+    "redirected to doe.louisiana.gov/school-system-leaders/academic-strategy/louisiana-student-standards; robots.txt HTTP 404",
+    "doe.louisiana.gov academic-standards page lists official 'K-12 Louisiana Student Standards for ELA (Spanish Translation)' and '... Math (Spanish Translation)' PDFs (HEAD-checked only, see headOnlyAssets) — official translated editions exist; not carded in this wave"
    ]
   },
   "st-ma-legal": {
@@ -883,6 +934,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e20e968b839e4a634bf7ac54e459956c69ed98ff3d12233c6feb3e6ce6395f17",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e20e968b839e4a634bf7ac54e459956c69ed98ff3d12233c6feb3e6ce6395f17"
   },
   "st-ma-legal-2": {
@@ -898,6 +950,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7f4889b6a43ff6334716844d0fc9c736ace79e3fdf227d1fcc3decde9e2c16ee",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7f4889b6a43ff6334716844d0fc9c736ace79e3fdf227d1fcc3decde9e2c16ee"
   },
   "st-ma-robots": {
@@ -915,6 +968,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fc1311357005140e0246710621c3bb347aa9d858a4bade0bf0046506ea607da6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fc1311357005140e0246710621c3bb347aa9d858a4bade0bf0046506ea607da6"
   },
   "st-ma-standards": {
@@ -931,6 +985,7 @@
     "retrieval:us-ma-dese-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/184628bc4b0226405b693bec538d89364d1b89d180296941c9e6762bd3cf7fc3",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/184628bc4b0226405b693bec538d89364d1b89d180296941c9e6762bd3cf7fc3",
    "notes": [
     "doe.mass.edu/frameworks/current.html retrieved; /legal.html and /legal/ HTTP 404; no copyright/licence statement found on the frameworks page"
@@ -949,6 +1004,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/205c7c10237567d37657d137ac756af93fb9c6eb31ab1100be5ea9e7e3d0e081",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/205c7c10237567d37657d137ac756af93fb9c6eb31ab1100be5ea9e7e3d0e081"
   },
   "st-md-home": {
@@ -967,6 +1023,7 @@
     "retrieval:us-md-msde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ba70d01633f1472c136b09ffeeb2c8ff47c6b574c1accca4bbfe8c1fc5ce5f40",
    "notes": [
     "DCAA standards pages HTTP 404 (two URLs); MSDE home retrieved; Terms of Use linked, not fetched"
@@ -985,6 +1042,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0fd70754c6376d09de4283c75229a20dcdf7b85b1eb70b837df7028010e9c683",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0fd70754c6376d09de4283c75229a20dcdf7b85b1eb70b837df7028010e9c683"
   },
   "st-md-standards": {
@@ -1000,6 +1058,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1b6d1888f071d300a2dac58cba9569405a0e5d18e152cf06b9fc1665cc2ba158",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1b6d1888f071d300a2dac58cba9569405a0e5d18e152cf06b9fc1665cc2ba158"
   },
   "st-me-learning": {
@@ -1019,6 +1078,7 @@
     "retrieval:us-me-doe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942",
    "notes": [
     "/doe/learning/content HTTP 404; /doe/learning retrieved"
@@ -1039,6 +1099,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1a2af05a486596db1a4cbf39eee941d3ad6c31aed66ef9f1654525f37cf2fbd3",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1a2af05a486596db1a4cbf39eee941d3ad6c31aed66ef9f1654525f37cf2fbd3"
   },
   "st-me-standards": {
@@ -1056,6 +1117,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a992e9254500e867bde595678f9e939a0551fcf8a3957aab24e9fa5be8dc1a57",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a992e9254500e867bde595678f9e939a0551fcf8a3957aab24e9fa5be8dc1a57"
   },
   "st-mi-policies": {
@@ -1071,6 +1133,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fb256cdfee614c9f83196ae62119d2fd870aaa5c85ff642cf0e8cf43d5f4fa3a",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fb256cdfee614c9f83196ae62119d2fd870aaa5c85ff642cf0e8cf43d5f4fa3a"
   },
   "st-mi-robots": {
@@ -1086,6 +1149,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e09d6323258a82f1bf3cd8edb690aa1929568c75973335a1ed31a52ffb3e287f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e09d6323258a82f1bf3cd8edb690aa1929568c75973335a1ed31a52ffb3e287f"
   },
   "st-mi-standards": {
@@ -1102,6 +1166,7 @@
     "retrieval:us-mi-mde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71",
    "notes": [
     "michigan.gov answered HTTP 403 for the standards page, the policies page and robots.txt"
@@ -1122,6 +1187,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ca92ab6436d7c6290f481218e393452d88b4bfeef9e58cf66743dc64c2120249",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ca92ab6436d7c6290f481218e393452d88b4bfeef9e58cf66743dc64c2120249"
   },
   "st-mn-standards": {
@@ -1138,6 +1204,7 @@
     "retrieval:us-mn-mde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/daed9454924fb0502e766fc4c5d97237f283526e227a8ded51c817d8420cded4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/daed9454924fb0502e766fc4c5d97237f283526e227a8ded51c817d8420cded4",
    "notes": [
     "education.mn.gov answered HTTP 200 with a Radware bot-challenge loader page (108 characters of text) — standards page effectively UNRETRIEVED"
@@ -1158,6 +1225,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6c7562183b5dd492acd49172ae8df6e628d3d6b8b0f6cc16e103700fe364c3ab",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6c7562183b5dd492acd49172ae8df6e628d3d6b8b0f6cc16e103700fe364c3ab"
   },
   "st-mo-standards": {
@@ -1176,6 +1244,7 @@
     "retrieval:us-mo-dese-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f",
    "notes": [
     "page: Show-Me Standards adopted January 1996; Missouri Learning Standards grade-level expectations; Computer Science standards approved by the State Board on May 14, 2019; Personal Finance crosswalk 2016/2017"
@@ -1196,6 +1265,7 @@
     "retrieval:us-ms-mde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fc4e0e13f980076a40cd77d6d723b391e364abd55f85cd0784263f53a1f1c647",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fc4e0e13f980076a40cd77d6d723b391e364abd55f85cd0784263f53a1f1c647",
    "notes": [
     "CCR standards page redirected to http://mdek12.org (HTTP 502); MDE home retrieved; robots.txt HTTP 404"
@@ -1214,6 +1284,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/55f7d9e99b8e2d4e0e193b2f0275501e6d9c1ebd29cadbea6a0da48a8587e3e0"
   },
   "st-ms-standards": {
@@ -1229,6 +1300,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/40c2149635ede9666f001c9d9135b0b4bf649986459e1c4c52e2c65e79f29d7d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/40c2149635ede9666f001c9d9135b0b4bf649986459e1c4c52e2c65e79f29d7d"
   },
   "st-mt-robots": {
@@ -1246,6 +1318,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e4dd04f539b4d8c6ccd6e7a46d6aca1577d862abc8c96f708588a32c62f54d87",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e4dd04f539b4d8c6ccd6e7a46d6aca1577d862abc8c96f708588a32c62f54d87"
   },
   "st-mt-standards": {
@@ -1264,6 +1337,7 @@
     "retrieval:us-mt-opi-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94",
    "notes": [
     "K-12 Content Standards page; financial-literacy graduation requirement (press release January 2023)"
@@ -1284,6 +1358,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d8c9b3bbc32812ae6261cf6e2d621fa9e1beb9c6934f6123e28d390fc313aaae",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d8c9b3bbc32812ae6261cf6e2d621fa9e1beb9c6934f6123e28d390fc313aaae"
   },
   "st-nc-standards": {
@@ -1302,6 +1377,7 @@
     "retrieval:us-nc-ncdpi-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e",
    "notes": [
     "redirected to the Office of Teaching and Learning page; states the adopted 2026 ELA Standard Course of Study K-12; 'Disclaimer & Terms of Use' linked, not fetched"
@@ -1322,6 +1398,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/17f7b0b22f4a02e7b9d4b252bf47b78870c738d7f35dcfdb043b02470e347603",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/17f7b0b22f4a02e7b9d4b252bf47b78870c738d7f35dcfdb043b02470e347603"
   },
   "st-nd-standards": {
@@ -1339,6 +1416,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c25b252f7de3e17fa3694cf2cd1deb9311be60cc615c0cfad960e57afd7ffad6",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c25b252f7de3e17fa3694cf2cd1deb9311be60cc615c0cfad960e57afd7ffad6"
   },
   "st-nd-standards-2": {
@@ -1357,6 +1435,7 @@
     "retrieval:us-nd-dpi-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e",
    "notes": [
     "both content-standards URLs answered HTTP 404 (nd.gov 404 page still lists subject areas)"
@@ -1375,6 +1454,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4ba03a51dba6ef0fb91f269498d6273aa21f8000f121ac31dc813efefc3d3c5e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4ba03a51dba6ef0fb91f269498d6273aa21f8000f121ac31dc813efefc3d3c5e"
   },
   "st-ne-standards": {
@@ -1391,6 +1471,7 @@
     "retrieval:us-ne-nde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be",
    "notes": [
     "page cites Nebraska Revised Statute 79-760.01 (reading, writing, mathematics, science, social studies mandated); CTE standards on a five-year revision cycle"
@@ -1409,6 +1490,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d940d3c23d65743d8c372889025c265ac9f748b0ee49cb68ba0bcce8c41a7e85",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d940d3c23d65743d8c372889025c265ac9f748b0ee49cb68ba0bcce8c41a7e85"
   },
   "st-nh-standards": {
@@ -1425,6 +1507,7 @@
     "retrieval:us-nh-doe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ebcf5f9d116c732fa6293728c13872d113bc4e142f7e4d6821cf5a99c51290b1",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ebcf5f9d116c732fa6293728c13872d113bc4e142f7e4d6821cf5a99c51290b1",
    "notes": [
     "education.nh.gov answered HTTP 403 for the standards page and robots.txt"
@@ -1445,6 +1528,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/bf620b5f633c20d3e1f251b990dd06c8b3e9946504d50fed22907a42f5516519",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/bf620b5f633c20d3e1f251b990dd06c8b3e9946504d50fed22907a42f5516519"
   },
   "st-nj-robots": {
@@ -1462,6 +1546,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ff9ce81f5dd01928fdffd1cca9176678f1d15d1671f6ee5658a063d5d234a421",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ff9ce81f5dd01928fdffd1cca9176678f1d15d1671f6ee5658a063d5d234a421"
   },
   "st-nj-standards": {
@@ -1479,6 +1564,7 @@
     "retrieval:us-nj-njdoe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53",
    "notes": [
     "nj.gov/education/standards/ retrieved; nj.gov/nj/legal.html is a script-driven redirect stub"
@@ -1497,6 +1583,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3968c4d3b0f6cab4e2e37044d06b75cbbcd8990f97a585ffb2a429f8c2a32ab5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3968c4d3b0f6cab4e2e37044d06b75cbbcd8990f97a585ffb2a429f8c2a32ab5"
   },
   "st-nm-robots": {
@@ -1537,6 +1624,7 @@
     "retrieval:us-nm-ped-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d7a2bffec26dff5311559aa847b00682b5a6ef441add080c96c8242f144c3d81",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d7a2bffec26dff5311559aa847b00682b5a6ef441add080c96c8242f144c3d81",
    "notes": [
     "webnew.ped.state.nm.us failed TLS verification through the proxy; web.ped.nm.gov answered HTTP 202 with a bot-challenge page (236 bytes) — content standards page effectively UNRETRIEVED"
@@ -1557,6 +1645,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431"
   },
   "st-nv-standards": {
@@ -1576,6 +1665,7 @@
     "retrieval:us-nv-nde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
    "notes": [
     "robots.txt request redirected to the standards page itself (HTML), so crawl permissions are unverified"
@@ -1654,6 +1744,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ac05bd02976bad6d42b6c883d31bb160936fa4ba5dc049060d765a3bd487a1a5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ac05bd02976bad6d42b6c883d31bb160936fa4ba5dc049060d765a3bd487a1a5"
   },
   "st-oh-standards": {
@@ -1670,6 +1761,7 @@
     "retrieval:us-oh-ode-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/19a540e895c7b8e21034db315f0d9c311d195e47f3f09be81c574c32f289f4d5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/19a540e895c7b8e21034db315f0d9c311d195e47f3f09be81c574c32f289f4d5",
    "notes": [
     "Learning Standards page retrieved; robots.txt HTTP 404"
@@ -1690,6 +1782,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c"
   },
   "st-ok-standards": {
@@ -1709,6 +1802,7 @@
     "retrieval:us-ok-osde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6139495944983348bc99f3d718cca05c21691f42f5187ec043316d0316c9e02c",
    "notes": [
     "sde.ok.gov/oklahoma-academic-standards redirected to the generic oklahoma.gov/education.html; the standards service page answered HTTP 404"
@@ -1727,6 +1821,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f7f695e8b8ac51f41c12c44b3abe84a54da280613d3414ad460f5b2fb11cf012",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f7f695e8b8ac51f41c12c44b3abe84a54da280613d3414ad460f5b2fb11cf012"
   },
   "st-or-robots": {
@@ -1744,6 +1839,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2ef1edea8e98db2a4acc9dab9163437dde690b60f4ac19954ea6260e62672683",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2ef1edea8e98db2a4acc9dab9163437dde690b60f4ac19954ea6260e62672683"
   },
   "st-or-standards": {
@@ -1761,6 +1857,7 @@
     "retrieval:us-or-ode-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423",
    "notes": [
     "page: State Board adopted the K-12 English Language Arts and Literacy Standards in June 2026, to be implemented in the 2028-29 school year; Oregon is monitoring updates to the National Arts Standards"
@@ -1781,6 +1878,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/25f33210d0325f70c91ad7584f97d4587f7740dbf8ff5cf776cf3dd888118336",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/25f33210d0325f70c91ad7584f97d4587f7740dbf8ff5cf776cf3dd888118336"
   },
   "st-pa-robots": {
@@ -1794,6 +1892,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
   },
   "st-pa-standards": {
@@ -1811,6 +1910,7 @@
     "retrieval:us-pa-pde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1493d65272682fca908d0354d34e57b0c8958180d741556102cecee2fe2b15fb",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1493d65272682fca908d0354d34e57b0c8958180d741556102cecee2fe2b15fb",
    "notes": [
     "pdesas.org Standards Aligned System standards viewer retrieved; pa.gov curriculum page also retrieved ('Copyright © 2026 Commonwealth of Pennsylvania. All rights reserved.'); pdesas robots.txt HTTP 404 (0 bytes)"
@@ -1833,6 +1933,7 @@
     "retrieval:us-ri-ride-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421",
    "notes": [
     "standards page HTTP 404; instruction-assessment landing retrieved"
@@ -1853,6 +1954,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0f90090edbf395cb9111a18dd8b32de09b1a65b74190182ca0c7c9659d7f7c96",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/0f90090edbf395cb9111a18dd8b32de09b1a65b74190182ca0c7c9659d7f7c96"
   },
   "st-ri-standards": {
@@ -1868,6 +1970,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a2c3d6874753a44852287e3b1dab42c0bccb4583c827ad43eab84aa1cf8d643b",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a2c3d6874753a44852287e3b1dab42c0bccb4583c827ad43eab84aa1cf8d643b"
   },
   "st-sc-robots": {
@@ -1885,6 +1988,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ab0061a6b437e7ba2869047c22523560dab1963eed2434a4bcc3d5801dbb7c80",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ab0061a6b437e7ba2869047c22523560dab1963eed2434a4bcc3d5801dbb7c80"
   },
   "st-sc-standards": {
@@ -1902,6 +2006,7 @@
     "retrieval:us-sc-scde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b43a229128465c55f4cc824c89499d231b8977d7d7eaba6013004fb12a054a84",
    "notes": [
     "ed.sc.gov/instruction/standards/ retrieved"
@@ -1920,6 +2025,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f"
   },
   "st-sd-standards": {
@@ -1937,6 +2043,7 @@
     "retrieval:us-sd-doe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e01d927c29f6e28fbc64b73f7bc960b72a9c86f748e9f194472427eae988d6b7",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e01d927c29f6e28fbc64b73f7bc960b72a9c86f748e9f194472427eae988d6b7",
    "notes": [
     "page lists adoption years: Computer Science (2025), Educational Technology (2021), ELA (2025; prior 2018), Fine Arts (2022), Health (2026; prior 2018), Mathematics (2026), Oceti Sakowin Essential Understandings (2025; prior 2018), Personal Finance"
@@ -1955,6 +2062,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/21fd8a63c8bd7d1347d3ad0f7445ee6d1008e14100e3a46d8745eba4d05edab9",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/21fd8a63c8bd7d1347d3ad0f7445ee6d1008e14100e3a46d8745eba4d05edab9"
   },
   "st-tn-robots": {
@@ -1972,6 +2080,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3348315e79172a5942f995674e050b7fecfe64796ae8ec3f0ea7a6b4f066fb96",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3348315e79172a5942f995674e050b7fecfe64796ae8ec3f0ea7a6b4f066fb96"
   },
   "st-tn-standards": {
@@ -1987,6 +2096,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e7655be26796019a0b6ff622595e0b016121fb48cf2973f606623cd3df11e09b",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e7655be26796019a0b6ff622595e0b016121fb48cf2973f606623cd3df11e09b"
   },
   "st-tn-standards-2": {
@@ -2003,6 +2113,7 @@
     "retrieval:us-tn-tdoe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/82ecba0363d717103aceb8f853e344507bb955b044779e50f56cf23f62d7cb27",
    "notes": [
     "best-for-all/academic-standards.html HTTP 404; districts/academic-standards.html retrieved"
@@ -2023,6 +2134,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/342607cfa89814e9ceae6eea6576adea7d4727b95960e7a909433e3da974f75a",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/342607cfa89814e9ceae6eea6576adea7d4727b95960e7a909433e3da974f75a"
   },
   "st-tx-robots": {
@@ -2040,6 +2152,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/baa4501c248461255fedc4605307d756227b51b27d7ca0376435d70ae2d13f61",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/baa4501c248461255fedc4605307d756227b51b27d7ca0376435d70ae2d13f61"
   },
   "st-tx-site-policies": {
@@ -2057,6 +2170,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b1663d1a6a27dff1f29c20913d781bd55f832a2b87e1a1f0c8f6b660a8ebefb9",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b1663d1a6a27dff1f29c20913d781bd55f832a2b87e1a1f0c8f6b660a8ebefb9"
   },
   "st-tx-teks": {
@@ -2075,6 +2189,7 @@
     "retrieval:us-tx-tea-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/592b2b2ba9e3de27fc2778b6b2f1164289e1b2b185f7e2cc42f81d181cef484d",
    "notes": [
     "tea.texas.gov answered HTTP 404 for every TEKS and site-policy URL tried (5 URLs); TEKS are codified in 19 Texas Administrative Code (Part II) — the codified text's reuse terms were not retrieved"
@@ -2095,6 +2210,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/70103ac75ef4704fd114e7a181d721e567190b45cdec43a07ee2f1dbc6f585c5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/70103ac75ef4704fd114e7a181d721e567190b45cdec43a07ee2f1dbc6f585c5"
   },
   "st-tx-teks-review": {
@@ -2112,6 +2228,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fcfa867e507977bf934e683d09e58fa4c15df620719ef98dddbe538217a58bd1",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fcfa867e507977bf934e683d09e58fa4c15df620719ef98dddbe538217a58bd1"
   },
   "st-ut-core-2": {
@@ -2127,6 +2244,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880"
   },
   "st-ut-curr": {
@@ -2144,6 +2262,7 @@
     "retrieval:us-ut-usbe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f",
    "notes": [
     "/curr/core HTTP 404 (two hosts); /curr/ retrieved"
@@ -2164,6 +2283,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/209beecb8d082d3074f6e3975e344baafe406f29dfb82776acdd629928c09f46",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/209beecb8d082d3074f6e3975e344baafe406f29dfb82776acdd629928c09f46"
   },
   "st-ut-standards": {
@@ -2179,6 +2299,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880"
   },
   "st-va-robots": {
@@ -2194,6 +2315,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c3f3629a4dd39de51f283c3ef558c6c94d092950b767196884a79152978c1f41",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c3f3629a4dd39de51f283c3ef558c6c94d092950b767196884a79152978c1f41"
   },
   "st-va-standards": {
@@ -2210,6 +2332,7 @@
     "retrieval:us-va-vdoe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1",
    "notes": [
     "doe.virginia.gov answered HTTP 403 for the standards page, the terms-of-use page and robots.txt"
@@ -2228,6 +2351,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/835ef410c3799da98c5e872646ea0ab2ab97d1a21d132072c2b2b370524aa19a",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/835ef410c3799da98c5e872646ea0ab2ab97d1a21d132072c2b2b370524aa19a"
   },
   "st-vt-legal": {
@@ -2245,6 +2369,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8ad0d87523c5ead6f540cba2c0b888a41c966a1418d5af11aa42c56dafd38a07",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8ad0d87523c5ead6f540cba2c0b888a41c966a1418d5af11aa42c56dafd38a07"
   },
   "st-vt-robots": {
@@ -2261,6 +2386,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/48d82e9739c003366d3a0e4247e46eb4933db7747d8aef5ffd44a73f3e2d5bb5",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/48d82e9739c003366d3a0e4247e46eb4933db7747d8aef5ffd44a73f3e2d5bb5"
   },
   "st-vt-standards": {
@@ -2280,6 +2406,7 @@
     "retrieval:us-vt-aoe-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/1471b4fb00da4a488c7ba499cfc4cef907210de6bb47e681aad3b69fc4152c53",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1471b4fb00da4a488c7ba499cfc4cef907210de6bb47e681aad3b69fc4152c53",
    "notes": [
     "page lists Vermont's adopted frameworks: CCSS Math, CCSS ELA, NGSS, ISTE Standards, C3 Framework, Jump$tart National Standards for Personal Finance Education, ACTFL (world languages)"
@@ -2300,6 +2427,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d"
   },
   "st-wa-standards": {
@@ -2318,6 +2446,7 @@
     "retrieval:us-wa-ospi-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/05d6be3cc39a4c3da84d82bc29b039c9a346fe406b544d520c11ddfb585b7f9b",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/05d6be3cc39a4c3da84d82bc29b039c9a346fe406b544d520c11ddfb585b7f9b",
    "notes": [
     "ospi.k12.wa.us learning-standards page retrieved (447,233 bytes); no Creative Commons or copyright statement found in the page text"
@@ -2338,6 +2467,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d"
   },
   "st-wi-standards": {
@@ -2356,6 +2486,7 @@
     "retrieval:us-wi-dpi-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e",
    "notes": [
     "page lists standards editions: Science (Adopted 2017, Reviewed 2025), Social Studies (Adopted 2018, Reviewed 2025), Computer Science (2025), Art & Design (2019), Business & IT (2024), Agriculture/Food/Natural Resources (2024), Family & Consumer Sciences (2024), Health Education (2026)"
@@ -2376,6 +2507,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e"
   },
   "st-wv-standards": {
@@ -2395,6 +2527,7 @@
     "retrieval:us-wv-wvde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/de216b95de6368c841991387ac0bc4d1853f1785fc7efc2f86138bc3e7714eec",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/de216b95de6368c841991387ac0bc4d1853f1785fc7efc2f86138bc3e7714eec",
    "notes": [
     "wvde.us/academics retrieved; Terms of Use linked, not fetched"
@@ -2414,6 +2547,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/25071f5b0914bca7e9691c150823e33921fe03b7d921e663c636b1f23d820690",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/25071f5b0914bca7e9691c150823e33921fe03b7d921e663c636b1f23d820690"
   },
   "st-wy-standards": {
@@ -2432,6 +2566,7 @@
     "retrieval:us-wy-wde-standards-portal"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a",
    "notes": [
     "standards URLs redirected to edu.wyoming.gov home (655,099 bytes)"
@@ -2451,6 +2586,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/d458db68ce74d27e5871e2647b3610bd7becefa32e19637da73bc565f16db98b",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d458db68ce74d27e5871e2647b3610bd7becefa32e19637da73bc565f16db98b"
   }
  }

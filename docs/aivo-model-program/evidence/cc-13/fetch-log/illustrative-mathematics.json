@@ -17,6 +17,7 @@
     "retrieval:im-v360-tk12-math"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/101359c33950a79ad382dc5c39033f5777956e8aa0b7ca5dadb2ed2ef2c41350",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/101359c33950a79ad382dc5c39033f5777956e8aa0b7ca5dadb2ed2ef2c41350",
    "notes": [
     "termsEffectiveFrom 2024-01-01 = release year stated on the page ('IM v.360, released in 2024') — estimate of the licence start"
@@ -36,6 +37,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8"
   },
   "im-curriculum-site": {
@@ -52,6 +54,7 @@
     "landing"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ac74eb1354192d9e11ab763a67945689a90480c4530c8e6aede079d4cff53fb9",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ac74eb1354192d9e11ab763a67945689a90480c4530c8e6aede079d4cff53fb9",
    "notes": [
     "im.kendallhunt.com landing"
@@ -72,6 +75,7 @@
     "landing"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6b18891da3eaa2917f0df487e9f7210a9a23e4762114f93d644547a3ee3f295e",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6b18891da3eaa2917f0df487e9f7210a9a23e4762114f93d644547a3ee3f295e"
   },
   "im-kh-68-teacher": {
@@ -89,6 +93,7 @@
     "retrieval:im-68-math-first-edition"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/b2b1c4bbb41b4d429c70287bcf3ad174d23c1f0b10766235f36e05ad8eebd8ab",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b2b1c4bbb41b4d429c70287bcf3ad174d23c1f0b10766235f36e05ad8eebd8ab",
    "notes": [
     "sample lesson page retrieved as the document-level fingerprint (one page); termsEffectiveFrom = first copyright year on the notice (estimate)"
@@ -109,6 +114,7 @@
     "retrieval:im-912-math-first-edition"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3228ca0d1558aed6131ef145f4aaf8abddab86a27900783f98a8fe2d4bb4b452",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3228ca0d1558aed6131ef145f4aaf8abddab86a27900783f98a8fe2d4bb4b452",
    "notes": [
     "sample lesson page retrieved as the document-level fingerprint (one page); termsEffectiveFrom = first copyright year on the notice (estimate)"
@@ -131,6 +137,7 @@
     "retrieval:im-first-edition-embedded-images"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95",
    "notes": [
     "sample lesson page retrieved as the document-level fingerprint (one page); termsEffectiveFrom = first copyright year on the notice (estimate)"
@@ -150,6 +157,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8"
   },
   "im-licensing": {
@@ -165,6 +173,7 @@
     "licence-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/76edb4a49981970dc3547300f958e776464f10f8bb2a3cad4e244a65dd947ef4",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/76edb4a49981970dc3547300f958e776464f10f8bb2a3cad4e244a65dd947ef4",
    "notes": [
     "HTTP 404"
@@ -185,6 +194,7 @@
     "retrieval:our-68-math-v1"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8959987b707a81a50f9b523d8fa201313f3d0f1a6ca98bee37683794e8acb039",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8959987b707a81a50f9b523d8fa201313f3d0f1a6ca98bee37683794e8acb039"
   },
   "im-openup-robots": {
@@ -201,6 +211,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/ee267e5c52c9ea6a9125926daa2473feed85d43572e59e2e72501a5d9375e75d",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ee267e5c52c9ea6a9125926daa2473feed85d43572e59e2e72501a5d9375e75d"
   },
   "im-robots": {
@@ -218,6 +229,7 @@
     "robots"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f"
   },
   "im-terms": {
@@ -237,6 +249,7 @@
     "retrieval:im-trademarks-and-logo"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
    "notes": [
     "termsEffectiveFrom 2019-01-01 is the first copyright year on the licence notice (estimate; the terms page itself is 'Effective as of May 21, 2026')"
@@ -255,6 +268,7 @@
     "trademark-page-attempt"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/98fe7deb1036ee60f85b4c788da752d7d78afe974712b3206cd2eaa1bb061896",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/98fe7deb1036ee60f85b4c788da752d7d78afe974712b3206cd2eaa1bb061896",
    "notes": [
     "HTTP 404"
@@ -274,6 +288,7 @@
     "attempt-not-used-on-a-card"
    ],
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "cardEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8411d8eb732f198643057e66f3551bc9f183a37fa720089e3842df08b8b7a715",
    "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8411d8eb732f198643057e66f3551bc9f183a37fa720089e3842df08b8b7a715"
   }
  }

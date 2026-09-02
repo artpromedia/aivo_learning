@@ -1,9 +1,9 @@
 {
  "status": "NOT_APPROVED — requires CC-23 human approval",
- "generatedAtUtc": "2026-09-01T22:54:35Z",
- "scope": "bounded first wave; discovery estimates only; no bytes fetched beyond single-page terms/landing evidence (plus one 2.69 MB CCSS ELA PDF retained only in the discovery scratchpad)",
+ "generatedAtUtc": "2026-09-02T01:41:05Z",
+ "scope": "bounded first wave; discovery estimates only; no bytes fetched beyond single-page terms/landing evidence, one 2.69 MB CCSS ELA PDF and — fix pass 2026-09-02 — one single-file fetch per Project Gutenberg item (30 canonical UTF-8 text files, 14,993,651 B in total, to establish content fingerprints; retained only in the discovery scratchpad, NOT committed, NOT a corpus download)",
  "estimationBasis": {
-  "gutenberg": "per-item plain-text sizes are shown on each bibrec page ('Plain Text' link size) but were not parsed into the cards; the licensed-corpus register (35 sources, 3,072 documents, 8,636,797 characters for 21 PG works + 14 Wikipedia topic groups, ml/datasets/licensed-corpus/RIGHTS_REGISTER.md) gives ≈ 300–450 KB of stripped text per classic novel; estimate = 30 items × ~0.35 MB ≈ 10.5 MB (±40%)",
+  "gutenberg": "raw bytes MEASURED on 2026-09-02: the 30 canonical UTF-8 text files sum to 14,993,651 B (per-item contentLength on each pg-ebook card; largest 1388843 B). Stripped-payload bytes remain an ESTIMATE: raw minus the PG header/footer boilerplate (≈ 18–20 KB per file) ≈ 14,423,651 B (±5%)",
   "im_first_edition": "IM K–12 first edition at im.kendallhunt.com: sample teacher lesson pages measured at 49,722 B (K-5), 250,815 B (6–8, includes unit navigation) and 65,447 B (HS) of HTML; assuming ~180 lessons per grade band × 3 bands × ~60 KB text after HTML stripping ≈ 30–40 MB of text (order-of-magnitude estimate, not measured)",
   "ccss": "corestandards.org PDFs HEAD-checked: ELA 1,663,111 B + Math 1,242,082 B (ADA editions 2,691,685 B + 666,113 B); vendored CSP JSON in-repo: 14 files ≈ 1.5 MB (ela-grade-1.json 100,797 B …) — REFERENCE ONLY, not training bytes",
   "federal": "not estimated — item-level review must precede any count",
@@ -47,8 +47,9 @@
    ],
    "collectionCard": "pg-public-domain-k12-literature",
    "estimatedItems": 30,
-   "estimatedBytes": 10500000,
-   "estimateLabel": "ESTIMATE (basis: estimationBasis.gutenberg)",
+   "estimatedBytes": 14993651,
+   "estimateLabel": "MEASURED raw bytes (30 text files fetched once on 2026-09-02, basis: estimationBasis.gutenberg); stripped-payload bytes ESTIMATE ≈ 14,423,651 B",
+   "bindingRule": "Each pg-ebook card pins version = pg-<id>-text-<bibrec 'Last Update'> and contentSha256 = sha256 of assetUrl (https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt, raw, PG boilerplate included). Before any manifest binding the acquisition MUST (1) re-read the bibrec 'Last Update' and compare it with the card version, (2) compare the fetched bytes' sha256 with retrievalEvidence.contentSha256; ANY difference = a new card revision (new version / new evidence digest) and a re-opened two-person review — never a manifest bound to the old card. The manifest's provenance.url = assetUrl and provenance.contentSha256 = the RAW digest; the stripped-payload digest is recorded separately in the acquisition ledger (the DB manifest gate binds to the card's raw digest).",
    "gradeBandBalance": {
     "K-5": "reading-ease 5th–6th grade items: Alice (11), Looking-Glass (12), Peter Pan (16), Aesop (21), Anne of Green Gables (45), Oz (55), Secret Garden (113), Jungle Book (236), Just So Stories (2781), Grimms' (2591), Yellow Wallpaper (1952 — content review for grade placement)",
     "6-8": "Tom Sawyer (74), Huck Finn (76 — content/sensitivity review), Treasure Island (120), Wind in the Willows (289), Little Women (514), Call of the Wild (215), Three Musketeers (1257), Sherlock Holmes (1661), Great Expectations (1400), Tale of Two Cities (98), Moby Dick (2701), Candide (19942 — HS)",
@@ -67,12 +68,12 @@
     "en": 30,
     "other": 0
    },
-   "acquisitionMethod": "Project Gutenberg documented harvester or a mirror ONLY (policy/robot_access.html): wget -w 2 -m -H 'https://www.gutenberg.org/robot/harvest?filetypes[]=txt&langs[]=en' filtered to the carded ebook ids; never the main site; strip PG header/footer boilerplate (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and keep the stripped header text + bibrec sha256 as attribution evidence; verify each item's 'Rights' in pg_catalog.csv (public domain, CC0 catalog data) before ingest",
-   "rateLimit": "≤ 1 request / 2 s (PG's wget -w 2), single worker, ≤ 40 files total",
+   "acquisitionMethod": "Fetch exactly assetUrl (https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt — the URL ml/scripts/acquire_licensed_corpus.py already uses and the URL whose bytes the card fingerprints) as ≤ 30 single-file GETs, one pass, ≤ 1 request / 3 s, identified User-Agent — the same profile used for the discovery fingerprints (PG's documented harvester profile is wget -w 2). If PG's operator asks for the harvester/mirror path instead, use it and verify that the mirror bytes match the carded sha256 before binding (a differing digest is a new card revision). Then strip PG header/footer boilerplate (strip_pg_boilerplate) and keep the raw sha256 + the stripped header text + the bibrec sha256 as attribution evidence; verify each item's 'Rights' in pg_catalog.csv (public domain, CC0 catalog data) before ingest",
+   "rateLimit": "≤ 1 request / 3 s, single worker, ≤ 30 files total, one pass",
    "stopConditions": [
     "any item whose bibrec/catalog rights field is not 'Public domain in the USA'",
     "HTTP 403/429 or an IP block notice",
-    "checksum of a fetched text differs from the ledger entry on re-fetch (new revision → re-review)",
+    "sha256 of a fetched text differs from the card's retrievalEvidence.contentSha256, or the bibrec 'Last Update' differs from the card version (new card revision → re-review; no manifest binding)",
     "PG boilerplate markers not found (item skipped, per the existing acquisition script)",
     "total bytes > 25 MB"
    ],

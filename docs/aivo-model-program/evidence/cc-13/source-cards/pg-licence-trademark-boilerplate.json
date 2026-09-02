@@ -1,7 +1,7 @@
 {
   "cardContractVersion": "1.0.0",
   "sourceId": "pg-licence-trademark-boilerplate",
-  "version": "2026-09-01",
+  "version": "2026-09-02",
   "level": "embedded_asset",
   "title": "Project Gutenberg License text and 'Project Gutenberg' trademark boilerplate embedded in every eBook header/footer — trademark-restricted; must be stripped from the payload (excluded asset)",
   "authority": {
@@ -21,7 +21,7 @@
     "contentSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
     "contentLength": 32321,
     "evidenceObjectRef": {
-      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
       "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
     },
     "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
@@ -35,7 +35,7 @@
       "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
       "retrievedAtUtc": "2026-09-01T22:27:02Z",
       "evidenceObjectRef": {
-        "uri": "s3://aivo-rights-evidence/cc-13/licence/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
         "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
       }
     },
@@ -48,7 +48,7 @@
     "trademarkRestrictions": "applies",
     "robotsOrApiTerms": {
       "status": "does_not_apply",
-      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain",
+      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain. Discovery fingerprints (2026-09-02) were 30 single-file fetches at ≤ 1 request / 3 s, one pass, identified User-Agent",
       "url": "https://www.gutenberg.org/robots.txt",
       "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973"
     },
@@ -61,7 +61,7 @@
   "thirdPartyExclusions": [],
   "automation": {
     "extractor": "cc13-discovery-extractor/1",
-    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
     "discoveredBy": "CC-13",
     "suggestedClassification": "REJECTED",
     "issues": [
@@ -78,5 +78,5 @@
   "decisions": [],
   "assetUrl": "https://www.gutenberg.org/policy/license.html",
   "parentSourceId": "pg-public-domain-k12-literature",
-  "parentVersion": "2026-09-01"
+  "parentVersion": "2026-09-02"
 }

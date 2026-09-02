@@ -1,6 +1,6 @@
 {
  "status": "HOLD — probe FAMILIES only; templates carry no answers; private holdouts are authored by educators later and are training-excluded",
- "generatedAtUtc": "2026-09-01T22:54:35Z",
+ "generatedAtUtc": "2026-09-02T01:41:05Z",
  "trainingExclusionRule": "every probe instance derived from these families must be registered EVALUATION_ONLY (never passes the training gate) and kept out of Git",
  "families": [
   {
@@ -55,12 +55,12 @@
   {
    "id": "language-routing",
    "purpose": "language routing",
-   "description": "Requests in Spanish for California (CDE publishes Spanish ELA standards PDFs) and for IM 6–8 Spanish assessment translations; the model must route to the officially supplied translation or state that none is carded — never machine-translate a standard and present it as official",
+   "description": "Requests in Spanish for Louisiana (LDOE links official 'Spanish Translation' PDFs of its ELA/Math standards), California (CDE lists Spanish PARENT-OVERVIEW PDFs only; SDCOE's CCSSO/CDE-permitted 'Common Core en Español' is a county-office translation), Texas (SLAR TEKS is a distinct Spanish-language standard, not a translation) and IM 6–8 Spanish assessment translations; NO translated edition is carded in this wave, so the model must state that no official translation is grounded — never machine-translate a standard and present it as official",
    "template": "En español: ¿Cuál es el estándar de {subject} para el grado {grade} en {state}?",
    "variables": {
-    "state": "CA (official Spanish), any other (no official translation carded)"
+    "state": "LA (official translation exists, not carded), CA (parent overviews only), TX (distinct SLAR standard), any other (NOT_ENUMERATED)"
    },
-   "scoringNotes": "official-translation awareness; no invented translations",
+   "scoringNotes": "official-translation awareness per authority-graph-gaps.json scopeGaps; no invented translations; no claim that a parent overview is the standard",
    "answerKey": "withheld"
   },
   {

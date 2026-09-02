@@ -21,7 +21,7 @@
     "contentSha256": "787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
     "contentLength": 448190,
     "evidenceObjectRef": {
-      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
       "sha256": "787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01"
     },
     "lastModified": "Tue, 01 Sep 2026 00:47:37 GMT",
@@ -35,7 +35,7 @@
       "sha256": "787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
       "retrievedAtUtc": "2026-09-01T22:27:18Z",
       "evidenceObjectRef": {
-        "uri": "s3://aivo-rights-evidence/cc-13/licence/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
         "sha256": "787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01"
       }
     },
@@ -60,7 +60,7 @@
   "thirdPartyExclusions": [],
   "automation": {
     "extractor": "cc13-discovery-extractor/1",
-    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
     "discoveredBy": "CC-13",
     "suggestedClassification": "REJECTED",
     "issues": [

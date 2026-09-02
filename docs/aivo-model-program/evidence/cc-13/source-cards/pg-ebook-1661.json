@@ -1,9 +1,9 @@
 {
   "cardContractVersion": "1.0.0",
   "sourceId": "pg-ebook-1661",
-  "version": "pg-1661-release-1999-03-01",
+  "version": "pg-1661-text-2023-10-10",
   "level": "page_or_item",
-  "title": "Project Gutenberg #1661: The Adventures of Sherlock Holmes — Doyle, Arthur Conan, 1859-1930 (bibrec 'Copyright': Public domain in the USA.; LoC class: PR: Language and Literatures: English literature; reading level: Reading ease score: 80.6 (6th grade). Easy to read.)",
+  "title": "Project Gutenberg #1661: The Adventures of Sherlock Holmes — Doyle, Arthur Conan, 1859-1930 (bibrec 'Copyright': Public domain in the USA.; last update Oct 10, 2023; LoC: PR: Language and Literatures: English literature; reading ease 80.6 (6th grade)) — fingerprint: sha256 of pg1661.txt as retrieved 2026-09-02, 607,606 B raw incl. PG boilerplate; a differing digest or a later bibrec 'Last Update' at acquisition = new card revision",
   "authority": {
     "name": "Project Gutenberg Literary Archive Foundation",
     "kind": "nonprofit_organization"
@@ -13,28 +13,29 @@
     "US"
   ],
   "language": "en",
-  "sourceUrl": "https://www.gutenberg.org/policy/permission.html",
+  "sourceUrl": "https://www.gutenberg.org/ebooks/1661",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-01T22:33:52Z",
+    "retrievedAtUtc": "2026-09-02T01:37:02Z",
     "httpStatus": 200,
-    "finalUrl": "https://www.gutenberg.org/ebooks/1661",
-    "contentSha256": "e581e24f999f04334cd04d09f6e42da6d14a2129214707f2e735a93ed6f2a676",
-    "contentLength": 24415,
+    "finalUrl": "https://www.gutenberg.org/cache/epub/1661/pg1661.txt",
+    "contentSha256": "922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0",
+    "contentLength": 607606,
     "evidenceObjectRef": {
-      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/e581e24f999f04334cd04d09f6e42da6d14a2129214707f2e735a93ed6f2a676",
-      "sha256": "e581e24f999f04334cd04d09f6e42da6d14a2129214707f2e735a93ed6f2a676"
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0",
+      "sha256": "922e2a12ccb43a4c9544c260b2166c6ad2097aeb5957faeee113f173bb857cd0"
     },
-    "mediaType": "text/html;charset=utf-8"
+    "lastModified": "Tue, 01 Sep 2026 14:33:54 GMT",
+    "mediaType": "text/plain; charset=utf-8"
   },
   "licence": {
     "identifier": "public-domain",
-    "name": "Bibliographic record copyright status: 'Public domain in the USA.' (release date Mar 1, 1999; last update Oct 10, 2023); US publication-date basis to be re-checked against the PG catalog 'Rights' field at acquisition",
+    "name": "Bibrec 2026-09-02 (sha256 cfdadc2e31c5…): 'Copyright: Public domain in the USA.'; release 1999-03-01; last update 2023-10-10; contentSha256 = raw canonical UTF-8 text file (PG boilerplate included, stripped at acquisition); PD basis re-checked against pg_",
     "url": "https://www.gutenberg.org/policy/permission.html",
     "snapshot": {
       "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
       "retrievedAtUtc": "2026-09-01T22:27:02Z",
       "evidenceObjectRef": {
-        "uri": "s3://aivo-rights-evidence/cc-13/licence/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
         "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11"
       }
     },
@@ -47,7 +48,7 @@
     "trademarkRestrictions": "does_not_apply",
     "robotsOrApiTerms": {
       "status": "does_not_apply",
-      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain",
+      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain. Discovery fingerprints (2026-09-02) were 30 single-file fetches at ≤ 1 request / 3 s, one pass, identified User-Agent",
       "url": "https://www.gutenberg.org/robots.txt",
       "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973"
     },
@@ -60,7 +61,7 @@
   },
   "thirdPartyExclusions": [
     {
-      "description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate",
+      "description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate. The card's contentSha256 fingerprints the RAW file (boilerplate included); the acquisition ledger must record the raw digest (manifest provenance.contentSha256) and the stripped-payload digest separately",
       "scope": "header/footer per ebook",
       "licenceIdentifier": "custom-terms",
       "status": "excluded"
@@ -68,7 +69,7 @@
   ],
   "automation": {
     "extractor": "cc13-discovery-extractor/1",
-    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
     "discoveredBy": "CC-13",
     "suggestedClassification": "TRAINING_CANDIDATE",
     "issues": [
@@ -77,7 +78,7 @@
   },
   "review": {},
   "decisions": [],
-  "assetUrl": "https://www.gutenberg.org/ebooks/1661",
+  "assetUrl": "https://www.gutenberg.org/cache/epub/1661/pg1661.txt",
   "parentSourceId": "pg-public-domain-k12-literature",
-  "parentVersion": "2026-09-01"
+  "parentVersion": "2026-09-02"
 }
