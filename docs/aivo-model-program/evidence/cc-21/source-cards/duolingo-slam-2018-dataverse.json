@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "duolingo-slam-2018-dataverse",
+  "version": "dataverse-v4.0-2019-02-13",
+  "level": "collection",
+  "title": "Data for the 2018 Duolingo Shared Task on Second Language Acquisition Modeling (SLAM) — Harvard Dataverse doi:10.7910/DVN/8SWHNO, version 4.0 (en_es, es_en, fr_en tracks; >2M tokens from >6,000 learners' first 30 days)",
+  "authority": {
+    "name": "Duolingo, Inc. (Duolingo Research) — deposited on Harvard Dataverse",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Duolingo, Inc.",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "additionalLanguages": [
+    "es",
+    "fr"
+  ],
+  "sourceUrl": "https://doi.org/10.7910/DVN/8SWHNO",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:57Z",
+    "httpStatus": 200,
+    "finalUrl": "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/8SWHNO",
+    "contentSha256": "fafa9aecd5d7bad624d06bb8b7937df37ab0ba87c0ed23a4af94970a707dd938",
+    "contentLength": 8060,
+    "mediaType": "application/json",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/fafa9aecd5d7bad624d06bb8b7937df37ab0ba87c0ed23a4af94970a707dd938",
+      "sha256": "fafa9aecd5d7bad624d06bb8b7937df37ab0ba87c0ed23a4af94970a707dd938"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-4.0",
+    "name": "Creative Commons Attribution-NonCommercial 4.0 International",
+    "url": "https://creativecommons.org/licenses/by-nc/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "retrievedAtUtc": "2026-09-01T23:05:32Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+        "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "termsEffectiveFrom": "2018-01-10",
+    "attributionText": "Settles, B. (2018). Data for the 2018 Duolingo Shared Task on Second Language Acquisition Modeling (SLAM). Harvard Dataverse, doi:10.7910/DVN/8SWHNO; cite the SLAM task overview paper.",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "dataverse.harvard.edu HTML pages and robots.txt answered HTTP 202 with an empty body (bot challenge); dataset metadata was read through the public Dataverse native API (JSON, 200). File access is not restricted (fileAccessRequest=false) but no terms of access beyond CC BY-NC 4.0 were retrieved.",
+      "url": "https://dataverse.harvard.edu/robots.txt"
+    }
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "Duolingo learners of unknown age (minors possible); anonymised user IDs plus per-exercise time data over a 30-day window; token-level learner answers = learner-generated free text (quarantine for generative use). Language-learning domain does not fit AIVO K-12 subjects except world-languages."
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "robots.unclear"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

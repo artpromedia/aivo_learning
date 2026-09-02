@@ -1,0 +1,57 @@
+{
+  "mission": "CC-21",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:31:33Z",
+  "graphVersionSeen": "cag-f75e67554498d8f4",
+  "note": "Research datasets are published by research institutions and commercial publishers, which are not curriculum authorities; cards carry authority.kind from the CC-11 vocabulary and ISO jurisdictionPath values. The gaps below concern jurisdictions used as context for domain-fit / crosswalk work, not new authority types.",
+  "existingAuthoritiesUsed": [],
+  "jurisdictionPathsUsed": [
+    "GB",
+    "US/US-MA",
+    "US/US-PA",
+    "KR",
+    "TW",
+    "CN",
+    "US"
+  ],
+  "proposedAuthorities": [
+    {
+      "proposedId": "tw-moe",
+      "displayName": "Taiwan Ministry of Education (12-Year Basic Education Curriculum Guidelines)",
+      "authorityType": "national",
+      "jurisdictionPath": [
+        "TW"
+      ],
+      "parentAuthorityId": null,
+      "languages": [
+        "zh-TW"
+      ],
+      "selectable": true,
+      "version": "unspecified (registered_only)",
+      "reason": "Junyi Academy datasets (Kaggle 2020; DataShop 1198) are Taiwan K-12 mathematics logs; any crosswalk of their exercise taxonomy needs a registered authority. No TW authority exists in the graph.",
+      "evidence": "junyi-kaggle JSON-LD (Junyi Academy Foundation, Taiwan); no curriculum page fetched."
+    },
+    {
+      "proposedId": "cn-moe",
+      "displayName": "Ministry of Education of the People's Republic of China (compulsory education curriculum standards)",
+      "authorityType": "national",
+      "jurisdictionPath": [
+        "CN"
+      ],
+      "parentAuthorityId": null,
+      "languages": [
+        "zh-CN"
+      ],
+      "selectable": true,
+      "version": "unspecified (registered_only)",
+      "reason": "XES3G5M is a Chinese third-grade mathematics log with KC tags; crosswalk context. No CN authority exists in the graph.",
+      "evidence": "xes3g5m-readme; no curriculum page fetched."
+    }
+  ],
+  "crosswalkQuestionsForCC26": [
+    "ASSISTments skill names (2009-2010 'skill_name') → AIVO skill graph ids: reviewed mapping with confidence, never automated equivalence.",
+    "KDD Cup KC models (Carnegie Learning Algebra I) → AIVO algebra skills.",
+    "XES3G5M KCs (Chinese grade 3) and Junyi exercise taxonomy (Taiwan) → AIVO math skills, only after tw-moe / cn-moe are registered.",
+    "OULAD has no skill taxonomy (module/presentation only) — no crosswalk; methods use only."
+  ]
+}

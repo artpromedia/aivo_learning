@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "duolingo-hlr-2016-learning-traces-dataverse",
+  "version": "dataverse-v1.0-2017-12-14",
+  "level": "collection",
+  "title": "Replication Data for: A Trainable Spaced Repetition Model for Language Learning (Duolingo half-life regression; 13 million learning traces) — Harvard Dataverse doi:10.7910/DVN/N8XJME v1.0",
+  "authority": {
+    "name": "Duolingo, Inc. — deposited on Harvard Dataverse; code on GitHub duolingo/halflife-regression (MIT)",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Duolingo, Inc.",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://doi.org/10.7910/DVN/N8XJME",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:57Z",
+    "httpStatus": 200,
+    "finalUrl": "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/N8XJME",
+    "contentSha256": "1edaabed2c93c7554f3f99c7300c6051c2bbba27f9e10d1f615f50c8c50af73c",
+    "contentLength": 5412,
+    "mediaType": "application/json",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/1edaabed2c93c7554f3f99c7300c6051c2bbba27f9e10d1f615f50c8c50af73c",
+      "sha256": "1edaabed2c93c7554f3f99c7300c6051c2bbba27f9e10d1f615f50c8c50af73c"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-4.0",
+    "name": "Creative Commons Attribution-NonCommercial 4.0 International",
+    "url": "https://creativecommons.org/licenses/by-nc/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "retrievedAtUtc": "2026-09-01T23:05:32Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+        "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "termsEffectiveFrom": "2017-12-14",
+    "attributionText": "Settles, B. & Meeder, B. (2016). A Trainable Spaced Repetition Model for Language Learning (ACL). Data: Harvard Dataverse doi:10.7910/DVN/N8XJME (CC BY-NC 4.0). Code: MIT.",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "Same Dataverse retrieval situation as the SLAM deposit (HTML 202/empty; native API JSON 200). The GitHub README (MIT) covers the CODE only; the data terms are CC BY-NC 4.0 on Dataverse.",
+      "url": "https://dataverse.harvard.edu/robots.txt"
+    }
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "Anonymised user_id, Unix timestamps, lexeme-level practice history per learner (behavioural fingerprint); learners of unknown age. NonCommercial — hard blocker."
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "robots.unclear"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

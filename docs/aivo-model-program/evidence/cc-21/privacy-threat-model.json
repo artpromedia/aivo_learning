@@ -1,0 +1,376 @@
+{
+  "mission": "CC-21",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:31:33Z",
+  "scope": "Feature-level privacy threat model for the aivo-kt and aivo-policy extracts (KT_POLICY_DATA_CONTRACT.md). Each raw field of the real stores is mapped to its extract feature (or denied) with the sensitive attribute it could proxy, the mechanism, the mitigation and the residual risk.",
+  "sensitiveAttributesNeverExtracted": [
+    "disability / SPED / IEP status and any accommodation detail",
+    "race / ethnicity",
+    "sex / gender",
+    "date of birth / exact age",
+    "home language / immigration status",
+    "religion",
+    "socio-economic status (free/reduced lunch, income, deprivation index)",
+    "address / ZIP / geolocation / IP",
+    "health / medical / diagnosis",
+    "names, contact details, free text of any kind",
+    "school / district / tenant identity as a feature"
+  ],
+  "ktFeatures": [
+    {
+      "rawField": "learner_id",
+      "sourceTable": "mastery_observations / adaptive_mastery_evidence",
+      "extractFeature": "learner_surrogate",
+      "sensitiveAttributeProxyFor": "identity",
+      "proxyRisk": "high",
+      "mechanism": "stable UUID links every table and every release",
+      "mitigation": "HMAC-SHA256 with a per-release key from the receipt keyring; rotates every release; mapping kept only in the encrypted deletion-lineage index",
+      "residualRisk": "low",
+      "decision": "allow (surrogate)"
+    },
+    {
+      "rawField": "tenant_id",
+      "sourceTable": "mastery_observations",
+      "extractFeature": "tenant_surrogate",
+      "sensitiveAttributeProxyFor": "institution / geography / SES (a tenant is a school or district)",
+      "proxyRisk": "high",
+      "mechanism": "tenant identity → school → neighbourhood demographics",
+      "mitigation": "per-release surrogate; used ONLY for split isolation and k-floor; never a model feature; tenants with < 50 consenting learners excluded",
+      "residualRisk": "low",
+      "decision": "partition-key only"
+    },
+    {
+      "rawField": "lesson_session_id",
+      "sourceTable": "mastery_observations (via evidence)",
+      "extractFeature": "session_surrogate",
+      "sensitiveAttributeProxyFor": "identity",
+      "proxyRisk": "medium",
+      "mechanism": "session ids join to lesson content and timestamps",
+      "mitigation": "per-release surrogate; used only to group a sequence",
+      "residualRisk": "low",
+      "decision": "allow (surrogate)"
+    },
+    {
+      "rawField": "skill_id / subject",
+      "sourceTable": "mastery_observations",
+      "extractFeature": "skill_id, subject",
+      "sensitiveAttributeProxyFor": "grade/age (skill graph band)",
+      "proxyRisk": "low",
+      "mechanism": "skill ids encode curriculum grade band",
+      "mitigation": "pinned skill-graph version; k-floor on (subject, grade_band)",
+      "residualRisk": "low",
+      "decision": "allow"
+    },
+    {
+      "rawField": "correct",
+      "sourceTable": "mastery_observations",
+      "extractFeature": "correct",
+      "sensitiveAttributeProxyFor": "none",
+      "proxyRisk": "low",
+      "mechanism": "target variable",
+      "mitigation": "—",
+      "residualRisk": "low",
+      "decision": "allow (label)"
+    },
+    {
+      "rawField": "created_at",
+      "sourceTable": "mastery_observations",
+      "extractFeature": "t_rel (days since first event in window) + seq_index",
+      "sensitiveAttributeProxyFor": "identity / location (absolute time ↔ school calendar, time zone)",
+      "proxyRisk": "high",
+      "mechanism": "absolute timestamps fingerprint learners and reveal time zone / school calendar",
+      "mitigation": "relative time at day granularity; extraction window ≤ 180 days; no absolute dates leave the store",
+      "residualRisk": "low",
+      "decision": "coarsen"
+    },
+    {
+      "rawField": "latency_ms / response_latency_ms",
+      "sourceTable": "mastery_observations / adaptive_mastery_evidence",
+      "extractFeature": "latency_bucket (5 floors: 0,5,15,60,300 s)",
+      "sensitiveAttributeProxyFor": "disability / processing speed / device",
+      "proxyRisk": "medium",
+      "mechanism": "response latency correlates with processing-speed differences and assistive input",
+      "mitigation": "5 coarse buckets; never below 5 s resolution; proxy audit AUC ≤ 0.60 gate",
+      "residualRisk": "medium-low",
+      "decision": "coarsen"
+    },
+    {
+      "rawField": "hints_used",
+      "sourceTable": "mastery_observations",
+      "extractFeature": "hints_capped (0..3)",
+      "sensitiveAttributeProxyFor": "support needs",
+      "proxyRisk": "medium",
+      "mechanism": "hint counts correlate with scaffolding needs",
+      "mitigation": "cap at 3 (ASSISTments-style feature) ; proxy audit",
+      "residualRisk": "low",
+      "decision": "coarsen"
+    },
+    {
+      "rawField": "supported",
+      "sourceTable": "mastery_observations",
+      "extractFeature": "supported (bool)",
+      "sensitiveAttributeProxyFor": "accommodation / SPED status",
+      "proxyRisk": "medium",
+      "mechanism": "supported answers concentrate among learners with access plans",
+      "mitigation": "kept ONLY as an evidence-quality flag so scaffolded success is never counted as independent mastery (repo invariant); never used by aivo-policy; k-floor on (subject, grade_band, supported); proxy audit",
+      "residualRisk": "medium",
+      "decision": "allow with rationale (label partition flag)"
+    },
+    {
+      "rawField": "support_level / prompt_level",
+      "sourceTable": "mastery_observations / adaptive_mastery_evidence",
+      "extractFeature": "—",
+      "sensitiveAttributeProxyFor": "SPED / prompt hierarchy / accommodation intensity",
+      "proxyRisk": "high",
+      "mechanism": "fine-grained scaffold rung and prompt hierarchy level mirror IEP supports",
+      "mitigation": "not extracted",
+      "residualRisk": "none",
+      "decision": "DENY"
+    },
+    {
+      "rawField": "modality / input_mode",
+      "sourceTable": "mastery_observations / adaptive_mastery_evidence",
+      "extractFeature": "—",
+      "sensitiveAttributeProxyFor": "disability (AAC, switch, voice input)",
+      "proxyRisk": "high",
+      "mechanism": "input mode directly reveals assistive-technology use",
+      "mitigation": "not extracted",
+      "residualRisk": "none",
+      "decision": "DENY"
+    },
+    {
+      "rawField": "access_barrier / access_barrier_count",
+      "sourceTable": "mastery_observations / learner_skill_mastery",
+      "extractFeature": "—",
+      "sensitiveAttributeProxyFor": "disability",
+      "proxyRisk": "high",
+      "mechanism": "barrier-classified answers identify access needs",
+      "mitigation": "rows with access_barrier = true are EXCLUDED from KT training (never counted as ability, never a feature)",
+      "residualRisk": "none",
+      "decision": "ROW-EXCLUDE + DENY"
+    },
+    {
+      "rawField": "difficulty (text) / source / source_surface / source_service / model_version",
+      "sourceTable": "mastery_observations / adaptive_mastery_evidence",
+      "extractFeature": "difficulty_enum (easy|medium|hard) ; version pins",
+      "sensitiveAttributeProxyFor": "device / setting (homework vs in-school → SES)",
+      "proxyRisk": "low-medium",
+      "mechanism": "surface reveals home vs school device access",
+      "mitigation": "difficulty mapped to a closed enum else dropped; surfaces not extracted; versions recorded as manifest pins, not features",
+      "residualRisk": "low",
+      "decision": "coarsen / DENY / pin"
+    },
+    {
+      "rawField": "enrolled_grade, target_curriculum_grade, delivery_level, grade_target",
+      "sourceTable": "learner_adaptive_profiles / adaptive_next_action_decisions",
+      "extractFeature": "grade_band (coarse, partition only)",
+      "sensitiveAttributeProxyFor": "age; functioning level (gap between enrolled and target grade)",
+      "proxyRisk": "high",
+      "mechanism": "the enrolled-vs-target gap is a direct functioning/disability proxy",
+      "mitigation": "only the coarse enrolled grade band is used, for k-floor and evaluation stratification; never a model feature; the gap is never computed",
+      "residualRisk": "low",
+      "decision": "partition-key only; gap DENY"
+    },
+    {
+      "rawField": "access_profile, cognitive_profile, accommodations, prerequisite_gaps, synthesis_profile, reading_demand, actual_readability, readability_band",
+      "sourceTable": "learner_adaptive_profiles / adaptive_lesson_plans",
+      "extractFeature": "—",
+      "sensitiveAttributeProxyFor": "disability / SPED / reading disability / IEP",
+      "proxyRisk": "high",
+      "mechanism": "these ARE the sensitive attributes",
+      "mitigation": "tables outside extraction scope; extractor has no read grant on them",
+      "residualRisk": "none",
+      "decision": "DENY (out of scope)"
+    },
+    {
+      "rawField": "iep_* / sped_* / sensory_profiles / language_profiles / learner_interest_signals",
+      "sourceTable": "learners.ts, sped-iep-*.ts",
+      "extractFeature": "—",
+      "sensitiveAttributeProxyFor": "disability / IEP / home language / interests",
+      "proxyRisk": "high",
+      "mechanism": "medical/IEP/home-language fields",
+      "mitigation": "never extracted; schema denylist by table prefix",
+      "residualRisk": "none",
+      "decision": "DENY (out of scope)"
+    },
+    {
+      "rawField": "learner_facing_summary / parent_facing_summary / teacher_facing_summary / reason",
+      "sourceTable": "adaptive_explainability_events",
+      "extractFeature": "—",
+      "sensitiveAttributeProxyFor": "free text (names, health, family details)",
+      "proxyRisk": "high",
+      "mechanism": "free text can carry any PII",
+      "mitigation": "no free text leaves the store; extractor rejects any string field not in a closed vocabulary",
+      "residualRisk": "none",
+      "decision": "DENY"
+    }
+  ],
+  "policyFeatures": [
+    {
+      "rawField": "decision id",
+      "sourceTable": "adaptive_next_action_decisions",
+      "extractFeature": "decision_surrogate",
+      "sensitiveAttributeProxyFor": "identity",
+      "proxyRisk": "medium",
+      "mechanism": "joins to plans/outcomes",
+      "mitigation": "per-release surrogate",
+      "residualRisk": "low",
+      "decision": "allow (surrogate)"
+    },
+    {
+      "rawField": "tenant_id / learner_id / lesson_session_id",
+      "sourceTable": "adaptive_next_action_decisions",
+      "extractFeature": "tenant_surrogate (partition only), learner_surrogate, session_surrogate",
+      "sensitiveAttributeProxyFor": "as KT",
+      "proxyRisk": "high",
+      "mechanism": "as KT",
+      "mitigation": "as KT",
+      "residualRisk": "low",
+      "decision": "as KT"
+    },
+    {
+      "rawField": "decided_at / observed_at",
+      "sourceTable": "adaptive_next_action_decisions / adaptive_policy_outcomes",
+      "extractFeature": "t_rel, outcome_delay_bucket",
+      "sensitiveAttributeProxyFor": "identity / calendar",
+      "proxyRisk": "high",
+      "mechanism": "absolute timestamps",
+      "mitigation": "relative time; outcome delay bucketed; window W pinned",
+      "residualRisk": "low",
+      "decision": "coarsen"
+    },
+    {
+      "rawField": "action_kind, selection_method, selection_reason_codes, excluded_counts, total_considered, candidate_detail_truncated, used_nearest_band_fallback",
+      "sourceTable": "adaptive_next_action_decisions",
+      "extractFeature": "same names (closed vocabularies)",
+      "sensitiveAttributeProxyFor": "none directly; reason codes may name accommodation constraints",
+      "proxyRisk": "medium",
+      "mechanism": "reason codes such as accommodation-constraint exclusions reveal access needs",
+      "mitigation": "reason codes filtered to a published allowlist; accommodation-derived codes collapsed to 'constraint'; rows with candidate_detail_truncated = true refused for OPE",
+      "residualRisk": "low",
+      "decision": "allow (filtered)"
+    },
+    {
+      "rawField": "candidates[].skill_id, grade_band, eligible, via_fallback, reason_codes",
+      "sourceTable": "adaptive_next_action_decisions.candidates",
+      "extractFeature": "candidate features: mastery, informativeness, recency, fallback, barriers (ALLOWED_FEATURES)",
+      "sensitiveAttributeProxyFor": "'barriers' = access-barrier count per skill → disability proxy",
+      "proxyRisk": "medium-high",
+      "mechanism": "the existing ALLOWED_FEATURES admits a raw barrier COUNT per skill",
+      "mitigation": "contract narrows 'barriers' to a binary has_unresolved_barrier per candidate (never a learner-level aggregate) and requires the proxy audit; mastery/informativeness/recency are learner-state features at decision time",
+      "residualRisk": "medium",
+      "decision": "allow with coarsening — REVIEW REQUIRED (finding F4)"
+    },
+    {
+      "rawField": "candidates[].title, graph_framework",
+      "sourceTable": "adaptive_next_action_decisions.candidates",
+      "extractFeature": "—",
+      "sensitiveAttributeProxyFor": "free text / curriculum authority (jurisdiction)",
+      "proxyRisk": "medium",
+      "mechanism": "titles are free text; framework reveals jurisdiction",
+      "mitigation": "not extracted (title); framework replaced by pinned skill-graph version",
+      "residualRisk": "none",
+      "decision": "DENY"
+    },
+    {
+      "rawField": "delivery_level, grade_target",
+      "sourceTable": "adaptive_next_action_decisions",
+      "extractFeature": "—",
+      "sensitiveAttributeProxyFor": "functioning level",
+      "proxyRisk": "high",
+      "mechanism": "as profile gap",
+      "mitigation": "not extracted",
+      "residualRisk": "none",
+      "decision": "DENY"
+    },
+    {
+      "rawField": "profile_version, profile_revision_id, brain_state_id, brain_version, brain_approval_status, observed_state_version, access_plan_version",
+      "sourceTable": "adaptive_next_action_decisions",
+      "extractFeature": "version pins hashed into the manifest; ids dropped",
+      "sensitiveAttributeProxyFor": "identity (ids); accommodation (access_plan_version)",
+      "proxyRisk": "medium",
+      "mechanism": "ids link to profile revisions",
+      "mitigation": "ids never extracted; integer versions recorded only as manifest-level pins",
+      "residualRisk": "low",
+      "decision": "pin / DENY"
+    },
+    {
+      "rawField": "sequencer_version, planner_version, policy_version",
+      "sourceTable": "adaptive_next_action_decisions / adaptive_policy_outcomes",
+      "extractFeature": "pins",
+      "sensitiveAttributeProxyFor": "none",
+      "proxyRisk": "low",
+      "mechanism": "—",
+      "mitigation": "rows with policy_version 'deterministic-scorer/unpinned' refused",
+      "residualRisk": "low",
+      "decision": "pin (required)"
+    },
+    {
+      "rawField": "outcome_kind, reward_signals[]",
+      "sourceTable": "adaptive_policy_outcomes",
+      "extractFeature": "outcome_kind, reward (closed kinds, value in [-1,1])",
+      "sensitiveAttributeProxyFor": "none (closed vocabulary; banned proxies unrepresentable)",
+      "proxyRisk": "low",
+      "mechanism": "—",
+      "mitigation": "kinds must be in REWARD_SIGNAL_KINDS; 'declined-by-learner'/'barrier-interrupted' outcomes kept as outcome kinds, never as negative reward for the learner",
+      "residualRisk": "low",
+      "decision": "allow (label)"
+    },
+    {
+      "rawField": "evidence.graded, evidence.correct, evidence.masteryBefore, evidence.masteryAfter, evidence.skillCode",
+      "sourceTable": "adaptive_policy_outcomes.evidence",
+      "extractFeature": "graded_capped, correct_capped; masteryBefore only as a decision-time feature check; masteryAfter used ONLY to compute reward",
+      "sensitiveAttributeProxyFor": "none; masteryAfter is post-outcome",
+      "proxyRisk": "high (leakage)",
+      "mechanism": "masteryAfter as a feature = post-outcome leakage",
+      "mitigation": "masteryAfter never enters features; counters capped at 10; skillCode must equal selected skill",
+      "residualRisk": "low",
+      "decision": "allow (label inputs) / DENY as feature"
+    },
+    {
+      "rawField": "propensity (behaviour policy probability)",
+      "sourceTable": "— (NOT LOGGED TODAY)",
+      "extractFeature": "propensity (required)",
+      "sensitiveAttributeProxyFor": "none",
+      "proxyRisk": "n/a",
+      "mechanism": "OPE needs it; deterministic planner logs 1.0",
+      "mitigation": "rows without it are refused; all-1.0 datasets restrict the estimator family",
+      "residualRisk": "n/a",
+      "decision": "REQUIRED — missing today (finding F1)"
+    }
+  ],
+  "structuralGuarantees": [
+    {
+      "claim": "A feature outside the allowlist cannot enter aivo-policy",
+      "evidence": "ml/src/aivo_ml/policy/dataset.py ALLOWED_FEATURES (closed frozenset) + validate_event refuses unknown names; ml/tests/test_policy_ranker.py::test_unallowlisted_features_are_refused_not_ignored",
+      "digest": "1002ad59636e2738ad8a3f7d15c2d1aa3bc9c43918d2efbaf2ca825d55617a3e"
+    },
+    {
+      "claim": "A feature whose NAME matches a sensitive pattern is refused before the allowlist",
+      "evidence": "SENSITIVE_FEATURE_PATTERNS (iep, 504, disab, diagnos, gender, sex, race, ethnic, income, ses, free lunch, address, zip, postal, dob, birth, religion, immigra, language home); ml/tests/test_policy_ranker.py::test_sensitive_feature_names_are_refused",
+      "digest": "1002ad59636e2738ad8a3f7d15c2d1aa3bc9c43918d2efbaf2ca825d55617a3e"
+    },
+    {
+      "claim": "Banned reward proxies are unrepresentable",
+      "evidence": "packages/aivo-intelligence-contracts/src/policy.ts REWARD_SIGNAL_KINDS vs EXCLUDED_REWARD_PROXIES (disjoint sets)",
+      "digest": "6887f0120da165de8966049a6cf9faca874a502cb3b7c08249ae95923d4ce469"
+    },
+    {
+      "claim": "Identifier strip, free-text refusal, minimized allowlist and k-floor already exist for tutor traces",
+      "evidence": "ml/src/aivo_ml/corpus/deidentify.py (purpose gate, identifier strip, refuse-on-PII, MINIMIZED_STATE_ALLOWLIST, k_floor); ml/tests/test_deidentify.py",
+      "digest": "170d6b787ab4e2f73c9bcd27b5510e969c292feda7fb4a4b7df003784d240daf"
+    },
+    {
+      "claim": "Consent purposes are a closed vocabulary including cross-tenant-model-training and research; tenant opt-outs exist",
+      "evidence": "packages/aivo-intelligence-contracts/src/privacy.ts DATA_PURPOSES; packages/db/src/schema/data-governance.ts consents.purpose/effectiveFrom/Until/revokedAt; packages/db/src/schema/responsible-ai.ts rai_optouts",
+      "digest": "48859613f1a60490021cf15089428a0acf4637f5fbf1b32a10862714ec06ee50"
+    }
+  ],
+  "gapsRequiringWork": [
+    "NOT IMPLEMENTED: a KT extractor with the allowlist in this document (only the tutor-trace de-identifier exists) — HOLD",
+    "NOT IMPLEMENTED: proxy-leakage auditor (predict denylisted attributes from features; AUC ≤ 0.60 gate) — HOLD",
+    "FINDING: ALLOWED_FEATURES admits 'barriers' as a raw count — contract narrows it to binary; code change belongs to the aivo-policy owner (not this mission)",
+    "FINDING: no propensity column on adaptive_next_action_decisions — extraction must refuse every row today"
+  ],
+  "residualRiskSummary": "With the allowlist applied, the highest residual proxies are supported (accommodation), latency_bucket (processing speed) and barriers (access needs). They are retained only because removing them produces the harms the platform forbids (scaffolded success counted as mastery; walking a learner into an unresolved barrier). They are coarsened, audited (AUC ≤ 0.60), k-floored, and never used to target or exclude learners; a failed audit removes the feature and rebuilds the release."
+}

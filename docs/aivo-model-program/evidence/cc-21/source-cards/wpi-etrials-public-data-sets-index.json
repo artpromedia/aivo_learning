@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wpi-etrials-public-data-sets-index",
+  "version": "data-sets-index-2026-09-01",
+  "level": "collection",
+  "title": "E-TRIALS 'Data Sets' index (ASSISTments public datasets and request-only study datasets) — successor hosting of the ASSISTments data pages, with the WPI IRB terms restated",
+  "authority": {
+    "name": "Worcester Polytechnic Institute — ASSISTments research group (with The ASSISTments Foundation)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Worcester Polytechnic Institute / The ASSISTments Foundation",
+  "jurisdictionPath": [
+    "US",
+    "US-MA"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.etrialstestbed.org/data-sets",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:50Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.etrialstestbed.org/data-sets",
+    "contentSha256": "16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8",
+    "contentLength": 175901,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8",
+      "sha256": "16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "WPI IRB terms restated on the E-TRIALS Data Sets page (public datasets); E-TRIALS study data additionally prohibits commercial use and requires OSF publication",
+    "url": "https://www.etrialstestbed.org/data-sets",
+    "snapshot": {
+      "sha256": "16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8",
+      "retrievedAtUtc": "2026-09-01T23:09:50Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8",
+        "sha256": "16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "attributionText": "Cite the exact dataset page URL and the ASSISTments reference paper named on that page; acknowledge the ASSISTments TestBed.",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "sites.google.com robots.txt disallows only /feeds and /*/_/ paths; the dataset pages are not disallowed. Dataset files themselves are hosted on Google Drive / WPI user pages and require a form sign-up for the 2017 release.",
+      "url": "https://sites.google.com/robots.txt",
+      "snapshotSha256": "016f9c8e0405a1a663e4698d00ab69a6b9192f1bec1b57ac894fe09135d60160"
+    }
+  },
+  "privacy": {
+    "childData": "present",
+    "personalData": "possible",
+    "note": "Index of K-12 ASSISTments datasets; ETP study data files include school-level demographics (rural/urban, Title 1 status, race and ethnicity, free/reduced lunch percentages) — prohibited demographic-targeting inputs for AIVO models."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Individual datasets listed on the index each carry their own page/terms and must be carded per release; none is admitted through this index card.",
+      "scope": "descendant datasets",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "privacy.child_data_present",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,170 @@
+{
+  "mission": "CC-21",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:31:33Z",
+  "status": "NOT_APPROVED — requires CC-23 human approval",
+  "governingGates": [
+    "CC-11 raw-zone download gate: nothing may be fetched into the raw zone before a complete card AND a signed decision exist; HOLD/REJECTED cards may not be fetched (TRAINING_SOURCE_CARD.md §6).",
+    "Purpose is kt_policy_research ONLY: the manifest gate admits KT_POLICY_RESEARCH_CANDIDATE for that purpose and never for generative_training (aivo_ml.corpus.source_cards.GATE_PASSING_CLASSIFICATIONS).",
+    "Separate manifest kinds: kt_interaction_sequences and policy_decision_log (KT_POLICY_DATA_CONTRACT.md §2) — one manifest never mixes the two.",
+    "Estimates are labelled with their basis; measured values name the measurement (Dataverse API filesize, HEAD Content-Length, page text).",
+    "Original publishers only — mirrors (UCI) corroborate licences but are never acquisition sources."
+  ],
+  "waveZeroAivoOwned": {
+    "scope": "AIVO-owned governed extracts (SRC-050 KT, SRC-051 policy) — the primary K-12 pathway; no external K-12 interaction set is rights-clear.",
+    "priority": "P0",
+    "status": "BLOCKED on KT_POLICY_DATA_CONTRACT.md §10 prerequisites (purpose grant, propensity logging, decision-id join, policy_version pin, extractor + PII scan) — nothing may be extracted before they are met and a release card is decided",
+    "volumeEstimate": {
+      "value": null,
+      "basis": "BLOCKED_REAL_ENV — no production database access in this environment; the operator must run the contract's count-only dry-run query (§10.3) and record row counts per tenant surrogate, subject and grade band before CC-23"
+    },
+    "balanceRule": "per (subject, grade_band) bucket ≥ 500 learners and ≥ 20,000 observations for KT; policy log requires ≥ 3 tenants with no tenant > 60% of rows (ml/tests/test_policy_promotion.py gates)",
+    "stopConditions": [
+      "any row with free text or an identifier outside the surrogate scheme",
+      "any policy row lacking a propensity or with observed_at ≤ decided_at",
+      "PII scan not clean",
+      "tenant opt-out or consent revocation discovered after extraction start → abort release"
+    ]
+  },
+  "firstWaveExternal": {
+    "scope": "OULAD only — the sole rights-clear (CC BY 4.0) publisher-hosted set; higher-education METHODS research (KT/policy estimator validation), never K-12 outcome validation.",
+    "priority": "P2",
+    "items": [
+      {
+        "sourceId": "ou-oulad-2017-sci-data-4-170171",
+        "bytesEstimate": 46766490,
+        "bytesBasis": "ESTIMATE from the UCI mirror page text 'Download (44.6 MB)' (44.6 × 1,048,576); the OU ZIP itself was not measured — the legacy download endpoint 301s to the home page (fetch key oulad-download-head)",
+        "rowsEstimate": 10655280,
+        "rowsBasis": "studentVle entries per the Sci Data paper abstract (10,655,280) + 32,593 students",
+        "columnAllowlistAtIngestion": [
+          "code_module",
+          "code_presentation",
+          "id_student (re-surrogated)",
+          "id_assessment",
+          "assessment_type",
+          "date",
+          "weight",
+          "date_registration",
+          "date_unregistration",
+          "date_submitted",
+          "is_banked",
+          "score",
+          "id_site",
+          "activity_type",
+          "sum_click",
+          "final_result",
+          "num_of_prev_attempts",
+          "studied_credits"
+        ],
+        "columnDenylistAtIngestion": [
+          "gender",
+          "region",
+          "highest_education",
+          "imd_band",
+          "age_band",
+          "disability"
+        ],
+        "state": "HOLD_RIGHTS_UNCLEAR (suggestion: privacy) — awaiting privacy review + two-person KT_POLICY_RESEARCH_CANDIDATE decision scoped to methods research",
+        "rateLimit": "one ZIP, one fetch, MD5 verified against the published checksum, sha256 recorded; no crawling",
+        "stopConditions": [
+          "download URL not confirmed by operator",
+          "MD5 mismatch",
+          "any absolute date or name-like string found",
+          "denylisted columns not dropped before shard build"
+        ]
+      }
+    ]
+  },
+  "deferred": [
+    {
+      "sourceId": "cmu-datashop-1198-junyi-math-practicing-log-to-2015-01",
+      "reason": "DataShop Terms of Use: research only, not commercial (hard blocker); no redistribution; login-gated metadata and citation.",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "cmu-datashop-507-oli-engineering-statics-fall-2011",
+      "reason": "DataShop terms (hard blocker); adult university population — not K-12.",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "cmu-datashop-kddcup-2010-algebra-i-2008-2009",
+      "reason": "As parent (DataShop terms).",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "cmu-datashop-kddcup-2010-bridge-to-algebra-2008-2009",
+      "reason": "As parent (DataShop terms).",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "cmu-datashop-kddcup-2010",
+      "reason": "DataShop Terms of Use: research only, not commercial (hard blocker); no redistribution; login-gated download; Carnegie Learning proprietary content underlies the logs.",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "duolingo-hlr-2016-learning-traces-dataverse",
+      "reason": "CC BY-NC 4.0 (hard blocker); Unix timestamps; domain mismatch.",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "duolingo-slam-2018-dataverse",
+      "reason": "CC BY-NC 4.0 (hard blocker); learner-typed tokens = free text; language-learning domain.",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "eedi-kaggle-2024-mining-misconceptions-in-mathematics",
+      "reason": "Kaggle rules page is a JavaScript shell — licence unread; expected free text (questions/misconceptions).",
+      "state": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+      "sourceId": "eedi-neurips-2020-education-challenge",
+      "reason": "Competition data terms not retrievable (eedi.com project page 404; CodaLab rules login-gated); rights not established; child data present.",
+      "state": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+      "sourceId": "junyi-academy-kaggle-2020-learning-activity",
+      "reason": "CC BY-NC-SA 4.0 — NonCommercial (hard blocker) + ShareAlike; Kaggle account/terms gate; child data.",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "riiid-ednet-kt1-kt4",
+      "reason": "CC BY-NC 4.0 'for research purposes' — NonCommercial is a hard blocker; adult TOEIC domain mismatch; payment/refund events in KT4; millisecond timestamps.",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "tal-ai4ed-xes3g5m-2023",
+      "reason": "Ambiguous licence (MIT for 'the Software' vs README 'agree to the license' for the data); question text/images/embeddings of unverified rights; third-grade children in China (PIPL).",
+      "state": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+      "sourceId": "wpi-assistments-2009-2010-skill-builder",
+      "reason": "Custom IRB terms: purpose-bound, no redistribution, open-publication-of-algorithms clause, silent on commercial/model training; child data present; free-text answer_text; school/teacher identifiers.",
+      "state": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+      "sourceId": "wpi-assistments-2012-2013-school-data-with-affect",
+      "reason": "Same terms; adds raw 'actions' text, answer_text and inferred affect states (sensitive inferred attributes); question text withheld.",
+      "state": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+      "sourceId": "wpi-assistments-2015-skill-builder",
+      "reason": "Same terms; feature dictionary not published on the page (contents unverified).",
+      "state": "HOLD_RIGHTS_UNCLEAR"
+    },
+    {
+      "sourceId": "wpi-assistments-2017-data-mining-competition",
+      "reason": "Successor E-TRIALS terms prohibit commercial use (hard blocker); original TestBed terms page unretrieved (connection reset); form-gated access; longitudinal career labels are prohibited targeting inputs.",
+      "state": "REJECTED"
+    },
+    {
+      "sourceId": "wpi-etrials-public-data-sets-index",
+      "reason": "Index only; each descendant dataset needs its own card; ETP study files carry school-level race/ethnicity and free-lunch percentages.",
+      "state": "HOLD_RIGHTS_UNCLEAR"
+    }
+  ],
+  "balance": {
+    "domains": "external sets are mathematics-heavy (ASSISTments, KDD Cup, Junyi, Eedi, XES3G5M) plus language learning (Duolingo, EdNet) — none cover AIVO's 16 seed subjects; KT/policy models must be trained on AIVO-owned extracts and evaluated per subject/grade band",
+    "grades": "K-12 external candidates are all rights-blocked; OULAD is adult HE",
+    "languages": "en-US/en-GB, ko-KR, zh-TW, zh-CN, es, fr — no machine translation is involved (log data)"
+  }
+}

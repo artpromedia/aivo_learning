@@ -1,0 +1,204 @@
+{
+  "mission": "CC-21",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:31:33Z",
+  "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+  "note": "No rights-evidence object store or credentials exist in this environment. Every card's evidenceObjectRef carries a planned content-addressed URI (blocked-real-env://aivo-rights-evidence/cc-21/<kind>/<sha256>) whose sha256 IS the measured digest of the bytes fetched in this session; an operator must re-fetch (or upload the scratch bodies), verify the digests below and re-issue the cards as a new evidence revision with the real URIs.",
+  "cards": {
+    "aivo-kt-interaction-extract": {
+      "retrievalContentSha256": "76cdd2ec5a0f13e51a5c2eed83fbff56cd84fceac60efed4326ec92da1b54240",
+      "retrievalHttpStatus": 403,
+      "retrievalFinalUrl": "https://api.github.com/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/contents/packages/db/src/schema/adaptive.ts?ref=1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "licenceSnapshotSha256": "79da5bc4bee38363f209c66a90f86819f82a1983f53c950c7e81207f92c70823",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "aivo-policy-decision-outcome-extract": {
+      "retrievalContentSha256": "76cdd2ec5a0f13e51a5c2eed83fbff56cd84fceac60efed4326ec92da1b54240",
+      "retrievalHttpStatus": 403,
+      "retrievalFinalUrl": "https://api.github.com/repos/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/contents/packages/db/src/schema/adaptive.ts?ref=1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "licenceSnapshotSha256": "79da5bc4bee38363f209c66a90f86819f82a1983f53c950c7e81207f92c70823",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "cmu-datashop-1198-junyi-math-practicing-log-to-2015-01": {
+      "retrievalContentSha256": "1bf4b87873019cda71d4766e8d7e0f4eecbe63c72bac9eb89dbf165f579cc9e7",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://pslcdatashop.web.cmu.edu/DatasetInfo?datasetId=1198",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "cmu-datashop-507-oli-engineering-statics-fall-2011": {
+      "retrievalContentSha256": "bb792c3521233e9bb7750beed74b66836583cfdaea97a161aa8aa8aa22697a9d",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://pslcdatashop.web.cmu.edu/DatasetInfo?datasetId=507",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "cmu-datashop-kddcup-2010-algebra-i-2008-2009": {
+      "retrievalContentSha256": "9ea7553218806f57a190726ec9bb854ce9cf95d26b6f9537d5e2a44894cb8d3c",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://pslcdatashop.web.cmu.edu/KDDCup/downloads.jsp",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "cmu-datashop-kddcup-2010-bridge-to-algebra-2008-2009": {
+      "retrievalContentSha256": "9ea7553218806f57a190726ec9bb854ce9cf95d26b6f9537d5e2a44894cb8d3c",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://pslcdatashop.web.cmu.edu/KDDCup/downloads.jsp",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "cmu-datashop-kddcup-2010": {
+      "retrievalContentSha256": "3004dd58744e0771d6b9890be7625c78ea4d6450272117f9fd0524588897c3a7",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://pslcdatashop.web.cmu.edu/KDDCup/",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "duolingo-hlr-2016-learning-traces-dataverse": {
+      "retrievalContentSha256": "1edaabed2c93c7554f3f99c7300c6051c2bbba27f9e10d1f615f50c8c50af73c",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/N8XJME",
+      "licenceSnapshotSha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "duolingo-slam-2018-dataverse": {
+      "retrievalContentSha256": "fafa9aecd5d7bad624d06bb8b7937df37ab0ba87c0ed23a4af94970a707dd938",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://dataverse.harvard.edu/api/datasets/:persistentId/?persistentId=doi:10.7910/DVN/8SWHNO",
+      "licenceSnapshotSha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "eedi-kaggle-2024-mining-misconceptions-in-mathematics": {
+      "retrievalContentSha256": "69735d161f3e5635534bc9ccd745575e78f09c821a3026a393554da558ebb6bc",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://www.kaggle.com/competitions/eedi-mining-misconceptions-in-mathematics",
+      "licenceSnapshotSha256": "cf2614faf69da15dbf2ccc62bf6632338d2a2d34145ca862de853784a9f7a0ca",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "eedi-neurips-2020-education-challenge": {
+      "retrievalContentSha256": "0950c8e836ea8956d5941d18183413fb9d6a1cc6f3c036edf51b005ae48505a8",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://www.microsoft.com/en-us/research/academic-program/diagnostic-questions/",
+      "licenceSnapshotSha256": "d8987a18f01d5614bd78845c73b9ad626c7639fad5decdb54440fb8cd916ad9d",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "junyi-academy-kaggle-2020-learning-activity": {
+      "retrievalContentSha256": "3d946b56383f93bc7575e575c5293cc8a49979056e0b4890fa4712b328e91748",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://www.kaggle.com/datasets/junyiacademy/learning-activity-public-dataset-by-junyi-academy",
+      "licenceSnapshotSha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "ou-oulad-2017-sci-data-4-170171": {
+      "retrievalContentSha256": "cf087627746c84b048e0f3850baebb655a12c8cc66cf59e352d31614b25fcf82",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://research.stem.open.ac.uk/ouanalyse/open-dataset-more/",
+      "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "riiid-ednet-kt1-kt4": {
+      "retrievalContentSha256": "4230e5fbcc5bda373f315d9cbb4a9eb55e9088225fd1aa5d91b3f628359f923b",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://raw.githubusercontent.com/riiid/ednet/master/README.md",
+      "licenceSnapshotSha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "tal-ai4ed-xes3g5m-2023": {
+      "retrievalContentSha256": "7789ef208959e2fbbd71b19af5435a91801da5bd499a014c5d2e67d0e9958810",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://raw.githubusercontent.com/ai4ed/XES3G5M/main/README.md",
+      "licenceSnapshotSha256": "07f5cd272dd0c344063a7f6b2cf5aa735ef68ef3af077a377c8f15cb6b487297",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "wpi-assistments-2009-2010-skill-builder": {
+      "retrievalContentSha256": "9adfe69d41f28975300e6f449c3b37540555ab773d54a30886d85b0fc3ea4037",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data/skill-builder-data-2009-2010",
+      "licenceSnapshotSha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "wpi-assistments-2012-2013-school-data-with-affect": {
+      "retrievalContentSha256": "c51823d7236a730e8bd8ea5b4a9b695500ede41a4178185d0fb425f9adad0e44",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://sites.google.com/site/assistmentsdata/datasets/2012-13-school-data-with-affect",
+      "licenceSnapshotSha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "wpi-assistments-2015-skill-builder": {
+      "retrievalContentSha256": "5b19505d01f843f12709d042ef56b9a0c440f9091f11be975cebdd3fb25cce10",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://sites.google.com/site/assistmentsdata/datasets/2015-assistments-skill-builder-data",
+      "licenceSnapshotSha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "wpi-assistments-2017-data-mining-competition": {
+      "retrievalContentSha256": "7c02d4af91197babdf60801dfcb368f29424cd0ff601d3fa38b96c345eaf0db6",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://sites.google.com/view/assistmentsdatamining/dataset",
+      "licenceSnapshotSha256": "38466cce80011cc369b99c22d0adf23814c4641da826682e25ac58803457373f",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "REJECTED"
+    },
+    "wpi-etrials-public-data-sets-index": {
+      "retrievalContentSha256": "16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8",
+      "retrievalHttpStatus": 200,
+      "retrievalFinalUrl": "https://www.etrialstestbed.org/data-sets",
+      "licenceSnapshotSha256": "16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8",
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    }
+  },
+  "gitObjectDigestsAtBaseSha": {
+    "packages/db/src/schema/adaptive.ts": "8e0ba6ea140dd7b8051d2961e6ed3b1b483b6d599508e3e8bff40135f99f5744",
+    "packages/db/src/schema/learner-skill-mastery.ts": "3d517b78716732dbcb5e797532216cb551f2b8f9895e24a67d8df6381ccaa11a",
+    "packages/db/src/schema/data-governance.ts": "2a478fb7b897784720a28527fccbe2c73a7beffb438971237434227e5b4e321f",
+    "packages/db/src/schema/responsible-ai.ts": "3639cad3c7a90dba34eb37a1b5bb5abc601668bdf96361ea8500af7c2836e99b",
+    "docs/aivo-model-program/DATA_RIGHTS_PLAN.md": "79da5bc4bee38363f209c66a90f86819f82a1983f53c950c7e81207f92c70823",
+    "ml/src/aivo_ml/policy/dataset.py": "1002ad59636e2738ad8a3f7d15c2d1aa3bc9c43918d2efbaf2ca825d55617a3e",
+    "ml/src/aivo_ml/corpus/deidentify.py": "170d6b787ab4e2f73c9bcd27b5510e969c292feda7fb4a4b7df003784d240daf",
+    "services/learning-svc/src/services/skill-sequencer.ts": "535108a44dff3b061e1700eba5b6e91f4a1fca2699ab7474af3e54a6b61ef8d2",
+    "services/learning-svc/src/services/shadow-ranker.ts": "abd4d156cc3d81c27c4534e84f135b7e3efe31a9ed6be770064cb09e1ca17f64",
+    "services/learning-svc/src/services/adaptive-lesson-planner.ts": "44b8f3e1401fb29169c28cb0f9f53700c9f825f886d0465821e59e1b544fd326",
+    "services/learning-svc/src/routes/lesson-shell.ts": "23f6bf025bad451c83f2bd9603249107fcdacdd2d4b58031a5cac380e8d8c301",
+    "packages/aivo-intelligence-contracts/src/policy.ts": "6887f0120da165de8966049a6cf9faca874a502cb3b7c08249ae95923d4ce469",
+    "packages/aivo-intelligence-contracts/src/privacy.ts": "48859613f1a60490021cf15089428a0acf4637f5fbf1b32a10862714ec06ee50"
+  }
+}

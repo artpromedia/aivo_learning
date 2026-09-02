@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wpi-assistments-2009-2010-skill-builder",
+  "version": "2009-2010-skill-builder-corrected",
+  "level": "collection",
+  "title": "ASSISTments 2009-2010 Skill-builder data (corrected file after duplicate-record notice) — student-problem rows with skill tags, correctness, attempts, hints; middle-school mathematics",
+  "authority": {
+    "name": "Worcester Polytechnic Institute — ASSISTments research group (with The ASSISTments Foundation)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Worcester Polytechnic Institute / The ASSISTments Foundation (data controller for school users under FERPA 'school official' terms)",
+  "jurisdictionPath": [
+    "US",
+    "US-MA"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data/skill-builder-data-2009-2010",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:35Z",
+    "httpStatus": 200,
+    "finalUrl": "https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data/skill-builder-data-2009-2010",
+    "contentSha256": "9adfe69d41f28975300e6f449c3b37540555ab773d54a30886d85b0fc3ea4037",
+    "contentLength": 159150,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/9adfe69d41f28975300e6f449c3b37540555ab773d54a30886d85b0fc3ea4037",
+      "sha256": "9adfe69d41f28975300e6f449c3b37540555ab773d54a30886d85b0fc3ea4037"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "WPI IRB-approved 'Terms Of Use For Using Data' (ASSISTments public datasets): purpose-bound use, no redistribution, no re-identification, acknowledgement and open publication of data/algorithms required; silent on commercial use and model training",
+    "url": "https://sites.google.com/site/assistmentsdata/termsofuseforusingdata",
+    "snapshot": {
+      "sha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+      "retrievedAtUtc": "2026-09-01T23:09:47Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+        "sha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "attributionText": "Cite the exact dataset page URL and the ASSISTments reference paper named on that page; acknowledge the ASSISTments TestBed.",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "sites.google.com robots.txt disallows only /feeds and /*/_/ paths; the dataset pages are not disallowed. Dataset files themselves are hosted on Google Drive / WPI user pages and require a form sign-up for the 2017 release.",
+      "url": "https://sites.google.com/robots.txt",
+      "snapshotSha256": "016f9c8e0405a1a663e4698d00ab69a6b9192f1bec1b57ac894fe09135d60160"
+    }
+  },
+  "privacy": {
+    "childData": "present",
+    "personalData": "possible",
+    "note": "K-12 (middle-school) mathematics learners — child data present. Anonymised numeric user_id / teacher_id / school_id / student_class_id are stable pseudonyms across the release (institution leakage: school_id and teacher_id enable school-level re-identification when joined with public school data); the 2009-2010 column headings include a free-text 'answer_text' column (learner-typed answers) which the publisher itself warns may contain un-scrubbed PII. Absolute timestamps per problem log. Typed 'possible' because the publisher scrubs to the best of its ability and requires reporting/deletion of any PII found."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Problem/question text and answers are withheld by the publisher (must be requested; not for web posting); any embedded item content belongs to the ASSISTments content library, not to the interaction log.",
+      "scope": "item content / answer keys",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "privacy.child_data_present",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

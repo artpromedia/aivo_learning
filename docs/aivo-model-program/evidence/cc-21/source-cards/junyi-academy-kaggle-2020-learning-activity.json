@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "junyi-academy-kaggle-2020-learning-activity",
+  "version": "kaggle-2020-05-13",
+  "level": "collection",
+  "title": "Junyi Academy Online Learning Activity Dataset (Kaggle) — 16,217,311 exercise attempts, 72,630 students, 2018/08-2019/07, Taiwan",
+  "authority": {
+    "name": "Junyi Academy Foundation (均一平台教育基金會)",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Junyi Academy Foundation",
+  "jurisdictionPath": [
+    "TW"
+  ],
+  "language": "zh-TW",
+  "additionalLanguages": [
+    "en"
+  ],
+  "sourceUrl": "https://www.kaggle.com/datasets/junyiacademy/learning-activity-public-dataset-by-junyi-academy",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:58Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.kaggle.com/datasets/junyiacademy/learning-activity-public-dataset-by-junyi-academy",
+    "contentSha256": "3d946b56383f93bc7575e575c5293cc8a49979056e0b4890fa4712b328e91748",
+    "contentLength": 14807,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/3d946b56383f93bc7575e575c5293cc8a49979056e0b4890fa4712b328e91748",
+      "sha256": "3d946b56383f93bc7575e575c5293cc8a49979056e0b4890fa4712b328e91748"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-SA-4.0",
+    "name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+      "retrievedAtUtc": "2026-09-01T23:05:32Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+        "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "attributionText": "Junyi Academy Online Learning Activity Dataset, Junyi Academy Foundation, Kaggle (CC BY-NC-SA 4.0).",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "www.kaggle.com/robots.txt returned 404; Kaggle dataset downloads require a Kaggle account and acceptance of Kaggle terms (not retrieved — the page is a JavaScript shell; licence read from the JSON-LD block).",
+      "url": "https://www.kaggle.com/robots.txt"
+    }
+  },
+  "privacy": {
+    "childData": "present",
+    "personalData": "possible",
+    "note": "Taiwanese K-12 learners ('all children'); pseudonymous user ids; Info_UserData table (not read here) is documented by the publisher as containing user attributes — UNVERIFIED which. NC-SA licence is a hard blocker."
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.share_alike",
+      "privacy.child_data_present",
+      "privacy.personal_data_possible",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}
