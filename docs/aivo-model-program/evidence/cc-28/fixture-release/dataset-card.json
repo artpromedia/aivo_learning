@@ -1,0 +1,187 @@
+{
+  "caps": {
+    "authority": 0.6,
+    "generator": 0.8,
+    "gradeBand": 1.0,
+    "jurisdiction": 1.0,
+    "language": 1.0,
+    "source": 0.6,
+    "subject": 1.0,
+    "templateFamily": 0.5,
+    "tutor": 0.6
+  },
+  "composition": {
+    "distributions": {
+      "grade_distribution": {
+        "3-5": 3,
+        "6-8": 3
+      },
+      "jurisdiction_distribution": {
+        "US": 6
+      },
+      "language_distribution": {
+        "en": 6
+      },
+      "subject_distribution": {
+        "math": 3,
+        "science": 3
+      }
+    },
+    "recordCount": 6,
+    "recordKind": "sft_example",
+    "sources": [
+      {
+        "licence": "CC-BY-4.0",
+        "recordShare": 0.5,
+        "rightsSourceId": "fx.oer.a"
+      },
+      {
+        "licence": "CC-BY-4.0",
+        "recordShare": 0.5,
+        "rightsSourceId": "fx.oer.b"
+      }
+    ],
+    "splits": {
+      "train": 4,
+      "validation": 2
+    }
+  },
+  "corpusManifestDigest": "sha256:e794a0b684b71b77fb7fe5d57dfbb984bafcd537cc5fcc38555142409ae87204",
+  "datasetCardKind": "aivo.dataset-card/1",
+  "datasetManifestDigest": "sha256:d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f",
+  "datasetReceiptDigest": "sha256:dc26d70cc3e7fe872f35ae0682bef837ac38c6c4cacb52ce115952769ce34ab8",
+  "family": "aivo_educore_sft",
+  "familyMember": "aivo-educore",
+  "gates": {
+    "answer_leakage": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "benchmark_holdout_contamination": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "child_data_policy": {
+      "findings": 0,
+      "measured": 4,
+      "status": "pass"
+    },
+    "exact_near_dedup": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "grade_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "item_level_rights": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "jurisdiction_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "language_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "licence_effective_dates": {
+      "findings": 0,
+      "measured": 2,
+      "status": "pass"
+    },
+    "memorization_risk": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "ocr_quality": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "pii_identifiers": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "provenance_digests": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "revocation_state": {
+      "findings": 0,
+      "measured": 4,
+      "status": "pass"
+    },
+    "source_dominance": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "subject_distribution": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "third_party_exclusion": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "toxic_unsafe_content": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    },
+    "train_eval_leakage": {
+      "findings": 0,
+      "measured": 6,
+      "status": "pass"
+    }
+  },
+  "intendedUse": "supervised training of aivo-educore under the training principal",
+  "knownLimitations": [
+    "approval-signing-shared-key",
+    "memorization-heuristic",
+    "unsafe-content-lexicon",
+    "ocr-quality-scorer",
+    "fixture-scale",
+    "slices-measured-not-capped",
+    "contamination-scope"
+  ],
+  "manifestKind": "aivo.release.aivo-educore-sft/1",
+  "prohibitedUses": [
+    "learner-, family-, tenant-, school- or district-specific weights or adapters",
+    "generative text training from learner-interaction data (aivo-kt / aivo-policy families feed knowledge-tracing and shadow-policy research only)",
+    "training on a reference-graph or evaluation-only release (their manifest kinds, prefixes and principals are distinct so a training loader cannot open them)",
+    "production decisions by a learned policy (the deterministic planner remains authority)",
+    "use outside the permitted purposes recorded on each source's rights record"
+  ],
+  "provenance": {
+    "corpusManifestDigest": "sha256:e794a0b684b71b77fb7fe5d57dfbb984bafcd537cc5fcc38555142409ae87204",
+    "datasetManifestDigest": "sha256:d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f",
+    "reportsDigest": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+    "rightsLedgerDigest": "sha256:72ead09837db3446e000e1d8973fc58c62f172f7dbb686a7283ed96e2cf34d65",
+    "sourceCardLedgerDigest": "sha256:f6aa8c37478c870b14682ac0fc3f1513e6f0ade73ab213643ed65a9465b1ccc4"
+  },
+  "purposeClass": "training",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "releasePurpose": "model_training",
+  "releasedAt": "2026-09-02T04:26:35Z",
+  "reportsDigest": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+  "storage": {
+    "prefix": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/",
+    "principal": "aivo-model-training-rw",
+    "storeKind": "training"
+  }
+}

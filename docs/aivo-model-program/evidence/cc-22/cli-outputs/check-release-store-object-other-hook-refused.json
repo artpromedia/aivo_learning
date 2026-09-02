@@ -4,7 +4,7 @@
     "ml/scripts/eval_registry.py",
     "check-release",
     "--index",
-    "<scratch>/synthetic-eval-store/evaluation/fingerprints/synthetic-fixture/95c2a9ef9726a51477d61383535469f17543ae852780a8e46f549f0d21170936.json",
+    "<scratch>/synthetic-eval-store/evaluation/fingerprints/synthetic-fixture/69c00e94a41defd60c06a52d705ccf4cf0177d62c5f36583f762b0b228803946.json",
     "--documents",
     "<scratch>/synthetic-docs.jsonl",
     "--embedding-hook",

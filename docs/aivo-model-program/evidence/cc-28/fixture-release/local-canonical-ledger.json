@@ -1,0 +1,1314 @@
+{
+  "events": [
+    {
+      "actor": "u-seeder",
+      "at": "2026-09-02T04:26:36Z",
+      "detail": {
+        "approvals": [
+          "educational_data",
+          "legal_rights"
+        ],
+        "seedDigest": "sha256:4e2a373f45b396d16476ad9a40d0f59ba9a5c6a726a7483bbc89856671a7d47b"
+      },
+      "kind": "seeded",
+      "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+    },
+    {
+      "actor": "u-seeder",
+      "at": "2026-09-02T04:26:36Z",
+      "detail": {
+        "approvalsRecorded": [],
+        "seedDigest": "sha256:4e2a373f45b396d16476ad9a40d0f59ba9a5c6a726a7483bbc89856671a7d47b"
+      },
+      "kind": "seed-idempotent",
+      "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+    },
+    {
+      "actor": "u-ops",
+      "at": "2026-09-02T04:26:37Z",
+      "detail": {
+        "superseded": []
+      },
+      "kind": "activated",
+      "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+    },
+    {
+      "actor": "u-ops",
+      "at": "2026-09-02T04:26:37Z",
+      "detail": {
+        "consumerKind": "training_campaign",
+        "consumerRef": "campaign:aivo-educore-fx"
+      },
+      "kind": "consumer-bound",
+      "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+    },
+    {
+      "actor": "u-seeder",
+      "at": "2026-09-02T04:26:38Z",
+      "detail": {
+        "approvals": [
+          "educational_data",
+          "legal_rights"
+        ],
+        "seedDigest": "sha256:b477431da547883e632d646af8a640328f5bf6a4cfb3782bb766766df215e2e3"
+      },
+      "kind": "seeded",
+      "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0"
+    },
+    {
+      "actor": "u-ops",
+      "at": "2026-09-02T04:26:38Z",
+      "detail": {
+        "superseded": []
+      },
+      "kind": "activated",
+      "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0"
+    },
+    {
+      "actor": "u-privacy",
+      "at": "2026-09-02T04:26:39Z",
+      "detail": {
+        "affected": [
+          "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+        ],
+        "reason": "learner deletion request #fx"
+      },
+      "kind": "propagate-deletion",
+      "releaseId": null
+    },
+    {
+      "actor": "u-legal",
+      "at": "2026-09-02T04:26:39Z",
+      "detail": {
+        "affected": [
+          "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+        ],
+        "sourceCardId": "fx-rel-oer-lessons-a",
+        "version": "*"
+      },
+      "kind": "tombstone-source",
+      "releaseId": null
+    }
+  ],
+  "releases": {
+    "aivo_educore_sft/fx-aivo-educore-sft/1.0.0": {
+      "approvalIssues": [],
+      "approvalState": "approved",
+      "approvals": [
+        {
+          "approvalKind": "aivo.release-approval/1",
+          "approver": "u-edu",
+          "decidedAt": "2026-09-02T04:26:36Z",
+          "kind": "educational_data",
+          "rationale": "Reviewed the dataset card, known limitations and excluded-source ledger.",
+          "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+          "releaseManifestDigestSeen": "sha256:c27bf6e404e41e11b52b6c444068ea226f9cd6ada12575de446e6b2f70e75759",
+          "reportsDigestSeen": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+          "signature": {
+            "alg": "hmac-sha256",
+            "keyVersion": 1,
+            "payloadSha256": "sha256:5d8f711f686b161bbb036ec631630bfeb1de1f55cf9f5d77dc4e6dc83c825f90",
+            "signature": "92adf6a1bdbf4feaf21f65ebf2b079fa7e74c498e645d1deae79495a9e96340b",
+            "signedAt": "2026-09-02T04:26:36Z",
+            "signer": "u-edu"
+          }
+        },
+        {
+          "approvalKind": "aivo.release-approval/1",
+          "approver": "u-legal",
+          "decidedAt": "2026-09-02T04:26:36Z",
+          "kind": "legal_rights",
+          "rationale": "Reviewed the manifest, gate report, bill of data and attribution bundle.",
+          "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+          "releaseManifestDigestSeen": "sha256:c27bf6e404e41e11b52b6c444068ea226f9cd6ada12575de446e6b2f70e75759",
+          "reportsDigestSeen": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+          "signature": {
+            "alg": "hmac-sha256",
+            "keyVersion": 1,
+            "payloadSha256": "sha256:5ce85b8ae49d49c3c0c4569c17ad617ddcef9387c86afc98a4fcae3008afe82e",
+            "signature": "02e1c6450e7101e0781ae4452c0358dee35d0feda6f5cfdca6e5d5f51116e12d",
+            "signedAt": "2026-09-02T04:26:36Z",
+            "signer": "u-legal"
+          }
+        }
+      ],
+      "artifacts": {
+        "attribution-bundle.json": {
+          "digest": "sha256:b2115b0f2e877336b67696a5bac97d78544570102bcb7f7a99a26e572aacb095",
+          "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/b2115b0f2e877336b67696a5bac97d78544570102bcb7f7a99a26e572aacb095/attribution-bundle.json"
+        },
+        "bill-of-data.json": {
+          "digest": "sha256:9a40bc090ac9d6f7bfe749352d4fb213cf1c7f7ed3d96ac116ece11820287634",
+          "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/9a40bc090ac9d6f7bfe749352d4fb213cf1c7f7ed3d96ac116ece11820287634/bill-of-data.json"
+        },
+        "dataset-card.json": {
+          "digest": "sha256:2caeaa2b5a2c8706ff5fc6865e2d9d810f6a1469e73e6bee13d0a7eb3243b29c",
+          "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/2caeaa2b5a2c8706ff5fc6865e2d9d810f6a1469e73e6bee13d0a7eb3243b29c/dataset-card.json"
+        },
+        "excluded-source-ledger.json": {
+          "digest": "sha256:870410887e91611cbb04981548b80171c84ddeb11bb8ee61c603708eeda51403",
+          "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/870410887e91611cbb04981548b80171c84ddeb11bb8ee61c603708eeda51403/excluded-source-ledger.json"
+        },
+        "known-limitations.json": {
+          "digest": "sha256:3f547b65e036fad06f1c188b667b86ba8d70d5a90e46136410e99f85273083d7",
+          "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/3f547b65e036fad06f1c188b667b86ba8d70d5a90e46136410e99f85273083d7/known-limitations.json"
+        }
+      },
+      "clockSource": "wall-clock",
+      "consumers": [
+        {
+          "boundAt": "2026-09-02T04:26:37Z",
+          "consumerKind": "training_campaign",
+          "consumerRef": "campaign:aivo-educore-fx",
+          "containsDeletedRecords": true,
+          "containsRevokedSource": true
+        }
+      ],
+      "containsDeletedRecords": true,
+      "containsRevokedSource": true,
+      "datasetManifestDigest": "sha256:d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f",
+      "datasetName": "fx-aivo-educore-sft",
+      "datasetVersion": "1.0.0",
+      "deletedRecordCount": 2,
+      "deletions": [
+        {
+          "at": "2026-09-02T04:26:39Z",
+          "reason": "learner deletion request #fx",
+          "recordCount": 2,
+          "recordHashesDigest": "sha256:7c029d35fb685a8dea8507b41d540b6b9b132c2dc39e78f35299d53190789c7c"
+        }
+      ],
+      "family": "aivo_educore_sft",
+      "gateSummary": {
+        "answer_leakage": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "benchmark_holdout_contamination": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "child_data_policy": {
+          "findings": 0,
+          "measured": 4,
+          "status": "pass"
+        },
+        "exact_near_dedup": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "grade_distribution": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "item_level_rights": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "jurisdiction_distribution": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "language_distribution": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "licence_effective_dates": {
+          "findings": 0,
+          "measured": 2,
+          "status": "pass"
+        },
+        "memorization_risk": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "ocr_quality": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "pii_identifiers": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "provenance_digests": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "revocation_state": {
+          "findings": 0,
+          "measured": 4,
+          "status": "pass"
+        },
+        "source_dominance": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "subject_distribution": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "third_party_exclusion": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "toxic_unsafe_content": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "train_eval_leakage": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        }
+      },
+      "indexes": [
+        {
+          "descriptor": {
+            "entries": 6
+          },
+          "digest": "sha256:953f390b53a4efc3546fa8cdc0ed3960ab1091ee34a4507714e17cc8e68e21ca",
+          "indexKind": "record_index",
+          "status": "built",
+          "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/953f390b53a4efc3546fa8cdc0ed3960ab1091ee34a4507714e17cc8e68e21ca/record-index.json"
+        }
+      ],
+      "manifestKind": "aivo.release.aivo-educore-sft/1",
+      "planKind": "aivo.seed-plan/1",
+      "previousReleaseId": null,
+      "principal": "aivo-model-training-rw",
+      "receipt": {
+        "artifacts": {
+          "attribution-bundle.json": {
+            "digest": "sha256:b2115b0f2e877336b67696a5bac97d78544570102bcb7f7a99a26e572aacb095",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/b2115b0f2e877336b67696a5bac97d78544570102bcb7f7a99a26e572aacb095/attribution-bundle.json"
+          },
+          "bill-of-data.json": {
+            "digest": "sha256:9a40bc090ac9d6f7bfe749352d4fb213cf1c7f7ed3d96ac116ece11820287634",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/9a40bc090ac9d6f7bfe749352d4fb213cf1c7f7ed3d96ac116ece11820287634/bill-of-data.json"
+          },
+          "dataset-card.json": {
+            "digest": "sha256:2caeaa2b5a2c8706ff5fc6865e2d9d810f6a1469e73e6bee13d0a7eb3243b29c",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/2caeaa2b5a2c8706ff5fc6865e2d9d810f6a1469e73e6bee13d0a7eb3243b29c/dataset-card.json"
+          },
+          "excluded-source-ledger.json": {
+            "digest": "sha256:870410887e91611cbb04981548b80171c84ddeb11bb8ee61c603708eeda51403",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/870410887e91611cbb04981548b80171c84ddeb11bb8ee61c603708eeda51403/excluded-source-ledger.json"
+          },
+          "known-limitations.json": {
+            "digest": "sha256:3f547b65e036fad06f1c188b667b86ba8d70d5a90e46136410e99f85273083d7",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/3f547b65e036fad06f1c188b667b86ba8d70d5a90e46136410e99f85273083d7/known-limitations.json"
+          }
+        },
+        "clockSource": "wall-clock",
+        "datasetReceiptDigest": "sha256:dc26d70cc3e7fe872f35ae0682bef837ac38c6c4cacb52ce115952769ce34ab8",
+        "family": "aivo_educore_sft",
+        "indexes": [
+          {
+            "digest": "sha256:953f390b53a4efc3546fa8cdc0ed3960ab1091ee34a4507714e17cc8e68e21ca",
+            "indexKind": "record_index",
+            "status": "built",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/953f390b53a4efc3546fa8cdc0ed3960ab1091ee34a4507714e17cc8e68e21ca/record-index.json"
+          }
+        ],
+        "manifestKind": "aivo.release.aivo-educore-sft/1",
+        "outcome": "released",
+        "receiptKind": "aivo.release-receipt/1",
+        "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+        "releaseManifestBytesSha256": "d7a7ae22349ad89cda653b78a4db025d9020b83ec5b7fb8d9c6da75e6b362367",
+        "releaseManifestDigest": "sha256:c27bf6e404e41e11b52b6c444068ea226f9cd6ada12575de446e6b2f70e75759",
+        "releaseManifestKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/d7a7ae22349ad89cda653b78a4db025d9020b83ec5b7fb8d9c6da75e6b362367/release-manifest.json",
+        "releasedAt": "2026-09-02T04:26:35Z",
+        "releaser": "u-releaser",
+        "reportsDigest": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+        "shards": [
+          {
+            "byteSize": 4557,
+            "recordCount": 4,
+            "sha256": "a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d",
+            "split": "train",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-00000.jsonl"
+          },
+          {
+            "byteSize": 2253,
+            "recordCount": 2,
+            "sha256": "f5047d57e39a05c4eb75586e25328071fc5d3aacde3e1c85ece4d7a0ea0c2719",
+            "split": "validation",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/f5047d57e39a05c4eb75586e25328071fc5d3aacde3e1c85ece4d7a0ea0c2719/validation-00000.jsonl"
+          }
+        ],
+        "signature": {
+          "alg": "hmac-sha256",
+          "keyVersion": 1,
+          "payloadSha256": "sha256:351701df8157230dfd6123c64c24b6cba8f57dc1c4cc4c8b77a4ad5cf09acda6",
+          "signature": "51243e089194355ea5517118fd1b8f7e3b5bfce203eacf1efb4699402558aa0f",
+          "signedAt": "2026-09-02T04:26:35Z",
+          "signer": "aivo_ml.corpus.release_families"
+        },
+        "storagePrefix": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/",
+        "store": {
+          "authoritative": false,
+          "kind": "local",
+          "rootDigest": "sha256:53bdf911fd38cfd85fc997322f61da3654b1913b20e5a4807b77abdb6fb8f891"
+        },
+        "unsignedAllowed": false
+      },
+      "recordCount": 6,
+      "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+      "releaseManifest": {
+        "artifacts": {
+          "attribution-bundle.json": {
+            "digest": "sha256:b2115b0f2e877336b67696a5bac97d78544570102bcb7f7a99a26e572aacb095",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/b2115b0f2e877336b67696a5bac97d78544570102bcb7f7a99a26e572aacb095/attribution-bundle.json"
+          },
+          "bill-of-data.json": {
+            "digest": "sha256:9a40bc090ac9d6f7bfe749352d4fb213cf1c7f7ed3d96ac116ece11820287634",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/9a40bc090ac9d6f7bfe749352d4fb213cf1c7f7ed3d96ac116ece11820287634/bill-of-data.json"
+          },
+          "dataset-card.json": {
+            "digest": "sha256:2caeaa2b5a2c8706ff5fc6865e2d9d810f6a1469e73e6bee13d0a7eb3243b29c",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/2caeaa2b5a2c8706ff5fc6865e2d9d810f6a1469e73e6bee13d0a7eb3243b29c/dataset-card.json"
+          },
+          "excluded-source-ledger.json": {
+            "digest": "sha256:870410887e91611cbb04981548b80171c84ddeb11bb8ee61c603708eeda51403",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/870410887e91611cbb04981548b80171c84ddeb11bb8ee61c603708eeda51403/excluded-source-ledger.json"
+          },
+          "known-limitations.json": {
+            "digest": "sha256:3f547b65e036fad06f1c188b667b86ba8d70d5a90e46136410e99f85273083d7",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/3f547b65e036fad06f1c188b667b86ba8d70d5a90e46136410e99f85273083d7/known-limitations.json"
+          }
+        },
+        "caps": {
+          "authority": 0.6,
+          "generator": 0.8,
+          "gradeBand": 1.0,
+          "jurisdiction": 1.0,
+          "language": 1.0,
+          "source": 0.6,
+          "subject": 1.0,
+          "templateFamily": 0.5,
+          "tutor": 0.6
+        },
+        "clockSource": "wall-clock",
+        "corpusManifestDigest": "sha256:e794a0b684b71b77fb7fe5d57dfbb984bafcd537cc5fcc38555142409ae87204",
+        "datasetManifestDigest": "sha256:d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f",
+        "datasetName": "fx-aivo-educore-sft",
+        "datasetReceiptDigest": "sha256:dc26d70cc3e7fe872f35ae0682bef837ac38c6c4cacb52ce115952769ce34ab8",
+        "datasetVersion": "1.0.0",
+        "family": "aivo_educore_sft",
+        "familyMember": "aivo-educore",
+        "gateSummary": {
+          "answer_leakage": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "benchmark_holdout_contamination": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "child_data_policy": {
+            "findings": 0,
+            "measured": 4,
+            "status": "pass"
+          },
+          "exact_near_dedup": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "grade_distribution": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "item_level_rights": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "jurisdiction_distribution": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "language_distribution": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "licence_effective_dates": {
+            "findings": 0,
+            "measured": 2,
+            "status": "pass"
+          },
+          "memorization_risk": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "ocr_quality": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "pii_identifiers": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "provenance_digests": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "revocation_state": {
+            "findings": 0,
+            "measured": 4,
+            "status": "pass"
+          },
+          "source_dominance": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "subject_distribution": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "third_party_exclusion": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "toxic_unsafe_content": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "train_eval_leakage": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          }
+        },
+        "indexes": [
+          {
+            "digest": "sha256:953f390b53a4efc3546fa8cdc0ed3960ab1091ee34a4507714e17cc8e68e21ca",
+            "entries": 6,
+            "indexKind": "record_index",
+            "status": "built",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/953f390b53a4efc3546fa8cdc0ed3960ab1091ee34a4507714e17cc8e68e21ca/record-index.json"
+          }
+        ],
+        "manifestKind": "aivo.release.aivo-educore-sft/1",
+        "previousReleaseId": null,
+        "principal": "aivo-model-training-rw",
+        "purposeClass": "training",
+        "recordCount": 6,
+        "recordKind": "sft_example",
+        "releaseFamiliesVersion": "1.0.0",
+        "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+        "releasePurpose": "model_training",
+        "releasedAt": "2026-09-02T04:26:35Z",
+        "releaser": "u-releaser",
+        "reportDigests": {
+          "contaminationFirewallReport": "sha256:25ab3ffcecf8645950c0ae9d51ae4092d515d9e92853b3258673bd5ce5050ab7",
+          "contaminationReport": "sha256:eeceb536834004c71d784f02ec99510dd05ce24bf376bbb9ce99e740b2eed0c8",
+          "datasetManifest": "sha256:d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f",
+          "deIdentificationReport": "sha256:822cc3cafa9f599fb3f34bf0c15b020304553d3c15773b99a623120a062dec4f",
+          "dedupReport": "sha256:64c4417be3df003e1121656746d1cf5840accc6524855acda5940576e9514a83",
+          "exclusionManifest": "sha256:2654df0808d52a053cecb15137727e2b3bf5a40b2f108ef745d217487d0aafcb",
+          "memorizationRiskReport": "sha256:32681ec6bdbca220767828340374183a87cfd003f0d5dbcd3c84ae98bc6918e7",
+          "releaseFamilyReport": "sha256:f461c445a7bb64f4cc4985296080244f3004aa2a848b595c61877e07689b9c65",
+          "releaseGateReport": "sha256:59635319cf7a78eb790723bc54a8a755ca0a2d661c4d1356ecbf4b92153be165",
+          "rightsLedger": "sha256:72ead09837db3446e000e1d8973fc58c62f172f7dbb686a7283ed96e2cf34d65",
+          "sourceCardGateReport": "sha256:5089e6f42320b93491e2ad1e07fa5f32ac3b469456d1b29330e2f94db974c58f",
+          "splitReport": "sha256:7937e34143866cfae5392a88374ec8d71ba4c0fda410b1fe85ad842bf482b400"
+        },
+        "reportsDigest": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+        "requiredGates": [
+          "provenance_digests",
+          "revocation_state",
+          "licence_effective_dates",
+          "pii_identifiers",
+          "child_data_policy",
+          "item_level_rights",
+          "third_party_exclusion",
+          "exact_near_dedup",
+          "language_distribution",
+          "grade_distribution",
+          "subject_distribution",
+          "jurisdiction_distribution",
+          "source_dominance",
+          "train_eval_leakage",
+          "answer_leakage",
+          "toxic_unsafe_content",
+          "memorization_risk",
+          "ocr_quality",
+          "benchmark_holdout_contamination"
+        ],
+        "rightsLedgerDigest": "sha256:72ead09837db3446e000e1d8973fc58c62f172f7dbb686a7283ed96e2cf34d65",
+        "shards": [
+          {
+            "byteSize": 4557,
+            "firstRecordId": "sft_example-0000",
+            "lastRecordId": "sft_example-0005",
+            "recordCount": 4,
+            "sha256": "a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d",
+            "shardIndex": 0,
+            "split": "train",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-00000.jsonl"
+          },
+          {
+            "byteSize": 2253,
+            "firstRecordId": "sft_example-0001",
+            "lastRecordId": "sft_example-0004",
+            "recordCount": 2,
+            "sha256": "f5047d57e39a05c4eb75586e25328071fc5d3aacde3e1c85ece4d7a0ea0c2719",
+            "shardIndex": 1,
+            "split": "validation",
+            "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/f5047d57e39a05c4eb75586e25328071fc5d3aacde3e1c85ece4d7a0ea0c2719/validation-00000.jsonl"
+          }
+        ],
+        "sourceCardLedgerDigest": "sha256:f6aa8c37478c870b14682ac0fc3f1513e6f0ade73ab213643ed65a9465b1ccc4",
+        "sourceRefs": [
+          {
+            "cardDigest": "sha256:3a10176715ae09d96171e696b5f6085b551245225bef649640f07407b951c5c2",
+            "classification": "TRAINING_CANDIDATE",
+            "recordCount": 3,
+            "rightsRecordDigest": "sha256:aaff01573d581fee1449c2963adc6d0484a0f129c6db2191cfa4121e9ed8811f",
+            "rightsSourceId": "fx.oer.a",
+            "sourceCardId": "fx-rel-oer-lessons-a",
+            "sourceCardVersion": "2026-01"
+          },
+          {
+            "cardDigest": "sha256:387a807083f3d421da2ea95f3a10d08f789673352209959e295302ff388fb8f1",
+            "classification": "TRAINING_CANDIDATE",
+            "recordCount": 3,
+            "rightsRecordDigest": "sha256:4542672cc7aa179fadd7f324e6f7c946f7a59fbda9b8845688b31750cb4a5f63",
+            "rightsSourceId": "fx.oer.b",
+            "sourceCardId": "fx-rel-oer-lessons-b",
+            "sourceCardVersion": "2026-01"
+          }
+        ],
+        "splits": {
+          "components": 3,
+          "counts": {
+            "train": 4,
+            "validation": 2
+          },
+          "evalComponents": 1,
+          "groupFields": [
+            "sourceDocumentId",
+            "templateFamily",
+            "skillFamily",
+            "learnerSurrogate",
+            "tenantSurrogate"
+          ],
+          "scheme": "grouped"
+        },
+        "storagePrefix": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/",
+        "storeKind": "training"
+      },
+      "releaseManifestDigest": "sha256:c27bf6e404e41e11b52b6c444068ea226f9cd6ada12575de446e6b2f70e75759",
+      "releaseManifestKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/d7a7ae22349ad89cda653b78a4db025d9020b83ec5b7fb8d9c6da75e6b362367/release-manifest.json",
+      "releasedAt": "2026-09-02T04:26:35Z",
+      "releaser": "u-releaser",
+      "reportDigests": {
+        "contaminationFirewallReport": "sha256:25ab3ffcecf8645950c0ae9d51ae4092d515d9e92853b3258673bd5ce5050ab7",
+        "contaminationReport": "sha256:eeceb536834004c71d784f02ec99510dd05ce24bf376bbb9ce99e740b2eed0c8",
+        "datasetManifest": "sha256:d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f",
+        "deIdentificationReport": "sha256:822cc3cafa9f599fb3f34bf0c15b020304553d3c15773b99a623120a062dec4f",
+        "dedupReport": "sha256:64c4417be3df003e1121656746d1cf5840accc6524855acda5940576e9514a83",
+        "exclusionManifest": "sha256:2654df0808d52a053cecb15137727e2b3bf5a40b2f108ef745d217487d0aafcb",
+        "memorizationRiskReport": "sha256:32681ec6bdbca220767828340374183a87cfd003f0d5dbcd3c84ae98bc6918e7",
+        "releaseFamilyReport": "sha256:f461c445a7bb64f4cc4985296080244f3004aa2a848b595c61877e07689b9c65",
+        "releaseGateReport": "sha256:59635319cf7a78eb790723bc54a8a755ca0a2d661c4d1356ecbf4b92153be165",
+        "rightsLedger": "sha256:72ead09837db3446e000e1d8973fc58c62f172f7dbb686a7283ed96e2cf34d65",
+        "sourceCardGateReport": "sha256:5089e6f42320b93491e2ad1e07fa5f32ac3b469456d1b29330e2f94db974c58f",
+        "splitReport": "sha256:7937e34143866cfae5392a88374ec8d71ba4c0fda410b1fe85ad842bf482b400"
+      },
+      "reportsDigest": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+      "revokedSources": [
+        {
+          "at": "2026-09-02T04:26:39Z",
+          "reason": "rights holder withdrew permission for every edition",
+          "sourceCardId": "fx-rel-oer-lessons-a",
+          "version": "*"
+        }
+      ],
+      "seedDigest": "sha256:4e2a373f45b396d16476ad9a40d0f59ba9a5c6a726a7483bbc89856671a7d47b",
+      "seededAt": "2026-09-02T04:26:36Z",
+      "seededBy": "u-seeder",
+      "shards": [
+        {
+          "byteSize": 4557,
+          "recordCount": 4,
+          "sha256": "a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d",
+          "shardIndex": 0,
+          "split": "train",
+          "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-00000.jsonl"
+        },
+        {
+          "byteSize": 2253,
+          "recordCount": 2,
+          "sha256": "f5047d57e39a05c4eb75586e25328071fc5d3aacde3e1c85ece4d7a0ea0c2719",
+          "shardIndex": 1,
+          "split": "validation",
+          "storageKey": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/f5047d57e39a05c4eb75586e25328071fc5d3aacde3e1c85ece4d7a0ea0c2719/validation-00000.jsonl"
+        }
+      ],
+      "sourceRefs": [
+        {
+          "cardDigest": "sha256:3a10176715ae09d96171e696b5f6085b551245225bef649640f07407b951c5c2",
+          "classification": "TRAINING_CANDIDATE",
+          "recordCount": 3,
+          "rightsRecordDigest": "sha256:aaff01573d581fee1449c2963adc6d0484a0f129c6db2191cfa4121e9ed8811f",
+          "rightsSourceId": "fx.oer.a",
+          "sourceCardId": "fx-rel-oer-lessons-a",
+          "sourceCardVersion": "2026-01"
+        },
+        {
+          "cardDigest": "sha256:387a807083f3d421da2ea95f3a10d08f789673352209959e295302ff388fb8f1",
+          "classification": "TRAINING_CANDIDATE",
+          "recordCount": 3,
+          "rightsRecordDigest": "sha256:4542672cc7aa179fadd7f324e6f7c946f7a59fbda9b8845688b31750cb4a5f63",
+          "rightsSourceId": "fx.oer.b",
+          "sourceCardId": "fx-rel-oer-lessons-b",
+          "sourceCardVersion": "2026-01"
+        }
+      ],
+      "splits": {
+        "train": 4,
+        "validation": 2
+      },
+      "status": "deleted",
+      "storagePrefix": "released-shards/aivo-educore-sft/fx-aivo-educore-sft/d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f/",
+      "storeKind": "training"
+    },
+    "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0": {
+      "approvalIssues": [],
+      "approvalState": "approved",
+      "approvals": [
+        {
+          "approvalKind": "aivo.release-approval/1",
+          "approver": "u-edu",
+          "decidedAt": "2026-09-02T04:26:38Z",
+          "kind": "educational_data",
+          "rationale": "Reviewed the reference-graph dataset card.",
+          "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+          "releaseManifestDigestSeen": "sha256:8c03692e86276a115546519f8e4fd83e6f4814068e79a69eb53039327dee00a7",
+          "reportsDigestSeen": "sha256:dade51bdc76ec5b3d9e42d8d754ad12a21e16e1c76c74279d810372ed8785579",
+          "signature": {
+            "alg": "hmac-sha256",
+            "keyVersion": 1,
+            "payloadSha256": "sha256:13cd04b514bec4af851b5589ed6bff7da369079e9439ef565eeb01a8294e6d05",
+            "signature": "1557d00db87edf39f28449f81534f6fdc6afce2d1a8b4eec8b85d66f644dadff",
+            "signedAt": "2026-09-02T04:26:38Z",
+            "signer": "u-edu"
+          }
+        },
+        {
+          "approvalKind": "aivo.release-approval/1",
+          "approver": "u-legal",
+          "decidedAt": "2026-09-02T04:26:38Z",
+          "kind": "legal_rights",
+          "rationale": "Reviewed the reference-graph manifest and reports.",
+          "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+          "releaseManifestDigestSeen": "sha256:8c03692e86276a115546519f8e4fd83e6f4814068e79a69eb53039327dee00a7",
+          "reportsDigestSeen": "sha256:dade51bdc76ec5b3d9e42d8d754ad12a21e16e1c76c74279d810372ed8785579",
+          "signature": {
+            "alg": "hmac-sha256",
+            "keyVersion": 1,
+            "payloadSha256": "sha256:8439cbf9344bc61957b70f2112721daf219016108f1ff4b4ea9248d1452ca738",
+            "signature": "f438c764be12ada1a2d30f3b5312b80c18a3c274eac2ef79b552f3573aeaaeca",
+            "signedAt": "2026-09-02T04:26:38Z",
+            "signer": "u-legal"
+          }
+        }
+      ],
+      "artifacts": {
+        "attribution-bundle.json": {
+          "digest": "sha256:ddf63d98b107e0d3681d88ccc0d13e16450ae0c1217eae5260d0e9287b746e03",
+          "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/ddf63d98b107e0d3681d88ccc0d13e16450ae0c1217eae5260d0e9287b746e03/attribution-bundle.json"
+        },
+        "bill-of-data.json": {
+          "digest": "sha256:e27f793506bed790fb673b4039aa1d04709662553abf52911f18ac315664db38",
+          "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/e27f793506bed790fb673b4039aa1d04709662553abf52911f18ac315664db38/bill-of-data.json"
+        },
+        "dataset-card.json": {
+          "digest": "sha256:a3748a45b9584e40b7285901de0dabf258166c3bdb77f82aff4cd04bf678f1cb",
+          "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/a3748a45b9584e40b7285901de0dabf258166c3bdb77f82aff4cd04bf678f1cb/dataset-card.json"
+        },
+        "excluded-source-ledger.json": {
+          "digest": "sha256:efb32c8751eeb3acf362c8a89170b9bfb73e0bfe44c7fe90d64814b6a86bed9e",
+          "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/efb32c8751eeb3acf362c8a89170b9bfb73e0bfe44c7fe90d64814b6a86bed9e/excluded-source-ledger.json"
+        },
+        "known-limitations.json": {
+          "digest": "sha256:eedded43d9c03685e0bd1cfcb4bb3341d0f0f17f6c17fcc16a784b023ffce18c",
+          "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/eedded43d9c03685e0bd1cfcb4bb3341d0f0f17f6c17fcc16a784b023ffce18c/known-limitations.json"
+        }
+      },
+      "clockSource": "wall-clock",
+      "consumers": [],
+      "containsDeletedRecords": false,
+      "containsRevokedSource": false,
+      "datasetManifestDigest": "sha256:68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604",
+      "datasetName": "fx-curriculum-reference-graph",
+      "datasetVersion": "1.0.0",
+      "deletedRecordCount": 0,
+      "family": "curriculum_reference_graph",
+      "gateSummary": {
+        "answer_leakage": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "benchmark_holdout_contamination": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "child_data_policy": {
+          "findings": 0,
+          "measured": 4,
+          "status": "pass"
+        },
+        "exact_near_dedup": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "grade_distribution": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "item_level_rights": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "jurisdiction_distribution": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "language_distribution": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "licence_effective_dates": {
+          "findings": 0,
+          "measured": 2,
+          "status": "pass"
+        },
+        "memorization_risk": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "ocr_quality": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "pii_identifiers": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "provenance_digests": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "revocation_state": {
+          "findings": 0,
+          "measured": 4,
+          "status": "pass"
+        },
+        "source_dominance": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "subject_distribution": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "third_party_exclusion": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "toxic_unsafe_content": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        },
+        "train_eval_leakage": {
+          "findings": 0,
+          "measured": 6,
+          "status": "pass"
+        }
+      },
+      "indexes": [
+        {
+          "descriptor": {
+            "entries": 6
+          },
+          "digest": "sha256:ab5492875347c351fca7a560ebba91bdd007dbeb952a617ee5b195c2a6d5bd11",
+          "indexKind": "record_index",
+          "status": "built",
+          "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/ab5492875347c351fca7a560ebba91bdd007dbeb952a617ee5b195c2a6d5bd11/record-index.json"
+        },
+        {
+          "descriptor": {
+            "entries": 116
+          },
+          "digest": "sha256:b6f57a84c2690d8841c82e554f90cd4591322ec4f3447b71fb32947f721a3ad1",
+          "indexKind": "search_index",
+          "status": "built",
+          "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/b6f57a84c2690d8841c82e554f90cd4591322ec4f3447b71fb32947f721a3ad1/search-index.json"
+        },
+        {
+          "descriptor": {
+            "entries": 6
+          },
+          "digest": "sha256:6676bbc06a5a158bd5f30a70de770df36dd783abf67b7a045b076a9e904c25b4",
+          "indexKind": "graph_index",
+          "status": "built",
+          "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/6676bbc06a5a158bd5f30a70de770df36dd783abf67b7a045b076a9e904c25b4/graph-index.json"
+        }
+      ],
+      "manifestKind": "aivo.release.curriculum-reference-graph/1",
+      "planKind": "aivo.seed-plan/1",
+      "previousReleaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+      "principal": "aivo-retrieval-index-rw",
+      "receipt": {
+        "artifacts": {
+          "attribution-bundle.json": {
+            "digest": "sha256:ddf63d98b107e0d3681d88ccc0d13e16450ae0c1217eae5260d0e9287b746e03",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/ddf63d98b107e0d3681d88ccc0d13e16450ae0c1217eae5260d0e9287b746e03/attribution-bundle.json"
+          },
+          "bill-of-data.json": {
+            "digest": "sha256:e27f793506bed790fb673b4039aa1d04709662553abf52911f18ac315664db38",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/e27f793506bed790fb673b4039aa1d04709662553abf52911f18ac315664db38/bill-of-data.json"
+          },
+          "dataset-card.json": {
+            "digest": "sha256:a3748a45b9584e40b7285901de0dabf258166c3bdb77f82aff4cd04bf678f1cb",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/a3748a45b9584e40b7285901de0dabf258166c3bdb77f82aff4cd04bf678f1cb/dataset-card.json"
+          },
+          "excluded-source-ledger.json": {
+            "digest": "sha256:efb32c8751eeb3acf362c8a89170b9bfb73e0bfe44c7fe90d64814b6a86bed9e",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/efb32c8751eeb3acf362c8a89170b9bfb73e0bfe44c7fe90d64814b6a86bed9e/excluded-source-ledger.json"
+          },
+          "known-limitations.json": {
+            "digest": "sha256:eedded43d9c03685e0bd1cfcb4bb3341d0f0f17f6c17fcc16a784b023ffce18c",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/eedded43d9c03685e0bd1cfcb4bb3341d0f0f17f6c17fcc16a784b023ffce18c/known-limitations.json"
+          }
+        },
+        "clockSource": "wall-clock",
+        "datasetReceiptDigest": "sha256:868c6da5204f77da6311509792ea992778b9ea0e03ef28f3dc5f55de30af6e42",
+        "family": "curriculum_reference_graph",
+        "indexes": [
+          {
+            "digest": "sha256:ab5492875347c351fca7a560ebba91bdd007dbeb952a617ee5b195c2a6d5bd11",
+            "indexKind": "record_index",
+            "status": "built",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/ab5492875347c351fca7a560ebba91bdd007dbeb952a617ee5b195c2a6d5bd11/record-index.json"
+          },
+          {
+            "digest": "sha256:b6f57a84c2690d8841c82e554f90cd4591322ec4f3447b71fb32947f721a3ad1",
+            "indexKind": "search_index",
+            "status": "built",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/b6f57a84c2690d8841c82e554f90cd4591322ec4f3447b71fb32947f721a3ad1/search-index.json"
+          },
+          {
+            "digest": "sha256:6676bbc06a5a158bd5f30a70de770df36dd783abf67b7a045b076a9e904c25b4",
+            "indexKind": "graph_index",
+            "status": "built",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/6676bbc06a5a158bd5f30a70de770df36dd783abf67b7a045b076a9e904c25b4/graph-index.json"
+          }
+        ],
+        "manifestKind": "aivo.release.curriculum-reference-graph/1",
+        "outcome": "released",
+        "receiptKind": "aivo.release-receipt/1",
+        "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+        "releaseManifestBytesSha256": "bfa0f07e11154a1580a09a42bec199fc21eea1d7b17bb92a46ae52b968fbf233",
+        "releaseManifestDigest": "sha256:8c03692e86276a115546519f8e4fd83e6f4814068e79a69eb53039327dee00a7",
+        "releaseManifestKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/bfa0f07e11154a1580a09a42bec199fc21eea1d7b17bb92a46ae52b968fbf233/release-manifest.json",
+        "releasedAt": "2026-09-02T04:26:37Z",
+        "releaser": "u-releaser",
+        "reportsDigest": "sha256:dade51bdc76ec5b3d9e42d8d754ad12a21e16e1c76c74279d810372ed8785579",
+        "shards": [
+          {
+            "byteSize": 7028,
+            "recordCount": 6,
+            "sha256": "c720791162d6de4121938a2de4aaa3b6d8f58e51df3b0066e460546a0c3bdba9",
+            "split": "reference",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/c720791162d6de4121938a2de4aaa3b6d8f58e51df3b0066e460546a0c3bdba9/reference-00000.jsonl"
+          }
+        ],
+        "signature": {
+          "alg": "hmac-sha256",
+          "keyVersion": 1,
+          "payloadSha256": "sha256:191814db9e31b47f8e8804aa04be8c6b54564fd5bdbfb6aca662c6bc7d1e30ba",
+          "signature": "108f460e1c124631c9838e7be0078b0568ae8f225c3b4ef54aac79c76be8b257",
+          "signedAt": "2026-09-02T04:26:37Z",
+          "signer": "aivo_ml.corpus.release_families"
+        },
+        "storagePrefix": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/",
+        "store": {
+          "authoritative": false,
+          "kind": "local",
+          "rootDigest": "sha256:53bdf911fd38cfd85fc997322f61da3654b1913b20e5a4807b77abdb6fb8f891"
+        },
+        "unsignedAllowed": false
+      },
+      "recordCount": 6,
+      "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+      "releaseManifest": {
+        "artifacts": {
+          "attribution-bundle.json": {
+            "digest": "sha256:ddf63d98b107e0d3681d88ccc0d13e16450ae0c1217eae5260d0e9287b746e03",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/ddf63d98b107e0d3681d88ccc0d13e16450ae0c1217eae5260d0e9287b746e03/attribution-bundle.json"
+          },
+          "bill-of-data.json": {
+            "digest": "sha256:e27f793506bed790fb673b4039aa1d04709662553abf52911f18ac315664db38",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/e27f793506bed790fb673b4039aa1d04709662553abf52911f18ac315664db38/bill-of-data.json"
+          },
+          "dataset-card.json": {
+            "digest": "sha256:a3748a45b9584e40b7285901de0dabf258166c3bdb77f82aff4cd04bf678f1cb",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/a3748a45b9584e40b7285901de0dabf258166c3bdb77f82aff4cd04bf678f1cb/dataset-card.json"
+          },
+          "excluded-source-ledger.json": {
+            "digest": "sha256:efb32c8751eeb3acf362c8a89170b9bfb73e0bfe44c7fe90d64814b6a86bed9e",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/efb32c8751eeb3acf362c8a89170b9bfb73e0bfe44c7fe90d64814b6a86bed9e/excluded-source-ledger.json"
+          },
+          "known-limitations.json": {
+            "digest": "sha256:eedded43d9c03685e0bd1cfcb4bb3341d0f0f17f6c17fcc16a784b023ffce18c",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/eedded43d9c03685e0bd1cfcb4bb3341d0f0f17f6c17fcc16a784b023ffce18c/known-limitations.json"
+          }
+        },
+        "caps": {
+          "authority": 0.6,
+          "generator": 0.8,
+          "gradeBand": 1.0,
+          "jurisdiction": 1.0,
+          "language": 1.0,
+          "source": 0.6,
+          "subject": 1.0,
+          "templateFamily": 0.5,
+          "tutor": 0.6
+        },
+        "clockSource": "wall-clock",
+        "corpusManifestDigest": "sha256:1ddee3a6a2a1eb598edb9db6fd3dbfbcd8faf04826b081ec039dcff27c4f3ff3",
+        "datasetManifestDigest": "sha256:68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604",
+        "datasetName": "fx-curriculum-reference-graph",
+        "datasetReceiptDigest": "sha256:868c6da5204f77da6311509792ea992778b9ea0e03ef28f3dc5f55de30af6e42",
+        "datasetVersion": "1.0.0",
+        "family": "curriculum_reference_graph",
+        "familyMember": null,
+        "gateSummary": {
+          "answer_leakage": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "benchmark_holdout_contamination": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "child_data_policy": {
+            "findings": 0,
+            "measured": 4,
+            "status": "pass"
+          },
+          "exact_near_dedup": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "grade_distribution": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "item_level_rights": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "jurisdiction_distribution": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "language_distribution": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "licence_effective_dates": {
+            "findings": 0,
+            "measured": 2,
+            "status": "pass"
+          },
+          "memorization_risk": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "ocr_quality": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "pii_identifiers": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "provenance_digests": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "revocation_state": {
+            "findings": 0,
+            "measured": 4,
+            "status": "pass"
+          },
+          "source_dominance": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "subject_distribution": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "third_party_exclusion": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "toxic_unsafe_content": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          },
+          "train_eval_leakage": {
+            "findings": 0,
+            "measured": 6,
+            "status": "pass"
+          }
+        },
+        "indexes": [
+          {
+            "digest": "sha256:ab5492875347c351fca7a560ebba91bdd007dbeb952a617ee5b195c2a6d5bd11",
+            "entries": 6,
+            "indexKind": "record_index",
+            "status": "built",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/ab5492875347c351fca7a560ebba91bdd007dbeb952a617ee5b195c2a6d5bd11/record-index.json"
+          },
+          {
+            "digest": "sha256:b6f57a84c2690d8841c82e554f90cd4591322ec4f3447b71fb32947f721a3ad1",
+            "entries": 116,
+            "indexKind": "search_index",
+            "status": "built",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/b6f57a84c2690d8841c82e554f90cd4591322ec4f3447b71fb32947f721a3ad1/search-index.json"
+          },
+          {
+            "digest": "sha256:6676bbc06a5a158bd5f30a70de770df36dd783abf67b7a045b076a9e904c25b4",
+            "entries": 6,
+            "indexKind": "graph_index",
+            "status": "built",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/6676bbc06a5a158bd5f30a70de770df36dd783abf67b7a045b076a9e904c25b4/graph-index.json"
+          }
+        ],
+        "manifestKind": "aivo.release.curriculum-reference-graph/1",
+        "previousReleaseId": null,
+        "principal": "aivo-retrieval-index-rw",
+        "purposeClass": "reference",
+        "recordCount": 6,
+        "recordKind": "reference_graph_node",
+        "releaseFamiliesVersion": "1.0.0",
+        "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+        "releasePurpose": "reference_retrieval",
+        "releasedAt": "2026-09-02T04:26:37Z",
+        "releaser": "u-releaser",
+        "reportDigests": {
+          "contaminationFirewallReport": "sha256:25ab3ffcecf8645950c0ae9d51ae4092d515d9e92853b3258673bd5ce5050ab7",
+          "contaminationReport": "sha256:eeceb536834004c71d784f02ec99510dd05ce24bf376bbb9ce99e740b2eed0c8",
+          "datasetManifest": "sha256:68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604",
+          "deIdentificationReport": "sha256:822cc3cafa9f599fb3f34bf0c15b020304553d3c15773b99a623120a062dec4f",
+          "dedupReport": "sha256:64c4417be3df003e1121656746d1cf5840accc6524855acda5940576e9514a83",
+          "exclusionManifest": "sha256:2654df0808d52a053cecb15137727e2b3bf5a40b2f108ef745d217487d0aafcb",
+          "memorizationRiskReport": "sha256:32681ec6bdbca220767828340374183a87cfd003f0d5dbcd3c84ae98bc6918e7",
+          "releaseFamilyReport": "sha256:23787438a86e8ca027b4539722eaadd9bc9bebae6e4279edc035899e0c980858",
+          "releaseGateReport": "sha256:a286b3b4ca5f371fa1cbd84ebb0982456ec962a6c309728b5208cdb475ec167e",
+          "rightsLedger": "sha256:d8c2bea0520f3f8395930e178c06faa0229310c06fea869b7b206e885c061a67",
+          "sourceCardGateReport": "sha256:b98e6f9902e9109a52d0545dba350685d5ec23737dfd1992e12ac22528acbff5",
+          "splitReport": "sha256:44a4e556ec06a890af56ed111a109101876083dad75b1da0981172bc2e553f90"
+        },
+        "reportsDigest": "sha256:dade51bdc76ec5b3d9e42d8d754ad12a21e16e1c76c74279d810372ed8785579",
+        "requiredGates": [
+          "provenance_digests",
+          "revocation_state",
+          "licence_effective_dates",
+          "pii_identifiers",
+          "child_data_policy",
+          "item_level_rights",
+          "third_party_exclusion",
+          "exact_near_dedup",
+          "language_distribution",
+          "grade_distribution",
+          "subject_distribution",
+          "jurisdiction_distribution",
+          "source_dominance",
+          "train_eval_leakage",
+          "answer_leakage",
+          "toxic_unsafe_content",
+          "memorization_risk",
+          "ocr_quality",
+          "benchmark_holdout_contamination"
+        ],
+        "rightsLedgerDigest": "sha256:d8c2bea0520f3f8395930e178c06faa0229310c06fea869b7b206e885c061a67",
+        "shards": [
+          {
+            "byteSize": 7028,
+            "firstRecordId": "reference_graph_node-0000",
+            "lastRecordId": "reference_graph_node-0005",
+            "recordCount": 6,
+            "sha256": "c720791162d6de4121938a2de4aaa3b6d8f58e51df3b0066e460546a0c3bdba9",
+            "shardIndex": 0,
+            "split": "reference",
+            "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/c720791162d6de4121938a2de4aaa3b6d8f58e51df3b0066e460546a0c3bdba9/reference-00000.jsonl"
+          }
+        ],
+        "sourceCardLedgerDigest": "sha256:309179e3d97ff800c775b885e781a47a1162184ae956bfe82965d3a11fb43245",
+        "sourceRefs": [
+          {
+            "cardDigest": "sha256:6a08046f2f95031d65c1a037e4920ca1dcf991f2747b696fb21377baf47cde96",
+            "classification": "REFERENCE_OR_RAG_ONLY",
+            "recordCount": 3,
+            "rightsRecordDigest": "sha256:98f3ee279003c9d2a830339779007a67ab095d2147403e155dff7647ccce357e",
+            "rightsSourceId": "fx.standards.a",
+            "sourceCardId": "fx-rel-standards-a",
+            "sourceCardVersion": "2026-01"
+          },
+          {
+            "cardDigest": "sha256:7eaa58a6b7eca9b3fed57f04899d905717c4691fd1dd3dbd732292426f5d640b",
+            "classification": "TRAINING_CANDIDATE",
+            "recordCount": 3,
+            "rightsRecordDigest": "sha256:b405daf76943af05a2f9a34c66084e1b2ab3c7cc7303e2c691cacc728af73d35",
+            "rightsSourceId": "fx.standards.b",
+            "sourceCardId": "fx-rel-standards-b",
+            "sourceCardVersion": "2026-01"
+          }
+        ],
+        "splits": {
+          "components": 6,
+          "counts": {
+            "reference": 6
+          },
+          "evalComponents": 0,
+          "groupFields": [
+            "sourceDocumentId",
+            "templateFamily",
+            "skillFamily",
+            "learnerSurrogate",
+            "tenantSurrogate"
+          ],
+          "scheme": "reference"
+        },
+        "storagePrefix": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/",
+        "storeKind": "retrieval"
+      },
+      "releaseManifestDigest": "sha256:8c03692e86276a115546519f8e4fd83e6f4814068e79a69eb53039327dee00a7",
+      "releaseManifestKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/bfa0f07e11154a1580a09a42bec199fc21eea1d7b17bb92a46ae52b968fbf233/release-manifest.json",
+      "releasedAt": "2026-09-02T04:26:37Z",
+      "releaser": "u-releaser",
+      "reportDigests": {
+        "contaminationFirewallReport": "sha256:25ab3ffcecf8645950c0ae9d51ae4092d515d9e92853b3258673bd5ce5050ab7",
+        "contaminationReport": "sha256:eeceb536834004c71d784f02ec99510dd05ce24bf376bbb9ce99e740b2eed0c8",
+        "datasetManifest": "sha256:68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604",
+        "deIdentificationReport": "sha256:822cc3cafa9f599fb3f34bf0c15b020304553d3c15773b99a623120a062dec4f",
+        "dedupReport": "sha256:64c4417be3df003e1121656746d1cf5840accc6524855acda5940576e9514a83",
+        "exclusionManifest": "sha256:2654df0808d52a053cecb15137727e2b3bf5a40b2f108ef745d217487d0aafcb",
+        "memorizationRiskReport": "sha256:32681ec6bdbca220767828340374183a87cfd003f0d5dbcd3c84ae98bc6918e7",
+        "releaseFamilyReport": "sha256:23787438a86e8ca027b4539722eaadd9bc9bebae6e4279edc035899e0c980858",
+        "releaseGateReport": "sha256:a286b3b4ca5f371fa1cbd84ebb0982456ec962a6c309728b5208cdb475ec167e",
+        "rightsLedger": "sha256:d8c2bea0520f3f8395930e178c06faa0229310c06fea869b7b206e885c061a67",
+        "sourceCardGateReport": "sha256:b98e6f9902e9109a52d0545dba350685d5ec23737dfd1992e12ac22528acbff5",
+        "splitReport": "sha256:44a4e556ec06a890af56ed111a109101876083dad75b1da0981172bc2e553f90"
+      },
+      "reportsDigest": "sha256:dade51bdc76ec5b3d9e42d8d754ad12a21e16e1c76c74279d810372ed8785579",
+      "revokedSources": [],
+      "seedDigest": "sha256:b477431da547883e632d646af8a640328f5bf6a4cfb3782bb766766df215e2e3",
+      "seededAt": "2026-09-02T04:26:38Z",
+      "seededBy": "u-seeder",
+      "shards": [
+        {
+          "byteSize": 7028,
+          "recordCount": 6,
+          "sha256": "c720791162d6de4121938a2de4aaa3b6d8f58e51df3b0066e460546a0c3bdba9",
+          "shardIndex": 0,
+          "split": "reference",
+          "storageKey": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/c720791162d6de4121938a2de4aaa3b6d8f58e51df3b0066e460546a0c3bdba9/reference-00000.jsonl"
+        }
+      ],
+      "sourceRefs": [
+        {
+          "cardDigest": "sha256:6a08046f2f95031d65c1a037e4920ca1dcf991f2747b696fb21377baf47cde96",
+          "classification": "REFERENCE_OR_RAG_ONLY",
+          "recordCount": 3,
+          "rightsRecordDigest": "sha256:98f3ee279003c9d2a830339779007a67ab095d2147403e155dff7647ccce357e",
+          "rightsSourceId": "fx.standards.a",
+          "sourceCardId": "fx-rel-standards-a",
+          "sourceCardVersion": "2026-01"
+        },
+        {
+          "cardDigest": "sha256:7eaa58a6b7eca9b3fed57f04899d905717c4691fd1dd3dbd732292426f5d640b",
+          "classification": "TRAINING_CANDIDATE",
+          "recordCount": 3,
+          "rightsRecordDigest": "sha256:b405daf76943af05a2f9a34c66084e1b2ab3c7cc7303e2c691cacc728af73d35",
+          "rightsSourceId": "fx.standards.b",
+          "sourceCardId": "fx-rel-standards-b",
+          "sourceCardVersion": "2026-01"
+        }
+      ],
+      "splits": {
+        "reference": 6
+      },
+      "status": "active",
+      "storagePrefix": "retrieval-index/reference-graph/fx-curriculum-reference-graph/68a390004fc7a7bca001283a15274a6e086dce8038098d2d734c160787f89604/",
+      "storeKind": "retrieval"
+    }
+  },
+  "storeKind": "aivo.local-canonical-store/1"
+}

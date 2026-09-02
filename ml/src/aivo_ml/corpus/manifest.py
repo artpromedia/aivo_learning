@@ -25,6 +25,7 @@ Validation follows the house issue-list convention — every problem is
 returned at once, so an audit sees the whole picture instead of fixing
 one violation at a time.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -56,6 +57,18 @@ TRAINING_LICENSE_ALLOWLIST: frozenset[str] = frozenset(
 
 #: Where the text actually came from, in invariant-19 terms.
 DATA_ORIGINS = ("real", "synthetic", "mixed")
+
+# ── CC-28 — BEGIN manifest kinds ──────────────────────────────────────
+#: The kind of a plain corpus manifest. Release FAMILIES (release_families.py)
+#: stamp their own, distinct kind on the manifest they release, so a
+#: reference-graph manifest, a training manifest, an interaction-research
+#: manifest and an evaluation-only manifest can never be mistaken for one
+#: another by identity — not by convention, by the digest-covered field.
+#: The default kind is NOT serialised, so every pre-existing manifest digest
+#: (and every receipt that binds one) is unchanged.
+CORPUS_MANIFEST_KIND = "aivo.corpus-manifest/1"
+_MANIFEST_KIND_RE = re.compile(r"^[a-z0-9][a-z0-9.-]{2,63}/[0-9]+$")
+# ── CC-28 — END manifest kinds ────────────────────────────────────────
 
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _SOURCE_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{2,63}$")
@@ -149,6 +162,9 @@ class CorpusManifest:
     version: str
     sources: tuple[CorpusSource, ...] = ()
     description: str = ""
+    #: CC-28: the manifest kind (see CORPUS_MANIFEST_KIND). Covered by the
+    #: digest whenever it is not the default.
+    manifest_kind: str = CORPUS_MANIFEST_KIND
 
     # ── Aggregates ────────────────────────────────────────────────────
 
@@ -191,6 +207,8 @@ class CorpusManifest:
             issues.append("missing:version")
         if not self.sources:
             issues.append("empty-manifest")
+        if not _MANIFEST_KIND_RE.match(self.manifest_kind or ""):
+            issues.append(f"invalid-manifest-kind:{self.manifest_kind!r}")
         seen_ids: set[str] = set()
         for source in self.sources:
             if source.id in seen_ids:
@@ -215,15 +233,14 @@ class CorpusManifest:
             blockers.append(f"data-origin-not-real:{origin}")
         if self.revoked_sources:
             blockers.append(
-                "revoked-sources-present:"
-                + ",".join(s.id for s in self.revoked_sources)
+                "revoked-sources-present:" + ",".join(s.id for s in self.revoked_sources)
             )
         return blockers
 
     # ── Serialization / content addressing ───────────────────────────
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        out: dict[str, Any] = {
             "name": self.name,
             "version": self.version,
             "description": self.description,
@@ -231,14 +248,21 @@ class CorpusManifest:
                 {
                     **{k: v for k, v in asdict(s).items() if k != "shards"},
                     "shards": [
-                        {"path": sh.path, "sha256": sh.sha256, "bytes": sh.bytes_,
-                         "documents": sh.documents}
+                        {
+                            "path": sh.path,
+                            "sha256": sh.sha256,
+                            "bytes": sh.bytes_,
+                            "documents": sh.documents,
+                        }
                         for sh in s.shards
                     ],
                 }
                 for s in self.sources
             ],
         }
+        if self.manifest_kind != CORPUS_MANIFEST_KIND:
+            out["manifestKind"] = self.manifest_kind
+        return out
 
     def digest(self) -> str:
         """`sha256:<hex>` over the canonical manifest.
@@ -281,6 +305,7 @@ class CorpusManifest:
             version=raw.get("version", ""),
             description=raw.get("description", ""),
             sources=tuple(sources),
+            manifest_kind=str(raw.get("manifestKind", CORPUS_MANIFEST_KIND)),
         )
 
     @classmethod
@@ -318,7 +343,9 @@ def hash_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def shard_from_file(root: str | Path, path: str | Path, documents: int | None = None) -> CorpusShard:
+def shard_from_file(
+    root: str | Path, path: str | Path, documents: int | None = None
+) -> CorpusShard:
     """Build a content-addressed shard entry by actually reading the file.
 
     The digest is computed here rather than accepted from a caller — a

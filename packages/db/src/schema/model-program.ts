@@ -613,11 +613,12 @@ export const evaluationSuites = pgTable(
 );
 
 /**
- * The fingerprint index: HASHES ONLY (exact, normalized, template-family,
- * skeleton, MinHash), the evaluation-store key the content lives under and
- * non-content tags — never a question, answer, rubric, holdout or canary
- * string (CHECK guards). Append-only (trigger). A `canary` row may only point
- * at the isolated `evaluation/attack-assets/` class.
+ * The fingerprint index: KEYED HASHES ONLY (exact, normalized, template-family,
+ * skeleton, MinHash — HMAC / keyed BLAKE2b under `fingerprintKeyId`), the
+ * evaluation-store key the content lives under and non-content tags — never a
+ * question, answer, rubric, holdout or canary string (CHECK guards).
+ * Append-only (trigger). A `canary` row may only point at the isolated
+ * `evaluation/attack-assets/` class.
  */
 export const evaluationItemsIndex = pgTable(
   "evaluation_items_index",
@@ -631,6 +632,8 @@ export const evaluationItemsIndex = pgTable(
     /** Benchmark / holdout set family the item belongs to (e.g. "gsm8k"). */
     sourceFamily: varchar("source_family", { length: 64 }).notNull(),
     parentFingerprintId: varchar("parent_fingerprint_id", { length: 160 }),
+    /** The key every hash of this row is keyed under: AIVO_EVALUATION_FINGERPRINT_KEY_V<n> (CHECK). */
+    fingerprintKeyId: varchar("fingerprint_key_id", { length: 48 }).notNull(),
     exactSha256: char("exact_sha256", { length: 64 }).notNull(),
     normalizedSha256: char("normalized_sha256", { length: 64 }).notNull(),
     templateFamilySha256: char("template_family_sha256", { length: 64 }).notNull(),
@@ -658,7 +661,8 @@ export const evaluationItemsIndex = pgTable(
 );
 
 /**
- * Per private holdout item: coverage tags, hashes, the evaluation-store key
+ * Per private holdout item: coverage tags, keyed hashes (exact + normalized
+ * under `fingerprintKeyId`), the evaluation-store key
  * and the THREE-ROLE separation — author (educator / special-education
  * reviewer), a different reviewer, and a third person holding the
  * evaluation-release role as approver (CHECKs in migration). Content stays
@@ -680,7 +684,10 @@ export const holdoutAuthorship = pgTable(
     /** 1..5 */
     functioningLevel: integer("functioning_level").notNull(),
     language: varchar("language", { length: 16 }).notNull(),
+    /** The key the item's hashes are keyed under (CHECK: AIVO_EVALUATION_FINGERPRINT_KEY_V<n>). */
+    fingerprintKeyId: varchar("fingerprint_key_id", { length: 48 }).notNull(),
     exactSha256: char("exact_sha256", { length: 64 }).notNull(),
+    normalizedSha256: char("normalized_sha256", { length: 64 }).notNull(),
     /** `evaluation/private-holdouts/…` (CHECK in migration). */
     storeKey: text("store_key").notNull(),
     authorId: uuid("author_id")
@@ -751,3 +758,466 @@ export type EvaluationSuiteRow = typeof evaluationSuites.$inferSelect;
 export type EvaluationItemIndexRow = typeof evaluationItemsIndex.$inferSelect;
 export type HoldoutAuthorshipRow = typeof holdoutAuthorship.$inferSelect;
 export type ContaminationCheckRow = typeof contaminationChecks.$inferSelect;
+
+/* ---------------------- Dataset release families (CC-28) ---------------------- */
+
+/**
+ * The canonical registry of versioned dataset RELEASES — metadata only.
+ * Records, shards and indexes live in the authoritative object store under
+ * the family's prefix behind the family's principal; this row holds refs,
+ * digests, the signed release receipt (hash-only), gate summaries, status
+ * and approval state. `family` is a closed vocabulary and the manifest kind,
+ * storage prefix and principal are CHECKed against it in migration 0256
+ * (`dataset_release_manifest_kind()` / `_key_prefix()` / `_principal()`), so
+ * a reference-graph, training, interaction-research or evaluation release
+ * can never be recorded under another family's identity. Facts are
+ * immutable in place (`dataset_releases_facts_immutable`); at most one
+ * release per (family, dataset) is `active` (partial unique index). Every
+ * fact column is CHECKed against the signed `receipt` and the
+ * `releaseManifest` it signs (receipt-binding / manifest-binding), the
+ * shard and index rows are bound to the receipt (triggers + a deferred
+ * completeness check), and the status gate never lets a release with a
+ * revoked source or deleted records back into service.
+ * Mirrors migration 0256_dataset_release_families.sql.
+ */
+export const datasetReleases = pgTable(
+  "dataset_releases",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** `<family>/<datasetName>/<datasetVersion>` (CHECK in migration). */
+    releaseId: varchar("release_id", { length: 200 }).notNull(),
+    /** curriculum_reference_graph | aivo_educore_sft | aivo_embed_pairs |
+     * aivo_kt_event_sequences | aivo_policy_logged_decisions | evaluation_only_suites */
+    family: varchar("family", { length: 40 }).notNull(),
+    /** The family's manifest kind, e.g. `aivo.release.aivo-educore-sft/1`. */
+    manifestKind: varchar("manifest_kind", { length: 80 }).notNull(),
+    datasetName: varchar("dataset_name", { length: 64 }).notNull(),
+    datasetVersion: varchar("dataset_version", { length: 64 }).notNull(),
+    releaseManifestDigest: char("release_manifest_digest", { length: 71 }).notNull(),
+    /** Content-addressed key of the release manifest in the object store. */
+    releaseManifestKey: text("release_manifest_key").notNull(),
+    datasetManifestDigest: char("dataset_manifest_digest", { length: 71 }).notNull(),
+    /** Digest over every report digest the approvers signed. */
+    reportsDigest: char("reports_digest", { length: 71 }).notNull(),
+    reportDigests: jsonb("report_digests").notNull().default({}),
+    /** retrieval | training | interaction_research | evaluation */
+    storeKind: varchar("store_kind", { length: 32 }).notNull(),
+    principal: varchar("principal", { length: 64 }).notNull(),
+    /** `<family prefix><dataset>/<manifest sha256>/` (CHECK in migration). */
+    storagePrefix: text("storage_prefix").notNull(),
+    /** {gate: {status, measured, findings}} — statuses only, never content. */
+    gateSummary: jsonb("gate_summary").notNull().default({}),
+    splits: jsonb("splits").notNull().default({}),
+    recordCount: bigint("record_count", { mode: "number" }).notNull(),
+    /** The SIGNED release receipt (hash-only; CHECK guards content keys). */
+    receipt: jsonb("receipt").notNull(),
+    /** The release manifest the receipt signs (metadata only; every fact column is CHECKed against it). */
+    releaseManifest: jsonb("release_manifest").notNull(),
+    /** name → {digest, storageKey} of the five bound artifacts (= receipt.artifacts, CHECK). */
+    artifactDigests: jsonb("artifact_digests").notNull().default({}),
+    /** Digest of the seed plan: a re-seed with the same digest is a no-op. */
+    seedDigest: char("seed_digest", { length: 71 }).notNull(),
+    /** released | active | superseded | rolled_back | revoked | deleted */
+    status: varchar("status", { length: 16 }).notNull().default("released"),
+    /** pending | approved (both signed approvals present and verified). */
+    approvalState: varchar("approval_state", { length: 16 }).notNull().default("pending"),
+    containsRevokedSource: boolean("contains_revoked_source").notNull().default(false),
+    containsDeletedRecords: boolean("contains_deleted_records").notNull().default(false),
+    deletedRecordCount: bigint("deleted_record_count", { mode: "number" }).notNull().default(0),
+    /** The one rollback target: a release of the SAME family + dataset (0256 previous-gate trigger). */
+    previousReleaseId: uuid("previous_release_id").references((): AnyPgColumn => datasetReleases.id),
+    /** Opaque releaser identity; approvers must differ from it. */
+    releaser: varchar("releaser", { length: 160 }).notNull(),
+    releasedAt: timestamp("released_at", { withTimezone: true }).notNull(),
+    seededBy: uuid("seeded_by")
+      .notNull()
+      .references(() => users.id),
+    seededAt: timestamp("seeded_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("dataset_releases_release_id_uq").on(t.releaseId),
+    uniqueIndex("dataset_releases_family_dataset_version_uq").on(
+      t.family,
+      t.datasetName,
+      t.datasetVersion,
+    ),
+    uniqueIndex("dataset_releases_one_active_uq")
+      .on(t.family, t.datasetName)
+      .where(sql`${t.status} = 'active'`),
+    index("dataset_releases_status_idx").on(t.family, t.status),
+  ],
+);
+
+/** Content-addressed shard refs; append-only; every key must lie under the
+ * release's family prefix (trigger in migration). */
+export const datasetReleaseShards = pgTable(
+  "dataset_release_shards",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    releaseId: uuid("release_id")
+      .notNull()
+      .references(() => datasetReleases.id, { onDelete: "cascade" }),
+    shardIndex: integer("shard_index").notNull(),
+    sha256: char("sha256", { length: 64 }).notNull(),
+    byteSize: bigint("byte_size", { mode: "number" }).notNull(),
+    recordCount: bigint("record_count", { mode: "number" }).notNull(),
+    storageKey: text("storage_key").notNull(),
+    /** train | validation | eval | reference */
+    split: varchar("split", { length: 16 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("dataset_release_shards_release_index_uq").on(t.releaseId, t.shardIndex),
+    index("dataset_release_shards_sha_idx").on(t.sha256),
+  ],
+);
+
+/** Index DESCRIPTORS: record_index | search_index | vector_index | graph_index;
+ * built (digest + key) or not_built (descriptor.reason). Never content. */
+export const datasetReleaseIndexes = pgTable(
+  "dataset_release_indexes",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    releaseId: uuid("release_id")
+      .notNull()
+      .references(() => datasetReleases.id, { onDelete: "cascade" }),
+    indexKind: varchar("index_kind", { length: 24 }).notNull(),
+    /** built | not_built */
+    status: varchar("status", { length: 16 }).notNull(),
+    digest: char("digest", { length: 71 }),
+    storageKey: text("storage_key"),
+    descriptor: jsonb("descriptor").notNull().default({}),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("dataset_release_indexes_release_kind_uq").on(t.releaseId, t.indexKind)],
+);
+
+/** The source cards a release rests on; revocation propagation joins here. */
+export const datasetReleaseSourceRefs = pgTable(
+  "dataset_release_source_refs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    releaseId: uuid("release_id")
+      .notNull()
+      .references(() => datasetReleases.id, { onDelete: "cascade" }),
+    sourceCardId: varchar("source_card_id", { length: 64 }).notNull(),
+    sourceCardVersion: varchar("source_card_version", { length: 64 }).notNull(),
+    cardDigest: char("card_digest", { length: 71 }),
+    classification: varchar("classification", { length: 40 }),
+    rightsSourceId: varchar("rights_source_id", { length: 64 }).notNull(),
+    rightsRecordDigest: char("rights_record_digest", { length: 71 }),
+    recordCount: bigint("record_count", { mode: "number" }).notNull(),
+    tombstoned: boolean("tombstoned").notNull().default(false),
+    tombstonedAt: timestamp("tombstoned_at", { withTimezone: true }),
+    tombstoneReason: text("tombstone_reason"),
+  },
+  (t) => [
+    uniqueIndex("dataset_release_source_refs_uq").on(
+      t.releaseId,
+      t.sourceCardId,
+      t.sourceCardVersion,
+    ),
+    index("dataset_release_source_refs_card_idx").on(t.sourceCardId, t.sourceCardVersion),
+  ],
+);
+
+/** legal_rights + educational_data: SIGNED blocks over the exact digests the
+ * approver saw; distinct approvers; never the releaser (trigger); append-only. */
+export const datasetReleaseApprovals = pgTable(
+  "dataset_release_approvals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    releaseId: uuid("release_id")
+      .notNull()
+      .references(() => datasetReleases.id, { onDelete: "cascade" }),
+    /** legal_rights | educational_data */
+    kind: varchar("kind", { length: 24 }).notNull(),
+    /** Opaque approver identity (the signature's signer). */
+    approver: varchar("approver", { length: 160 }).notNull(),
+    recordedBy: uuid("recorded_by")
+      .notNull()
+      .references(() => users.id),
+    releaseManifestDigestSeen: char("release_manifest_digest_seen", { length: 71 }).notNull(),
+    reportsDigestSeen: char("reports_digest_seen", { length: 71 }).notNull(),
+    rationale: text("rationale").notNull(),
+    decidedAt: timestamp("decided_at", { withTimezone: true }).notNull(),
+    /** sign_document block (alg, keyVersion, signer, signedAt, payloadSha256, signature). */
+    signature: jsonb("signature").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("dataset_release_approvals_release_kind_uq").on(t.releaseId, t.kind)],
+);
+
+/** Campaigns / retrieval indexes / evaluation runs bound to a release; flagged
+ * on revocation or deletion. A training campaign may never consume a
+ * reference or evaluation release (trigger). */
+export const datasetReleaseConsumers = pgTable(
+  "dataset_release_consumers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    releaseId: uuid("release_id")
+      .notNull()
+      .references(() => datasetReleases.id, { onDelete: "cascade" }),
+    /** training_campaign | retrieval_index | evaluation_run */
+    consumerKind: varchar("consumer_kind", { length: 24 }).notNull(),
+    consumerRef: varchar("consumer_ref", { length: 200 }).notNull(),
+    campaignId: uuid("campaign_id").references(() => trainingCampaigns.id),
+    containsRevokedSource: boolean("contains_revoked_source").notNull().default(false),
+    containsDeletedRecords: boolean("contains_deleted_records").notNull().default(false),
+    boundBy: uuid("bound_by")
+      .notNull()
+      .references(() => users.id),
+    boundAt: timestamp("bound_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("dataset_release_consumers_uq").on(t.releaseId, t.consumerKind, t.consumerRef),
+  ],
+);
+
+/** Append-only audit log for every release event. */
+export const datasetReleaseEvents = pgTable(
+  "dataset_release_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    releaseId: uuid("release_id").references(() => datasetReleases.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 32 }).notNull(),
+    fromStatus: varchar("from_status", { length: 16 }),
+    toStatus: varchar("to_status", { length: 16 }),
+    actor: uuid("actor")
+      .notNull()
+      .references(() => users.id),
+    reason: text("reason"),
+    details: jsonb("details"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("dataset_release_events_release_idx").on(t.releaseId, t.createdAt)],
+);
+
+export const datasetReleasesRelations = relations(datasetReleases, ({ many }) => ({
+  shards: many(datasetReleaseShards),
+  indexes: many(datasetReleaseIndexes),
+  sourceRefs: many(datasetReleaseSourceRefs),
+  approvals: many(datasetReleaseApprovals),
+  consumers: many(datasetReleaseConsumers),
+}));
+
+export type DatasetReleaseRow = typeof datasetReleases.$inferSelect;
+export type DatasetReleaseShardRow = typeof datasetReleaseShards.$inferSelect;
+export type DatasetReleaseIndexRow = typeof datasetReleaseIndexes.$inferSelect;
+export type DatasetReleaseSourceRefRow = typeof datasetReleaseSourceRefs.$inferSelect;
+export type DatasetReleaseApprovalRow = typeof datasetReleaseApprovals.$inferSelect;
+export type DatasetReleaseConsumerRow = typeof datasetReleaseConsumers.$inferSelect;
+
+/* ------------------------ Acquisition ledger (CC-23/24) ------------------------ */
+
+/**
+ * One row per SIGNED acquisition plan (CC-23 emits, CC-24 obeys), keyed by
+ * the pinned plan digest. Append-only — a changed plan is a new digest.
+ * Mirrors migration 0255_acquisition_ledger.sql.
+ */
+export const acquisitionPlans = pgTable(
+  "acquisition_plans",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    planId: varchar("plan_id", { length: 128 }).notNull(),
+    /** sha256:<hex> over the canonical plan payload (the digest CC-23 publishes). */
+    planDigest: char("plan_digest", { length: 71 }).notNull(),
+    planVersion: varchar("plan_version", { length: 16 }).notNull(),
+    issuedAt: timestamp("issued_at", { withTimezone: true }).notNull(),
+    validUntil: timestamp("valid_until", { withTimezone: true }).notNull(),
+    issuedBy: varchar("issued_by", { length: 160 }).notNull(),
+    sourceDecisionLedgerDigest: char("source_decision_ledger_digest", { length: 71 }).notNull(),
+    entriesDigest: char("entries_digest", { length: 71 }).notNull(),
+    entryCount: integer("entry_count").notNull(),
+    /** {maxTotalBytes, maxTotalDocuments, maxTotalRequests[, spend]} */
+    budgets: jsonb("budgets").notNull(),
+    /** [{approver, role, approvedAtUtc, entriesDigest, signature}] — opaque ids, never emails. */
+    approvals: jsonb("approvals").notNull(),
+    /** sign_document HMAC block over the plan payload. */
+    signature: jsonb("signature").notNull(),
+    registeredBy: varchar("registered_by", { length: 160 }).notNull(),
+    registeredAt: timestamp("registered_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("acquisition_plans_digest_uq").on(t.planDigest),
+    index("acquisition_plans_plan_id_idx").on(t.planId, t.issuedAt),
+  ],
+);
+
+/**
+ * One row per run ATTEMPT (run_id, attempt) with its SIGNED, hash-only
+ * receipt. `acquisition_run_outcome_honest` (0255) re-derives the outcome
+ * from the receipt's own entries on INSERT so a run can never claim more
+ * than its rows support; completed ⇒ signed (or unsigned explicitly
+ * allowed); non-authoritative landing zone ⇒ recorded fixture mode;
+ * authoritative ⇒ SSE-KMS. Append-only.
+ */
+export const acquisitionRuns = pgTable(
+  "acquisition_runs",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** acqrun-<hex> */
+    runId: varchar("run_id", { length: 64 }).notNull(),
+    attempt: integer("attempt").notNull().default(1),
+    planDigest: char("plan_digest", { length: 71 })
+      .notNull()
+      .references(() => acquisitionPlans.planDigest),
+    /** digest_of(<whole receipt document>) — the value CC-28's release gate expects. */
+    receiptDigest: char("receipt_digest", { length: 71 }).notNull(),
+    /** completed | partial | failed | cancelled */
+    outcome: varchar("outcome", { length: 16 }).notNull(),
+    cancelled: boolean("cancelled").notNull().default(false),
+    resumed: boolean("resumed").notNull().default(false),
+    fixtureMode: boolean("fixture_mode").notNull().default(false),
+    unsignedAllowed: boolean("unsigned_allowed").notNull().default(false),
+    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
+    finishedAt: timestamp("finished_at", { withTimezone: true }).notNull(),
+    /** {kind, authoritative, encryptionAtRest, writeOnce, versioned, objectLock} — never a bucket or endpoint. */
+    landingZone: jsonb("landing_zone").notNull(),
+    budgetsPlanned: jsonb("budgets_planned").notNull(),
+    budgetsConsumed: jsonb("budgets_consumed").notNull(),
+    exclusionLedgerSha256: char("exclusion_ledger_sha256", { length: 64 }),
+    exclusionCount: integer("exclusion_count").notNull().default(0),
+    /** The full signed CorpusAcquisitionReceipt document (content guard: no content-shaped keys). */
+    receipt: jsonb("receipt").notNull(),
+    /** NULL when unsigned — never a fabricated block. */
+    signature: jsonb("signature"),
+    registeredBy: varchar("registered_by", { length: 160 }).notNull(),
+    registeredAt: timestamp("registered_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("acquisition_runs_attempt_uq").on(t.runId, t.attempt),
+    uniqueIndex("acquisition_runs_receipt_uq").on(t.receiptDigest),
+    index("acquisition_runs_plan_idx").on(t.planDigest, t.startedAt),
+  ],
+);
+
+/**
+ * One row per (source card, version, snapshot id) landed in the raw zone:
+ * content identity + terms digests + review state; NEVER the bytes. Facts
+ * are immutable in place (`raw_snapshots_review_guard`); an approved
+ * snapshot is never overwritten or demoted; approval needs both review
+ * kinds from two distinct approvers; `raw_snapshot_tombstone()` is the
+ * revocation / deletion hook.
+ */
+export const rawSnapshots = pgTable(
+  "raw_snapshots",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    /** raw-<sha256(bytes+terms)[:32]> */
+    snapshotId: varchar("snapshot_id", { length: 40 }).notNull(),
+    runId: uuid("run_id").references(() => acquisitionRuns.id),
+    sourceCardId: varchar("source_card_id", { length: 64 }).notNull(),
+    sourceCardVersion: varchar("source_card_version", { length: 128 }).notNull(),
+    sourceCardDigest: char("source_card_digest", { length: 71 }).notNull(),
+    termsSnapshotSha256: char("terms_snapshot_sha256", { length: 64 }).notNull(),
+    robotsSnapshotSha256: char("robots_snapshot_sha256", { length: 64 }),
+    /** model_training | kt_policy_research | reference_retrieval | evaluation */
+    purpose: varchar("purpose", { length: 32 }).notNull(),
+    authorityId: varchar("authority_id", { length: 64 }).notNull(),
+    authorityVersion: varchar("authority_version", { length: 128 }).notNull(),
+    snapshotDigest: char("snapshot_digest", { length: 71 }).notNull(),
+    acquisitionPlanDigest: char("acquisition_plan_digest", { length: 71 }).notNull(),
+    acquisitionReceiptDigest: char("acquisition_receipt_digest", { length: 71 }),
+    objectCount: integer("object_count").notNull(),
+    totalBytes: bigint("total_bytes", { mode: "number" }).notNull(),
+    /** awaiting_review | approved | superseded | tombstoned */
+    reviewState: varchar("review_state", { length: 24 }).notNull().default("awaiting_review"),
+    /** ["content-sha256-changed:<ref>", "etag-changed:<ref>", "differs-from-approved-snapshot:<id>", …] */
+    divergence: jsonb("divergence").notNull().default(sql`'[]'::jsonb`),
+    supersedesSnapshotId: varchar("supersedes_snapshot_id", { length: 40 }),
+    /** The CC-25-shaped snapshot manifest (hash-only). */
+    manifest: jsonb("manifest").notNull(),
+    tombstonedAt: timestamp("tombstoned_at", { withTimezone: true }),
+    tombstoneReason: text("tombstone_reason"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("raw_snapshots_identity_uq").on(t.sourceCardId, t.sourceCardVersion, t.snapshotId),
+    index("raw_snapshots_state_idx").on(t.reviewState, t.sourceCardId),
+  ],
+);
+
+/** Content-addressed object refs of a snapshot; the key must be `raw/<source>/<version>/<sha256>` (trigger). Append-only. */
+export const rawObjects = pgTable(
+  "raw_objects",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    snapshotId: uuid("snapshot_id")
+      .notNull()
+      .references(() => rawSnapshots.id, { onDelete: "cascade" }),
+    objectRef: varchar("object_ref", { length: 128 }).notNull(),
+    objectKey: varchar("object_key", { length: 400 }).notNull(),
+    sha256: char("sha256", { length: 64 }).notNull(),
+    byteSize: bigint("byte_size", { mode: "number" }).notNull(),
+    mediaType: varchar("media_type", { length: 128 }).notNull(),
+    httpStatus: integer("http_status").notNull(),
+    /** host only — never a full URL with a query. */
+    finalUrlHost: varchar("final_url_host", { length: 255 }).notNull(),
+    etag: varchar("etag", { length: 512 }),
+    lastModified: varchar("last_modified", { length: 64 }),
+    retrievedAt: timestamp("retrieved_at", { withTimezone: true }).notNull(),
+    connectorVersion: varchar("connector_version", { length: 32 }).notNull(),
+    parserVersion: varchar("parser_version", { length: 64 }),
+  },
+  (t) => [uniqueIndex("raw_objects_key_uq").on(t.snapshotId, t.objectKey)],
+);
+
+/** SIGNED human reviews of a snapshot (legal_rights / educational_data) over its exact digest. Append-only. */
+export const rawSnapshotApprovals = pgTable(
+  "raw_snapshot_approvals",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    snapshotId: uuid("snapshot_id")
+      .notNull()
+      .references(() => rawSnapshots.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 24 }).notNull(),
+    /** opaque reviewer id (never an email; CHECK in 0255). */
+    approver: varchar("approver", { length: 160 }).notNull(),
+    rationale: text("rationale").notNull(),
+    snapshotDigest: char("snapshot_digest", { length: 71 }).notNull(),
+    approvedAt: timestamp("approved_at", { withTimezone: true }).notNull(),
+    signature: jsonb("signature").notNull(),
+  },
+  (t) => [uniqueIndex("raw_snapshot_approvals_uq").on(t.snapshotId, t.kind, t.approver)],
+);
+
+/** The exclusion / failure ledger (refused | failed | excluded | cancelled). Append-only. */
+export const acquisitionExclusions = pgTable(
+  "acquisition_exclusions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    runId: uuid("run_id")
+      .notNull()
+      .references(() => acquisitionRuns.id, { onDelete: "cascade" }),
+    entryId: varchar("entry_id", { length: 64 }).notNull(),
+    sourceCardId: varchar("source_card_id", { length: 64 }).notNull(),
+    sourceCardVersion: varchar("source_card_version", { length: 128 }).notNull(),
+    objectRef: varchar("object_ref", { length: 128 }),
+    kind: varchar("kind", { length: 16 }).notNull(),
+    reason: varchar("reason", { length: 400 }).notNull(),
+    detail: text("detail").notNull().default(""),
+    excludedAt: timestamp("excluded_at", { withTimezone: true }).notNull(),
+  },
+  (t) => [index("acquisition_exclusions_run_idx").on(t.runId, t.kind)],
+);
+
+export const acquisitionRunsRelations = relations(acquisitionRuns, ({ many }) => ({
+  snapshots: many(rawSnapshots),
+  exclusions: many(acquisitionExclusions),
+}));
+
+export const rawSnapshotsRelations = relations(rawSnapshots, ({ many }) => ({
+  objects: many(rawObjects),
+  approvals: many(rawSnapshotApprovals),
+}));
+
+export type AcquisitionPlanRow = typeof acquisitionPlans.$inferSelect;
+export type AcquisitionRunRow = typeof acquisitionRuns.$inferSelect;
+export type RawSnapshotRow = typeof rawSnapshots.$inferSelect;
+export type RawObjectRow = typeof rawObjects.$inferSelect;
+export type RawSnapshotApprovalRow = typeof rawSnapshotApprovals.$inferSelect;
+export type AcquisitionExclusionRow = typeof acquisitionExclusions.$inferSelect;

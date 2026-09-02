@@ -1,0 +1,9 @@
+{
+  "outcome": "activated",
+  "result": {
+    "activated": true,
+    "idempotent": false,
+    "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+    "superseded": []
+  }
+}

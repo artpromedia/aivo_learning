@@ -42,6 +42,7 @@ describe("evaluation registry vocabularies (CC-22)", () => {
       "exact",
       "normalized",
       "ngram",
+      "ngram_corpus",
       "paraphrase",
       "minhash",
       "embedding",

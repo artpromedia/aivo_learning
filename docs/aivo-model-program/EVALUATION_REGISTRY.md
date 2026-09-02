@@ -200,8 +200,10 @@ word — `15자루` — is split off). Every firewall report carries
 `signalCoverage` — how many fingerprints each signal could fire on
 (`ngram`, `similarity`, `template`, `skeleton`, `embeddingVectors`,
 `answerOnly`, `canaryTokens`) — so "clean" never overstates what was
-compared. `INDEX_VERSION` is 3 (tokeniser change; an index of another
-version is refused on load — nothing real was registered under 2).
+compared. HTML character references (`&nbsp;`, `&#52;&#56;`, `&amp;`) are
+unescaped before hashing (`canonical_text`), so an entity-encoded copy is
+the item. `INDEX_VERSION` is 4 (tokeniser changes; an index of another
+version is refused on load — nothing real was registered under 2 or 3).
 
 **Keyed hashing — why "hashes only" was not enough.** A plain hash of a
 one-word answer (`4`, `stratosphere`) or of a single skeleton number is
@@ -239,16 +241,45 @@ equality, skeleton containment, answer-only (long answers by containment;
 short answers by token presence next to the item's names/skeleton), canary
 tokens, and manifest-level source-family overlap. Thresholds are one
 frozen, digest-bound dataclass (`FirewallThresholds`); reports carry ids,
-kinds and scores only (`method: aivo-contamination-firewall/3`).
+kinds and scores only (`method: aivo-contamination-firewall/4`).
+
+**An item split across chunks (review fix 3).** A corpus chunked through
+the middle of an item — or a prompt carrying half an item per message —
+evades per-document containment. So the 13-gram signal is also measured
+over the corpus: every document that shares a verbatim 13-gram with an
+item *anchors* it, and the item's 3-gram containment over the union of its
+anchoring documents is what a model would see; when at least two documents
+anchor it and the union reaches `paraphrase_containment`, every
+contributing document gets an `ngram_corpus` hit (`corpus_ngram_hits`, in
+`check_documents` and `check_prompt_payload` alike). Anchoring on a
+verbatim 13-gram is what keeps a corpus-wide 3-gram union from matching
+common phrases everywhere. **Limit, stated:** a chunk shorter than 13
+words cannot anchor, so an item fragmented into chunks under 13 words is
+only caught by the per-chunk signals (`knownLimits.item-split-into-chunks-shorter-than-13-words`).
+
+**Mechanics and readiness are two fields (review fix 3).** Every gate
+reports what RAN in a mechanics vocabulary (`applied` /
+`applied-on-some-indexes` / `not-applied`) and, separately, its readiness
+in the shared contract's vocabulary (`PASS` / `HOLD` / `NOT_APPLICABLE` /
+`BLOCKED_REAL_ENV`) — the two are disjoint by test, so `embeddingGate:
+not-applied` can never be read as a readiness verdict and
+`embeddingGateReadiness: HOLD` never as a mechanic.
 
 **The embedding gate is never implied (review fix).** Embedding screening
 runs only when a hook is supplied at gate time AND the index carries
 vectors computed by that same hook; the report states
-`embeddingGate: applied | partial | NOT_APPLICABLE`, an
+`embeddingGate: applied | applied-on-some-indexes | not-applied`, an
 `embeddingGateReason` (`no-embedding-hook-at-gate-time`,
 `no-vectors-in-index`, `no-embedding-hook-and-no-vectors`; a merged report
-says on how many indexes it applied) and `embeddingComparisons` (the
-document × vector-bearing-fingerprint cosines actually made). A hook whose
+says on how many indexes it applied), `embeddingComparisons` (the
+document × vector-bearing-fingerprint cosines actually made) and
+`embeddingGateReadiness` — `NOT_APPLICABLE` when it did not run, `HOLD`
+when it ran on some indexes only or with the shipped LEXICAL fallback,
+`PASS` only on every index with a non-fallback encoder. The prompt-payload
+verdict (`PromptFirewallVerdict`, the record CC-27's generator keeps in
+provenance) carries the same fields, plus the index digest, key id,
+fingerprint count and `signalCoverage`, and validates its thresholds like
+`check_documents` does. A hook whose
 id or dimensionality differs from the one the vectors were computed with
 is refused (`EmbeddingHookMismatch`; the release gate records
 `evaluation-firewall:embedding-hook-mismatch:…` and refuses) — never a
@@ -274,7 +305,31 @@ release is screened against its eval items (an in-memory, never-serialised
 index) **and** the registered evaluation index (keyed; its key comes from
 the environment or the release is refused), each under its own key, and
 the two reports are merged into ONE (`merge_firewall_reports`; the report
-names every `indexDigests` entry and `fingerprintKeyIds`); any hit refuses
+names every `indexDigests` entry and `fingerprintKeyIds`).
+
+**The registered-index screen is stated, never implied (review fix 3).**
+`release_dataset(evaluation_index=None)` — the default, and what CC-28's
+evaluation family passes on purpose — used to screen only the ad-hoc eval
+items and still write `outcome: clean` / `released`. Now the report
+carries `registeredIndexScreen` (`applied` / `not-applied`), its reason,
+`registeredIndexScreenReadiness` and `registryIndexIds`: when no index is
+supplied the gate consults the committed registry
+(`registry.registered_fingerprint_indexes()`: admitted benchmarks and
+holdout sets with a registered index digest). Nothing registered yet →
+`not-applied` / `NOT_APPLICABLE` with the reason spelled out (today's
+state: no admitted benchmark, no released holdout set). Anything
+registered and not supplied → `not-applied` / `HOLD`, and a
+**training-purpose release** (the rights policies that require
+commercial-training permission: `model_training`, `kt_policy_research`)
+is REFUSED with
+`evaluation-firewall:registered-index-missing:HOLD:<ids>` — the caller must
+load the registered indexes from the evaluation store and pass them; a
+non-training release (reference, evaluation) records the state and is not
+refused for it. A supplied index whose key is absent is `not-applied` /
+`BLOCKED_REAL_ENV` (and refused, as before); a screened one is `applied`
+/ `PASS`. A single-index `check_documents` / CLI `check-release` leaves
+the field `null` (the operator names which index it is) and lists
+`registryIndexIds` for comparison. Any hit refuses
 the release (`evaluation-firewall:<kind>` issues), the firewall report is
 the ninth bundle artifact (`contaminationFirewallReport`) and its hits are
 folded into the contamination report the training receipt binds by digest
@@ -297,7 +352,9 @@ digits, embedded, answer-only), Japanese (exact, embedded, light
 paraphrase, answer-only) and Korean (exact, embedded, answer-only) planted
 leaks are caught with eleven multilingual negative controls clean; the
 `HoldoutStore` accepts a word or non-ASCII-digit answer in every SPEC
-language (es, fr, de, pt-BR, hi, ar, ja, ko). **Honest limits:** a heavy
+language (es, fr, de, pt-BR, hi, ar, ja, ko); since review fix 3, that an
+HTML-entity-encoded copy and an item split across two chunks (and across
+two prompt strings) are caught. **Honest limits:** a heavy
 paraphrase of an item with no names and fewer than three numbers, or a
 translation of such an item, is only caught through a real semantic
 embedding hook or a registered translation; in caseless scripts the
@@ -306,8 +363,10 @@ fewer than four numbers is not caught by the skeleton; template signals
 are not applicable outside English; a Korean WORD answer glued to a
 particle (`아홉자루입니다`) is not recognised (a digit is split off, a word is
 not); Cyrillic/Greek homoglyph substitution of Latin letters is not folded;
-template signals apply to items of ≥ 10 tokens; skeleton signals need ≥ 3
-unique elements (or ≥ 3 with a name). These are recorded as `knownLimits`
+an item fragmented into chunks shorter than 13 words cannot anchor the
+corpus-level signal; template signals apply to items of ≥ 10 tokens;
+skeleton signals need ≥ 3 unique elements (or ≥ 3 with a name). These are
+recorded as `knownLimits`
 (`HOLD` — real multilingual encoder / registered translations) in the
 evidence, and `signalCoverage` on every report says which signals had
 anything to compare.
@@ -368,17 +427,26 @@ campaign binds and the service flips the flag (both requested in
 ## 7. Database (migration 0253)
 
 `evaluation_suites` (facts immutable; `<suiteId>/…` version; signature block
-or NULL), `evaluation_items_index` (hashes only; append-only; canary rows
-only under `attack-assets`; keys only under `evaluation/`),
-`holdout_authorship` (three-role CHECKs; coverage vocabulary),
-`contamination_checks` (append-only; blocked ⇒ hits). Two guard functions
+or NULL), `evaluation_items_index` (KEYED hashes only; `fingerprint_key_id`
+NOT NULL with the `AIVO_EVALUATION_FINGERPRINT_KEY_V<n>` CHECK; append-only;
+canary rows only under `attack-assets`; keys only under `evaluation/`),
+`holdout_authorship` (three-role CHECKs; coverage vocabulary;
+`fingerprint_key_id` + `exact_sha256` + `normalized_sha256`, keyed — the
+columns `HoldoutItemRecord` emits), `contamination_checks` (append-only;
+blocked ⇒ hits). Two guard functions
 (`evaluation_registry_has_content_key`, `evaluation_registry_has_holdout_marker`)
-back the CHECKs. Proven with `evidence/cc-22/migration-cycle.sh` (journal-
-aware: the full drizzle journal is applied, 0253 is journaled, its DOWN
-file yields the pre-0253 baseline): apply → 15 planted defects refused →
-down → re-apply, schema snapshots identical (`S0==S2`, `S1==S3`). The hash
-columns hold the keyed values; no schema change was needed for keying (the
-key id is carried by the index document the row's `index_digest` names).
+back the CHECKs. **Review fix 3:** the key-id columns were added to 0253
+in place (the migration is journaled but pre-merge and applied to no
+environment; the DB could otherwise accept a row of unkeyed,
+brute-forceable short-answer hashes and a reader could not tell which key
+rotation a row belongs to). Proven with `evidence/cc-22/migration-cycle.sh`
+(journal-aware: the full drizzle journal is applied, 0253 is journaled,
+its DOWN file yields the pre-0253 baseline): apply → 18 planted defects
+refused (incl. an index row without a key id, a key id of another key
+family, an unkeyed holdout record) → down → re-apply, schema snapshots
+identical (`S0==S2`, `S1==S3`);
+`test_migration_0253_carries_the_keyed_hash_rule_of_the_record` keeps the
+SQL, the drizzle mirror and `FingerprintKey.valid_id` in step.
 
 ## 8. Operator actions
 
@@ -415,4 +483,11 @@ key id is carried by the index document the row's `index_digest` names).
 9. Supply a real multilingual embedding encoder as `<module>:<callable>` at
    fingerprint time (`--vectors-store`) and at gate time (`--embedding-hook`
    / `release_dataset(embedding_hook=…)`); until then every report says
-   `embeddingGate: NOT_APPLICABLE` or `partial` (lexical fallback only).
+   `embeddingGate: not-applied` (readiness `NOT_APPLICABLE`) or, with the
+   lexical fallback, `applied` with readiness `HOLD`.
+10. Every training-release caller (CC-27's SFT build, CC-28's training
+    families) must load the registered indexes from the evaluation store
+    and pass them as `evaluation_index` once the registry admits a
+    benchmark or releases a holdout set — from that moment a training
+    release without them is refused
+    (`evaluation-firewall:registered-index-missing:HOLD:…`).

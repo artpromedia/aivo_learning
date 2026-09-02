@@ -147,6 +147,10 @@ def test_fingerprint_check_release_and_check_prompt_end_to_end(tmp_path, monkeyp
     )
     assert code == 1 and payload["outcome"] == "blocked" and payload["blockedDocuments"] == ["leak"]
     assert "Priya" not in report.read_text(encoding="utf-8")
+    # A single-index scan does not claim to be the registered-index screen;
+    # the registry's own list is given so a reader can compare.
+    assert payload["registeredIndexScreen"] is None and payload["registryIndexIds"] == []
+    assert payload["embeddingGateReadiness"] == "NOT_APPLICABLE"
 
     clean_docs = tmp_path / "clean.jsonl"
     clean_docs.write_text(
@@ -163,6 +167,15 @@ def test_fingerprint_check_release_and_check_prompt_end_to_end(tmp_path, monkeyp
     )
     code, payload, _ = run("check-prompt", "--index", str(index), "--payload", str(prompt))
     assert code == 1 and payload["allowed"] is False
+    # The gate state comes from the verdict itself (the record CC-27 keeps),
+    # with its readiness stated in the readiness vocabulary — never derived.
+    assert payload["method"] == "aivo-contamination-firewall/4"
+    assert payload["embeddingGate"] == "not-applied"
+    assert payload["embeddingGateReason"] == "no-embedding-hook-and-no-vectors"
+    assert payload["embeddingGateReadiness"] == "NOT_APPLICABLE"
+    assert payload["fingerprintKeyId"] == "AIVO_EVALUATION_FINGERPRINT_KEY_V1"
+    assert payload["signalCoverage"]["fingerprints"] == 2 and payload["fingerprints"] == 2
+    assert payload["registryIndexIds"] == []  # the committed registry admits nothing yet
     prompt.write_text(
         json.dumps(
             {"messages": [{"role": "user", "content": "Write a bake-sale subtraction problem."}]}
@@ -376,20 +389,20 @@ def test_fingerprint_writes_vectors_only_to_the_evaluation_store_and_the_gate_ne
     )
     thresholds = tmp_path / "thresholds.json"
     thresholds.write_text(json.dumps({"embedding_cosine": 0.4}))
-    # Hash-only index + hook: NOT_APPLICABLE (no vectors), said out loud.
+    # Hash-only index + hook: not-applied (no vectors), said out loud.
     code, payload, _ = run(
         "check-release", "--index", str(index), "--documents", str(docs),
         "--embedding-hook", "hashed", "--thresholds", str(thresholds),
     )  # fmt: skip
-    assert payload["embeddingGate"] == "NOT_APPLICABLE"
+    assert payload["embeddingGate"] == "not-applied"
     assert payload["embeddingGateReason"] == "no-vectors-in-index"
     assert payload["embeddingComparisons"] == 0 and "embedding" not in payload["hitCounts"]
-    # Store object without a hook: NOT_APPLICABLE (no hook at gate time).
+    # Store object without a hook: not-applied (no hook at gate time).
     code, payload, _ = run(
         "check-release", "--index", str(store_object), "--documents", str(docs),
         "--thresholds", str(thresholds),
     )  # fmt: skip
-    assert payload["embeddingGate"] == "NOT_APPLICABLE"
+    assert payload["embeddingGate"] == "not-applied"
     assert payload["embeddingGateReason"] == "no-embedding-hook-at-gate-time"
     # Store object + the same hook: applied, and the embedding signal fires.
     code, payload, _ = run(
@@ -413,3 +426,6 @@ def test_fingerprint_writes_vectors_only_to_the_evaluation_store_and_the_gate_ne
     )  # fmt: skip
     assert code == 1 and payload["embeddingGate"] == "applied" and not payload["allowed"]
     assert payload["vectorFingerprints"] == 1 and content_field_leaks(payload) == []
+    # Two strings scanned (the role and the content) x one vector-bearing fingerprint.
+    assert payload["embeddingGateReason"] is None and payload["embeddingComparisons"] == 2
+    assert payload["embeddingGateReadiness"] == "HOLD"  # the shipped hook is lexical

@@ -171,5 +171,14 @@
       "infra/k8s/model-serving/supply-chain-record.json",
       "docs/aivo-model-program/CAPACITY_QUALIFICATION.md"
     ]
+  },
+  "datasetReleaseStatus": {
+    "status": "HOLD",
+    "machineryProven": true,
+    "realReleasesSeeded": 0,
+    "note": "Six release families with distinct manifest kinds, prefixes and principals; gates, two-person approvals over a manifest that covers the five bound artifacts (approvals are signed with the SHARED receipt key — stated in the runbook and known limitations; per-approver keys are a follow-up), receipt-bound idempotent seed with recomputed seed digest, predecessor / rollback target bound to the same family and dataset (route, ledger and schema), recorded release clock with dev-posture gating of overrides, rollback, revocation/deletion propagation that keeps a release out of service, corrupt-shard refusal and disaster restore proven on a synthetic fixture only (review rounds 1 and 2 fixes included). No approved corpus exists; authoritative store and deployed registry BLOCKED_REAL_ENV.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-28/verification.md"
+    ]
   }
 }

@@ -1,0 +1,17 @@
+{
+  "approvals": [
+    {
+      "approver": "u-edu",
+      "decidedAt": "2026-09-02T04:26:36Z",
+      "kind": "educational_data"
+    },
+    {
+      "approver": "u-legal",
+      "decidedAt": "2026-09-02T04:26:36Z",
+      "kind": "legal_rights"
+    }
+  ],
+  "issues": [],
+  "outcome": "approved",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+}

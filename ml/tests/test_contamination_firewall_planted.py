@@ -10,6 +10,8 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
+from pathlib import Path
 
 import pytest
 
@@ -20,7 +22,13 @@ from aivo_ml.corpus.contamination import (
 )
 from aivo_ml.corpus.manifest import CorpusManifest, CorpusShard, CorpusSource
 from aivo_ml.corpus.release_gates import DatasetReleaseRefused, release_dataset
-from aivo_ml.corpus.rights import RightsLedger, SourceRights
+from aivo_ml.corpus.rights import (
+    EVALUATION_RIGHTS_POLICY,
+    KT_POLICY_RIGHTS_POLICY,
+    RightsLedger,
+    SourceRights,
+)
+from aivo_ml.evals import registry as registry_module
 from aivo_ml.evals.fingerprints import (
     HASHED_EMBEDDING_HOOK_ID,
     FingerprintIndex,
@@ -33,17 +41,25 @@ from aivo_ml.evals.fingerprints import (
 from aivo_ml.evals.firewall import (
     DEFAULT_THRESHOLDS,
     EMBEDDING_GATE_STATES,
+    FIREWALL_METHOD,
+    GATE_READINESS,
     HIT_KINDS,
+    REGISTERED_INDEX_SCREEN_STATES,
     EmbeddingHookMismatch,
     EvaluationContentInPrompt,
     FirewallThresholds,
     assert_prompt_clean,
     check_documents,
     check_prompt_payload,
+    embedding_gate_readiness,
     merge_firewall_reports,
+    registered_index_screen_state,
     scan_document,
     source_family_blockers,
 )
+from aivo_ml.evals.registry import registered_fingerprint_indexes
+
+EVIDENCE_DIR = Path(__file__).resolve().parents[2] / "docs/aivo-model-program/evidence/cc-22"
 
 #: A synthetic key for these tests only (the real key is an operator secret).
 FP_KEY = FingerprintKey(
@@ -214,6 +230,77 @@ def test_copy_embedded_in_a_longer_document_is_caught_by_ngram_containment():
     assert "exact" not in kinds  # it is not a byte copy — containment found it
 
 
+def test_html_entity_encoded_copy_is_caught():
+    """``&nbsp;`` between the words and numeric references for the digits:
+    the references are unescaped before hashing, so the copy is the item."""
+    encoded = ITEM_A.replace(" ", "&nbsp;").replace("48", "&#52;&#56;").replace("May", "M&#97;y")
+    assert "&nbsp;" in encoded and "48" not in encoded
+    kinds = kinds_for(build_index(), encoded)
+    assert {"normalized", "ngram", "paraphrase"} <= kinds, kinds
+    assert "answer_only" in kinds_for(
+        build_index(), "Natalia&#39;s clip total for April and May was &#55;&#50;."
+    )
+
+
+def _halves(item: str) -> tuple[str, str]:
+    words = item.split()
+    return " ".join(words[: len(words) // 2]), " ".join(words[len(words) // 2 :])
+
+
+def test_item_split_across_two_chunks_is_caught_over_their_union():
+    """A corpus chunked through the middle of an item: neither chunk contains
+    it, both anchor it with a verbatim 13-gram, and read together they
+    carry it — ``ngram_corpus`` on every contributing chunk."""
+    first, second = _halves(ITEM_A)
+    chunks = [("chunk-1", "Practice set. " + first), ("chunk-2", second + " Show your work.")]
+    for _, text in chunks:
+        assert "ngram" not in kinds_for(build_index(), text)
+    report = check_documents(build_index(), chunks)
+    corpus = [h for h in report.hits if h.kind == "ngram_corpus"]
+    assert {h.document_id for h in corpus} == {"chunk-1", "chunk-2"}
+    assert all(h.fingerprint_id == "gsm-a" and h.score >= 0.9 for h in corpus)
+    assert report.blocked_document_ids == ["chunk-1", "chunk-2"]
+    assert "ngram_corpus" in report.hit_counts and "ngram_corpus" in HIT_KINDS
+    with pytest.raises(DatasetReleaseRefused) as exc:
+        _release([*CLEAN_DOCS[:2], *chunks], evaluation_index=build_index())
+    assert any(i.startswith("evaluation-firewall:ngram_corpus:") for i in exc.value.issues)
+    # The same item split over two prompt strings is found over their union.
+    verdict = check_prompt_payload(
+        build_index(),
+        {
+            "messages": [
+                {"role": "user", "content": "Part one: " + first},
+                {"role": "user", "content": "Part two: " + second},
+            ]
+        },
+    )
+    assert verdict.hit_counts.get("ngram_corpus") == 2 and not verdict.allowed
+    # Documents that merely share phrases with the item never union into a
+    # hit: a chunk must anchor the item with a verbatim 13-gram first.
+    report = check_documents(
+        build_index(),
+        [
+            *CLEAN_DOCS,
+            ("n1", "How many clips did Natalia sell altogether in April and May? Discuss."),
+            ("n2", "In April and May the shop sold clips to friends of Natalia and others."),
+        ],
+    )
+    assert report.is_clean, report.to_dict()["hits"]
+
+
+def test_chunks_shorter_than_thirteen_words_cannot_anchor_the_corpus_signal():
+    """A stated limit (``knownLimits``): a chunk under 13 words shares no
+    verbatim 13-gram with the item, so nothing anchors the union — an item
+    fragmented that finely is only caught by its per-chunk signals."""
+    first, second = _halves(ITEM_B)  # 19 words: 9 + 10
+    kinds = {h.kind for h in check_documents(build_index(), [("c1", first), ("c2", second)]).hits}
+    assert "ngram_corpus" not in kinds
+    words = ITEM_A.split()
+    thirds = [(f"c{i}", " ".join(words[i : i + 11])) for i in range(0, len(words), 11)]
+    kinds = {h.kind for h in check_documents(build_index(), thirds).hits}
+    assert "ngram_corpus" not in kinds
+
+
 # ── Semantic / indirect leaks ───────────────────────────────────────────
 
 
@@ -382,6 +469,26 @@ def test_prompt_payload_firewall_accepts_a_clean_prompt():
     }
     verdict = assert_prompt_clean(build_index(), payload)
     assert verdict.allowed and verdict.strings_scanned == 4  # 2 roles, 2 contents
+    # The verdict states its gate mechanics and readiness like a release
+    # report does — it is the record CC-27's generator keeps in provenance.
+    doc = verdict.to_dict()
+    assert doc["method"] == FIREWALL_METHOD and doc["fingerprintKeyId"] == FP_KEY.key_id
+    assert doc["fingerprints"] == len(build_index())
+    assert doc["embeddingGate"] == "not-applied" and doc["embeddingComparisons"] == 0
+    assert doc["embeddingGateReason"] == "no-embedding-hook-and-no-vectors"
+    assert doc["embeddingGateReadiness"] == "NOT_APPLICABLE" and doc["embeddingHook"] is None
+    assert doc["signalCoverage"]["fingerprints"] == len(build_index())
+    applied = check_prompt_payload(
+        build_index(with_vectors=True), payload, embedding_hook=hashed_embedding
+    )
+    assert applied.embedding_gate == "applied" and applied.embedding_comparisons == 4
+    assert applied.to_dict()["embeddingGateReadiness"] == "HOLD"  # lexical fallback
+    assert applied.to_dict()["signalCoverage"]["embeddingVectors"] == 1
+    stored = check_prompt_payload(build_index(with_vectors=True), payload)
+    assert stored.embedding_gate == "not-applied"
+    assert stored.embedding_gate_reason == "no-embedding-hook-at-gate-time"
+    with pytest.raises(ValueError, match="invalid firewall thresholds"):
+        check_prompt_payload(build_index(), payload, FirewallThresholds(ngram_containment=0.0))
 
 
 # ── Manifest-level source-family overlap ────────────────────────────────
@@ -473,7 +580,7 @@ def test_firewall_hits_do_not_inflate_the_eval_set_contamination_rate():
     absorb_firewall_hits(
         report,
         [("gsm-a", "d1", "exact", 1.0), ("gsm-b:answer", "d1", "answer_only", 0.5)],
-        "aivo-contamination-firewall/3",
+        "aivo-contamination-firewall/4",
         "sha256:" + "0" * 64,
     )
     assert report.contaminated_eval_ids == [] and report.contamination_rate == 0.0
@@ -483,7 +590,7 @@ def test_firewall_hits_do_not_inflate_the_eval_set_contamination_rate():
     absorb_firewall_hits(
         report,
         [("eval-1", "d1", "paraphrase", 0.8)],
-        "aivo-contamination-firewall/3",
+        "aivo-contamination-firewall/4",
         "sha256:" + "1" * 64,
     )
     assert report.contaminated_eval_ids == ["eval-1"] and report.contamination_rate == 1.0
@@ -597,7 +704,7 @@ def test_release_gate_refuses_each_planted_leak(kind):
     # share of the (unrelated) ad-hoc eval set.
     kinds = {h.get("kind", "ngram") for h in bundle["contaminationReport"]["hits"]}
     assert kind in kinds
-    assert bundle["contaminationReport"]["methods"][0]["method"] == "aivo-contamination-firewall/3"
+    assert bundle["contaminationReport"]["methods"][0]["method"] == "aivo-contamination-firewall/4"
     assert bundle["contaminationReport"]["contaminatedEvalItems"] == []
     assert bundle["contaminationReport"]["contaminationRate"] == 0.0
     assert bundle["contaminationReport"]["firewallHitFingerprintIds"]
@@ -677,6 +784,159 @@ def test_release_gate_runs_the_firewall_even_without_a_registered_index():
     with pytest.raises(DatasetReleaseRefused) as exc:
         _release(docs)
     assert any(i.startswith("evaluation-firewall:") for i in exc.value.issues)
+    # …and the report STATES that the registered index was not screened.
+    report = exc.value.bundle["contaminationFirewallReport"]
+    assert report["registeredIndexScreen"] == "not-applied"
+    assert report["registeredIndexScreenReadiness"] == "NOT_APPLICABLE"  # nothing registered yet
+
+
+# ── Registered-index screen: stated on every release report, never implied ──
+
+
+def _registry_with_an_admitted_benchmark(tmp_path, monkeypatch) -> Path:
+    """A scratch copy of the committed registry in which gsm8k has been
+    admitted with a registered (keyed) fingerprint index."""
+    root = tmp_path / "registry"
+    shutil.copytree(registry_module.default_registry_dir(), root)
+    entry_path = root / "benchmarks" / "gsm8k.json"
+    entry = json.loads(entry_path.read_text(encoding="utf-8"))
+    entry["admissionState"] = "admitted"
+    entry["fingerprintIndexDigest"] = build_index().digest()
+    entry["fingerprintKeyId"] = FP_KEY.key_id
+    entry_path.write_text(json.dumps(entry, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    monkeypatch.setattr(registry_module, "default_registry_dir", lambda: root)
+    assert registry_module.EvaluationRegistry.load().issues == []
+    return root
+
+
+def test_release_without_a_registered_index_is_refused_not_clean(tmp_path, monkeypatch):
+    """Once the registry names a registered index, a training release that
+    was not screened against it is HOLD and REFUSED — the receipt never
+    says ``released`` for a measurement that did not run."""
+    _registry_with_an_admitted_benchmark(tmp_path, monkeypatch)
+    assert [e["id"] for e in registered_fingerprint_indexes()] == ["gsm8k"]
+    with pytest.raises(DatasetReleaseRefused) as exc:
+        _release([*CLEAN_DOCS[:2], ("leak", ITEM_A)])  # the leak the missing screen would catch
+    assert (
+        "evaluation-firewall:registered-index-missing:HOLD:gsm8k (a training release is not "
+        "screened against the registered evaluation index)"
+    ) in exc.value.issues
+    report = exc.value.bundle["contaminationFirewallReport"]
+    assert report["registeredIndexScreen"] == "not-applied"
+    assert report["registeredIndexScreenReadiness"] == "HOLD"
+    assert report["registryIndexIds"] == ["gsm8k"]
+    assert "no-registered-evaluation-index-supplied" in report["registeredIndexScreenReason"]
+    assert exc.value.bundle["datasetReceipt"]["outcome"] == "refused"
+    assert report["outcome"] == "clean"  # the ad-hoc screen found nothing; that is not a pass
+    # Clean documents are refused just the same: the screen did not run.
+    with pytest.raises(DatasetReleaseRefused) as exc:
+        _release(CLEAN_DOCS)
+    assert any(
+        i.startswith("evaluation-firewall:registered-index-missing:HOLD:") for i in exc.value.issues
+    )
+    # KT-policy research is a training purpose too.
+    with pytest.raises(DatasetReleaseRefused) as exc:
+        _release(
+            CLEAN_DOCS, rights_policy=KT_POLICY_RIGHTS_POLICY, training_purpose="kt_policy_research"
+        )
+    assert any(
+        i.startswith("evaluation-firewall:registered-index-missing:HOLD:") for i in exc.value.issues
+    )
+    # Supplying the registered index screens the release: applied / PASS.
+    bundle = _release(CLEAN_DOCS, evaluation_index=build_index())
+    report = bundle["contaminationFirewallReport"]
+    assert report["registeredIndexScreen"] == "applied"
+    assert report["registeredIndexScreenReadiness"] == "PASS"
+    assert report["registryIndexIds"] == ["gsm8k"]
+    assert bundle["datasetReceipt"]["outcome"] == "released"
+    # A sealed index (key absent) is BLOCKED_REAL_ENV, stated as such.
+    sealed = FingerprintIndex.from_dict(json.loads(json.dumps(build_index().to_dict())))
+    monkeypatch.delenv(FP_KEY.key_id, raising=False)
+    with pytest.raises(DatasetReleaseRefused) as exc:
+        _release(CLEAN_DOCS, evaluation_index=sealed)
+    report = exc.value.bundle["contaminationFirewallReport"]
+    assert report["registeredIndexScreen"] == "not-applied"
+    assert report["registeredIndexScreenReadiness"] == "BLOCKED_REAL_ENV"
+    assert report["registeredIndexScreenReason"].startswith(
+        f"fingerprint-key-unavailable:{FP_KEY.key_id}"
+    )
+
+
+def test_non_training_release_records_the_missing_registered_index_without_blocking(
+    tmp_path, monkeypatch
+):
+    """An evaluation-purpose release (CC-28's evaluation family passes no
+    index on purpose) is not a training release: the state is recorded as
+    HOLD on the report; the release is not refused for it."""
+    _registry_with_an_admitted_benchmark(tmp_path, monkeypatch)
+    bundle = _release(CLEAN_DOCS, rights_policy=EVALUATION_RIGHTS_POLICY)
+    report = bundle["contaminationFirewallReport"]
+    assert bundle["datasetReceipt"]["outcome"] == "released"
+    assert report["registeredIndexScreen"] == "not-applied"
+    assert report["registeredIndexScreenReadiness"] == "HOLD"
+    assert report["registryIndexIds"] == ["gsm8k"]
+
+
+def test_release_against_an_empty_registry_states_that_nothing_is_registered():
+    """The committed registry admits no benchmark and releases no holdout
+    set yet: a release without an index says so — ``not-applied`` /
+    ``NOT_APPLICABLE`` with the reason — instead of implying a screen."""
+    assert registered_fingerprint_indexes() == []
+    bundle = _release(CLEAN_DOCS)
+    report = bundle["contaminationFirewallReport"]
+    assert report["registeredIndexScreen"] == "not-applied"
+    assert report["registeredIndexScreenReadiness"] == "NOT_APPLICABLE"
+    assert report["registryIndexIds"] == []
+    assert "names no registered fingerprint index yet" in report["registeredIndexScreenReason"]
+    assert not any(
+        i.startswith("evaluation-firewall:registered-index")
+        for i in bundle["datasetReceipt"]["issues"]
+    )
+
+
+def test_registered_index_screen_state_vocabulary():
+    for supplied, screened, ids, expect in (
+        (True, True, ["gsm8k"], ("applied", "PASS")),
+        (True, False, ["gsm8k"], ("not-applied", "BLOCKED_REAL_ENV")),
+        (False, False, ["gsm8k", "aivo-private-holdouts"], ("not-applied", "HOLD")),
+        (False, False, [], ("not-applied", "NOT_APPLICABLE")),
+    ):
+        state, reason, readiness = registered_index_screen_state(
+            supplied=supplied, screened=screened, registered_ids=ids, key_id="K"
+        )
+        assert (state, readiness) == expect and reason
+        assert state in REGISTERED_INDEX_SCREEN_STATES and readiness in GATE_READINESS
+
+
+def test_gate_mechanics_and_readiness_vocabularies_are_disjoint():
+    """``embeddingGate`` / ``registeredIndexScreen`` say what RAN;
+    ``…Readiness`` says PASS / HOLD / NOT_APPLICABLE / BLOCKED_REAL_ENV —
+    two fields, two vocabularies, never one word doing both jobs."""
+    assert not set(EMBEDDING_GATE_STATES) & set(GATE_READINESS)
+    assert not set(REGISTERED_INDEX_SCREEN_STATES) & set(GATE_READINESS)
+    assert set(GATE_READINESS) <= {"PASS", "FAIL", "HOLD", "BLOCKED_REAL_ENV", "NOT_APPLICABLE"}
+    assert embedding_gate_readiness("not-applied", None) == "NOT_APPLICABLE"
+    assert embedding_gate_readiness("applied", HASHED_EMBEDDING_HOOK_ID) == "HOLD"
+    assert embedding_gate_readiness("applied-on-some-indexes", "real-encoder/v1") == "HOLD"
+    assert embedding_gate_readiness("applied", "real-encoder/v1") == "PASS"
+    report = check_documents(
+        build_index(with_vectors=True), CLEAN_DOCS, embedding_hook=hashed_embedding
+    )
+    assert report.to_dict()["embeddingGateReadiness"] == "HOLD"
+    assert (
+        check_documents(build_index(), CLEAN_DOCS).to_dict()["embeddingGateReadiness"]
+        == "NOT_APPLICABLE"
+    )
+
+
+def test_evidence_bundle_carries_no_content_fields():
+    """The mission's own evidence obeys the content-field rule its CLI and
+    its DB CHECK enforce (a key named like content — even holding a hit
+    record — would be refused by ``_emit`` and by 0253)."""
+    files = sorted(EVIDENCE_DIR.rglob("*.json"))
+    assert len(files) > 40
+    for path in files:
+        assert content_field_leaks(json.loads(path.read_text(encoding="utf-8"))) == [], path.name
 
 
 def test_release_gate_refuses_a_manifest_source_named_after_an_evaluation_family():
@@ -874,7 +1134,7 @@ def test_known_multilingual_limits_are_limits_not_silent_passes():
     )
 
 
-# ── Embedding gate: applied / partial / NOT_APPLICABLE, never implied ───
+# ── Embedding gate: applied / applied-on-some-indexes / not-applied ────
 
 
 def test_release_gate_applies_the_embedding_signal_to_the_eval_items_it_is_handed():
@@ -899,20 +1159,20 @@ def test_release_gate_applies_the_embedding_signal_to_the_eval_items_it_is_hande
 def test_firewall_report_never_implies_an_embedding_gate_that_did_not_run():
     bundle = _release(CLEAN_DOCS, evaluation_index=build_index())
     report = bundle["contaminationFirewallReport"]
-    assert report["embeddingGate"] == "NOT_APPLICABLE" and report["embeddingComparisons"] == 0
+    assert report["embeddingGate"] == "not-applied" and report["embeddingComparisons"] == 0
     assert report["embeddingGateReason"] == "no-embedding-hook-and-no-vectors"
     assert report["embeddingHook"] is None
     # A hook with a hash-only registered index: the eval items got vectors,
     # the registered index has none — PARTIAL, and the reason says which.
     bundle = _release(CLEAN_DOCS, evaluation_index=build_index(), embedding_hook=hashed_embedding)
     report = bundle["contaminationFirewallReport"]
-    assert report["embeddingGate"] == "partial"
+    assert report["embeddingGate"] == "applied-on-some-indexes"
     assert "applied on 1 of 2 index(es)" in report["embeddingGateReason"]
     assert "no-vectors-in-index" in report["embeddingGateReason"]
     assert report["embeddingComparisons"] == len(CLEAN_DOCS)
     # Vectors in the index but no hook at gate time.
     stored = check_documents(build_index(with_vectors=True), CLEAN_DOCS)
-    assert stored.embedding_gate == "NOT_APPLICABLE"
+    assert stored.embedding_gate == "not-applied"
     assert stored.embedding_gate_reason == "no-embedding-hook-at-gate-time"
     assert stored.to_dict()["signalCoverage"]["embeddingVectors"] == 1
     # Hook and vectors: applied, every (document x vector) pair compared.
@@ -920,7 +1180,7 @@ def test_firewall_report_never_implies_an_embedding_gate_that_did_not_run():
         build_index(with_vectors=True), CLEAN_DOCS, embedding_hook=hashed_embedding
     )
     assert applied.embedding_gate == "applied" and applied.embedding_comparisons == len(CLEAN_DOCS)
-    assert applied.to_dict()["method"] == "aivo-contamination-firewall/3"
+    assert applied.to_dict()["method"] == "aivo-contamination-firewall/4"
     assert applied.to_dict()["embeddingGate"] in EMBEDDING_GATE_STATES
     assert merge_firewall_reports([]).embedding_gate_reason == "no-index-screened"
 

@@ -561,6 +561,14 @@ jobs:
       # delivery (DATABASE_URL-gated — describe.skip anywhere else). brain-svc
       # runs under its own declared toolchain, installed AFTER the
       # model-serving-svc suites above so their pinned pytest is untouched.
+      # CC-28: the dataset-release registry (release families, two-person
+      # approvals, receipt-bound seeds) against the migrated schema — 0256
+      # rides the chain applied above. Runs BEFORE the brain-svc toolchain
+      # install below so model-serving-svc's pinned pytest is untouched.
+      - name: Dataset release registry — release families, approvals, receipt-bound seeds (CC-28, DB-backed)
+        run: |
+          ( cd services/model-serving-svc && python -m pytest -q tests/test_dataset_releases_api.py )
+
       - name: Mastery write-authority DB proofs (CC-08)
         env:
           AIVO_CC08_RECONCILE_DATABASE_URL: ${{ env.DATABASE_URL }}

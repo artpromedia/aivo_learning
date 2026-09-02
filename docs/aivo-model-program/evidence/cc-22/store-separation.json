@@ -86,8 +86,8 @@
     },
     "version": 1
   },
-  "fingerprintKey": "AIVO_EVALUATION_FINGERPRINT_KEY_V<N> is held by the evaluation principal and the firewall runtime only (name in the evaluation store's purpose; value never in code, Git, DB, logs or evidence)",
-  "generatedAtUtc": "2026-09-02T02:12:35Z",
+  "fingerprintKey": "AIVO_EVALUATION_FINGERPRINT_KEY_V<N> is held by the evaluation principal and the firewall runtime only (name in the evaluation store's purpose; value never in code, Git, DB, logs or evidence); every DB hash row names its key id (0253 fingerprint_key_id CHECK)",
+  "generatedAtUtc": "2026-09-02T02:54:48Z",
   "issues": [],
   "runpodPolicyNote": "infra/k8s/model-serving/object-storage-policy.json (CC-03) still declares the four model principals only; the six evaluation object classes and the aivo-evaluation-registry-rw/ro principals must be added by the infra owner (HOLD / operator action)",
   "tamperHandling": "a digest mismatch on read is refused and audited (tamper-detected); the object stays in place; only the rw principal may quarantine() a tampered object; an intact object can never be removed (ml/tests/test_eval_registry_store_separation.py::test_local_store_refuses_cross_store_access_and_enforces_write_once)",

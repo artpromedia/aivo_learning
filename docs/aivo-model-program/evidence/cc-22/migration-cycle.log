@@ -2,33 +2,36 @@ NOTICE:  database "aivo_cc22_evalreg" does not exist, skipping
 == apply the full drizzle journal (255 entries)
 == 0253 is journaled: take the pre-0253 baseline by applying its DOWN file
 == apply 0253 (up)
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:159: NOTICE:  trigger "evaluation_suites_facts_immutable_trg" for relation "evaluation_suites" does not exist, skipping
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:225: NOTICE:  trigger "evaluation_items_index_append_only_trg" for relation "evaluation_items_index" does not exist, skipping
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:339: NOTICE:  trigger "contamination_checks_append_only_trg" for relation "contamination_checks" does not exist, skipping
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:163: NOTICE:  trigger "evaluation_suites_facts_immutable_trg" for relation "evaluation_suites" does not exist, skipping
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:234: NOTICE:  trigger "evaluation_items_index_append_only_trg" for relation "evaluation_items_index" does not exist, skipping
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:356: NOTICE:  trigger "contamination_checks_append_only_trg" for relation "contamination_checks" does not exist, skipping
 == planted defects (each must be REFUSED)
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-2 content key in suite record
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-3 holdout marker in suite record
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-4 version prefix
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-5 suite facts immutable
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-6 canary outside attack-assets
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-7 key outside evaluation store
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-8 content in tags
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-9 index append-only
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-10 reviewer equals author
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-11 author role
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-12 released without reviewer/approver
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-12b holdout outside private-holdout class
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-14a blocked without hits
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-14b content in report
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  refused-14c checks append-only
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: NOTICE:  planted defects refused: 15
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:168: ERROR:  ROLLBACK-SENTINEL
-CONTEXT:  PL/pgSQL function inline_code_block line 165 at RAISE
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-2 content key in suite record
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-3 holdout marker in suite record
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-4 version prefix
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-5 suite facts immutable
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-6 canary outside attack-assets
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-7 key outside evaluation store
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-8 content in tags
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-9 index append-only
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-9b index row without fingerprint key id
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-9c key id of another key family
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-10 reviewer equals author
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-11 author role
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-12 released without reviewer/approver
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-12b holdout outside private-holdout class
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-12c holdout record not keyed under a fingerprint key
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-14a blocked without hits
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-14b content in report
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  refused-14c checks append-only
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: NOTICE:  planted defects refused: 18
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql:197: ERROR:  ROLLBACK-SENTINEL
+CONTEXT:  PL/pgSQL function inline_code_block line 194 at RAISE
 == apply 0253 down
 == re-apply 0253 (up again)
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:159: NOTICE:  trigger "evaluation_suites_facts_immutable_trg" for relation "evaluation_suites" does not exist, skipping
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:225: NOTICE:  trigger "evaluation_items_index_append_only_trg" for relation "evaluation_items_index" does not exist, skipping
-psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:339: NOTICE:  trigger "contamination_checks_append_only_trg" for relation "contamination_checks" does not exist, skipping
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:163: NOTICE:  trigger "evaluation_suites_facts_immutable_trg" for relation "evaluation_suites" does not exist, skipping
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:234: NOTICE:  trigger "evaluation_items_index_append_only_trg" for relation "evaluation_items_index" does not exist, skipping
+psql:/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/db/drizzle/0253_evaluation_registry.sql:356: NOTICE:  trigger "contamination_checks_append_only_trg" for relation "contamination_checks" does not exist, skipping
 == compare
 S0==S2 (down removes exactly what up added): PASS
 S1==S3 (up after down repeats): PASS
@@ -68,6 +71,6 @@ S1==S3 (up after down repeats): PASS
 > ALTER TABLE ONLY public.holdout_authorship
 == objects touched by 0253 down that were not added by 0253 up (must be none):
 4359060d4c674d2fd831d87e7eda77a82068d133a15b640b9b7955f5f3b52732  /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/mig-cc22/S0.sql
-c16692f6cda3df260e8a122eb1979c470ffd86b5145ca08de4512e6b20836de2  /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/mig-cc22/S1.sql
+54b88ab330cc54135bb9a922a6930605889b649687b5cf49d433827273a8ac25  /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/mig-cc22/S1.sql
 4359060d4c674d2fd831d87e7eda77a82068d133a15b640b9b7955f5f3b52732  /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/mig-cc22/S2.sql
-c16692f6cda3df260e8a122eb1979c470ffd86b5145ca08de4512e6b20836de2  /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/mig-cc22/S3.sql
+54b88ab330cc54135bb9a922a6930605889b649687b5cf49d433827273a8ac25  /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/mig-cc22/S3.sql

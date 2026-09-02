@@ -1,18 +1,23 @@
 {
   "database": "aivo_cc22_evalreg (throwaway; dropped at the end)",
   "downRemovesExactlyWhatUpAdded": true,
-  "generatedAtUtc": "2026-09-02T02:12:35Z",
+  "generatedAtUtc": "2026-09-02T02:54:48Z",
   "journalAware": "the full drizzle journal (0253 included) is applied first; S0 is taken after 0253's DOWN file, so S0 is exactly the journaled schema minus 0253",
-  "note": "migration 0253 was not changed in the review-fix passes; the cycle log is the one recorded at the committed migration",
+  "newPlantedDefects": [
+    "9b: evaluation_items_index row without fingerprint_key_id (NOT NULL)",
+    "9c: fingerprint_key_id of another key family (AIVO_EVALUATION_SUITE_KEY_V1) refused by CHECK",
+    "12c: holdout_authorship record with a non-fingerprint key id ('plain') refused by CHECK"
+  ],
+  "note": "migration 0253 was AMENDED in review-fix pass 3 (fingerprint_key_id NOT NULL + key-id CHECK on evaluation_items_index and holdout_authorship; normalized_sha256 on holdout_authorship) \u2014 it is journaled but pre-merge and applied to no environment; the cycle was re-run at the amended migration (S1/S3 digests differ from the pass-1 run for that reason; S0/S2 are unchanged)",
   "outcome": "PASS",
   "plantedDefects": "docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql",
-  "plantedDefectsRefused": 15,
+  "plantedDefectsRefused": 18,
   "script": "docs/aivo-model-program/evidence/cc-22/migration-cycle.sh",
   "snapshotDigests": {
     "S0.sql": "4359060d4c674d2fd831d87e7eda77a82068d133a15b640b9b7955f5f3b52732",
-    "S1.sql": "c16692f6cda3df260e8a122eb1979c470ffd86b5145ca08de4512e6b20836de2",
+    "S1.sql": "54b88ab330cc54135bb9a922a6930605889b649687b5cf49d433827273a8ac25",
     "S2.sql": "4359060d4c674d2fd831d87e7eda77a82068d133a15b640b9b7955f5f3b52732",
-    "S3.sql": "c16692f6cda3df260e8a122eb1979c470ffd86b5145ca08de4512e6b20836de2"
+    "S3.sql": "54b88ab330cc54135bb9a922a6930605889b649687b5cf49d433827273a8ac25"
   },
   "upAfterDownRepeats": true
 }

@@ -1,0 +1,24 @@
+{
+  "assignments": {
+    "sft_example-0000": "train",
+    "sft_example-0001": "validation",
+    "sft_example-0002": "train",
+    "sft_example-0003": "train",
+    "sft_example-0004": "validation",
+    "sft_example-0005": "train"
+  },
+  "components": 3,
+  "counts": {
+    "train": 4,
+    "validation": 2
+  },
+  "evalComponents": 1,
+  "groupFields": [
+    "sourceDocumentId",
+    "templateFamily",
+    "skillFamily",
+    "learnerSurrogate",
+    "tenantSurrogate"
+  ],
+  "scheme": "grouped"
+}

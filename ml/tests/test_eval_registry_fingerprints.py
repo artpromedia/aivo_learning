@@ -351,6 +351,13 @@ def test_tokeniser_is_unicode_aware_and_folds_marks_digits_and_format_characters
     assert tokens("연필 15자루를") == ["연필", "15", "자루를"]
     assert tokens("zero\u200bwidth María \ufeff3rd H2O") == ["zerowidth", "maria", "3rd", "h2o"]
     assert tokens("\uff11\uff12 \u00b2 \u00bd") == ["12", "2", "1", "2"]
+    # HTML character references are unescaped before hashing: an
+    # entity-encoded copy (&nbsp; between words, &#52;&#56; for 48) is the item.
+    assert tokens("48&nbsp;clips &amp; 24") == ["48", "clips", "24"]
+    assert exact_sha256("Tom &amp; Jerry") == exact_sha256("Tom & Jerry")
+    assert exact_sha256("&#52;&#56; clips") == exact_sha256("48 clips")
+    assert normalized_sha256("sold&nbsp;48&nbsp;clips") == normalized_sha256("sold 48 clips")
+    assert exact_sha256("AT&T") == exact_sha256("AT&T")  # not a reference: unchanged
     # Format characters never make a "different" item; accents stay in the
     # exact hash (identity) but not in the normalized one (recognition).
     assert exact_sha256("a\u200bb") == exact_sha256("ab")
@@ -373,10 +380,10 @@ def test_tokeniser_is_unicode_aware_and_folds_marks_digits_and_format_characters
 
 def test_index_of_another_tokeniser_version_is_refused():
     doc = FingerprintIndex.from_items([("a", ITEM)], key=KEY).to_dict()
-    assert doc["indexVersion"] == INDEX_VERSION == 3
-    assert doc["params"]["tokeniser"].startswith("unicode-words/1")
+    assert doc["indexVersion"] == INDEX_VERSION == 4
+    assert doc["params"]["tokeniser"].startswith("unicode-words/2")
     with pytest.raises(ValueError, match="version"):
-        FingerprintIndex.from_dict({**doc, "indexVersion": 2})
+        FingerprintIndex.from_dict({**doc, "indexVersion": 3})
     with pytest.raises(ValueError, match="version"):
         FingerprintIndex.from_dict({k: v for k, v in doc.items() if k != "indexVersion"})
 

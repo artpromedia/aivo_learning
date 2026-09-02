@@ -934,6 +934,44 @@
         "CC-08"
       ],
       "rollbackImpact": "None by this audit."
+    },
+    {
+      "gapId": "P1-DATASET-RELEASE-FAMILIES",
+      "title": "No family-separated, gated, signed, receipt-bound, seedable dataset release path (reference / training / KT-policy / evaluation confusable)",
+      "severity": "P1",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "ml/src/aivo_ml/corpus/release_families.py",
+        "ml/src/aivo_ml/corpus/release_gates.py",
+        "ml/src/aivo_ml/corpus/bill_of_data.py",
+        "ml/src/aivo_ml/corpus/seeding.py",
+        "ml/src/aivo_ml/corpus/restore.py",
+        "ml/scripts/release_dataset.py",
+        "ml/scripts/seed_canonical_stores.py",
+        "packages/db/drizzle/0256_dataset_release_families.sql",
+        "services/model-serving-svc/src/model_serving_svc/routes/dataset_releases.py"
+      ],
+      "evidence": [
+        "docs/aivo-model-program/evidence/cc-28/verification.md",
+        "docs/aivo-model-program/evidence/cc-28/migration/migration-cycle.json"
+      ],
+      "acceptanceCriteria": [
+        "Every released shard verifies to its manifest and signed receipt, and the registry holds only what the receipt binds (PASS on fixture)",
+        "Required gates carry real nonzero measurements; not_run blocks (PASS on fixture)",
+        "Reference/training/KT-policy/evaluation data not confusable by API or storage identity, including the rollback surface: a rollback target is bound to the release's own family and dataset (PASS)",
+        "Seed/rollback/revocation/deletion/restore proven end to end; deleted or revoked releases never re-enter service; the release clock is recorded and an override needs the store's dev posture (PASS on fixture; real registry + object store BLOCKED_REAL_ENV)",
+        "Bill of data, attribution bundle, dataset card, known limitations (incl. the shared-key approval limitation), excluded-source ledger bound into the signed manifest/receipt (PASS on fixture)",
+        "A production-scale release requires an approved corpus (HOLD)"
+      ],
+      "dependencies": [
+        "CC-11",
+        "CC-22",
+        "CC-24",
+        "CC-25",
+        "CC-27"
+      ],
+      "rollbackImpact": "additive modules and delimited sections; down/0256 proven S0==S2 on a fresh chain; no data or traffic change"
     }
   ],
   "confirmedHolds": [

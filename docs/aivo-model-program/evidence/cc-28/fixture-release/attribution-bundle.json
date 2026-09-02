@@ -1,0 +1,23 @@
+{
+  "attributionBundleKind": "aivo.attribution-bundle/1",
+  "attributions": [
+    {
+      "attributionRequired": true,
+      "attributionText": "Fixture OER A, CC BY 4.0",
+      "authority": "Fixture authority fx-rel-oer-lessons-a",
+      "licenceIdentifier": "CC-BY-4.0",
+      "licenceUrl": "https://creativecommons.org/licenses/by/4.0/",
+      "rightsOwner": "Fixture owner fx-rel-oer-lessons-a",
+      "sourceCardId": "fx-rel-oer-lessons-a",
+      "sourceCardVersion": "2026-01",
+      "sourceUrl": "https://fixture.example.invalid/fx-rel-oer-lessons-a"
+    }
+  ],
+  "corpusManifestDigest": "sha256:e794a0b684b71b77fb7fe5d57dfbb984bafcd537cc5fcc38555142409ae87204",
+  "datasetManifestDigest": "sha256:d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f",
+  "datasetReceiptDigest": "sha256:dc26d70cc3e7fe872f35ae0682bef837ac38c6c4cacb52ce115952769ce34ab8",
+  "note": "attribution strings are the licences' own required notices; a source whose licence requires attribution but records no text is a release blocker upstream (source-card validation)",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "reportsDigest": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+  "shareAlike": []
+}

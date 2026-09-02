@@ -40,7 +40,7 @@ echo "== apply 0253 (up)"
 psql $URL -q -v ON_ERROR_STOP=1 -f $UP
 snapshot $URL > $OUT/S1.sql
 echo "== planted defects (each must be REFUSED)"
-psql $URL -q -v ON_ERROR_STOP=1 -f $ROOT/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql > $OUT/planted.log 2>&1 || true; grep -q "planted defects refused: 15" $OUT/planted.log || { echo "PLANTED DEFECT RUN FAILED"; cat $OUT/planted.log; exit 1; }
+psql $URL -q -v ON_ERROR_STOP=1 -f $ROOT/docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql > $OUT/planted.log 2>&1 || true; grep -q "planted defects refused: 18" $OUT/planted.log || { echo "PLANTED DEFECT RUN FAILED"; cat $OUT/planted.log; exit 1; }
 cat $OUT/planted.log
 echo "== apply 0253 down"
 psql $URL -q -v ON_ERROR_STOP=1 -f $DOWN

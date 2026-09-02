@@ -14,7 +14,7 @@
   ],
   "environment": "with the synthetic fingerprint key",
   "exitCode": 1,
-  "note": "a hook against a hash-only index: embeddingGate NOT_APPLICABLE / no-vectors-in-index \u2014 said, not implied",
+  "note": "a hook against a hash-only index: embeddingGate not-applied / no-vectors-in-index, readiness NOT_APPLICABLE \u2014 said, not implied",
   "stderr": "",
   "stdout": {
     "blockedDocuments": [
@@ -24,7 +24,8 @@
     "command": "check-release",
     "documentsScanned": 3,
     "embeddingComparisons": 0,
-    "embeddingGate": "NOT_APPLICABLE",
+    "embeddingGate": "not-applied",
+    "embeddingGateReadiness": "NOT_APPLICABLE",
     "embeddingGateReason": "no-vectors-in-index",
     "embeddingHook": "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)",
     "fingerprintKeyIds": [
@@ -46,7 +47,7 @@
         "documentId": "leak",
         "fingerprintId": "syn-1",
         "kind": "minhash",
-        "score": 0.875
+        "score": 0.9141
       },
       {
         "documentId": "leak",
@@ -79,13 +80,17 @@
         "score": 1.0
       }
     ],
-    "indexDigest": "sha256:292a5a32155c9bb21cbb1c950bcc4f8b16ceaf997656ce62071fbe0498b4b833",
+    "indexDigest": "sha256:dbcab875ac905e7aeed3ca8cf24337703c8a99acf04b1c6c269b392f401dc525",
     "indexDigests": [
-      "sha256:292a5a32155c9bb21cbb1c950bcc4f8b16ceaf997656ce62071fbe0498b4b833"
+      "sha256:dbcab875ac905e7aeed3ca8cf24337703c8a99acf04b1c6c269b392f401dc525"
     ],
-    "method": "aivo-contamination-firewall/3",
+    "method": "aivo-contamination-firewall/4",
     "outcome": "blocked",
-    "reportDigest": "sha256:f264a9507d341e12a21b8046052f4da6876d1095a13e94743b8a99454d4c5a00",
+    "registeredIndexScreen": null,
+    "registeredIndexScreenReadiness": null,
+    "registeredIndexScreenReason": null,
+    "registryIndexIds": [],
+    "reportDigest": "sha256:32c47b9d027acc46c05ef8bfc782c1c63c557d1311e93d22aabc0edb598b98b3",
     "signalCoverage": {
       "answerOnly": 1,
       "canaryTokens": 0,

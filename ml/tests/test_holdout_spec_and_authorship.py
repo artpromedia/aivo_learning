@@ -397,6 +397,35 @@ def test_a_record_must_name_the_key_its_hashes_were_computed_under():
     assert _record().to_dict()["fingerprintKeyId"] == "AIVO_EVALUATION_FINGERPRINT_KEY_V1"
 
 
+def test_migration_0253_carries_the_keyed_hash_rule_of_the_record():
+    """The DB registry can hold what the record enforces: every hash row
+    names the fingerprint key it is keyed under (CHECK on the key-id
+    shape, on BOTH tables) and ``holdout_authorship`` carries the
+    normalized hash too — a row of unkeyed, brute-forceable hashes is
+    refused by the database, not only by ``authorship_blockers``."""
+    repo = Path(__file__).resolve().parents[2]
+    sql = (repo / "packages/db/drizzle/0253_evaluation_registry.sql").read_text(encoding="utf-8")
+    ts = (repo / "packages/db/src/schema/model-program.ts").read_text(encoding="utf-8")
+    assert sql.count('"fingerprint_key_id" varchar(48) NOT NULL') == 2
+    assert sql.count("'^AIVO_EVALUATION_FINGERPRINT_KEY_V[0-9]+$'") == 2
+    for table in ("evaluation_items_index", "holdout_authorship"):
+        assert f'CONSTRAINT "{table}_fingerprint_key_id_ck"' in sql
+    assert sql.count('"normalized_sha256" char(64) NOT NULL') == 2
+    assert 'CONSTRAINT "holdout_authorship_normalized_sha256_ck"' in sql
+    assert (
+        ts.count('fingerprintKeyId: varchar("fingerprint_key_id", { length: 48 }).notNull()') == 2
+    )
+    assert ts.count('normalizedSha256: char("normalized_sha256", { length: 64 }).notNull()') == 2
+    # The CHECK is the record's own rule.
+    assert FingerprintKey.valid_id("AIVO_EVALUATION_FINGERPRINT_KEY_V1")
+    assert not FingerprintKey.valid_id("AIVO_EVALUATION_SUITE_KEY_V1")
+    assert not FingerprintKey.valid_id("plain")
+    # Every hash / key / storage field of the record has a column.
+    holdout_table = sql.split('CREATE TABLE IF NOT EXISTS "holdout_authorship"')[1]
+    for column in ("fingerprint_key_id", "exact_sha256", "normalized_sha256", "store_key"):
+        assert f'"{column}"' in holdout_table
+
+
 def test_holdout_store_writes_only_to_the_evaluation_store_and_returns_hashes(tmp_path):
     store = LocalEvaluationStore(tmp_path / "eval-store")
     with pytest.raises(TypeError):

@@ -23,14 +23,14 @@
     "embeddingHook": "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)",
     "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
     "fingerprints": 2,
-    "indexDigest": "sha256:292a5a32155c9bb21cbb1c950bcc4f8b16ceaf997656ce62071fbe0498b4b833",
+    "indexDigest": "sha256:dbcab875ac905e7aeed3ca8cf24337703c8a99acf04b1c6c269b392f401dc525",
     "issues": [],
-    "out": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc22fix/synthetic-index-hashonly.json",
+    "out": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc22fix3/synthetic-index-hashonly.json",
     "outcome": "written",
     "sourceFamily": "",
     "sourceFamilyRules": {},
     "vectorFingerprints": 1,
     "vectorsNote": "vectors written to the evaluation store only; pass the store object as --index with the same --embedding-hook to apply the embedding gate",
-    "vectorsStoreKey": "evaluation/fingerprints/synthetic-fixture/95c2a9ef9726a51477d61383535469f17543ae852780a8e46f549f0d21170936.json"
+    "vectorsStoreKey": "evaluation/fingerprints/synthetic-fixture/69c00e94a41defd60c06a52d705ccf4cf0177d62c5f36583f762b0b228803946.json"
   }
 }

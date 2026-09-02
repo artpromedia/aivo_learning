@@ -6,17 +6,24 @@ Given a :class:`~aivo_ml.evals.fingerprints.FingerprintIndex` (hashes only)
 it scans documents and prompt payloads for FIVE independent leak signals
 and blocks on any of them:
 
-  exact / normalized   — byte-exact or reformatted copies;
+  exact / normalized   — byte-exact, reformatted or HTML-entity-encoded
+                         copies;
   n-gram containment   — word 13-grams (test-answer leakage inside a longer
                          document), plus word 3-gram containment and MinHash
-                         Jaccard over sentence windows for paraphrases;
+                         Jaccard over sentence windows for paraphrases; the
+                         13-gram signal is ALSO measured over the union of
+                         every document's matched 13-grams, so an item
+                         split across two chunks / two prompt strings is
+                         still found (``ngram_corpus``);
   embedding cosine     — when a hook is supplied at gate time AND the
                          index carries vectors computed by the SAME hook;
                          whether it ran is stated on the report
-                         (``embeddingGate`` applied / partial /
-                         NOT_APPLICABLE + reason), never implied by a hook
-                         name; a different hook or dimensionality is a
-                         refusal (:class:`EmbeddingHookMismatch`);
+                         (``embeddingGate`` applied /
+                         applied-on-some-indexes / not-applied + reason,
+                         and ``embeddingGateReadiness`` PASS / HOLD /
+                         NOT_APPLICABLE), never implied by a hook name; a
+                         different hook or dimensionality is a refusal
+                         (:class:`EmbeddingHookMismatch`);
   template family      — the item with numbers and names abstracted away:
                          a resampled template is still the eval item;
   skeleton             — the ordered numbers and proper nouns, which a
@@ -33,7 +40,14 @@ Reports name fingerprint ids, document ids, kinds and scores — never text —
 and carry ``signalCoverage``: how many fingerprints each signal could fire
 on (a non-English item has no template; a two-number item has no
 identifying skeleton; a hash-only index has no vectors), so "clean" never
-overstates what was compared.
+overstates what was compared. Gate MECHANICS (``applied`` / ``not-applied``
+…) and gate READINESS (``PASS`` / ``HOLD`` / ``NOT_APPLICABLE`` /
+``BLOCKED_REAL_ENV``) are two separate fields with disjoint vocabularies,
+so a reader never mistakes one for the other. A release-gate report also
+states whether the REGISTERED evaluation index (public benchmarks, private
+holdouts, canaries) was screened at all (``registeredIndexScreen``): the
+committed registry names which indexes exist, and a training release that
+was not screened against them is refused — "we did not check" never passes.
 
 Every document signal is computed under the index's :class:`FingerprintKey`
 (the same keyed hashes the index carries). A *sealed* index — keyed, key
@@ -52,12 +66,13 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
 from aivo_ml.evals.fingerprints import (
     ANSWER_SHORT_TOKENS,
+    HASHED_EMBEDDING_HOOK_ID,
     NGRAM_WIDTH,
     PARAPHRASE_NGRAM_WIDTH,
     TEMPLATE_NGRAM_WIDTH,
@@ -84,6 +99,7 @@ HIT_KINDS: tuple[str, ...] = (
     "exact",
     "normalized",
     "ngram",
+    "ngram_corpus",
     "paraphrase",
     "minhash",
     "embedding",
@@ -100,7 +116,71 @@ HIT_KINDS: tuple[str, ...] = (
 _SENTENCE_SPLIT_RE = re.compile(
     r"(?<=[.!?])\s+|(?<=[\u3002\uff01\uff1f\u061f\u0964\u0965])\s*|\s+(?=[\u00bf\u00a1])|\n+"
 )
-EMBEDDING_GATE_STATES: tuple[str, ...] = ("applied", "partial", "NOT_APPLICABLE")
+#: Gate MECHANICS vocabulary — what actually ran. Deliberately disjoint
+#: from the readiness vocabulary (:data:`GATE_READINESS`), which every
+#: report carries in its own field.
+EMBEDDING_GATE_STATES: tuple[str, ...] = ("applied", "applied-on-some-indexes", "not-applied")
+REGISTERED_INDEX_SCREEN_STATES: tuple[str, ...] = ("applied", "not-applied")
+#: The shared contract's readiness words, as a gate reading may quote them.
+GATE_READINESS: tuple[str, ...] = ("PASS", "HOLD", "NOT_APPLICABLE", "BLOCKED_REAL_ENV")
+#: Report shape / signal set version (4: ngram_corpus, registered-index
+#: screen, readiness fields, HTML references unescaped upstream).
+FIREWALL_METHOD = "aivo-contamination-firewall/4"
+
+
+def embedding_gate_readiness(gate: str, hook_id: str | None) -> str:
+    """Readiness of the embedding gate for a report: ``NOT_APPLICABLE`` when
+    it did not run; ``HOLD`` when it ran only on some indexes or with the
+    shipped LEXICAL fallback (a real semantic encoder is still owed);
+    ``PASS`` only when it ran on every index with a non-fallback encoder."""
+    if gate == "not-applied":
+        return "NOT_APPLICABLE"
+    if gate == "applied-on-some-indexes" or hook_id == HASHED_EMBEDDING_HOOK_ID:
+        return "HOLD"
+    return "PASS"
+
+
+def registered_index_screen_state(
+    *,
+    supplied: bool,
+    screened: bool,
+    registered_ids: Sequence[str],
+    key_id: str | None = None,
+) -> tuple[str, str, str]:
+    """``(state, reason, readiness)`` of the registered-index screen for a
+    release-gate report — stated on every report, never implied.
+
+    ``registered_ids`` are the fingerprint indexes the committed registry
+    REGISTERS (admitted benchmarks, released holdout sets). A screen that
+    ran is ``applied`` / ``PASS``; a supplied index whose key is absent is
+    ``not-applied`` / ``BLOCKED_REAL_ENV``; no index supplied while the
+    registry names some is ``not-applied`` / ``HOLD`` (the release gate
+    refuses a training release in that state); no index supplied and
+    nothing registered yet is ``not-applied`` / ``NOT_APPLICABLE`` — there
+    is nothing to screen against, and the report says so with the ids.
+    """
+    names = ", ".join(registered_ids) if registered_ids else "none"
+    if supplied and screened:
+        return "applied", f"registered evaluation index screened (registry names: {names})", "PASS"
+    if supplied:
+        return (
+            "not-applied",
+            f"fingerprint-key-unavailable:{key_id} (registry names: {names})",
+            "BLOCKED_REAL_ENV",
+        )
+    if registered_ids:
+        return (
+            "not-applied",
+            "no-registered-evaluation-index-supplied; the registry names "
+            f"{len(registered_ids)} registered index(es): {names}",
+            "HOLD",
+        )
+    return (
+        "not-applied",
+        "no-registered-evaluation-index-supplied; the registry names no registered "
+        "fingerprint index yet (no admitted benchmark, no released holdout set)",
+        "NOT_APPLICABLE",
+    )
 
 
 class EmbeddingHookMismatch(ValueError):
@@ -252,15 +332,23 @@ class FirewallReport:
     index_digests: list[str] = field(default_factory=list)
     fingerprint_key_ids: list[str | None] = field(default_factory=list)
     #: Whether embedding screening actually ran: ``applied`` (a hook was
-    #: supplied AND the index carries vectors), ``partial`` (a merged
-    #: report — some indexes only) or ``NOT_APPLICABLE``, with the reason.
-    #: A hook name alone never implies the gate ran.
-    embedding_gate: str = "NOT_APPLICABLE"
+    #: supplied AND the index carries vectors), ``applied-on-some-indexes``
+    #: (a merged report) or ``not-applied``, with the reason. A hook name
+    #: alone never implies the gate ran; readiness is derived separately.
+    embedding_gate: str = "not-applied"
     embedding_gate_reason: str | None = "no-embedding-hook-and-no-vectors"
     #: (document x vector-bearing fingerprint) cosine comparisons made.
     embedding_comparisons: int = 0
     #: How many fingerprints each signal could fire on (:func:`signal_coverage`).
     signal_coverage: dict[str, int] = field(default_factory=dict)
+    #: Whether the REGISTERED evaluation index was screened — set by the
+    #: release gate (:func:`registered_index_screen_state`); a single-index
+    #: scan leaves it ``None`` (the caller knows which index it scanned).
+    registered_index_screen: str | None = None
+    registered_index_screen_reason: str | None = None
+    registered_index_screen_readiness: str | None = None
+    #: The indexes the committed registry names (ids, never content).
+    registry_index_ids: list[str] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not self.index_digests:
@@ -289,7 +377,7 @@ class FirewallReport:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "method": "aivo-contamination-firewall/3",
+            "method": FIREWALL_METHOD,
             "indexDigest": self.index_digest,
             "indexDigests": list(self.index_digests),
             "fingerprintKeyIds": list(self.fingerprint_key_ids),
@@ -298,8 +386,15 @@ class FirewallReport:
             "embeddingHook": self.embedding_hook,
             "embeddingGate": self.embedding_gate,
             "embeddingGateReason": self.embedding_gate_reason,
+            "embeddingGateReadiness": embedding_gate_readiness(
+                self.embedding_gate, self.embedding_hook
+            ),
             "embeddingComparisons": self.embedding_comparisons,
             "signalCoverage": dict(sorted(self.signal_coverage.items())),
+            "registeredIndexScreen": self.registered_index_screen,
+            "registeredIndexScreenReason": self.registered_index_screen_reason,
+            "registeredIndexScreenReadiness": self.registered_index_screen_readiness,
+            "registryIndexIds": list(self.registry_index_ids),
             "documentsScanned": self.documents_scanned,
             "fingerprints": self.fingerprints,
             "outcome": "clean" if self.is_clean else "blocked",
@@ -351,10 +446,10 @@ def merge_firewall_reports(
     if applied == len(reports):
         gate, reason = "applied", None
     elif applied:
-        gate = "partial"
+        gate = "applied-on-some-indexes"
         reason = f"applied on {applied} of {len(reports)} index(es); {reasons}"
     else:
-        gate, reason = "NOT_APPLICABLE", reasons or None
+        gate, reason = "not-applied", reasons or None
     coverage: dict[str, int] = {}
     for report in reports:
         for name, count in report.signal_coverage.items():
@@ -623,6 +718,77 @@ def _scan_answer(
     return None
 
 
+def _prepare(
+    index: FingerprintIndex, text: str, embedding_hook: EmbeddingHook | None
+) -> _DocumentSignals:
+    """Document signals under the index's key; a sealed index (keyed, key
+    absent) is refused, never scanned partially."""
+    if index.sealed:
+        raise FingerprintKeyRequired(
+            f"fingerprint key {index.key_id} is not available (BLOCKED_REAL_ENV): the index "
+            "cannot be scanned against; bind the key first"
+        )
+    return _DocumentSignals(text, embedding_hook, index.key)
+
+
+#: Per fingerprint ANCHORED in a document (it shares at least one verbatim
+#: 13-gram with it): the shared 13-grams and the shared 3-grams.
+_Anchored = dict[str, tuple[set[int], set[int]]]
+
+
+def _matched_shingles(index: FingerprintIndex, signals: _DocumentSignals) -> _Anchored:
+    """The per-document raw material of the corpus-level signal: for every
+    fingerprint this document shares a verbatim 13-gram with, the shared
+    13-grams (the anchors) and the shared 3-grams (its share of the item)."""
+    anchors: dict[str, set[int]] = {}
+    for h in signals.shingles:
+        for fp_id in index.shingle_index.get(h, ()):
+            anchors.setdefault(fp_id, set()).add(h)
+    matched: _Anchored = {}
+    for fp_id, shared in anchors.items():
+        fp = index.get(fp_id)
+        matched[fp_id] = (shared, {h for h in fp.paraphrase_shingles if h in signals.paraphrase})
+    return matched
+
+
+def corpus_ngram_hits(
+    index: FingerprintIndex,
+    per_document: Mapping[str, _Anchored],
+    thresholds: FirewallThresholds = DEFAULT_THRESHOLDS,
+) -> list[FirewallHit]:
+    """An item split across documents — a corpus chunked at item boundaries,
+    a prompt that carries half an item per message — evades per-document
+    containment. Here the documents that each hold a verbatim 13-gram of
+    the item (its *anchored* chunks) are read together: the item's 3-gram
+    containment over their UNION is what a model would see. When at least
+    two documents anchor the item and the union reaches
+    ``paraphrase_containment``, every contributing document gets an
+    ``ngram_corpus`` hit with the corpus score (a single document's share
+    is the ordinary ``ngram`` / ``paraphrase`` signal). Anchoring on a
+    verbatim 13-gram keeps a corpus-wide 3-gram union from matching common
+    phrases everywhere; a chunk shorter than 13 words cannot anchor — a
+    stated limit, not a silent one."""
+    union: dict[str, set[int]] = {}
+    contributors: dict[str, set[str]] = {}
+    for document_id, matched in per_document.items():
+        for fp_id, (shared, trigrams) in matched.items():
+            if shared:
+                union.setdefault(fp_id, set()).update(trigrams)
+                contributors.setdefault(fp_id, set()).add(document_id)
+    hits: list[FirewallHit] = []
+    for fp_id in sorted(union):
+        if len(contributors[fp_id]) < 2:
+            continue
+        fp = index.get(fp_id)
+        if fp.kind in ("answer", "canary") or not fp.paraphrase_shingles:
+            continue
+        score = len(union[fp_id]) / len(set(fp.paraphrase_shingles))
+        if score >= thresholds.paraphrase_containment:
+            for document_id in sorted(contributors[fp_id]):
+                hits.append(FirewallHit(fp_id, document_id, "ngram_corpus", score))
+    return hits
+
+
 def scan_document(
     index: FingerprintIndex,
     document_id: str,
@@ -634,13 +800,21 @@ def scan_document(
     """Every leak signal one document raises against the index. A sealed
     index (keyed, key absent) is refused, never scanned partially; a
     gate-time hook that is not the index's hook is refused too."""
-    if index.sealed:
-        raise FingerprintKeyRequired(
-            f"fingerprint key {index.key_id} is not available (BLOCKED_REAL_ENV): the index "
-            "cannot be scanned against; bind the key first"
-        )
+    signals = _prepare(index, text, embedding_hook)
+    return _scan_prepared(
+        index, document_id, signals, thresholds, embedding_hook, embedding_hook_id
+    )
+
+
+def _scan_prepared(
+    index: FingerprintIndex,
+    document_id: str,
+    signals: _DocumentSignals,
+    thresholds: FirewallThresholds,
+    embedding_hook: EmbeddingHook | None,
+    embedding_hook_id: str | None,
+) -> list[FirewallHit]:
     hook_id = embedding_hook_id_for(embedding_hook, embedding_hook_id)
-    signals = _DocumentSignals(text, embedding_hook, index.key)
     hits: list[FirewallHit] = []
     for fp_id in index.by_exact.get(signals.exact, ()):
         hits.append(FirewallHit(fp_id, document_id, "exact", 1.0))
@@ -681,23 +855,16 @@ def check_documents(
 
     The embedding gate is ``applied`` only when a hook is supplied AND the
     index carries vectors (computed by that same hook); otherwise the
-    report says ``NOT_APPLICABLE`` and why — a hash-only index cannot be
+    report says ``not-applied`` and why — a hash-only index cannot be
     compared by embedding however good the hook, and a stored vector
-    cannot be compared without a hook at gate time.
+    cannot be compared without a hook at gate time. The 13-gram signal is
+    also measured over the corpus-wide union (:func:`corpus_ngram_hits`).
     """
     problems = thresholds.validate()
     if problems:
         raise ValueError("invalid firewall thresholds: " + "; ".join(problems))
     hook_id = embedding_hook_id_for(embedding_hook, embedding_hook_id)
-    vectors = index.vector_count
-    if hook_id is not None and vectors:
-        gate, reason = "applied", None
-    elif vectors:
-        gate, reason = "NOT_APPLICABLE", "no-embedding-hook-at-gate-time"
-    elif hook_id is not None:
-        gate, reason = "NOT_APPLICABLE", "no-vectors-in-index"
-    else:
-        gate, reason = "NOT_APPLICABLE", "no-embedding-hook-and-no-vectors"
+    gate, reason = _embedding_gate_state(index, hook_id)
     report = FirewallReport(
         index_digest=index.digest(),
         thresholds=thresholds,
@@ -709,16 +876,36 @@ def check_documents(
         signal_coverage=signal_coverage(index, thresholds),
     )
     blocked: set[str] = set()
+    per_document: dict[str, _Anchored] = {}
     for document_id, text in documents:
         report.documents_scanned += 1
-        hits = scan_document(index, document_id, text, thresholds, embedding_hook, hook_id)
+        signals = _prepare(index, text, embedding_hook)
+        hits = _scan_prepared(index, document_id, signals, thresholds, embedding_hook, hook_id)
+        per_document[document_id] = _matched_shingles(index, signals)
         if gate == "applied":
-            report.embedding_comparisons += vectors
+            report.embedding_comparisons += index.vector_count
         if hits:
             blocked.add(document_id)
             report.hits.extend(hits)
+    # An item split across chunks: containment over the corpus-wide union.
+    for hit in corpus_ngram_hits(index, per_document, thresholds):
+        blocked.add(hit.document_id)
+        report.hits.append(hit)
     report.blocked_document_ids = sorted(blocked)
     return report
+
+
+def _embedding_gate_state(index: FingerprintIndex, hook_id: str | None) -> tuple[str, str | None]:
+    """Whether the embedding gate can run on ``index`` with ``hook_id`` at
+    gate time — mechanics only (:data:`EMBEDDING_GATE_STATES`) + reason."""
+    vectors = index.vector_count
+    if hook_id is not None and vectors:
+        return "applied", None
+    if vectors:
+        return "not-applied", "no-embedding-hook-at-gate-time"
+    if hook_id is not None:
+        return "not-applied", "no-vectors-in-index"
+    return "not-applied", "no-embedding-hook-and-no-vectors"
 
 
 # ── Prompt-payload firewall (synthetic generation) ──────────────────────
@@ -737,10 +924,22 @@ class EvaluationContentInPrompt(PermissionError):
 
 @dataclass
 class PromptFirewallVerdict:
+    """What the prompt firewall found — the record CC-27's generator keeps
+    in provenance, so it states (like a release report) which index and
+    key it scanned against, whether the embedding gate ran and why, its
+    readiness, and what each signal could fire on."""
+
     index_digest: str
     thresholds_digest: str
     strings_scanned: int = 0
     hits: list[FirewallHit] = field(default_factory=list)
+    fingerprint_key_id: str | None = None
+    fingerprints: int = 0
+    embedding_hook: str | None = None
+    embedding_gate: str = "not-applied"
+    embedding_gate_reason: str | None = "no-embedding-hook-and-no-vectors"
+    embedding_comparisons: int = 0
+    signal_coverage: dict[str, int] = field(default_factory=dict)
 
     @property
     def allowed(self) -> bool:
@@ -755,9 +954,20 @@ class PromptFirewallVerdict:
 
     def to_dict(self) -> dict[str, Any]:
         return {
+            "method": FIREWALL_METHOD,
             "allowed": self.allowed,
             "indexDigest": self.index_digest,
+            "fingerprintKeyId": self.fingerprint_key_id,
+            "fingerprints": self.fingerprints,
             "thresholdsDigest": self.thresholds_digest,
+            "embeddingHook": self.embedding_hook,
+            "embeddingGate": self.embedding_gate,
+            "embeddingGateReason": self.embedding_gate_reason,
+            "embeddingGateReadiness": embedding_gate_readiness(
+                self.embedding_gate, self.embedding_hook
+            ),
+            "embeddingComparisons": self.embedding_comparisons,
+            "signalCoverage": dict(sorted(self.signal_coverage.items())),
             "stringsScanned": self.strings_scanned,
             "hitCounts": self.hit_counts,
             "hits": [h.to_dict() for h in self.hits],
@@ -785,14 +995,38 @@ def check_prompt_payload(
     embedding_hook_id: str | None = None,
 ) -> PromptFirewallVerdict:
     """Scan every string in a (JSON-able) prompt payload — messages, system
-    prompts, tool results, few-shot examples — against the index."""
-    verdict = PromptFirewallVerdict(index.digest(), thresholds.digest())
+    prompts, tool results, few-shot examples — against the index; an item
+    split across two strings is found over their union (``ngram_corpus``).
+    The verdict states the embedding gate's state and readiness exactly as
+    a release report does."""
+    problems = thresholds.validate()
+    if problems:
+        raise ValueError("invalid firewall thresholds: " + "; ".join(problems))
     hook_id = embedding_hook_id_for(embedding_hook, embedding_hook_id)
+    gate, reason = _embedding_gate_state(index, hook_id)
+    verdict = PromptFirewallVerdict(
+        index.digest(),
+        thresholds.digest(),
+        fingerprint_key_id=index.key_id,
+        fingerprints=len(index),
+        embedding_hook=hook_id,
+        embedding_gate=gate,
+        embedding_gate_reason=reason,
+        signal_coverage=signal_coverage(index, thresholds),
+    )
+    per_string: dict[str, _Anchored] = {}
     for path, text in _payload_strings(payload):
         if not text.strip():
             continue
         verdict.strings_scanned += 1
-        verdict.hits.extend(scan_document(index, path, text, thresholds, embedding_hook, hook_id))
+        signals = _prepare(index, text, embedding_hook)
+        verdict.hits.extend(
+            _scan_prepared(index, path, signals, thresholds, embedding_hook, hook_id)
+        )
+        per_string[path] = _matched_shingles(index, signals)
+        if gate == "applied":
+            verdict.embedding_comparisons += index.vector_count
+    verdict.hits.extend(corpus_ngram_hits(index, per_string, thresholds))
     return verdict
 
 

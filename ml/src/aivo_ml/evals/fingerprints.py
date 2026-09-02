@@ -76,7 +76,9 @@ being lexical; a real encoder is plugged in by spec
 (:func:`resolve_embedding_hook`) and must be the SAME hook at fingerprint
 and gate time (:class:`~aivo_ml.evals.firewall.EmbeddingHookMismatch`).
 Whether the embedding gate ran is never implied: the firewall report says
-``applied`` / ``partial`` / ``NOT_APPLICABLE`` and why.
+``applied`` / ``applied-on-some-indexes`` / ``not-applied`` and why, with
+its readiness (``PASS`` / ``HOLD`` / ``NOT_APPLICABLE``) in a separate field.
+HTML character references are unescaped before hashing (``canonical_text``).
 
 Stdlib-only; deterministic across processes and platforms.
 """
@@ -85,6 +87,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import html
 import importlib
 import json
 import math
@@ -126,8 +129,9 @@ _FINGERPRINT_KEY_ENV_RE = re.compile(r"^AIVO_EVALUATION_FINGERPRINT_KEY_V(\d+)$"
 MIN_FINGERPRINT_KEY_BYTES = 16
 INDEX_KIND = "aivo-evaluation-fingerprint-index"
 #: Bumped whenever tokenisation changes: an index of another version is
-#: refused on load (hashes of the two are not comparable).
-INDEX_VERSION = 3
+#: refused on load (hashes of the two are not comparable). 4: HTML character
+#: references are unescaped before hashing (an entity-encoded copy is the item).
+INDEX_VERSION = 4
 
 #: Keys that would carry evaluation CONTENT. A serialized index, a registry
 #: manifest, a DB row or a scorecard may never contain any of them — the
@@ -320,8 +324,12 @@ def _strip_format(text: str) -> str:
 
 
 def canonical_text(text: str) -> str:
-    """NFC-normalised text with uniform quotes and no format characters;
-    the input of the exact hash (accents, case and script are kept)."""
+    """NFC-normalised text with uniform quotes, no format characters and
+    HTML character references unescaped (``&nbsp;`` / ``&#48;`` / ``&amp;``
+    — an entity-encoded copy of an item is the item); the input of the
+    exact hash (accents, case and script are kept)."""
+    if "&" in text:
+        text = html.unescape(text)
     return unicodedata.normalize("NFC", _strip_format(text)).translate(_QUOTES)
 
 
@@ -1450,8 +1458,8 @@ class FingerprintIndex:
             "indexKind": INDEX_KIND,
             "indexVersion": INDEX_VERSION,
             "params": {
-                "tokeniser": "unicode-words/1 (NFKD, marks+format chars dropped, digits ASCII, "
-                "unsegmented scripts per character)",
+                "tokeniser": "unicode-words/2 (HTML references unescaped, NFKD, marks+format "
+                "chars dropped, digits ASCII, unsegmented scripts per character)",
                 "ngramWidth": NGRAM_WIDTH,
                 "paraphraseNgramWidth": PARAPHRASE_NGRAM_WIDTH,
                 "templateNgramWidth": TEMPLATE_NGRAM_WIDTH,

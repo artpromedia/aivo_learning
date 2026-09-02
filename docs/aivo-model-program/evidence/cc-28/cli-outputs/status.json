@@ -1,0 +1,27 @@
+{
+  "outcome": "ok",
+  "releases": [
+    {
+      "approvalState": "approved",
+      "containsDeletedRecords": true,
+      "containsRevokedSource": true,
+      "family": "aivo_educore_sft",
+      "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+      "status": "deleted"
+    },
+    {
+      "approvalState": "approved",
+      "containsDeletedRecords": false,
+      "containsRevokedSource": false,
+      "family": "curriculum_reference_graph",
+      "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+      "status": "active"
+    }
+  ],
+  "store": {
+    "allowClockOverride": false,
+    "authoritative": false,
+    "kind": "local",
+    "ledgerDigest": "sha256:056311ba1e0c70c9e243076dec7b654ee20923ef8a8d4a5ac2043ecd487bae4f"
+  }
+}

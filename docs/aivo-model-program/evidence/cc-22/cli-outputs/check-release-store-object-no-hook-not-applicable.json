@@ -4,7 +4,7 @@
     "ml/scripts/eval_registry.py",
     "check-release",
     "--index",
-    "<scratch>/synthetic-eval-store/evaluation/fingerprints/synthetic-fixture/95c2a9ef9726a51477d61383535469f17543ae852780a8e46f549f0d21170936.json",
+    "<scratch>/synthetic-eval-store/evaluation/fingerprints/synthetic-fixture/69c00e94a41defd60c06a52d705ccf4cf0177d62c5f36583f762b0b228803946.json",
     "--documents",
     "<scratch>/synthetic-docs.jsonl",
     "--thresholds",
@@ -12,7 +12,7 @@
   ],
   "environment": "with the synthetic fingerprint key",
   "exitCode": 1,
-  "note": "the store object without a hook at gate time: embeddingGate NOT_APPLICABLE / no-embedding-hook-at-gate-time",
+  "note": "the store object without a hook at gate time: embeddingGate not-applied / no-embedding-hook-at-gate-time, readiness NOT_APPLICABLE",
   "stderr": "",
   "stdout": {
     "blockedDocuments": [
@@ -22,7 +22,8 @@
     "command": "check-release",
     "documentsScanned": 3,
     "embeddingComparisons": 0,
-    "embeddingGate": "NOT_APPLICABLE",
+    "embeddingGate": "not-applied",
+    "embeddingGateReadiness": "NOT_APPLICABLE",
     "embeddingGateReason": "no-embedding-hook-at-gate-time",
     "embeddingHook": null,
     "fingerprintKeyIds": [
@@ -44,7 +45,7 @@
         "documentId": "leak",
         "fingerprintId": "syn-1",
         "kind": "minhash",
-        "score": 0.875
+        "score": 0.9141
       },
       {
         "documentId": "leak",
@@ -77,13 +78,17 @@
         "score": 1.0
       }
     ],
-    "indexDigest": "sha256:292a5a32155c9bb21cbb1c950bcc4f8b16ceaf997656ce62071fbe0498b4b833",
+    "indexDigest": "sha256:dbcab875ac905e7aeed3ca8cf24337703c8a99acf04b1c6c269b392f401dc525",
     "indexDigests": [
-      "sha256:292a5a32155c9bb21cbb1c950bcc4f8b16ceaf997656ce62071fbe0498b4b833"
+      "sha256:dbcab875ac905e7aeed3ca8cf24337703c8a99acf04b1c6c269b392f401dc525"
     ],
-    "method": "aivo-contamination-firewall/3",
+    "method": "aivo-contamination-firewall/4",
     "outcome": "blocked",
-    "reportDigest": "sha256:749d5558857892b0c0b568cca9b9dafe3f0b1fb4404f4957138abae7f2720019",
+    "registeredIndexScreen": null,
+    "registeredIndexScreenReadiness": null,
+    "registeredIndexScreenReason": null,
+    "registryIndexIds": [],
+    "reportDigest": "sha256:efd23e88a3d1617ec1ab0d9b491badad7b9300e627e8a9b93c7eda655a5aa385",
     "signalCoverage": {
       "answerOnly": 1,
       "canaryTokens": 0,

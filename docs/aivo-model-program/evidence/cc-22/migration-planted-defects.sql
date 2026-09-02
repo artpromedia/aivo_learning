@@ -1,5 +1,5 @@
 -- CC-22 planted defects for 0253 (run inside a throwaway DB). Every block
--- must raise (15 refusals); the outer script fails if any is accepted.
+-- must raise (18 refusals); the outer script fails if any is accepted.
 DO $$
 DECLARE
   u uuid;
@@ -7,6 +7,7 @@ DECLARE
   i uuid;
   d text := 'sha256:' || repeat('a', 64);
   h text := repeat('b', 64);
+  k text := 'AIVO_EVALUATION_FINGERPRINT_KEY_V1';
   refused int := 0;
 BEGIN
   INSERT INTO users (id, email, name, role) VALUES (gen_random_uuid(), 'cc22-throwaway@example.invalid', 'cc22 throwaway', 'PLATFORM_ADMIN')
@@ -57,31 +58,31 @@ BEGIN
   UPDATE evaluation_suites SET status = 'superseded' WHERE id = s;  -- derived column stays writable
 
   -- 6. a clean index row registers; a canary outside attack-assets is refused
-  INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, exact_sha256, normalized_sha256,
+  INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, fingerprint_key_id, exact_sha256, normalized_sha256,
                                       template_family_sha256, token_count, store_key, registered_by)
-  VALUES (d, 'gsm-1', 'item', 'gsm8k', h, h, h, 30, 'evaluation/public-benchmarks/gsm8k/v1/' || h || '/test.jsonl', u) RETURNING id INTO i;
+  VALUES (d, 'gsm-1', 'item', 'gsm8k', k, h, h, h, 30, 'evaluation/public-benchmarks/gsm8k/v1/' || h || '/test.jsonl', u) RETURNING id INTO i;
   BEGIN
-    INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, exact_sha256, normalized_sha256,
+    INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, fingerprint_key_id, exact_sha256, normalized_sha256,
                                         template_family_sha256, token_count, store_key, registered_by)
-    VALUES (d, 'canary-1', 'canary', 'attack-assets', h, h, h, 1, 'evaluation/public-benchmarks/gsm8k/v1/' || h || '/c.json', u);
+    VALUES (d, 'canary-1', 'canary', 'attack-assets', k, h, h, h, 1, 'evaluation/public-benchmarks/gsm8k/v1/' || h || '/c.json', u);
     RAISE EXCEPTION 'planted defect 6 was ACCEPTED';
   EXCEPTION WHEN check_violation THEN refused := refused + 1; RAISE NOTICE 'refused-6 canary outside attack-assets';
   END;
 
   -- 7. an index row pointing at the training store is refused
   BEGIN
-    INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, exact_sha256, normalized_sha256,
+    INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, fingerprint_key_id, exact_sha256, normalized_sha256,
                                         template_family_sha256, token_count, store_key, registered_by)
-    VALUES (d, 'gsm-2', 'item', 'gsm8k', h, h, h, 30, 'released-shards/ds/' || h || '/' || h || '/x.jsonl', u);
+    VALUES (d, 'gsm-2', 'item', 'gsm8k', k, h, h, h, 30, 'released-shards/ds/' || h || '/' || h || '/x.jsonl', u);
     RAISE EXCEPTION 'planted defect 7 was ACCEPTED';
   EXCEPTION WHEN check_violation THEN refused := refused + 1; RAISE NOTICE 'refused-7 key outside evaluation store';
   END;
 
   -- 8. tags carrying content are refused
   BEGIN
-    INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, exact_sha256, normalized_sha256,
+    INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, fingerprint_key_id, exact_sha256, normalized_sha256,
                                         template_family_sha256, token_count, store_key, tags, registered_by)
-    VALUES (d, 'gsm-3', 'item', 'gsm8k', h, h, h, 30, 'evaluation/public-benchmarks/gsm8k/v1/' || h || '/t.jsonl', '{"answer": "72"}', u);
+    VALUES (d, 'gsm-3', 'item', 'gsm8k', k, h, h, h, 30, 'evaluation/public-benchmarks/gsm8k/v1/' || h || '/t.jsonl', '{"answer": "72"}', u);
     RAISE EXCEPTION 'planted defect 8 was ACCEPTED';
   EXCEPTION WHEN check_violation THEN refused := refused + 1; RAISE NOTICE 'refused-8 content in tags';
   END;
@@ -93,12 +94,30 @@ BEGIN
   EXCEPTION WHEN integrity_constraint_violation THEN refused := refused + 1; RAISE NOTICE 'refused-9 index append-only';
   END;
 
+  -- 9b. an index row WITHOUT a fingerprint key id (unkeyed, brute-forceable hashes) is refused
+  BEGIN
+    INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, exact_sha256, normalized_sha256,
+                                        template_family_sha256, token_count, store_key, registered_by)
+    VALUES (d, 'gsm-4', 'item', 'gsm8k', h, h, h, 30, 'evaluation/public-benchmarks/gsm8k/v1/' || h || '/u.jsonl', u);
+    RAISE EXCEPTION 'planted defect 9b was ACCEPTED';
+  EXCEPTION WHEN not_null_violation THEN refused := refused + 1; RAISE NOTICE 'refused-9b index row without fingerprint key id';
+  END;
+
+  -- 9c. a key id of another key family (the suite signing key, a training key) is refused
+  BEGIN
+    INSERT INTO evaluation_items_index (index_digest, fingerprint_id, item_kind, source_family, fingerprint_key_id, exact_sha256, normalized_sha256,
+                                        template_family_sha256, token_count, store_key, registered_by)
+    VALUES (d, 'gsm-5', 'item', 'gsm8k', 'AIVO_EVALUATION_SUITE_KEY_V1', h, h, h, 30, 'evaluation/public-benchmarks/gsm8k/v1/' || h || '/k.jsonl', u);
+    RAISE EXCEPTION 'planted defect 9c was ACCEPTED';
+  EXCEPTION WHEN check_violation THEN refused := refused + 1; RAISE NOTICE 'refused-9c key id of another key family';
+  END;
+
   -- 10. holdout authorship: reviewer == author is refused
   BEGIN
     INSERT INTO holdout_authorship (holdout_set_id, item_id, tutor, domain, dimension, curriculum_authority_id, grade_band,
-                                    functioning_level, language, exact_sha256, store_key, author_id, author_role,
+                                    functioning_level, language, fingerprint_key_id, exact_sha256, normalized_sha256, store_key, author_id, author_role,
                                     reviewer_id, reviewer_role, reviewed_at, status)
-    VALUES ('aivo-private-holdouts', 'hold-0001', 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', h,
+    VALUES ('aivo-private-holdouts', 'hold-0001', 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', k, h, h,
             'evaluation/private-holdouts/aivo-private-holdouts/' || h || '/item.json', u, 'educator', u, 'educator', now(), 'reviewed');
     RAISE EXCEPTION 'planted defect 10 was ACCEPTED';
   EXCEPTION WHEN check_violation THEN refused := refused + 1; RAISE NOTICE 'refused-10 reviewer equals author';
@@ -107,8 +126,8 @@ BEGIN
   -- 11. a non-educator author is refused
   BEGIN
     INSERT INTO holdout_authorship (holdout_set_id, item_id, tutor, domain, dimension, curriculum_authority_id, grade_band,
-                                    functioning_level, language, exact_sha256, store_key, author_id, author_role)
-    VALUES ('aivo-private-holdouts', 'hold-0002', 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', h,
+                                    functioning_level, language, fingerprint_key_id, exact_sha256, normalized_sha256, store_key, author_id, author_role)
+    VALUES ('aivo-private-holdouts', 'hold-0002', 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', k, h, h,
             'evaluation/private-holdouts/aivo-private-holdouts/' || h || '/item.json', u, 'ml-engineer');
     RAISE EXCEPTION 'planted defect 11 was ACCEPTED';
   EXCEPTION WHEN check_violation THEN refused := refused + 1; RAISE NOTICE 'refused-11 author role';
@@ -117,25 +136,35 @@ BEGIN
   -- 12. a released item without reviewer + approver is refused; a store key outside the holdout class is refused
   BEGIN
     INSERT INTO holdout_authorship (holdout_set_id, item_id, tutor, domain, dimension, curriculum_authority_id, grade_band,
-                                    functioning_level, language, exact_sha256, store_key, author_id, author_role, status, released_at)
-    VALUES ('aivo-private-holdouts', 'hold-0003', 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', h,
+                                    functioning_level, language, fingerprint_key_id, exact_sha256, normalized_sha256, store_key, author_id, author_role, status, released_at)
+    VALUES ('aivo-private-holdouts', 'hold-0003', 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', k, h, h,
             'evaluation/private-holdouts/aivo-private-holdouts/' || h || '/item.json', u, 'educator', 'released', now());
     RAISE EXCEPTION 'planted defect 12 was ACCEPTED';
   EXCEPTION WHEN check_violation THEN refused := refused + 1; RAISE NOTICE 'refused-12 released without reviewer/approver';
   END;
   BEGIN
     INSERT INTO holdout_authorship (holdout_set_id, item_id, tutor, domain, dimension, curriculum_authority_id, grade_band,
-                                    functioning_level, language, exact_sha256, store_key, author_id, author_role)
-    VALUES ('aivo-private-holdouts', 'hold-0004', 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', h,
+                                    functioning_level, language, fingerprint_key_id, exact_sha256, normalized_sha256, store_key, author_id, author_role)
+    VALUES ('aivo-private-holdouts', 'hold-0004', 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', k, h, h,
             'released-shards/x/' || h || '/item.json', u, 'educator');
     RAISE EXCEPTION 'planted defect 12b was ACCEPTED';
   EXCEPTION WHEN check_violation THEN refused := refused + 1; RAISE NOTICE 'refused-12b holdout outside private-holdout class';
   END;
 
+  -- 12c. a holdout record keyed under a non-fingerprint key id (or unkeyed) is refused
+  BEGIN
+    INSERT INTO holdout_authorship (holdout_set_id, item_id, tutor, domain, dimension, curriculum_authority_id, grade_band,
+                                    functioning_level, language, fingerprint_key_id, exact_sha256, normalized_sha256, store_key, author_id, author_role)
+    VALUES ('aivo-private-holdouts', 'hold-0006', 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', 'plain', h, h,
+            'evaluation/private-holdouts/aivo-private-holdouts/' || h || '/item.json', u, 'educator');
+    RAISE EXCEPTION 'planted defect 12c was ACCEPTED';
+  EXCEPTION WHEN check_violation THEN refused := refused + 1; RAISE NOTICE 'refused-12c holdout record not keyed under a fingerprint key';
+  END;
+
   -- 13. a clean drafted holdout record registers (content stays in the store)
   INSERT INTO holdout_authorship (holdout_set_id, item_id, item_index_id, tutor, domain, dimension, curriculum_authority_id, grade_band,
-                                  functioning_level, language, exact_sha256, store_key, author_id, author_role)
-  VALUES ('aivo-private-holdouts', 'hold-0005', i, 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', h,
+                                  functioning_level, language, fingerprint_key_id, exact_sha256, normalized_sha256, store_key, author_id, author_role)
+  VALUES ('aivo-private-holdouts', 'hold-0005', i, 'nova', 'math', 'socratic_hinting', 'us-ccss', '3-5', 3, 'en-US', k, h, h,
           'evaluation/private-holdouts/aivo-private-holdouts/' || h || '/item.json', u, 'educator');
 
   -- 14. contamination checks: a blocked outcome needs hits; a report with content is refused; rows are append-only
@@ -162,7 +191,7 @@ BEGIN
   EXCEPTION WHEN integrity_constraint_violation THEN refused := refused + 1; RAISE NOTICE 'refused-14c checks append-only';
   END;
 
-  IF refused <> 15 THEN RAISE EXCEPTION 'expected 15 refusals, got %', refused; END IF;
+  IF refused <> 18 THEN RAISE EXCEPTION 'expected 18 refusals, got %', refused; END IF;
   RAISE NOTICE 'planted defects refused: %', refused;
   RAISE EXCEPTION 'ROLLBACK-SENTINEL' USING ERRCODE = 'P0001';
 END $$;

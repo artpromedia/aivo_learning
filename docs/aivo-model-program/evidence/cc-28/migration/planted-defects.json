@@ -1,0 +1,375 @@
+{
+  "round": "review round 2 (fresh database aivo_cc28_fix2mig; 44 round-1 cases + 7 planted + 2 controls for the previous-release gate and the clock-source binding)",
+  "plantedRefusals": 51,
+  "plantedTotal": 51,
+  "controlsAccepted": 10,
+  "controlsTotal": 10,
+  "cases": [
+    {
+      "case": "valid-release-with-shards-indexes-and-refs (control, expected accepted)",
+      "control": true,
+      "refused": false,
+      "error": null
+    },
+    {
+      "case": "manifest-kind-of-another-family",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "storage-prefix-of-another-family",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "principal-of-another-family",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "evaluation-family-under-training-prefix",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "unsigned-receipt",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_receipt_signed_ck\""
+    },
+    {
+      "case": "receipt-carries-content-key",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_no_content_ck\""
+    },
+    {
+      "case": "release-id-not-derived-from-identity",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "unknown-family",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_family_ck\""
+    },
+    {
+      "case": "shard-key-outside-release-prefix",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_shards: key retrieval-index/reference-graph/fx-aivo-educore-sft/04d075867b18b0413e3dce879226b8bbbdb94f2de4a64fae3a6e55ec890a3176/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-0000"
+    },
+    {
+      "case": "shard-key-not-naming-digest",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_shards: shard released-shards/aivo-educore-sft/fx-aivo-educore-sft/04d075867b18b0413e3dce879226b8bbbdb94f2de4a64fae3a6e55ec890a3176/notadigest/train-00000.jsonl is not bound by the release's signed receip"
+    },
+    {
+      "case": "shard-mutable-segment",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_shards: key released-shards/aivo-educore-sft/latest/04d075867b18b0413e3dce879226b8bbbdb94f2de4a64fae3a6e55ec890a3176/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-00000.jsonl is o"
+    },
+    {
+      "case": "release-facts-updated-in-place",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases facts are immutable (aivo_educore_sft/fx-aivo-educore-sft/1.0.0): a different release is a new version"
+    },
+    {
+      "case": "shard-row-deleted",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_shards is append-only: corrections are new rows"
+    },
+    {
+      "case": "shard-row-updated",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_shards is append-only: corrections are new rows"
+    },
+    {
+      "case": "approval-digest-seen-mismatch",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_approvals: approval names digests other than the release's"
+    },
+    {
+      "case": "self-approval-by-releaser",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_approvals: self-approval refused (approver is the releaser)"
+    },
+    {
+      "case": "approval-signer-differs-from-approver",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_approvals: signature signer must be the approver"
+    },
+    {
+      "case": "valid-legal-approval (control, expected accepted)",
+      "control": true,
+      "refused": false,
+      "error": null
+    },
+    {
+      "case": "same-person-both-approval-kinds",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_approvals: legal_rights and educational_data need two distinct approvers"
+    },
+    {
+      "case": "valid-educational-approval (control, expected accepted)",
+      "control": true,
+      "refused": false,
+      "error": null
+    },
+    {
+      "case": "approval-updated-in-place",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_approvals is append-only: corrections are new rows"
+    },
+    {
+      "case": "training-campaign-consumes-reference-release",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_consumers: a training campaign may not consume a curriculum_reference_graph release"
+    },
+    {
+      "case": "retrieval-index-consumes-reference-release (control, expected accepted)",
+      "control": true,
+      "refused": false,
+      "error": null
+    },
+    {
+      "case": "index-built-without-digest",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_indexes: index record_index is not bound by the release's signed receipt"
+    },
+    {
+      "case": "index-not-built-without-reason",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_indexes: index vector_index is not bound by the release's signed receipt"
+    },
+    {
+      "case": "index-descriptor-carries-content",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_release_indexes\" violates check constraint \"dataset_release_indexes_no_content_ck\""
+    },
+    {
+      "case": "second-active-release-for-same-dataset",
+      "control": false,
+      "refused": true,
+      "error": "duplicate key value violates unique constraint \"dataset_releases_one_active_uq\""
+    },
+    {
+      "case": "tombstone-source propagation (control: one edition, consumer flagged)",
+      "control": true,
+      "refused": false,
+      "error": null
+    },
+    {
+      "case": "tombstone-source propagation (control: every edition '*')",
+      "control": true,
+      "refused": false,
+      "error": null
+    },
+    {
+      "case": "tombstone-source unrelated edition touches nothing (control)",
+      "control": true,
+      "refused": false,
+      "error": null
+    },
+    {
+      "case": "record-count-not-the-receipt-shard-total",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "reports-digest-not-the-receipts",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "artifact-digests-not-the-receipts",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "gate-summary-not-the-manifests",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "release-manifest-record-count-differs-from-row",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "receipt-outcome-not-released",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_receipt_binding_ck\""
+    },
+    {
+      "case": "release-manifest-carries-content-key",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_no_content_ck\""
+    },
+    {
+      "case": "shard-not-bound-by-receipt (extra shard)",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_shards: shard released-shards/aivo-educore-sft/fx-aivo-educore-sft/04d075867b18b0413e3dce879226b8bbbdb94f2de4a64fae3a6e55ec890a3176/dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd/train-0"
+    },
+    {
+      "case": "shard-record-count-altered (bound key, count+1)",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_shards: shard released-shards/aivo-educore-sft/fx-aivo-educore-sft/04d075867b18b0413e3dce879226b8bbbdb94f2de4a64fae3a6e55ec890a3176/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-0"
+    },
+    {
+      "case": "shard-split-altered (bound key, other split)",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_shards: shard released-shards/aivo-educore-sft/fx-aivo-educore-sft/04d075867b18b0413e3dce879226b8bbbdb94f2de4a64fae3a6e55ec890a3176/a9b248591e287f400c0c048dc6f2a33bc075093a3bc983958ba93270bc8cf99d/train-0"
+    },
+    {
+      "case": "index-not-bound-by-receipt (extra search_index)",
+      "control": false,
+      "refused": true,
+      "error": "dataset_release_indexes: index search_index is not bound by the release's signed receipt"
+    },
+    {
+      "case": "shard-missing-at-commit (deferred completeness)",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 registers 1 shard(s) but its signed receipt binds 2"
+    },
+    {
+      "case": "index-missing-at-commit (deferred completeness)",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 registers 0 index(es) but its signed receipt binds 1"
+    },
+    {
+      "case": "activation-without-approvals",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 is not approved"
+    },
+    {
+      "case": "activation-with-one-approval-and-forced-approval-state",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 needs legal_rights + educational_data from two distinct people before activation"
+    },
+    {
+      "case": "activation-with-deleted-records",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 contains deleted records and cannot be activated (re-release without them)"
+    },
+    {
+      "case": "activation-with-revoked-source",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 contains a revoked source and cannot be activated"
+    },
+    {
+      "case": "re-activation-from-deleted-status",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 contains deleted records and cannot be activated (re-release without them)"
+    },
+    {
+      "case": "re-activation-from-revoked-status-after-tombstone",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 contains a revoked source and cannot be activated"
+    },
+    {
+      "case": "active-release-keeps-active-while-gaining-deleted-flag",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 cannot stay active with a revoked source or deleted records"
+    },
+    {
+      "case": "valid-activation-then-deletion-leaves-active (control, expected accepted)",
+      "control": true,
+      "refused": false,
+      "error": null
+    },
+    {
+      "case": "previous-release-same-family-and-dataset (control, expected accepted)",
+      "control": true,
+      "refused": false,
+      "error": null
+    },
+    {
+      "case": "previous-release-of-another-family (insert)",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 names previous release curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0 of another family or dataset (a rollback never crosses families; family c"
+    },
+    {
+      "case": "previous-release-of-another-family (update: the reviewer's rollback probe planted)",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 names previous release curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0 of another family or dataset (a rollback never crosses families; family c"
+    },
+    {
+      "case": "previous-release-of-another-dataset-same-family",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 names previous release aivo_educore_sft/fx-other-sft/1.0.0 of another family or dataset (a rollback never crosses families; family confusion refused)"
+    },
+    {
+      "case": "previous-release-names-itself",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 names itself as its previous release"
+    },
+    {
+      "case": "previous-release-unknown",
+      "control": false,
+      "refused": true,
+      "error": "dataset_releases: aivo_educore_sft/fx-aivo-educore-sft/1.0.0 names an unknown previous release d2f79269-0db7-48cf-a6dc-2e79c45362fb"
+    },
+    {
+      "case": "clock-source-unknown-in-manifest",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_manifest_binding_ck\""
+    },
+    {
+      "case": "receipt-clock-source-differs-from-manifest",
+      "control": false,
+      "refused": true,
+      "error": "new row for relation \"dataset_releases\" violates check constraint \"dataset_releases_receipt_binding_ck\""
+    },
+    {
+      "case": "clock-source-override-recorded-verbatim (control, expected accepted: the posture is the registry's, not the schema's)",
+      "control": true,
+      "refused": false,
+      "error": null
+    }
+  ]
+}

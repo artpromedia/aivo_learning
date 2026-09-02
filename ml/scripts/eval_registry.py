@@ -99,6 +99,7 @@ from aivo_ml.evals.registry import (  # noqa: E402
     evaluation_key,
     family_rule_for_entry,
     principal_for,
+    registered_fingerprint_indexes,
     stores_config_document,
 )
 from aivo_ml.evals.scorecard import ModelScorecard  # noqa: E402
@@ -546,6 +547,9 @@ def cmd_check_release(args: argparse.Namespace) -> int:
     except EmbeddingHookMismatch as exc:
         raise UsageRefused(f"REFUSED: {exc}") from None
     payload = {"command": "check-release", **report.to_dict(), "reportDigest": report.digest()}
+    # A single-index scan: which registered index this is stays the
+    # operator's statement; the registry's own list is given for comparison.
+    payload["registryIndexIds"] = [str(e["id"]) for e in registered_fingerprint_indexes()]
     if index.source_families:
         payload["sourceFamilies"] = sorted(index.source_families)
     if args.out:
@@ -562,13 +566,14 @@ def cmd_check_prompt(args: argparse.Namespace) -> int:
         verdict = check_prompt_payload(index, payload, _thresholds(args.thresholds), hook, hook_id)
     except EmbeddingHookMismatch as exc:
         raise UsageRefused(f"REFUSED: {exc}") from None
+    # The gate state, reason and readiness come from the verdict itself —
+    # the same record CC-27's generator keeps — never derived here.
     _emit(
         {
             "command": "check-prompt",
             **verdict.to_dict(),
-            "embeddingHook": hook_id,
-            "embeddingGate": "applied" if hook_id and index.vector_count else "NOT_APPLICABLE",
             "vectorFingerprints": index.vector_count,
+            "registryIndexIds": [str(e["id"]) for e in registered_fingerprint_indexes()],
         }
     )
     return 0 if verdict.allowed else 1

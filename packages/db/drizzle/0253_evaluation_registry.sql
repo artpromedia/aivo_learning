@@ -10,12 +10,16 @@
 --     normalized, template-family, skeleton, MinHash), the evaluation-store
 --     key the content lives under, and non-content tags. Never a question,
 --     answer, rubric, holdout or canary string. Append-only. A canary row
---     may only point at the isolated attack-asset class.
+--     may only point at the isolated attack-asset class. Every hash is
+--     KEYED (HMAC-SHA256 / keyed BLAKE2b under the fingerprint key named by
+--     fingerprint_key_id, AIVO_EVALUATION_FINGERPRINT_KEY_V<n>): a row of
+--     unkeyed — brute-forceable — short-answer hashes is refused (CHECK).
 --   * holdout_authorship — per private holdout item: coverage tags and the
 --     THREE-ROLE separation (author = educator / special-education
 --     reviewer; reviewer <> author; release approver <> author and <>
 --     reviewer, holding the evaluation-release role). Content stays in the
---     evaluation store; only hashes and the store key are here.
+--     evaluation store; only KEYED hashes (exact + normalized, under
+--     fingerprint_key_id) and the store key are here.
 --   * contamination_checks — every firewall run (dataset release, teacher
 --     prompt, retrieval index): subject digest, evaluation-index digest,
 --     thresholds digest, outcome, hit counts and the hash-only report.
@@ -169,6 +173,7 @@ CREATE TABLE IF NOT EXISTS "evaluation_items_index" (
   "item_kind" varchar(24) NOT NULL,
   "source_family" varchar(64) NOT NULL,
   "parent_fingerprint_id" varchar(160),
+  "fingerprint_key_id" varchar(48) NOT NULL,
   "exact_sha256" char(64) NOT NULL,
   "normalized_sha256" char(64) NOT NULL,
   "template_family_sha256" char(64) NOT NULL,
@@ -182,6 +187,10 @@ CREATE TABLE IF NOT EXISTS "evaluation_items_index" (
   "registered_at" timestamp with time zone DEFAULT now() NOT NULL,
   CONSTRAINT "evaluation_items_index_kind_ck"
     CHECK ("item_kind" IN ('item', 'answer', 'paraphrase', 'retrieval_document', 'synthetic_prompt', 'canary')),
+  -- The hashes are KEYED under this fingerprint key (rotation = a new key
+  -- id and a re-fingerprinted index); the secret itself never sits here.
+  CONSTRAINT "evaluation_items_index_fingerprint_key_id_ck"
+    CHECK ("fingerprint_key_id" ~ '^AIVO_EVALUATION_FINGERPRINT_KEY_V[0-9]+$'),
   CONSTRAINT "evaluation_items_index_digests_ck"
     CHECK ("index_digest" ~ '^sha256:[0-9a-f]{64}$'
        AND "exact_sha256" ~ '^[0-9a-f]{64}$'
@@ -240,7 +249,9 @@ CREATE TABLE IF NOT EXISTS "holdout_authorship" (
   "grade_band" varchar(8) NOT NULL,
   "functioning_level" integer NOT NULL,
   "language" varchar(16) NOT NULL,
+  "fingerprint_key_id" varchar(48) NOT NULL,
   "exact_sha256" char(64) NOT NULL,
+  "normalized_sha256" char(64) NOT NULL,
   "store_key" text NOT NULL,
   "author_id" uuid NOT NULL REFERENCES "users"("id"),
   "author_role" varchar(40) NOT NULL,
@@ -267,8 +278,14 @@ CREATE TABLE IF NOT EXISTS "holdout_authorship" (
     CHECK ("functioning_level" BETWEEN 1 AND 5),
   CONSTRAINT "holdout_authorship_store_key_ck"
     CHECK ("store_key" LIKE 'evaluation/private-holdouts/%'),
+  -- Mirrors HoldoutItemRecord: keyed exact + normalized hashes under the
+  -- named fingerprint key (authorship_blockers refuses an unkeyed record).
+  CONSTRAINT "holdout_authorship_fingerprint_key_id_ck"
+    CHECK ("fingerprint_key_id" ~ '^AIVO_EVALUATION_FINGERPRINT_KEY_V[0-9]+$'),
   CONSTRAINT "holdout_authorship_exact_sha256_ck"
     CHECK ("exact_sha256" ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT "holdout_authorship_normalized_sha256_ck"
+    CHECK ("normalized_sha256" ~ '^[0-9a-f]{64}$'),
   CONSTRAINT "holdout_authorship_status_ck"
     CHECK ("status" IN ('drafted', 'reviewed', 'approved', 'released', 'withdrawn')),
   -- Three-role separation: educator authors; a different person reviews;

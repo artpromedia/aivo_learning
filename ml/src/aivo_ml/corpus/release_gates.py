@@ -56,14 +56,17 @@ from aivo_ml.evals.fingerprints import (  # CC-22 contamination firewall
 )
 from aivo_ml.evals.firewall import (  # CC-22 contamination firewall
     DEFAULT_THRESHOLDS,
+    FIREWALL_METHOD,
     EmbeddingHookMismatch,
     FirewallReport,
     FirewallThresholds,
     check_documents,
     merge_firewall_reports,
+    registered_index_screen_state,
     source_family_blockers,
 )
 from aivo_ml.evals.holdouts import HOLDOUT_MARKERS  # CC-28 answer-leakage gate
+from aivo_ml.evals.registry import registered_fingerprint_indexes  # CC-22 contamination firewall
 from aivo_ml.receipts import SigningKeyring
 
 #: Learner-specific identifier classes, beyond the base PII patterns.
@@ -331,22 +334,28 @@ def release_dataset(
     release exactly like every other issue.
 
     Contamination firewall (CC-22; the three trailing keyword arguments,
-    the two ``aivo_ml.evals`` import blocks, the delimited section 4b and
+    the three ``aivo_ml.evals`` import blocks, the delimited section 4b and
     the ``contaminationFirewallReport`` bundle key are its whole footprint
     here): besides the 13-gram scan, every release is screened by
     :mod:`aivo_ml.evals.firewall` against the ``eval_items`` it was given
     PLUS ``evaluation_index`` — the registered evaluation fingerprints
     (public benchmarks, private holdouts, canaries; hashes only) — on
-    exact, n-gram, MinHash, embedding, template-family,
-    translation-invariant skeleton, answer-only and canary signals, and on
-    source-family overlap at the manifest level. ``embedding_hook`` (when
-    given) vectorises the ``eval_items`` too and screens every
-    vector-bearing index with it; the report states whether the embedding
-    gate was ``applied`` / ``partial`` / ``NOT_APPLICABLE`` and why, and a
-    hook that is not the index's hook refuses the release. Any hit refuses
-    the release; the firewall report is a ninth bundle artifact and its
-    hits are folded into the contamination report the training receipt
-    binds.
+    exact, n-gram (per document and over the corpus-wide union), MinHash,
+    embedding, template-family, translation-invariant skeleton,
+    answer-only and canary signals, and on source-family overlap at the
+    manifest level. ``embedding_hook`` (when given) vectorises the
+    ``eval_items`` too and screens every vector-bearing index with it; the
+    report states whether the embedding gate was ``applied`` /
+    ``applied-on-some-indexes`` / ``not-applied`` and why (plus its
+    readiness), and a hook that is not the index's hook refuses the
+    release. The report also states whether the REGISTERED index was
+    screened (``registeredIndexScreen``): when none is supplied the
+    committed registry is consulted — nothing registered yet is recorded
+    as ``NOT_APPLICABLE``; anything registered makes a training-purpose
+    release without it ``HOLD`` and refused ("we did not check" never
+    releases). Any hit refuses the release; the firewall report is a ninth
+    bundle artifact and its hits are folded into the contamination report
+    the training receipt binds.
 
     Fail-closed: ANY blocking issue raises :class:`DatasetReleaseRefused`
     carrying the failure bundle (reports + issues, receipt outcome
@@ -490,6 +499,7 @@ def release_dataset(
 
     if len(adhoc_index):
         _screen(adhoc_index)
+    registered_screened = False
     if evaluation_index is not None:
         issues.extend(
             source_family_blockers(
@@ -506,12 +516,35 @@ def release_dataset(
             )
         else:
             _screen(bound_index)
+            registered_screened = True
     firewall_report = merge_firewall_reports(firewall_reports, firewall_thresholds)
+    # The registered-index screen is STATED, never implied: with no index
+    # supplied the committed registry says whether anything is registered
+    # at all; a training-purpose release (the rights policies that require
+    # commercial-training permission: model_training, kt_policy_research)
+    # not screened against a registered index is HOLD and refused.
+    registry_ids = [str(entry["id"]) for entry in registered_fingerprint_indexes()]
+    screen_state, screen_reason, screen_readiness = registered_index_screen_state(
+        supplied=evaluation_index is not None,
+        screened=registered_screened,
+        registered_ids=registry_ids,
+        key_id=evaluation_index.key_id if evaluation_index is not None else None,
+    )
+    firewall_report.registered_index_screen = screen_state
+    firewall_report.registered_index_screen_reason = screen_reason
+    firewall_report.registered_index_screen_readiness = screen_readiness
+    firewall_report.registry_index_ids = registry_ids
+    if screen_readiness == "HOLD" and policy.require_commercial_training_permission:
+        issues.append(
+            "evaluation-firewall:registered-index-missing:HOLD:"
+            + ",".join(registry_ids)
+            + " (a training release is not screened against the registered evaluation index)"
+        )
     issues.extend(firewall_report.issues())
     absorb_firewall_hits(
         contamination_report,
         ((h.fingerprint_id, h.document_id, h.kind, h.score) for h in firewall_report.hits),
-        "aivo-contamination-firewall/3",
+        FIREWALL_METHOD,
         firewall_report.digest(),
         eval_ids=[eval_id for eval_id, _ in evals],
     )

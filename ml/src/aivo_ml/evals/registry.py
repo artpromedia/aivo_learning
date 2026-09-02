@@ -706,6 +706,45 @@ def default_registry_dir() -> Path:
     return Path(__file__).resolve().parents[3] / "evals" / "registry"
 
 
+def registered_fingerprint_indexes(
+    registry: EvaluationRegistry | None = None,
+) -> list[dict[str, Any]]:
+    """Every fingerprint index the committed registry REGISTERS: admitted
+    public benchmarks and holdout sets that carry a registered index digest
+    (ids, digests and key ids — never content).
+
+    The release gate consults this when it is handed no ``evaluation_index``:
+    with nothing registered the registered-index screen is honestly
+    ``NOT_APPLICABLE`` (there is nothing to screen against, and the report
+    says so); with anything registered a training release that was not
+    screened against it is ``HOLD`` and refused — the caller must load the
+    registered indexes from the evaluation store and pass them.
+    """
+    loaded = registry if registry is not None else EvaluationRegistry.load()
+    out: list[dict[str, Any]] = []
+    for benchmark_id, entry in sorted(loaded.benchmarks.items()):
+        if entry.get("admissionState") == "admitted" and entry.get("fingerprintIndexDigest"):
+            out.append(
+                {
+                    "id": benchmark_id,
+                    "kind": "public-benchmark",
+                    "indexDigest": entry.get("fingerprintIndexDigest"),
+                    "fingerprintKeyId": entry.get("fingerprintKeyId"),
+                }
+            )
+    for holdout_set_id, spec in sorted(loaded.holdout_specs.items()):
+        if spec.get("fingerprintIndexDigest"):
+            out.append(
+                {
+                    "id": holdout_set_id,
+                    "kind": "private-holdout-set",
+                    "indexDigest": spec.get("fingerprintIndexDigest"),
+                    "fingerprintKeyId": spec.get("fingerprintKeyId"),
+                }
+            )
+    return out
+
+
 #: Classifications a source-card decision may NOT give a registered benchmark.
 _TRAINING_GRANT_CLASSIFICATIONS: tuple[str, ...] = (
     "TRAINING_CANDIDATE",

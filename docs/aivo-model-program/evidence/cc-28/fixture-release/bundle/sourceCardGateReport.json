@@ -1,0 +1,24 @@
+{
+  "blockers": [],
+  "ledgerDigest": "sha256:f6aa8c37478c870b14682ac0fc3f1513e6f0ade73ab213643ed65a9465b1ccc4",
+  "purpose": "model_training",
+  "rule": "every real-origin source needs a decided, unrevoked, unexpired TRAINING_CANDIDATE card along its whole ancestry; REFERENCE_OR_RAG_ONLY and EVALUATION_ONLY never pass; ineligible descendants must be excluded by id",
+  "verdicts": [
+    {
+      "blockers": [],
+      "dataOrigin": "real",
+      "sourceCardId": "fx-rel-oer-lessons-a",
+      "sourceCardVersion": "2026-01",
+      "sourceId": "fx.oer.a",
+      "verdict": "eligible"
+    },
+    {
+      "blockers": [],
+      "dataOrigin": "real",
+      "sourceCardId": "fx-rel-oer-lessons-b",
+      "sourceCardVersion": "2026-01",
+      "sourceId": "fx.oer.b",
+      "verdict": "eligible"
+    }
+  ]
+}

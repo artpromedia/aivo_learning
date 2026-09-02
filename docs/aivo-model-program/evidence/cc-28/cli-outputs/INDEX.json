@@ -1,0 +1,305 @@
+{
+  "runs": [
+    {
+      "name": "families",
+      "command": "python ml/scripts/release_dataset.py families",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "valid"
+    },
+    {
+      "name": "release",
+      "command": "python ml/scripts/release_dataset.py release --request <workdir>/in/request.json --records <workdir>/in/records.jsonl --rights <workdir>/in/rights-ledger.json --manifest <workdir>/in/corpus-manifest.json --cards <workdir>/in/source-cards --receipts <workdir>/in/receipts --eval-items <workdir>/in/eval-items.jsonl --store local:<workdir>/store --out <workdir>/releases",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "released"
+    },
+    {
+      "name": "release-again",
+      "command": "python ml/scripts/release_dataset.py release --request <workdir>/in/request.json --records <workdir>/in/records.jsonl --rights <workdir>/in/rights-ledger.json --manifest <workdir>/in/corpus-manifest.json --cards <workdir>/in/source-cards --receipts <workdir>/in/receipts --eval-items <workdir>/in/eval-items.jsonl --store local:<workdir>/store --out <workdir>/releases",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "refused"
+    },
+    {
+      "name": "verify",
+      "command": "python ml/scripts/release_dataset.py verify --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --store local:<workdir>/store",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "verified"
+    },
+    {
+      "name": "check-approvals-pending",
+      "command": "python ml/scripts/release_dataset.py check-approvals --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "pending"
+    },
+    {
+      "name": "approve-self",
+      "command": "python ml/scripts/release_dataset.py approve --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --kind legal_rights --approver u-releaser --rationale self --yes",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "refused"
+    },
+    {
+      "name": "approve-legal",
+      "command": "python ml/scripts/release_dataset.py approve --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --kind legal_rights --approver u-legal --rationale Reviewed the manifest, gate report, bill of data and attribution bundle. --yes",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "approved"
+    },
+    {
+      "name": "approve-edu-same-person",
+      "command": "python ml/scripts/release_dataset.py approve --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --kind educational_data --approver u-legal --rationale same person --yes",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "refused"
+    },
+    {
+      "name": "approve-edu",
+      "command": "python ml/scripts/release_dataset.py approve --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --kind educational_data --approver u-edu --rationale Reviewed the dataset card, known limitations and excluded-source ledger. --yes",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "approved"
+    },
+    {
+      "name": "check-approvals",
+      "command": "python ml/scripts/release_dataset.py check-approvals --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "approved"
+    },
+    {
+      "name": "seed-dry-run",
+      "command": "python ml/scripts/seed_canonical_stores.py seed --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --canonical local:<workdir>/canonical --dry-run",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "dry-run"
+    },
+    {
+      "name": "seed",
+      "command": "python ml/scripts/seed_canonical_stores.py seed --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --canonical local:<workdir>/canonical --actor u-seeder",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "seeded"
+    },
+    {
+      "name": "seed-idempotent",
+      "command": "python ml/scripts/seed_canonical_stores.py seed --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --canonical local:<workdir>/canonical --actor u-seeder",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "idempotent"
+    },
+    {
+      "name": "seed-forged-receipt-refused",
+      "command": "python ml/scripts/seed_canonical_stores.py seed --release <workdir>/forged --canonical local:<workdir>/canonical-forged --actor u-seeder",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "refused"
+    },
+    {
+      "name": "seed-no-key-blocked",
+      "command": "python ml/scripts/seed_canonical_stores.py seed --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --canonical local:<workdir>/canonical-unkeyed --actor u-seeder",
+      "env": "no signing key",
+      "exit": 2,
+      "outcome": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "activate",
+      "command": "python ml/scripts/seed_canonical_stores.py activate --release-id aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --canonical local:<workdir>/canonical --actor u-ops",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "activated"
+    },
+    {
+      "name": "activate-idempotent",
+      "command": "python ml/scripts/seed_canonical_stores.py activate --release-id aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --canonical local:<workdir>/canonical --actor u-ops",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "activated"
+    },
+    {
+      "name": "bind-consumer",
+      "command": "python ml/scripts/seed_canonical_stores.py bind-consumer --release-id aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --kind training_campaign --ref campaign:aivo-educore-fx --canonical local:<workdir>/canonical --actor u-ops",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "bound"
+    },
+    {
+      "name": "release-cross-family-previous-refused",
+      "command": "python ml/scripts/release_dataset.py release --request <workdir>/in-ref/request.json --records <workdir>/in-ref/records.jsonl --rights <workdir>/in-ref/rights-ledger.json --manifest <workdir>/in-ref/corpus-manifest.json --cards <workdir>/in-ref/source-cards --receipts <workdir>/in-ref/receipts --eval-items <workdir>/in-ref/eval-items.jsonl --store local:<workdir>/store --out <workdir>/releases-xf",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "refused"
+    },
+    {
+      "name": "release-reference-graph",
+      "command": "python ml/scripts/release_dataset.py release --request <workdir>/in-ref/request.json --records <workdir>/in-ref/records.jsonl --rights <workdir>/in-ref/rights-ledger.json --manifest <workdir>/in-ref/corpus-manifest.json --cards <workdir>/in-ref/source-cards --receipts <workdir>/in-ref/receipts --eval-items <workdir>/in-ref/eval-items.jsonl --store local:<workdir>/store --out <workdir>/releases-ref",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "released"
+    },
+    {
+      "name": "approve-ref-legal",
+      "command": "python ml/scripts/release_dataset.py approve --release <workdir>/releases-ref/curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0 --kind legal_rights --approver u-legal --rationale Reviewed the reference-graph manifest and reports. --yes",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "approved"
+    },
+    {
+      "name": "approve-ref-edu",
+      "command": "python ml/scripts/release_dataset.py approve --release <workdir>/releases-ref/curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0 --kind educational_data --approver u-edu --rationale Reviewed the reference-graph dataset card. --yes",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "approved"
+    },
+    {
+      "name": "seed-reference-graph",
+      "command": "python ml/scripts/seed_canonical_stores.py seed --release <workdir>/releases-ref/curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0 --canonical local:<workdir>/canonical --actor u-seeder",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "seeded"
+    },
+    {
+      "name": "activate-reference-graph",
+      "command": "python ml/scripts/seed_canonical_stores.py activate --release-id curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0 --canonical local:<workdir>/canonical --actor u-ops",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "activated"
+    },
+    {
+      "name": "rollback-cross-family-refused",
+      "command": "python ml/scripts/seed_canonical_stores.py rollback --release-id curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0 --reason regression --canonical local:<workdir>/canonical --actor u-ops",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "refused"
+    },
+    {
+      "name": "release-request-now-refused",
+      "command": "python ml/scripts/release_dataset.py release --request <workdir>/in/request.json --records <workdir>/in/records.jsonl --rights <workdir>/in/rights-ledger.json --manifest <workdir>/in/corpus-manifest.json --cards <workdir>/in/source-cards --receipts <workdir>/in/receipts --eval-items <workdir>/in/eval-items.jsonl --store local:<workdir>/store-now --out <workdir>/releases-now",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 2,
+      "outcome": "usage-error"
+    },
+    {
+      "name": "release-clock-override",
+      "command": "python ml/scripts/release_dataset.py release --request <workdir>/in/request.json --records <workdir>/in/records.jsonl --rights <workdir>/in/rights-ledger.json --manifest <workdir>/in/corpus-manifest.json --cards <workdir>/in/source-cards --receipts <workdir>/in/receipts --eval-items <workdir>/in/eval-items.jsonl --store local:<workdir>/store-co --out <workdir>/releases-co --clock-override 2026-09-02T00:00:00Z",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "released"
+    },
+    {
+      "name": "seed-clock-override-refused",
+      "command": "python ml/scripts/seed_canonical_stores.py seed --release <workdir>/releases-co/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --canonical local:<workdir>/canonical-co --actor u-seeder",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "refused"
+    },
+    {
+      "name": "seed-clock-override-allowed",
+      "command": "python ml/scripts/seed_canonical_stores.py seed --release <workdir>/releases-co/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --canonical local:<workdir>/canonical-co --actor u-seeder --allow-clock-override",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "seeded"
+    },
+    {
+      "name": "propagate-deletion",
+      "command": "python ml/scripts/seed_canonical_stores.py propagate-deletion --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --record-hashes <workdir>/hashes.txt --reason learner deletion request #fx --canonical local:<workdir>/canonical --actor u-privacy",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "propagated"
+    },
+    {
+      "name": "activate-after-deletion-refused",
+      "command": "python ml/scripts/seed_canonical_stores.py activate --release-id aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --canonical local:<workdir>/canonical --actor u-ops",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "refused"
+    },
+    {
+      "name": "tombstone",
+      "command": "python ml/scripts/seed_canonical_stores.py tombstone-source --source-card-id fx-rel-oer-lessons-a --version * --cards <workdir>/in/source-cards --reason rights holder withdrew permission for every edition --canonical local:<workdir>/canonical --actor u-legal",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "tombstoned"
+    },
+    {
+      "name": "status",
+      "command": "python ml/scripts/seed_canonical_stores.py status --canonical local:<workdir>/canonical",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "ok"
+    },
+    {
+      "name": "restore",
+      "command": "python ml/scripts/release_dataset.py restore --receipt <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0/release-receipt.json --store local:<workdir>/store --out <workdir>/restored",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "restored"
+    },
+    {
+      "name": "verify-after-artifact-tamper",
+      "command": "python ml/scripts/release_dataset.py verify --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --store local:<workdir>/store",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "failed"
+    },
+    {
+      "name": "verify-after-artifact-restore",
+      "command": "python ml/scripts/release_dataset.py verify --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --store local:<workdir>/store",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 0,
+      "outcome": "verified"
+    },
+    {
+      "name": "verify-after-bit-flip",
+      "command": "python ml/scripts/release_dataset.py verify --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --store local:<workdir>/store",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "failed"
+    },
+    {
+      "name": "restore-after-bit-flip",
+      "command": "python ml/scripts/release_dataset.py restore --receipt <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0/release-receipt.json --store local:<workdir>/store --out <workdir>/restored-2",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 1,
+      "outcome": "refused"
+    },
+    {
+      "name": "seed-model-serving-blocked",
+      "command": "python ml/scripts/seed_canonical_stores.py status --canonical model-serving",
+      "env": "no signing key",
+      "exit": 2,
+      "outcome": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "release-real-store-blocked",
+      "command": "python ml/scripts/release_dataset.py release --request <workdir>/in/request.json --records <workdir>/in/records.jsonl --rights <workdir>/in/rights-ledger.json --manifest <workdir>/in/corpus-manifest.json --cards <workdir>/in/source-cards --receipts <workdir>/in/receipts --eval-items <workdir>/in/eval-items.jsonl --store s3://aivo-authoritative-store --out <workdir>/releases-s3",
+      "env": "synthetic AIVO_TRAINING_RECEIPT_KEY_V1",
+      "exit": 2,
+      "outcome": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "release-no-key-blocked",
+      "command": "python ml/scripts/release_dataset.py release --request <workdir>/in/request.json --records <workdir>/in/records.jsonl --rights <workdir>/in/rights-ledger.json --manifest <workdir>/in/corpus-manifest.json --cards <workdir>/in/source-cards --receipts <workdir>/in/receipts --eval-items <workdir>/in/eval-items.jsonl --store local:<workdir>/store --out <workdir>/releases-nokey",
+      "env": "no signing key",
+      "exit": 2,
+      "outcome": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "approve-no-key-blocked",
+      "command": "python ml/scripts/release_dataset.py approve --release <workdir>/releases/aivo_educore_sft/fx-aivo-educore-sft/1.0.0 --kind legal_rights --approver u --rationale x --yes",
+      "env": "no signing key",
+      "exit": 2,
+      "outcome": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "release-decision-key-mismatch",
+      "command": "python ml/scripts/release_dataset.py release --request <workdir>/in/request.json --records <workdir>/in/records.jsonl --rights <workdir>/in/rights-ledger.json --manifest <workdir>/in/corpus-manifest.json --cards <workdir>/in/source-cards --receipts <workdir>/in/receipts --eval-items <workdir>/in/eval-items.jsonl --store local:<workdir>/store-km --out <workdir>/releases-km",
+      "env": "ANOTHER synthetic key",
+      "exit": 1,
+      "outcome": "refused"
+    }
+  ]
+}

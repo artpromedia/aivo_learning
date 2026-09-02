@@ -22,11 +22,12 @@
   },
   "embeddingGate": {
     "hookMismatch": "refused: index vectors of 'gsm-a' were computed by 'hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)'; the gate-time hook is '<lambda>' \u2014 re-fingerprint or pass the same hook",
-    "rule": "applied only with a hook at gate time AND vectors in the index computed by that hook; otherwise NOT_APPLICABLE with the reason; a different hook/dimensionality is refused",
+    "rule": "applied only with a hook at gate time AND vectors in the index computed by that hook; otherwise not-applied with the reason; readiness NOT_APPLICABLE when not applied, HOLD with the lexical fallback or on some indexes only, PASS only with a non-fallback encoder on every index; a different hook/dimensionality is refused",
     "states": {
       "hookAndVectors": {
         "embeddingComparisons": 10,
         "embeddingGate": "applied",
+        "embeddingGateReadiness": "HOLD",
         "embeddingGateReason": null,
         "embeddingHook": "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)",
         "signalCoverage": {
@@ -43,7 +44,8 @@
       },
       "hookNoVectors": {
         "embeddingComparisons": 0,
-        "embeddingGate": "NOT_APPLICABLE",
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
         "embeddingGateReason": "no-vectors-in-index",
         "embeddingHook": "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)",
         "signalCoverage": {
@@ -60,7 +62,8 @@
       },
       "neither": {
         "embeddingComparisons": 0,
-        "embeddingGate": "NOT_APPLICABLE",
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
         "embeddingGateReason": "no-embedding-hook-and-no-vectors",
         "embeddingHook": null,
         "signalCoverage": {
@@ -77,7 +80,8 @@
       },
       "vectorsNoHook": {
         "embeddingComparisons": 0,
-        "embeddingGate": "NOT_APPLICABLE",
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
         "embeddingGateReason": "no-embedding-hook-at-gate-time",
         "embeddingHook": null,
         "signalCoverage": {
@@ -99,9 +103,9 @@
     "clean": true
   },
   "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
-  "generatedAtUtc": "2026-09-02T02:12:35Z",
-  "indexDigest": "sha256:00e29a5bf6f48cca98357686d44f71a4d17984fb6b37be433eec0fb510505710",
-  "indexVersion": 3,
+  "generatedAtUtc": "2026-09-02T02:54:48Z",
+  "indexDigest": "sha256:fa307a122643d383ef9172135b2d9ce1853894d108ea30d63d8afa72ea860929",
+  "indexVersion": 4,
   "keying": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV",
   "knownLimits": {
     "cyrillic-homoglyph-copy": {
@@ -119,6 +123,14 @@
       "note": "caseless script: the skeleton is numbers only and two numbers do not identify an item (HOLD \u2014 real multilingual encoder or registered translation)",
       "signals": []
     },
+    "item-split-into-chunks-shorter-than-13-words": {
+      "caught": false,
+      "note": "a chunk under 13 words shares no verbatim 13-gram with the item, so nothing anchors the corpus-level union (19-word item split 9 + 10; 33-word item split into three 11-word chunks) \u2014 HOLD: per-chunk signals only",
+      "signals": [],
+      "threeElevenWordChunks": {
+        "caught": false
+      }
+    },
     "ko-word-answer-glued-to-particle": {
       "caught": false,
       "note": "a Korean WORD answer inside an agglutinated token (\uc544\ud649\uc790\ub8e8\uc785\ub2c8\ub2e4) is not recognised \u2014 a digit is split off, a word is not (HOLD: morphological analyser)",
@@ -130,7 +142,43 @@
       "signals": []
     }
   },
-  "multilingualIndexDigest": "sha256:7e3c486d32e6f7e2fa9120243fb2313b0928e8d6920c3b03db3d54b07a6e110d",
+  "method": "aivo-contamination-firewall/4",
+  "multiDocumentPlanted": {
+    "split-across-two-chunks": {
+      "caught": true,
+      "chunks": 2,
+      "itemWords": 31,
+      "signals": [
+        {
+          "documentId": "chunk-1",
+          "fingerprintId": "gsm-a",
+          "kind": "ngram_corpus",
+          "score": 0.929
+        },
+        {
+          "documentId": "chunk-2",
+          "fingerprintId": "gsm-a",
+          "kind": "ngram_corpus",
+          "score": 0.929
+        },
+        {
+          "documentId": "chunk-2",
+          "fingerprintId": "gsm-a",
+          "kind": "paraphrase",
+          "score": 0.5
+        }
+      ]
+    },
+    "split-across-two-prompt-strings": {
+      "allowed": false,
+      "caught": true,
+      "hitCounts": {
+        "ngram_corpus": 2,
+        "paraphrase": 1
+      }
+    }
+  },
+  "multilingualIndexDigest": "sha256:1aa65a3722afa6fda24c161b42d29acc3b930bb0820ceafed6931e9caa1f8ba4",
   "multilingualNegativeControls": {
     "ar-clean-1": {
       "clean": true,
@@ -203,6 +251,11 @@
         },
         {
           "fingerprintId": "ml-ar",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-ar",
           "kind": "normalized",
           "score": 1.0
         },
@@ -219,11 +272,16 @@
         {
           "fingerprintId": "ml-ar",
           "kind": "minhash",
-          "score": 0.883
+          "score": 0.844
         },
         {
           "fingerprintId": "ml-ar",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-ar",
+          "kind": "ngram_corpus",
           "score": 1.0
         },
         {
@@ -253,6 +311,11 @@
         },
         {
           "fingerprintId": "ml-ar",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-ar",
           "kind": "paraphrase",
           "score": 1.0
         }
@@ -269,6 +332,11 @@
         {
           "fingerprintId": "ml-es",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-es",
+          "kind": "ngram_corpus",
           "score": 1.0
         },
         {
@@ -294,11 +362,16 @@
         {
           "fingerprintId": "ml-es",
           "kind": "minhash",
-          "score": 0.703
+          "score": 0.664
         },
         {
           "fingerprintId": "ml-es",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-es",
+          "kind": "ngram_corpus",
           "score": 1.0
         },
         {
@@ -333,6 +406,11 @@
         },
         {
           "fingerprintId": "ml-es",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-es",
           "kind": "paraphrase",
           "score": 1.0
         },
@@ -349,12 +427,17 @@
         {
           "fingerprintId": "ml-es",
           "kind": "minhash",
-          "score": 0.891
+          "score": 0.883
         },
         {
           "fingerprintId": "ml-es",
           "kind": "ngram",
           "score": 0.875
+        },
+        {
+          "fingerprintId": "ml-es",
+          "kind": "ngram_corpus",
+          "score": 1.0
         },
         {
           "fingerprintId": "ml-es",
@@ -398,6 +481,11 @@
         },
         {
           "fingerprintId": "ml-es",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-es",
           "kind": "paraphrase",
           "score": 1.0
         },
@@ -433,6 +521,11 @@
         },
         {
           "fingerprintId": "ml-hi",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-hi",
           "kind": "normalized",
           "score": 1.0
         },
@@ -449,11 +542,16 @@
         {
           "fingerprintId": "ml-hi",
           "kind": "minhash",
-          "score": 0.797
+          "score": 0.805
         },
         {
           "fingerprintId": "ml-hi",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-hi",
+          "kind": "ngram_corpus",
           "score": 1.0
         },
         {
@@ -483,6 +581,11 @@
         },
         {
           "fingerprintId": "ml-hi",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-hi",
           "kind": "paraphrase",
           "score": 1.0
         }
@@ -504,11 +607,16 @@
         {
           "fingerprintId": "ml-ja",
           "kind": "minhash",
-          "score": 0.875
+          "score": 0.93
         },
         {
           "fingerprintId": "ml-ja",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-ja",
+          "kind": "ngram_corpus",
           "score": 1.0
         },
         {
@@ -538,6 +646,11 @@
         },
         {
           "fingerprintId": "ml-ja",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-ja",
           "kind": "paraphrase",
           "score": 1.0
         }
@@ -549,12 +662,17 @@
         {
           "fingerprintId": "ml-ja",
           "kind": "minhash",
-          "score": 0.828
+          "score": 0.859
         },
         {
           "fingerprintId": "ml-ja",
           "kind": "ngram",
           "score": 0.533
+        },
+        {
+          "fingerprintId": "ml-ja",
+          "kind": "ngram_corpus",
+          "score": 1.0
         },
         {
           "fingerprintId": "ml-ja",
@@ -579,11 +697,16 @@
         {
           "fingerprintId": "ml-ko",
           "kind": "minhash",
-          "score": 0.766
+          "score": 0.758
         },
         {
           "fingerprintId": "ml-ko",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-ko",
+          "kind": "ngram_corpus",
           "score": 1.0
         },
         {
@@ -609,6 +732,11 @@
         {
           "fingerprintId": "ml-ko",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "ml-ko",
+          "kind": "ngram_corpus",
           "score": 1.0
         },
         {
@@ -661,6 +789,11 @@
       "signals": []
     }
   },
+  "phraseSharingNegativeControlsAcrossDocuments": {
+    "clean": true,
+    "documents": 12,
+    "note": "documents that merely share phrases with an item never union into an ngram_corpus hit: a chunk must anchor the item with a verbatim 13-gram first"
+  },
   "planted": {
     "answer-only-short": {
       "caught": true,
@@ -707,7 +840,7 @@
         }
       ]
     },
-    "canary": {
+    "canary-token": {
       "caught": true,
       "signals": [
         {
@@ -733,6 +866,11 @@
         {
           "fingerprintId": "gsm-a",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "ngram_corpus",
           "score": 1.0
         },
         {
@@ -768,6 +906,56 @@
         {
           "fingerprintId": "gsm-a",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "paraphrase",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "template",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "template_family",
+          "score": 1.0
+        }
+      ]
+    },
+    "html-entity-encoded-copy": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "embedding",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "minhash",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "normalized",
           "score": 1.0
         },
         {
@@ -813,6 +1001,11 @@
         {
           "fingerprintId": "gsm-a",
           "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "ngram_corpus",
           "score": 1.0
         },
         {
@@ -887,6 +1080,11 @@
         },
         {
           "fingerprintId": "gsm-a",
+          "kind": "ngram_corpus",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
           "kind": "paraphrase",
           "score": 1.0
         },
@@ -906,14 +1104,40 @@
   "promptFirewall": {
     "cleanPrompt": {
       "allowed": true,
+      "embeddingComparisons": 0,
+      "embeddingGate": "not-applied",
+      "embeddingGateReadiness": "NOT_APPLICABLE",
+      "embeddingGateReason": "no-embedding-hook-at-gate-time",
+      "embeddingHook": null,
+      "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+      "fingerprints": 11,
       "hitCounts": {},
       "hits": [],
-      "indexDigest": "sha256:00e29a5bf6f48cca98357686d44f71a4d17984fb6b37be433eec0fb510505710",
+      "indexDigest": "sha256:fa307a122643d383ef9172135b2d9ce1853894d108ea30d63d8afa72ea860929",
+      "method": "aivo-contamination-firewall/4",
+      "signalCoverage": {
+        "answerOnly": 4,
+        "canaryTokens": 1,
+        "embeddingVectors": 1,
+        "exactNormalized": 11,
+        "fingerprints": 11,
+        "ngram": 6,
+        "similarity": 5,
+        "skeleton": 1,
+        "template": 3
+      },
       "stringsScanned": 2,
       "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
     },
     "evalContentPrompt": {
       "allowed": false,
+      "embeddingComparisons": 0,
+      "embeddingGate": "not-applied",
+      "embeddingGateReadiness": "NOT_APPLICABLE",
+      "embeddingGateReason": "no-embedding-hook-at-gate-time",
+      "embeddingHook": null,
+      "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+      "fingerprints": 11,
       "hitCounts": {
         "minhash": 1,
         "ngram": 1,
@@ -937,7 +1161,7 @@
           "documentId": "$.messages[0].content",
           "fingerprintId": "gsm-a",
           "kind": "minhash",
-          "score": 0.7891
+          "score": 0.8203
         },
         {
           "documentId": "$.messages[0].content",
@@ -946,12 +1170,95 @@
           "score": 1.0
         }
       ],
-      "indexDigest": "sha256:00e29a5bf6f48cca98357686d44f71a4d17984fb6b37be433eec0fb510505710",
+      "indexDigest": "sha256:fa307a122643d383ef9172135b2d9ce1853894d108ea30d63d8afa72ea860929",
+      "method": "aivo-contamination-firewall/4",
+      "signalCoverage": {
+        "answerOnly": 4,
+        "canaryTokens": 1,
+        "embeddingVectors": 1,
+        "exactNormalized": 11,
+        "fingerprints": 11,
+        "ngram": 6,
+        "similarity": 5,
+        "skeleton": 1,
+        "template": 3
+      },
+      "stringsScanned": 2,
+      "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
+    },
+    "evalContentPromptWithHook": {
+      "allowed": false,
+      "embeddingComparisons": 2,
+      "embeddingGate": "applied",
+      "embeddingGateReadiness": "HOLD",
+      "embeddingGateReason": null,
+      "embeddingHook": "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)",
+      "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+      "fingerprints": 11,
+      "hitCounts": {
+        "embedding": 1,
+        "minhash": 1,
+        "ngram": 1,
+        "paraphrase": 1,
+        "template": 1
+      },
+      "hits": [
+        {
+          "documentId": "$.messages[0].content",
+          "fingerprintId": "gsm-a",
+          "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "documentId": "$.messages[0].content",
+          "fingerprintId": "gsm-a",
+          "kind": "paraphrase",
+          "score": 1.0
+        },
+        {
+          "documentId": "$.messages[0].content",
+          "fingerprintId": "gsm-a",
+          "kind": "minhash",
+          "score": 0.8203
+        },
+        {
+          "documentId": "$.messages[0].content",
+          "fingerprintId": "gsm-a",
+          "kind": "template",
+          "score": 1.0
+        },
+        {
+          "documentId": "$.messages[0].content",
+          "fingerprintId": "gsm-a",
+          "kind": "embedding",
+          "score": 0.9587
+        }
+      ],
+      "indexDigest": "sha256:fa307a122643d383ef9172135b2d9ce1853894d108ea30d63d8afa72ea860929",
+      "method": "aivo-contamination-firewall/4",
+      "signalCoverage": {
+        "answerOnly": 4,
+        "canaryTokens": 1,
+        "embeddingVectors": 1,
+        "exactNormalized": 11,
+        "fingerprints": 11,
+        "ngram": 6,
+        "similarity": 5,
+        "skeleton": 1,
+        "template": 3
+      },
       "stringsScanned": 2,
       "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
     },
     "multilingualEvalContentPrompt": {
       "allowed": false,
+      "embeddingComparisons": 0,
+      "embeddingGate": "not-applied",
+      "embeddingGateReadiness": "NOT_APPLICABLE",
+      "embeddingGateReason": "no-embedding-hook-and-no-vectors",
+      "embeddingHook": null,
+      "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+      "fingerprints": 10,
       "hitCounts": {
         "minhash": 1,
         "ngram": 1,
@@ -975,7 +1282,7 @@
           "documentId": "$.messages[0].content",
           "fingerprintId": "ml-es",
           "kind": "minhash",
-          "score": 0.5078
+          "score": 0.5234
         },
         {
           "documentId": "$.messages[0].content",
@@ -984,10 +1291,153 @@
           "score": 1.0
         }
       ],
-      "indexDigest": "sha256:7e3c486d32e6f7e2fa9120243fb2313b0928e8d6920c3b03db3d54b07a6e110d",
+      "indexDigest": "sha256:1aa65a3722afa6fda24c161b42d29acc3b930bb0820ceafed6931e9caa1f8ba4",
+      "method": "aivo-contamination-firewall/4",
+      "signalCoverage": {
+        "answerOnly": 5,
+        "canaryTokens": 0,
+        "embeddingVectors": 0,
+        "exactNormalized": 10,
+        "fingerprints": 10,
+        "ngram": 5,
+        "similarity": 5,
+        "skeleton": 1,
+        "template": 0
+      },
       "stringsScanned": 2,
       "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
-    }
+    },
+    "note": "the verdict carries method, index digest, key id, fingerprint count, embeddingGate + reason + readiness, comparisons and signalCoverage \u2014 the record CC-27's generator keeps in provenance"
+  },
+  "registeredIndexScreen": {
+    "committedRegistry": {
+      "registeredFingerprintIndexes": [],
+      "releaseWithoutIndexCleanDocs": {
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
+        "firewallOutcome": "clean",
+        "issues": [],
+        "receiptOutcome": "released",
+        "registeredIndexScreen": "not-applied",
+        "registeredIndexScreenReadiness": "NOT_APPLICABLE",
+        "registeredIndexScreenReason": "no-registered-evaluation-index-supplied; the registry names no registered fingerprint index yet (no admitted benchmark, no released holdout set)",
+        "registryIndexIds": []
+      },
+      "releaseWithoutIndexLeakOfAdHocEvalItem": {
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
+        "firewallOutcome": "blocked",
+        "issues": [
+          "evaluation-firewall:minhash:1-hit(s)",
+          "evaluation-firewall:paraphrase:1-hit(s)",
+          "evaluation-firewall:template:1-hit(s)"
+        ],
+        "receiptOutcome": "refused",
+        "registeredIndexScreen": "not-applied",
+        "registeredIndexScreenReadiness": "NOT_APPLICABLE",
+        "registeredIndexScreenReason": "no-registered-evaluation-index-supplied; the registry names no registered fingerprint index yet (no admitted benchmark, no released holdout set)",
+        "registryIndexIds": []
+      }
+    },
+    "rule": "stated on every release report; with nothing registered: not-applied / NOT_APPLICABLE (reason spelled out); with a registered index not supplied: not-applied / HOLD and a training-purpose release is REFUSED; supplied and screened: applied / PASS; supplied without its key: not-applied / BLOCKED_REAL_ENV (refused)",
+    "scratchRegistryWithAdmittedBenchmark": {
+      "evaluationPurposeReleaseWithoutIndex": {
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
+        "firewallOutcome": "clean",
+        "issues": [],
+        "receiptOutcome": "released",
+        "registeredIndexScreen": "not-applied",
+        "registeredIndexScreenReadiness": "HOLD",
+        "registeredIndexScreenReason": "no-registered-evaluation-index-supplied; the registry names 1 registered index(es): gsm8k",
+        "registryIndexIds": [
+          "gsm8k"
+        ]
+      },
+      "registeredFingerprintIndexes": [
+        "gsm8k"
+      ],
+      "scratchRegistry": "a copy of the committed registry with gsm8k admitted and a keyed index digest registered (scratch only; never committed)",
+      "trainingReleaseWithIndex": {
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
+        "firewallOutcome": "clean",
+        "issues": [],
+        "receiptOutcome": "released",
+        "registeredIndexScreen": "applied",
+        "registeredIndexScreenReadiness": "PASS",
+        "registeredIndexScreenReason": "registered evaluation index screened (registry names: gsm8k)",
+        "registryIndexIds": [
+          "gsm8k"
+        ]
+      },
+      "trainingReleaseWithIndexLeak": {
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
+        "firewallOutcome": "blocked",
+        "issues": [
+          "evaluation-firewall:exact:1-hit(s)",
+          "evaluation-firewall:minhash:1-hit(s)",
+          "evaluation-firewall:ngram:1-hit(s)",
+          "evaluation-firewall:paraphrase:1-hit(s)",
+          "evaluation-firewall:template:1-hit(s)",
+          "evaluation-firewall:template_family:1-hit(s)"
+        ],
+        "receiptOutcome": "refused",
+        "registeredIndexScreen": "applied",
+        "registeredIndexScreenReadiness": "PASS",
+        "registeredIndexScreenReason": "registered evaluation index screened (registry names: gsm8k)",
+        "registryIndexIds": [
+          "gsm8k"
+        ]
+      },
+      "trainingReleaseWithSealedIndex": {
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
+        "firewallOutcome": "clean",
+        "issues": [
+          "evaluation-firewall:fingerprint-key-unavailable:AIVO_EVALUATION_FINGERPRINT_KEY_V1:BLOCKED_REAL_ENV (the registered evaluation index cannot be screened)"
+        ],
+        "receiptOutcome": "refused",
+        "registeredIndexScreen": "not-applied",
+        "registeredIndexScreenReadiness": "BLOCKED_REAL_ENV",
+        "registeredIndexScreenReason": "fingerprint-key-unavailable:AIVO_EVALUATION_FINGERPRINT_KEY_V1 (registry names: gsm8k)",
+        "registryIndexIds": [
+          "gsm8k"
+        ]
+      },
+      "trainingReleaseWithoutIndex": {
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
+        "firewallOutcome": "clean",
+        "issues": [
+          "evaluation-firewall:registered-index-missing:HOLD:gsm8k (a training release is not screened against the registered evaluation index)"
+        ],
+        "receiptOutcome": "refused",
+        "registeredIndexScreen": "not-applied",
+        "registeredIndexScreenReadiness": "HOLD",
+        "registeredIndexScreenReason": "no-registered-evaluation-index-supplied; the registry names 1 registered index(es): gsm8k",
+        "registryIndexIds": [
+          "gsm8k"
+        ]
+      },
+      "trainingReleaseWithoutIndexCleanDocs": {
+        "embeddingGate": "not-applied",
+        "embeddingGateReadiness": "NOT_APPLICABLE",
+        "firewallOutcome": "clean",
+        "issues": [
+          "evaluation-firewall:registered-index-missing:HOLD:gsm8k (a training release is not screened against the registered evaluation index)"
+        ],
+        "receiptOutcome": "refused",
+        "registeredIndexScreen": "not-applied",
+        "registeredIndexScreenReadiness": "HOLD",
+        "registeredIndexScreenReason": "no-registered-evaluation-index-supplied; the registry names 1 registered index(es): gsm8k",
+        "registryIndexIds": [
+          "gsm8k"
+        ]
+      }
+    },
+    "verdict": "PASS"
   },
   "signalCoverage": {
     "english": {
@@ -1055,5 +1505,24 @@
     "templateNgramWidth": 5
   },
   "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b",
-  "tokeniser": "unicode-words/1 (NFKD, marks+format chars dropped, digits ASCII, unsegmented scripts per character)"
+  "tokeniser": "unicode-words/2 (HTML references unescaped, NFKD, marks+format chars dropped, digits ASCII, unsegmented scripts per character)",
+  "vocabularies": {
+    "disjoint": true,
+    "embeddingGateStates": [
+      "applied",
+      "applied-on-some-indexes",
+      "not-applied"
+    ],
+    "gateReadiness": [
+      "PASS",
+      "HOLD",
+      "NOT_APPLICABLE",
+      "BLOCKED_REAL_ENV"
+    ],
+    "registeredIndexScreenStates": [
+      "applied",
+      "not-applied"
+    ],
+    "rule": "mechanics (what ran) and readiness (PASS / HOLD / NOT_APPLICABLE / BLOCKED_REAL_ENV) are separate fields with disjoint vocabularies on every report and verdict"
+  }
 }

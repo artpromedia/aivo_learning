@@ -353,6 +353,7 @@ export const CONTAMINATION_HIT_KINDS = [
   "exact",
   "normalized",
   "ngram",
+  "ngram_corpus",
   "paraphrase",
   "minhash",
   "embedding",

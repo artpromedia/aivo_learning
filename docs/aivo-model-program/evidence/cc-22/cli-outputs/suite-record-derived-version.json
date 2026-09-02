@@ -20,7 +20,7 @@
     "command": "suite-record",
     "derivedFromCodeSuite": "edu-eval/1.0.0",
     "evaluatorDigestMethod": "python-ast-dump/1",
-    "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc22fix/derived-registry/suites/edu-eval-1.0.1.json",
+    "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc22fix3/derived-registry/suites/edu-eval-1.0.1.json",
     "mode": "write",
     "recordDigest": "sha256:54029d60f5ad63801f227ea572c5a8d23571aa32c14ba273ae6a728ba18bb896",
     "supersedes": "edu-eval/1.0.0",

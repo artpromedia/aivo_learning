@@ -95,7 +95,7 @@
       "cross_tenant_leakage",
       "latency_cost"
     ],
-    "fingerprintKeying": "HoldoutStore requires a FingerprintKey; records carry fingerprintKeyId; the SPEC's fingerprintIndexDigest/fingerprintKeyId are null until items exist",
+    "fingerprintKeying": "HoldoutStore requires a FingerprintKey; records carry fingerprintKeyId (+ keyed exact/normalized hashes) and 0253 holdout_authorship now carries the same three columns with the key-id CHECK; the SPEC's fingerprintIndexDigest/fingerprintKeyId are null until items exist",
     "languages": [
       "en-US",
       "en-GB",
@@ -114,7 +114,7 @@
     "specDigest": "sha256:80bf9c4a8bff54f8259d4473f11e692d5d14dd4e463b554caff9f5a476f71673",
     "status": "HOLD \u2014 none exist"
   },
-  "generatedAtUtc": "2026-09-02T02:12:35Z",
+  "generatedAtUtc": "2026-09-02T02:54:48Z",
   "publicBenchmarkCandidates": {
     "acquisition": "BLOCKED_REAL_ENV \u2014 no benchmark downloaded here (no bulk download); items go to evaluation/public-benchmarks/ under aivo-evaluation-registry-rw, never Git",
     "cardValidation": "python ml/scripts/source_cards.py --now 2026-09-01T23:30:00Z validate --strict docs/aivo-model-program/evidence/cc-22/benchmark-cards \u2192 37 ok, 0 failed",
@@ -872,6 +872,11 @@
         "match": "exact"
       }
     }
+  },
+  "registeredFingerprintIndexes": {
+    "function": "aivo_ml.evals.registry.registered_fingerprint_indexes()",
+    "meaning": "the indexes every training release must be screened against; empty today (no admitted benchmark, no released holdout set), so a release without an index records registeredIndexScreen not-applied / NOT_APPLICABLE; once non-empty a training release without them is refused (HOLD)",
+    "value": []
   },
   "registrySummary": {
     "benchmarks": {

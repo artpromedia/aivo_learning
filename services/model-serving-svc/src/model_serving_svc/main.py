@@ -16,7 +16,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from model_serving_svc.routes import deployments, invoke, model_program, readiness, source_cards
+from model_serving_svc.routes import (
+    dataset_releases,
+    deployments,
+    invoke,
+    model_program,
+    readiness,
+    source_cards,
+)
 
 
 @asynccontextmanager
@@ -52,6 +59,7 @@ app.include_router(invoke.router, prefix="/api/model-serving", tags=["inference"
 app.include_router(readiness.router, prefix="/api/model-serving", tags=["readiness"])
 app.include_router(model_program.router, prefix="/api/model-serving", tags=["model-program"])
 app.include_router(source_cards.router, prefix="/api/model-serving", tags=["model-program"])
+app.include_router(dataset_releases.router, prefix="/api/model-serving", tags=["model-program"])
 
 
 @app.get("/api/model-serving/health")

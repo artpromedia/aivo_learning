@@ -1,0 +1,18 @@
+{
+  "approvalKind": "aivo.release-approval/1",
+  "approver": "u-legal",
+  "decidedAt": "2026-09-02T04:26:36Z",
+  "kind": "legal_rights",
+  "rationale": "Reviewed the manifest, gate report, bill of data and attribution bundle.",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "releaseManifestDigestSeen": "sha256:c27bf6e404e41e11b52b6c444068ea226f9cd6ada12575de446e6b2f70e75759",
+  "reportsDigestSeen": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:5ce85b8ae49d49c3c0c4569c17ad617ddcef9387c86afc98a4fcae3008afe82e",
+    "signature": "02e1c6450e7101e0781ae4452c0358dee35d0feda6f5cfdca6e5d5f51116e12d",
+    "signedAt": "2026-09-02T04:26:36Z",
+    "signer": "u-legal"
+  }
+}
