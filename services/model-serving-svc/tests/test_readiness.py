@@ -280,3 +280,47 @@ def test_registry_outage_is_an_unavailable_envelope_not_an_empty_matrix(client, 
     detail = res.json()["detail"]["unavailable"]
     assert detail["capabilityId"] == "model-serving.readiness"
     assert "registry-database-unconfigured" in detail["reasonCodes"]
+
+
+def test_production_outranks_canary_activated_at_the_same_instant(client):
+    """F7 tie-break. When the canary and production rungs were activated at
+    the SAME instant, the serving binding is production — for the console
+    (readiness) and the gateway (the invoke lookup) alike, from one shared
+    order clause. The canary row is written FIRST so a reader ordering by
+    activation time alone would surface it by physical order."""
+    from model_serving_svc.routes.invoke import _lookup_traffic_binding
+    from tests.test_gateway import seed_qualified_campaign
+
+    model = "aivo-rerank"
+    version = f"9.0.0-{uuid.uuid4().hex[:8]}"
+    same_instant = "2027-03-01T03:00:00Z"
+    prior = None
+    deployment_ids: dict[str, str] = {}
+    for hour, stage in enumerate(("offline", "shadow", "staging", "canary", "production")):
+        activated = (
+            same_instant if stage in ("canary", "production") else (f"2027-03-01T{hour:02d}:00:00Z")
+        )
+        body = _binding(model, stage, version, rollback=prior, activated_at=activated)
+        if stage == "canary":
+            seed_qualified_campaign(body)
+        res = client.post("/api/model-serving/internal/deployments", json=body, headers=TOKEN)
+        assert res.status_code == 200, res.text
+        prior = body["deploymentId"]
+        deployment_ids[stage] = prior
+
+    row = next(
+        m
+        for m in client.get("/api/model-serving/readiness").json()["models"]
+        if m["modelId"] == model
+    )
+    traffic = row["observed"]["activeTraffic"]
+    assert traffic["deploymentId"] == deployment_ids["production"]
+    assert traffic["stage"] == "production"
+    assert traffic["activatedAt"].startswith("2027-03-01T03:00:00")
+    assert row["servable"] is True, row["reasonCodes"]
+
+    # The gateway's own lookup agrees — same clause, same binding.
+    outcome, serving = _lookup_traffic_binding(model)
+    assert outcome == "ok" and serving is not None
+    assert serving["deployment_id"] == deployment_ids["production"]
+    assert serving["stage"] == "production"

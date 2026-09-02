@@ -246,7 +246,7 @@
       "gapId": "P1-SCORECARD-TABLE-NO-ORIGIN",
       "title": "model_scorecards table (migration 0176) has no data_origin column",
       "severity": "P1",
-      "status": "HOLD",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
         "packages/db/drizzle/0249_model_scorecards_data_origin.sql",
@@ -263,10 +263,10 @@
         "CC-10 r3 (2026-09-02): exactly ONE promotion authority — model-serving-svc binding registration (scorecard_authority.evaluate_registration). Canary/production require the pinned scorecardDocument, verified against the binding (exact artifact digest), the signed receipt (digest + origin), the frozen suite through the campaign gate's own aivo_ml.evals.qualification_blockers (shared policy model_program.SCORECARD_REGISTRY_BINDING_REQUIRED), the manifests, AND digest-identical to the scorecard the artifact's campaign was QUALIFIED on (training_campaigns by artifact + receipt digest, post-qualification state required — the program-govern-scoped, blocker-gated evaluating→qualified edge, a different scope from register/promote). Verified record written to model_scorecards in the same transaction; serve time, readiness and rollback re-resolve the ledger with one verdict (traffic_binding_issues).",
         "Migration 0249 (journaled idx 249): data_origin, pins, verification_state (legacy rows unverified_legacy), NULL-safe CHECKs, unique (scorecard_id, stage); reversibility harness K=6 PASS through the real runner (r2, re-run by the reviewer).",
         "Proof: services/model-serving-svc/tests/test_scorecard_authority.py (136 collected), tests/test_readiness.py::test_a_traffic_binding_the_authority_refuses_is_reported_unservable; 676/676 whole service on a pristine migrated registry; e2e fail-closed branch asserts campaign-not-qualified:evaluating; docs/aivo-model-program/evidence/cc-10/verification-gateway-scorecard.md",
-        "HOLD: mastery-svc dkt.py verify_scorecard (stage-agnostic, so the 0249 traffic CHECK does not cover it) and recommendation-svc monitor-agent.ts agentScorecardPassed still accept any passed row incl. unverified_legacy; packages/db/src/schema/main-brain.ts modelScorecards lacks the 0249 columns. Exact snippets in the evidence section 7. Close to PASS only when those land with tests."
+        "CC-10 follow-ups (2026-09-02): Drizzle 0249 columns landed (packages/db/src/schema/main-brain.ts, parity test PASS); mastery-svc dkt.py verify_scorecard and recommendation-svc monitor-agent.ts agentScorecardPassed require verification_state='verified' AND data_origin='real' with tests proving unverified_legacy/synthetic rows are refused (test_dkt_scorecard_gate.py 11/11; monitor-agent.test.ts 12/12 on Postgres); F20 two-person rule on evaluating->qualified (test_model_program_api.py 11/11); evidence/cc-10/verification-legacy-readers.md"
       ],
       "acceptanceCriteria": [
-        "model_scorecards gates decisions — data_origin, pins and verification_state added; traffic-relevant rows require verified real scorecards; unknown/synthetic/unverified_legacy cannot promote or be reported servable in model-serving-svc; legacy readers pending"
+        "model_scorecards gates decisions — data_origin, pins and verification_state added; traffic-relevant rows require verified real scorecards; unknown/synthetic/unverified_legacy cannot promote or be reported servable in model-serving-svc; legacy readers (mastery-svc dkt.py, recommendation-svc monitor-agent.ts) refuse unverified_legacy/synthetic rows with tests"
       ],
       "dependencies": [],
       "rollbackImpact": "db:migrate:down one step at 0249 (export verified rows first — pins are lost with the columns); revert the model-serving-svc files to restore the receipt-gate-only registration contract and the binding-only readiness posture."

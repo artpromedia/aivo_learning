@@ -1148,7 +1148,11 @@ def transition_campaign(
 ) -> dict[str, Any]:
     """Every non-runner state change, human decisions included. The closed
     transition map is the only path; human-only edges additionally record
-    the deciding actor and enforce the two-person rule where it applies."""
+    the deciding actor and enforce the two-person rule where it applies:
+    ``draft -> approved`` (the approver is not the author) and, since F20
+    (CC-10 review), ``evaluating -> qualified`` (the qualifier is neither the
+    author nor the approver — qualification is a second, independent human
+    decision on the artifact, not a re-sign by the same pair)."""
     actor = _actor(body)
     to_status = body.get("toStatus")
     if to_status not in TRAINING_CAMPAIGN_STATES:
@@ -1161,7 +1165,7 @@ def transition_campaign(
         campaign = (
             session.execute(
                 text(
-                    """SELECT status, created_by, family_member, model_version,
+                    """SELECT status, created_by, approved_by, family_member, model_version,
                           artifact_digest, receipt_digest, receipt,
                           eval_suite_version, code_sha
                    FROM training_campaigns WHERE id = :cid FOR UPDATE"""
@@ -1184,6 +1188,15 @@ def transition_campaign(
         if from_status == "draft" and to_status == "approved" and actor == created_by:
             issues.append("two-person-rule:approver-must-differ-from-author")
         if from_status == "evaluating" and to_status == "qualified":
+            # F20: the qualifier must differ from BOTH the author and the
+            # training approver. A campaign at `evaluating` always passed
+            # `draft -> approved` (closed map), so a missing approver means
+            # the row was written outside this route — refuse, never guess.
+            approved_by = campaign["approved_by"]
+            if approved_by is None:
+                issues.append("two-person-rule:campaign-approver-unrecorded")
+            elif actor in (created_by, str(approved_by)):
+                issues.append("two-person-rule:qualifier-must-differ-from-author-and-approver")
             scorecard_raw = body.get("scorecard")
             if not isinstance(scorecard_raw, dict) or not scorecard_raw:
                 issues.append("scorecard:required-for-qualification")

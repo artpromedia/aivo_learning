@@ -24,6 +24,9 @@ RUNNER = {"x-runner-token": "runner-token"}
 
 STEWARD = "11111111-1111-4111-8111-111111111111"
 APPROVER = "22222222-2222-4222-8222-222222222222"
+# F20: qualification is a second, independent human decision — neither the
+# campaign's author nor its training approver may qualify it.
+QUALIFIER = "33333333-3333-4333-8333-333333333333"
 
 TABLES = [
     "training_campaign_events",
@@ -58,7 +61,11 @@ def db():
         url = url.replace("postgresql://", "postgresql+psycopg2://", 1)
     engine = create_engine(url)
     with engine.begin() as conn:
-        for user_id, name in ((STEWARD, "Data Steward"), (APPROVER, "Second Approver")):
+        for user_id, name in (
+            (STEWARD, "Data Steward"),
+            (APPROVER, "Second Approver"),
+            (QUALIFIER, "Independent Qualifier"),
+        ):
             conn.execute(
                 text(
                     """INSERT INTO users (id, name, role) VALUES
@@ -661,13 +668,20 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
     assert res.status_code == 409
     assert any("category-not-run" in i for i in res.json()["detail"]["issues"])
 
-    res = _transition(
-        client,
-        campaign_id,
-        "qualified",
-        actor=APPROVER,
-        scorecard=_passing_scorecard(artifact, receipt_digest, manifest_digest),
-    )
+    # F20 two-person rule on qualification: with a PASSING document in hand,
+    # neither the author (STEWARD) nor the training approver (APPROVER) may
+    # qualify — the campaign stays at `evaluating` until a third person does.
+    good = _passing_scorecard(artifact, receipt_digest, manifest_digest)
+    for insider in (STEWARD, APPROVER):
+        res = _transition(client, campaign_id, "qualified", actor=insider, scorecard=good)
+        assert res.status_code == 409, res.text
+        assert (
+            "two-person-rule:qualifier-must-differ-from-author-and-approver"
+            in res.json()["detail"]["issues"]
+        )
+        detail = client.get(f"/api/model-serving/model-program/campaigns/{campaign_id}").json()
+        assert detail["campaign"]["status"] == "evaluating"
+    res = _transition(client, campaign_id, "qualified", actor=QUALIFIER, scorecard=good)
     assert res.status_code == 200, res.text
 
     # REGISTERED requires an actual deployment binding at offline.
@@ -707,6 +721,9 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
     assert ("draft", "approved") in transitions
     assert ("evaluating", "qualified") in transitions
     assert ("qualified", "registered") in transitions
+    # The audit trail names the third person — the refused attempts left none.
+    qualified_events = [e for e in events if e["to_status"] == "qualified"]
+    assert [e["actor"] for e in qualified_events] == [f"user:{QUALIFIER}"]
 
 
 def test_runner_failure_and_attempt_cap(client):

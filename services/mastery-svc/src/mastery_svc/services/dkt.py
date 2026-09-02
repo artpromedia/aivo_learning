@@ -17,6 +17,7 @@ Design:
 Training utilities (synthetic generator, train loop, AUC eval, checkpoint I/O) live here too so the
 offline scripts/train_dkt.py is a thin CLI and the acceptance tests can call them directly.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -41,6 +42,7 @@ else:
     try:  # torch is optional — BKT-only deployments need not install it.
         import torch
         from torch import nn
+
         _TORCH_OK = True
     except Exception:  # pragma: no cover - exercised only in torch-less environments
         torch = None
@@ -129,10 +131,16 @@ class DktService:
         }
 
     def verify_scorecard(self, db: Any) -> bool:
-        """Runtime gate (GL-A6-6): DKT may only shape a learner's state when a
-        PASSED model_scorecards row matches the loaded (version, digest)
-        exactly. Cached per loaded checkpoint; any failure refuses loudly
-        (BKT keeps serving — the native honest fallback)."""
+        """Runtime gate (GL-A6-6 + CC-10): DKT may only shape a learner's state
+        when a PASSED model_scorecards row matches the loaded (version, digest)
+        exactly AND that row was written by the promotion authority
+        (``verification_state = 'verified'``) on REAL evaluation data
+        (``data_origin = 'real'``; migration 0249). This reader is stage-
+        agnostic, so the 0249 traffic CHECK does not cover it: an
+        ``unverified_legacy`` row (every row that predates the authority) and
+        a synthetic/mixed-origin row are refused here, never grandfathered.
+        Cached per loaded checkpoint; any failure refuses loudly (BKT keeps
+        serving — the native honest fallback)."""
         if self._scorecard_verified is not None:
             return self._scorecard_verified
         from sqlalchemy import text as sql_text
@@ -143,6 +151,7 @@ class DktService:
                     "SELECT passed FROM model_scorecards "
                     "WHERE model_id = 'mastery-dkt' AND model_version = :version "
                     "AND artifact_digest = :digest "
+                    "AND verification_state = 'verified' AND data_origin = 'real' "
                     "ORDER BY created_at DESC LIMIT 1"
                 ),
                 {"version": self._version, "digest": self._artifact_digest},
@@ -159,7 +168,8 @@ class DktService:
             return False
         if not verified and not self._gate_logged:
             logger.error(
-                "dkt scorecard gate: no PASSED scorecard for %s @ %s — refusing to serve DKT",
+                "dkt scorecard gate: no VERIFIED real-data PASSED scorecard for %s @ %s "
+                "— refusing to serve DKT",
                 self._version,
                 self._artifact_digest,
             )
@@ -319,7 +329,9 @@ def train(
             x = encode(idx[:-1], num_skills)  # predict step t+1 from steps ≤ t
             preds = model(x)[0]  # (seq-1, num_skills)
             target_skill = torch.tensor([idx[t + 1][0] for t in range(len(idx) - 1)])
-            target_correct = torch.tensor([1.0 if idx[t + 1][1] else 0.0 for t in range(len(idx) - 1)])
+            target_correct = torch.tensor(
+                [1.0 if idx[t + 1][1] else 0.0 for t in range(len(idx) - 1)]
+            )
             p = preds[torch.arange(len(idx) - 1), target_skill]
             loss = bce(p, target_correct).mean()
             opt.zero_grad()
@@ -337,7 +349,9 @@ def train(
         for s, c in to_idx(seq):
             skill_means.setdefault(s, []).append(1 if c else 0)
     base_rate = {s: (sum(v) / len(v)) for s, v in skill_means.items()}
-    global_rate = sum(sum(v) for v in skill_means.values()) / max(1, sum(len(v) for v in skill_means.values()))
+    global_rate = sum(sum(v) for v in skill_means.values()) / max(
+        1, sum(len(v) for v in skill_means.values())
+    )
     bkt_params = BktParams.from_dict(params_for_subject(None))
 
     y_true: list[int] = []
@@ -370,7 +384,9 @@ def train(
     return model, metrics
 
 
-def save_checkpoint(model, skill_to_idx: dict[str, int], path: str, *, version: str = "dkt-v1") -> None:
+def save_checkpoint(
+    model, skill_to_idx: dict[str, int], path: str, *, version: str = "dkt-v1"
+) -> None:
     if not _TORCH_OK:
         raise RuntimeError("torch is not installed")
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)

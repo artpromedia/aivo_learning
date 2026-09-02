@@ -24,9 +24,12 @@
  * Activation ladder (all must hold, else the agent never runs):
  *   AIVO_FEATURE_MONITOR_AGENTIC_MODE=true (kill switch, default OFF)
  *   + a passing production scorecard for monitor-agent@MONITOR_AGENT_VERSION
- *     (CI gate scripts/check-model-scorecards.mjs blocks the flag without
- *     it; at runtime, shadow mode is the ceiling until the scorecard row
- *     exists in model_scorecards)
+ *     that the promotion authority VERIFIED on REAL evaluation data
+ *     (migration 0249: verification_state = 'verified', data_origin =
+ *     'real'; every row predating the authority is 'unverified_legacy' and
+ *     never counts). CI gate scripts/check-model-scorecards.mjs blocks the
+ *     flag without it; at runtime, shadow mode is the ceiling until such a
+ *     row exists in model_scorecards.
  *   AIVO_MONITOR_AGENT_SHADOW=true runs the agent and logs its output
  *     without attaching annotations (canary observation mode).
  * When the LLM endpoint is unavailable, the deterministic monitor output
@@ -278,7 +281,12 @@ export function buildAgentPrompt(context: MonitorAgentContext): string {
   ].join("\n");
 }
 
-/** Runtime scorecard check: active mode requires a passing production row. */
+/**
+ * Runtime scorecard check: active mode requires a production row that
+ * passed AND that the promotion authority verified on real data (CC-10,
+ * migration 0249). `passed` alone proves nothing: an `unverified_legacy`
+ * row or a synthetic/mixed-origin row is refused here, never grandfathered.
+ */
 export async function agentScorecardPassed(db: Database): Promise<boolean> {
   const [row] = await db
     .select({ passed: modelScorecards.passed })
@@ -289,6 +297,8 @@ export async function agentScorecardPassed(db: Database): Promise<boolean> {
         eq(modelScorecards.modelVersion, MONITOR_AGENT_VERSION),
         eq(modelScorecards.stage, "production"),
         eq(modelScorecards.passed, true),
+        eq(modelScorecards.verificationState, "verified"),
+        eq(modelScorecards.dataOrigin, "real"),
       ),
     )
     .orderBy(desc(modelScorecards.evaluatedAt))

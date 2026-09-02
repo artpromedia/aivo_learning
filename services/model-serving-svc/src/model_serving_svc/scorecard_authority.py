@@ -28,9 +28,9 @@ that can justify a traffic stage, and makes the other two feed it:
     campaign (``training_campaigns.scorecard``, written only by the
     ``evaluating → qualified`` transition in routes/model_program.py: a
     ``program-govern``-scoped edge — a different scope from register and
-    promote — gated by ``scorecard_qualification_blockers``; that route's
-    two-person rule covers ``draft → approved``, NOT qualification, so no
-    approver-must-differ guarantee is claimed here). A caller holding the
+    promote — gated by ``scorecard_qualification_blockers`` and, since F20,
+    by its own two-person rule: the qualifier must differ from both the
+    campaign's author and its training approver). A caller holding the
     promote scope therefore cannot promote an artifact that never
     qualified by presenting a self-consistent all-passed document: the
     per-category results are bound to the evaluation this service already
@@ -453,6 +453,15 @@ TRAFFIC_BINDING_SQL = """
              LIMIT 1
       ) s ON true
 """
+
+#: Which active traffic binding serves when several exist (F7): the most
+#: recently activated one, and when two were activated at the SAME instant
+#: the production rung outranks canary. ONE clause appended by every
+#: TRAFFIC_BINDING_SQL reader (invoke, readiness) so the console can never
+#: pick a different binding than the gateway does.
+TRAFFIC_BINDING_ORDER_SQL = (
+    " ORDER BY b.activated_at DESC, CASE b.stage WHEN 'production' THEN 0 ELSE 1 END"
+)
 
 
 def traffic_binding_issues(row: Mapping[str, Any]) -> list[str]:

@@ -303,14 +303,14 @@ describe("0248 applies on a clean registry", () => {
     expect(row.def).toContain(corpusPattern);
   });
 
-  it("journal entry (orchestrator-owned) is either pending or exactly idx 246 / tag 0248", () => {
+  it("journal entry (orchestrator-owned) is either pending or exactly idx 248 / tag 0248", () => {
     const journal = JSON.parse(fs.readFileSync(JOURNAL, "utf8")) as { entries: Array<{ idx: number; tag: string; version: string }> };
     const entry = journal.entries.find((e) => e.tag === M0248);
     if (!entry) {
-      console.warn(`[cc-09] ${M0248} is not journaled yet — orchestrator action pending (idx 246, version 7)`);
+      console.warn(`[cc-09] ${M0248} is not journaled yet — orchestrator action pending (idx 248, version 7)`);
       return;
     }
-    expect(entry.idx).toBe(246);
+    expect(entry.idx).toBe(248);
     expect(entry.version).toBe("7");
   });
 });
@@ -522,7 +522,7 @@ describe("legacy preflight (throwaway database with a pre-existing invalid row)"
 });
 
 describe("down migration", () => {
-  it("removes every 0248 guard, keeps the exceptions ledger, and re-applying is idempotent", async (ctx) => {
+  it("removes every 0248 guard, drops the exceptions ledger (exported first by migrate-down), and re-applying is idempotent", async (ctx) => {
     if (!main) return ctx.skip(skipReason);
     await applyDown(main, M0248);
     const down = await constraintState(main);
@@ -532,8 +532,12 @@ describe("down migration", () => {
     expect(trig.length).toBe(0);
     // The 0215 receipt gate is untouched by the 0248 down.
     expect(down.get("model_deployment_bindings_receipt_status_ck")).toBe(true);
+    // The ledger is dropped so the schema returns exactly to the pre-0248 shape (reversibility harness);
+    // src/migrate-down.ts exports its rows first because it is registered in destructive-exports.json.
     const ledger = await main<{ table_name: string }[]>`SELECT table_name FROM information_schema.tables WHERE table_name = 'model_binding_invariant_exceptions'`;
-    expect(ledger.length).toBe(1);
+    expect(ledger.length).toBe(0);
+    const exports = JSON.parse(fs.readFileSync(path.resolve(__dirname, "..", "..", "drizzle", "down", "destructive-exports.json"), "utf8")) as Record<string, Array<{ table: string }>>;
+    expect((exports[M0248] ?? []).map((e) => e.table)).toContain("model_binding_invariant_exceptions");
     // Without the guard the database accepts the attack again (proves the guard was load-bearing)...
     const synthetic = buildBinding(corpus.cases.find((c) => c.id === "reject-production-synthetic-scorecard")!);
     expect((await attempt(main, (tx) => insertBinding(tx, synthetic))).accepted).toBe(true);

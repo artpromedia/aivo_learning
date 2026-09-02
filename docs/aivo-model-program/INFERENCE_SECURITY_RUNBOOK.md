@@ -77,6 +77,134 @@ shedding, duplicate detection, runaway-agent-loop protection and worker
 caps. **Non-idempotent model calls are never blindly retried**: a retry
 without an idempotency key is refused.
 
+### 6.1 Gateway admission bounds (CC-10 — `admission.py`, `request_controls.py`, `routes/invoke.py`)
+
+Every bound is measured server-side on the parsed body the gateway forwards
+(`admission.measure_body` walks the same object `bounded_forward_body`
+sends) and is enforced in `POST /v1/{modelId}/invoke` and
+`/v1/{modelId}/shadow-invoke` BEFORE the registry is consulted and BEFORE any
+runtime call — overload is refused at the gateway and never becomes GPU
+memory. The defaults below are the code defaults
+(`request_controls.TenantLimits`, `admission.DEFAULT_*`). Every
+`AIVO_GATEWAY_*` override is validated once, when the process gate is built
+(`admission.gate()` → `GatewayAdmission.from_env()` →
+`request_controls.limits_from_env`): a non-numeric, non-positive or
+above-ceiling value, a queue wait longer than the total deadline, or an
+output cap above the context limit raises `GatewayMisconfigured`, and the
+gateway answers 503 `gateway-bounds-misconfigured` rather than serve
+unbounded. Ceilings (`request_controls.LIMIT_CEILINGS`) exist so a
+misconfigured deployment cannot switch the gateway to "unbounded" by setting
+a huge number.
+
+| bound | mechanism | default | env (validation) |
+|---|---|---|---|
+| request bytes | `Content-Length` refused before any read; an undeclared/chunked body is cut at the cap while streaming (`read_bounded_body`) | 1 048 576 (1 MiB) | `AIVO_GATEWAY_MAX_REQUEST_BYTES` (ceiling 64 MiB) |
+| JSON nesting depth | byte pre-scan (`json_nesting_depth`) before `json.loads` | 32 | `AIVO_GATEWAY_MAX_JSON_DEPTH` (ceiling 256) |
+| prompt tokens | the provable token bound of §6.2 (`token_bound`) | 8192 | `AIVO_GATEWAY_MAX_PROMPT_TOKENS` (ceiling 1 000 000) |
+| output tokens | every alias in `OUTPUT_TOKEN_KEYS` validated (integer ≥ 1, ≤ cap), also inside `options` / `parameters` / `generationConfig` / `generation_config`; a request without a cap gets `maxNewTokens` injected at the cap | 1024 | `AIVO_GATEWAY_MAX_OUTPUT_TOKENS` (ceiling 65 536; must not exceed the context limit) |
+| context tokens | prompt bound + schema bytes + requested output | 16384 | `AIVO_GATEWAY_MAX_CONTEXT_TOKENS` (ceiling 2 000 000) |
+| media count | items under the body's own media keys (`MEDIA_KEYS`) | 4 | `AIVO_GATEWAY_MAX_MEDIA_COUNT` (> 0) |
+| media bytes — whole request / per item | inline data under `INLINE_DATA_KEYS` measured as decoded bytes (base64 estimate); declared sizes honoured only upwards; a `data:` URL anywhere else is sized as media too | 8 MiB / 4 MiB | `AIVO_GATEWAY_MAX_MEDIA_BYTES` (ceiling 256 MiB) / `AIVO_GATEWAY_MAX_MEDIA_ITEM_BYTES` (ceiling 64 MiB) |
+| structured-output schema — depth / serialized bytes / keys | subtree under the body's own `SCHEMA_KEYS`; at most `MAX_SCHEMA_REFS` = 64 `$ref`, every `$ref` local (`#…`, else `schema-ref-not-local`) | 8 / 32 KiB / 256 | `AIVO_GATEWAY_MAX_SCHEMA_DEPTH` (ceiling 64) / `AIVO_GATEWAY_MAX_SCHEMA_BYTES` (ceiling 1 MiB) / `AIVO_GATEWAY_MAX_SCHEMA_KEYS` (ceiling 10 000) |
+| tool calls | list length under `tools` / `toolCalls` / `tool_calls` / `functions` | 8 | `AIVO_GATEWAY_MAX_TOOL_CALLS` (> 0) |
+| per-boundary rate / concurrency | `AdmissionController` + `BoundedSlots` keyed by the AUTHENTICATED workload subject (`boundary_key(principal.subject)`, digested) — never a body `tenantId` | 120 / min, 8 | `AIVO_GATEWAY_TENANT_REQUESTS_PER_MINUTE`, `AIVO_GATEWAY_TENANT_CONCURRENCY` (> 0) |
+| tracked boundaries | both per-boundary tables are bounded; idle boundaries are evicted; when every tracked boundary is active the newcomer is shed (`boundary-table-saturated`) | 10 000 | `AIVO_GATEWAY_MAX_TRACKED_BOUNDARIES` (≥ 1) |
+| global concurrency / queue depth / queue wait | one global `BoundedSlots`; waiters capped by depth (shed at once when full); each wait bounded in time | 64 / 64 / 2 s | `AIVO_GATEWAY_GLOBAL_CONCURRENCY` (≥ 1) / `AIVO_GATEWAY_MAX_QUEUE_DEPTH` (≥ 0) / `AIVO_GATEWAY_MAX_QUEUE_WAIT_SECONDS` (ceiling 120; ≤ total deadline) |
+| total deadline | queue wait + registry + runtime call under one clock (`run_bounded`); the runtime task is cancelled and awaited before the slot is released | 30 s | `AIVO_GATEWAY_TOTAL_DEADLINE_SECONDS` (ceiling 600) |
+| client disconnect | `request.is_disconnected()` polled every 50 ms (`DISCONNECT_POLL_SECONDS`) during the runtime call → task cancelled, 499, slots released | — | — |
+
+`TenantLimits` fields without an env override keep their code defaults:
+`max_image_pixels` 4096 × 4096, `max_retries` 2, `max_session_seconds`
+3600, `monthly_gpu_budget_usd` 500.0, runaway-loop detection at 5 identical
+(boundary, task, prompt-digest) repeats within 60 s.
+
+Responses: 413 / 422 `request_rejected` when the request itself is out of
+bounds; 429 for a boundary's rate or concurrency; 503 for global overload,
+a full queue, an open breaker or a saturated boundary table — 429 and 503
+carry `Retry-After`; 504 `deadline-exceeded`; 499 when the client went away.
+Only RUNTIME failures feed the circuit breaker — an admission refusal never
+does. Shed counters use the closed `request_controls.SHED_REASONS`
+vocabulary (truncated at the first `:`, never the detail text) and pass
+`observability.assert_safe_labels`; no prompt content is logged anywhere.
+
+### 6.2 Token-bound semantics (why the prompt bound is a byte count)
+
+- `admission.token_bound` is the UTF-8 byte count of EVERY string the
+  runtime adapter could read as text: values, dict keys, non-string
+  scalars, text inside media items (captions, alt text, URLs) and any
+  `data:` URL outside the body's own media keys. The runtime adapter
+  (`ml/runtime/adapter.py build_runtime_payload`) reads `prompt` and
+  `messages[].content` as text whatever it looks like, so a URL-shaped
+  prompt is bounded like any other prompt — and, being sized as media as
+  well, must satisfy BOTH bounds.
+- Media and schema subtrees are recognised on the BODY's own keys only
+  (`body["images"]`, `body["responseSchema"]`, … — what the adapter reads).
+  The same key names nested inside `messages` are forwarded as text and
+  count as prompt bytes.
+- No byte-level tokenizer in use (the repo's `aivo_ml.tokenizer.bpe`,
+  cl100k_base, Llama-3/Qwen, byte-fallback SentencePiece) emits more than
+  one token per byte, so `tokens ≤ bound` holds for every input and there
+  is no estimator to game. Sizing: measured on cl100k_base, English prose
+  costs ≈ 5.6 bound-tokens per real token, so the default 8192 admits
+  ≈ 1 450 words of prose; adversarial ASCII reaches exactly 1.00 (see
+  `evidence/cc-10/verification-gateway-scorecard.md` §2 and
+  `tests/test_gateway_bounds.py::CL100K_CORPUS`).
+
+### 6.3 Scorecard promotion authority and `model_scorecards.verification_state` (CC-10, migration 0249)
+
+There is exactly ONE promotion authority: binding registration in
+model-serving-svc (`routes/deployments.py` → `scorecard_authority.py`,
+`PROMOTION_AUTHORITY = "model-serving-svc:binding-registration"`). A
+canary/production registration must carry `scorecardDocument`; the authority
+verifies it against the binding (exact `artifactDigest`), the SIGNED
+training receipt, the frozen evaluation suite (through the campaign gate's
+own `aivo_ml.evals.qualification_blockers`), every manifest the ref names,
+and the scorecard the artifact's campaign was QUALIFIED on — digest-identical
+or refused — then writes the verified record to `model_scorecards` in the
+same transaction.
+
+`model_scorecards.verification_state` (NOT NULL, CHECK-constrained):
+
+| value | meaning | who writes it |
+|---|---|---|
+| `verified` | written by the authority; `data_origin` and every pin (`scorecard_id`, `scorecard_digest`, `artifact_digest`, `dataset_manifest_digests`, `eval_suite_version`, `eval_suite_digest`, `receipt_digest`, `code_sha`, `runtime_image_digest`, `verified_at`, `verified_by`) present — enforced by `model_scorecards_verified_pins_ck` through the shared predicate `model_scorecard_pins_complete(...)` | `scorecard_authority.record_verified_scorecard` only |
+| `unverified_legacy` | the column default; every row that predates the authority was backfilled to it — visible, named, never a licence | nobody on purpose (the default) |
+
+`model_scorecards_traffic_verified_real_ck` refuses every NEW canary/
+production `passed` row that is not `verified` on `real` data (added NOT
+VALID so legacy rows survive as `unverified_legacy`; validated when history
+allows). **Every reader that gates a decision on this table must require
+`verification_state = 'verified' AND data_origin = 'real'`** — `passed` alone
+proves nothing:
+
+- `routes/invoke.py`, `routes/readiness.py`, rollback in
+  `routes/deployments.py` — `TRAFFIC_BINDING_SQL` + `traffic_binding_issues`
+  (`scorecard-not-in-ledger`, `scorecard-unverified-legacy`,
+  `scorecard-state-unknown`, `scorecard-ledger-origin-not-real`,
+  `scorecard-artifact-digest-drift`, `scorecard-identity-drift`,
+  `scorecard-receipt-digest-drift`, `scorecard-not-passed`,
+  `binding-receipt-unverified`, `scorecard-origin-not-real|unknown`); an
+  unprovisioned ledger is `scorecard-ledger-unavailable` (fail closed).
+- mastery-svc `services/dkt.py verify_scorecard` (stage-agnostic — the
+  traffic CHECK does not cover it, the predicate in the SQL does) and
+  recommendation-svc `services/monitor-agent.ts agentScorecardPassed`
+  (production, passed, verified, real).
+- Drizzle: `packages/db/src/schema/main-brain.ts modelScorecards` carries the
+  0249 columns (`verificationState`, `dataOrigin`, the pins);
+  `MODEL_SCORECARD_VERIFICATION_STATES` / `MODEL_SCORECARD_DATA_ORIGINS`
+  mirror the CHECK vocabularies.
+
+Serving-binding selection (F7): when several active traffic bindings exist,
+invoke and readiness both take the most recently activated one and, at the
+same instant, production before canary — one shared clause
+(`scorecard_authority.TRAFFIC_BINDING_ORDER_SQL`), so the console can never
+name a different binding than the gateway serves.
+
+Rollback of 0249: `pnpm --filter @aivo/db run db:migrate:down` (one step);
+export `SELECT * FROM model_scorecards WHERE verification_state = 'verified'`
+first — the pins are lost with the columns, and the restore path is
+re-registering the bindings with their scorecard documents.
+
 ## 7. Observability privacy (`observability.py`)
 
 No prompt/output/IEP/image/voice payloads in traces

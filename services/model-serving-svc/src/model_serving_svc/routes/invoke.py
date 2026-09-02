@@ -67,7 +67,11 @@ from model_serving_svc import admission, kill_switch, observability
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
-from model_serving_svc.scorecard_authority import TRAFFIC_BINDING_SQL, traffic_binding_issues
+from model_serving_svc.scorecard_authority import (
+    TRAFFIC_BINDING_ORDER_SQL,
+    TRAFFIC_BINDING_SQL,
+    traffic_binding_issues,
+)
 from model_serving_svc.workload_identity import WorkloadPrincipal, require_invoke
 
 router = APIRouter()
@@ -203,6 +207,17 @@ async def _admit(
 # ── Registry lookups (worker thread) ──────────────────────────────────────
 
 
+#: The serving binding for one model: its newest active traffic binding
+#: joined to its ledger row, selected with the SAME tie-break the readiness
+#: read model applies (scorecard_authority.TRAFFIC_BINDING_ORDER_SQL).
+TRAFFIC_LOOKUP_SQL = (
+    TRAFFIC_BINDING_SQL
+    + " WHERE b.model_id = :mid AND b.active = true AND b.stage IN ('canary', 'production')"
+    + TRAFFIC_BINDING_ORDER_SQL
+    + " LIMIT 1"
+)
+
+
 def _lookup_traffic_binding(model_id: str) -> tuple[str, dict[str, Any] | None]:
     """The newest active traffic binding JOINED to its verified-scorecard
     ledger row (scorecard_authority.TRAFFIC_BINDING_SQL). Outcomes:
@@ -211,18 +226,7 @@ def _lookup_traffic_binding(model_id: str) -> tuple[str, dict[str, Any] | None]:
 
     def query(session: Session) -> tuple[str, dict[str, Any] | None]:
         try:
-            row = (
-                session.execute(
-                    text(
-                        TRAFFIC_BINDING_SQL + " WHERE b.model_id = :mid AND b.active = true"
-                        " AND b.stage IN ('canary', 'production')"
-                        " ORDER BY b.activated_at DESC LIMIT 1"
-                    ),
-                    {"mid": model_id},
-                )
-                .mappings()
-                .first()
-            )
+            row = session.execute(text(TRAFFIC_LOOKUP_SQL), {"mid": model_id}).mappings().first()
         except ProgrammingError:
             return "scorecard-ledger-unavailable", None
         return "ok", dict(row) if row is not None else None

@@ -42,16 +42,23 @@ from sqlalchemy.exc import ProgrammingError
 
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY, DEPLOYMENT_STAGES, TRAFFIC_STAGES
 from model_serving_svc.db import get_session
-from model_serving_svc.scorecard_authority import TRAFFIC_BINDING_SQL, traffic_binding_issues
+from model_serving_svc.scorecard_authority import (
+    TRAFFIC_BINDING_ORDER_SQL,
+    TRAFFIC_BINDING_SQL,
+    traffic_binding_issues,
+)
 from model_serving_svc.workload_identity import WorkloadPrincipal, require_read
 
 router = APIRouter()
 
-#: Every active traffic binding joined to its ledger row, newest first —
-#: the invoke route's lookup without the per-model filter and LIMIT.
+#: Every active traffic binding joined to its ledger row, in the invoke
+#: route's own order (newest activation first, production before canary at
+#: the same instant — TRAFFIC_BINDING_ORDER_SQL) without the per-model
+#: filter and LIMIT: the first row per model IS the binding invoke serves.
 ACTIVE_TRAFFIC_SQL = (
-    TRAFFIC_BINDING_SQL + " WHERE b.active = true AND b.stage IN ('canary', 'production')"
-    " ORDER BY b.activated_at DESC"
+    TRAFFIC_BINDING_SQL
+    + " WHERE b.active = true AND b.stage IN ('canary', 'production')"
+    + TRAFFIC_BINDING_ORDER_SQL
 )
 LEDGER_UNAVAILABLE = "scorecard-ledger-unavailable"
 NO_ACTIVE_TRAFFIC = "no-active-traffic-deployment"

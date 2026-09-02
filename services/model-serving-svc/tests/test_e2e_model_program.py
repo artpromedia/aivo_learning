@@ -50,6 +50,9 @@ sys.path.insert(0, str(REPO_ROOT / "services" / "ai-svc" / "src"))
 
 STEWARD = "11111111-1111-4111-8111-111111111111"
 APPROVER = "22222222-2222-4222-8222-222222222222"
+# F20: qualification is a second, independent human decision — neither the
+# campaign's author nor its training approver may qualify it.
+QUALIFIER = "33333333-3333-4333-8333-333333333333"
 TOKEN = {"x-service-token": "e2e-token"}
 
 # Human-authored instructional prose (repository-owned, REAL origin).
@@ -91,7 +94,11 @@ def db():
             break
     engine = create_engine(url)
     with engine.begin() as conn:
-        for user_id, name in ((STEWARD, "Data Steward"), (APPROVER, "Second Approver")):
+        for user_id, name in (
+            (STEWARD, "Data Steward"),
+            (APPROVER, "Second Approver"),
+            (QUALIFIER, "Independent Qualifier"),
+        ):
             conn.execute(
                 text(
                     """INSERT INTO users (id, name, role) VALUES
@@ -463,9 +470,21 @@ def test_the_whole_governed_pipeline_end_to_end(service_url, tmp_path, monkeypat
             headers=TOKEN,
         )
         assert res.status_code == 200, res.text
+        # F20: the approver who signed off on training cannot also qualify
+        # the result — that pair would be one person re-signing twice.
         res = client.post(
             f"/internal/model-program/campaigns/{campaign_id}/transition",
             json={"toStatus": "qualified", "actorId": APPROVER, "scorecard": scorecard.to_dict()},
+            headers=TOKEN,
+        )
+        assert res.status_code == 409, res.text
+        assert (
+            "two-person-rule:qualifier-must-differ-from-author-and-approver"
+            in res.json()["detail"]["issues"]
+        )
+        res = client.post(
+            f"/internal/model-program/campaigns/{campaign_id}/transition",
+            json={"toStatus": "qualified", "actorId": QUALIFIER, "scorecard": scorecard.to_dict()},
             headers=TOKEN,
         )
         # The gate's verdict must CONSISTENTLY reflect the real results:

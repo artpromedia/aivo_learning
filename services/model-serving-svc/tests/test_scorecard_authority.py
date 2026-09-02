@@ -1448,3 +1448,25 @@ def _gate_with(**limits):
     from model_serving_svc.request_controls import TenantLimits
 
     return admission.reset_for_tests(admission.GatewayAdmission(TenantLimits(**limits)))
+
+
+# ── F7: one serving tie-break for every TRAFFIC_BINDING_SQL reader ─────────
+
+
+def test_every_traffic_binding_reader_shares_the_serving_tie_break():
+    """invoke and readiness pick the serving binding with ONE order clause —
+    newest activation first, and at the same instant production before
+    canary — so the console can never name a different binding than the
+    gateway serves (DB-less: the clause and its two consumers)."""
+    from model_serving_svc.routes import invoke, readiness
+
+    clause = authority.TRAFFIC_BINDING_ORDER_SQL
+    assert clause.startswith(" ORDER BY b.activated_at DESC, ")
+    assert "CASE b.stage WHEN 'production' THEN 0 ELSE 1 END" in clause
+    assert invoke.TRAFFIC_LOOKUP_SQL.startswith(authority.TRAFFIC_BINDING_SQL)
+    assert invoke.TRAFFIC_LOOKUP_SQL.endswith(clause + " LIMIT 1")
+    assert readiness.ACTIVE_TRAFFIC_SQL.startswith(authority.TRAFFIC_BINDING_SQL)
+    assert readiness.ACTIVE_TRAFFIC_SQL.endswith(clause)
+    # Same predicate too: only ACTIVE bindings at a TRAFFIC stage compete.
+    for reader in (invoke.TRAFFIC_LOOKUP_SQL, readiness.ACTIVE_TRAFFIC_SQL):
+        assert "b.active = true AND b.stage IN ('canary', 'production')" in reader
