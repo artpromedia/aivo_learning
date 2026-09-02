@@ -21,6 +21,7 @@ import hashlib
 import json
 import re
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any
 
 CHILD_DATA_STATUSES: tuple[str, ...] = ("none", "possible", "present")
@@ -125,6 +126,39 @@ class SourceRights:
     def digest(self) -> str:
         return "sha256:" + hashlib.sha256(_canonical(self.to_dict()).encode("utf-8")).hexdigest()
 
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> SourceRights:
+        """CC-28: the inverse of ``to_dict`` (the ledger file the CLI loads)."""
+        return cls(
+            source_id=str(raw.get("sourceId", "")),
+            owner=str(raw.get("owner", "")),
+            origin=str(raw.get("origin", "")),
+            license_or_grant=str(raw.get("licenseOrGrant", "")),
+            commercial_training_permission=str(raw.get("commercialTrainingPermission", "")),
+            child_data_status=str(raw.get("childDataStatus", "")),
+            consent_basis=str(raw.get("consentBasis", "")),
+            permitted_purposes=tuple(str(p) for p in raw.get("permittedPurposes", [])),
+            retention_rule=str(raw.get("retentionRule", "")),
+            deletion_rule=str(raw.get("deletionRule", "")),
+            jurisdiction=str(raw.get("jurisdiction", "")),
+            reviewer=str(raw.get("reviewer", "")),
+            review_date=str(raw.get("reviewDate", "")),
+            source_hash=str(raw.get("sourceHash", "")),
+            included_document_hashes=tuple(str(h) for h in raw.get("includedDocumentHashes", [])),
+            excluded_document_hashes=tuple(str(h) for h in raw.get("excludedDocumentHashes", [])),
+            revoked=bool(raw.get("revoked", False)),
+            pseudonymized_only=bool(raw.get("pseudonymizedOnly", False)),
+            contains_raw_photographs=bool(raw.get("containsRawPhotographs", False)),
+            contains_raw_voice_recordings=bool(raw.get("containsRawVoiceRecordings", False)),
+            behavioral_history_granularity=str(raw.get("behavioralHistoryGranularity", "none")),
+            copyrighted_textbook_review=str(raw.get("copyrightedTextbookReview", "not-applicable")),
+            unresolved_deletion_requests=int(raw.get("unresolvedDeletionRequests", 0)),
+            notes=str(raw.get("notes", "")),
+            source_card_id=raw.get("sourceCardId"),
+            source_card_version=raw.get("sourceCardVersion"),
+            excluded_source_ids=tuple(str(x) for x in raw.get("excludedSourceIds", [])),
+        )
+
     def validate(self) -> list[str]:
         """Every RECORD-SHAPE problem at once. Release-gate policy
         decisions (e.g. 'unclear permission blocks release') live in
@@ -212,3 +246,111 @@ class RightsLedger:
         for record in self.records.values():
             issues.extend(record.validate())
         return issues
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> RightsLedger:
+        """CC-28: the inverse of ``to_dict``; a duplicate id raises."""
+        ledger = cls()
+        for sid, record in (raw.get("records") or {}).items():
+            parsed = SourceRights.from_dict(dict(record))
+            if parsed.source_id != sid:
+                raise ValueError(f"rights record keyed {sid!r} names sourceId {parsed.source_id!r}")
+            ledger.add(parsed)
+        return ledger
+
+    @classmethod
+    def load(cls, path: str | Path) -> RightsLedger:
+        return cls.from_dict(json.loads(Path(path).read_text(encoding="utf-8")))
+
+
+# ── CC-28 — BEGIN release purposes and rights policy ──────────────────
+#: Every purpose a dataset RELEASE may be made for. A rights record lists
+#: the purposes its source permits (``permitted_purposes``); a release
+#: family names exactly one purpose; the gate refuses a source whose
+#: record does not permit THAT purpose. Purposes never combine: a
+#: reference release is not a training release, and an evaluation
+#: release can never be tokenised into a training shard.
+KT_POLICY_PURPOSE = "kt_policy_research"
+REFERENCE_PURPOSE = "reference_retrieval"
+EVALUATION_PURPOSE = "evaluation"
+RELEASE_PURPOSES: tuple[str, ...] = (
+    TRAINING_PURPOSE,
+    KT_POLICY_PURPOSE,
+    REFERENCE_PURPOSE,
+    EVALUATION_PURPOSE,
+)
+
+
+@dataclass(frozen=True)
+class RightsPolicy:
+    """Which rights facts a release of ``release_purpose`` requires.
+
+    ``TRAINING`` is the historical behaviour of ``release_gates.release_dataset``
+    (commercial-training permission granted + ``model_training`` permitted).
+    The other policies are NARROWER in what they admit for their own
+    purpose and never widen: a reference or evaluation release still
+    refuses revoked sources, child data without an authorisation basis,
+    pseudonymised-only records, raw media and unresolved deletions — those
+    checks are unconditional in the gate.
+    """
+
+    release_purpose: str
+    required_permitted_purpose: str
+    require_commercial_training_permission: bool
+
+    def validate(self) -> list[str]:
+        issues: list[str] = []
+        if self.release_purpose not in RELEASE_PURPOSES:
+            issues.append(f"invalid:releasePurpose:{self.release_purpose!r}")
+        if self.required_permitted_purpose not in RELEASE_PURPOSES:
+            issues.append(f"invalid:requiredPermittedPurpose:{self.required_permitted_purpose!r}")
+        return issues
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "releasePurpose": self.release_purpose,
+            "requiredPermittedPurpose": self.required_permitted_purpose,
+            "requireCommercialTrainingPermission": self.require_commercial_training_permission,
+        }
+
+
+TRAINING_RIGHTS_POLICY = RightsPolicy(TRAINING_PURPOSE, TRAINING_PURPOSE, True)
+KT_POLICY_RIGHTS_POLICY = RightsPolicy(KT_POLICY_PURPOSE, KT_POLICY_PURPOSE, True)
+REFERENCE_RIGHTS_POLICY = RightsPolicy(REFERENCE_PURPOSE, REFERENCE_PURPOSE, False)
+EVALUATION_RIGHTS_POLICY = RightsPolicy(EVALUATION_PURPOSE, EVALUATION_PURPOSE, False)
+
+RIGHTS_POLICIES: dict[str, RightsPolicy] = {
+    TRAINING_PURPOSE: TRAINING_RIGHTS_POLICY,
+    KT_POLICY_PURPOSE: KT_POLICY_RIGHTS_POLICY,
+    REFERENCE_PURPOSE: REFERENCE_RIGHTS_POLICY,
+    EVALUATION_PURPOSE: EVALUATION_RIGHTS_POLICY,
+}
+
+
+def rights_policy_for(release_purpose: str) -> RightsPolicy:
+    """The policy for a release purpose; unknown purposes raise (fail closed)."""
+    try:
+        return RIGHTS_POLICIES[release_purpose]
+    except KeyError:
+        raise ValueError(f"unknown release purpose {release_purpose!r}") from None
+
+
+def purpose_blockers(record: SourceRights, policy: RightsPolicy) -> list[str]:
+    """Why ``record`` does not permit a release under ``policy`` (issue list)."""
+    issues: list[str] = []
+    if policy.required_permitted_purpose not in record.permitted_purposes:
+        issues.append(
+            f"{record.source_id}:purpose-not-permitted:{policy.required_permitted_purpose}"
+        )
+    if (
+        policy.require_commercial_training_permission
+        and record.commercial_training_permission != "granted"
+    ):
+        issues.append(
+            f"{record.source_id}:commercial-training-permission-not-granted:"
+            f"{record.commercial_training_permission}"
+        )
+    return issues
+
+
+# ── CC-28 — END release purposes and rights policy ────────────────────
