@@ -7,6 +7,7 @@ ai-svc audit events trace which model/prompt produced which generation
 for which tenant/learner — this is the regulatory trail behind every
 AI-generated lesson, baseline, and tutor message.
 """
+
 from __future__ import annotations
 
 import logging
@@ -14,6 +15,8 @@ import os
 from typing import Any
 
 import httpx
+
+from .log_redaction import content_digest
 
 logger = logging.getLogger("ai-svc.audit")
 
@@ -72,16 +75,19 @@ async def emit_ai_audit(
             headers={"X-Service-Token": _service_token()},
         )
         if resp.status_code >= 400:
+            # CC-10: never echo the response body — it can quote the payload
+            # (learner ids, details). Digest + size only; the audit-svc side
+            # keeps the full record.
             logger.warning(
                 "ai-svc audit emit non-2xx",
                 extra={
                     "event_type": event_type,
                     "status": resp.status_code,
-                    "body": resp.text[:200],
+                    "body_sha256": content_digest(resp.text),
                 },
             )
     except Exception as err:
         logger.warning(
             "ai-svc audit emit failed",
-            extra={"event_type": event_type, "err": str(err)},
+            extra={"event_type": event_type, "error_type": type(err).__name__},
         )

@@ -30,6 +30,7 @@ every acquisition is checked against:
 
 Stdlib-only; issue-list ``validate()`` (house convention).
 """
+
 from __future__ import annotations
 
 import fnmatch
@@ -142,6 +143,66 @@ EXECUTABLE_REFUSAL_REASON = "unreviewed executable/custom code taints the acquis
 
 _GIB = 1024**3
 _MIB = 1024**2
+
+# ── Runtime weight-set posture (CC-10, weights supply chain) ──────────
+# Closed literals consumed by ``aivo_ml.acquisition.weights_validation``
+# and the Pod startup gate. They are NOT AcquisitionPolicy fields so the
+# policy digest of every recorded acquisition stays stable; changing one
+# is a reviewed contract change.
+
+#: safetensors dtypes a runtime may load, with their byte width. Anything
+#: else in a header (unknown dtype string, custom width) is refused.
+SAFETENSORS_DTYPE_BYTES: dict[str, int] = {
+    "BOOL": 1,
+    "U8": 1,
+    "I8": 1,
+    "F8_E5M2": 1,
+    "F8_E4M3": 1,
+    "I16": 2,
+    "U16": 2,
+    "F16": 2,
+    "BF16": 2,
+    "I32": 4,
+    "U32": 4,
+    "F32": 4,
+    "F64": 8,
+    "I64": 8,
+    "U64": 8,
+}
+
+#: Shard/tensor/header ceilings for one served snapshot.
+DEFAULT_MAX_WEIGHT_SHARDS = 128
+DEFAULT_MAX_TENSORS_PER_FILE = 8192
+DEFAULT_MAX_TENSORS_TOTAL = 65536
+DEFAULT_MAX_SAFETENSORS_HEADER_BYTES = 32 * _MIB
+DEFAULT_MAX_TENSOR_RANK = 8
+DEFAULT_MAX_TENSOR_ELEMENTS = 1 << 40
+
+#: Accepted weight file names: one unsharded file, or ``<stem>-NNNNN-of-NNNNN``
+#: shards with their ``<stem>.safetensors.index.json``. ``consolidated`` is
+#: the Mistral-native stem the cache acquires when it is the ONLY weight set.
+WEIGHT_FILE_STEMS: tuple[str, ...] = ("model", "consolidated")
+WEIGHT_SHARD_RE = re.compile(r"^(model|consolidated)-(\d{5})-of-(\d{5})\.safetensors$")
+WEIGHT_INDEX_SUFFIX = ".safetensors.index.json"
+
+#: Config / tokenizer files a stock (no custom code) load may read.
+RUNTIME_CONFIG_FILES: tuple[str, ...] = ("config.json", "generation_config.json", "params.json")
+RUNTIME_TOKENIZER_FILES: tuple[str, ...] = (
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "special_tokens_map.json",
+    "tokenizer.model",
+    "vocab.json",
+    "vocab.txt",
+    "merges.txt",
+    "added_tokens.json",
+    "chat_template.json",
+    "tekken.json",
+)
+#: License/notice/model-card text the mirror carries; never executed.
+RUNTIME_DOC_FILE_PATTERNS: tuple[str, ...] = ("LICENSE*", "NOTICE*", "README*", "*.md")
+#: Sidecars the cache writes beside the acquired files.
+RUNTIME_SIDECAR_FILES: tuple[str, ...] = ("acquisition_manifest.json", "sbom.json")
 
 
 def _canonical(payload: Any) -> str:
@@ -296,9 +357,7 @@ class AcquisitionPolicy:
         if filename not in self.reviewed_code_files:
             for pattern in self.executable_patterns:
                 if any(fnmatch.fnmatch(tail, pattern) for tail in tails):
-                    issues.append(
-                        f"forbidden-executable:{filename}: {EXECUTABLE_REFUSAL_REASON}"
-                    )
+                    issues.append(f"forbidden-executable:{filename}: {EXECUTABLE_REFUSAL_REASON}")
                     break
         if issues:
             return issues

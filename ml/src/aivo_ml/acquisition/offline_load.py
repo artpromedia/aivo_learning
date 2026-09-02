@@ -18,6 +18,7 @@ Outcome vocabulary (honest, fixed):
 Stdlib-only in this module; the subprocess needs transformers (+ torch
 for weights) to reach PASS.
 """
+
 from __future__ import annotations
 
 import json
@@ -45,6 +46,7 @@ _socket.create_connection = lambda *a, **k: (_ for _ in ()).throw(
 import os
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TRANSFORMERS_OFFLINE"] = "1"
+os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"
 
 snapshot_dir = sys.argv[1]
 load_weights = sys.argv[2] == "1"
@@ -73,8 +75,12 @@ try:
             result["error"] = "torch not installed; weight load cannot be verified here"
             print(json.dumps(result)); sys.exit(0)
         from transformers import AutoModel
+        # CC-10: use_safetensors=True is a literal — a pickle (*.bin/*.pt)
+        # beside the safetensors is never an acceptable fallback; the loader
+        # raises instead of unpickling.
         model = AutoModel.from_pretrained(
-            snapshot_dir, local_files_only=True, trust_remote_code=False)
+            snapshot_dir, local_files_only=True, trust_remote_code=False,
+            use_safetensors=True)
         result["steps"].append("weights:" + type(model).__name__)
     result["outcome"] = "PASS"
 except Exception as exc:  # noqa: BLE001 - harness reports every failure honestly

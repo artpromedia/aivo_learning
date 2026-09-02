@@ -17,6 +17,7 @@ ceiling, and be free of remote-code requirements:
 
 Stdlib-only; issue-list convention (empty list = acceptable).
 """
+
 from __future__ import annotations
 
 import json
@@ -79,17 +80,43 @@ def _find_trust_remote_code(payload: Any, path: str = "$") -> list[str]:
     return hits
 
 
+#: Nesting ceiling for any inspected JSON document (CC-10). config /
+#: tokenizer / index documents are shallow; a deeply nested document is
+#: either corrupt or crafted to exhaust a recursive parser — refused.
+MAX_JSON_DEPTH = 32
+
+
+def json_depth(payload: Any, depth: int = 0) -> int:
+    """Nesting depth of a parsed JSON value (scalars = 0)."""
+    if isinstance(payload, dict):
+        return max([depth + 1] + [json_depth(v, depth + 1) for v in payload.values()])
+    if isinstance(payload, list):
+        return max([depth + 1] + [json_depth(v, depth + 1) for v in payload])
+    return depth
+
+
 def load_json_guarded(path: Path, max_bytes: int) -> tuple[Any | None, list[str]]:
-    """Parse one JSON file under a size ceiling. (payload, issues)."""
+    """Parse one JSON file under a size AND nesting ceiling. (payload, issues).
+
+    Symlinks are refused before the read — an inspected document must be
+    a regular file inside the staged snapshot.
+    """
+    if path.is_symlink():
+        return None, [f"json-symlink-refused:{path.name}"]
     size = path.stat().st_size
     if size > max_bytes:
         return None, [f"json-too-large:{path.name}:{size}>{max_bytes}"]
     try:
-        return json.loads(path.read_text(encoding="utf-8")), []
+        payload = json.loads(path.read_text(encoding="utf-8"))
     except UnicodeDecodeError as exc:
         return None, [f"json-not-utf8:{path.name}: {exc.reason}"]
     except json.JSONDecodeError as exc:
         return None, [f"json-invalid:{path.name}: line {exc.lineno}: {exc.msg}"]
+    except RecursionError:
+        return None, [f"json-too-deep:{path.name}: nesting exceeds the parser"]
+    if json_depth(payload) > MAX_JSON_DEPTH:
+        return None, [f"json-too-deep:{path.name}: nesting>{MAX_JSON_DEPTH}"]
+    return payload, []
 
 
 def inspect_json_document(name: str, payload: Any) -> list[str]:

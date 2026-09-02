@@ -1,0 +1,179 @@
+{
+ "mission": "CC-10-privacy-weights",
+ "pass": "review-fix-2",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "worktreeHeadAtGeneration": "dc689309bf06a2828c6459e94b4b8cdc97fb8334",
+ "generatedAtUtc": "2026-09-01T23:49:24Z",
+ "utcStart": "2026-09-01T19:55:22Z",
+ "fileDigests": {
+  "services/ai-svc/src/ai_svc/log_redaction.py": "sha256:a0be8e95bcceafa0c9bba41f0c0934843398d38ed8457fc178d230926fbd7600",
+  "services/ai-svc/tests/test_tenant_media_authorization.py": "sha256:ab93a3387932286439361d9709201f9776b713147123e021572bbdc359a38afd",
+  "services/ai-svc/tests/test_media_cache_scoping.py": "sha256:00b828bd6d2ae906fc78ba8938f278b6d9848ceb36a5f7f033563a8c5b57d8d8",
+  "services/ai-svc/tests/test_log_redaction.py": "sha256:5bd664dd2772a86db1201b771061b891706a3eb31c42e68251e9e6c165438def",
+  "ml/src/aivo_ml/acquisition/weights_validation.py": "sha256:b76be5d6a08cbc98142e05c83d16bef8accb5b66a3852bbab42896603ace4a9a",
+  "ml/tests/test_weights_validation.py": "sha256:d36f2bc698857e56234aebca512b1be96ee5c4123b230750ebce129f6b545a9a",
+  "ml/tests/test_startup_weight_tamper.py": "sha256:2ee7c318ae69301eda08bdf6c6bf56d31871079c429b1d7443bdb91c0f7055eb",
+  "ml/tests/test_startup_gate_deploy_wiring.py": "sha256:12e3b23ad80f6ba15c76a83c32308b72a42a2fd6dfbc00d054c560fe42be92cd",
+  "scripts/ci/check-no-large-weights.mjs": "sha256:ee480ac9fde565b028cf1ef932c3e7558bc846bc243452e16f24f8a3ee3f1486",
+  "scripts/ci/__tests__/check-no-large-weights.test.mjs": "sha256:e572ec0971027740fe3c6304557640a75f7df66cf606c20885b020dd74b6d53a",
+  "docs/aivo-model-program/evidence/cc-10/verification-privacy-weights.md": "sha256:895e7b00c0dbcaadc50d9d6e5349a8e9234929224f5e083aad266ff783645ee4",
+  "services/ai-svc/src/ai_svc/routes/baseline_images.py": "sha256:2bd2f15f881e5cef2b02114750ed6cc4ee5f47d0972fb533d11dd67d25ee7d4b",
+  "services/ai-svc/src/ai_svc/services/image_generator.py": "sha256:ec0f4f80748de5c6403cd48c8f0e1a4a12b9b4f60f1a8975d7b7a585f8048672",
+  "services/ai-svc/src/ai_svc/speech_buddy/events.py": "sha256:4e74ffd9c70d3202131f499daee274448c85082d3b3f9ebbb150a0478b1d2a38",
+  "services/ai-svc/src/ai_svc/_observability.py": "sha256:600ff3661faa9ff8d289d5275bfffbd437a18f33bb300cbdb6560cd569a44615",
+  "services/ai-svc/src/ai_svc/audit.py": "sha256:b6a975c0798785b55d90d48462168b1b0b228d90e9aa50b602062b698773fdfe",
+  "services/ai-svc/src/ai_svc/auth.py": "sha256:31d7d8d7a7bc4b0ee3717223b2f96ec7c492a8f6dee4a460876e064ac38c8203",
+  "ml/src/aivo_ml/acquisition/inspection.py": "sha256:9e588e1419fb1be3b99e0129da6ae9067b2d08cc8b107c58a5063e69a7c460eb",
+  "ml/src/aivo_ml/acquisition/policy.py": "sha256:18510297aeeb37384e8f78dbc712891b286f4bad8eff7bc07917b9f8b264a69b",
+  "ml/src/aivo_ml/acquisition/cache.py": "sha256:5c6a9d4317b4565351440acd4711e9933609f4f9da993d8b0ae99613e0565656",
+  "ml/src/aivo_ml/acquisition/offline_load.py": "sha256:82a2a4c38356c4afda38087ce434bc611cebe864926386bb2a6952b83c3eddf1",
+  "ml/runtime/startup_validation.py": "sha256:1469762c819e58c3f88980214349492b00d64d2746e0fb727c67cbee47f66ad2",
+  "ml/tests/test_runtime_and_runpod.py": "sha256:c524905eb2cb99fe3bffddd15260f707b331d0b52ebd98d72a32d2e480497523",
+  "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md": "sha256:1ae245a87e906653ed7fda050d03a986cb3538dbafd1ff71c6157f34363d3521"
+ },
+ "createdFiles": [
+  "services/ai-svc/src/ai_svc/log_redaction.py",
+  "services/ai-svc/tests/test_tenant_media_authorization.py",
+  "services/ai-svc/tests/test_media_cache_scoping.py",
+  "services/ai-svc/tests/test_log_redaction.py",
+  "ml/src/aivo_ml/acquisition/weights_validation.py",
+  "ml/tests/test_weights_validation.py",
+  "ml/tests/test_startup_weight_tamper.py",
+  "ml/tests/test_startup_gate_deploy_wiring.py",
+  "scripts/ci/check-no-large-weights.mjs",
+  "scripts/ci/__tests__/check-no-large-weights.test.mjs",
+  "docs/aivo-model-program/evidence/cc-10/verification-privacy-weights.md",
+  "docs/aivo-model-program/evidence/cc-10/artifact-digests-privacy-weights.json"
+ ],
+ "modifiedFiles": [
+  "services/ai-svc/src/ai_svc/routes/baseline_images.py",
+  "services/ai-svc/src/ai_svc/services/image_generator.py",
+  "services/ai-svc/src/ai_svc/speech_buddy/events.py",
+  "services/ai-svc/src/ai_svc/_observability.py",
+  "services/ai-svc/src/ai_svc/audit.py",
+  "services/ai-svc/src/ai_svc/auth.py",
+  "ml/src/aivo_ml/acquisition/inspection.py",
+  "ml/src/aivo_ml/acquisition/policy.py",
+  "ml/src/aivo_ml/acquisition/cache.py",
+  "ml/src/aivo_ml/acquisition/offline_load.py",
+  "ml/runtime/startup_validation.py",
+  "ml/tests/test_runtime_and_runpod.py",
+  "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md"
+ ],
+ "coEditedFiles": {
+  "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md": {
+   "note": "sections 9-10 are edited concurrently by CC-09; the whole-file digest above is the working tree at generation time and must be regenerated at commit; this mission owns sections 11-12, pinned below",
+   "sectionDigests": {
+    "section-11-weight-supply-chain": "sha256:dadaa6af95c4c74dbed13df2f5a77022bec3b522a81c547ffa7901184ed9717f",
+    "section-12-ai-svc-edge-privacy": "sha256:2a28797376496b625aabc4334af0425a8526979c605382362273b5a16b6e79c1"
+   }
+  },
+  "ml/tests/test_runtime_and_runpod.py": {
+   "note": "committed by the orchestrator in 815a91f (cc-02/cc-03) with this mission's hunks included; no change in this pass",
+   "hunkAttribution": {
+    "CC-10": [
+     "_approved_snapshot_document helper (signed approval chain for the startup gate)",
+     "test_startup_all_steps_pass_with_injected_probes: expected_manifest_digest + snapshot_document_path inputs, KEY_ENV, safetensors-step assertion",
+     "ruff-format reflow hunks"
+    ],
+    "CC-03": [
+     "_deployment(): 'principal' and 'snapshot_object_key' defaults (+ their comment)"
+    ]
+   }
+  }
+ },
+ "relationshipSchemaProof": {
+  "sqlGeneratedFrom": "services/ai-svc/src/ai_svc/auth.py::RELATIONSHIP_TABLES",
+  "dependencies": "services/ai-svc/src/ai_svc/auth.py::RELATIONSHIP_SCHEMA",
+  "layers": {
+   "drizzle-drift-tripwire (DB-free)": "test_relationship_sql_names_match_the_drizzle_schema",
+   "migrated-schema (CI DB-backed job)": "test_sql_relationship_lookup_against_migrated_schema",
+   "private-schema fallback (bare database only)": "test_sql_relationship_lookup_against_private_schema"
+  },
+  "ciStepToExtend": ".github/workflows/ci.yml :: 'ai-svc fleet budget ledger + routing receipts (real migrated schema)'"
+ },
+ "noLargeWeightsGate": {
+  "maxBytes": 5242880,
+  "allowlist": [
+   {
+    "path": "ml/artifacts/aivo-educore-v0.1.0/pretrain/model.pt",
+    "sha256": "c6adc2f0a0a52eccb0a07c0fc5148fdc02107e5eb853188533e1681df401b97b",
+    "reason": "committed TOY artifact (aivo-educore v0.1.0 pretrain stage); pinned by docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json; never a serving candidate"
+   },
+   {
+    "path": "ml/artifacts/aivo-educore-v0.1.0/sft/model.pt",
+    "sha256": "9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "reason": "committed TOY artifact (aivo-educore v0.1.0 sft stage); pinned by docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json; never a serving candidate"
+   },
+   {
+    "path": "apps/web/public/demo/aivo-onboarding-demo.mp4",
+    "sha256": "72a0b7a0c06c17c60fb1ba206109039d7fc21e1a6ece564999b899c31791caa0",
+    "reason": "non-weight demo media (10.7 MB) already in history; pinned so a swap for a weight blob is detected"
+   },
+   {
+    "path": "apps/mobile/modules/lesson-lock/android/.gradle/9.2.0/fileHashes/fileHashes.bin",
+    "sha256": "452c734d4ca79fe27f137310f0b8bebf4d4e2c0b87eb3483460a8b6481f84775",
+    "reason": "gradle build-cache bookkeeping (18 KB), not a weight; should be untracked in a follow-up"
+   },
+   {
+    "path": "apps/mobile/modules/lesson-lock/android/.gradle/8.9/fileChanges/last-build.bin",
+    "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+    "reason": "gradle build-cache marker (1 byte), not a weight; should be untracked in a follow-up"
+   },
+   {
+    "path": "apps/mobile/modules/lesson-lock/android/.gradle/9.2.0/fileChanges/last-build.bin",
+    "sha256": "6e340b9cffb37a989ca544e6bb780a2c78901d3fb33738768511a30617afa01d",
+    "reason": "gradle build-cache marker (1 byte), not a weight; should be untracked in a follow-up"
+   }
+  ]
+ },
+ "ledgerGapStatus": {
+  "P2-BASELINE-IMAGE-TENANT-SPOOF": "PASS (repository-local incl. the real migrated schema; CI step snippet pending)",
+  "P2-SHARED-MEDIA-CACHE": "PASS",
+  "P2-LEARNER-PAYLOAD-IN-LOGS": "HOLD (backstop proven incl. single-token %-args and operational exception families; 21 f-string producers + zip=%s in CC-05/CC-06 files + ruff G004 pending)",
+  "P2-NO-LARGE-WEIGHTS-GATE": "HOLD (gate passes; package.json/GATES/workflow wiring orchestrator-owned)",
+  "startup-gate-deploy-wiring (no ledger id yet; recommend P1-STARTUP-GATE-DEPLOY-WIRING)": "HOLD (inference-replicas.yaml delta, owner CC-09/infra; must land in the same change set)"
+ },
+ "testCounts": {
+  "ai-svc focused (3 files, migrated DB)": {
+   "passed": 153,
+   "failed": 0,
+   "skipped": 1
+  },
+  "ai-svc tenant authorization (bare DB, fallback path)": {
+   "passed": 33,
+   "failed": 0,
+   "skipped": 1
+  },
+  "ai-svc focused (3 files, no DATABASE_URL)": {
+   "passed": 152,
+   "failed": 0,
+   "skipped": 2
+  },
+  "ai-svc full (no DATABASE_URL)": {
+   "passed": 1062,
+   "failed": 0,
+   "skipped": 15,
+   "collectionErrors": 0
+  },
+  "ml focused (5 files)": {
+   "passed": 215,
+   "failed": 0,
+   "xfailed": 1
+  },
+  "ml full": {
+   "passed": 1084,
+   "failed": 18,
+   "xfailed": 1,
+   "failedFiles": "9 untracked sibling files (test_normalize_*.py x6, test_sft_corpus_*.py x3); 0 tracked, 0 of this mission"
+  },
+  "node check-no-large-weights.test.mjs": {
+   "passed": 9,
+   "failed": 0
+  },
+  "check-no-large-weights --self-test": "PASS",
+  "check-no-large-weights (repo)": "PASS total=0",
+  "mypy ai-svc": "Success: no issues found in 98 source files",
+  "mypy ml": "Success: no issues found in 93 source files; 0 in this mission's files"
+ }
+}
