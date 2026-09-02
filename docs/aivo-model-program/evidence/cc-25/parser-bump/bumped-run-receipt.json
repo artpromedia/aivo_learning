@@ -1,0 +1,383 @@
+{
+  "acquisitionPlanDigest": null,
+  "acquisitionReceiptDigest": null,
+  "configDigest": "sha256:eb4b7706c83d7efcd8bd39d6ea5f0b1bb9f0c690c267df1c68e502a399562498",
+  "counts": {
+    "exactDuplicates": 0,
+    "exclusions": 21,
+    "nearDuplicates": 0,
+    "objects": 6,
+    "objectsRefused": 0,
+    "ocrHooks": 1,
+    "quarantine": 14,
+    "referenceGraphEdges": 10,
+    "referenceGraphNodes": 12,
+    "referenceText": 35,
+    "removedSpans": 24,
+    "reviewQueue": 1,
+    "training": 28,
+    "units": 46
+  },
+  "dedupReportDigest": "sha256:105a07c85c39dcc1b7dc3a76846ef01e3cae64adfbdd25b99781445b70914898",
+  "derivedVersionId": "dv-fcc55020d8bedc5b3f6ef6504779623c",
+  "detectorVersions": [
+    {
+      "name": "boilerplate",
+      "version": "1.0.0"
+    },
+    {
+      "name": "exclusions",
+      "version": "1.1.0"
+    },
+    {
+      "name": "pii",
+      "version": "1.0.0"
+    },
+    {
+      "name": "near-dedup-minhash",
+      "version": "1.0.0"
+    },
+    {
+      "name": "language",
+      "version": "1.0.0"
+    },
+    {
+      "name": "quality",
+      "version": "1.0.0"
+    },
+    {
+      "name": "segmentation",
+      "version": "1.0.0"
+    },
+    {
+      "name": "reference-graph",
+      "version": "1.0.0"
+    },
+    {
+      "name": "ocr-hook",
+      "version": "1.0.0"
+    }
+  ],
+  "finishedAt": "2026-09-01T00:00:00Z",
+  "issues": [],
+  "normalizedBy": "ml/scripts/normalize_snapshot.py",
+  "objects": [
+    {
+      "authorityId": "fx-ref-only-authority",
+      "authorityVersion": "2025-01-01",
+      "classification": "REFERENCE_OR_RAG_ONLY",
+      "documentAfterSha256": "9a5b911028e7eb1399f6d7abfbdc37241662760f6fa1aea73c845edbf119be1f",
+      "documentBeforeSha256": "9a5b911028e7eb1399f6d7abfbdc37241662760f6fa1aea73c845edbf119be1f",
+      "excludedSourceIds": [],
+      "exclusions": 1,
+      "issues": [],
+      "language": {
+        "confidence": 0.4085,
+        "declared": "en",
+        "detected": "en",
+        "method": "unicode-script+stopword-tables/1.0.0",
+        "mismatch": false,
+        "script": "Latn"
+      },
+      "mediaType": "application/json",
+      "outcome": "normalized",
+      "parser": {
+        "name": "json-standards",
+        "version": "1.0.0"
+      },
+      "rawObjectKey": "raw/2580a02542ab568b19f3a4f5e1003e7c67510fcc8c35f90b9184ae65a6dfa424",
+      "rawObjectSha256": "2580a02542ab568b19f3a4f5e1003e7c67510fcc8c35f90b9184ae65a6dfa424",
+      "registryState": "decided",
+      "removedSpans": 0,
+      "sourceCardId": "fx-ref-only-standards",
+      "sourceCardVersion": "2025-01-01",
+      "trainingEligible": false,
+      "units": 7
+    },
+    {
+      "authorityId": "fx-oer-collective",
+      "authorityVersion": "2026-01",
+      "classification": "TRAINING_CANDIDATE",
+      "documentAfterSha256": "0d8a8918d68516e489e3b2e7b54ed2c5c159c84cc2174ccd483c733137d7911c",
+      "documentBeforeSha256": "1b186ed2c42fda6e0693c9569b93d90657f38eff62748a709919e12cee85459a",
+      "excludedSourceIds": [
+        "fx-oer-fractions-lesson-bakery-photo"
+      ],
+      "exclusions": 16,
+      "issues": [],
+      "language": {
+        "confidence": 0.4024,
+        "declared": "en",
+        "detected": "en",
+        "method": "unicode-script+stopword-tables/1.0.0",
+        "mismatch": false,
+        "script": "Latn"
+      },
+      "mediaType": "text/html",
+      "outcome": "normalized",
+      "parser": {
+        "name": "html",
+        "version": "1.0.0"
+      },
+      "rawObjectKey": "raw/302e9fa71bf85d3b64d23c5cfcf44d838e25e0f4c7d7d719be174c9fc2014aae",
+      "rawObjectSha256": "302e9fa71bf85d3b64d23c5cfcf44d838e25e0f4c7d7d719be174c9fc2014aae",
+      "registryState": "decided",
+      "removedSpans": 4,
+      "sourceCardId": "fx-oer-fractions-lesson",
+      "sourceCardVersion": "2026-01",
+      "trainingEligible": true,
+      "units": 23
+    },
+    {
+      "authorityId": "fx-pd-archive",
+      "authorityVersion": "2000-01-01",
+      "classification": "TRAINING_CANDIDATE",
+      "documentAfterSha256": "549dc73928e58da6264d6da3f3305121de015f87fc8981dd8d24edf091da41a2",
+      "documentBeforeSha256": "a8c87fc177e0fd0405527a4884a5fee68a56a3b0e7a54665360f1ffec81c9a10",
+      "excludedSourceIds": [],
+      "exclusions": 0,
+      "issues": [],
+      "language": {
+        "confidence": 0.3936,
+        "declared": "en",
+        "detected": "en",
+        "method": "unicode-script+stopword-tables/1.0.0",
+        "mismatch": false,
+        "script": "Latn"
+      },
+      "mediaType": "text/plain",
+      "outcome": "normalized",
+      "parser": {
+        "name": "text",
+        "version": "1.1.0"
+      },
+      "rawObjectKey": "raw/6de4af4ec54f3677e15f17c4f154c55827e727cf0ed4844684f817aa146cf18b",
+      "rawObjectSha256": "6de4af4ec54f3677e15f17c4f154c55827e727cf0ed4844684f817aa146cf18b",
+      "registryState": "decided",
+      "removedSpans": 12,
+      "sourceCardId": "fx-pd-gutenberg-style",
+      "sourceCardVersion": "2000-01-01",
+      "trainingEligible": true,
+      "units": 2
+    },
+    {
+      "authorityId": "fx-standards-authority",
+      "authorityVersion": "2024-09-01",
+      "classification": "TRAINING_CANDIDATE",
+      "documentAfterSha256": "26bc42f75d99e4a4e669c9977ad261bd791ae794df8f954b11dde6a3b54d992d",
+      "documentBeforeSha256": "26bc42f75d99e4a4e669c9977ad261bd791ae794df8f954b11dde6a3b54d992d",
+      "excludedSourceIds": [],
+      "exclusions": 0,
+      "issues": [],
+      "language": {
+        "confidence": 0.4203,
+        "declared": "en",
+        "detected": "en",
+        "method": "unicode-script+stopword-tables/1.0.0",
+        "mismatch": false,
+        "script": "Latn"
+      },
+      "mediaType": "application/json",
+      "outcome": "normalized",
+      "parser": {
+        "name": "json-standards",
+        "version": "1.0.0"
+      },
+      "rawObjectKey": "raw/8cbbed3c59fb90e9f521b7ff33b60f53c9adf31892cda7449e73b81ad4348798",
+      "rawObjectSha256": "8cbbed3c59fb90e9f521b7ff33b60f53c9adf31892cda7449e73b81ad4348798",
+      "registryState": "decided",
+      "removedSpans": 0,
+      "sourceCardId": "fx-standards-json",
+      "sourceCardVersion": "2024-09-01",
+      "trainingEligible": true,
+      "units": 7
+    },
+    {
+      "authorityId": "fx-oer-collective",
+      "authorityVersion": "2024-09-01",
+      "classification": "TRAINING_CANDIDATE",
+      "documentAfterSha256": "55c237b50e7a667ad2cf67a43b8cc4285d7c446104663248eae68713ae56a576",
+      "documentBeforeSha256": "b841791a8843eb17b2f1c57583fc969e324d925b7d5c7d77793c04b2b6998891",
+      "excludedSourceIds": [],
+      "exclusions": 2,
+      "issues": [],
+      "language": {
+        "confidence": 0.3973,
+        "declared": "en",
+        "detected": "en",
+        "method": "unicode-script+stopword-tables/1.0.0",
+        "mismatch": false,
+        "script": "Latn"
+      },
+      "mediaType": "text/plain",
+      "outcome": "normalized",
+      "parser": {
+        "name": "text",
+        "version": "1.1.0"
+      },
+      "rawObjectKey": "raw/edcef88f4e4f888331721f676eb2a2ae21ff6a99afdf301f97089715f44ed3d2",
+      "rawObjectSha256": "edcef88f4e4f888331721f676eb2a2ae21ff6a99afdf301f97089715f44ed3d2",
+      "registryState": "decided",
+      "removedSpans": 4,
+      "sourceCardId": "fx-ocr-scan",
+      "sourceCardVersion": "2024-09-01",
+      "trainingEligible": true,
+      "units": 3
+    },
+    {
+      "authorityId": "fx-oer-collective",
+      "authorityVersion": "2024-09-01",
+      "classification": "TRAINING_CANDIDATE",
+      "documentAfterSha256": "9b77e7321c144b5b39c4a2301c9dce9ec01d4bf73099e820de521578578f99a8",
+      "documentBeforeSha256": "3ea3183a7827acacb5697880cc614ee9309e129a02e00c3c7a8fe906ee6b9523",
+      "excludedSourceIds": [],
+      "exclusions": 2,
+      "issues": [],
+      "language": {
+        "confidence": 0.3725,
+        "declared": "en",
+        "detected": "en",
+        "method": "unicode-script+stopword-tables/1.0.0",
+        "mismatch": false,
+        "script": "Latn"
+      },
+      "mediaType": "application/pdf",
+      "outcome": "normalized",
+      "parser": {
+        "name": "pdf-pypdf",
+        "version": "1.0.0+pypdf6.16.2"
+      },
+      "rawObjectKey": "raw/f8d0748e139782f07e69206a80d0270ca67f324e52fd10eaaab9f1683913914e",
+      "rawObjectSha256": "f8d0748e139782f07e69206a80d0270ca67f324e52fd10eaaab9f1683913914e",
+      "registryState": "decided",
+      "removedSpans": 4,
+      "sourceCardId": "fx-pdf-guide",
+      "sourceCardVersion": "2024-09-01",
+      "trainingEligible": true,
+      "units": 4
+    }
+  ],
+  "outcome": "completed",
+  "outputs": [
+    {
+      "name": "training",
+      "path": "training/units.jsonl",
+      "records": 28,
+      "sha256": "c0d8d18566c9c2a99fe09a568112850b10bf63bf02221196243b379b4e777ee9"
+    },
+    {
+      "name": "reference_text",
+      "path": "reference/text/units.jsonl",
+      "records": 35,
+      "sha256": "da795c070e1d415b82e9ad5bd318bf3223120038c4fef4355d8e732907c98d5b"
+    },
+    {
+      "name": "reference_graph_nodes",
+      "path": "reference/graph/nodes.jsonl",
+      "records": 12,
+      "sha256": "c4fcf7b9e78997484b1c973f35144f988644474d337c9d6d8a0c2e7a7a12f3bc"
+    },
+    {
+      "name": "reference_graph_edges",
+      "path": "reference/graph/edges.jsonl",
+      "records": 10,
+      "sha256": "65e55f2c10ff9811cd8cfa0103ba4067009d471bdde32972017d73c259ae5c26"
+    },
+    {
+      "name": "quarantine",
+      "path": "quarantine/units.jsonl",
+      "records": 14,
+      "sha256": "37909730406e028e0fd5dba750464dd0e1e40a2c0289a9893da46553ffbd30b0"
+    },
+    {
+      "name": "exclusions",
+      "path": "ledgers/exclusions.jsonl",
+      "records": 21,
+      "sha256": "dc3a2093043eeac92406c02194be424c28376ba77e252bf5d314e984b3b081c2"
+    },
+    {
+      "name": "removed_spans",
+      "path": "ledgers/removed-spans.jsonl",
+      "records": 24,
+      "sha256": "cfb13c15480c218843dcc89129be3597a799c82ccc1b47dcdd4c72ee0a3d234c"
+    },
+    {
+      "name": "review_queue",
+      "path": "ledgers/review-queue.jsonl",
+      "records": 1,
+      "sha256": "b221b87de5909aa4f78150bc82f0ef831cc5f7d7664bf65921efd8e2a4ac6889"
+    },
+    {
+      "name": "ocr_hooks",
+      "path": "ledgers/ocr-hooks.jsonl",
+      "records": 1,
+      "sha256": "30fd694e98e9170c2b62871f27a415103f7459ada19d7fad22efd29ae672afd0"
+    },
+    {
+      "name": "embedded_assets",
+      "path": "ledgers/embedded-assets.jsonl",
+      "records": 3,
+      "sha256": "4f52ecf618e8c3211b88c619d1f5e787c8172e706cffdc7dbb8e6f68206d55e0"
+    },
+    {
+      "name": "dedup_report",
+      "path": "ledgers/dedup-report.json",
+      "records": 1,
+      "sha256": "a787f1ee613030128572937b46a74934e8d358f8b4c9ce63f76f850d46c34f4d"
+    },
+    {
+      "name": "pii_report",
+      "path": "ledgers/pii-report.json",
+      "records": 1,
+      "sha256": "1ca220f01dcd47be9ad32ce12b853e63a52601795cb6a08bdfe109228516fc37"
+    },
+    {
+      "name": "quality_report",
+      "path": "ledgers/quality-report.json",
+      "records": 1,
+      "sha256": "6ff0580d9bd5220d0236fd6154667c952687d8fcd2181bd0db5cc69425deae73"
+    }
+  ],
+  "parserVersions": [
+    {
+      "name": "csv-standards",
+      "version": "1.0.0"
+    },
+    {
+      "name": "html",
+      "version": "1.0.0"
+    },
+    {
+      "name": "json-standards",
+      "version": "1.0.0"
+    },
+    {
+      "name": "pdf-pypdf",
+      "version": "1.0.0+pypdf6.16.2"
+    },
+    {
+      "name": "text",
+      "version": "1.1.0"
+    },
+    {
+      "name": "xml-standards",
+      "version": "1.0.0"
+    }
+  ],
+  "pipelineVersion": "1.1.0",
+  "receiptVersion": "1.0.0",
+  "schemaVersion": "1.1.0",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:dbc172f151721748ef17a9d02732b8f97ac69be68152687601f7cc34bfa22c59",
+    "signature": "aca1ae7f65a43f0f5947a6391cdbbc3c01bdf7992402dd77d568744876d1242c",
+    "signedAt": "2026-09-01T00:00:00Z",
+    "signer": "ml/scripts/normalize_snapshot.py"
+  },
+  "snapshotId": "snap-fixture-001",
+  "snapshotManifestDigest": "sha256:b5251a347ad11d64f58bfa7c842d240806290e314d22c6c734783fc89b95dd9a",
+  "sourceCardLedgerDigest": "sha256:90b2f9d0a6f326f676d78ef52865fa3b0897ffba63ea71e9324dfde6961d2909",
+  "startedAt": "2026-09-01T00:00:00Z",
+  "unsignedAllowed": false
+}

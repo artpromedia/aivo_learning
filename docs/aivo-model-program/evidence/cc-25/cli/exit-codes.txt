@@ -1,0 +1,9 @@
+schemas-check: 0
+run-first: 0
+run-reused: 0
+verify-signed: 0
+verify-no-key: 1
+diff-self: 0
+run-unsigned-refused: 1
+run-object-refused: 1
+run-missing-registry: 2

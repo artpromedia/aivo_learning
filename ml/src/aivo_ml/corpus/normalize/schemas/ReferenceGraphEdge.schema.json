@@ -1,0 +1,58 @@
+{
+  "$id": "aivo:normalize:ReferenceGraphEdge:1.2.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "contractVersion": "1.2.0",
+  "description": "AIVO normalized-record schema ReferenceGraphEdge (CC-25), generated from aivo_ml.corpus.normalize.schemas; do not edit by hand.",
+  "properties": {
+    "derivedVersionId": {
+      "pattern": "^dv-[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "edgeId": {
+      "pattern": "^ne-[0-9a-f]{24}$",
+      "type": "string"
+    },
+    "edgeKind": {
+      "enum": [
+        "parent_of",
+        "cross_reference"
+      ],
+      "type": "string"
+    },
+    "evidenceUnitId": {
+      "pattern": "^nu-[0-9a-f]{24}$",
+      "type": "string"
+    },
+    "fromNodeId": {
+      "type": "string"
+    },
+    "note": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "official": {
+      "type": "boolean"
+    },
+    "relation": {
+      "type": "string"
+    },
+    "toNodeId": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "edgeId",
+    "edgeKind",
+    "fromNodeId",
+    "toNodeId",
+    "official",
+    "relation",
+    "note",
+    "evidenceUnitId",
+    "derivedVersionId"
+  ],
+  "type": "object"
+}

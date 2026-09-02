@@ -1,0 +1,10 @@
+{
+  "command": "verify",
+  "derivedVersionId": "dv-d103ccfd20731b62006784b3a7b17fcb",
+  "issues": [
+    "signature:unverifiable-no-keyring (set AIVO_TRAINING_RECEIPT_KEY_V<N>)"
+  ],
+  "outcome": "completed",
+  "runDir": "<scratch>/cli-out/dv-d103ccfd20731b62006784b3a7b17fcb",
+  "verified": false
+}

@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-oer-fractions-lesson",
+  "version": "2026-01",
+  "level": "document",
+  "title": "Fractions: parts of a whole (synthetic)",
+  "authority": {
+    "name": "Fixture OER Collective (synthetic)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "ZZ"
+  ],
+  "language": "en",
+  "sourceUrl": "https://fixture.example.invalid/fx-oer-fractions-lesson",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-oer-fractions-lesson",
+    "contentSha256": "a8221da245b3c8f7b60ab9c49c5b9dd9ed3ceee9de76fcbf8359e15b83975865",
+    "contentLength": 5099,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-oer-fractions-lesson",
+      "sha256": "b4a5452c12cfdc57bbdcf90a182f3904e220333c4801348806a4254b04e4dbf1"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": {
+      "sha256": "3030df130c06babdb0db0d4267b3d6d1b0b197983f9845135a1e2af4ffa156cb",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/cc-by-4.0",
+        "sha256": "4d4c4d1ca80a0e843c90e98e82ddec6f4c6b9b6b8a24fa01c66f3f267be4168c"
+      }
+    },
+    "termsEffectiveFrom": "2024-09-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Fixture OER Collective, CC BY 4.0 (synthetic fixture).",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "15707e95f443c79e8f98b8905f18ca579653d798bba8fcc2a073e9d425b6fc48"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Bakery photograph (stock image, all rights reserved)",
+      "scope": "url:https://fixture.example.invalid/assets/bakery.jpg",
+      "licenceIdentifier": "custom-terms",
+      "status": "excluded"
+    },
+    {
+      "description": "Guest poem contributed by a third party (no licence granted)",
+      "scope": "section:Guest poem",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-25-fixture-builder/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-25-fixture-builder",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "fx-oer-collection",
+  "parentVersion": "2026-01",
+  "assetUrl": "https://fixture.example.invalid/lessons/fractions.html"
+}

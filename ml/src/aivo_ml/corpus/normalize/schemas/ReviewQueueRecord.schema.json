@@ -1,0 +1,126 @@
+{
+  "$id": "aivo:normalize:ReviewQueueRecord:1.2.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "contractVersion": "1.2.0",
+  "definitions": {
+    "Detector": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "Locator": {
+      "additionalProperties": false,
+      "properties": {
+        "charEnd": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "charStart": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "itemPath": {
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "page",
+        "itemPath",
+        "charStart",
+        "charEnd"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "AIVO normalized-record schema ReviewQueueRecord (CC-25), generated from aivo_ml.corpus.normalize.schemas; do not edit by hand.",
+  "properties": {
+    "derivedVersionId": {
+      "pattern": "^dv-[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "detector": {
+      "$ref": "#/definitions/Detector"
+    },
+    "kind": {
+      "enum": [
+        "ocr_required",
+        "ocr_low_confidence",
+        "structurally_important_low_quality",
+        "indirect_identifier_pattern",
+        "language_mismatch",
+        "descendant_card_unlocatable",
+        "card_exclusion_scope_unparseable",
+        "card_exclusion_scope_unmatched",
+        "duplicate_standard_code",
+        "parse_warning"
+      ],
+      "type": "string"
+    },
+    "locator": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Locator"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "pipelineVersion": {
+      "type": "string"
+    },
+    "rawObjectKey": {
+      "type": "string"
+    },
+    "rawObjectSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "reviewId": {
+      "pattern": "^nr-[0-9a-f]{24}$",
+      "type": "string"
+    },
+    "sourceCardId": {
+      "type": "string"
+    },
+    "sourceCardVersion": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "reviewId",
+    "kind",
+    "reason",
+    "rawObjectSha256",
+    "rawObjectKey",
+    "sourceCardId",
+    "sourceCardVersion",
+    "locator",
+    "detector",
+    "pipelineVersion",
+    "derivedVersionId"
+  ],
+  "type": "object"
+}

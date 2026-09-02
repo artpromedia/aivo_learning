@@ -1,0 +1,70 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-pd-gutenberg-style",
+  "version": "2000-01-01",
+  "level": "document",
+  "title": "The Fixture Reader (synthetic PD text)",
+  "authority": {
+    "name": "Fixture Public Domain Archive (synthetic)",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "ZZ"
+  ],
+  "language": "en",
+  "sourceUrl": "https://fixture.example.invalid/fx-pd-gutenberg-style",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-pd-gutenberg-style",
+    "contentSha256": "6de4af4ec54f3677e15f17c4f154c55827e727cf0ed4844684f817aa146cf18b",
+    "contentLength": 1952,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-pd-gutenberg-style",
+      "sha256": "08a28899159f291c5293a53999c28571c3edad56d250e7cf6ea1b55447359e39"
+    }
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "Public domain (synthetic fixture)",
+    "url": "https://fixture.example.invalid/licences/public-domain",
+    "snapshot": {
+      "sha256": "da082154e540213c58d6c5094b9cde574e0ffab1c943901ac674f4bd59172d90",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/public-domain",
+        "sha256": "c19b26e7f3f792e66e7d2ce9d26dc61c976c13027c437677015e176316fdf9ee"
+      }
+    },
+    "termsEffectiveFrom": "2024-09-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "15707e95f443c79e8f98b8905f18ca579653d798bba8fcc2a073e9d425b6fc48"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-25-fixture-builder/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-25-fixture-builder",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": []
+  },
+  "review": {},
+  "decisions": [],
+  "assetUrl": "https://fixture.example.invalid/texts/fixture-reader.txt"
+}

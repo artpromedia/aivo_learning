@@ -1,0 +1,8 @@
+{
+  "command": "verify",
+  "derivedVersionId": "dv-d103ccfd20731b62006784b3a7b17fcb",
+  "issues": [],
+  "outcome": "completed",
+  "runDir": "<scratch>/cli-out/dv-d103ccfd20731b62006784b3a7b17fcb",
+  "verified": true
+}

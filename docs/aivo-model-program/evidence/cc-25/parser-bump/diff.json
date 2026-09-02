@@ -1,0 +1,95 @@
+{
+  "channels": {
+    "quarantine": {
+      "added": [],
+      "changed": [
+        "edcef88f4e4f888331721f676eb2a2ae21ff6a99afdf301f97089715f44ed3d2|instructional_section|line:3-3|41-70",
+        "edcef88f4e4f888331721f676eb2a2ae21ff6a99afdf301f97089715f44ed3d2|instructional_section|line:5-6|72-214"
+      ],
+      "removed": [],
+      "unchanged": 12
+    },
+    "reference_graph_nodes": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "unchanged": 12
+    },
+    "reference_text": {
+      "added": [],
+      "changed": [
+        "6de4af4ec54f3677e15f17c4f154c55827e727cf0ed4844684f817aa146cf18b|instructional_section|line:25-28|727-964",
+        "6de4af4ec54f3677e15f17c4f154c55827e727cf0ed4844684f817aa146cf18b|instructional_section|line:32-34|990-1203",
+        "edcef88f4e4f888331721f676eb2a2ae21ff6a99afdf301f97089715f44ed3d2|instructional_section|line:12-13|316-462"
+      ],
+      "removed": [],
+      "unchanged": 32
+    },
+    "training": {
+      "added": [],
+      "changed": [
+        "6de4af4ec54f3677e15f17c4f154c55827e727cf0ed4844684f817aa146cf18b|instructional_section|line:25-28|727-964",
+        "6de4af4ec54f3677e15f17c4f154c55827e727cf0ed4844684f817aa146cf18b|instructional_section|line:32-34|990-1203",
+        "edcef88f4e4f888331721f676eb2a2ae21ff6a99afdf301f97089715f44ed3d2|instructional_section|line:12-13|316-462"
+      ],
+      "removed": [],
+      "unchanged": 25
+    }
+  },
+  "identical": false,
+  "parserVersionChanges": [
+    {
+      "from": "1.0.0",
+      "name": "text",
+      "to": "1.1.0"
+    }
+  ],
+  "runA": {
+    "counts": {
+      "exactDuplicates": 0,
+      "exclusions": 21,
+      "nearDuplicates": 0,
+      "objects": 6,
+      "objectsRefused": 0,
+      "ocrHooks": 1,
+      "quarantine": 14,
+      "referenceGraphEdges": 10,
+      "referenceGraphNodes": 12,
+      "referenceText": 35,
+      "removedSpans": 24,
+      "reviewQueue": 1,
+      "training": 28,
+      "units": 46
+    },
+    "derivedVersionId": "dv-d103ccfd20731b62006784b3a7b17fcb",
+    "outcome": "completed",
+    "pipelineVersion": "1.1.0",
+    "schemaVersion": "1.1.0",
+    "snapshotManifestDigest": "sha256:b5251a347ad11d64f58bfa7c842d240806290e314d22c6c734783fc89b95dd9a",
+    "sourceCardLedgerDigest": "sha256:90b2f9d0a6f326f676d78ef52865fa3b0897ffba63ea71e9324dfde6961d2909"
+  },
+  "runB": {
+    "counts": {
+      "exactDuplicates": 0,
+      "exclusions": 21,
+      "nearDuplicates": 0,
+      "objects": 6,
+      "objectsRefused": 0,
+      "ocrHooks": 1,
+      "quarantine": 14,
+      "referenceGraphEdges": 10,
+      "referenceGraphNodes": 12,
+      "referenceText": 35,
+      "removedSpans": 24,
+      "reviewQueue": 1,
+      "training": 28,
+      "units": 46
+    },
+    "derivedVersionId": "dv-fcc55020d8bedc5b3f6ef6504779623c",
+    "outcome": "completed",
+    "pipelineVersion": "1.1.0",
+    "schemaVersion": "1.1.0",
+    "snapshotManifestDigest": "sha256:b5251a347ad11d64f58bfa7c842d240806290e314d22c6c734783fc89b95dd9a",
+    "sourceCardLedgerDigest": "sha256:90b2f9d0a6f326f676d78ef52865fa3b0897ffba63ea71e9324dfde6961d2909"
+  }
+}

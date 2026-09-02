@@ -1,0 +1,292 @@
+{
+  "$comment": "Golden parser + boilerplate output for a CC-25 fixture. Regenerate ONLY with a reviewed parser/boilerplate change: python ml/tests/fixtures/normalize/build_fixtures.py (test_normalize_parsers / test_normalize_boilerplate pin it).",
+  "rawSha256": "5e05016ab94b78a106ffc5cc629db4a11aa369ee381f4f1161a892a8df618d5b",
+  "parserName": "xml-standards",
+  "mediaType": "application/xml",
+  "title": "Fixture Mathematics Standards, 2024 edition",
+  "pageCount": null,
+  "beforeTextSha256": "d2f8e4e0fe36616fc9048c08feb4f624280d4034c3ce27eea100d000160d4269",
+  "blocks": [
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/title[1]",
+      "charStart": 0,
+      "charEnd": 43,
+      "text": "Fixture Mathematics Standards, 2024 edition",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[1]/statement[1]",
+      "charStart": 45,
+      "charEnd": 69,
+      "text": "Counting and Cardinality",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[1]/statement[1]",
+      "charStart": 71,
+      "charEnd": 95,
+      "text": "Counting and Cardinality",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[1]/standard[1]/statement[1]",
+      "charStart": 97,
+      "charEnd": 129,
+      "text": "Count to 20 by ones and by tens.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[1]/standard[1]/statement[1]",
+      "charStart": 131,
+      "charEnd": 163,
+      "text": "Count to 20 by ones and by tens.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[1]/standard[2]/statement[1]",
+      "charStart": 165,
+      "charEnd": 225,
+      "text": "Count forward from a given number within the known sequence.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[1]/standard[2]/notes",
+      "charStart": 227,
+      "charEnd": 259,
+      "text": "Instead of having to begin at 1.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[1]/standard[2]/statement[1]",
+      "charStart": 261,
+      "charEnd": 321,
+      "text": "Count forward from a given number within the known sequence.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[1]/standard[2]/notes[1]",
+      "charStart": 323,
+      "charEnd": 355,
+      "text": "Instead of having to begin at 1.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[2]/statement[1]",
+      "charStart": 357,
+      "charEnd": 377,
+      "text": "Number and Fractions",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[2]/statement[1]",
+      "charStart": 379,
+      "charEnd": 399,
+      "text": "Number and Fractions",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[2]/standard[1]/statement[1]",
+      "charStart": 401,
+      "charEnd": 491,
+      "text": "Recognise, find and name a half as one of two equal parts of an object, shape or quantity.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[2]/standard[1]/statement[1]",
+      "charStart": 493,
+      "charEnd": 583,
+      "text": "Recognise, find and name a half as one of two equal parts of an object, shape or quantity.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[2]/standard[2]/statement[1]",
+      "charStart": 585,
+      "charEnd": 679,
+      "text": "Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/framework[1]/standard[2]/standard[2]/statement[1]",
+      "charStart": 681,
+      "charEnd": 775,
+      "text": "Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.",
+      "attrs": {}
+    }
+  ],
+  "structuredRecords": [
+    {
+      "code": "FX.M.K.CC",
+      "description": "Counting and Cardinality",
+      "itemPath": "/framework[1]/standard[1]",
+      "textItemPath": "/framework[1]/standard[1]/statement[1]",
+      "label": null,
+      "grade": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "parentCode": null,
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.K.CC"
+      ]
+    },
+    {
+      "code": "FX.M.K.CC.1",
+      "description": "Count to 20 by ones and by tens.",
+      "itemPath": "/framework[1]/standard[1]/standard[1]",
+      "textItemPath": "/framework[1]/standard[1]/standard[1]/statement[1]",
+      "label": null,
+      "grade": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "parentCode": "FX.M.K.CC",
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [
+        {
+          "targetCode": "OTHER.K.CC.A.1",
+          "targetAuthorityId": "fx-other-authority",
+          "relation": "official-crosswalk",
+          "note": null
+        }
+      ],
+      "hierarchyPath": [
+        "FX.M.K.CC",
+        "FX.M.K.CC.1"
+      ]
+    },
+    {
+      "code": "FX.M.K.CC.2",
+      "description": "Count forward from a given number within the known sequence.",
+      "itemPath": "/framework[1]/standard[1]/standard[2]",
+      "textItemPath": "/framework[1]/standard[1]/standard[2]/statement[1]",
+      "label": null,
+      "grade": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "parentCode": "FX.M.K.CC",
+      "notes": "Instead of having to begin at 1.",
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.K.CC",
+        "FX.M.K.CC.2"
+      ]
+    },
+    {
+      "code": "FX.M.1.NF",
+      "description": "Number and Fractions",
+      "itemPath": "/framework[1]/standard[2]",
+      "textItemPath": "/framework[1]/standard[2]/statement[1]",
+      "label": null,
+      "grade": "1",
+      "subject": "Mathematics",
+      "strand": "Number",
+      "parentCode": null,
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.1.NF"
+      ]
+    },
+    {
+      "code": "FX.M.1.NF.1",
+      "description": "Recognise, find and name a half as one of two equal parts of an object, shape or quantity.",
+      "itemPath": "/framework[1]/standard[2]/standard[1]",
+      "textItemPath": "/framework[1]/standard[2]/standard[1]/statement[1]",
+      "label": null,
+      "grade": "1",
+      "subject": "Mathematics",
+      "strand": "Number",
+      "parentCode": "FX.M.1.NF",
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": "2029-08-31",
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.1.NF",
+        "FX.M.1.NF.1"
+      ]
+    },
+    {
+      "code": "FX.M.1.NF.2",
+      "description": "Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.",
+      "itemPath": "/framework[1]/standard[2]/standard[2]",
+      "textItemPath": "/framework[1]/standard[2]/standard[2]/statement[1]",
+      "label": null,
+      "grade": null,
+      "subject": "Mathematics",
+      "strand": "Number",
+      "parentCode": "FX.M.1.NF",
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FX.M.1.NF",
+        "FX.M.1.NF.2"
+      ]
+    }
+  ],
+  "assetRefs": [],
+  "ocrNeeds": [],
+  "warnings": [],
+  "boilerplate": {
+    "cardLicence": "OGL-UK-3.0",
+    "afterTextSha256": "d2f8e4e0fe36616fc9048c08feb4f624280d4034c3ce27eea100d000160d4269",
+    "keptBlocks": 15,
+    "removals": [],
+    "restores": true
+  }
+}

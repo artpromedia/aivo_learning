@@ -1,0 +1,168 @@
+{
+  "$comment": "Golden parser + boilerplate output for a CC-25 fixture. Regenerate ONLY with a reviewed parser/boilerplate change: python ml/tests/fixtures/normalize/build_fixtures.py (test_normalize_parsers / test_normalize_boilerplate pin it).",
+  "rawSha256": "f8d0748e139782f07e69206a80d0270ca67f324e52fd10eaaab9f1683913914e",
+  "parserName": "pdf-pypdf",
+  "mediaType": "application/pdf",
+  "title": "1. Purpose",
+  "pageCount": 3,
+  "beforeTextSha256": "3ea3183a7827acacb5697880cc614ee9309e129a02e00c3c7a8fe906ee6b9523",
+  "blocks": [
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": 1,
+      "itemPath": "page:1/line:1-1",
+      "charStart": 0,
+      "charEnd": 37,
+      "text": "Fixture Curriculum Guide - Draft 2024",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 1,
+      "page": 1,
+      "itemPath": "page:1/line:2-2",
+      "charStart": 39,
+      "charEnd": 49,
+      "text": "1. Purpose",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": 1,
+      "itemPath": "page:1/line:3-3",
+      "charStart": 51,
+      "charEnd": 124,
+      "text": "This guide explains how the fixture standards are organised for teachers.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": 1,
+      "itemPath": "page:1/line:4-4",
+      "charStart": 126,
+      "charEnd": 201,
+      "text": "Each standard has a code, a statement, a strand and, where stated, a grade.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": 1,
+      "itemPath": "page:1/line:5-5",
+      "charStart": 203,
+      "charEnd": 214,
+      "text": "Page 1 of 3",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": 2,
+      "itemPath": "page:2/line:1-1",
+      "charStart": 216,
+      "charEnd": 253,
+      "text": "Fixture Curriculum Guide - Draft 2024",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 1,
+      "page": 2,
+      "itemPath": "page:2/line:2-2",
+      "charStart": 255,
+      "charEnd": 272,
+      "text": "2. Reading a code",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": 2,
+      "itemPath": "page:2/line:3-3",
+      "charStart": 274,
+      "charEnd": 344,
+      "text": "The code FX.M.1.NF.1 names mathematics, grade 1, number and fractions.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": 2,
+      "itemPath": "page:2/line:4-4",
+      "charStart": 346,
+      "charEnd": 413,
+      "text": "Codes are never invented by tooling; a missing grade stays missing.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": 2,
+      "itemPath": "page:2/line:5-5",
+      "charStart": 415,
+      "charEnd": 426,
+      "text": "Page 2 of 3",
+      "attrs": {}
+    }
+  ],
+  "structuredRecords": [],
+  "assetRefs": [
+    {
+      "kind": "image",
+      "reference": "page:3/xobject:/Im1",
+      "altText": "",
+      "itemPath": "page:3/xobject:/Im1",
+      "page": 3
+    }
+  ],
+  "ocrNeeds": [
+    {
+      "page": 3,
+      "reason": "no-text-layer-image-only-page"
+    }
+  ],
+  "warnings": [],
+  "boilerplate": {
+    "cardLicence": "CC-BY-4.0",
+    "afterTextSha256": "9b77e7321c144b5b39c4a2301c9dce9ec01d4bf73099e820de521578578f99a8",
+    "keptBlocks": 6,
+    "removals": [
+      {
+        "kind": "running_header",
+        "page": 1,
+        "itemPath": "page:1/line:1-1",
+        "charStart": 0,
+        "charEnd": 39,
+        "removedSha256": "f1d4df12491219c10de670538901385b1d935b2767d0d3af870e1db6f9c2a955"
+      },
+      {
+        "kind": "running_footer",
+        "page": 1,
+        "itemPath": "page:1/line:5-5",
+        "charStart": 201,
+        "charEnd": 214,
+        "removedSha256": "636269fab83be637cc478bf864efe04f2a8864026ed8850223f2246013cacdde"
+      },
+      {
+        "kind": "running_header",
+        "page": 2,
+        "itemPath": "page:2/line:1-1",
+        "charStart": 214,
+        "charEnd": 253,
+        "removedSha256": "687b2e0ac2e530e185133d714763274e8950f6c719cdf12d650b715a3bb31af1"
+      },
+      {
+        "kind": "running_footer",
+        "page": 2,
+        "itemPath": "page:2/line:5-5",
+        "charStart": 413,
+        "charEnd": 426,
+        "removedSha256": "b79f7c0129f17c809c23317c3709a3709f387f5fbdfe373213b9c095145e4dbc"
+      }
+    ],
+    "restores": true
+  }
+}

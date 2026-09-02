@@ -1,0 +1,79 @@
+{
+  "channels": {
+    "quarantine": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "unchanged": 14
+    },
+    "reference_graph_nodes": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "unchanged": 12
+    },
+    "reference_text": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "unchanged": 35
+    },
+    "training": {
+      "added": [],
+      "changed": [],
+      "removed": [],
+      "unchanged": 28
+    }
+  },
+  "command": "diff",
+  "identical": true,
+  "parserVersionChanges": [],
+  "runA": {
+    "counts": {
+      "exactDuplicates": 0,
+      "exclusions": 21,
+      "nearDuplicates": 0,
+      "objects": 6,
+      "objectsRefused": 0,
+      "ocrHooks": 1,
+      "quarantine": 14,
+      "referenceGraphEdges": 10,
+      "referenceGraphNodes": 12,
+      "referenceText": 35,
+      "removedSpans": 24,
+      "reviewQueue": 1,
+      "training": 28,
+      "units": 46
+    },
+    "derivedVersionId": "dv-d103ccfd20731b62006784b3a7b17fcb",
+    "outcome": "completed",
+    "pipelineVersion": "1.1.0",
+    "schemaVersion": "1.1.0",
+    "snapshotManifestDigest": "sha256:b5251a347ad11d64f58bfa7c842d240806290e314d22c6c734783fc89b95dd9a",
+    "sourceCardLedgerDigest": "sha256:90b2f9d0a6f326f676d78ef52865fa3b0897ffba63ea71e9324dfde6961d2909"
+  },
+  "runB": {
+    "counts": {
+      "exactDuplicates": 0,
+      "exclusions": 21,
+      "nearDuplicates": 0,
+      "objects": 6,
+      "objectsRefused": 0,
+      "ocrHooks": 1,
+      "quarantine": 14,
+      "referenceGraphEdges": 10,
+      "referenceGraphNodes": 12,
+      "referenceText": 35,
+      "removedSpans": 24,
+      "reviewQueue": 1,
+      "training": 28,
+      "units": 46
+    },
+    "derivedVersionId": "dv-d103ccfd20731b62006784b3a7b17fcb",
+    "outcome": "completed",
+    "pipelineVersion": "1.1.0",
+    "schemaVersion": "1.1.0",
+    "snapshotManifestDigest": "sha256:b5251a347ad11d64f58bfa7c842d240806290e314d22c6c734783fc89b95dd9a",
+    "sourceCardLedgerDigest": "sha256:90b2f9d0a6f326f676d78ef52865fa3b0897ffba63ea71e9324dfde6961d2909"
+  }
+}

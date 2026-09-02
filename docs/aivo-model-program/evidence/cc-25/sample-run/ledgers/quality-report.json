@@ -1,0 +1,14 @@
+{
+  "belowThreshold": 2,
+  "flags": {
+    "digit-substitutions": 2
+  },
+  "meanScore": 0.9754,
+  "minScore": 0.4,
+  "minTrainingQuality": 0.55,
+  "scorer": {
+    "name": "quality",
+    "version": "1.0.0"
+  },
+  "units": 46
+}
