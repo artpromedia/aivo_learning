@@ -1,23 +1,54 @@
-# Fail-closed network policy for the Aivo inference replicas.
+# Fail-closed network policy for the Aivo inference replicas (CC-09).
 #
 # The NETWORK half of the two-half egress control (the application half is
 # services/model-serving-svc/src/model_serving_svc/egress.py). Together:
 # a hosted-provider call is impossible from code AND from the network.
 #
-# Posture:
+# Posture (asserted by scripts/ci/check-network-policy-render.mjs on the
+# RENDERED overlays, and by the live conformance job in conformance/):
 #   * default deny for ALL ingress and egress in the namespace;
-#   * the ONLY ingress to a replica is model-serving-svc → proxy :9090;
-#     nothing may reach the raw vLLM port (it is loopback-bound anyway);
-#   * egress is limited to in-cluster DNS and the object-store/metrics
-#     endpoints — no route to any hosted LLM provider exists;
+#   * the ONLY ingress to a replica is the gateway (model-serving-svc, in the
+#     application namespace pinned by the overlay) → proxy :9090, plus the
+#     Prometheus scrape of the same port; nothing may reach the raw vLLM port
+#     (it is loopback-bound anyway);
+#   * replica egress is limited to cluster DNS and the OTel collector — there
+#     is NO ipBlock anywhere in this plane, so no route to a hosted LLM
+#     provider, a model hub or the public internet exists;
 #   * the model-cache synchronizer is the only workload with object-store
-#     WRITE-side egress, and it is a separate identity from the replicas.
+#     egress, and the object store is the in-cluster MinIO (infra/terraform/
+#     modules/minio-server: official chart, namespace `minio`, pod label
+#     `app: minio`, API :9000) — never a public CIDR. The synchronizer's own
+#     --endpoint-url (model-cache.yaml, ConfigMap aivo-model-object-store) must
+#     name that same Service: the render gate resolves it and refuses a host or
+#     port outside this allowance (NETPOL-SYNC-ENDPOINT-MISMATCH), so the policy
+#     and the workload cannot drift apart into a sync that silently fails.
+#
+# Namespace facts this file depends on (verify with `kubectl get ns --show-labels`):
+#   kube-system      CoreDNS pods labelled k8s-app=kube-dns (k3s default)
+#   aivo-monitoring  the Prometheus operator stack (scraper): the namespace EVERY
+#                    PrometheusRule in infra/prometheus/*.yaml is addressed to and
+#                    the prometheus-operated address in infra/rollouts/
+#                    analysis-templates.yaml; pods labelled
+#                    app.kubernetes.io/name=prometheus (kube-prometheus-stack).
+#                    Pinned per overlay; the render gate asserts equality with the
+#                    PrometheusRule namespace (NETPOL-MONITORING-NAMESPACE-MISMATCH).
+#   monitoring       otel-collector ONLY (values-*.yaml OTEL_EXPORTER_OTLP_ENDPOINT
+#                    = otel-collector.monitoring:4317) — NOT the scraper. The two
+#                    telemetry namespaces differ in this repo; naming `monitoring`
+#                    for the scrape peer would silently drop every scrape.
+#   minio            MinIO pods labelled app=minio (official chart)
+#   gateway ns       aivo-prod (base/production) or aivo-staging (staging overlay)
+# Every selector here is cross-checked against the rendered pod labels by the
+# render gate; a label drift fails CI instead of silently opening or closing
+# traffic.
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: default-deny-all
   namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
 spec:
   podSelector: {}
   policyTypes: [Ingress, Egress]
@@ -28,24 +59,29 @@ kind: NetworkPolicy
 metadata:
   name: aivo-ali-inference-ingress
   namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
 spec:
   podSelector:
     matchLabels:
       app.kubernetes.io/name: aivo-ali-inference
   policyTypes: [Ingress]
   ingress:
-    # ONLY the gateway may call a replica, and only on the proxy port.
+    # ONLY the gateway may call a replica, and only on the proxy port. The
+    # gateway namespace is patched per overlay (aivo-staging / aivo-prod).
     - from:
         - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: aivo-services }
+            matchLabels: { kubernetes.io/metadata.name: aivo-prod }
           podSelector:
             matchLabels: { app.kubernetes.io/name: model-serving-svc }
       ports:
         - { protocol: TCP, port: 9090 }
-    # Prometheus scrape of the proxy's /metrics.
+    # Prometheus scrape of the proxy's /metrics (+ /health, same port). The
+    # scraper namespace is an ENVIRONMENT fact pinned by each overlay (rule
+    # index 1) — aivo-monitoring, where the PrometheusRule objects live.
     - from:
         - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: aivo-observability }
+            matchLabels: { kubernetes.io/metadata.name: aivo-monitoring }
           podSelector:
             matchLabels: { app.kubernetes.io/name: prometheus }
       ports:
@@ -56,6 +92,8 @@ kind: NetworkPolicy
 metadata:
   name: aivo-ali-inference-egress
   namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
 spec:
   podSelector:
     matchLabels:
@@ -71,24 +109,28 @@ spec:
       ports:
         - { protocol: UDP, port: 53 }
         - { protocol: TCP, port: 53 }
-    # OTel collector for traces/metrics (no payloads ever leave).
+    # OTel collector for traces/metrics (no payloads ever leave). Namespace =
+    # the host of OTEL_EXPORTER_OTLP_ENDPOINT in values-<env>.yaml
+    # (otel-collector.monitoring:4317); the render gate asserts equality.
     - to:
         - namespaceSelector:
-            matchLabels: { kubernetes.io/metadata.name: aivo-observability }
+            matchLabels: { kubernetes.io/metadata.name: monitoring }
           podSelector:
             matchLabels: { app.kubernetes.io/name: otel-collector }
       ports:
         - { protocol: TCP, port: 4317 }
-  # NOTE: there is deliberately NO egress rule to the public internet.
-  # Inference replicas never reach a hosted LLM provider, a model hub, or
-  # the object store: the snapshot arrives via the read-only cache volume
-  # written by the separate synchronizer identity below.
+  # NOTE: there is deliberately NO egress rule to the public internet and NO
+  # ipBlock. Inference replicas never reach a hosted LLM provider, a model
+  # hub, or the object store: the snapshot arrives via the read-only cache
+  # volume written by the separate synchronizer identity below.
 ---
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
   name: aivo-model-cache-sync-egress
   namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
 spec:
   # The ONE controlled writer of the serving cache. Separate identity from
   # the inference replicas, with the only object-store egress allowance.
@@ -105,14 +147,13 @@ spec:
       ports:
         - { protocol: UDP, port: 53 }
         - { protocol: TCP, port: 53 }
-    # Object store (authoritative artifacts) over TLS only.
+    # Object store = in-cluster MinIO (authoritative artifacts). A pod/namespace
+    # selector, NOT a CIDR: an external object store would need an explicit,
+    # reviewed overlay patch — and the render gate refuses any 0.0.0.0/0.
     - to:
-        - ipBlock:
-            cidr: 0.0.0.0/0
-            except:
-              - 169.254.0.0/16   # link-local / cloud metadata
-              - 10.0.0.0/8
-              - 172.16.0.0/12
-              - 192.168.0.0/16
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: minio }
+          podSelector:
+            matchLabels: { app: minio }
       ports:
-        - { protocol: TCP, port: 443 }
+        - { protocol: TCP, port: 9000 }

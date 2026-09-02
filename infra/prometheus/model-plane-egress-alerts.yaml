@@ -1,0 +1,241 @@
+#
+# CC-09 / CC-10 — model-plane egress monitoring (closes P2-EGRESS-MONITORING).
+#
+# Detective controls for the invariant "the self-hosted model plane never
+# egresses to a hosted LLM provider". The PREVENTIVE controls are the
+# application-half denylist (services/model-serving-svc egress.py) and the
+# network-half NetworkPolicies (infra/k8s/model-serving/networkpolicy.yaml,
+# infra/helm/aivo-service values-*-model-serving-svc.yaml). These rules make a
+# denied or UNEXPECTED egress visible within minutes and page when the
+# preventive control itself disappears.
+#
+# Signal sources (all named exactly; none invented):
+#   aivo_egress_denials_total        DECLARED, NOT YET EXPORTED (HOLD). The name is in
+#                                    model_serving_svc/observability.py METRIC_FAMILIES
+#                                    ("names only; values at runtime") but nothing in
+#                                    the service increments it and the service has no
+#                                    /metrics exporter (grep: the only match is the
+#                                    declaration). ModelServingHostedProviderEgressDenied
+#                                    is therefore an INERT contract until the owner
+#                                    action lands: model-serving-svc increments
+#                                    aivo_egress_denials_total{model_id,outcome} in the
+#                                    check_egress deny paths of routes/invoke.py and
+#                                    serves /metrics registered from METRIC_FAMILIES.
+#                                    Until then ModelServingEgressDenialMetricAbsent is
+#                                    the signal that is REAL: it fires by construction
+#                                    once the gateway Deployment has replicas.
+#   hubble_drop_total                Cilium Hubble drop metric — REQUIRES the agent flag
+#   hubble_flows_processed_total       --hubble-metrics="drop:sourceContext=pod;destinationContext=identity,flow:sourceContext=pod;destinationContext=identity"
+#                                    so `source` = "<namespace>/<pod>" and `destination`
+#                                    = the peer identity ("reserved:world" = outside the cluster)
+#   kube_networkpolicy_created       kube-state-metrics (networkpolicies collector enabled)
+#   kube_deployment_created          kube-state-metrics
+#   kube_job_status_succeeded/failed kube-state-metrics — the live conformance jobs
+#                                    (infra/k8s/model-serving/conformance/)
+#
+# Real-environment facts to confirm before trusting these alerts (recorded as
+# BLOCKED_REAL_ENV in docs/aivo-model-program/evidence/cc-10/): the k3s CNI in
+# use (Hubble metrics exist only with Cilium; with the default k3s kube-router
+# policy controller there is NO per-drop metric — enable Cilium or ship the
+# iptables LOG target to Loki and alert there) and that kube-state-metrics
+# exposes the networkpolicies collector. The gateway exporter gap above is NOT
+# a real-environment unknown — it is a locally provable code fact, recorded as
+# HOLD with its owner action.
+#
+# Severity routing follows infra/prometheus/aivo-slo-alerts.yaml:
+#   page   → PagerDuty primary on-call
+#   ops    → Slack #aivo-ops
+#
+# Apply with:
+#   kubectl apply -f infra/prometheus/model-plane-egress-alerts.yaml
+# Validate with:
+#   promtool check rules <(yq '.spec' infra/prometheus/model-plane-egress-alerts.yaml)
+#
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: aivo-model-plane-egress-alerts
+  namespace: aivo-monitoring
+  labels:
+    app.kubernetes.io/part-of: aivo
+    aivo.runbook: model-plane-egress
+spec:
+  groups:
+    - name: model-plane.egress.application
+      interval: 30s
+      rules:
+        # HOLD — INERT until model-serving-svc exports the counter (see header). Kept
+        # as the contract the exporter must satisfy; it cannot fire today and is not
+        # claimed as an existing detective control anywhere in the evidence.
+        - alert: ModelServingHostedProviderEgressDenied
+          expr: |
+            sum(increase(aivo_egress_denials_total[5m])) > 0
+          for: 0m
+          labels:
+            severity: page
+            team: model-serving-svc
+            aivo_status: hold-inert-until-exported
+          annotations:
+            summary: "model-serving-svc refused an egress to a hosted provider / non-allowlisted host"
+            aivo_status: "HOLD: inert — model-serving-svc declares aivo_egress_denials_total (observability.py) but does not increment it and serves no /metrics; owner action recorded in docs/aivo-model-program/evidence/cc-10/verification-infra-egress.md"
+            description: |
+              The gateway's egress policy (egress.py: hosted-provider denylist always wins,
+              AIVO_MODEL_EGRESS_ALLOWLIST default-deny) refused at least one runtime URL in
+              the last 5 minutes. Something is trying to point the self-hosted plane at a
+              hosted LLM provider or at a host outside the plane — a misconfigured
+              AIVO_MODEL_RUNTIME_<MODEL>_URL, a tampered binding, or an attacker. The call
+              never left the process; investigate the source now.
+            runbook_url: "https://docs.aivolms.com/runbooks/inference-security#9-network-policy"
+
+        - alert: ModelServingEgressDenialMetricAbsent
+          expr: |
+            absent_over_time(aivo_egress_denials_total[30m])
+              and on()
+            (sum(kube_deployment_status_replicas_available{deployment="model-serving-svc"}) > 0)
+          for: 30m
+          labels:
+            severity: ops
+            team: model-serving-svc
+          annotations:
+            summary: "model-serving-svc is running but exports no aivo_egress_denials_total series"
+            description: |
+              The gateway has available replicas but the egress-denial counter family is not
+              being scraped. The detective half of the no-hosted-egress control is blind:
+              check the ServiceMonitor, the /metrics exporter wiring, and that the metric
+              contract (observability.py METRIC_FAMILIES) is registered at startup.
+              As of CC-09/CC-10 this fires BY CONSTRUCTION once the gateway is deployed:
+              the service declares the family but has no exporter and never increments it
+              (HOLD, owner model-serving-svc). Resolve it by shipping the exporter, never
+              by silencing the rule.
+            runbook_url: "https://docs.aivolms.com/runbooks/inference-security#9-network-policy"
+
+    - name: model-plane.egress.network
+      interval: 30s
+      rules:
+        - alert: ModelPlaneNetworkPolicyDrop
+          expr: |
+            sum by (source) (
+              rate(hubble_drop_total{reason="POLICY_DENIED", source=~"aivo-model-serving(-staging)?/.*"}[5m])
+            ) > 0
+          for: 2m
+          labels:
+            severity: page
+            team: ml-platform
+          annotations:
+            summary: "NetworkPolicy dropped traffic from a model-plane pod ({{ $labels.source }})"
+            description: |
+              A pod in the inference plane attempted a connection the default-deny policy set
+              refuses (only DNS and the OTel collector are allowed for replicas; only DNS and
+              MinIO for the cache synchronizer). A replica does not need anything else, so a
+              sustained drop rate means a process inside the pod is trying to reach a
+              destination it must never reach. Identify the destination identity in Hubble
+              (hubble observe --namespace <ns> --verdict DROPPED) and treat a hosted-provider
+              or public destination as a P0 (runbook §8 item 3).
+            runbook_url: "https://docs.aivolms.com/runbooks/inference-security#9-network-policy"
+
+        - alert: ModelGatewayNetworkPolicyDrop
+          expr: |
+            sum by (source) (
+              rate(hubble_drop_total{reason="POLICY_DENIED", source=~"aivo-(prod|staging)/model-serving-svc-.*"}[5m])
+            ) > 0
+          for: 2m
+          labels:
+            severity: page
+            team: model-serving-svc
+          annotations:
+            summary: "NetworkPolicy dropped traffic from the model gateway ({{ $labels.source }})"
+            description: |
+              model-serving-svc tried to open a connection outside its allowlist (DNS, the
+              registry database, the inference replicas' proxy port, the OTel collector, the
+              in-cluster identity issuer). Either a legitimate dependency is missing from
+              values-<env>-model-serving-svc.yaml (then the gateway is also failing closed —
+              check its error rate) or the gateway is being steered at a host it must not
+              reach. Correlate with ModelServingHostedProviderEgressDenied.
+            runbook_url: "https://docs.aivolms.com/runbooks/inference-security#9-network-policy"
+
+        - alert: ModelPlaneUnexpectedWorldEgress
+          expr: |
+            sum by (source) (
+              rate(hubble_flows_processed_total{
+                verdict="FORWARDED", type="Trace", destination="reserved:world",
+                source=~"(aivo-model-serving(-staging)?/.*|aivo-(prod|staging)/model-serving-svc-.*)"
+              }[5m])
+            ) > 0
+          for: 0m
+          labels:
+            severity: page
+            team: ml-platform
+          annotations:
+            summary: "A model-plane or gateway pod FORWARDED traffic to outside the cluster ({{ $labels.source }})"
+            description: |
+              Neither the inference plane nor the gateway has any ipBlock allowance, so a
+              forwarded flow to reserved:world means the NetworkPolicy set is not enforcing
+              (CNI not enforcing NetworkPolicy, policy deleted, or a pod running without the
+              selector labels). This is the network half of the no-hosted-egress guarantee
+              failing OPEN. Page: verify `kubectl get networkpolicy -n <ns>`, re-apply the
+              overlay, run the conformance jobs, and check the CNI's policy enforcement mode.
+            runbook_url: "https://docs.aivolms.com/runbooks/inference-security#9-network-policy"
+
+    - name: model-plane.egress.policy-presence
+      interval: 60s
+      rules:
+        - alert: ModelPlaneDefaultDenyPolicyMissing
+          expr: |
+            (
+              sum by (namespace) (kube_deployment_created{namespace=~"aivo-model-serving(-staging)?", deployment=~"aivo-ali-inference-(a|b)"}) > 0
+            )
+              unless on (namespace)
+            (
+              sum by (namespace) (kube_networkpolicy_created{namespace=~"aivo-model-serving(-staging)?", networkpolicy="default-deny-all"}) > 0
+            )
+          for: 5m
+          labels:
+            severity: page
+            team: ml-platform
+          annotations:
+            summary: "Inference replicas exist in {{ $labels.namespace }} but default-deny-all NetworkPolicy is gone"
+            description: |
+              The base kustomization ships default-deny-all with the replicas; the policy was
+              deleted or the namespace was applied from something other than the overlay.
+              Until it is back, replicas may reach any destination. Re-apply:
+              kustomize build infra/k8s/overlays/model-serving/<env> | kubectl apply --server-side -f -
+            runbook_url: "https://docs.aivolms.com/runbooks/inference-security#9-network-policy"
+
+        - alert: ModelGatewayNetworkPolicyMissing
+          expr: |
+            (
+              sum by (namespace) (kube_deployment_created{namespace=~"aivo-(prod|staging)", deployment="model-serving-svc"}) > 0
+            )
+              unless on (namespace)
+            (
+              sum by (namespace) (kube_networkpolicy_created{namespace=~"aivo-(prod|staging)", networkpolicy="model-serving-svc"}) > 0
+            )
+          for: 5m
+          labels:
+            severity: page
+            team: model-serving-svc
+          annotations:
+            summary: "model-serving-svc is deployed in {{ $labels.namespace }} without its NetworkPolicy"
+            description: |
+              The Helm release renders NetworkPolicy/model-serving-svc from
+              values-<env>-model-serving-svc.yaml (networkPolicy.enabled: true). Its absence
+              means the release was installed with the shared values only, or the object was
+              deleted. Re-run the deploy for model-serving-svc; the CI render gate
+              (scripts/ci/check-network-policy-render.mjs) proves the values still render it.
+            runbook_url: "https://docs.aivolms.com/runbooks/inference-security#9-network-policy"
+
+        - alert: ModelPlaneConformanceJobFailed
+          expr: |
+            sum by (namespace, job_name) (kube_job_status_failed{namespace=~"aivo-model-serving(-staging)?", job_name=~"netpol-conformance-.*"}) > 0
+          for: 0m
+          labels:
+            severity: ops
+            team: ml-platform
+          annotations:
+            summary: "Live NetworkPolicy conformance job {{ $labels.job_name }} FAILED in {{ $labels.namespace }}"
+            description: |
+              An operator-run allow/deny probe (infra/k8s/model-serving/conformance/) found a
+              path that should be denied to be open, or a required path blocked. Read the job
+              log (`kubectl -n {{ $labels.namespace }} logs job/{{ $labels.job_name }}`); a
+              FAIL is never converted into PASS in the evidence bundle.
+            runbook_url: "https://docs.aivolms.com/runbooks/inference-security#9-network-policy"

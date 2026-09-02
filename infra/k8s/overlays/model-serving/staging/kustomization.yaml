@@ -1,0 +1,45 @@
+# Staging overlay for the self-hosted model plane (CC-09).
+#
+# Base: infra/k8s/model-serving (kustomization.yaml). Overlays live OUTSIDE the
+# base directory because kustomize refuses a base that contains its overlay
+# ("cycle detected"); infra/k8s/overlays/ is the repo's overlay home.
+#
+# The plane runs in its OWN namespace, separate from the application namespace
+# that hosts the gateway (model-serving-svc). The only ingress to a replica is
+# the gateway; the gateway's namespace is an ENVIRONMENT fact, so it is pinned
+# here per overlay (ci/components.json: staging → aivo-staging) and the render
+# gate (scripts/ci/check-network-policy-render.mjs) cross-checks it against the
+# Helm-rendered gateway policy for the same environment.
+#
+# Apply:  kustomize build infra/k8s/overlays/model-serving/staging | kubectl apply --server-side -f -
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: aivo-model-serving-staging
+
+resources:
+  - ../../../model-serving
+
+labels:
+  - pairs:
+      app.kubernetes.io/environment: staging
+    includeSelectors: false
+
+patches:
+  # The gateway that may call the replicas lives in aivo-staging here.
+  - target: { kind: NetworkPolicy, name: aivo-ali-inference-ingress }
+    patch: |
+      - op: replace
+        path: /spec/ingress/0/from/0/namespaceSelector/matchLabels/kubernetes.io~1metadata.name
+        value: aivo-staging
+  # The Prometheus scraper's namespace is an environment fact too: the
+  # kube-prometheus-stack lives in aivo-monitoring (every PrometheusRule in
+  # infra/prometheus/*.yaml, infra/rollouts/analysis-templates.yaml), while
+  # `monitoring` hosts only the OTel collector. Pinned here so the scrape peer
+  # is a stated fact, not an inherited assumption; the render gate asserts it
+  # equals the PrometheusRule namespace (NETPOL-MONITORING-NAMESPACE-MISMATCH).
+  - target: { kind: NetworkPolicy, name: aivo-ali-inference-ingress }
+    patch: |
+      - op: replace
+        path: /spec/ingress/1/from/0/namespaceSelector/matchLabels/kubernetes.io~1metadata.name
+        value: aivo-monitoring

@@ -1,0 +1,125 @@
+{{- /*
+NetworkPolicy for the release's pods (CC-09, closes P1-HELM-NETPOL-DEAD).
+
+Rendered ONLY when .Values.networkPolicy.enabled — opt-in per release, because
+kubelet probes are exempt from NetworkPolicy: a wrong ingress allowlist keeps
+the rollout green while every real client is dropped. When enabled the policy
+is default-deny in BOTH directions; `networkPolicy.ingress` and
+`networkPolicy.egress.rules` are the ONLY allowances (plus cluster DNS when
+`egress.allowDns`).
+
+forbidIpBlockEgress: a release on the self-hosted model plane may never egress
+to an arbitrary CIDR (hosted LLM providers live there). The render FAILS
+CLOSED if any egress rule carries an ipBlock while this is true, so the
+guarantee cannot be lost by a values edit that still "renders fine".
+
+metricsScrape: the Prometheus scrape allowance is rendered from
+`networkPolicy.metricsScrape` (namespace + pod labels of the scraper, port
+defaulting to service.targetPort) instead of a hand-written ingress rule, so the
+scraper's namespace is ONE explicit value the render gate can compare with the
+namespace the PrometheusRule objects are addressed to.
+
+conformanceTest: when enabled, a SECOND policy with the identical rule set
+selects the `helm test` pod (templates/tests/test-networkpolicy-conformance.yaml)
+so the live allow/deny probe is subject to exactly the rules of this release
+without the test pod ever carrying the Service selector labels (it must not
+become a Service endpoint). The conformance copy carries ONE extra egress
+allowance — to this release's own pods on service.targetPort — because the
+probe's allowed-ingress check (client → gateway) is a connection the test pod
+itself opens; without it the release rules would drop the probe's own packets
+and the allowed direction could never be proven live. The release policy
+itself never gets that rule.
+*/ -}}
+{{- define "aivo-service.networkPolicyRules" -}}
+{{- $root := .root -}}
+{{- $np := $root.Values.networkPolicy -}}
+{{- if $np.forbidIpBlockEgress -}}
+{{- range $np.egress.rules -}}
+{{- range .to -}}
+{{- if .ipBlock -}}
+{{- fail (printf "networkPolicy.forbidIpBlockEgress=true but an egress rule carries ipBlock %s — the self-hosted model plane may not egress to CIDRs (hosted providers live there)" (toJson .ipBlock)) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
+policyTypes:
+  - Ingress
+  - Egress
+{{- if or $np.ingress $np.metricsScrape.enabled }}
+ingress:
+  {{- with $np.ingress }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
+  {{- if $np.metricsScrape.enabled }}
+  # Prometheus scrape (networkPolicy.metricsScrape): scraper namespace + labels.
+  - from:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: {{ required "networkPolicy.metricsScrape.namespace must name the scraper's namespace" $np.metricsScrape.namespace }}
+        podSelector:
+          matchLabels:
+            {{- toYaml (required "networkPolicy.metricsScrape.podLabels must select the scraper pods" $np.metricsScrape.podLabels) | nindent 12 }}
+    ports:
+      - protocol: TCP
+        port: {{ $np.metricsScrape.port | default $root.Values.service.targetPort }}
+  {{- end }}
+{{- end }}
+{{- if or $np.egress.allowDns $np.egress.rules .selfEgress }}
+egress:
+  {{- if $np.egress.allowDns }}
+  - to:
+      - namespaceSelector:
+          matchLabels:
+            kubernetes.io/metadata.name: {{ $np.egress.dnsNamespace | default "kube-system" }}
+        podSelector:
+          matchLabels:
+            {{- toYaml ($np.egress.dnsPodLabels | default (dict "k8s-app" "kube-dns")) | nindent 12 }}
+    ports:
+      - protocol: UDP
+        port: 53
+      - protocol: TCP
+        port: 53
+  {{- end }}
+  {{- with $np.egress.rules }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
+  {{- if .selfEgress }}
+  # Conformance copy only: the probe pod may open the release's own port.
+  - to:
+      - podSelector:
+          matchLabels:
+            {{- include "aivo-service.selectorLabels" $root | nindent 12 }}
+    ports:
+      - protocol: TCP
+        port: {{ $root.Values.service.targetPort }}
+  {{- end }}
+{{- end }}
+{{- end }}
+{{- if .Values.networkPolicy.enabled }}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "aivo-service.fullname" . }}
+  labels:
+    {{- include "aivo-service.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "aivo-service.selectorLabels" . | nindent 6 }}
+  {{- include "aivo-service.networkPolicyRules" (dict "root" . "selfEgress" false) | nindent 2 }}
+{{- if .Values.networkPolicy.conformanceTest.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "aivo-service.fullname" . }}-netpol-conformance
+  labels:
+    {{- include "aivo-service.labels" . | nindent 4 }}
+    aivo.dev/conformance-test: netpol
+spec:
+  podSelector:
+    matchLabels:
+      aivo.dev/netpol-conformance: {{ include "aivo-service.fullname" . }}
+  {{- include "aivo-service.networkPolicyRules" (dict "root" . "selfEgress" true) | nindent 2 }}
+{{- end }}
+{{- end }}

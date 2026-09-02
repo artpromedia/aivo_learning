@@ -1,0 +1,1492 @@
+{
+  "$comment": "Rendered deploy sets (kustomize build / helm template with the zero digest placeholder) as proven by scripts/ci/check-network-policy-render.mjs. Digests are over the rendered YAML text; objects list kind/namespace/name and, for NetworkPolicy, the podSelector + every rule's ports and peers (Deployments/Pods: the pod securityContext). callerRenders are the REAL pods of the gateway's closed caller set (labels + namespace) the gate cross-checks every caller peer against; synchronizerEndpoint is the CronJob's --endpoint-url resolved through the rendered ConfigMap, which must be the policy's object-store peer; telemetryFacts are the scraper / collector namespaces the gate READS from the repo (PrometheusRule namespace, OTEL_EXPORTER_OTLP_ENDPOINT) and asserts every prometheus / otel-collector peer against (NETPOL-MONITORING-NAMESPACE-MISMATCH).",
+  "generatedAtUtc": "2026-09-01T22:39:07Z",
+  "renders": {
+    "plane-staging": {
+      "sha256": "1354c4289bd5467b94776a94df2c87b34cd2290c82be7d5d232c31af1da2c601",
+      "objectCount": 17,
+      "objects": [
+        {
+          "kind": "ServiceAccount",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-inference"
+        },
+        {
+          "kind": "ServiceAccount",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-model-cache-sync"
+        },
+        {
+          "kind": "ConfigMap",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-binding-a"
+        },
+        {
+          "kind": "ConfigMap",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-binding-b"
+        },
+        {
+          "kind": "ConfigMap",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-runtime-bounds"
+        },
+        {
+          "kind": "ConfigMap",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-model-object-store"
+        },
+        {
+          "kind": "Service",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-inference-a"
+        },
+        {
+          "kind": "Service",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-inference-b"
+        },
+        {
+          "kind": "PersistentVolumeClaim",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-model-cache"
+        },
+        {
+          "kind": "Deployment",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-inference-a",
+          "podSecurityContext": {
+            "fsGroup": 10001,
+            "runAsGroup": 10001,
+            "runAsNonRoot": true,
+            "runAsUser": 10001,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          }
+        },
+        {
+          "kind": "Deployment",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-inference-b",
+          "podSecurityContext": {
+            "fsGroup": 10001,
+            "runAsGroup": 10001,
+            "runAsNonRoot": true,
+            "runAsUser": 10001,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          }
+        },
+        {
+          "kind": "CronJob",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-model-cache-sync"
+        },
+        {
+          "kind": "PodDisruptionBudget",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-inference"
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-inference-egress",
+          "podSelector": {
+            "matchLabels": {
+              "app.kubernetes.io/name": "aivo-ali-inference"
+            }
+          },
+          "policyTypes": [
+            "Egress"
+          ],
+          "ingress": [],
+          "egress": [
+            {
+              "ports": [
+                "UDP/53",
+                "TCP/53"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "kube-system"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "k8s-app": "kube-dns"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/4317"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "otel-collector"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-ali-inference-ingress",
+          "podSelector": {
+            "matchLabels": {
+              "app.kubernetes.io/name": "aivo-ali-inference"
+            }
+          },
+          "policyTypes": [
+            "Ingress"
+          ],
+          "ingress": [
+            {
+              "ports": [
+                "TCP/9090"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-staging"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "model-serving-svc"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/9090"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "prometheus"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "egress": []
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": "aivo-model-serving-staging",
+          "name": "aivo-model-cache-sync-egress",
+          "podSelector": {
+            "matchLabels": {
+              "app.kubernetes.io/name": "aivo-model-cache-sync"
+            }
+          },
+          "policyTypes": [
+            "Egress"
+          ],
+          "ingress": [],
+          "egress": [
+            {
+              "ports": [
+                "UDP/53",
+                "TCP/53"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "kube-system"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "k8s-app": "kube-dns"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/9000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "minio"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app": "minio"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": "aivo-model-serving-staging",
+          "name": "default-deny-all",
+          "podSelector": {},
+          "policyTypes": [
+            "Ingress",
+            "Egress"
+          ],
+          "ingress": [],
+          "egress": []
+        }
+      ]
+    },
+    "gateway-staging": {
+      "sha256": "da3a76b33d1cd97de9a86f5432d1965b4e3d24e25b44321e9056c09de22ad60a",
+      "objectCount": 10,
+      "objects": [
+        {
+          "kind": "NetworkPolicy",
+          "namespace": null,
+          "name": "model-serving-svc",
+          "podSelector": {
+            "matchLabels": {
+              "app.kubernetes.io/name": "model-serving-svc",
+              "app.kubernetes.io/instance": "model-serving-svc"
+            }
+          },
+          "policyTypes": [
+            "Ingress",
+            "Egress"
+          ],
+          "ingress": [
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "ai-svc"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "web-platform-admin"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-ml"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "training-campaign-runner"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "prometheus"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "egress": [
+            {
+              "ports": [
+                "UDP/53",
+                "TCP/53"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "kube-system"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "k8s-app": "kube-dns"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/5432"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "cnpg.io/cluster": "aivo-staging-pg"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/9090"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-model-serving-staging"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "aivo-ali-inference"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/4317"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "otel-collector"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "identity-svc"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": null,
+          "name": "model-serving-svc-netpol-conformance",
+          "podSelector": {
+            "matchLabels": {
+              "aivo.dev/netpol-conformance": "model-serving-svc"
+            }
+          },
+          "policyTypes": [
+            "Ingress",
+            "Egress"
+          ],
+          "ingress": [
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "ai-svc"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "web-platform-admin"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-ml"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "training-campaign-runner"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "prometheus"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "egress": [
+            {
+              "ports": [
+                "UDP/53",
+                "TCP/53"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "kube-system"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "k8s-app": "kube-dns"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/5432"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "cnpg.io/cluster": "aivo-staging-pg"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/9090"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-model-serving-staging"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "aivo-ali-inference"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/4317"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "otel-collector"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "identity-svc"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "model-serving-svc",
+                      "app.kubernetes.io/instance": "model-serving-svc"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "PodDisruptionBudget",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "ServiceAccount",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "Service",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "Deployment",
+          "namespace": null,
+          "name": "model-serving-svc",
+          "podSecurityContext": {
+            "fsGroup": 1001,
+            "runAsNonRoot": true,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          }
+        },
+        {
+          "kind": "HorizontalPodAutoscaler",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "ExternalSecret",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "ServiceMonitor",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "Pod",
+          "namespace": null,
+          "name": "model-serving-svc-netpol-conformance",
+          "podSecurityContext": {
+            "fsGroup": 1001,
+            "runAsNonRoot": true,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          }
+        }
+      ]
+    },
+    "plane-production": {
+      "sha256": "0e8c7fe97a26e58c5c62d8b881444250346440c1398235a8bd0778e78f514354",
+      "objectCount": 17,
+      "objects": [
+        {
+          "kind": "ServiceAccount",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-inference"
+        },
+        {
+          "kind": "ServiceAccount",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-model-cache-sync"
+        },
+        {
+          "kind": "ConfigMap",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-binding-a"
+        },
+        {
+          "kind": "ConfigMap",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-binding-b"
+        },
+        {
+          "kind": "ConfigMap",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-runtime-bounds"
+        },
+        {
+          "kind": "ConfigMap",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-model-object-store"
+        },
+        {
+          "kind": "Service",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-inference-a"
+        },
+        {
+          "kind": "Service",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-inference-b"
+        },
+        {
+          "kind": "PersistentVolumeClaim",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-model-cache"
+        },
+        {
+          "kind": "Deployment",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-inference-a",
+          "podSecurityContext": {
+            "fsGroup": 10001,
+            "runAsGroup": 10001,
+            "runAsNonRoot": true,
+            "runAsUser": 10001,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          }
+        },
+        {
+          "kind": "Deployment",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-inference-b",
+          "podSecurityContext": {
+            "fsGroup": 10001,
+            "runAsGroup": 10001,
+            "runAsNonRoot": true,
+            "runAsUser": 10001,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          }
+        },
+        {
+          "kind": "CronJob",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-model-cache-sync"
+        },
+        {
+          "kind": "PodDisruptionBudget",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-inference"
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-inference-egress",
+          "podSelector": {
+            "matchLabels": {
+              "app.kubernetes.io/name": "aivo-ali-inference"
+            }
+          },
+          "policyTypes": [
+            "Egress"
+          ],
+          "ingress": [],
+          "egress": [
+            {
+              "ports": [
+                "UDP/53",
+                "TCP/53"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "kube-system"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "k8s-app": "kube-dns"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/4317"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "otel-collector"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-ali-inference-ingress",
+          "podSelector": {
+            "matchLabels": {
+              "app.kubernetes.io/name": "aivo-ali-inference"
+            }
+          },
+          "policyTypes": [
+            "Ingress"
+          ],
+          "ingress": [
+            {
+              "ports": [
+                "TCP/9090"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-prod"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "model-serving-svc"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/9090"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "prometheus"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "egress": []
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": "aivo-model-serving",
+          "name": "aivo-model-cache-sync-egress",
+          "podSelector": {
+            "matchLabels": {
+              "app.kubernetes.io/name": "aivo-model-cache-sync"
+            }
+          },
+          "policyTypes": [
+            "Egress"
+          ],
+          "ingress": [],
+          "egress": [
+            {
+              "ports": [
+                "UDP/53",
+                "TCP/53"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "kube-system"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "k8s-app": "kube-dns"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/9000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "minio"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app": "minio"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": "aivo-model-serving",
+          "name": "default-deny-all",
+          "podSelector": {},
+          "policyTypes": [
+            "Ingress",
+            "Egress"
+          ],
+          "ingress": [],
+          "egress": []
+        }
+      ]
+    },
+    "gateway-production": {
+      "sha256": "1abfde3f50c741d1525ed4db183c2d96d9f78feb06e889e6d07da43215403934",
+      "objectCount": 10,
+      "objects": [
+        {
+          "kind": "NetworkPolicy",
+          "namespace": null,
+          "name": "model-serving-svc",
+          "podSelector": {
+            "matchLabels": {
+              "app.kubernetes.io/name": "model-serving-svc",
+              "app.kubernetes.io/instance": "model-serving-svc"
+            }
+          },
+          "policyTypes": [
+            "Ingress",
+            "Egress"
+          ],
+          "ingress": [
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "ai-svc"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "web-platform-admin"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-ml"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "training-campaign-runner"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "prometheus"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "egress": [
+            {
+              "ports": [
+                "UDP/53",
+                "TCP/53"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "kube-system"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "k8s-app": "kube-dns"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/5432"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "cnpg.io/cluster": "aivo-prod-pg"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/9090"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-model-serving"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "aivo-ali-inference"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/4317"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "otel-collector"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "identity-svc"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "NetworkPolicy",
+          "namespace": null,
+          "name": "model-serving-svc-netpol-conformance",
+          "podSelector": {
+            "matchLabels": {
+              "aivo.dev/netpol-conformance": "model-serving-svc"
+            }
+          },
+          "policyTypes": [
+            "Ingress",
+            "Egress"
+          ],
+          "ingress": [
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "ai-svc"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "web-platform-admin"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-ml"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "training-campaign-runner"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "prometheus"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "egress": [
+            {
+              "ports": [
+                "UDP/53",
+                "TCP/53"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "kube-system"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "k8s-app": "kube-dns"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/5432"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "cnpg.io/cluster": "aivo-prod-pg"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/9090"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "aivo-model-serving"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "aivo-ali-inference"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/4317"
+              ],
+              "peers": [
+                {
+                  "namespaceSelector": {
+                    "matchLabels": {
+                      "kubernetes.io/metadata.name": "monitoring"
+                    }
+                  },
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "otel-collector"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "identity-svc"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "ports": [
+                "TCP/3000"
+              ],
+              "peers": [
+                {
+                  "podSelector": {
+                    "matchLabels": {
+                      "app.kubernetes.io/name": "model-serving-svc",
+                      "app.kubernetes.io/instance": "model-serving-svc"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "kind": "PodDisruptionBudget",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "ServiceAccount",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "Service",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "Deployment",
+          "namespace": null,
+          "name": "model-serving-svc",
+          "podSecurityContext": {
+            "fsGroup": 1001,
+            "runAsNonRoot": true,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          }
+        },
+        {
+          "kind": "HorizontalPodAutoscaler",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "ExternalSecret",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "ServiceMonitor",
+          "namespace": null,
+          "name": "model-serving-svc"
+        },
+        {
+          "kind": "Pod",
+          "namespace": null,
+          "name": "model-serving-svc-netpol-conformance",
+          "podSecurityContext": {
+            "fsGroup": 1001,
+            "runAsNonRoot": true,
+            "seccompProfile": {
+              "type": "RuntimeDefault"
+            }
+          }
+        }
+      ]
+    }
+  },
+  "callerRenders": {
+    "ai-svc-staging": {
+      "source": "infra/helm/aivo-service/values-staging-ai-svc.yaml (helm template -n aivo-staging)",
+      "sha256": "bff3e954bcb94f58c82fc2e15d21627c3c5e499921b96443315370fd69467ec1",
+      "podTemplates": [
+        {
+          "kind": "Deployment",
+          "name": "ai-svc",
+          "namespace": "aivo-staging",
+          "labels": {
+            "app.kubernetes.io/name": "ai-svc",
+            "app.kubernetes.io/instance": "ai-svc"
+          }
+        }
+      ]
+    },
+    "web-platform-admin-staging": {
+      "source": "infra/k8s/web/platform-admin/overlays/staging (kustomize build)",
+      "sha256": "770c2d03aba5082028f4e0dcc14fd637dcd72b84b81a305b13dd4d73cd539dba",
+      "podTemplates": [
+        {
+          "kind": "Deployment",
+          "name": "web-platform-admin",
+          "namespace": "aivo-staging",
+          "labels": {
+            "aivo.dev/surface": "platform-admin",
+            "app.kubernetes.io/name": "web-platform-admin",
+            "app.kubernetes.io/part-of": "aivo-platform-control-plane"
+          }
+        }
+      ]
+    },
+    "ai-svc-production": {
+      "source": "infra/helm/aivo-service/values-production-ai-svc.yaml (helm template -n aivo-prod)",
+      "sha256": "36fc363fd90fda8a7e6257ccfe2b8076b6d8627f3c6ab9b446a75762d782e156",
+      "podTemplates": [
+        {
+          "kind": "Deployment",
+          "name": "ai-svc",
+          "namespace": "aivo-prod",
+          "labels": {
+            "app.kubernetes.io/name": "ai-svc",
+            "app.kubernetes.io/instance": "ai-svc"
+          }
+        }
+      ]
+    },
+    "web-platform-admin-production": {
+      "source": "infra/k8s/web/platform-admin/overlays/production (kustomize build)",
+      "sha256": "bcdb77bc45fc26ceb43cc2915dc9f207c388da131c1c9d13ef048a15186bb73f",
+      "podTemplates": [
+        {
+          "kind": "Deployment",
+          "name": "web-platform-admin",
+          "namespace": "aivo-prod",
+          "labels": {
+            "aivo.dev/surface": "platform-admin",
+            "app.kubernetes.io/name": "web-platform-admin",
+            "app.kubernetes.io/part-of": "aivo-platform-control-plane"
+          }
+        }
+      ]
+    },
+    "training-campaign-runner": {
+      "source": "infra/k8s/training-campaign-job.yaml (Job template; applied by no workflow)",
+      "sha256": "b5994f20e7ea0939abdcca6e663ba54df1595bf448e7a57188dd1cd9f2cbd26e",
+      "podTemplates": [
+        {
+          "kind": "Job",
+          "name": "training-campaign-",
+          "namespace": "aivo-ml",
+          "labels": {
+            "app.kubernetes.io/name": "training-campaign-runner"
+          }
+        }
+      ]
+    }
+  },
+  "synchronizerEndpoint": {
+    "resolvedFrom": "CronJob/aivo-model-cache-sync args --endpoint-url=$(AIVO_MODEL_OBJECT_STORE_ENDPOINT) via ConfigMap aivo-model-object-store",
+    "raw": "$(AIVO_MODEL_OBJECT_STORE_ENDPOINT)",
+    "resolved": "http://minio.minio.svc.cluster.local:9000",
+    "host": "minio.minio.svc.cluster.local",
+    "port": 9000,
+    "policyPeer": "namespace minio, podSelector app=minio, TCP/9000 (aivo-model-cache-sync-egress)",
+    "liveProbeListsIt": true
+  },
+  "telemetryFacts": {
+    "staging": {
+      "scraperNamespace": "aivo-monitoring",
+      "scraperSources": [
+        "infra/prometheus/aivo-slo-alerts.yaml",
+        "infra/prometheus/baseline-readiness-alerts.yaml",
+        "infra/prometheus/clerk-auth-alerts.yaml",
+        "infra/prometheus/family-adaptive-journey-alerts.yaml",
+        "infra/prometheus/model-plane-egress-alerts.yaml"
+      ],
+      "otelCollectorNamespace": "monitoring",
+      "otelCollectorPort": 4317,
+      "otelSource": "infra/helm/aivo-service/values-staging.yaml env.OTEL_EXPORTER_OTLP_ENDPOINT"
+    },
+    "production": {
+      "scraperNamespace": "aivo-monitoring",
+      "scraperSources": [
+        "infra/prometheus/aivo-slo-alerts.yaml",
+        "infra/prometheus/baseline-readiness-alerts.yaml",
+        "infra/prometheus/clerk-auth-alerts.yaml",
+        "infra/prometheus/family-adaptive-journey-alerts.yaml",
+        "infra/prometheus/model-plane-egress-alerts.yaml"
+      ],
+      "otelCollectorNamespace": "monitoring",
+      "otelCollectorPort": 4317,
+      "otelSource": "infra/helm/aivo-service/values-production.yaml env.OTEL_EXPORTER_OTLP_ENDPOINT"
+    }
+  },
+  "fleetDefaultUnchanged": {
+    "render": "helm template identity-svc infra/helm/aivo-service -f values-production.yaml (no per-service values) -n aivo-prod",
+    "deploymentPodSecurityContext": {
+      "fsGroup": 1001,
+      "runAsNonRoot": true
+    },
+    "networkPolicyObjects": 0,
+    "note": "seccompProfile is set ONLY in values-<env>-model-serving-svc.yaml; the chart default and therefore every other Helm service render exactly as before this mission"
+  }
+}

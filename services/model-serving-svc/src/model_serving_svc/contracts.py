@@ -15,6 +15,7 @@ The registration rules mirror the Zod refinements exactly:
   * canary/production require a rollback target — a deployment that cannot
     be rolled back may not carry traffic.
 """
+
 from __future__ import annotations
 
 import re
@@ -37,6 +38,13 @@ DEPLOYMENT_STAGES = ("offline", "shadow", "staging", "canary", "production")
 
 EVALUATION_DATA_ORIGINS = ("real", "synthetic", "mixed")
 
+# CC-10: the verified-scorecard ledger vocabulary (model_scorecards after
+# migration 0249; twin of its verification_state CHECK). A traffic stage is
+# justified only by a `verified` real-data scorecard whose pins match the
+# binding and its signed receipt — scorecard_authority.py is the ONE
+# promotion authority; `unverified_legacy` rows never promote traffic.
+SCORECARD_VERIFICATION_STATES = ("verified", "unverified_legacy")
+
 # GL-A8-5: stages are a LADDER, not just a label. A (modelId, modelVersion)
 # may only be registered at stage N once it has been registered at the
 # immediately preceding stage — a model can never jump straight to
@@ -51,12 +59,18 @@ def required_predecessor_stage(stage: str) -> str | None:
     None for the entry stage (offline) or an unknown stage."""
     return _STAGE_PREDECESSOR.get(stage)
 
+
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
-_RFC3339_RE = re.compile(
-    r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"
-)
+_RFC3339_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
 
 TRAFFIC_STAGES = ("canary", "production")
+
+# P2-GATEWAYROUTE-WEAK: a gateway ROUTE (service:/v1/…), never a runtime
+# address. Twin of GATEWAY_ROUTE_PATTERN in model-plane.ts — the parity test
+# pins it equal to the frozen JSON Schema `pattern`.
+GATEWAY_ROUTE_PATTERN = r"^model-serving-svc:\/v1\/[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*$"
+GATEWAY_ROUTE_MAX_LENGTH = 200
+_GATEWAY_ROUTE_RE = re.compile(GATEWAY_ROUTE_PATTERN)
 
 
 def validate_binding(binding: dict[str, Any]) -> list[str]:
@@ -80,7 +94,11 @@ def validate_binding(binding: dict[str, Any]) -> list[str]:
     stage = req("stage")
     if stage and stage not in DEPLOYMENT_STAGES:
         issues.append(f"unknown-stage:{stage}")
-    req("gatewayRoute")
+    route = req("gatewayRoute")
+    if route and (
+        len(str(route)) > GATEWAY_ROUTE_MAX_LENGTH or not _GATEWAY_ROUTE_RE.match(str(route))
+    ):
+        issues.append("gateway-route-shape")
     req("deploymentId")
     activated = binding.get("activatedAt")
     if activated and not _RFC3339_RE.match(str(activated)):

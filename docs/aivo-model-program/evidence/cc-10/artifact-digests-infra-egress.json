@@ -1,0 +1,38 @@
+{
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T22:39:07Z",
+  "mission": "CC-10 infra part (owned by the CC-09 agent)",
+  "fileDigests": {
+    "infra/k8s/model-serving/kustomization.yaml": "sha256:1745c819549011bf3641321b12bfe872546575170d4f947817aabc98e8e1c000",
+    "infra/k8s/overlays/model-serving/staging/kustomization.yaml": "sha256:453011a23a5b6ac0498f3ddbcfab8ff139be811c2a6f0673031a520af97c12f7",
+    "infra/k8s/overlays/model-serving/production/kustomization.yaml": "sha256:a60d1abd474cf83de7025a74a148254cac786b2899b31e9d7f0857e7c6a3577c",
+    "infra/k8s/model-serving/conformance/netpol-conformance-job.yaml": "sha256:aeea8a04efe09b95ab29b9ee137aaac6863a6d548b366ebfe57022875cd22074",
+    "infra/helm/aivo-service/templates/networkpolicy.yaml": "sha256:b3d4df51feba466d370de89c64031bbd3224e1deb50a5af7335a0d2d6b746850",
+    "infra/helm/aivo-service/templates/tests/test-networkpolicy-conformance.yaml": "sha256:bbf2d037f55f9f444a80ad61167a92cc452168715c35096aa1b166eafe7b22d2",
+    "infra/helm/aivo-service/values-staging-model-serving-svc.yaml": "sha256:37509f380e1497eb007a13a20090cf4afec62614868c3410038ad973cb13ce2a",
+    "infra/helm/aivo-service/values-production-model-serving-svc.yaml": "sha256:91c00e8c6b7565039f558da1ccf42f105e0eabc499ce1d712b9d8e1b97969214",
+    "infra/prometheus/model-plane-egress-alerts.yaml": "sha256:3d63a7dc5c696f1a6715092b35c6c381c364f785a86fa510f32f6ac2ecdea809",
+    "infra/grafana/model-plane-egress.json": "sha256:945e2634b4a3df5ade73adb6561b025ac4da6ca7df5de82a51607cb7bf542c84",
+    "scripts/ci/check-network-policy-render.mjs": "sha256:3e66e5cb773b71ecd432ed8ef4ae13da9899b4ccea04b9f79a45cddb956b958e",
+    "scripts/ci/__tests__/check-network-policy-render.test.mjs": "sha256:8bd7bddc1d69a71f5e4c4f174ba134a05fd044440e8508046ff74df66379c718",
+    "docs/aivo-model-program/evidence/cc-10/verification-infra-egress.md": "sha256:c6bb694bf24bbd45d6d0487db0193d91ca1d1d97de1857a12abe3a4193b1f9ee",
+    "infra/k8s/model-serving/networkpolicy.yaml": "sha256:f12bffc1e7a749850a8b555f3a9a9beb821b3e31b3eac86b25debcff79ef191d",
+    "infra/k8s/model-serving/model-cache.yaml": "sha256:9024718964dcedfcb9f08a682aa6dedea943a456eb71d40459b02bd1126c5ea1",
+    "infra/helm/aivo-service/values.yaml": "sha256:351abbbdd9770fe3e321a268e2540abfe49fa1b56c2a1503925c9255c302ff5d",
+    "infra/helm/aivo-service/values-staging.yaml": "sha256:1e2a48645de19c07e6453f324a4774c5f3df391fa8f43d2f0d080682d2f31029",
+    "infra/helm/aivo-service/values-production.yaml": "sha256:a78e40be2353684512530d5f5d4a113fb4b8193fede7be00e92beaca8013a8df",
+    "infra/grafana/README.md": "sha256:2bfe974aea53daf90b153314ec106931ec6d4ca119d52240269dc7e69d86554c",
+    "scripts/ci/k8s-validate.sh": "sha256:1fb2b77661d9ab61674b35af40a97181df2ebc970af66616ed28948d0abbd7db",
+    "scripts/ci/check-model-serving-manifests.mjs": "sha256:a4f36a04844079ffe800bf12ca5c1f2b0eb70ef0cbb27d128ecfa6a61e7c5a7f"
+  },
+  "renderDigests": {
+    "plane-staging": "sha256:1354c4289bd5467b94776a94df2c87b34cd2290c82be7d5d232c31af1da2c601",
+    "gateway-staging": "sha256:da3a76b33d1cd97de9a86f5432d1965b4e3d24e25b44321e9056c09de22ad60a",
+    "plane-production": "sha256:0e8c7fe97a26e58c5c62d8b881444250346440c1398235a8bd0778e78f514354",
+    "gateway-production": "sha256:1abfde3f50c741d1525ed4db183c2d96d9f78feb06e889e6d07da43215403934"
+  },
+  "notes": {
+    "review-fix revision": "regenerated at 2026-09-01T21:58:02Z; aivo_egress_denials_total dependency reclassified from BLOCKED_REAL_ENV to HOLD (declared, not exported — owner action recorded in verification-infra-egress.md); synchronizer endpoint contract added to the render checks",
+    "review-fix revision 3": "regenerated at 2026-09-01T22:39:07Z; NETPOL-MONITORING-NAMESPACE-MISMATCH added (scraper/collector namespaces read from the repo, not assumed); seccompProfile RuntimeDefault scoped to values-<env>-model-serving-svc.yaml — the chart default is unchanged so no fleet rollout is triggered by this mission"
+  }
+}

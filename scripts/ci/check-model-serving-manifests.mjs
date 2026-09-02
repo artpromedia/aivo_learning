@@ -21,6 +21,21 @@
  *                               NetworkPolicy.
  *   DOCKERFILE-POSTURE          unpinned base image, `latest`, an ssh
  *                               daemon, or a root runtime user.
+ *   SEC-*                       (CC-10) structural security fields on every
+ *                               pod template under infra/k8s/model-serving/**
+ *                               (anchors/aliases resolved by the shared YAML
+ *                               subset parser): runAsNonRoot, read-only root
+ *                               fs, no privilege escalation, drop ALL caps,
+ *                               seccomp RuntimeDefault, no host namespaces /
+ *                               hostPort, resources, digest-pinned images, no
+ *                               SA token, no NodePort/LoadBalancer/Ingress.
+ *   MANIFEST-UNPARSEABLE        a manifest outside the YAML subset the gate
+ *                               can prove (fail closed — never skip).
+ *   RUNPOD-POSTURE              (CC-10) infra/runpod/deployments/*.json: no
+ *                               exposed ports, SECURE_CLOUD only, inference
+ *                               replicas read-only cache + runtime egress
+ *                               disabled + dynamic LoRA off, digests null or
+ *                               sha256 (never a tag), secrets by NAME only.
  *
  * SELF-TEST (mutation-proof, house pattern): planted violations must be
  * detected and a clean control must stay clean, or the gate fails closed.
@@ -32,12 +47,14 @@ import fs from "node:fs";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { parseYamlDocuments, scanWorkloadSecurity } from "./check-network-policy-render.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
 const SCRIPT_NAME = "check-model-serving-manifests";
 const FINDINGS_FILE = path.join(ROOT, ".sweep", "findings-model-serving-manifests.json");
 const MANIFEST_DIR = path.join(ROOT, "infra", "k8s", "model-serving");
 const DOCKERFILE = path.join(ROOT, "docker", "Dockerfile.ali-inference");
+const RUNPOD_DIR = path.join(ROOT, "infra", "runpod", "deployments");
 
 const args = new Set(process.argv.slice(2));
 const JSON_OUT = args.has("--json");
@@ -141,6 +158,86 @@ export function scanDockerfile(text) {
   return findings;
 }
 
+/** Every *.yaml under the manifest dir, recursively (base + conformance/). */
+export function listManifests(dir = MANIFEST_DIR) {
+  const out = [];
+  const walk = (d) => {
+    for (const entry of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+      const full = path.join(d, entry.name);
+      if (entry.isDirectory()) walk(full);
+      else if (entry.name.endsWith(".yaml")) out.push(full);
+    }
+  };
+  if (fs.existsSync(dir)) walk(dir);
+  return out;
+}
+
+/** Structural security scan of one manifest file (anchors resolved). */
+export function scanManifestSecurity(rel, text) {
+  let docs;
+  try {
+    docs = parseYamlDocuments(text);
+  } catch (err) {
+    return [
+      {
+        severity: "P0",
+        file: rel,
+        rule: "MANIFEST-UNPARSEABLE",
+        message: `outside the provable YAML subset: ${String(err.message).slice(0, 120)}`,
+      },
+    ];
+  }
+  return scanWorkloadSecurity(
+    docs.filter((d) => d?.kind !== "Kustomization"),
+    rel,
+    { requireNoServiceAccountToken: true },
+  );
+}
+
+// Value shapes that are credentials, never config (mirrors infra/runpod/aivo_runpod/config.py).
+const RUNPOD_SECRET_VALUE_RE =
+  /(?:^|[^A-Za-z0-9])(?:rpa_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|hf_[A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{16,}|-----BEGIN[A-Z ]*PRIVATE KEY-----)/i;
+const DIGEST_RE = /^sha256:[0-9a-f]{64}$/;
+
+/** RunPod deployment posture (the RunPod "render": the typed config deploy.py plans from). */
+export function scanRunPodDeployment(name, config) {
+  const findings = [];
+  const add = (message) =>
+    findings.push({ severity: "P0", file: `infra/runpod/deployments/${name}`, rule: "RUNPOD-POSTURE", message });
+  if (!config || typeof config !== "object") {
+    add("not a JSON object");
+    return findings;
+  }
+  const workload = config.workload;
+  if (Array.isArray(config.ports) ? config.ports.length > 0 : config.ports !== undefined) {
+    add(`ports ${JSON.stringify(config.ports)} exposed — a Pod must publish NO public port (mTLS proxy only)`);
+  }
+  if (config.cloudType !== "SECURE_CLOUD") add(`cloudType ${config.cloudType} is not SECURE_CLOUD`);
+  for (const key of ["imageDigest", "modelSnapshotDigest"]) {
+    const v = config[key];
+    if (v !== null && !(typeof v === "string" && DIGEST_RE.test(v))) add(`${key} must be null (unpinned template) or sha256:<64 hex>, got ${JSON.stringify(v)}`);
+    if (typeof v === "string" && /latest/i.test(v)) add(`${key} carries 'latest'`);
+  }
+  for (const d of config.adapterDigests ?? []) if (!DIGEST_RE.test(String(d))) add(`adapterDigests entry not a sha256 digest`);
+  const env = config.env ?? {};
+  if (workload === "inference") {
+    if (config.volumeReadOnly !== true) add("inference replica mounts the model cache writable (volumeReadOnly must be true)");
+    if (env.AIVO_RUNTIME_EGRESS_DISABLED !== "1") add("inference replica lacks AIVO_RUNTIME_EGRESS_DISABLED=1");
+    if (env.VLLM_ALLOW_RUNTIME_LORA_UPDATING !== "0") add("inference replica lacks VLLM_ALLOW_RUNTIME_LORA_UPDATING=0 (dynamic LoRA)");
+    if (Number(config.gpuCount) > 1) add("multi-GPU inference Pod (independent replicas are separate Pods)");
+  }
+  for (const ref of config.secretRefs ?? []) {
+    const keys = Object.keys(ref ?? {}).filter((k) => !["envVar", "secretName"].includes(k));
+    if (keys.length) add(`secretRefs entry carries ${keys.join(",")} — secrets are referenced by NAME only`);
+  }
+  for (const [k, v] of Object.entries(env)) {
+    if (RUNPOD_SECRET_VALUE_RE.test(String(v))) add(`env ${k} looks like a credential value`);
+    if (/(_KEY|_SECRET|_TOKEN|PASSWORD)$/.test(k) && String(v).trim()) add(`env ${k} inlines a secret-named value; use a secretRef`);
+  }
+  if (/^(0\.0\.0\.0|::)$/.test(String(env.AIVO_RUNTIME_HOST ?? ""))) add("runtime bound to a public interface");
+  return findings;
+}
+
 // ---------------------------------------------------------------------------
 // Self-test.
 // ---------------------------------------------------------------------------
@@ -209,6 +306,44 @@ function runSelfTest() {
     null,
   );
 
+  // Structural security scan (anchors resolved): a planted root container.
+  const hardenedPod = (mutate = "") =>
+    "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: x\nspec:\n  template:\n    metadata:\n      labels: { app: x }\n    spec:\n      automountServiceAccountToken: false\n      securityContext: &sc { runAsNonRoot: true, seccompProfile: { type: RuntimeDefault } }\n      containers:\n        - name: c\n          image: ghcr.io/a/b@sha256:" +
+    "0".repeat(64) +
+    "\n          securityContext: &h { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }\n          resources: { requests: { cpu: 1m, memory: 1Mi }, limits: { cpu: 1m, memory: 1Mi } }\n" +
+    mutate;
+  expect("sec-clean-anchors", scanManifestSecurity("x.yaml", hardenedPod()), null);
+  expect(
+    "sec-alias-root",
+    scanManifestSecurity("x.yaml", hardenedPod("        - name: d\n          image: ghcr.io/a/b@sha256:" + "0".repeat(64) + "\n          securityContext: { allowPrivilegeEscalation: true, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }\n          resources: { requests: { cpu: 1m, memory: 1Mi }, limits: { cpu: 1m, memory: 1Mi } }\n")),
+    "SEC-PRIVILEGE-ESCALATION",
+  );
+  expect("sec-unparseable", scanManifestSecurity("x.yaml", "a: &x\n  b: 1\nc:\n  <<: *x\n"), "MANIFEST-UNPARSEABLE");
+
+  // RunPod posture.
+  const runpod = (over = {}) => ({
+    name: "aivo-ali-inference-a",
+    workload: "inference",
+    cloudType: "SECURE_CLOUD",
+    gpuCount: 1,
+    imageDigest: null,
+    modelSnapshotDigest: null,
+    adapterDigests: [],
+    volumeReadOnly: true,
+    ports: [],
+    secretRefs: [{ envVar: "AIVO_RUNTIME_PROXY_TOKEN", secretName: "AIVO_RUNTIME_PROXY_TOKEN" }],
+    env: { AIVO_RUNTIME_EGRESS_DISABLED: "1", VLLM_ALLOW_RUNTIME_LORA_UPDATING: "0" },
+    ...over,
+  });
+  expect("runpod-clean", scanRunPodDeployment("x.json", runpod()), null);
+  expect("runpod-public-port", scanRunPodDeployment("x.json", runpod({ ports: [8000] })), "RUNPOD-POSTURE");
+  expect("runpod-community-cloud", scanRunPodDeployment("x.json", runpod({ cloudType: "COMMUNITY_CLOUD" })), "RUNPOD-POSTURE");
+  expect("runpod-writable-cache", scanRunPodDeployment("x.json", runpod({ volumeReadOnly: false })), "RUNPOD-POSTURE");
+  expect("runpod-egress-enabled", scanRunPodDeployment("x.json", runpod({ env: { VLLM_ALLOW_RUNTIME_LORA_UPDATING: "0" } })), "RUNPOD-POSTURE");
+  expect("runpod-tag-image", scanRunPodDeployment("x.json", runpod({ imageDigest: "ghcr.io/a/b:latest" })), "RUNPOD-POSTURE");
+  expect("runpod-inline-secret", scanRunPodDeployment("x.json", runpod({ env: { AIVO_RUNTIME_EGRESS_DISABLED: "1", VLLM_ALLOW_RUNTIME_LORA_UPDATING: "0", RUNPOD_API_KEY: "rpa_" + "A".repeat(20) } })), "RUNPOD-POSTURE");
+  expect("runpod-secret-value-in-ref", scanRunPodDeployment("x.json", runpod({ secretRefs: [{ envVar: "X", secretName: "X", value: "s" }] })), "RUNPOD-POSTURE");
+
   return { ok: problems.length === 0, problems, detail };
 }
 
@@ -248,17 +383,35 @@ function main() {
 
   let manifestCount = 0;
   let sawDefaultDeny = false;
-  if (fs.existsSync(MANIFEST_DIR)) {
-    for (const name of fs.readdirSync(MANIFEST_DIR).filter((f) => f.endsWith(".yaml"))) {
-      const text = fs.readFileSync(path.join(MANIFEST_DIR, name), "utf8");
-      for (const doc of splitDocuments(text)) {
-        manifestCount += 1;
-        if (/kind:\s*NetworkPolicy/.test(doc) && /name:\s*default-deny-all/.test(doc)) {
-          sawDefaultDeny = true;
-        }
-        findings.push(...scanManifest(name, doc));
+  let runpodCount = 0;
+  for (const full of listManifests()) {
+    const name = path.relative(MANIFEST_DIR, full);
+    const text = fs.readFileSync(full, "utf8");
+    for (const doc of splitDocuments(text)) {
+      manifestCount += 1;
+      if (/kind:\s*NetworkPolicy/.test(doc) && /name:\s*default-deny-all/.test(doc)) {
+        sawDefaultDeny = true;
       }
+      findings.push(...scanManifest(name, doc));
     }
+    // CC-10: structural security fields on the parsed documents (aliases resolved).
+    findings.push(...scanManifestSecurity(`infra/k8s/model-serving/${name}`, text));
+  }
+  if (fs.existsSync(RUNPOD_DIR)) {
+    for (const name of fs.readdirSync(RUNPOD_DIR).filter((f) => f.endsWith(".json")).sort()) {
+      runpodCount += 1;
+      let config;
+      try {
+        config = JSON.parse(fs.readFileSync(path.join(RUNPOD_DIR, name), "utf8"));
+      } catch (err) {
+        findings.push({ severity: "P0", file: `infra/runpod/deployments/${name}`, rule: "RUNPOD-POSTURE", message: `invalid JSON: ${err.message}` });
+        continue;
+      }
+      findings.push(...scanRunPodDeployment(name, config));
+    }
+  }
+  if (runpodCount === 0) {
+    findings.push({ severity: "P0", file: "infra/runpod/deployments/", rule: "RUNPOD-POSTURE", message: "no RunPod deployment configs found to check" });
   }
   if (manifestCount > 0 && !sawDefaultDeny) {
     findings.push({
@@ -276,7 +429,7 @@ function main() {
   if (JSON_OUT) {
     process.stdout.write(JSON.stringify(doc, null, 2) + "\n");
   } else {
-    console.log(`${SCRIPT_NAME} — self-test ${self.ok ? "passed" : "FAILED"}; ${manifestCount} manifests`);
+    console.log(`${SCRIPT_NAME} — self-test ${self.ok ? "passed" : "FAILED"}; ${manifestCount} manifests, ${runpodCount} RunPod configs`);
     for (const f of doc.findings) console.log(`[${f.severity}] ${f.file} (${f.rule}) ${f.message}`);
     console.log(`${doc.findings.length === 0 ? "PASS" : "FAIL"}: total=${doc.summary.total}`);
   }

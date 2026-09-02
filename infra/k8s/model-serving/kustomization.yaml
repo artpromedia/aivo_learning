@@ -1,0 +1,29 @@
+# =============================================================================
+# Self-hosted model plane — kustomize BASE (CC-09).
+# -----------------------------------------------------------------------------
+# This is the manifest set the deploy path actually applies for the inference
+# plane. Every resource in this directory that must reach a cluster is listed
+# here; a manifest that is not listed is NOT deployed (the orphaned-policy
+# failure class of P1-NETPOLICY-ORPHAN). The NetworkPolicy set is part of the
+# base on purpose: it cannot be forgotten by an overlay.
+#
+# Deploy targets (rendered + validated by scripts/ci/k8s-validate.sh and
+# scripts/ci/check-network-policy-render.mjs):
+#   infra/k8s/overlays/model-serving/staging     → ns aivo-model-serving-staging, gateway in aivo-staging
+#   infra/k8s/overlays/model-serving/production  → ns aivo-model-serving,         gateway in aivo-prod
+# (overlays live OUTSIDE this directory: kustomize refuses a base that contains
+#  its own overlay — "cycle detected".)
+#
+# Apply (operator, kubeconfig from the environment secret):
+#   kustomize build infra/k8s/overlays/model-serving/<env> | kubectl apply --server-side -f -
+#
+# conformance/ is deliberately NOT a resource here: it is the on-demand live
+# allow/deny test job (docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md §9).
+# =============================================================================
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - inference-replicas.yaml
+  - model-cache.yaml
+  - networkpolicy.yaml

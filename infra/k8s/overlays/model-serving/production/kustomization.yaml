@@ -1,0 +1,42 @@
+# Production overlay for the self-hosted model plane (CC-09).
+#
+# Base: infra/k8s/model-serving (kustomization.yaml); overlays live outside the
+# base directory (kustomize "cycle detected" rule) under infra/k8s/overlays/.
+#
+# Namespace aivo-model-serving; the gateway (model-serving-svc) is deployed by
+# Helm into aivo-prod (ci/components.json: production → aivo-prod). The gateway
+# namespace is pinned EXPLICITLY here even though the base already carries the
+# production value — an overlay must state the environment fact it depends on,
+# and the render gate cross-checks it against the Helm-rendered gateway policy.
+#
+# Apply:  kustomize build infra/k8s/overlays/model-serving/production | kubectl apply --server-side -f -
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: aivo-model-serving
+
+resources:
+  - ../../../model-serving
+
+labels:
+  - pairs:
+      app.kubernetes.io/environment: production
+    includeSelectors: false
+
+patches:
+  - target: { kind: NetworkPolicy, name: aivo-ali-inference-ingress }
+    patch: |
+      - op: replace
+        path: /spec/ingress/0/from/0/namespaceSelector/matchLabels/kubernetes.io~1metadata.name
+        value: aivo-prod
+  # The Prometheus scraper's namespace is an environment fact too: the
+  # kube-prometheus-stack lives in aivo-monitoring (every PrometheusRule in
+  # infra/prometheus/*.yaml, infra/rollouts/analysis-templates.yaml), while
+  # `monitoring` hosts only the OTel collector. Pinned here so the scrape peer
+  # is a stated fact, not an inherited assumption; the render gate asserts it
+  # equals the PrometheusRule namespace (NETPOL-MONITORING-NAMESPACE-MISMATCH).
+  - target: { kind: NetworkPolicy, name: aivo-ali-inference-ingress }
+    patch: |
+      - op: replace
+        path: /spec/ingress/1/from/0/namespaceSelector/matchLabels/kubernetes.io~1metadata.name
+        value: aivo-monitoring

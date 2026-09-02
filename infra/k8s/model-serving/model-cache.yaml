@@ -56,6 +56,9 @@ spec:
         spec:
           restartPolicy: Never
           serviceAccountName: aivo-model-cache-sync
+          # The synchronizer talks to the object store, never to the Kubernetes
+          # API: no service-account token in the Pod (CC-10 render check).
+          automountServiceAccountToken: false
           securityContext:
             runAsNonRoot: true
             runAsUser: 10001
@@ -71,6 +74,14 @@ spec:
                 - --cache-volume=/models
                 - --expected-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)
                 - --region=$(AIVO_REGION)
+                # The object store is the in-cluster MinIO the NetworkPolicy
+                # allows (aivo-model-object-store ConfigMap below). Without an
+                # explicit --endpoint-url boto3 defaults to the PUBLIC AWS S3
+                # endpoint, which aivo-model-cache-sync-egress denies — every
+                # sync would fail closed. The render gate resolves these two
+                # $(VAR)s and refuses a host/port the policy does not allow.
+                - --bucket=$(AIVO_MODEL_OBJECT_STORE_BUCKET)
+                - --endpoint-url=$(AIVO_MODEL_OBJECT_STORE_ENDPOINT)
               env:
                 - name: AIVO_SNAPSHOT_PATH
                   valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: snapshotPath } }
@@ -78,6 +89,10 @@ spec:
                   valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: modelSnapshotDigest } }
                 - name: AIVO_REGION
                   valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: region } }
+                - name: AIVO_MODEL_OBJECT_STORE_ENDPOINT
+                  valueFrom: { configMapKeyRef: { name: aivo-model-object-store, key: endpoint } }
+                - name: AIVO_MODEL_OBJECT_STORE_BUCKET
+                  valueFrom: { configMapKeyRef: { name: aivo-model-object-store, key: bucket } }
                 # SERVING-read identity — never the training principal.
                 - name: AIVO_MODEL_OBJECT_STORE_ACCESS_KEY
                   valueFrom:
@@ -104,6 +119,28 @@ spec:
             - name: model-cache
               persistentVolumeClaim: { claimName: aivo-model-cache }
             - { name: tmp, emptyDir: {} }
+---
+# Object-store endpoint contract for the synchronizer (CC-09). The CronJob's
+# --endpoint-url / --bucket come from HERE and must name the in-cluster MinIO
+# Service that networkpolicy.yaml allows (namespace `minio`, pods `app=minio`,
+# API :9000 — infra/terraform/modules/object-storage `s3_endpoint_url`; bucket
+# per object-storage-policy.json). scripts/ci/check-network-policy-render.mjs
+# (NETPOL-SYNC-ENDPOINT-MISMATCH) resolves the value through the CronJob env
+# on the RENDERED overlay and refuses a host outside `<svc>.<ns>.svc(.cluster
+# .local)` in an allowed namespace, or a port the policy does not open, and
+# requires the live cache-sync conformance probe to list the same host:port.
+# An external object store would need BOTH a new endpoint here AND a reviewed
+# ipBlock overlay patch — which this plane refuses (NETPOL-IPBLOCK).
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-model-object-store
+  namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
+data:
+  endpoint: "http://minio.minio.svc.cluster.local:9000"
+  bucket: "aivo-model-artifacts"
 ---
 # Binding configmaps: the digest-pinned identity each replica serves.
 # Values are PLACEHOLDERS until a real acquired snapshot and built image

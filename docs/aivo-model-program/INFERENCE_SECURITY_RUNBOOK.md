@@ -97,3 +97,536 @@ low-cardinality vocabulary and `assert_safe_labels` refuses anything else.
 3. **Runtime reachable publicly** — treat as P0: verify the Service has no
    :8000 target, the NetworkPolicy default-deny is applied, and the
    manifest gate (`pnpm audit:model-serving-manifests`) passes.
+
+## 9. Network policy — the applied set, per deploy path (CC-09)
+
+The network half of "no hosted-provider egress" is only real when the real
+deploy mechanism applies it. The mechanisms, from the workflows themselves
+(`docs/aivo-model-program/evidence/cc-09/deploy-mechanism.json`):
+
+| Path | Mechanism | Manifest set | NetworkPolicy source |
+|---|---|---|---|
+| Inference plane (replicas, cache synchronizer) | `kustomize build infra/k8s/overlays/model-serving/<env> \| kubectl apply --server-side -f -` (operator; no workflow applies it yet — HOLD) | base `infra/k8s/model-serving/kustomization.yaml` = `inference-replicas.yaml` + `model-cache.yaml` + `networkpolicy.yaml` | `infra/k8s/model-serving/networkpolicy.yaml` — `default-deny-all` (Ingress+Egress, empty selector), `aivo-ali-inference-ingress`, `aivo-ali-inference-egress`, `aivo-model-cache-sync-egress` |
+| Gateway `model-serving-svc` | Helm via `scripts/deploy/deploy-from-manifest.sh` (`helm upgrade --install <name> infra/helm/aivo-service -f values-<env>.yaml -f values-<env>-<name>.yaml`) once the service is a `ci/components.json` component (HOLD: it is not yet) | chart `infra/helm/aivo-service` | `templates/networkpolicy.yaml` rendered from `values-<env>-model-serving-svc.yaml` (`networkPolicy.enabled: true`, `forbidIpBlockEgress: true`) |
+| RunPod replicas (hypothesis) | `infra/runpod/scripts/deploy.py` (BLOCKED_REAL_ENV) | `infra/runpod/deployments/*.json` | no Kubernetes NetworkPolicy exists on RunPod: `ports: []` (no public port), `AIVO_RUNTIME_EGRESS_DISABLED=1`, read-only cache — asserted by `check-model-serving-manifests.mjs` (`RUNPOD-POSTURE`) |
+| `infra/k8s/overlays/hetzner` | **none** — legacy, unbuildable (its base has no kustomization; patches target Deployments that no longer exist); no workflow uses it. `k8s-validate.sh` fails if a workflow starts to. | — | — |
+| `infra/k8s/base/model-serving-networkpolicy.yaml` | **removed** — it was applied by nothing and named the wrong namespace (`aivo-prod` for the plane), the wrong pod labels (`app: model-serving-svc`, `app.aivo.dev/role: model-runtime`) and the raw port 8000 | — | — |
+
+**Posture** (asserted on the RENDERED sets by `scripts/ci/check-network-policy-render.mjs`):
+
+* Plane: default-deny both directions; replica ingress ONLY from the gateway
+  (namespace `aivo-prod` / `aivo-staging`, label
+  `app.kubernetes.io/name=model-serving-svc`) and Prometheus
+  (`aivo-monitoring`, `app.kubernetes.io/name=prometheus` — pinned per
+  overlay) on TCP 9090 — never 8000; replica egress ONLY to CoreDNS
+  (`kube-system`, `k8s-app=kube-dns`, 53) and the OTel collector
+  (`monitoring`, `app.kubernetes.io/name=otel-collector`, 4317); synchronizer
+  egress ONLY to CoreDNS and MinIO (`minio`, `app=minio`, 9000). **No ipBlock
+  anywhere.**
+* Gateway: ingress ONLY from the **closed caller set** — `ai-svc`
+  (`AIVO_MODEL_GATEWAY_URL`, `services/ai-svc/.../self_hosted_route.py`),
+  `web-platform-admin` (`MODEL_SERVING_SVC_URL`,
+  `apps/platform-admin/src/lib/platform-api/service-registry.ts`; kustomize-
+  deployed into the same namespace), and `training-campaign-runner` Jobs from
+  namespace `aivo-ml` (`AIVO_MODEL_PROGRAM_URL`, `ml/src/aivo_ml/campaign.py`,
+  template `infra/k8s/training-campaign-job.yaml`) — plus Prometheus
+  (`networkPolicy.metricsScrape`, namespace `aivo-monitoring`), all on 3000.
+  The set is `GATEWAY_CALLERS` in `check-network-policy-render.mjs`; the
+  gate fails on a missing OR an extra caller and checks every caller peer
+  against the caller's REAL rendered pods (`NETPOL-CALLER-MISMATCH`: Helm
+  `values-<env>-ai-svc.yaml`, kustomize `infra/k8s/web/platform-admin/overlays/
+  <env>`, the Job template). Egress ONLY to CoreDNS, the CNPG database pods
+  (`cnpg.io/cluster=aivo-<env>-pg`, 5432), the replicas' proxy port in the
+  plane namespace, the OTel collector and `identity-svc` (the in-cluster
+  issuer). **No ipBlock**; the chart refuses to render one
+  (`forbidIpBlockEgress`).
+* Synchronizer workload ↔ policy: the CronJob's `--endpoint-url` /
+  `--bucket` come from ConfigMap `aivo-model-object-store`
+  (`http://minio.minio.svc.cluster.local:9000`, bucket
+  `aivo-model-artifacts` — terraform `s3_endpoint_url`,
+  `object-storage-policy.json`). Without an explicit endpoint boto3 defaults
+  to the public AWS S3 endpoint, which the policy denies. The gate resolves
+  the `$(VAR)`s through the rendered ConfigMap and refuses a host outside
+  `<svc>.<ns>.svc(.cluster.local)` in the allowed namespace or a port the
+  policy does not open (`NETPOL-SYNC-ENDPOINT-MISMATCH`), and requires the
+  live cache-sync probe to list the same `host:port`. **An external object
+  store therefore needs BOTH a new endpoint value AND a reviewed ipBlock
+  overlay patch — which this plane refuses (`NETPOL-IPBLOCK`).**
+* Both paths are cross-checked against each other: the plane's "from gateway"
+  peer must equal the Helm-rendered gateway labels/namespace, and the gateway's
+  "to runtime" peer must equal the kustomize-rendered replica labels/namespace.
+* Every rendered pod: runAsNonRoot, read-only root fs, no privilege escalation,
+  drop ALL, seccomp RuntimeDefault, no host namespaces / hostPort, resources,
+  digest-pinned image, no SA token (plane), no NodePort/LoadBalancer/Ingress.
+
+**Namespace facts** (verify on the cluster before enabling:
+`kubectl get ns --show-labels`, `kubectl -n aivo-monitoring get pods --show-labels`,
+`kubectl -n monitoring get pods --show-labels`):
+
+| namespace | hosts | in-repo evidence | how the gate holds it |
+|---|---|---|---|
+| `kube-system` | CoreDNS `k8s-app=kube-dns` | k3s default | fixed selector |
+| `aivo-monitoring` | the Prometheus operator stack (scraper; pods `app.kubernetes.io/name=prometheus`, kube-prometheus-stack) | **every** `PrometheusRule` in `infra/prometheus/*.yaml` is addressed to it (incl. `model-plane-egress-alerts.yaml`); `infra/rollouts/analysis-templates.yaml` queries `prometheus-operated.aivo-monitoring.svc.cluster.local:9090` | `resolvePrometheusNamespace()` reads the PrometheusRule namespace (fails closed on none/conflict); every prometheus scrape peer — plane overlay patch on `aivo-ali-inference-ingress` rule 1, Helm `networkPolicy.metricsScrape.namespace` — must equal it (`NETPOL-MONITORING-NAMESPACE-MISMATCH`) |
+| `monitoring` | `otel-collector` **only** | `OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector.monitoring:4317` in `values-staging.yaml` / `values-production.yaml` | `resolveOtelEndpoint(env)` parses that host; every otel-collector peer (namespace AND port) must equal it (same rule) |
+| `minio` | official MinIO chart, `app=minio` | `infra/terraform/modules/minio-server` | fixed selector + synchronizer endpoint contract |
+| `aivo-ml` | training-runner Jobs | `infra/k8s/training-campaign-job.yaml` | caller cross-check |
+
+**In-repo discrepancy, recorded rather than assumed away:** the scraper and
+the collector live in *different* namespaces in this repository
+(`aivo-monitoring` vs `monitoring`). An earlier revision of these policies
+named `monitoring` for the scrape peer; on a cluster laid out as the repo
+says, that would have dropped every scrape of the replicas' `:9090` (fail
+closed but invisible) and the alert rules built on those series would never
+fire. The namespaces are now read from the repo facts above, never typed in
+twice. What remains BLOCKED_REAL_ENV is the **label** of the scraper pods on
+the live install (`app.kubernetes.io/name=prometheus` is the
+kube-prometheus-stack default) and the namespace labels themselves. A label
+or namespace drift fails closed (traffic dropped), never open.
+
+**Gateway caller HOLDs (facts, not assumptions):**
+
+* `web-platform-admin` is admitted, but no manifest delivers
+  `MODEL_SERVING_SVC_URL` to it yet (`infra/k8s/web/platform-admin/**` and
+  `infra/k8s/web/base/svc-urls-configmap.yaml` carry no such key) — the
+  console shows its honest "not configured" state until the key is added
+  alongside the `ci/components.json` entry for `model-serving-svc`.
+* `infra/k8s/training-campaign-job.yaml` points `AIVO_MODEL_PROGRAM_URL` at
+  `http://model-serving-svc.aivo.svc.cluster.local/api/model-serving` — no
+  namespace `aivo` exists (environments are `aivo-staging`/`aivo-prod`) and
+  the Service listens on 3000, not 80. The policy admits the runner's real
+  label/namespace; the URL must be corrected in that template (owner of the
+  training-job manifest) before a Job can complete a claim.
+* An OUT-of-cluster runner (`aivo-ml-campaign` on a RunPod training pod)
+  has **no path** to the gateway by design: the gateway is not published
+  through any Ingress (`SEC-PUBLIC-SERVICE`), so it needs a reviewed,
+  authenticated ingress route that does not exist yet (HOLD). For a one-off
+  operator run, `kubectl -n <ns> port-forward svc/model-serving-svc 3000`
+  reaches the pod through the API server / kubelet and is NOT subject to
+  NetworkPolicy — acceptable for an operator, never as the runner's
+  production path.
+
+**k3s enforcement note.** k3s enforces `networking.k8s.io/v1` NetworkPolicy
+with its embedded kube-router policy controller (flannel CNI) — enforcement,
+but **no per-drop metric**. The alerts in
+`infra/prometheus/model-plane-egress-alerts.yaml` that rely on Hubble
+(`hubble_drop_total`, `hubble_flows_processed_total`) need Cilium with
+`--hubble-metrics="drop:sourceContext=pod;destinationContext=identity,flow:sourceContext=pod;destinationContext=identity"`;
+on kube-router, ship the iptables LOG target to Loki and alert there. The
+policy-presence alerts (kube-state-metrics `kube_networkpolicy_created`) work
+on either CNI. The application-half alert
+(`ModelServingHostedProviderEgressDenied` on `aivo_egress_denials_total`) is
+**HOLD, not BLOCKED_REAL_ENV**: model-serving-svc declares the family in
+`observability.py` `METRIC_FAMILIES` but nothing increments it and the service
+serves no `/metrics` — a locally provable code fact. Owner action
+(model-serving-svc): increment `aivo_egress_denials_total{model_id,outcome}` in
+the `check_egress` deny paths of `routes/invoke.py` (invoke + shadow) and serve
+`/metrics` registered from `METRIC_FAMILIES`. Until then
+`ModelServingEgressDenialMetricAbsent` fires by construction once the gateway
+has replicas — that is the intended signal, resolved by shipping the exporter,
+never by silencing the rule.
+
+**Live allow/deny test** (BLOCKED_REAL_ENV in this repository; run per
+environment and record the job logs under `evidence/cc-09/`):
+
+```bash
+NS=aivo-model-serving-staging            # or aivo-model-serving
+kustomize build infra/k8s/overlays/model-serving/staging | kubectl apply --server-side -f -
+kubectl -n "$NS" delete -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml --ignore-not-found
+kubectl -n "$NS" apply  -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml
+for j in runtime-egress cache-sync default-deny; do
+  kubectl -n "$NS" wait --for=condition=complete --timeout=180s job/netpol-conformance-$j
+  kubectl -n "$NS" logs job/netpol-conformance-$j
+done
+helm test model-serving-svc -n aivo-staging --logs   # gateway side: ai-svc-labelled probe → allowed ingress + denied egress
+
+# web-platform-admin: probe from the REAL pod (its Service selects on the name
+# label alone, so a labelled test pod would become a Service endpoint). The
+# image is Next.js — node is available; connect = open / ECONNREFUSED = path
+# open (nothing listening) / timeout = policy DROP.
+kubectl -n aivo-staging exec deploy/web-platform-admin -- node -e '
+  const net=require("net");const [h,p]=process.argv[1].split(":");const s=net.connect(+p,h);
+  s.setTimeout(4000);s.on("connect",()=>{console.log("open");process.exit(0)});
+  s.on("error",e=>{console.log(e.code);process.exit(e.code==="ECONNREFUSED"?0:1)});
+  s.on("timeout",()=>{console.log("timeout");process.exit(1)})' model-serving-svc:3000
+
+# training-campaign-runner: a one-off probe pod in aivo-ml carrying the runner
+# label (no Service selects it), running the SAME probe.py as the plane jobs.
+kubectl -n aivo-ml create configmap netpol-conformance-probe \
+  --from-literal=probe.py="$(yq '.data["probe.py"]' infra/k8s/model-serving/conformance/netpol-conformance-job.yaml)"
+kubectl -n aivo-ml run netpol-probe-training-runner --restart=Never --rm -i \
+  --labels=app.kubernetes.io/name=training-campaign-runner \
+  --image=ghcr.io/artpromedia/aivo-ml-runner@<digest> \
+  --env=AIVO_NETPOL_EXPECT_ALLOWED=model-serving-svc.aivo-staging.svc.cluster.local:3000 \
+  --env=AIVO_NETPOL_EXPECT_DENIED=api.openai.com:443 \
+  --overrides='{"spec":{"volumes":[{"name":"p","configMap":{"name":"netpol-conformance-probe"}}],"containers":[{"name":"probe","image":"ghcr.io/artpromedia/aivo-ml-runner@<digest>","command":["python3","/opt/aivo/conformance/probe.py"],"volumeMounts":[{"name":"p","mountPath":"/opt/aivo/conformance","readOnly":true}]}]}}'
+```
+
+Verdicts: connect **timeout** = policy DROP (denied); **open/refused** = path
+allowed; **unresolvable** = inconclusive → FAIL. A failed job is a FAIL of the
+gate. Never record PASS for a run that did not happen.
+
+**Egress monitoring:** dashboard `infra/grafana/model-plane-egress.json`
+(uid `aivo-model-plane-egress`); alerts `ModelServingHostedProviderEgressDenied`,
+`ModelServingEgressDenialMetricAbsent`, `ModelPlaneNetworkPolicyDrop`,
+`ModelGatewayNetworkPolicyDrop`, `ModelPlaneUnexpectedWorldEgress`,
+`ModelPlaneDefaultDenyPolicyMissing`, `ModelGatewayNetworkPolicyMissing`,
+`ModelPlaneConformanceJobFailed` (`infra/prometheus/model-plane-egress-alerts.yaml`).
+
+## 10. Binding invariants at the database (migration 0248)
+
+`model_deployment_bindings` now refuses, on INSERT, UPDATE and DELETE, every
+write the contract refuses: stage enum, model family, sha256 artifact digest,
+`model-serving-svc:/v1/…` gateway route (never a runtime address), a
+closed-key scorecard describing the same model/version, `dataOrigin` enum,
+and at canary/production a **real**-data scorecard + a rollback target that
+**exists, is the same model and is verified** + `receipt_status = verified`.
+The rollback-target rule is enforced from **both sides**: the referencing row
+(trigger `model_binding_rollback_target_guard` — on INSERT, on re-activation
+and on any change of the fields involved) and the referenced **target** row
+(trigger `model_binding_rollback_target_referenced_guard` — a row that is some
+binding's rollback target cannot be deleted, renamed, moved to another model
+or downgraded from verified), with the self-referential foreign key
+`model_deployment_bindings_rollback_target_fk` (`ON DELETE/UPDATE RESTRICT`)
+as the declarative second line. A direct write can therefore not invalidate
+an active production binding by touching *another* row.
+The ONE corpus every layer is tested against is
+`packages/aivo-intelligence-contracts/schemas/golden/binding-invariants.json`
+(TS: `src/binding-invariants.test.ts`; Python + JSON Schema:
+`services/model-serving-svc/tests/test_binding_invariants_parity.py`; DB:
+`packages/db/src/__tests__/binding-invariants.db.test.ts`).
+
+**Legacy preflight (fail closed).** If any existing row violates an
+invariant and is not explained, the migration raises
+`0248_model_binding_invariants: N unexplained legacy row(s) …` and rolls
+back entirely. Operator flow:
+
+```sql
+-- 1. create the ledger by hand (identical DDL to the migration; idempotent)
+CREATE TABLE IF NOT EXISTS model_binding_invariant_exceptions (
+  deployment_id text PRIMARY KEY NOT NULL, reason text NOT NULL, recorded_by text NOT NULL,
+  ticket text, recorded_at timestamp DEFAULT now() NOT NULL, quarantined_at timestamp,
+  CONSTRAINT model_binding_invariant_exceptions_reason_ck CHECK (length(btrim(reason)) >= 20),
+  CONSTRAINT model_binding_invariant_exceptions_recorded_by_ck CHECK (length(btrim(recorded_by)) >= 3));
+-- 2. explain each row named in the error (reason >= 20 chars), or correct the row
+INSERT INTO model_binding_invariant_exceptions (deployment_id, reason, recorded_by, ticket)
+VALUES ('<deployment_id>', '<why this row exists and why it may not serve>', '<operator>', '<ticket>');
+-- 3. re-run: pnpm --filter @aivo/db run db:migrate
+```
+
+Explained rows are **quarantined** (`active = false`, `quarantined_at`
+stamped) and can never be re-activated — every UPDATE re-checks the
+constraints and activation re-runs the rollback-target check (a parked row
+whose target vanished stays parked). A constraint an explained row still
+violates stays `NOT VALID` (visible in `pg_constraint.convalidated`) and still
+refuses every new write; for the rollback-target FK that includes every
+delete/rename of a referenced target. Re-running the migration is a no-op
+(only still-active explained rows are quarantined).
+Rollback: `pnpm --filter @aivo/db run db:migrate:down` (drops the guards,
+keeps the ledger and the quarantine as audit facts).
+
+## 11. Weight supply chain at Pod startup (CC-10)
+
+A replica may open a weight set only after `ml/runtime/startup_validation.py`
+step 6 (`safetensors`) passes the full streaming validation in
+`ml/src/aivo_ml/acquisition/weights_validation.py` — and step 2
+(`model_snapshot_hashes`) has re-verified every byte against the acquisition
+manifest **and** the manifest against its pinned digest. Both steps FAIL (not
+"blocked") on any of the following; readiness is withheld and the deployment
+receipt records the blockers.
+
+| Control | Enforcement (issue code) |
+|---|---|
+| Accepted file set is closed | `unexpected-file:<name>` — exactly one unsharded `model.safetensors`/`consolidated.safetensors` OR `<stem>-NNNNN-of-NNNNN.safetensors` shards + `<stem>.safetensors.index.json`; `config.json` (required), `generation_config.json`, `params.json`; tokenizer allowlist (`tokenizer.json`, `tokenizer_config.json`, `special_tokens_map.json`, `tokenizer.model`, `vocab.json`, `vocab.txt`, `merges.txt`, `added_tokens.json`, `chat_template.json`, `tekken.json`); `LICENSE*`/`NOTICE*`/`README*`/`*.md`; the two cache sidecars. Pickles (`*.bin`/`*.pt`/`*.pth`/`*.ckpt`), archives, `*.py`/`*.so`, `chat_template.jinja`, `adapter_*` and nested directories are refused even when the acquisition manifest lists them. |
+| Extra files | `unmanifested-file:<name>` (cache verifier) and `unexpected-file:<name>` (runtime set) — both fire for a planted file. |
+| Path safety | `symlink-refused`, `hard-link-refused`, `special-file-refused`, `nested-directory-refused`, `unsafe-path` (absolute, `..`, backslash, NUL); the index's `weight_map` may only name accepted top-level shard files (`weight-index-unsafe-shard`). |
+| Size / count limits | `file-too-large`, `total-too-large`, `too-many-files` (acquisition policy: 25 GiB / 64 GiB / 512); `too-many-shards` (128); `safetensors-too-many-tensors` (8192 per file), `too-many-tensors-total` (65536); `safetensors-header-too-large` (32 MiB, checked BEFORE the header is parsed); tensor rank ≤ 8, elements ≤ 2^40. Closed literals in `acquisition/policy.py`; not policy fields, so recorded policy digests are unaffected. |
+| safetensors header sanity | 8-byte LE length within bounds and within the file; header JSON is a flat object (depth ≤ 3); `__metadata__` is a string map; every tensor has an allowlisted dtype (`SAFETENSORS_DTYPE_BYTES`), a sane shape and `data_offsets` whose span equals shape × dtype width; offsets tile the data region exactly — `safetensors-offset-gap-or-overlap`, `safetensors-trailing-bytes`, `safetensors-size-mismatch`, `safetensors-dtype-refused`, `safetensors-tensor-too-large`. The file is hashed in the same single streamed pass; the data region is never held in memory. The `safetensors` library is run as a second parser; its absence is `safetensors-library-unavailable` (→ `blocked_real_env`), never a pass. |
+| Shard/index consistency | every shard the index names exists and only those; union of tensor names == `weight_map` keys; no duplicate tensor across shards; shard numbering is the complete `1..N` of one declared total. |
+| No custom code | `config.json` needs `model_type`; `auto_map`/`custom_pipelines` refused; `trust_remote_code` absent or `false` (`config-trust-remote-code-not-false`). Offline load passes `use_safetensors=True` — a pickle beside the safetensors is never a fallback. |
+| Exact digests | per-file sha256 == manifest row (`sha256-mismatch:<file>`), recomputed `weightsDigest` == `--weights-digest`, `manifest_digest(manifest)` == `--manifest-digest` (`manifest-digest-mismatch`). A rewritten manifest that re-blesses new bytes is self-consistent for the cache verifier and STILL refused by the pin and the approval binding. |
+| Signed approval | `--snapshot-document` is the signed snapshot document from acquisition with its `approvals` chain. Refused when: absent (`approval-missing`), unsigned (`snapshot-document-unsigned`), signature does not verify (`snapshot-document-signature:*`), bound to other bytes (`*weights-digest-mismatch`), chain skips a rung / is unsigned / is bound to another snapshot (`approval[i]:*`), chain does not reach `approvalState`, or `approvalState` is below `--required-approval-state` (default `approved_for_adaptation`: security + legal + educational + release reviews). Keys: `AIVO_TRAINING_RECEIPT_KEY_V<N>` on the Pod; no keyring → `signature-unverifiable` → FAIL. |
+
+Operator invocation on the Pod (readiness gate; non-zero exit blocks READY):
+
+```bash
+PYTHONPATH=/opt/aivo/ml python -m startup_validation \
+  --deployment-id "$AIVO_DEPLOYMENT_ID" --replica "$HOSTNAME" \
+  --snapshot-dir /models/<provider>/<org>/<name>/<revision> \
+  --weights-digest "sha256:<weightsDigest from the snapshot document>" \
+  --manifest-digest "sha256:<fileManifestDigest from the snapshot document>" \
+  --snapshot-document /etc/aivo/snapshot.approved.json \
+  --required-approval-state approved_for_adaptation \
+  --image-digest "$AIVO_RUNTIME_IMAGE_DIGEST" --served-model-name aivo-educore
+```
+
+`snapshot.approved.json` lives OUTSIDE the read-only mirror (a mounted
+ConfigMap/secret file), because the mirror refuses unmanifested files. The
+document is produced by `aivo_ml.acquisition.apply_approval` from signed
+`ApprovalRecord`s; the runtime never advances state.
+
+### 11.1 Deploy wiring — **HOLD** (owner: CC-09 / infra)
+
+The gate is only as good as its inputs, and it fails closed: an invocation
+that omits `--snapshot-document` fails step 6 (`approval-missing`) on
+**every** Pod, approved or not. The only production invocation is the
+`startup-validation` init container in
+`infra/k8s/model-serving/inference-replicas.yaml` (replicas a and b), which
+today passes the pre-CC-10 argument set. Until the delta below lands, no
+replica can reach READY from the checked-in manifests — by design, and
+recorded here so it is a known HOLD rather than a surprise.
+`ml/tests/test_startup_gate_deploy_wiring.py` asserts the checked-in
+manifest as a strict tripwire (an explicit, reasoned `xfail` while the HOLD
+stands; it turns into a hard failure the moment the delta lands, so the
+marker must be deleted in the same change) and proves every single-defect
+mutation of the wired shape is caught.
+
+Exact delta, per replica (`a` shown; `b` is identical with `-b`):
+
+```yaml
+# initContainers[startup-validation].args — add three flags:
+            - --manifest-digest=$(AIVO_MODEL_MANIFEST_DIGEST)
+            - --snapshot-document=/etc/aivo/snapshot.approved.json
+            - --required-approval-state=approved_for_adaptation
+# initContainers[startup-validation].env — add:
+            - name: AIVO_MODEL_MANIFEST_DIGEST
+              valueFrom:
+                configMapKeyRef: { name: aivo-ali-binding-a, key: manifestDigest }
+# initContainers[startup-validation].volumeMounts — add (read-only, OUTSIDE /models):
+            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
+# spec.template.spec.volumes — add:
+        - name: snapshot-approval
+          configMap:
+            name: aivo-ali-snapshot-approval-a
+            items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]
+```
+
+```yaml
+# infra/k8s/model-serving/model-cache.yaml — ConfigMap aivo-ali-binding-a/-b: add the pin
+  manifestDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+```
+
+The approval ConfigMap is created by the deploy pipeline from the signed
+document the acquisition ledger holds for the bound snapshot (never edited
+by hand; the signature binds it to `weightsDigest`):
+
+```bash
+kubectl -n aivo-model-serving create configmap aivo-ali-snapshot-approval-a \
+  --from-file=snapshot.approved.json=<ledger export of the approved snapshot document> \
+  --dry-run=client -o yaml | kubectl apply -f -
+```
+
+`manifestDigest` is the snapshot document's `fileManifestDigest`;
+`modelSnapshotDigest` stays its `weightsDigest`. Recommended companion
+change for the manifest checker (`scripts/ci/check-model-serving-manifests.mjs`,
+CC-09): a planted-defect case asserting the init container carries all three
+flags and the read-only `/etc/aivo` mount from a ConfigMap/Secret volume.
+The RunPod path (`infra/runpod/deployments/*.json`, CC-03) does not invoke
+the gate from a checked-in command today; when it does, it must pass the
+same three inputs.
+
+**Tests (malicious-weight suite):** `ml/tests/test_weights_validation.py`
+(one-byte flip in data and in header, rewritten manifest, every planted
+extra-file shape, symlink/nested dir, custom-code configs, crafted headers:
+oversize length, trailing bytes, gap/overlap, size mismatch, disallowed
+dtype, absurd shape, non-object/deep header, non-string metadata; limits;
+shard/index inconsistencies; unsigned/forged/skipped/other-bytes/no-keyring
+approvals) and `ml/tests/test_startup_weight_tamper.py` (the real startup
+gate refusing tampered, partially approved, unapproved, forged, extra-file,
+manifest-mismatch and custom-code snapshots; CLI exit 1).
+
+**CI gate `check-no-large-weights`** (`scripts/ci/check-no-large-weights.mjs`,
+`--self-test` mutation-proof): no tracked file > 5 MiB and no weight/pickle
+extension anywhere in a suffix chain outside a digest-pinned allowlist of
+exactly the committed toy artifact (`ml/artifacts/aivo-educore-v0.1.0/*/model.pt`)
+and the pre-existing non-weight large media / build-cache files; a swapped
+pinned file fails `ALLOWLIST-DIGEST-MISMATCH`. Weights belong in the
+artifact store (or git-LFS pointers, which the gate recognises), never in Git.
+
+## 12. ai-svc edge privacy — baseline images, media cache, log redaction (CC-10)
+
+**Baseline-image authorization (`routes/baseline_images.py`, `auth.py`).**
+Both doors are authenticated and the tenant is never client-asserted:
+
+* `GET /api/ai/baseline-image` — bearer JWT; `resolve_learner_scope` proves
+  the caller's relationship to `learner_id` with the same union as the
+  canonical resolver `packages/db/src/learner-access.ts`: **self**
+  (`learners.user_id` = the token's `sub`, or the `learnerId` PIN-login
+  claim — a `sub` that merely equals the learner id is *not* self),
+  **parent** (`learners.parent_id` **or** an ACCEPTED/ACTIVE
+  `learner_parents` co-parent seat), an ACCEPTED teacher / caregiver /
+  therapist link, an ACCEPTED `learner_access_grants` row, an active
+  `caseload_assignments` row, or the PLATFORM_ADMIN role — via
+  `SqlRelationshipLookup` over the authoritative tables (the SQL is generated
+  from `RELATIONSHIP_TABLES`; `RELATIONSHIP_SCHEMA` names every table/column
+  it depends on). Every relationship branch joins the learner's own row on
+  `tenant_id`, so a row written under another tenant grants nothing even
+  before the token's claim is checked; the tenant comes from
+  `learners.tenant_id`, and a tenant-bearing token whose tenant differs is
+  refused (`tenant-scope-violation`; CM-22: a relationship row never bridges
+  tenants). Unknown learner and no-relationship return the identical 403
+  body. Non-UUID ids are refused (400) before any lookup. A lookup outage or
+  a missing `DATABASE_URL` is a 503 `relationship-lookup-unavailable` — never
+  a pass. The lookup is synchronous SQL and runs **off the event loop**
+  (`run_in_threadpool`) with libpq `connect_timeout=5` and
+  `statement_timeout=5000` merged with any `options` already present in
+  `DATABASE_URL`, so a stalled database becomes that 503 within seconds
+  instead of blocking every other request in the process.
+* `GET /api/ai/internal/baseline-image` — `X-Internal-Auth` =
+  `INTERNAL_AI_TOKEN` (constant-time compare; production refuses an unset
+  token rather than the dev default); the BFF asserts `x-tenant-id` /
+  `x-learner-id` **headers** (query parameters are not accepted) and the
+  learner∈tenant fact is re-verified against the table.
+* Budget is charged to the LEARNER's tenant only; `model` and `style` are
+  closed vocabularies — the env default `BASELINE_IMAGE_MODEL` is checked
+  against the same `ALLOWED_MODELS` set *after* defaulting, so a
+  misconfigured value is a 500 `model-config-invalid` (reason code logged),
+  never a bypass; responses are `Cache-Control: private` with an ETag
+  equal to the tenant-scoped cache key and **no hit/miss header** — a hit
+  and a miss have the same shape.
+
+**Media cache scoping (`services/image_generator.py`).** Key =
+`sha256(scope | purpose | model | style | normalized concept)` where scope is
+`tenant:<32 hex domain-separated hash>` (never the raw id) or `public` only
+for a purpose in `PUBLIC_MEDIA_PURPOSES` — a closed literal that is **empty**
+(nothing is public today; adding an entry is a reviewed change recorded
+here). Assets live under `<cache>/tenants/<hash>/` or `<cache>/public/`; a
+non-public purpose without a verified tenant raises `MediaScopeRequired`
+before any I/O; the legacy unscoped location is never read (one-time cache
+invalidation on deploy — expected, see the ledger's rollback note). Proven:
+same concept under another tenant = different key, different directory,
+always a miss; another tenant presenting a foreign ETag never gets a 304.
+
+**Log redaction (`log_redaction.py`, installed by
+`_observability.add_observability`).** A process-wide `Logger.makeRecord`
+hook (plus a handler filter) redacts every record from every logger and
+handler: content keys (`payload`, `prompt`, `concept`, `transcript`,
+`body`, …) → `redacted:sha256:<16 hex>:<n>b`; identity keys (`learner_id`,
+`tenant_id`, `session_id`, `correlation_id`, `email`, `name`, …) → keyed
+one-way pseudonyms (`uuid:` + 12 hex for a UUID-shaped value — the same
+marker the free-text mask emits for that UUID, so a key and a message
+correlate — `id:` otherwise, `corr:` for correlation ids; HMAC under
+`AIVO_LOG_REDACTION_SECRET` in production, sha256 otherwise); a message that
+IS a JSON document (`logger.warning(json.dumps(record))`, the
+`brain_generate`/`routing_receipts` convention) is redacted by the same key
+policy and re-serialized — structure the producer chose is honoured, never
+hashed away; allowlisted
+low-cardinality keys pass after masking; **any string under an unknown key
+is hashed** (a regex cannot recognise a child's name); positional
+`%`-arguments with whitespace are hashed, and a single token is kept only in
+a **closed operational shape** (`is_operational_token`: a number, a mask
+marker, a URL path, an ALL-CAPS enum, an exception type name, a
+multi-segment code/model/version/host token such as `restricted-concept` /
+`gpt-4o` / `1.1` / `db.internal`, or a word from `BARE_TOKEN_ALLOWLIST`) —
+a one-word concept, utterance or first name under `%r`/`%s` is digested
+(residual, documented: an ALL-CAPS word or a hyphen/underscore-joined word
+has an operational shape and survives; the producer rule closes it);
+exception messages are digested (type and frames kept, continuation lines
+of a multi-line message digested one by one) except the operational
+families described under *Operator impact* below, and the live `exc_info`
+is dropped so no handler can re-render the raw message; emails, phones, SSNs,
+cards, JWTs, bearer/API/HF tokens, UUIDs and long hex in free text are
+masked; URL query strings (`?concept=…`, including uvicorn's access line,
+which carries path+query as one token) become `?redacted:sha256:…`;
+non-loopback client IPv4 addresses become `ip:<pseudonym>`; card numbers
+are masked only when Luhn-valid with a known issuer prefix, so 13/16-digit
+epoch timestamps under allowlisted keys survive. Request-log/metric `path`
+labels are the **matched route template** (`/sessions/:session_id/turn`;
+an unmatched path falls back to `:id` normalization, whose opaque-token
+rule requires a digit or uppercase so `generate-discovery-chapter` is never
+collapsed). Speech-buddy events log the event type, payload digest + size,
+session/learner/correlation pseudonyms and the closed allowlist (`ageBand`,
+`locale`, `severity`, `category`, `skill`, …); the durable outbox (not a
+log) still carries the full event to NATS.
+
+**Operator impact (on-call) — what the hook costs and how to read a
+redacted line.** The `makeRecord` hook is process-wide, so it governs the
+`uvicorn`, `sqlalchemy`, `httpx`, `asyncio` and third-party loggers too, not
+only `ai_svc.*`. Consequences an operator must know:
+
+* Every exception message becomes `Type: redacted:sha256:<16 hex>:<n>b`
+  **except** the closed operational families
+  (`log_redaction.OPERATIONAL_EXCEPTION_TYPES`): the `OSError`/errno family
+  (`ConnectionRefusedError`, `BrokenPipeError`, `FileNotFoundError`, …),
+  `TimeoutError`/`CancelledError`/`socket.timeout`/`gaierror`, the httpx /
+  httpcore transport errors (`ConnectError`, `ReadTimeout`, `PoolTimeout`, …
+  — never `HTTPStatusError`, which carries the URL) and the DB-API transport
+  errors (`OperationalError`, `InterfaceError`, `DisconnectionError` — never
+  `DataError`/`IntegrityError`, which echo row values). For those the
+  diagnosable head survives after masking — `[Errno 111] Connection refused`,
+  `[Errno 2] No such file or directory` (the filename after it is digested),
+  `(psycopg2.OperationalError) connection to server at "db.internal"
+  (ip:…), port 5432 failed: Connection refused` (the `[SQL: …]` /
+  `[parameters: …]` section and the server's advice lines are digested —
+  bound parameters can be a learner id or a prompt). A record's `exc_type`
+  field always carries the exception class name, and every digest is
+  `sha256(raw message)[:16]` + byte length, so an engineer holding the raw
+  text (from the provider's own dashboard, a reproduction, a ticket) can
+  confirm it is the same message without the log ever carrying it.
+* A static message whose tail after the first `: ` is 40+ characters with
+  whitespace is digested (`evaluation-evidence-summary guard tripped:
+  redacted:sha256:…`); the reason lives in the prefix, and producers that
+  need a longer static reason must put it in an allowlisted `extra=` key
+  (`reason_code`) rather than free text.
+* Non-loopback IPv4 addresses become `ip:<pseudonym>` (stable per address
+  under one `AIVO_LOG_REDACTION_SECRET`); `127.x`/`0.0.0.0` are kept. Known
+  accepted false positive: a four-component version string (`2.14.0.1`) is
+  IPv4-shaped and is pseudonymized too — `X.Y.Z` versions are unaffected.
+* `%`-argument single words outside the operational shapes are digested
+  (`curriculum-svc lookup transport error (redacted:…)` for a bare subject
+  word); numbers survive, so `services/curriculum_client.py:190` (`zip=%s`)
+  still emits a 5-digit ZIP — a coarse learner location — and is added to the
+  producer list below for conversion (digest or 3-digit prefix).
+* To confirm the hook is active in an environment: `grep -c redacted:sha256:`
+  on an export must be non-zero for any window with traffic; a raw UUID or
+  a `?concept=` query string in an access line means it is not.
+
+**Pre-formatted messages (f-strings) — structural backstop + producer
+HOLD.** A record created without `%`-arguments is either static or an
+f-string; the hook keeps the static prefix up to the first `: ` and digests
+the tail when it reads as content: any `{`/`[`/`"`/newline structure from
+that point on (`Failed to parse IEP JSON: {…}` →
+`Failed to parse IEP JSON: redacted:sha256:…`), a 40+ character tail with
+whitespace, or (digested whole) a message longer than 160 characters. Short
+prefix-less free text (`f"learner {name} joined"`) is NOT recognisable at
+the record level — which is why the producer rule is the contract and the
+log-leak criterion stays **HOLD** until the 21 remaining f-string producers
+are converted to `extra={"raw_sha256": content_digest(raw), "raw_bytes":
+len(raw)}` / `%`-args (`routes/generate.py:544,689,785,797,946,958,1059,1071`,
+`routes/curriculum.py:139,168,174`, `routes/homework.py:123,140,271`,
+`services/llm_gateway.py:393,558`, `vision/homework_adapter.py:277,292,305`,
+`vision/ocr_processor.py:145,201`, plus the `zip=%s` producer in
+`services/curriculum_client.py:190` — owners CC-05/CC-06) and ruff `G004`
+(`logging-f-string`) is enabled for `services/ai-svc` so the shape cannot
+return. Every one of those shapes is planted in
+`test_log_redaction.py::test_preformatted_producer_shapes_are_digested` and
+proven digested by the backstop today.
+
+Tests: `services/ai-svc/tests/test_tenant_media_authorization.py`,
+`test_media_cache_scoping.py`, `test_log_redaction.py`. The relationship
+SQL is proven in three layers so a schema rename can never keep the suite
+green while production 503s: (1) a DB-free schema-drift tripwire
+(`test_relationship_sql_names_match_the_drizzle_schema`: every table/column
+in `RELATIONSHIP_SCHEMA` exists in `packages/db/src/schema`, every granting
+status literal is one `learner-access.ts` honours — runs in the infra-free
+`python-validate` matrix); (2) `test_sql_relationship_lookup_against_migrated_schema`
+— FK-complete rows inserted into the **real migrated** `tenants` / `users` /
+`learners` / `learner_parents` / `learner_*` / `learner_access_grants` /
+`caseload_assignments` tables and the lookup exercised end to end, including
+a planted ACCEPTED caregiver row written under the wrong tenant (grants
+nothing) — this test **must run in the CI job that migrates Postgres**
+(`billing-integration`, step *ai-svc fleet budget ledger + routing receipts
+(real migrated schema)*; it skips visibly anywhere else); (3) an explicit
+private-schema fallback for a bare database, skipped with a printed reason
+whenever the migrated tables exist.
+
+Incident additions: on a suspected media leak, rotate nothing — the cache is
+tenant-partitioned; delete `<cache>/tenants/<hash>/` for the affected tenant
+(`hash = sha256("aivo-media-scope:" + tenant_id)[:32]`) and review the
+moderation audit trail (`baseline_image_prompt` events in admin-svc). On a
+suspected log leak, rotate `AIVO_LOG_REDACTION_SECRET` (pseudonyms change;
+old lines become unjoinable) and grep exports for `redacted:sha256:` to
+confirm the hook was active. On a baseline-image 503 storm
+(`relationship-lookup-unavailable`), check `DATABASE_URL` reachability and
+the `learners`/`learner_*` schema first — the lookup is fail-closed, and a
+renamed column surfaces as `RelationshipLookupUnavailable(ProgrammingError)`
+in the (operational, kept) exception head.
