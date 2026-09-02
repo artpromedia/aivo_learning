@@ -189,7 +189,14 @@ class DktService:
                 self._artifact_digest = "sha256:" + hashlib.sha256(fh.read()).hexdigest()
             self._scorecard_verified = None
             self._gate_logged = False
-            ckpt = torch.load(path, map_location="cpu", weights_only=False)
+            # NEW-TORCH-LOAD-PICKLE (CC-30): the digest of the served bytes was
+            # computed above; deserialize weights-only so a tampered checkpoint
+            # cannot execute code at load time (the DKT checkpoint holds tensors,
+            # ints, a str and a dict of str -> int, all weights-only safe).
+            ckpt = torch.load(path, map_location="cpu", weights_only=True)
+            if not isinstance(ckpt, dict):
+                self._loaded = False
+                return False
             self._num_skills = int(ckpt["num_skills"])
             self._skill_to_idx = dict(ckpt["skill_to_idx"])
             self._version = ckpt.get("version", "dkt-v1")

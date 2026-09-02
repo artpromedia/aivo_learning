@@ -891,7 +891,7 @@
       "gapId": "NEW-TORCH-LOAD-PICKLE",
       "title": "Checkpoints are loaded with torch.load(weights_only=False) (pickle deserialization) in serving and training code",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
         "services/mastery-svc/src/mastery_svc/services/dkt.py",
@@ -902,7 +902,8 @@
       "evidence": [
         "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — a tampered checkpoint executes arbitrary code at load time on a serving or training host (weight supply chain)",
         "services/mastery-svc/src/mastery_svc/services/dkt.py:182; ml/src/aivo_ml/runtime.py:46; ml/src/aivo_ml/training/sft.py:117; dpo.py:131; pretrain.py:257; quantize.py:94,133; ml/scripts/run_tutor_engine_campaign.py:267",
-        "Orchestrator re-check at 85067c5 (2026-09-02): seven torch.load(weights_only=False) sites remain (mastery-svc dkt.py:192; ml training/dpo.py:131, pretrain.py:257, quantize.py:94,133, sft.py:117; runtime.py:46). Assigned to CC-29 (training runner) and the CC-10 weight-supply-chain follow-up: safetensors or weights_only=True with digest verification before load."
+        "Orchestrator re-check at 85067c5 (2026-09-02): seven torch.load(weights_only=False) sites remain (mastery-svc dkt.py:192; ml training/dpo.py:131, pretrain.py:257, quantize.py:94,133, sft.py:117; runtime.py:46). Assigned to CC-29 (training runner) and the CC-10 weight-supply-chain follow-up: safetensors or weights_only=True with digest verification before load.",
+        "CC-30 (2026-09-02) + orchestrator follow-up: every torch.load under ml/src and ml/scripts is weights_only=True behind ml/src/aivo_ml/checkpoints.py digest verification (training/{qlora,sft,dpo,pretrain,quantize}.py, runtime.py, scripts/train_qlora.py, run_tutor_engine_campaign.py; grep weights_only=False = 0); the last site, services/mastery-svc/src/mastery_svc/services/dkt.py DktService.load, now deserializes weights-only after digesting the served bytes and refuses non-dict checkpoints — services/mastery-svc/tests/test_dkt_untrusted_checkpoint.py plants a __reduce__ payload and proves load() returns False without executing it."
       ],
       "acceptanceCriteria": [
         "Checkpoints are safetensors or torch.load(weights_only=True) with digest verification before load"
