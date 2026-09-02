@@ -82,7 +82,7 @@ test.describe("aivo redesign W1 visual matrix", () => {
         const waits = Array.from(document.images).map((img) =>
           img.complete ? img.decode().catch(() => {}) : new Promise((done) => { img.onload = img.onerror = done; }),
         );
-        const bgUrls = new Set();
+        const bgUrls = new Set<string>();
         for (const el of document.querySelectorAll("*")) {
           const bg = getComputedStyle(el).backgroundImage;
           for (const m of bg.matchAll(/url\("?([^")]+)"?\)/g)) bgUrls.add(m[1]);

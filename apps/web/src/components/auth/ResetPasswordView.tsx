@@ -104,7 +104,7 @@ export function ResetPasswordView({ token }: { token: string | null }) {
       <form onSubmit={submit}>
         <Label htmlFor="rp-pw">{t("password")}</Label>
         <PasswordInput id="rp-pw" name="newPassword" value={pw} onChange={(e) => setPw(e.target.value)} autoComplete="new-password" />
-        <p className="mt-1.5 text-[13px] text-muted-faint">{tPolicy("hint", { min: PASSWORD_MIN_LENGTH })}</p>
+        <p className="mt-1.5 text-[13px] text-muted">{tPolicy("hint", { min: PASSWORD_MIN_LENGTH })}</p>
         <div className="h-3" />
         <Label htmlFor="rp-confirm">{t("confirm")}</Label>
         <PasswordInput id="rp-confirm" name="confirm" value={confirm} onChange={(e) => setConfirm(e.target.value)} autoComplete="new-password" />

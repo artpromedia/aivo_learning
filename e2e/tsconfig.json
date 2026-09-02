@@ -1,14 +1,14 @@
 {
   "compilerOptions": {
     "target": "ES2022",
-    "module": "CommonJS",
-    "moduleResolution": "node",
-    "lib": ["ES2022"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "strict": true,
     "esModuleInterop": true,
     "skipLibCheck": true,
     "noEmit": true
   },
-  "include": ["tests/**/*.ts", "utils/**/*.ts", "iep-canonical/*.ts", "playwright.config.ts", "playwright.*.config.ts"]
+  "include": ["tests/**/*.ts", "utils/**/*.ts", "iep-canonical/*.ts", "fullstack/**/*.ts", "global-setup.ts", "playwright.config.ts", "playwright.*.config.ts"]
 }

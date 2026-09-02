@@ -226,11 +226,15 @@ test.describe("store actions (App Store / Google Play)", () => {
     const page = await ctx.newPage();
     await page.goto("/");
     await dismissConsent(page);
-    await page.getByRole("button", { name: /menu/i }).first().click();
+    // The trigger is server-rendered before React attaches its handler; a click that
+    // lands pre-hydration is silently dropped, so open-and-verify is retried as a unit.
+    const panel = page.locator("#marketing-drawer");
+    await expect(async () => {
+      await page.getByRole("button", { name: /menu/i }).first().click();
+      await expect(panel).toBeVisible({ timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
     // The panel must span the viewport: the sticky header's backdrop-filter used to
     // become the containing block for the fixed drawer, clipping it to header height.
-    const panel = page.locator("#marketing-drawer");
-    await expect(panel).toBeVisible();
     const panelBox = await panel.boundingBox();
     expect(panelBox?.height ?? 0).toBeGreaterThanOrEqual(844 - 1);
     const group = page.getByTestId("drawer-app-links");
@@ -302,24 +306,13 @@ test.describe("store actions (App Store / Google Play)", () => {
   });
 
   for (const vp of VIEWPORTS) {
-    test(`axe clean auth app prompt on /signin at ${vp.name}`, async ({ browser }) => {
+    test(`axe clean on /signin (whole page, app prompt included) at ${vp.name}`, async ({ browser }) => {
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
       const page = await ctx.newPage();
       await page.goto("/signin");
-      const prompt = page.getByTestId("auth-app-prompt");
-      if (CONFIGURED.length === 0) {
-        // Fail closed: nothing configured → nothing rendered, nothing to scan.
-        await expect(prompt).toHaveCount(0);
-      } else {
-        await expect(prompt).toHaveCount(1);
-        // Scoped to the module this change owns: the legacy auth shell around it
-        // is scanned by its own suite and is not what this spec certifies.
-        const results = await new AxeBuilder({ page })
-          .include('[data-testid="auth-app-prompt"]')
-          .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
-          .analyze();
-        expect(results.violations).toEqual([]);
-      }
+      await expect(page.getByTestId("auth-app-prompt")).toHaveCount(CONFIGURED.length === 0 ? 0 : 1);
+      const results = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"]).analyze();
+      expect(results.violations).toEqual([]);
       await ctx.close();
     });
   }

@@ -61,7 +61,7 @@ const KEY_BASE = cn(
 /** Same 64px minimum as a profile target, so the row reads as one row. */
 const ADD_PROFILE = cn(
   "flex min-h-[64px] w-[92px] flex-col items-center justify-center gap-2 self-center",
-  "rounded-[18px] border-[1.5px] border-dashed border-slate-300 p-2.5 text-muted-faint",
+  "rounded-[18px] border-[1.5px] border-dashed border-slate-300 p-2.5 text-muted",
   FOCUS_RING,
 );
 
@@ -270,7 +270,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
           <span className="text-[13px] font-bold">{t("addProfile")}</span>
         </Link>
       </div>
-      <p className="mx-auto mt-3 max-w-[430px] text-center text-[13px] font-semibold text-muted-faint">
+      <p className="mx-auto mt-3 max-w-[430px] text-center text-[13px] font-semibold text-muted">
         {t("addProfileNote")}
       </p>
 
@@ -368,7 +368,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
         </Button>
       </form>
 
-      <p className="mx-auto mt-4 max-w-[430px] text-center text-[13px] font-bold text-muted-faint">
+      <p className="mx-auto mt-4 max-w-[430px] text-center text-[13px] font-bold text-muted">
         <span aria-hidden>🙋</span> {t("helpLine")}
       </p>
 
@@ -381,7 +381,7 @@ export function LearnerProfileForm({ profiles = [] }: { profiles?: readonly Lear
             className="mt-3 rounded-[18px] border border-default bg-surface p-4 text-center"
           >
             <h2 className="font-heading text-[15px] font-bold text-ink">{t("help.title")}</h2>
-            <p className="mt-1 text-[13.5px] font-semibold text-muted">{t("help.body")}</p>
+            <p className="mt-1 text-[13.5px] font-semibold text-muted-strong">{t("help.body")}</p>
             <Link
               href="/signin"
               onClick={askForHelp}
