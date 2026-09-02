@@ -243,7 +243,15 @@ tags:
 - assertVisible: "Skill mastery.*"
 - tapOn:
     id: "lesson-complete-done"
-# Session-complete summary (growth stat card).
+# Session-complete summary. Run 33575397750 proved the walk reaches this
+# screen and dies on the OLD assert: "growth" is copy inside GrowthRing,
+# which Complete.tsx renders ONLY on the tablet form factor — the phone
+# lane (pixel_7) renders title + stars + recap + rewards with no "growth"
+# anywhere, so the text wait could never pass here. Anchor the lifecycle
+# wait on the screen's contract id (stamped on BOTH form-factor roots) and
+# keep a copy assert on the recap card, which both variants render.
 - extendedWaitUntil:
-    visible: "growth"
+    visible:
+      id: "learner-session-complete"
     timeout: 15000
+- assertVisible: "Here’s what you worked through.*"
