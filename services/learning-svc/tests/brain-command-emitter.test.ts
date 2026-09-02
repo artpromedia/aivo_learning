@@ -107,6 +107,8 @@ test("session correctness travels as a brain.mastery_projection.fold command (ke
   assert.equal(envelope.commandType, "brain.mastery_projection.fold");
   assert.deepEqual(envelope.payload, {
     subjectKey: "math",
+    // defaults to the projection key when the producer passes none
+    canonicalSubjectKey: "math",
     topic: "Fractions",
     correct: 3,
     attempted: 4,
@@ -114,6 +116,26 @@ test("session correctness travels as a brain.mastery_projection.fold command (ke
     proposedSubjectAfter: 48.8,
     sessionId: SESSION,
   });
+});
+
+test("the fold carries BOTH subject keys: the family projection key and mastery-svc's canonical key (ELA: ela / reading)", async () => {
+  const fake = fakeOutboxDb();
+  const receipt = await enqueueMasteryProjectionFoldCommand(fake.db as never, {
+    tenantId: TENANT,
+    learnerId: LEARNER,
+    sessionId: SESSION,
+    subjectKey: "ela",
+    canonicalSubjectKey: "reading",
+    correct: 2,
+    attempted: 3,
+    source: "server_verified",
+    observedAt: AT,
+  });
+  assert.equal(receipt.enqueued, true);
+  assert.equal(receipt.idempotencyKey, masteryFoldCommandKey(SESSION, "ela"));
+  const payload = (fake.rows[0]!.payload as { payload: Record<string, unknown> }).payload;
+  assert.equal(payload.subjectKey, "ela");
+  assert.equal(payload.canonicalSubjectKey, "reading");
 });
 
 test("impossible correctness (attempted 0, correct > attempted) is never sent", async () => {

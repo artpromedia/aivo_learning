@@ -17,10 +17,20 @@
  *     write and NO recommendation signal; a v2 body with a server-gradable
  *     item is folded with the SERVER's verdict (client says right, key says
  *     wrong → 0/1, source server_verified); AIVO_LEGACY_COMPLETION_COUNTS=deny
- *     refuses the legacy body before any read.
+ *     refuses the legacy body before any read;
+ *   - the REAL WEB WIRE BODY (review-2 P0): the exact output of apps/web
+ *     `buildCompletionRequestBody(stats, buildCompletionObservationPayload(…))`
+ *     — the observation PLUS `beatsCompleted`/`beatsTotal` — is loaded from
+ *     the web source tree and completes with 200 (the strict contract is
+ *     applied to the split-off observation, never to the whole body);
+ *   - the REAL STAGE PLAN (review-2 P1): the plan `stageplan-builder.ts`
+ *     actually serves carries no answer key, so a completion built from it
+ *     is accepted with `servedGradableItems: 0` and derives NO mastery —
+ *     honest even when the client claims `correct: true` on the self-rating.
  *
  * Same harness as sessions.degraded.test.ts (Fastify + a table-dispatching
- * fake db; the routes are registered directly).
+ * fake db; the routes are registered directly). Every v2 body here carries
+ * the beat counts exactly like the real client.
  */
 
 process.env.NODE_ENV = "test";
@@ -34,6 +44,33 @@ import {
   computeContentVersion,
   computeObservationEvidenceHash,
 } from "@aivo/aivo-intelligence-contracts";
+import { buildStagePlan } from "../../services/stageplan-builder.js";
+
+/**
+ * The REAL web payload builder, loaded from the apps/web source tree (tsx
+ * compiles it; it is React-free and imports only the contracts package).
+ * A dynamic, computed import keeps it out of learning-svc's tsc program.
+ */
+type WebBuilder = {
+  buildCompletionObservationPayload: (input: {
+    sessionId: string;
+    attemptId: string;
+    contentVersion: string;
+    curriculumVersionId?: string | null;
+    startedAt: string;
+    completedAt: string;
+    activeMs: number;
+    captures: Array<Record<string, unknown>>;
+  }) => Record<string, unknown>;
+  buildCompletionRequestBody: (
+    stats: { beatsCompleted: number; beatsTotal: number; correctAnswers?: number; attemptedAnswers?: number },
+    observation?: Record<string, unknown>,
+  ) => Record<string, unknown>;
+};
+async function loadWebBuilder(): Promise<WebBuilder> {
+  const url = new URL("../../../../../apps/web/src/lib/tutor-stage/completionObservation.ts", import.meta.url);
+  return (await import(url.href)) as WebBuilder;
+}
 
 const LEARNER_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const TENANT_ID = "00000000-0000-4000-8000-000000000000";
@@ -65,7 +102,7 @@ const tableName = (t: unknown): string => {
   return (sym ? (t as any)[sym] : (t as any)?._?.name ?? "") as string;
 };
 
-function makeDb(opts: { throwOnRead?: boolean; brainRow?: Record<string, unknown> } = {}) {
+function makeDb(opts: { throwOnRead?: boolean; brainRow?: Record<string, unknown>; beats?: unknown[] } = {}) {
   const writes: Array<{ kind: string; table: unknown; values?: unknown }> = [];
   const session = {
     id: SESSION_ID,
@@ -78,7 +115,7 @@ function makeDb(opts: { throwOnRead?: boolean; brainRow?: Record<string, unknown
     functioningLevel: "STANDARD",
     masteryAfter: {},
     brainContextSnapshot: { mastery_levels: {} },
-    sessionData: { stagePlan: { beats: SERVED_BEATS, title: "Fractions" } },
+    sessionData: { stagePlan: { beats: opts.beats ?? SERVED_BEATS, title: "Fractions" } },
     curriculumVersionId: null,
     curriculumObjectiveIds: [],
   };
@@ -156,7 +193,9 @@ function v2Body(overrides: Record<string, unknown> = {}) {
     ],
     ...overrides,
   };
-  return { ...base, evidenceHash: computeObservationEvidenceHash(base as never) };
+  // Like the real client: the beat counts travel NEXT TO the observation
+  // (they are not part of the hashed evidence body).
+  return { beatsCompleted: 2, beatsTotal: 2, ...base, evidenceHash: computeObservationEvidenceHash(base as never) };
 }
 
 describe("CC-08: the client cannot set mastery (learning-svc routes)", () => {
@@ -384,6 +423,132 @@ describe("CC-08: the client cannot set mastery (learning-svc routes)", () => {
       }
     } finally {
       delete process.env.AIVO_LEGACY_COMPLETION_COUNTS;
+    }
+  });
+
+  it("REAL WEB WIRE BODY: the exact apps/web request body (observation + beat counts) completes with 200 and folds the server verdict", async () => {
+    const web = await loadWebBuilder();
+    const { db, writes } = makeDb({ brainRow: { id: "brain-1", masteryLevels: { math: 40 } } });
+    const app = await buildApp(db);
+    try {
+      const observation = web.buildCompletionObservationPayload({
+        sessionId: SESSION_ID,
+        attemptId: "attempt-web-0001-aaaaaaaa",
+        contentVersion: computeContentVersion(SERVED_BEATS),
+        curriculumVersionId: null,
+        startedAt: "2026-03-01T10:00:05.000Z",
+        completedAt: "2026-03-01T10:10:00.000Z",
+        activeMs: 300_000,
+        captures: [
+          { beatId: "teach-1", responseKind: "voice", responseMs: 9_000, capturedAt: "2026-03-01T10:03:00.000Z" },
+          { beatId: "check-1", responseKind: "choice", responseKey: "b", correct: true, responseMs: 8_200, capturedAt: "2026-03-01T10:04:10.000Z" },
+        ],
+      });
+      // useBeatRunner passes the runtime's own tally; the builder STRIPS it when an observation is present.
+      const body = web.buildCompletionRequestBody(
+        { beatsCompleted: 2, beatsTotal: 2, correctAnswers: 1, attemptedAnswers: 1 },
+        observation,
+      );
+      assert.equal(body.beatsCompleted, 2);
+      assert.equal(body.beatsTotal, 2);
+      assert.equal("correctAnswers" in body, false, "client tally never travels next to an observation");
+      assert.equal(body.contractVersion, "2");
+      const res = await app.inject({
+        method: "POST",
+        url: `/api/learning/sessions/${SESSION_ID}/complete`,
+        headers: INTERNAL_HEADERS,
+        payload: body,
+      });
+      assert.equal(res.statusCode, 200, res.payload);
+      const receipt = res.json().observation;
+      assert.equal(receipt.accepted, true);
+      assert.equal(receipt.servedGradableItems, 1);
+      assert.equal(receipt.verifiedItems, 1);
+      assert.equal(receipt.unverifiableItems, 1);
+      assert.equal(receipt.masteryDerived, true);
+      const w = masteryWrites(writes);
+      assert.equal(w.owner.length, 1, "server-verified evidence reaches the owner as ONE fold command");
+      const payload = (w.owner[0]!.values as { payload: { payload: Record<string, unknown> } }).payload.payload;
+      assert.equal(payload.source, "server_verified");
+      assert.equal(payload.subjectKey, "math");
+      assert.equal(payload.canonicalSubjectKey, "math");
+      // The beat counts fed the XP/quality signals, not mastery.
+      const scoring = (w.sessionUpdates[0] as { sessionData: { scoringSignals: Record<string, unknown> } }).sessionData.scoringSignals;
+      assert.equal(scoring.beatsCompleted, 2);
+      assert.equal(scoring.beatsTotal, 2);
+      // A byte-identical retry of the same wire body is an idempotent replay.
+      const again = await app.inject({ method: "POST", url: `/api/learning/sessions/${SESSION_ID}/complete`, headers: INTERNAL_HEADERS, payload: body });
+      assert.equal(again.statusCode, 200, again.payload);
+      // (The fake session stays IN_PROGRESS with no prior completion, so the route re-adjudicates —
+      // the point here is that the real body is never refused as an unrecognized-key violation.)
+      assert.equal(again.json().observation.accepted, true);
+    } finally {
+      await app.close();
+    }
+  });
+
+  it("REAL STAGE PLAN: a completion built from stageplan-builder's plan is accepted with ZERO gradable items and moves NO mastery (HOLD disclosure)", async () => {
+    const web = await loadWebBuilder();
+    const plan = buildStagePlan(
+      "# Fractions\n\nA fraction names equal parts of a whole.\n\nThe top number counts the parts you have.",
+      { subject: "math", topic: "Fractions" },
+    );
+    // The served plan carries no answer key anywhere — its check beat is an ungraded self-rating.
+    assert.doesNotMatch(JSON.stringify(plan), /"correct(Answer)?"|"scoring"/);
+    assert.ok(plan.beats.some((b) => b.id === "check-1"));
+    const beats = plan.beats as unknown[];
+    const captureFor = (claimCorrect: boolean) =>
+      plan.beats.map((b, i) => {
+        const capturedAt = new Date(Date.parse("2026-03-01T10:01:00.000Z") + i * 60_000).toISOString();
+        if (b.surface.type === "voice_response") return { beatId: b.id, responseKind: "voice", responseMs: 9_000, capturedAt };
+        if (b.surface.type === "scratchpad") return { beatId: b.id, responseKind: "scratch_pad", responseMs: 20_000, capturedAt };
+        // choice_grid self-rating: isCorrectResponse() is undefined on the web (no key); a
+        // malicious client may still CLAIM correct:true — it must change nothing.
+        return { beatId: b.id, responseKind: "choice", responseKey: "got_it", responseMs: 3_000, capturedAt, ...(claimCorrect ? { correct: true } : {}) };
+      });
+    for (const claimCorrect of [false, true]) {
+      const { db, writes } = makeDb({ beats, brainRow: { id: "brain-1", masteryLevels: { math: 40 } } });
+      const app = await buildApp(db);
+      try {
+        const observation = web.buildCompletionObservationPayload({
+          sessionId: SESSION_ID,
+          attemptId: `attempt-stage-${claimCorrect ? "claim" : "plain"}-aaaaaaaa`,
+          contentVersion: computeContentVersion(beats),
+          curriculumVersionId: null,
+          startedAt: "2026-03-01T10:00:05.000Z",
+          completedAt: "2026-03-01T10:20:00.000Z",
+          activeMs: 600_000,
+          captures: captureFor(claimCorrect),
+        });
+        const body = web.buildCompletionRequestBody(
+          { beatsCompleted: beats.length, beatsTotal: beats.length, correctAnswers: claimCorrect ? 1 : 0, attemptedAnswers: claimCorrect ? 1 : 0 },
+          observation,
+        );
+        const res = await app.inject({
+          method: "POST",
+          url: `/api/learning/sessions/${SESSION_ID}/complete`,
+          headers: INTERNAL_HEADERS,
+          payload: body,
+        });
+        assert.equal(res.statusCode, 200, res.payload);
+        const receipt = res.json().observation;
+        assert.equal(receipt.accepted, true);
+        assert.equal(receipt.servedGradableItems, 0, "the real stage plan serves nothing the server can grade");
+        assert.equal(receipt.verifiedItems, 0);
+        assert.equal(receipt.unverifiableItems, beats.length);
+        assert.equal(receipt.masteryDerived, false);
+        const w = masteryWrites(writes);
+        assert.equal(w.owner.length, 0, `no fold command (claimCorrect=${claimCorrect})`);
+        assert.equal(w.projections.length, 0);
+        assert.equal(w.signals.length, 0);
+        assert.deepEqual(w.sessionUpdates[0]!.masteryAfter, {});
+        const recorded = (w.sessionUpdates[0] as { sessionData: { completionObservation: Record<string, unknown> } }).sessionData.completionObservation;
+        assert.equal(recorded.servedGradableItems, 0);
+        assert.equal(recorded.masteryDerived, false);
+        assert.equal(recorded.correctnessSource, null);
+      } finally {
+        await app.close();
+      }
     }
   });
 

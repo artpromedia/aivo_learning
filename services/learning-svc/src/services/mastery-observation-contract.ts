@@ -23,9 +23,25 @@
  * verdict replaces the client's advisory `correct`; items without a key are
  * accepted as engagement evidence but never become model evidence
  * (`verifiable: false`). Pure — no IO — so it unit-tests without a DB.
+ *
+ * The WIRE body is the observation PLUS engagement siblings: the web
+ * runtime sends `{ beatsCompleted, beatsTotal, ...observation }`
+ * (apps/web `buildCompletionRequestBody`). `splitCompletionBody` separates
+ * the contract keys (LESSON_COMPLETION_OBSERVATION_KEYS) from the closed
+ * engagement allow-list (COMPLETION_ENGAGEMENT_KEYS) before the strict
+ * schema runs; any OTHER top-level key is still refused (fail closed).
+ *
+ * Disclosure (CC-08 review): the stage plan learning-svc serves today
+ * (`stageplan-builder.ts`) carries NO answer key — its check beat is an
+ * ungraded self-rating — so on that surface `servedGradableItems` is 0,
+ * `verified` is null and mastery does NOT move; only the lesson-shell path
+ * (server-graded steps) moves mastery. The verdict reports
+ * `servedGradableItems` so the receipt distinguishes "nothing gradable was
+ * served" from "the learner answered nothing".
  */
 import {
   LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION,
+  LESSON_COMPLETION_OBSERVATION_KEYS,
   OBSERVATION_TIMING_BOUNDS,
   computeContentVersion,
   computeObservationEvidenceHash,
@@ -73,6 +89,62 @@ export interface GradedObservation extends LessonItemObservation {
   clientDisagreed: boolean;
 }
 
+/**
+ * Engagement siblings the wire body may carry NEXT TO a v2 observation.
+ * XP / completion-quality signals only — never a mastery input. Closed:
+ * a top-level key outside this list and the contract keys is refused.
+ */
+export const COMPLETION_ENGAGEMENT_KEYS = [
+  "beatsCompleted",
+  "beatsTotal",
+  "xpEarned",
+  "engagementBeats",
+  "breaksUsed",
+  /** DEPRECATED client-claimed counts (XP/quality only; stripped by the web runtime). */
+  "correctAnswers",
+  "attemptedAnswers",
+] as const;
+
+export interface SplitCompletionBody {
+  /** The contract keys only — what the strict schema validates. */
+  observation: Record<string, unknown>;
+  /** The engagement siblings (closed allow-list). */
+  engagement: Record<string, unknown>;
+  /** Top-level keys that are neither — refused by the validator. */
+  unknownKeys: string[];
+}
+
+/** Split the wire body into contract keys, engagement siblings and the rest. */
+export function splitCompletionBody(body: unknown): SplitCompletionBody {
+  const observation: Record<string, unknown> = {};
+  const engagement: Record<string, unknown> = {};
+  const unknownKeys: string[] = [];
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    return { observation, engagement, unknownKeys };
+  }
+  for (const [key, value] of Object.entries(body as Record<string, unknown>)) {
+    if ((LESSON_COMPLETION_OBSERVATION_KEYS as readonly string[]).includes(key)) {
+      observation[key] = value;
+    } else if ((COMPLETION_ENGAGEMENT_KEYS as readonly string[]).includes(key)) {
+      engagement[key] = value;
+    } else {
+      unknownKeys.push(key);
+    }
+  }
+  return { observation, engagement, unknownKeys: unknownKeys.sort() };
+}
+
+/** Whether a served beat carries a server-held answer key (choice flags or correctAnswer). */
+export function servedItemHasAnswerKey(beat: ServedBeat | undefined): boolean {
+  const surface = beat?.surface;
+  if (!surface) return false;
+  if (surface.correctAnswer !== undefined && surface.correctAnswer !== null) return true;
+  return (
+    Array.isArray(surface.choices) &&
+    surface.choices.some((c) => typeof (c as { correct?: unknown })?.correct === "boolean")
+  );
+}
+
 export type CompletionObservationVerdict =
   | {
       ok: true;
@@ -85,6 +157,14 @@ export type CompletionObservationVerdict =
       reported: { correct: number; attempted: number } | null;
       /** True when this is a byte-identical replay of the accepted attempt. */
       replay: boolean;
+      /**
+       * How many SERVED items carried an answer key at all. 0 means the
+       * plan this session served had nothing the server could grade (the
+       * stage surface today) — mastery cannot move regardless of the client.
+       */
+      servedGradableItems: number;
+      /** The engagement siblings that travelled next to the observation. */
+      engagement: Record<string, unknown>;
     }
   | {
       ok: false;
@@ -168,7 +248,17 @@ export function validateCompletionObservations(
   if (smuggled.length > 0) {
     return refuse("CLIENT_MASTERY_REJECTED", `client-supplied mastery keys: ${smuggled.join(",")}`);
   }
-  const parsed = lessonCompletionObservationSchema.safeParse(body);
+  // The wire body carries engagement siblings (beatsCompleted, beatsTotal,
+  // …) next to the observation; split them off before the strict schema.
+  // Anything outside the two closed lists is still refused.
+  const split = splitCompletionBody(body);
+  if (split.unknownKeys.length > 0) {
+    return refuse(
+      "OBSERVATION_CONTRACT_VERSION_UNSUPPORTED",
+      `unrecognized key(s) in completion body: ${split.unknownKeys.join(",")}`,
+    );
+  }
+  const parsed = lessonCompletionObservationSchema.safeParse(split.observation);
   if (!parsed.success) {
     const issue = parsed.error.issues[0];
     const path = issue?.path.join(".") ?? "";
@@ -305,6 +395,8 @@ export function validateCompletionObservations(
     verified,
     reported,
     replay: !!session.priorCompletion && session.priorCompletion.attemptId === payload.attemptId,
+    servedGradableItems: session.servedItems.filter((b) => servedItemHasAnswerKey(b)).length,
+    engagement: split.engagement,
   };
 }
 

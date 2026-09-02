@@ -11,10 +11,16 @@
  *   - per-skill mastery: mastery-svc `learner_skill_mastery`
  *   - brain state:       brain-svc `brain_states` (+ `brain_state_commands` ledger)
  * Projections checked:
- *   1. brain_states.mastery_levels[subject] vs the canonical subject mean
- *      (learner_skill_mastery, same learner+subject). A projection that
- *      trails the canonical mean is "explained" when an owner command or a
- *      projection sync for that subject is still pending in the outbox.
+ *   1. brain_states.mastery_levels[<projection key>] vs the canonical
+ *      subject mean (learner_skill_mastery, same learner + CANONICAL
+ *      subject). The two stores use two key spaces — mastery-svc keys rows
+ *      by @aivo/scoring canonicalSubjectKey (reading, social, …) while the
+ *      brain projection is keyed by the family vocabulary the dashboard
+ *      reads (ela, sel, …) — so every projection key for a canonical
+ *      subject is compared (PROJECTION_SUBJECT_ALIASES ∪ the fold ledger's
+ *      recorded key pairs). A projection that trails the canonical mean is
+ *      "explained" when an owner command or a projection sync for that
+ *      learner is still pending in the outbox.
  *   2. brain_states.scaffold_levels / mastery_levels vs the `after` state
  *      recorded on the LAST applied brain_state_commands row per type — a
  *      difference means an owner-side edit since (expected: parent
@@ -63,6 +69,42 @@ export function subjectAggregatePct(levels, subject) {
   return null;
 }
 
+/**
+ * Canonical subject key (mastery-svc `learner_skill_mastery.subject`,
+ * @aivo/scoring canonicalSubjectKey) → the FAMILY projection key(s) under
+ * which brain_states.mastery_levels carries the same subject (learning-svc
+ * familySubjectKey — the vocabulary family-svc reads). Derived from the brand
+ * tutor domains; pinned bidirectionally against learning-svc's two key
+ * functions by services/learning-svc/tests/projection-subject-aliases.test.ts.
+ * The fold ledger's recorded (subjectKey, canonicalSubjectKey) pairs are
+ * unioned in at run time so a subject outside this table is still compared.
+ */
+export const PROJECTION_SUBJECT_ALIASES = Object.freeze({
+  math: ["math"],
+  reading: ["ela"],
+  science: ["science"],
+  "social-studies": ["history"],
+  coding: ["coding"],
+  speech: ["speech"],
+  social: ["sel"],
+  geography: ["geography"],
+  music: ["music"],
+  "physical-education": ["pe"],
+  "world-languages": ["languages"],
+  engineering: ["stem"],
+  "life-skills": ["life_skills"],
+  art: ["creative"],
+});
+
+/** Every projection key to compare for one canonical subject (canonical key itself included). */
+export function projectionKeysFor(canonicalKey, ledgerPairs = []) {
+  const keys = new Set([canonicalKey, ...(PROJECTION_SUBJECT_ALIASES[canonicalKey] ?? [])]);
+  for (const pair of ledgerPairs) {
+    if (pair.canonicalKey === canonicalKey && pair.projectionKey) keys.add(pair.projectionKey);
+  }
+  return [...keys];
+}
+
 function canonicalJson(value) {
   if (value === null || typeof value !== "object") return JSON.stringify(value);
   if (Array.isArray(value)) return `[${value.map(canonicalJson).join(",")}]`;
@@ -71,7 +113,7 @@ function canonicalJson(value) {
 
 export async function reconcile(sql, { tolerancePct = 1 } = {}) {
   const report = {
-    reconciliationVersion: "cc-08-v1",
+    reconciliationVersion: "cc-08-v2",
     mode: "dry-run",
     generatedAtUtc: new Date().toISOString(),
     tolerancePct,
@@ -105,34 +147,52 @@ export async function reconcile(sql, { tolerancePct = 1 } = {}) {
     list.push(row);
     pendingByLearner.set(row.learner_id, list);
   }
+  // The fold ledger records (subjectKey = projection key, canonicalSubjectKey)
+  // per applied/superseded command — the run-time truth of which projection
+  // key each canonical subject was folded under.
+  const ledgerPairs = (
+    await sql`
+      SELECT DISTINCT result->>'subjectKey' AS projection_key, result->>'canonicalSubjectKey' AS canonical_key
+      FROM brain_state_commands
+      WHERE command_type = 'brain.mastery_projection.fold' AND status IN ('applied','superseded')
+        AND result ? 'subjectKey' AND result ? 'canonicalSubjectKey'`
+  ).map((r) => ({ projectionKey: r.projection_key, canonicalKey: r.canonical_key }));
   let compared = 0;
+  let projectionKeysCompared = 0;
   for (const c of canonical) {
     const brain = brainByLearner.get(c.learner_id);
     if (!brain) continue;
     compared += 1;
-    const projected = subjectAggregatePct(brain.mastery_levels, c.subject);
     const canonicalPct = c.mean_p * 100;
-    if (projected === null) {
-      push({ kind: "canonical_vs_brain_projection", learnerId: c.learner_id, subject: c.subject, canonicalPct, projectedPct: null, explained: true, explanation: "projection absent for subject (never folded) — brain-svc fills it on the next fold/sync" });
+    const keys = projectionKeysFor(c.subject, ledgerPairs);
+    const present = keys
+      .map((key) => ({ key, projected: subjectAggregatePct(brain.mastery_levels, key) }))
+      .filter((x) => x.projected !== null);
+    if (present.length === 0) {
+      push({ kind: "canonical_vs_brain_projection", learnerId: c.learner_id, subject: c.subject, projectionKey: null, projectionKeysChecked: keys, canonicalPct: Number(canonicalPct.toFixed(2)), projectedPct: null, explained: true, explanation: `projection absent for the subject under every known key (${keys.join(" | ")}) — never folded; brain-svc fills it on the next fold/sync` });
       continue;
     }
-    const delta = Math.abs(projected - canonicalPct);
-    if (delta > tolerancePct) {
-      const pending = (pendingByLearner.get(c.learner_id) ?? []).length;
-      push({
-        kind: "canonical_vs_brain_projection",
-        learnerId: c.learner_id,
-        subject: c.subject,
-        canonicalPct: Number(canonicalPct.toFixed(2)),
-        projectedPct: Number(projected.toFixed(2)),
-        deltaPct: Number(delta.toFixed(2)),
-        canonicalRows: c.n,
-        explained: pending > 0,
-        explanation: pending > 0 ? `${pending} owner command/observation row(s) still undelivered for this learner` : "projection diverges from the canonical mean with nothing in flight — run brain-svc projection sync (mastery-svc sync_brain_state_aggregate) for this subject",
-      });
+    for (const p of present) {
+      projectionKeysCompared += 1;
+      const delta = Math.abs(p.projected - canonicalPct);
+      if (delta > tolerancePct) {
+        const pending = (pendingByLearner.get(c.learner_id) ?? []).length;
+        push({
+          kind: "canonical_vs_brain_projection",
+          learnerId: c.learner_id,
+          subject: c.subject,
+          projectionKey: p.key,
+          canonicalPct: Number(canonicalPct.toFixed(2)),
+          projectedPct: Number(p.projected.toFixed(2)),
+          deltaPct: Number(delta.toFixed(2)),
+          canonicalRows: c.n,
+          explained: pending > 0,
+          explanation: pending > 0 ? `${pending} owner command/observation row(s) still undelivered for this learner` : `projection mastery_levels[${p.key}] diverges from the canonical mean of subject ${c.subject} with nothing in flight — the next brain.mastery_projection.fold for this subject is superseded by the canonical mean; until then run mastery-svc sync_brain_state_aggregate for the subject`,
+        });
+      }
     }
   }
-  report.checks.canonicalVsBrainProjection = { canonicalSubjects: canonical.length, compared };
+  report.checks.canonicalVsBrainProjection = { canonicalSubjects: canonical.length, compared, projectionKeysCompared, ledgerKeyPairs: ledgerPairs.length };
 
   // ── 2. ledger after-state vs current brain columns ─────────────────
   const lastApplied = await sql`

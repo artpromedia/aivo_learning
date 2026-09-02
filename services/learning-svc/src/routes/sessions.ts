@@ -1305,6 +1305,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               attemptId: verdict.payload.attemptId,
               accepted: true,
               replay: true,
+              servedGradableItems: verdict.servedGradableItems,
               verifiedItems: verdict.observations.filter((o) => o.verifiable).length,
               unverifiableItems: verdict.observations.filter((o) => !o.verifiable).length,
               clientDisagreements: verdict.observations.filter((o) => o.clientDisagreed).length,
@@ -1371,7 +1372,15 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
           {
             event: "learning.mastery_not_derived",
             sessionId,
-            reason: verdict?.ok ? "no_server_verifiable_items" : "legacy_body",
+            // "no_server_gradable_items_served": the plan this session served
+            // carried no answer key at all (the stage surface today) — the
+            // client could not have moved mastery whatever it sent.
+            reason: verdict?.ok
+              ? verdict.servedGradableItems === 0
+                ? "no_server_gradable_items_served"
+                : "no_server_verifiable_items"
+              : "legacy_body",
+            servedGradableItems: verdict?.ok ? verdict.servedGradableItems : null,
             engagementCountsSource: engagementCounts?.source ?? null,
           },
           "completion carried no server-verifiable evidence; mastery unchanged",
@@ -1451,6 +1460,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
               verifiedItems: verdict.observations.filter((o) => o.verifiable).length,
               unverifiableItems: verdict.observations.filter((o) => !o.verifiable).length,
               clientDisagreements: verdict.observations.filter((o) => o.clientDisagreed).length,
+              servedGradableItems: verdict.servedGradableItems,
               masteryDerived: masteryEvidence !== null,
               correctnessSource: masteryEvidence?.source ?? null,
               engagementCountsSource: engagementCounts?.source ?? null,
@@ -1743,6 +1753,8 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
                 verifiedItems: verdict.observations.filter((o) => o.verifiable).length,
                 unverifiableItems: verdict.observations.filter((o) => !o.verifiable).length,
                 clientDisagreements: verdict.observations.filter((o) => o.clientDisagreed).length,
+                /** How many served items carried an answer key (0 ⇒ nothing was gradable). */
+                servedGradableItems: verdict.servedGradableItems,
                 /** False when no item was server-verifiable: mastery did not move. */
                 masteryDerived: effectiveMasteryUpdates !== undefined,
               },

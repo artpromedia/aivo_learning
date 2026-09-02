@@ -37,7 +37,7 @@ import {
   learnerStreaks,
   lessonSessions,
 } from "@aivo/db";
-import { moveMasteryScore } from "@aivo/scoring";
+import { canonicalSubjectKey, moveMasteryScore } from "@aivo/scoring";
 import {
   MASTERY_EVIDENCE_SOURCES,
   enqueueMasteryProjectionFoldCommand,
@@ -163,6 +163,33 @@ export function familySubjectKey(subject: string): string {
   return slug.length > 0 ? slug : "general";
 }
 
+/** Brand tutor domains that carry a family projection key (alias-pinning tests). */
+export const BRAND_SUBJECT_DOMAINS: readonly string[] = Object.freeze(
+  Object.keys(DOMAIN_TO_FAMILY_SUBJECT),
+);
+
+/**
+ * The TWO subject keys one session carries (CC-08 review P1).
+ *   - `projectionKey`: `brain_states.mastery_levels[<family key>]` — the
+ *     vocabulary the family dashboard reads (`math`, `ela`, `sel`, …);
+ *   - `canonicalKey`: mastery-svc's `learner_skill_mastery.subject`
+ *     (@aivo/scoring canonicalSubjectKey: `math`, `reading`, `social`, …),
+ *     the key the observation batch is sent under.
+ * They coincide for math/science and differ for ELA (ela / reading), SEL
+ * (sel / social), history (history / social-studies) and others. The fold
+ * command carries BOTH so brain-svc looks up canonical precedence under the
+ * canonical key while writing the projection under the family key, and the
+ * reconciliation compares the right pair (scripts/reconcile-mastery-authority.mjs
+ * PROJECTION_SUBJECT_ALIASES is pinned against this function).
+ */
+export function projectionSubjectKeys(subject: string): {
+  projectionKey: string;
+  canonicalKey: string;
+} {
+  const projectionKey = familySubjectKey(subject);
+  return { projectionKey, canonicalKey: canonicalSubjectKey(subject) ?? projectionKey };
+}
+
 function clampPct(value: number): number {
   return Math.max(0, Math.min(100, value));
 }
@@ -275,7 +302,7 @@ export async function proposeSessionMasteryToBrainState(
     observedAt?: Date;
   },
 ): Promise<(MasteryFoldResult & { command: BrainCommandReceipt }) | null> {
-  const subjectKey = familySubjectKey(input.subject);
+  const { projectionKey: subjectKey, canonicalKey } = projectionSubjectKeys(input.subject);
   if (!isMasteryEvidenceSource(input.correctness.source)) {
     log.warn(
       {
@@ -313,6 +340,7 @@ export async function proposeSessionMasteryToBrainState(
     learnerId: input.learnerId,
     sessionId: input.sessionId,
     subjectKey,
+    canonicalSubjectKey: canonicalKey,
     topic: input.topic,
     correct: input.correctness.correct,
     attempted: input.correctness.attempted,
@@ -325,6 +353,7 @@ export async function proposeSessionMasteryToBrainState(
       event: "completion_rollup.mastery_fold_proposed",
       learnerId: input.learnerId,
       subjectKey,
+      canonicalSubjectKey: canonicalKey,
       before: fold.subjectBefore,
       proposedAfter: fold.subjectAfter,
       correct: input.correctness.correct,

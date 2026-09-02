@@ -28,10 +28,10 @@ fields, and every other party — including the web and mobile clients — propo
 
 | Before (base SHA) | After |
 |---|---|
-| `services/learning-svc/src/services/completion-rollup.ts:239` `db.update(brainStates).set({masteryLevels})` — session accuracy EWMA folded straight into brain-svc's row | `proposeSessionMasteryToBrainState` computes the same pure fold as a **proposal** and enqueues `brain.mastery_projection.fold` (evidence: subject, correct/attempted, topic, proposedSubjectAfter) through the transactional outbox |
-| `services/learning-svc/src/routes/lesson-shell.ts:2303` `db.update(brainStates).set({scaffoldLevels})` — scaffold ladder folded straight into brain-svc's row | `enqueueScaffoldEvidenceCommand` sends `brain.scaffold.apply_evidence` (per-skill attempted/correct/supports, difficulty band, proposedNext); `scaffold_end` on the plan row records the proposed rung |
+| `services/learning-svc/src/services/completion-rollup.ts:239` `db.update(brainStates).set({masteryLevels})` — session accuracy EWMA folded straight into brain-svc's row | `proposeSessionMasteryToBrainState` computes the same pure fold as a **proposal** and enqueues `brain.mastery_projection.fold` (evidence: `subjectKey` = the family PROJECTION key, `canonicalSubjectKey` = mastery-svc's key for the same subject, correct/attempted, topic, proposedSubjectAfter) through the outbox table. Atomicity, stated honestly: in learning-svc this is an **idempotent enqueue adjacent to the session write** (separate statements on one connection, not one transaction — see §3 "Atomicity"); recommendation-svc is the producer that enqueues inside its own transaction |
+| `services/learning-svc/src/routes/lesson-shell.ts:2303` `db.update(brainStates).set({scaffoldLevels})` — scaffold ladder folded straight into brain-svc's row | `enqueueScaffoldEvidenceCommand` sends `brain.scaffold.apply_evidence` (per-skill attempted/correct/supports, difficulty band, proposedNext) — an idempotent enqueue adjacent to the plan-row update; `scaffold_end` on the plan row records the proposed rung |
 | `services/recommendation-svc/src/services/apply-persistence.ts:568` `tx.update(brainStates)` — human-approved effect applied to brain-svc's row | `enqueueOwnerCommand` sends `brain.recommendation_effect.apply` in the **same transaction** as the governed-profile revision, carrying **DELTAS** (`effects[]`: `list_add` / `list_remove` / `merge` / `mastery_nudge`) — never a full-column value computed from the row this transaction read. brain-svc folds each delta onto the row it locks (two approvals against the same stale row both survive), bounds the nudge (±0.1, fraction scale) and applies it in the stored leaf's scale (pct / fraction / nested map). Delivered by recommendation-svc's drain worker (`brain-command-delivery.ts`); the receipt's `details.brainEffect` is `pending` until the owner answers, then `applied`, or `refused` (+ dead-letter) on a 422 |
-| `POST /api/learning/sessions/:id/complete` accepted client `masteryUpdates` and persisted them to `lesson_sessions.mastery_after`, `gradebook_entries`, `web_skill_masteries` and the recommendation signals; client-claimed correctness (`correctAnswers/attemptedAnswers`, advisory `correct` flags) drove the mastery fold | Any client-mastery key → **400 `CLIENT_MASTERY_REJECTED`** before the session is read. Mastery is derived ONLY from items the server re-graded against the answer keys it served (`source: server_verified`); a legacy count-only body or a v2 body with only unverifiable items completes for XP/quality with **no** fold, **no** `mastery_after` movement, **no** gradebook / web-store write and **no** recommendation/BKT signal. `AIVO_LEGACY_COMPLETION_COUNTS=deny` refuses the legacy body outright |
+| `POST /api/learning/sessions/:id/complete` accepted client `masteryUpdates` and persisted them to `lesson_sessions.mastery_after`, `gradebook_entries`, `web_skill_masteries` and the recommendation signals; client-claimed correctness (`correctAnswers/attemptedAnswers`, advisory `correct` flags) drove the mastery fold | Any client-mastery key → **400 `CLIENT_MASTERY_REJECTED`** before the session is read. Mastery is derived ONLY from items the server re-graded against the answer keys it served (`source: server_verified`); a legacy count-only body or a v2 body with only unverifiable items completes for XP/quality with **no** fold, **no** `mastery_after` movement, **no** gradebook / web-store write and **no** recommendation/BKT signal. `AIVO_LEGACY_COMPLETION_COUNTS=deny` refuses the legacy body outright. The wire body is the observation **plus** `beatsCompleted`/`beatsTotal` (apps/web `buildCompletionRequestBody`); the server splits it on the contract key list before the strict schema runs (review-2 P0). **Stage-path disclosure (review-2 P1):** the plan `stageplan-builder.ts` serves today carries no answer key, so stage completions are accepted with `servedGradableItems: 0` and move **no** mastery — only the lesson-shell path moves mastery (§4; HOLD + NEEDS_HUMAN_DECISION in §6) |
 | `POST /api/learning/gradebook/update` accepted `masteryScore` from any authenticated caller | Service identity (`x-internal-service` + `x-service-token` matching the **shared** `@aivo/security` secret — `matchesInternalServiceToken`, fails closed in production when unconfigured) required; a learner/adult token → **403 `CLIENT_MASTERY_REJECTED`** |
 
 ## 3. Owner inboxes (migration `0252_mastery_write_authority`)
@@ -59,6 +59,32 @@ fields, and every other party — including the web and mobile clients — propo
   amendment, master upgrade, canonical sync) re-anchors the window so replay never clobbers it.
 - **Precedence:** when mastery-svc holds canonical `learner_skill_mastery` rows for the subject the
   session fold is `superseded` and the projection is set to the canonical mean.
+- **Two subject keys (review-2 P1):** `brain_states.mastery_levels` is keyed by the FAMILY
+  vocabulary family-svc reads (`math`, `ela`, `sel`, `history`, … — learning-svc
+  `familySubjectKey`), while mastery-svc keys `learner_skill_mastery.subject` by the CANONICAL
+  vocabulary (`@aivo/scoring` `canonicalSubjectKey`: `math`, `reading`, `social`,
+  `social-studies`, …). The fold therefore carries **both**: `subjectKey` (projection key) and
+  `canonicalSubjectKey` (mastery-svc key; defaults to `subjectKey` for a producer that omits it).
+  The owner looks up precedence under the canonical key and writes the projection under the
+  projection key, and records both keys plus the lookup outcome (`canonicalLookup ∈ {found,
+  no_rows, unavailable}`) on the ledger row — an ELA session is superseded by the canonical
+  `reading` rows (`test_ela_session_fold_is_superseded_by_canonical_reading_rows`) instead of
+  silently never matching; a legacy command without the canonical key is visibly `no_rows`.
+- **Canonical lookup isolation (review-2 P2):** the precedence SELECT runs in a SAVEPOINT
+  (`Session.begin_nested()`). A failing statement (mastery-svc's table absent in a split topology,
+  a permission change) rolls back to the savepoint, is logged
+  (`brain_inbox.canonical_lookup_unavailable`) and the fold still lands with
+  `canonicalLookup: unavailable` — never an `InFailedSqlTransaction` 500 with no recorded verdict
+  (`test_canonical_lookup_runs_in_a_savepoint_…`, real DB
+  `test_canonical_lookup_failure_does_not_poison_the_locked_transaction`).
+- **Atomicity, stated honestly:** in learning-svc the command is an idempotent outbox enqueue
+  ADJACENT to the session write (separate statements on the same connection, not one
+  transaction: `sessions.ts` awaits the fold enqueue before its `lessonSessions` update;
+  `lesson-shell.ts` enqueues the scaffold command after its plan-row update). A crash between the
+  two leaves either a command without a COMPLETED row (harmless — the evidence was observed) or a
+  COMPLETED row without a command (visible to the reconciliation; a retry on the session replays
+  under the same idempotency key). recommendation-svc is the one producer that enqueues inside
+  the same transaction as its governed-profile revision.
 - **Evidence provenance (closed):** `brain.mastery_projection.fold` is applied only when `source ∈
   {server_verified, lesson_shell}` (`MASTERY_FOLD_SOURCES`). `body`, `client_reported`,
   `beat_progress`, a missing source — anything a client claimed — is `INVALID_PAYLOAD`
@@ -95,6 +121,14 @@ fields, and every other party — including the web and mobile clients — propo
   (`<observation_id>:item:<itemId>:<capturedAt>`); unverifiable items are recorded in the ledger
   and never move the posterior. Duplicate deliveries in any order leave one observation per item
   (`test_observation_intake.py::test_item_level_idempotency_converges_across_delivery_orders`).
+- **Skill resolution (review-2 P2):** an item that NAMES a skill the registry does not know is a
+  producer bug or a tamper attempt → the batch is `rejected/UNKNOWN_SKILL`. An item WITHOUT a
+  skill id (the web stage captures carry none) falls back to the batch subject as a
+  subject-level pseudo-skill; with `AIVO_MASTERY_SKILL_REGISTRY=enforce` a fallback id the
+  catalogue does not list is recorded per item as `unresolved_skill` and skipped — never a batch
+  rejection, which would pin the batch's `observation_id` to a permanent verdict that no retry
+  could ever apply (`test_enforce_mode_items_without_skill_ids_are_skipped_not_rejected`;
+  warning `mastery_intake.unresolved_skill_items`; `result.unresolvedSkillItems`).
 
 ## 4. The completion contract — clients submit observations, not mastery
 
@@ -141,7 +175,39 @@ The web stage runtime (`apps/web/src/lib/tutor-stage/completionObservation.ts` +
 `useBeatRunner.ts`) builds the payload from the beats it captured and — with an observation present —
 sends **no** `correctAnswers/attemptedAnswers` at all (`buildCompletionRequestBody` strips them; only a
 session started before the contract, which has no server-issued `contentVersion`, still sends the
-deprecated counts). There is no field on the call by which it could name a mastery value. **Mobile**
+deprecated counts). There is no field on the call by which it could name a mastery value.
+
+**The wire body (review-2 P0).** What the web actually sends is `{ beatsCompleted, beatsTotal,
+...observation }`. The strict contract schema would refuse `beatsCompleted` as an unrecognized key, so
+learning-svc first splits the body (`splitCompletionBody`): the contract keys
+(`LESSON_COMPLETION_OBSERVATION_KEYS`, exported by the contracts package and pinned to the strict
+schema's key set) become the observation the schema validates; the closed engagement allow-list
+(`COMPLETION_ENGAGEMENT_KEYS`: `beatsCompleted`, `beatsTotal`, `xpEarned`, `engagementBeats`,
+`breaksUsed`, and the deprecated counts) feeds XP/quality only; any OTHER top-level key is still
+refused (`OBSERVATION_CONTRACT_VERSION_UNSUPPORTED: unrecognized key(s)`). The route test loads the
+real apps/web builder from source and posts its exact output
+(`sessions.client-mastery.test.ts` "REAL WEB WIRE BODY"), and every v2 body in that suite now carries
+the beat counts like the real client.
+
+**Stage-path disclosure (review-2 P1) — HOLD.** The only stage plan learning-svc serves today
+(`services/learning-svc/src/services/stageplan-builder.ts`) carries **no answer key**: teach beats are
+voice / scratch-pad surfaces and its single `choice_grid` (`check-1`) is an ungraded self-rating
+(`got_it / a_little_tricky / show_again` — no `correct`, no `correctAnswer`, no `scoring` anywhere).
+`gradeAgainstServedItem` is therefore `verifiable: false` for every real stage item, `verdict.verified`
+is null and **stage completions do not move mastery** — no fold, no `mastery_after` movement, no
+gradebook / web-store write, no recommendation / BKT signal
+(`learning.mastery_not_derived`, reason `no_server_gradable_items_served`; receipt
+`observation.servedGradableItems: 0`). This is honest, not a defect of the defence: a plan with a key
+IS graded server-side (the same suite proves the server verdict beats the client's on a keyed
+fixture), but with current content the stage surface is engagement-only and **only the lesson-shell
+path (server-graded steps, `source: lesson_shell`) moves mastery**. The receipt distinguishes
+"nothing gradable was served" from "the learner answered nothing" so operators can see it. The product
+decision — hold answer keys server-side (persist per-beat keys at plan time, strip them from the plan
+returned to the client, grade on `advanceBeat`/completion against the server-held keys; note
+`apps/web/src/lib/tutor-stage/beatAdapter.ts` currently grades client-side from served keys, so
+shipping keys would let a client answer perfectly) vs. keep the stage surface engagement-only — is
+recorded as NEEDS_HUMAN_DECISION in §6. Proof that the real builder output behaves exactly this way:
+`sessions.client-mastery.test.ts` "REAL STAGE PLAN" and `tests/completion-wire-body.test.ts`. **Mobile**
 does not use the stage runtime: `TutorStage.tsx` completes through the server-graded lesson-shell path
 (`useLessonSession` → `completeLessonShellSession`, an empty body — every step was graded by the shell's
 `answer` route), so the v2 stage contract is NOT_APPLICABLE to mobile today
@@ -151,16 +217,26 @@ does not use the stage runtime: `TutorStage.tsx` completes through the server-gr
 
 | Projection | Reproduced from | Precedence when it disagrees with canonical |
 |---|---|---|
-| `brain_states.mastery_levels[subject]` | mastery-svc canonical mean; else replay of applied `brain.mastery_projection.fold` commands from the anchored baseline | canonical mean wins (`superseded`) |
+| `brain_states.mastery_levels[projectionKey]` (family vocabulary: `math`, `ela`, `sel`, …) | mastery-svc canonical mean under the CANONICAL key (`math`, `reading`, `social`, …); else replay of applied `brain.mastery_projection.fold` commands from the anchored baseline | canonical mean wins (`superseded`); the fold carries both keys so the lookup is made under the right one |
 | `brain_states.scaffold_levels` | replay of applied `brain.scaffold.apply_evidence` commands | owner-side edit re-anchors; the ledger records it |
 | `gradebook_entries` | `lesson_sessions.mastery_after` (server-derived per session) | reporting only; never read as mastery truth |
 | `web_skill_masteries` | same session movements folded with the web EWMA | selection heuristics only |
 
-`scripts/reconcile-mastery-authority.mjs` (read-only session, `default_transaction_read_only=on`)
-reports every divergence with an explanation: canonical-vs-projection gaps (explained while an owner
-command/observation batch is in flight), owner edits since the last command (explained), gradebook
-vs web-store (explained: two folds of the same evidence), dead-lettered owner traffic (unexplained),
-rejected commands/batches by reason code.
+`scripts/reconcile-mastery-authority.mjs` (read-only session, `default_transaction_read_only=on`;
+`reconciliationVersion: cc-08-v2`) reports every divergence with an explanation: canonical-vs-projection
+gaps (explained while an owner command/observation batch is in flight), owner edits since the last
+command (explained), gradebook vs web-store (explained: two folds of the same evidence), dead-lettered
+owner traffic (unexplained), rejected commands/batches by reason code. Since review-2 it compares the
+canonical mean of a subject against **every** projection key that subject may be stored under
+(`PROJECTION_SUBJECT_ALIASES` — canonical → family keys, pinned bidirectionally against
+`familySubjectKey`/`canonicalSubjectKey` over every brand tutor domain by
+`services/learning-svc/tests/projection-subject-aliases.test.ts` — unioned with the key pairs the
+fold ledger recorded) and names the `projectionKey` on each divergence, so an ELA learner whose
+canonical rows are `reading` and whose projection is `ela` is flagged, never reported "absent"
+(`reconcile-mastery-authority.test.mjs` plants exactly that learner). Known dual-key remainder:
+mastery-svc's own projection sync writes `mastery_levels[<canonical key>]` directly (read_projection,
+`mastery_levels`-only), so a row can carry both `ela` (owner-adjudicated) and `reading` (sync); both
+are compared, and folding the sync into the inbox is the existing NEEDS_HUMAN_DECISION item.
 
 ## 6. Classified writer inventory and the ratchet
 
@@ -175,7 +251,18 @@ assessment-svc curriculum-alignment and baseline anchor rows, the apps/web local
 by CC-06, tutor-svc session completion reading client `masteryUpdates`, family-svc parent mastery
 amendments) are carried by the gate as a **ratchet baseline**: each is a HOLD with an id, owner and
 remediation, must still exist exactly where recorded (remove the entry when remediated), and no new
-competing writer may appear. `--strict` fails on the baseline — the target state.
+competing writer may appear. `--strict` fails on the baseline — the target state. The ratchet has
+already tightened once: `CC-08-HOLD-API-CLIENT-MASTERY-UPDATES` / `-LEGACY` were remediated at
+commit `0617b0d` (masteryUpdates dropped from the api-client), their entries were deleted, and rule
+`client_schema_mastery` now fails on any re-introduction.
+
+NEEDS_HUMAN_DECISION items (four): (1) family-svc parent mastery amendments — bound like the ±0.1
+nudge and route via brain-svc `/amend`?; (2) assessment-svc baseline anchor rows into
+`learner_skill_mastery` — intake endpoint vs documented seed seam; (3) mastery-svc
+`sync_brain_state_aggregate` — keep as a direct `mastery_levels`-only projection write or move it
+behind the brain inbox (which would also collapse the two subject-key spaces onto one row key);
+(4) the stage-path answer keys — hold keys server-side and grade at `advanceBeat`/completion so the
+stage surface can move mastery, or keep it engagement-only (§4).
 
 ## 7. Proof
 
@@ -188,6 +275,17 @@ competing writer may appear. `--strict` fails on the baseline — the target sta
 - mastery-svc: `tests/test_observation_intake.py` (forbidden keys, frozen canonical digest = TS
   fixture, every closed refusal, tamper vs replay, cross-tenant, stale catalogue, unknown skill,
   item-level idempotency across delivery orders).
+- learning-svc (review-2): `tests/completion-wire-body.test.ts` (the real apps/web builder's wire body
+  validates; unknown sibling refused; the real `stageplan-builder` plan yields `servedGradableItems 0`
+  / `verified null`), `tests/projection-subject-aliases.test.ts` (two key spaces; alias table pinned),
+  `src/routes/__tests__/sessions.client-mastery.test.ts` "REAL WEB WIRE BODY" (200, server verdict
+  folded, beat counts → XP only) and "REAL STAGE PLAN" (accepted, zero gradable, no mastery even
+  when the client claims `correct: true`), `tests/brain-command-emitter.test.ts` (both keys on the
+  fold); brain-svc `test_mastery_fold_carries_both_subject_keys_…`, `test_canonical_lookup_runs_in_a_savepoint_…`,
+  real DB `test_ela_session_fold_is_superseded_by_canonical_reading_rows`,
+  `test_canonical_lookup_failure_does_not_poison_the_locked_transaction`; mastery-svc
+  `test_enforce_mode_items_without_skill_ids_are_skipped_not_rejected`; contracts
+  `LESSON_COMPLETION_OBSERVATION_KEYS` == strict schema keys; reconciliation test plants the ELA learner.
 - learning-svc: `tests/mastery-observation-contract.test.ts` (malicious-client suite),
   `tests/brain-command-emitter.test.ts` (client-claimed sources refused, vocabulary pinned),
   `tests/completion-rollup.test.ts` (`proposeSessionMasteryToBrainState` refuses non-server sources),
@@ -225,6 +323,19 @@ competing writer may appear. `--strict` fails on the baseline — the target sta
   completion body for XP/quality (never mastery) and logs `learning.legacy_completion_body`; `deny`
   refuses it (400 `OBSERVATION_CONTRACT_VERSION_UNSUPPORTED`). Set `deny` once every stage client
   submits the v2 contract (only pre-contract sessions without a `contentVersion` still send counts).
+- `AIVO_MASTERY_SKILL_REGISTRY=enforce` with observations that carry no skill ids (the stage surface
+  today): the subject-fallback pseudo-skill is skipped per item as `unresolved_skill` (warning
+  `mastery_intake.unresolved_skill_items`; `result.unresolvedSkillItems` on the intake row) — the
+  batch is accepted, not permanently rejected. Map served beats to real skill ids in the producer to
+  make those items count.
+- Stage completions log `learning.mastery_not_derived` with reason `no_server_gradable_items_served`
+  and the receipt carries `observation.servedGradableItems: 0` — expected with today's stage plan
+  (§4); it is not a client fault and not a defence failure.
+- Reconciliation divergences now name `projectionKey`; a `canonical_vs_brain_projection` row for
+  subject `reading` with `projectionKey: ela` is the ELA family projection trailing the canonical
+  mean. brain-svc ledger rows record `canonicalLookup`; a run of `unavailable` means mastery-svc's
+  table is unreachable from brain-svc (split topology / permissions) — precedence is not being
+  applied until it is fixed.
 - An owner refusal of a human-approved effect is visible twice: the recommendation receipt
   (`appliedReceipt.details.brainEffect.status = refused`, with the closed `reasonCode`) and the
   dead-lettered outbox row (`/internal/outbox-backlog`). Replay = fix the cause, flip the row back to

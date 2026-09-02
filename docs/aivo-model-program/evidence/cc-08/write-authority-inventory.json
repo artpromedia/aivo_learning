@@ -2,7 +2,7 @@
   "$comment": "CC-08 write-authority inventory: every writer to brain_states, learner_skill_mastery, gradebook_entries, web_skill_masteries and related projections at base 1118c73a3d206b7e4e6f977187fa5679efc1ab5e, classified per docs/brain/MASTERY_WRITE_AUTHORITY.md. Line numbers are base-SHA positions (pre-edit) for rerouted writers and current positions for new/unchanged ones. Review follow-up (same day): mastery evidence sources closed to server-graded only; recommendation effects are deltas; api-client legacy type ratcheted; projection writers classified.",
   "schemaVersion": 1,
   "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-  "generatedAtUtc": "2026-09-01T23:30:00Z",
+  "generatedAtUtc": "2026-09-01T23:30:20Z",
   "canonicalTruth": {
     "learner_skill_mastery": {
       "owner": "mastery-svc",
@@ -58,7 +58,9 @@
       "recommendation-svc.apply_persistence"
     ],
     "removed": [
-      "learning-svc.sessions_complete_client_mastery"
+      "learning-svc.sessions_complete_client_mastery",
+      "api-client.complete_session_schema",
+      "api-client.legacy_client_type"
     ],
     "restricted": [
       "learning-svc.gradebook_update"
@@ -79,14 +81,13 @@
       "CC-08-HOLD-WEB-BRAIN-ADMIN",
       "CC-08-HOLD-WEB-BRAIN-CLONE",
       "CC-08-HOLD-WEB-BRAIN-CLONE-EVENTS",
-      "CC-08-HOLD-WEB-DATA-RIGHTS-ERASE",
-      "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES",
-      "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES-LEGACY"
+      "CC-08-HOLD-WEB-DATA-RIGHTS-ERASE"
     ],
     "needsHumanDecisionItems": [
       "family-svc.parent_mastery_amendment",
       "assessment-svc.baseline_anchor_rows",
-      "mastery-svc.aggregate_sync (disposition note)"
+      "mastery-svc.aggregate_sync (disposition note)",
+      "learning-svc.stage_path_answer_keys (the served stage plan carries no answer key → stage completions cannot move mastery; decide: server-held keys + grading at advanceBeat/completion, or keep the stage surface engagement-only)"
     ],
     "projectionWriters": {
       "rule": "ts_projection (gradebook_entries / web_skill_masteries / web_mastery_maps)",
@@ -99,7 +100,12 @@
         "packages/db/src/seed-demo.ts (seed)"
       ],
       "newWriter": "FAIL"
-    }
+    },
+    "remediatedSinceReview": [
+      "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES (0617b0d)",
+      "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES-LEGACY (0617b0d)"
+    ],
+    "ratchetSites": "see gate output (30 sites at review-1; api-client sites removed at 0617b0d)"
   },
   "writers": [
     {
@@ -360,14 +366,15 @@
       "store": "brain_states.mastery_levels",
       "trigger": "POST /api/learning/sessions/:id/complete and lesson-shell /complete",
       "fields": [
-        "mastery_levels[familySubject] (EWMA fold)"
+        "mastery_levels[projectionKey] (EWMA fold; projectionKey = familySubjectKey — the vocabulary family-svc reads)",
+        "canonicalSubjectKey (mastery-svc's learner_skill_mastery.subject key) travels with the command for the precedence lookup"
       ],
       "canonicalOwner": "brain-svc",
       "precedence": "proposal only; owner replays ledger; canonical mean supersedes; only server-graded evidence may be proposed",
-      "idempotency": "brain-cmd:mastery-fold:<session>:<subject>",
+      "idempotency": "brain-cmd:mastery-fold:<session>:<projectionKey>; the enqueue is an idempotent outbox insert ADJACENT to the session write (separate statements, not one transaction) — the idempotency key and the reconciliation report cover the crash window",
       "purpose": "family dashboard projection movement from session correctness",
       "classification": "competing_authority",
-      "disposition": "REROUTED → brain.mastery_projection.fold command (outbox); no direct write remains (base: db.update(brainStates) at :239). Evidence source is a CLOSED vocabulary (server_verified | lesson_shell): client-claimed correctness (legacy correctAnswers/attemptedAnswers counts, advisory `correct` on items without an answer key, the beat-progress telemetry cursor) is XP/quality-only, is refused by the emitter (refusedReason client_claimed_source) and refused again by brain-svc (INVALID_PAYLOAD)"
+      "disposition": "REROUTED → brain.mastery_projection.fold command (outbox); no direct write remains (base: db.update(brainStates) at :239). Evidence source is a CLOSED vocabulary (server_verified | lesson_shell): client-claimed correctness (legacy correctAnswers/attemptedAnswers counts, advisory `correct` on items without an answer key, the beat-progress telemetry cursor) is XP/quality-only, is refused by the emitter (refusedReason client_claimed_source) and refused again by brain-svc (INVALID_PAYLOAD). Review-2 P1: the command now carries BOTH subject keys (subjectKey = projection key, canonicalSubjectKey = mastery-svc key) so brain-svc looks up canonical precedence under `reading` for an `ela` projection instead of never matching"
     },
     {
       "id": "learning-svc.lesson_shell_scaffold",
@@ -381,7 +388,7 @@
       ],
       "canonicalOwner": "brain-svc",
       "precedence": "proposal only; owner replays ledger",
-      "idempotency": "brain-cmd:scaffold:<session>",
+      "idempotency": "brain-cmd:scaffold:<session>; idempotent outbox insert adjacent to the plan-row update (not one transaction)",
       "purpose": "scaffold fading ladder",
       "classification": "competing_authority",
       "disposition": "REROUTED → brain.scaffold.apply_evidence command (outbox); base: db.update(brainStates).set({scaffoldLevels}) at :2303"
@@ -404,7 +411,7 @@
       "idempotency": "none (base)",
       "purpose": "client-supplied mastery persisted",
       "classification": "competing_authority",
-      "disposition": "REMOVED → 400 CLIENT_MASTERY_REJECTED for any mastery key; mastery is derived ONLY from `verdict.verified` (items re-graded against the served answer keys). A legacy count-only body or a v2 body with only unverifiable items completes for XP/quality with NO fold, NO mastery_after movement, NO gradebook/web-store write and NO recommendation/BKT signal (sessions.client-mastery.test.ts MALICIOUS CLIENT cases); AIVO_LEGACY_COMPLETION_COUNTS=deny refuses the legacy body outright"
+      "disposition": "REMOVED → 400 CLIENT_MASTERY_REJECTED for any mastery key; mastery is derived ONLY from `verdict.verified` (items re-graded against the served answer keys). A legacy count-only body or a v2 body with only unverifiable items completes for XP/quality with NO fold, NO mastery_after movement, NO gradebook/web-store write and NO recommendation/BKT signal (sessions.client-mastery.test.ts MALICIOUS CLIENT cases); AIVO_LEGACY_COMPLETION_COUNTS=deny refuses the legacy body outright. Review-2 P0: the wire body (observation + beatsCompleted/beatsTotal, apps/web buildCompletionRequestBody) is split on LESSON_COMPLETION_OBSERVATION_KEYS before the strict schema; unknown siblings are still refused. Review-2 P1 disclosure: the stage plan served today (stageplan-builder.ts) carries no answer key — stage completions are accepted with servedGradableItems 0 and move NO mastery (HOLD; only the lesson-shell path moves mastery)"
     },
     {
       "id": "learning-svc.gradebook_update",
@@ -908,12 +915,12 @@
         "masteryUpdates: z.record(z.number()).optional()"
       ],
       "canonicalOwner": "learning-svc contract",
-      "precedence": "stale client contract",
+      "precedence": "removed (client contract no longer advertises mastery)",
       "idempotency": "n/a",
       "purpose": "advertises masteryUpdates the server now refuses (400 CLIENT_MASTERY_REJECTED)",
       "classification": "competing_authority",
-      "disposition": "HOLD — outside CC-08 assigned areas; orchestratorActions requests removal of masteryUpdates from the api-client schema",
-      "holdId": "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES"
+      "disposition": "REMEDIATED at commit 0617b0d (orchestrator: masteryUpdates dropped from the api-client learning schema and the legacy client type); ratchet entry deleted from the gate — rule client_schema_mastery now FAILS on any re-introduction",
+      "remediatedAt": "0617b0d"
     },
     {
       "id": "api-client.legacy_client_type",
@@ -926,12 +933,12 @@
         "masteryUpdates?: { ... }"
       ],
       "canonicalOwner": "learning-svc contract",
-      "precedence": "stale client contract",
+      "precedence": "removed (client contract no longer advertises mastery)",
       "idempotency": "n/a",
       "purpose": "advertises masteryUpdates the server now refuses (400 CLIENT_MASTERY_REJECTED)",
       "classification": "competing_authority",
-      "disposition": "HOLD — outside CC-08 assigned areas; orchestratorActions requests removal (same change as api-client.complete_session_schema); gate rule client_schema_mastery ratchets it",
-      "holdId": "CC-08-HOLD-API-CLIENT-MASTERY-UPDATES-LEGACY"
+      "disposition": "REMEDIATED at commit 0617b0d (orchestrator: masteryUpdates dropped from the api-client learning schema and the legacy client type); ratchet entry deleted from the gate — rule client_schema_mastery now FAILS on any re-introduction",
+      "remediatedAt": "0617b0d"
     }
   ],
   "masteryEvidenceSources": {
@@ -950,6 +957,41 @@
       "services/learning-svc/src/services/brain-command-emitter.ts (isMasteryEvidenceSource)",
       "services/learning-svc/src/services/completion-rollup.ts (proposeSessionMasteryToBrainState)",
       "services/brain-svc/src/brain_svc/services/inbox.py (MASTERY_FOLD_SOURCES)"
+    ],
+    "stagePathDisclosure": {
+      "status": "HOLD",
+      "fact": "services/learning-svc/src/services/stageplan-builder.ts emits teach beats (voice/scratch-pad surfaces) and one ungraded self-rating choice_grid (got_it / a_little_tricky / show_again) — no `correct` flag, no `correctAnswer`, no `scoring` anywhere in the plan",
+      "consequence": "gradeAgainstServedItem() is verifiable:false for every real stage item → verdict.verified is null → masteryEvidence null → no fold, no mastery_after movement, no gradebook/web-store write, no signal (learning.mastery_not_derived reason no_server_gradable_items_served; receipt observation.servedGradableItems 0)",
+      "onlyMasteryMovingPath": "lesson-shell (server-graded step outcomes, source lesson_shell)",
+      "proof": [
+        "services/learning-svc/src/routes/__tests__/sessions.client-mastery.test.ts (REAL STAGE PLAN)",
+        "services/learning-svc/tests/completion-wire-body.test.ts (real stageplan-builder output through the validator)"
+      ],
+      "decision": "NEEDS_HUMAN_DECISION — learning-svc.stage_path_answer_keys"
+    }
+  },
+  "revision": "review-follow-up-2",
+  "subjectKeySpaces": {
+    "problem": "brain_states.mastery_levels is keyed by the FAMILY vocabulary family-svc reads (math, ela, sel, history, …; learning-svc familySubjectKey) while mastery-svc keys learner_skill_mastery.subject and its own projection sync by the CANONICAL vocabulary (@aivo/scoring canonicalSubjectKey: math, reading, social, social-studies, …). For ELA/SEL/history the keys differ.",
+    "resolution": {
+      "foldCommand": "brain.mastery_projection.fold carries subjectKey (projection key) AND canonicalSubjectKey (mastery-svc key); brain-svc looks up canonical precedence under canonicalSubjectKey and writes the projection under subjectKey; both keys and the lookup outcome (found | no_rows | unavailable) are recorded on the ledger row",
+      "reconciliation": "scripts/reconcile-mastery-authority.mjs compares the canonical mean against every projection key for the subject (PROJECTION_SUBJECT_ALIASES ∪ the ledger's recorded key pairs) and names the projectionKey on each divergence (reconciliationVersion cc-08-v2)",
+      "pin": "services/learning-svc/tests/projection-subject-aliases.test.ts pins the alias table bidirectionally against familySubjectKey/canonicalSubjectKey over every brand tutor domain",
+      "remaining": "mastery-svc sync_brain_state_aggregate still writes mastery_levels[<canonical key>] directly (read_projection, mastery_levels-only) — the dual keys on one row are visible to the reconciliation; moving the sync behind the brain inbox (which would map canonical → projection key) is the existing NEEDS_HUMAN_DECISION item mastery-svc.aggregate_sync"
+    }
+  },
+  "intakeSkillResolution": {
+    "rule": "an item that NAMES an unknown skill → batch rejected/UNKNOWN_SKILL (producer bug / tamper); an item WITHOUT a skill id falls back to the batch subject as a pseudo-skill; in enforce mode a fallback id the catalogue does not list is recorded per item as unresolved_skill and skipped — never a batch rejection (which would pin the observation_id to a permanent rejection no retry could apply)",
+    "proof": "services/mastery-svc/tests/test_observation_intake.py::test_enforce_mode_items_without_skill_ids_are_skipped_not_rejected",
+    "operator": "mastery_intake.unresolved_skill_items warning; result.unresolvedSkillItems on the intake ledger row"
+  },
+  "wireBody": {
+    "shape": "{ beatsCompleted, beatsTotal, ...LessonCompletionObservation } (apps/web buildCompletionRequestBody; client-claimed correctAnswers/attemptedAnswers are stripped when an observation is present)",
+    "serverSplit": "services/learning-svc/src/services/mastery-observation-contract.ts splitCompletionBody: LESSON_COMPLETION_OBSERVATION_KEYS (contracts package, pinned to the strict schema's key set) → observation; COMPLETION_ENGAGEMENT_KEYS → XP/quality; anything else → 400 OBSERVATION_CONTRACT_VERSION_UNSUPPORTED (unrecognized key)",
+    "proof": [
+      "services/learning-svc/src/routes/__tests__/sessions.client-mastery.test.ts (REAL WEB WIRE BODY — the apps/web builder loaded from source)",
+      "services/learning-svc/tests/completion-wire-body.test.ts",
+      "packages/aivo-intelligence-contracts/src/mastery-observation.test.ts (keys == schema shape; strict schema refuses the siblings — why the split exists)"
     ]
   }
 }

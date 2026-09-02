@@ -289,6 +289,40 @@ def test_unknown_skill_is_refused_in_enforce_mode(db, monkeypatch, tmp_path):
     assert db.query(LearnerSkillMastery).count() == 0
 
 
+def test_enforce_mode_items_without_skill_ids_are_skipped_not_rejected(db, monkeypatch, tmp_path):
+    """Review-2 P2: web stage captures carry no skill id, so such items fall
+    back to the batch subject as a pseudo-skill. In enforce mode a fallback id
+    the catalogue does not list must NOT reject the whole batch (that would pin
+    the observation_id to a permanent rejection no retry could apply): the
+    item is recorded as ``unresolved_skill`` and skipped, the items that DO
+    resolve are applied, and an explicitly named unknown skill is still a
+    batch rejection (producer bug / tamper)."""
+    catalogue = tmp_path / "catalogue.json"
+    catalogue.write_text('{"skills": [{"id": "math.3.nf.1"}]}')
+    monkeypatch.setenv("AIVO_SKILL_CATALOGUE_PATH", str(catalogue))
+    monkeypatch.setenv("AIVO_MASTERY_SKILL_REGISTRY", "enforce")
+    skill_registry._reset_for_tests()
+    body = _body()
+    del body["observations"][0]["skillId"]  # stage-style item: subject fallback "math"
+    body["evidenceHash"] = compute_evidence_hash(body)
+    verdict = adjudicate_batch(db, body, now=NOW)
+    assert verdict["status"] == "accepted", verdict
+    assert verdict["applied"] == 1 and verdict["unresolvedSkillItems"] == 1
+    skipped = [i for i in verdict["items"] if i.get("skipped")]
+    assert skipped == [{"itemId": "check-1", "skillId": "math", "skipped": "unresolved_skill"}]
+    rows = db.query(LearnerSkillMastery).all()
+    assert [r.skill_id for r in rows] == ["math.3.nf.1"]
+    assert db.query(MasteryObservation).count() == 1
+    # A retry is a duplicate of an ACCEPTED batch (not of a permanent rejection).
+    again = adjudicate_batch(db, body, now=NOW)
+    assert again["status"] == "duplicate" and again["originalStatus"] == "accepted"
+    # An explicitly named unknown skill is still refused as a batch.
+    named = _body(attemptId="attempt-9f3c1b2a-4d5e-4f60-9a71-0b2c3d4e5f61")
+    named["observations"][0]["skillId"] = "math.made.up"
+    named["evidenceHash"] = compute_evidence_hash(named)
+    assert adjudicate_batch(db, named, now=NOW)["reasonCode"] == "UNKNOWN_SKILL"
+
+
 # ── Acceptance, idempotency, convergence ────────────────────────────────
 
 

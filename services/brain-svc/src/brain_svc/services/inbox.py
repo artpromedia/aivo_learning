@@ -19,7 +19,17 @@ owner side:
     projection is reproducible from the ledger alone;
   * precedence: when mastery-svc holds canonical per-skill rows for the
     subject, the session fold is ``superseded`` — the projection is derived
-    from the canonical store, never from a session heuristic;
+    from the canonical store, never from a session heuristic. The fold
+    carries TWO subject keys: ``subjectKey`` is the projection key
+    (``mastery_levels[<family key>]`` — ``math``, ``ela``, ``sel`` … the
+    vocabulary the family dashboard reads) and ``canonicalSubjectKey`` is
+    mastery-svc's ``learner_skill_mastery.subject`` (``math``, ``reading``,
+    ``social`` …). Precedence is looked up under the canonical key and the
+    projection is written under the projection key, so an ELA session is
+    superseded by the canonical ``reading`` rows instead of never matching.
+    The lookup runs in a SAVEPOINT so a failing SELECT (mastery-svc's table
+    absent in a split topology) cannot poison the ``FOR UPDATE`` transaction
+    — the fold still lands, with ``canonicalLookup: unavailable`` recorded;
   * evidence provenance: a mastery fold is accepted ONLY when its ``source``
     is server-verifiable (``server_verified`` — learning-svc re-graded the
     items against the answer keys it served; ``lesson_shell`` — the shell's
@@ -300,8 +310,14 @@ def _validate_scaffold_payload(payload: dict[str, Any]) -> dict[str, Any]:
 
 def _validate_mastery_fold_payload(payload: dict[str, Any]) -> dict[str, Any]:
     subject = payload.get("subjectKey")
-    if not isinstance(subject, str) or not subject:
+    if not isinstance(subject, str) or not subject or len(subject) > 64:
         raise CommandRejected("INVALID_PAYLOAD", "subjectKey required")
+    # mastery-svc's key for the same subject; a producer that does not know
+    # it (or a pre-CC-08 producer) defaults to the projection key, which is
+    # correct for math/science and visibly "no_rows" for the others.
+    canonical = payload.get("canonicalSubjectKey", subject)
+    if not isinstance(canonical, str) or not canonical or len(canonical) > 64:
+        raise CommandRejected("INVALID_PAYLOAD", "canonicalSubjectKey must be a non-empty string")
     try:
         attempted, correct = int(payload.get("attempted", 0)), int(payload.get("correct", 0))
     except (TypeError, ValueError) as exc:
@@ -320,6 +336,7 @@ def _validate_mastery_fold_payload(payload: dict[str, Any]) -> dict[str, Any]:
         )
     return {
         "subjectKey": subject,
+        "canonicalSubjectKey": canonical,
         "attempted": attempted,
         "correct": correct,
         "topic": topic if isinstance(topic, str) else None,
@@ -641,26 +658,49 @@ def _last_applied(db: Session, learner_id: str, command_type: str) -> dict[str, 
     return {"id": str(r["id"]), "result": _json_value(r["result"], {}) or {}}
 
 
-def _canonical_subject_mean(db: Session, learner_id: str, subject_key: str) -> float | None:
-    """Mean BKT posterior over mastery-svc's canonical rows (read-only)."""
+_CANONICAL_MEAN_SQL = """SELECT AVG(p_mastery) AS mean_p, COUNT(*) AS n
+       FROM learner_skill_mastery
+       WHERE learner_id = :lid AND subject = :subject"""
+
+CANONICAL_LOOKUP_STATES: frozenset[str] = frozenset({"found", "no_rows", "unavailable"})
+
+
+def _canonical_subject_mean(
+    db: Session, learner_id: str, subject_key: str
+) -> tuple[float | None, str]:
+    """Mean BKT posterior over mastery-svc's canonical rows (read-only).
+
+    Runs inside a SAVEPOINT: the caller holds ``FOR UPDATE`` on the brain row
+    and a failing SELECT here (``learner_skill_mastery`` absent in a topology
+    where mastery-svc's table is not co-located, a permission change) must not
+    leave the Postgres transaction aborted — without the savepoint the
+    following ``UPDATE brain_states`` would raise ``InFailedSqlTransaction``
+    and the command would be neither recorded nor answered with a closed
+    verdict. Returns ``(mean, lookup)`` with ``lookup`` in
+    ``CANONICAL_LOOKUP_STATES``.
+    """
     try:
-        row = (
-            db.execute(
-                text(
-                    """SELECT AVG(p_mastery) AS mean_p, COUNT(*) AS n
-                       FROM learner_skill_mastery
-                       WHERE learner_id = :lid AND subject = :subject"""
-                ),
-                {"lid": learner_id, "subject": subject_key},
+        with db.begin_nested():
+            row = (
+                db.execute(text(_CANONICAL_MEAN_SQL), {"lid": learner_id, "subject": subject_key})
+                .mappings()
+                .first()
             )
-            .mappings()
-            .first()
+    except Exception as exc:
+        logger.warning(
+            json.dumps(
+                {
+                    "event": "brain_inbox.canonical_lookup_unavailable",
+                    "learnerId": learner_id,
+                    "subjectKey": subject_key,
+                    "error": exc.__class__.__name__,
+                }
+            )
         )
-    except Exception:
-        return None
+        return None, "unavailable"
     if not row or not row["n"]:
-        return None
-    return round(float(row["mean_p"]), 4)
+        return None, "no_rows"
+    return round(float(row["mean_p"]), 4), "found"
 
 
 def _anchor_and_ledger(
@@ -831,7 +871,10 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
             payload = _validate_mastery_fold_payload(env["payload"])
             current_levels = _json_value(brain["mastery_levels"], {}) or {}
             subject = payload["subjectKey"]
-            canonical_mean = _canonical_subject_mean(db, env["learnerId"], subject)
+            canonical_subject = payload["canonicalSubjectKey"]
+            canonical_mean, canonical_lookup = _canonical_subject_mean(
+                db, env["learnerId"], canonical_subject
+            )
             if canonical_mean is not None:
                 # Precedence: mastery-svc's canonical per-skill rows OWN the
                 # projection for this subject; the session heuristic yields.
@@ -853,9 +896,11 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
                 result = {
                     "projectionSource": "mastery_svc_canonical",
                     "canonicalMean": canonical_mean,
+                    "canonicalLookup": canonical_lookup,
                     "before": {"masteryLevels": current_levels},
                     "after": {"masteryLevels": after_levels},
                     "subjectKey": subject,
+                    "canonicalSubjectKey": canonical_subject,
                 }
             else:
                 anchor_id, baseline, ledger, re_anchored = _anchor_and_ledger(
@@ -899,11 +944,13 @@ def adjudicate_command(db: Session, raw_command: Any) -> dict[str, Any]:
                 )
                 result = {
                     "projectionSource": "session_fold",
+                    "canonicalLookup": canonical_lookup,
                     "anchorId": anchor_id,
                     "baseline": {"masteryLevels": baseline},
                     "before": {"masteryLevels": current_levels},
                     "after": {"masteryLevels": after_levels},
                     "subjectKey": subject,
+                    "canonicalSubjectKey": canonical_subject,
                     "subjectBefore": subject_aggregate_pct(current_levels, subject),
                     "subjectAfter": subject_after,
                     "replayed": len(ledger) + 1,

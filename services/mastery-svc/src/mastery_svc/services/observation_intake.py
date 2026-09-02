@@ -480,20 +480,34 @@ def adjudicate_batch(db: Session, raw: Any, *, now: datetime | None = None) -> d
             if owned and owned[0] and owned[0] != batch["tenantId"]:
                 raise IntakeRejected("CROSS_TENANT_ID", "learner belongs to another tenant")
 
-        # Only server-graded items reach the model; unknown skills are refused
-        # up-front (enforce) or logged (warn) by the registry, exactly like /observe.
+        # Only server-graded items reach the model. Skill resolution (closed):
+        #   * an item that NAMES a skill the registry does not know is a
+        #     producer bug or a tamper attempt -> the whole batch is
+        #     rejected/UNKNOWN_SKILL (exactly like /observe in enforce mode);
+        #   * an item WITHOUT a skill id (the stage surface captures no
+        #     per-beat skill ids today) falls back to the batch subject as a
+        #     subject-level pseudo-skill. In enforce mode a fallback id the
+        #     catalogue does not list is recorded per item as
+        #     ``unresolved_skill`` and SKIPPED - never applied, and never a
+        #     batch rejection: rejecting would pin the batch's observation_id
+        #     to a permanent ``rejected`` verdict that no retry can ever apply.
         gradable = [o for o in batch["observations"] if isinstance(o["correct"], bool)]
-        if skill_registry.registry_mode() == "enforce":
-            ids = skill_registry._known_ids()
-            if ids is not None:
-                for o in gradable:
-                    if o["skillId"] and skill_registry.normalize_skill_id(o["skillId"]) not in ids:
-                        raise IntakeRejected("UNKNOWN_SKILL", o["skillId"])
+        enforce = skill_registry.registry_mode() == "enforce"
+        known_ids = skill_registry._known_ids() if enforce else None
+        if known_ids is not None:
+            for o in gradable:
+                if (
+                    o["skillId"]
+                    and skill_registry.normalize_skill_id(o["skillId"]) not in known_ids
+                ):
+                    raise IntakeRejected("UNKNOWN_SKILL", o["skillId"])
 
         applied = 0
         duplicates = 0
+        unresolved = 0
         per_item: list[dict[str, Any]] = []
         for o in gradable:
+            explicit_skill = bool(o["skillId"])
             skill_id = o["skillId"] or (batch["subject"] or "general")
             event_id = f"{observation_id}:item:{o['itemId']}:{o['capturedAt']}"
             try:
@@ -513,7 +527,16 @@ def adjudicate_batch(db: Session, raw: Any, *, now: datetime | None = None) -> d
                     ),
                 )
             except UnknownSkillId as exc:
-                raise IntakeRejected("UNKNOWN_SKILL", exc.skill_id) from exc
+                # observe() raises before it adds anything to the session
+                # (check_new_skill runs ahead of the row insert), so skipping
+                # this item leaves the batch's other items intact.
+                if explicit_skill:
+                    raise IntakeRejected("UNKNOWN_SKILL", exc.skill_id) from exc
+                unresolved += 1
+                per_item.append(
+                    {"itemId": o["itemId"], "skillId": skill_id, "skipped": "unresolved_skill"}
+                )
+                continue
             if dup:
                 duplicates += 1
             else:
@@ -527,11 +550,26 @@ def adjudicate_batch(db: Session, raw: Any, *, now: datetime | None = None) -> d
                     "nObs": skill_row.n_obs if skill_row else None,
                 }
             )
+        if unresolved:
+            logger.warning(
+                json.dumps(
+                    {
+                        "event": "mastery_intake.unresolved_skill_items",
+                        "learnerId": batch["learnerId"],
+                        "sessionId": batch["sessionId"],
+                        "subject": batch["subject"],
+                        "unresolved": unresolved,
+                        "hint": "producer sent gradable items without skill ids and the "
+                        "subject fallback id is not in the enforce-mode catalogue",
+                    }
+                )
+            )
 
         result = {
             "applied": applied,
             "duplicateItems": duplicates,
             "unverifiableItems": len(batch["observations"]) - len(gradable),
+            "unresolvedSkillItems": unresolved,
             "items": per_item,
             "skillGraphVersion": current_version,
         }
@@ -554,6 +592,7 @@ def adjudicate_batch(db: Session, raw: Any, *, now: datetime | None = None) -> d
                     "learnerId": batch["learnerId"],
                     "applied": applied,
                     "duplicateItems": duplicates,
+                    "unresolvedSkillItems": unresolved,
                     "sessionId": batch["sessionId"],
                 }
             )
@@ -564,6 +603,7 @@ def adjudicate_batch(db: Session, raw: Any, *, now: datetime | None = None) -> d
             "applied": applied,
             "duplicateItems": duplicates,
             "unverifiableItems": result["unverifiableItems"],
+            "unresolvedSkillItems": unresolved,
             "items": per_item,
         }
     except IntakeRejected as exc:

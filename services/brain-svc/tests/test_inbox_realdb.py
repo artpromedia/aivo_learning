@@ -32,6 +32,7 @@ if DB_URL:
     from sqlalchemy import create_engine, text
     from sqlalchemy.orm import sessionmaker
 
+    from brain_svc.services import inbox as inbox_module
     from brain_svc.services.inbox import adjudicate_command
 
     engine = create_engine(DB_URL)
@@ -452,3 +453,107 @@ def test_session_fold_is_superseded_by_canonical_mastery_rows(rows):
     assert v2["result"]["canonicalMean"] == 0.7
     assert _brain(db, brain_id)["mastery_levels"]["math"] == 0.7
     assert _brain(db, brain_id)["state_seq"] == 2
+
+
+def test_ela_session_fold_is_superseded_by_canonical_reading_rows(rows):
+    """Review-2 P1: an ELA session folds under the family projection key
+    ``ela`` while mastery-svc keys its canonical rows ``reading``. With both
+    keys on the command the owner finds the canonical rows and supersedes the
+    fold, writing the canonical mean under the projection key the dashboard
+    reads; a legacy command without the canonical key is visibly ``no_rows``
+    (never a silent no-op that looks like a successful precedence check)."""
+    db, brain_id = rows["db"], rows["brain"]
+    for skill, p in (("reading.a", 0.8), ("reading.b", 0.6)):
+        db.execute(
+            text(
+                """INSERT INTO learner_skill_mastery (learner_id, tenant_id, skill_id, subject, p_mastery, theta)
+                   VALUES (:lid, :tid, :skill, 'reading', :p, 0)"""
+            ),
+            {"lid": rows["learner"], "tid": rows["tenant"], "skill": skill, "p": p},
+        )
+    db.commit()
+    fold = {
+        "commandType": "brain.mastery_projection.fold",
+        "idempotencyKey": "brain-cmd:mastery-fold:ela-1",
+        "tenantId": rows["tenant"],
+        "learnerId": rows["learner"],
+        "sourceService": "learning-svc",
+        "observedAt": "2026-03-01T10:00:00Z",
+        "payload": {
+            "subjectKey": "ela",
+            "canonicalSubjectKey": "reading",
+            "attempted": 4,
+            "correct": 4,
+            "source": "server_verified",
+        },
+    }
+    v = adjudicate_command(db, fold)
+    assert v["status"] == "superseded", v
+    assert v["result"]["projectionSource"] == "mastery_svc_canonical"
+    assert v["result"]["canonicalLookup"] == "found"
+    assert v["result"]["subjectKey"] == "ela"
+    assert v["result"]["canonicalSubjectKey"] == "reading"
+    assert v["result"]["canonicalMean"] == 0.7
+    b = _brain(db, brain_id)
+    assert b["mastery_levels"] == {"math": 40, "ela": 0.7}
+    assert b["state_seq"] == 1
+    # A pre-CC-08 producer that only knows the projection key: the lookup is
+    # recorded as no_rows and the fold applies as a session fold — visible in
+    # the ledger and to the reconciliation, never mistaken for precedence.
+    legacy = dict(
+        fold,
+        idempotencyKey="brain-cmd:mastery-fold:ela-legacy",
+        observedAt="2026-03-01T10:05:00Z",
+        payload={"subjectKey": "ela", "attempted": 4, "correct": 4, "source": "server_verified"},
+    )
+    v2 = adjudicate_command(db, legacy)
+    assert v2["status"] == "applied" and v2["result"]["projectionSource"] == "session_fold"
+    assert v2["result"]["canonicalLookup"] == "no_rows"
+    assert v2["result"]["canonicalSubjectKey"] == "ela"
+
+
+def test_canonical_lookup_failure_does_not_poison_the_locked_transaction(rows, monkeypatch):
+    """Review-2 P2 on a real Postgres: with the canonical SELECT failing
+    (table absent in a split topology), the fold must still be adjudicated and
+    recorded — the SAVEPOINT isolates the failure from the FOR UPDATE
+    transaction (without it the UPDATE raises InFailedSqlTransaction)."""
+    db, brain_id = rows["db"], rows["brain"]
+    monkeypatch.setattr(
+        inbox_module,
+        "_CANONICAL_MEAN_SQL",
+        "SELECT AVG(p_mastery) AS mean_p, COUNT(*) AS n FROM learner_skill_mastery_absent_table "
+        "WHERE learner_id = :lid AND subject = :subject",
+    )
+    v = adjudicate_command(
+        db,
+        {
+            "commandType": "brain.mastery_projection.fold",
+            "idempotencyKey": "brain-cmd:mastery-fold:lookup-failure",
+            "tenantId": rows["tenant"],
+            "learnerId": rows["learner"],
+            "sourceService": "learning-svc",
+            "observedAt": "2026-03-01T10:00:00Z",
+            "payload": {
+                "subjectKey": "math",
+                "canonicalSubjectKey": "math",
+                "attempted": 4,
+                "correct": 4,
+                "source": "server_verified",
+                "proposedSubjectAfter": 55.0,
+            },
+        },
+    )
+    assert v["status"] == "applied", v
+    assert v["result"]["canonicalLookup"] == "unavailable"
+    assert v["result"]["projectionSource"] == "session_fold"
+    b = _brain(db, brain_id)
+    assert b["mastery_levels"] == {"math": 55.0} and b["state_seq"] == 1
+    recorded = (
+        db.execute(
+            text("SELECT status, result FROM brain_state_commands WHERE idempotency_key = :k"),
+            {"k": "brain-cmd:mastery-fold:lookup-failure"},
+        )
+        .mappings()
+        .first()
+    )
+    assert recorded["status"] == "applied"

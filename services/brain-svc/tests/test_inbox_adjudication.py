@@ -18,10 +18,12 @@ import random
 import pytest
 
 from brain_svc.services.inbox import (
+    CANONICAL_LOOKUP_STATES,
     COMMAND_TYPES,
     MASTERY_FOLD_SOURCES,
     RECOMMENDATION_EFFECT_KINDS,
     CommandRejected,
+    _canonical_subject_mean,
     _validate_mastery_fold_payload,
     _validate_recommendation_effects,
     _validate_scaffold_payload,
@@ -217,6 +219,78 @@ def test_mastery_fold_accepts_only_server_verifiable_evidence_sources():
         assert "server-verifiable" in exc.value.detail
     with pytest.raises(CommandRejected):
         _validate_mastery_fold_payload(base)  # source missing entirely
+
+
+def test_mastery_fold_carries_both_subject_keys_and_defaults_the_canonical_one():
+    """Review-2 P1: the projection key (family vocabulary the dashboard reads)
+    and the canonical key (mastery-svc's learner_skill_mastery.subject) are
+    different key spaces; the fold carries both. A producer that omits the
+    canonical key gets the projection key (correct for math/science, and
+    visibly ``no_rows`` for the others rather than a silent mismatch)."""
+    base = {"subjectKey": "ela", "attempted": 3, "correct": 2, "source": "server_verified"}
+    both = _validate_mastery_fold_payload({**base, "canonicalSubjectKey": "reading"})
+    assert both["subjectKey"] == "ela" and both["canonicalSubjectKey"] == "reading"
+    defaulted = _validate_mastery_fold_payload(base)
+    assert defaulted["canonicalSubjectKey"] == "ela"
+    for bad in ("", 7, None, "x" * 65):
+        with pytest.raises(CommandRejected) as exc:
+            _validate_mastery_fold_payload({**base, "canonicalSubjectKey": bad})
+        assert exc.value.code == "INVALID_PAYLOAD"
+
+
+class _SavepointSession:
+    """Minimal SQLAlchemy-Session stand-in: records the SAVEPOINT protocol."""
+
+    def __init__(self, *, fail: bool, row: dict | None):
+        self.fail, self.row, self.events = fail, row, []
+
+    def begin_nested(self):
+        outer = self
+
+        class _Nested:
+            def __enter__(self_inner):
+                outer.events.append("savepoint")
+                return self_inner
+
+            def __exit__(self_inner, exc_type, exc, tb):
+                outer.events.append("rollback_to_savepoint" if exc_type else "release")
+                return False
+
+        return _Nested()
+
+    def execute(self, *_args, **_kwargs):
+        self.events.append("execute")
+        if self.fail:
+            raise RuntimeError('relation "learner_skill_mastery" does not exist')
+        row = self.row
+
+        class _Result:
+            def mappings(self_inner):
+                return self_inner
+
+            def first(self_inner):
+                return row
+
+        return _Result()
+
+
+def test_canonical_lookup_runs_in_a_savepoint_and_a_failing_select_is_a_closed_outcome():
+    """Review-2 P2: the precedence SELECT runs under the caller's FOR UPDATE
+    transaction. A failure must roll back to the SAVEPOINT (not the whole
+    transaction) and answer ``unavailable`` so the fold still lands, instead
+    of leaving Postgres in the aborted state where the next UPDATE raises
+    InFailedSqlTransaction (a 500 with no recorded verdict)."""
+    assert frozenset({"found", "no_rows", "unavailable"}) == CANONICAL_LOOKUP_STATES
+    failing = _SavepointSession(fail=True, row=None)
+    assert _canonical_subject_mean(failing, LEARNER, "reading") == (None, "unavailable")
+    assert failing.events == ["savepoint", "execute", "rollback_to_savepoint"]
+
+    found = _SavepointSession(fail=False, row={"mean_p": 0.70004, "n": 2})
+    assert _canonical_subject_mean(found, LEARNER, "reading") == (0.7, "found")
+    assert found.events == ["savepoint", "execute", "release"]
+
+    empty = _SavepointSession(fail=False, row={"mean_p": None, "n": 0})
+    assert _canonical_subject_mean(empty, LEARNER, "reading") == (None, "no_rows")
 
 
 def test_recommendation_effects_vocabulary_is_closed_and_mastery_nudge_is_bounded():

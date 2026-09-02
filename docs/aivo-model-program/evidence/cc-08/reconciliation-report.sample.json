@@ -1,12 +1,14 @@
 {
-  "reconciliationVersion": "cc-08-v1",
+  "reconciliationVersion": "cc-08-v2",
   "mode": "dry-run",
-  "generatedAtUtc": "2026-09-01T21:09:03.341Z",
+  "generatedAtUtc": "2026-09-01T23:32:59.356Z",
   "tolerancePct": 1,
   "checks": {
     "canonicalVsBrainProjection": {
       "canonicalSubjects": 2,
-      "compared": 2
+      "compared": 2,
+      "projectionKeysCompared": 2,
+      "ledgerKeyPairs": 0
     },
     "ledgerVsBrain": {
       "lastAppliedRows": 1,
@@ -23,12 +25,25 @@
       "kind": "canonical_vs_brain_projection",
       "learnerId": "<planted-uuid-1>",
       "subject": "math",
+      "projectionKey": "math",
       "canonicalPct": 70,
       "projectedPct": 20,
       "deltaPct": 50,
       "canonicalRows": 2,
       "explained": false,
-      "explanation": "projection diverges from the canonical mean with nothing in flight \u2014 run brain-svc projection sync (mastery-svc sync_brain_state_aggregate) for this subject"
+      "explanation": "projection mastery_levels[math] diverges from the canonical mean of subject math with nothing in flight — the next brain.mastery_projection.fold for this subject is superseded by the canonical mean; until then run mastery-svc sync_brain_state_aggregate for the subject"
+    },
+    {
+      "kind": "canonical_vs_brain_projection",
+      "learnerId": "<planted-uuid-2>",
+      "subject": "reading",
+      "projectionKey": "ela",
+      "canonicalPct": 70,
+      "projectedPct": 20,
+      "deltaPct": 50,
+      "canonicalRows": 2,
+      "explained": false,
+      "explanation": "projection mastery_levels[ela] diverges from the canonical mean of subject reading with nothing in flight — the next brain.mastery_projection.fold for this subject is superseded by the canonical mean; until then run mastery-svc sync_brain_state_aggregate for the subject"
     },
     {
       "kind": "owner_edit_since_last_command",
@@ -36,7 +51,7 @@
       "commandType": "brain.scaffold.apply_evidence",
       "field": "scaffoldLevels",
       "appliedStateSeq": "1",
-      "currentStateSeq": 2,
+      "currentStateSeq": 1,
       "explained": true,
       "explanation": "brain column moved after the last applied command (owner-side edit: parent amendment, master upgrade, canonical sync, or a superseding fold); the next command re-anchors its replay on the current value"
     },
@@ -45,21 +60,7 @@
       "audience": "brain-svc",
       "count": 1,
       "explained": false,
-      "explanation": "dead-lettered owner commands/batches never reached the owner \u2014 replayDeadLetters after fixing the cause"
-    },
-    {
-      "kind": "rejected_brain_commands",
-      "reasonCode": "INVALID_PAYLOAD",
-      "count": 1,
-      "explained": true,
-      "explanation": "owner refused these commands (auditable ledger rows); CROSS_TENANT_ID / INVALID_PAYLOAD from a producer are a producer bug to investigate"
-    },
-    {
-      "kind": "rejected_observation_batches",
-      "reasonCode": "CLIENT_MASTERY_REJECTED",
-      "count": 1,
-      "explained": true,
-      "explanation": "owner refused these batches (auditable); EVIDENCE_HASH_MISMATCH / CLIENT_MASTERY_REJECTED are tamper or client-mastery attempts"
+      "explanation": "dead-lettered owner commands/batches never reached the owner — replayDeadLetters after fixing the cause"
     }
   ],
   "counts": {
@@ -75,36 +76,19 @@
         "status": "applied",
         "reasonCode": null,
         "n": 1
-      },
-      {
-        "status": "rejected",
-        "reasonCode": "INVALID_PAYLOAD",
-        "n": 1
       }
     ],
-    "masteryObservationIntake": [
-      {
-        "status": "accepted",
-        "reasonCode": null,
-        "n": 1
-      },
-      {
-        "status": "rejected",
-        "reasonCode": "CLIENT_MASTERY_REJECTED",
-        "n": 1
-      }
-    ]
+    "masteryObservationIntake": []
   },
   "readOnlySession": true,
   "summary": {
-    "divergences": 5,
-    "unexplained": 2,
+    "divergences": 4,
+    "unexplained": 3,
     "byKind": {
-      "canonical_vs_brain_projection": 1,
+      "canonical_vs_brain_projection": 2,
       "owner_edit_since_last_command": 1,
-      "dead_lettered_owner_traffic": 1,
-      "rejected_brain_commands": 1,
-      "rejected_observation_batches": 1
+      "dead_lettered_owner_traffic": 1
     }
-  }
+  },
+  "$comment": "Sample DRY-RUN reconciliation on a throwaway migrated database with PLANTED divergence (review-2: adds an ELA learner whose canonical rows are keyed `reading` while the projection is keyed `ela`). No production data. Identifiers scrubbed."
 }

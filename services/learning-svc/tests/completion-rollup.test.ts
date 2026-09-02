@@ -254,6 +254,7 @@ test("proposeSessionMasteryToBrainState PROPOSES the fold to brain-svc and never
   assert.equal(envelope.commandType, "brain.mastery_projection.fold");
   assert.deepEqual(envelope.payload, {
     subjectKey: "math",
+    canonicalSubjectKey: "math",
     topic: "Fractions",
     correct: 4,
     attempted: 4,

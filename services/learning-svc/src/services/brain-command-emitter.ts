@@ -5,11 +5,22 @@
  * (the scaffold ladder fold in lesson-shell.ts and the session mastery fold
  * in completion-rollup.ts). brain-svc OWNS brain_states; learning-svc only
  * OBSERVES. Every brain mutation this service needs now travels as a typed
- * command through the transactional outbox (same database transaction as
- * the session state that produced the evidence) and brain-svc's inbox
- * adjudicates it: de-duplicated on the idempotency key, replayed in
- * observed order so duplicate / out-of-order deliveries converge, and
- * written with a monotonic `state_seq`.
+ * command through the outbox table (`adaptive_event_outbox`) and
+ * brain-svc's inbox adjudicates it: de-duplicated on the idempotency key,
+ * replayed in observed order so duplicate / out-of-order deliveries
+ * converge, and written with a monotonic `state_seq`.
+ *
+ * Atomicity, stated honestly: in learning-svc the enqueue is an IDEMPOTENT
+ * OUTBOX ENQUEUE ADJACENT TO the session write — separate statements on
+ * the same connection, NOT one database transaction (sessions.ts awaits
+ * the fold enqueue before its `lessonSessions` update; lesson-shell.ts
+ * enqueues the scaffold command after its plan-row update). A crash
+ * between the two leaves either a command with no COMPLETED row (harmless:
+ * the owner folds evidence that was genuinely observed) or a COMPLETED row
+ * with no command (the reconciliation report shows the projection gap and
+ * the next completion on the session replays under the same idempotency
+ * key). recommendation-svc is the one producer that enqueues inside the
+ * same transaction as its governed-profile revision.
  *
  * The payload carries EVIDENCE plus this service's proposal; the owner
  * recomputes with the same pure fold and its own computation wins.
@@ -117,6 +128,15 @@ export async function enqueueScaffoldEvidenceCommand(
  * rows for the subject, supersedes the fold with the canonical aggregate.
  * A source outside MASTERY_EVIDENCE_SOURCES is refused here (nothing is
  * enqueued) — client-claimed correctness has no path to the owner.
+ *
+ * Two subject keys travel on purpose: `subjectKey` is the PROJECTION key
+ * (`brain_states.mastery_levels[<family key>]` — the vocabulary the family
+ * dashboard reads: `math`, `ela`, `sel`, …) and `canonicalSubjectKey` is
+ * the key mastery-svc uses for `learner_skill_mastery.subject`
+ * (@aivo/scoring canonicalSubjectKey: `math`, `reading`, `social`, …). The
+ * owner writes the projection under the former and looks up canonical
+ * precedence under the latter, so an ELA session is superseded by the
+ * canonical `reading` rows instead of silently never matching.
  */
 export async function enqueueMasteryProjectionFoldCommand(
   db: OutboxDbLike,
@@ -125,6 +145,8 @@ export async function enqueueMasteryProjectionFoldCommand(
     learnerId: string;
     sessionId: string;
     subjectKey: string;
+    /** mastery-svc's subject key for the same session (defaults to subjectKey). */
+    canonicalSubjectKey?: string;
     topic?: string;
     correct: number;
     attempted: number;
@@ -151,6 +173,7 @@ export async function enqueueMasteryProjectionFoldCommand(
     observedAt: input.observedAt,
     payload: {
       subjectKey: input.subjectKey,
+      canonicalSubjectKey: input.canonicalSubjectKey ?? input.subjectKey,
       ...(input.topic ? { topic: input.topic } : {}),
       correct: Math.floor(input.correct),
       attempted: Math.floor(input.attempted),

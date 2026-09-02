@@ -13,8 +13,11 @@
  * right numbers and is UNEXPLAINED when nothing is in flight but EXPLAINED
  * when an owner command is pending; an owner-side edit after the last
  * applied command is reported as explained; dead-lettered owner traffic is
- * unexplained; and the run mutates NOTHING (row counts + content digests are
- * identical before and after, and the session is read-only).
+ * unexplained; an ELA learner whose canonical rows are keyed `reading` while
+ * the projection is keyed `ela` (two key spaces — review-2 P1) is compared
+ * under the projection key and flagged, never reported as "absent"; and the
+ * run mutates NOTHING (row counts + content digests are identical before and
+ * after, and the session is read-only).
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -47,6 +50,8 @@ test("dry-run reconciliation reports planted divergence and mutates nothing", { 
   const parent = randomUUID();
   const learner = randomUUID();
   const brainId = randomUUID();
+  const elaLearner = randomUUID();
+  const elaBrainId = randomUUID();
   try {
     await admin`INSERT INTO tenants (id, name, type) VALUES (${tenant}, 'cc08-reconcile', 'B2C_FAMILY')`;
     await admin`INSERT INTO users (id, name, role, email) VALUES (${parent}, 'Reconcile Parent', 'PARENT', ${`reconcile-${parent.slice(0, 8)}@test.local`})`;
@@ -61,6 +66,16 @@ test("dry-run reconciliation reports planted divergence and mutates nothing", { 
     await admin`INSERT INTO brain_state_commands (tenant_id, learner_id, command_type, idempotency_key, source_service, observed_at, payload, status, result, applied_brain_state_id, applied_state_seq, adjudicated_at)
                 VALUES (${tenant}, ${learner}, 'brain.scaffold.apply_evidence', ${`brain-cmd:scaffold:${randomUUID()}`}, 'learning-svc', now(), '{}'::jsonb, 'applied',
                         ${admin.json({ after: { scaffoldLevels: { s1: { level: 1, streak: 0, updatedAt: "x" } } }, baseline: { scaffoldLevels: {} } })}, ${brainId}, 1, now())`;
+    // PLANTED (review-2 P1): an ELA learner — canonical rows under mastery-svc's key
+    // `reading` (mean 70%), projection under the family key `ela` (20%), NO `reading`
+    // key on the brain row at all. The old comparison found no projection and reported
+    // "absent (explained)"; it must be compared under `ela` and flagged.
+    await admin`INSERT INTO learners (id, tenant_id, user_id, parent_id, name) VALUES (${elaLearner}, ${tenant}, ${parent}, ${parent}, 'Reconcile ELA Learner')`;
+    await admin`INSERT INTO brain_states (id, tenant_id, learner_id, mastery_levels, scaffold_levels, approval_status, version, state_seq)
+                VALUES (${elaBrainId}, ${tenant}, ${elaLearner}, ${admin.json({ ela: 20 })}, ${admin.json({})}, 'approved', 1, 0)`;
+    for (const [skill, p] of [["reading.a", 0.8], ["reading.b", 0.6]]) {
+      await admin`INSERT INTO learner_skill_mastery (learner_id, tenant_id, skill_id, subject, p_mastery, theta) VALUES (${elaLearner}, ${tenant}, ${skill}, 'reading', ${p}, 0)`;
+    }
     // PLANTED: a dead-lettered owner command.
     await admin`INSERT INTO adaptive_event_outbox (tenant_id, learner_id, event_type, payload, source_service, audience, target_path, idempotency_key, status)
                 VALUES (${tenant}, ${learner}, 'owner.command', '{}'::jsonb, 'learning-svc', 'brain-svc', '/api/brain/inbox/commands', ${`brain-cmd:dead:${randomUUID()}`}, 'dead_letter')`;
@@ -84,13 +99,25 @@ test("dry-run reconciliation reports planted divergence and mutates nothing", { 
     assert.equal(gap.projectedPct, 20);
     assert.equal(gap.explained, false, "nothing in flight → unexplained");
 
+    assert.equal(gap.projectionKey, "math");
+
+    const elaGap = report.divergences.find((d) => d.kind === "canonical_vs_brain_projection" && d.learnerId === elaLearner);
+    assert.ok(elaGap, "ELA projection must be compared under the family key, not reported absent");
+    assert.equal(elaGap.subject, "reading");
+    assert.equal(elaGap.projectionKey, "ela");
+    assert.equal(elaGap.canonicalPct, 70);
+    assert.equal(elaGap.projectedPct, 20);
+    assert.equal(elaGap.explained, false);
+    assert.equal(report.reconciliationVersion, "cc-08-v2");
+    assert.ok(report.checks.canonicalVsBrainProjection.projectionKeysCompared >= 2);
+
     const edit = report.divergences.find((d) => d.kind === "owner_edit_since_last_command" && d.learnerId === learner);
     assert.ok(edit);
     assert.equal(edit.explained, true);
 
     const dead = report.divergences.find((d) => d.kind === "dead_lettered_owner_traffic" && d.audience === "brain-svc");
     assert.ok(dead && dead.explained === false);
-    assert.ok(report.summary.unexplained >= 2);
+    assert.ok(report.summary.unexplained >= 3);
 
     // Now a pending owner command for the learner EXPLAINS the projection gap.
     await admin`INSERT INTO adaptive_event_outbox (tenant_id, learner_id, event_type, payload, source_service, audience, target_path, idempotency_key, status)
@@ -113,11 +140,11 @@ test("dry-run reconciliation reports planted divergence and mutates nothing", { 
       await ro3.end({ timeout: 5 });
     }
   } finally {
-    await admin`DELETE FROM adaptive_event_outbox WHERE learner_id = ${learner}`;
-    await admin`DELETE FROM brain_state_commands WHERE learner_id = ${learner}`;
-    await admin`DELETE FROM learner_skill_mastery WHERE learner_id = ${learner}`;
-    await admin`DELETE FROM brain_states WHERE learner_id = ${learner}`;
-    await admin`DELETE FROM learners WHERE id = ${learner}`;
+    await admin`DELETE FROM adaptive_event_outbox WHERE learner_id IN (${learner}, ${elaLearner})`;
+    await admin`DELETE FROM brain_state_commands WHERE learner_id IN (${learner}, ${elaLearner})`;
+    await admin`DELETE FROM learner_skill_mastery WHERE learner_id IN (${learner}, ${elaLearner})`;
+    await admin`DELETE FROM brain_states WHERE learner_id IN (${learner}, ${elaLearner})`;
+    await admin`DELETE FROM learners WHERE id IN (${learner}, ${elaLearner})`;
     await admin`DELETE FROM users WHERE id = ${parent}`;
     await admin`DELETE FROM tenants WHERE id = ${tenant}`;
     await admin.end({ timeout: 5 });
