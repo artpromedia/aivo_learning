@@ -33,11 +33,11 @@
     "name": "No licence/API/SDK terms located (GOV.UK search API queries 'content store' and 'content store artificial intelligence education' returned no terms page)",
     "url": "https://www.gov.uk/government/news/edtech-and-ai-companies-invited-to-help-build-safe-ai-tutoring-tools-for-disadvantaged-pupils",
     "snapshot": {
-      "sha256": "3ab3adf470cd351f60820eda7fda139f8ecfa2c8d37308c429c1c4c88b39d90a",
+      "sha256": "605cb86d15e14130e00846af45f099fade8ffcba9e70a8e2e1a665c5ef957a7b",
       "retrievedAtUtc": "2026-09-01T22:33:11Z",
       "evidenceObjectRef": {
-        "uri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-ai-tutoring-2026",
-        "sha256": "3ab3adf470cd351f60820eda7fda139f8ecfa2c8d37308c429c1c4c88b39d90a"
+        "uri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-ai-tutoring-2026-text",
+        "sha256": "605cb86d15e14130e00846af45f099fade8ffcba9e70a8e2e1a665c5ef957a7b"
       }
     },
     "commercialUse": "unclear",
@@ -50,7 +50,7 @@
     "robotsOrApiTerms": {
       "status": "unclear",
       "url": "https://www.gov.uk/government/news/edtech-and-ai-companies-invited-to-help-build-safe-ai-tutoring-tools-for-disadvantaged-pupils",
-      "note": "Access is described as 'exploratory access to a library of publicly available, high-quality materials to support testing, evaluation, and development activities' (GOV.UK, 16 April 2026); no API/SDK terms, rate limits or item-level exclusion list were located. The 2024/2025 releases describe pooling 'curriculum guidance, lesson plans and anonymised pupil work/assessments' — anonymised pupil work implies child-data handling terms that must be captured before any access."
+      "note": "Access is described as 'exploratory access to a library of publicly available, high-quality materials to support testing, evaluation, and development activities' (GOV.UK, 16 April 2026); no API/SDK terms, rate limits or item-level exclusion list were located. The 2024/2025 releases describe pooling 'curriculum guidance, lesson plans and anonymised pupil work/assessments' — anonymised pupil work implies child-data handling terms that must be captured before any access. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01) — the verification key is the normalised-text-v1 digest 605cb86d15e14130e00846af45f099fade8ffcba9e70a8e2e1a665c5ef957a7b (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/govuk-news-ai-tutoring-2026-text). licence.snapshot.sha256 is the normalised-text-v1 digest of 'govuk-news-ai-tutoring-2026' (raw page digest volatile: 3ab3adf470cd351f60820eda7fda139f8ecfa2c8d37308c429c1c4c88b39d90a); retrievalEvidence keeps the raw digest."
     }
   },
   "privacy": {
@@ -66,8 +66,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1",
-    "extractedAtUtc": "2026-09-01T22:52:19Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

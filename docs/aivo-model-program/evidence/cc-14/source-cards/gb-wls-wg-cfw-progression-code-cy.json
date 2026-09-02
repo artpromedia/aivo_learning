@@ -54,7 +54,7 @@
       "status": "does_not_apply",
       "url": "https://www.gov.wales/robots.txt",
       "snapshotSha256": "15accedec0b1f6a48a857c97868bb6c9f75cd43de72e7bd3b140a465f14a3f1a",
-      "note": "llyw.cymru copyright statement licenses website information under the Open Government Licence (Cymraeg v3 link). Retrieval evidence is the HTML page; the Welsh PDF attachment was not retrieved. termsEffectiveFrom omitted (was 2021-11-15, a page/edition date): the llyw.cymru publication page carries no OGL footer (site copyright statement is a separate, undated page); the PDF was not retrieved. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+      "note": "llyw.cymru copyright statement licenses website information under the Open Government Licence (Cymraeg v3 link). Retrieval evidence is the HTML page; the Welsh PDF attachment was not retrieved. termsEffectiveFrom omitted (was 2021-11-15, a page/edition date): the llyw.cymru publication page carries no OGL footer (site copyright statement is a separate, undated page); the PDF was not retrieved. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (re-fetch llywcymru-progression-code-refetch-r3 on 2026-09-02: HTTP 200, 22999 bytes (recorded 23000), different raw sha256; normalised-text-v1 digest identical (1531 UTF-8 bytes)) — the verification key is the normalised-text-v1 digest dd0b101f3d61a3395088f2b74b2d90997cdd7cffe9d5bbf223374ab84d670bd8 (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/llywcymru-progression-code-text)."
     }
   },
   "privacy": {
@@ -74,8 +74,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

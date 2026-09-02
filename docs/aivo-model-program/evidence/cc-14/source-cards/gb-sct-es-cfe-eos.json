@@ -53,7 +53,7 @@
     "robotsOrApiTerms": {
       "status": "unclear",
       "url": "https://education.gov.scot/robots.txt",
-      "note": "education.gov.scot/robots.txt answered HTTP 500 with an empty body at retrieval (2026-09-01); crawl permissions cannot be established until it resolves. Single-page terms fetches only were performed. termsEffectiveFrom omitted (was 2017-01-01, a page/edition date): education.gov.scot pages carry no OGL footer; the site terms of use say only '© Crown copyright 2022' (year). termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+      "note": "education.gov.scot/robots.txt answered HTTP 500 with an empty body at retrieval (2026-09-01); crawl permissions cannot be established until it resolves. Single-page terms fetches only were performed. termsEffectiveFrom omitted (was 2017-01-01, a page/edition date): education.gov.scot pages carry no OGL footer; the site terms of use say only '© Crown copyright 2022' (year). termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (re-fetch es-eos2-refetch-r3 on 2026-09-02: HTTP 200, 84526 bytes (recorded 84524), different raw sha256; normalised-text-v1 digest identical (11330 UTF-8 bytes)) — the verification key is the normalised-text-v1 digest 41d2b008a310c5ed279525766d92baab00dcda69db612dcac5e623b0b130b6c1 (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/es-eos2-text)."
     }
   },
   "privacy": {
@@ -73,8 +73,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

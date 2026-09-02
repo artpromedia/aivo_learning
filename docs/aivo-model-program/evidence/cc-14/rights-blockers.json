@@ -12,30 +12,32 @@
         "third_party.unresolved"
       ],
       "blocker": "DESCENDANTS_UNRESOLVED+HUMAN_APPROVAL_PENDING",
-      "detail": "Collection-level OGL v3 footer verified, but 15 of 17 known descendant cards are HOLD (14 of 16 PDF attachments unverified); per TRAINING_SOURCE_CARD.md §3 a collection is eligible only when every known descendant is eligible or excluded by id, so the collection is HOLD (third_party.unresolved naming the descendants). OGL text does not name model training; legal must confirm 'adapt … exploit commercially … include in your own product or application' covers it.",
-      "exactGrantNeeded": "(1) Each of the 15 unverified descendant page cards decided (per-attachment cards with in-document notice checks) or listed by id in excludedSourceIds on the collection's rights record; (2) then a two-person TRAINING_CANDIDATE decision by authorised rights reviewers (CC-11 §4) on the OGL v3 evidence; no external grant needed unless legal requires DfE confirmation that OGL covers generative-model training of Crown-copyright PoS text.",
+      "detail": "Collection-level OGL v3 footer verified, but all 17 known descendant cards are HOLD (15: 14 of 16 PDF attachments unverified; 2: retrieved PDFs whose governing OGL version is unconfirmed — round 3); per TRAINING_SOURCE_CARD.md §3 a collection is eligible only when every known descendant is eligible or excluded by id, so the collection is HOLD (third_party.unresolved naming the descendants). OGL text does not name model training; legal must confirm 'adapt … exploit commercially … include in your own product or application' covers it.",
+      "exactGrantNeeded": "(1) Each of the 17 descendant cards decided (15 unverified page cards; 2 PDFs after legal confirms the OGL version) (per-attachment cards with in-document notice checks) or listed by id in excludedSourceIds on the collection's rights record; (2) then a two-person TRAINING_CANDIDATE decision by authorised rights reviewers (CC-11 §4) on the OGL v3 evidence; no external grant needed unless legal requires DfE confirmation that OGL covers generative-model training of Crown-copyright PoS text.",
       "authorityContactChannelType": "Public-sector information licensing team (The National Archives PSI mailbox / DfE publications contact) — organisational channel, not recorded here"
     },
     "gb-eng-dfe-nc-2014-maths-ks1-2-pdf": {
-      "suggestedClassification": "TRAINING_CANDIDATE",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
       "issues": [
         "licence.attribution_required",
+        "licence.model_training_unclear",
         "third_party.excluded"
       ],
-      "blocker": "HUMAN_APPROVAL_PENDING+PARENT_COLLECTION_HOLD+OGL_VERSION_UNCONFIRMED",
-      "detail": "In-document notice '© Crown copyright 2013 … under the terms of the Open Government Licence' (version unspecified; links the unversioned URL, which resolved to v3 on 2026-09-02 with bytes identical to the v3 snapshot; OGL v2 page sha256 f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be fetched for the reviewers — v2 and v3 both permit commercial exploitation and adaptation, and v3 says a previous version's terms continue to apply; neither fetched page prints an issue date). Parent gb-eng-dfe-nc-2014 is HOLD, and the manifest gate requires every ancestor to be live-eligible. OGL text does not name model training.",
-      "exactGrantNeeded": "Legal confirmation of the governing OGL version (v2 vs v3) for a 2013 notice with an unversioned link; the parent collection decided with the unverified page cards excluded by id (or this PDF re-carded as a root card); then a two-person TRAINING_CANDIDATE decision (CC-11 §4). No external grant needed unless legal requires DfE confirmation that OGL covers generative-model training.",
+      "blocker": "OGL_VERSION_UNCONFIRMED+PARENT_COLLECTION_HOLD+HUMAN_APPROVAL_PENDING",
+      "detail": "In-document notice '© Crown copyright 2013 … under the terms of the Open Government Licence' names no version and links the unversioned URL (resolved to v3 on 2026-09-02 with bytes identical to the v3 snapshot; OGL v2 page sha256 f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be fetched for the reviewers — v2 and v3 both permit commercial exploitation and adaptation; neither fetched page prints an issue date). Round 3: the governing version is a missing fact, so licence.modelTraining is recorded 'unclear' and the suggestion is HOLD_RIGHTS_UNCLEAR (was TRAINING_CANDIDATE) — the card no longer asserts v3; identifier OGL-UK-3.0 is retained only because the CC-11 enum has no OGL-UK-2.0. Parent gb-eng-dfe-nc-2014 is HOLD, and the manifest gate requires every ancestor to be live-eligible. OGL text does not name model training.",
+      "exactGrantNeeded": "Legal confirmation of the governing OGL version (v2 vs v3) for a 2013 notice with an unversioned link, recorded as a new evidence revision (modelTraining may then be re-stated from that version's text); the parent collection decided with the unverified page cards excluded by id (or this PDF re-carded as a root card); then a two-person TRAINING_CANDIDATE decision (CC-11 §4). No external grant needed unless legal requires DfE confirmation that OGL covers generative-model training.",
       "authorityContactChannelType": "Public-sector information licensing team (The National Archives PSI mailbox / DfE publications contact) — organisational channel, not recorded here"
     },
     "gb-eng-dfe-nc-2014-science-ks1-2-pdf": {
-      "suggestedClassification": "TRAINING_CANDIDATE",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
       "issues": [
         "licence.attribution_required",
+        "licence.model_training_unclear",
         "third_party.excluded"
       ],
-      "blocker": "HUMAN_APPROVAL_PENDING+PARENT_COLLECTION_HOLD+OGL_VERSION_UNCONFIRMED",
-      "detail": "In-document notice '© Crown copyright 2013 … under the terms of the Open Government Licence' (version unspecified; links the unversioned URL, which resolved to v3 on 2026-09-02 with bytes identical to the v3 snapshot; OGL v2 page sha256 f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be fetched for the reviewers — v2 and v3 both permit commercial exploitation and adaptation, and v3 says a previous version's terms continue to apply; neither fetched page prints an issue date). Parent gb-eng-dfe-nc-2014 is HOLD, and the manifest gate requires every ancestor to be live-eligible. OGL text does not name model training.",
-      "exactGrantNeeded": "Legal confirmation of the governing OGL version (v2 vs v3) for a 2013 notice with an unversioned link; the parent collection decided with the unverified page cards excluded by id (or this PDF re-carded as a root card); then a two-person TRAINING_CANDIDATE decision (CC-11 §4). No external grant needed unless legal requires DfE confirmation that OGL covers generative-model training.",
+      "blocker": "OGL_VERSION_UNCONFIRMED+PARENT_COLLECTION_HOLD+HUMAN_APPROVAL_PENDING",
+      "detail": "In-document notice '© Crown copyright 2013 … under the terms of the Open Government Licence' names no version and links the unversioned URL (resolved to v3 on 2026-09-02 with bytes identical to the v3 snapshot; OGL v2 page sha256 f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be fetched for the reviewers — v2 and v3 both permit commercial exploitation and adaptation; neither fetched page prints an issue date). Round 3: the governing version is a missing fact, so licence.modelTraining is recorded 'unclear' and the suggestion is HOLD_RIGHTS_UNCLEAR (was TRAINING_CANDIDATE) — the card no longer asserts v3; identifier OGL-UK-3.0 is retained only because the CC-11 enum has no OGL-UK-2.0. Parent gb-eng-dfe-nc-2014 is HOLD, and the manifest gate requires every ancestor to be live-eligible. OGL text does not name model training.",
+      "exactGrantNeeded": "Legal confirmation of the governing OGL version (v2 vs v3) for a 2013 notice with an unversioned link, recorded as a new evidence revision (modelTraining may then be re-stated from that version's text); the parent collection decided with the unverified page cards excluded by id (or this PDF re-carded as a root card); then a two-person TRAINING_CANDIDATE decision (CC-11 §4). No external grant needed unless legal requires DfE confirmation that OGL covers generative-model training.",
       "authorityContactChannelType": "Public-sector information licensing team (The National Archives PSI mailbox / DfE publications contact) — organisational channel, not recorded here"
     },
     "gb-eng-dfe-nc-2014-framework-ks1-4": {
@@ -377,16 +379,17 @@
       "issues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
-      "blocker": "WEBSITE_TERMS_PROHIBIT_COMMERCIAL_USE (REJECTED absent grant)",
-      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a), designated as the licence by the Hwb copyright statement: 'You must not to use our Website for any commercial or business purposes' [sic]; 'The content on our Website is provided for educational purposes only'; 'interactive educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. commercialUse = prohibited → suggested REJECTED.",
-      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede the Hwb T&Cs prohibition on commercial or business use for the named editions; without it the cards stay REJECTED (a grant is a new evidence revision).",
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
       "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
     },
     "gb-wls-hwb-cfw-guidance-cy": {
@@ -394,16 +397,17 @@
       "issues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
-      "blocker": "WEBSITE_TERMS_PROHIBIT_COMMERCIAL_USE (REJECTED absent grant)",
-      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a), designated as the licence by the Hwb copyright statement: 'You must not to use our Website for any commercial or business purposes' [sic]; 'The content on our Website is provided for educational purposes only'; 'interactive educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. commercialUse = prohibited → suggested REJECTED.",
-      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede the Hwb T&Cs prohibition on commercial or business use for the named editions; without it the cards stay REJECTED (a grant is a new evidence revision).",
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
       "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
     },
     "gb-wls-hwb-cfw-maths-numeracy-en": {
@@ -411,16 +415,17 @@
       "issues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
-      "blocker": "WEBSITE_TERMS_PROHIBIT_COMMERCIAL_USE (REJECTED absent grant)",
-      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a), designated as the licence by the Hwb copyright statement: 'You must not to use our Website for any commercial or business purposes' [sic]; 'The content on our Website is provided for educational purposes only'; 'interactive educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. commercialUse = prohibited → suggested REJECTED.",
-      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede the Hwb T&Cs prohibition on commercial or business use for the named editions; without it the cards stay REJECTED (a grant is a new evidence revision).",
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
       "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
     },
     "gb-wls-hwb-cfw-maths-numeracy-cy": {
@@ -428,16 +433,17 @@
       "issues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
-      "blocker": "WEBSITE_TERMS_PROHIBIT_COMMERCIAL_USE (REJECTED absent grant)",
-      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a), designated as the licence by the Hwb copyright statement: 'You must not to use our Website for any commercial or business purposes' [sic]; 'The content on our Website is provided for educational purposes only'; 'interactive educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. commercialUse = prohibited → suggested REJECTED.",
-      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede the Hwb T&Cs prohibition on commercial or business use for the named editions; without it the cards stay REJECTED (a grant is a new evidence revision).",
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
       "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
     },
     "gb-wls-hwb-cfw-languages-literacy-communication-en": {
@@ -445,16 +451,17 @@
       "issues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
-      "blocker": "WEBSITE_TERMS_PROHIBIT_COMMERCIAL_USE (REJECTED absent grant)",
-      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a), designated as the licence by the Hwb copyright statement: 'You must not to use our Website for any commercial or business purposes' [sic]; 'The content on our Website is provided for educational purposes only'; 'interactive educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. commercialUse = prohibited → suggested REJECTED.",
-      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede the Hwb T&Cs prohibition on commercial or business use for the named editions; without it the cards stay REJECTED (a grant is a new evidence revision).",
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
       "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
     },
     "gb-wls-hwb-cfw-languages-literacy-communication-cy": {
@@ -462,16 +469,17 @@
       "issues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
-      "blocker": "WEBSITE_TERMS_PROHIBIT_COMMERCIAL_USE (REJECTED absent grant)",
-      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a), designated as the licence by the Hwb copyright statement: 'You must not to use our Website for any commercial or business purposes' [sic]; 'The content on our Website is provided for educational purposes only'; 'interactive educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. commercialUse = prohibited → suggested REJECTED.",
-      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede the Hwb T&Cs prohibition on commercial or business use for the named editions; without it the cards stay REJECTED (a grant is a new evidence revision).",
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
       "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
     },
     "gb-wls-wg-cfw-statements-of-what-matters-code-en": {
@@ -700,6 +708,15 @@
       "2 DfE PDF cards: OGL version ambiguity + parent-collection dependency recorded",
       "oak-curriculum-api: usage-data statement attributed to the API overview page; T&Cs monitoring/audit clause quoted",
       "10 cards: termsEffectiveFrom omitted (no dated licence notice) → terms.no_effective_from"
+    ]
+  },
+  "reviewRound3": {
+    "date": "2026-09-02T01:52:35Z",
+    "changes": [
+      "6 Hwb cards: T&Cs clause 'No text or data mining, or web scraping' recorded verbatim; robotsOrApiTerms = applies (T&Cs URL, sha256 685005…), modelTraining = prohibited; blocker WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE; grant must include a written TDM/scraping exemption; no further Hwb retrieval",
+      "2 DfE PDF cards: modelTraining 'unclear' (governing OGL version not established) → HOLD_RIGHTS_UNCLEAR (were TRAINING_CANDIDATE); OGL-UK-2.0 missing from the CC-11 identifier enum reported",
+      "gb-eng-dfe-nc-2014: all 17 descendants now HOLD",
+      "counts: {\"HOLD_RIGHTS_UNCLEAR\": 41, \"REJECTED\": 7}"
     ]
   }
 }

@@ -51,7 +51,7 @@
       "status": "does_not_apply",
       "url": "https://www.thenational.academy/robots.txt",
       "snapshotSha256": "c3d6dce0ec49e88cd5603c79e3a57da8345ffbb9920e8f2aa49f1b7217932b65",
-      "note": "Operative statement (Oak T&Cs, updated 20 Aug 2026; page is dynamic markup — raw sha256 d91d8fa27d4533184ec8b5b00929ef9414eb937f9e16a039716ed693f8bcbeb2 on 2026-09-01, different raw digests at the same length on 2026-09-02; normalised verbatim-text digest 7bd0176fccc235d42e6577f0780bfcf086fd96c99255c181706ffab43b619a41 identical across three fetches, see retrieval-log.json derivedTextSnapshot): 'Lesson content published after 1st September 2022 … is made available to use under an Open Government Licence (OGL) v3.0, except where otherwise stated.' Some rightsholder-licensed lessons are sign-in gated and 'always available for teachers to use for non-commercial educational purposes in the UK'; for all other uses the marked licence or rightsholder governs. termsEffectiveFrom = 2022-09-01, the boundary the T&Cs themselves define for OGL-licensed content. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+      "note": "Operative statement (Oak T&Cs, updated 20 Aug 2026; page is dynamic markup — raw sha256 d91d8fa27d4533184ec8b5b00929ef9414eb937f9e16a039716ed693f8bcbeb2 on 2026-09-01, different raw digests at the same length on 2026-09-02; normalised verbatim-text digest 7bd0176fccc235d42e6577f0780bfcf086fd96c99255c181706ffab43b619a41 identical across three fetches, see retrieval-log.json derivedTextSnapshot): 'Lesson content published after 1st September 2022 … is made available to use under an Open Government Licence (OGL) v3.0, except where otherwise stated.' Some rightsholder-licensed lessons are sign-in gated and 'always available for teachers to use for non-commercial educational purposes in the UK'; for all other uses the marked licence or rightsholder governs. termsEffectiveFrom = 2022-09-01, the boundary the T&Cs themselves define for OGL-licensed content. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01) — the verification key is the normalised-text-v1 digest ec1b2af5ef8ee6ba8b08e9e2e8e3b0d3ed67864467c9e8993cd4d940de35b775 (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/oak-home-text)."
     },
     "termsEffectiveFrom": "2022-09-01"
   },
@@ -82,8 +82,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

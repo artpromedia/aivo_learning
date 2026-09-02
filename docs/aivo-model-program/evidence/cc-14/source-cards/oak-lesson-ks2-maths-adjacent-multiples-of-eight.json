@@ -54,7 +54,7 @@
       "status": "does_not_apply",
       "url": "https://www.thenational.academy/robots.txt",
       "snapshotSha256": "c3d6dce0ec49e88cd5603c79e3a57da8345ffbb9920e8f2aa49f1b7217932b65",
-      "note": "thenational.academy robots.txt disallows /api and /_next/image only; lesson pages allowed. In-page notice: 'This content is © Oak National Academy Limited (2025), licensed on Open Government Licence version 3.0' (year only). termsEffectiveFrom = 2022-09-01, the boundary the Oak T&Cs define for OGL-licensed content (lesson page is dynamic markup; raw digest not expected to be reproducible — see retrieval-log.json volatile flag). termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+      "note": "thenational.academy robots.txt disallows /api and /_next/image only; lesson pages allowed. In-page notice: 'This content is © Oak National Academy Limited (2025), licensed on Open Government Licence version 3.0' (year only). termsEffectiveFrom = 2022-09-01, the boundary the Oak T&Cs define for OGL-licensed content (lesson page is dynamic markup; raw digest not expected to be reproducible — see retrieval-log.json volatile flag). termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01) — the verification key is the normalised-text-v1 digest b6c261a7e17f19185a66d5a3c51f70c8ffe568e70a10603126ae54fbb10e3bd9 (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/oak-lesson-ks2-maths-text)."
     },
     "termsEffectiveFrom": "2022-09-01"
   },
@@ -75,8 +75,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

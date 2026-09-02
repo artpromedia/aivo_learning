@@ -1,8 +1,8 @@
 {
   "cards": [
     {
-      "cardDigest": "sha256:5ae63036027b7e5ad6d7098d0c40adebb932b67ad5ede8039519b4f082f6c7ca",
-      "evidenceDigest": "sha256:2a4466cc43e708406d5e95a3424e8482ad1b035c6290a9063a88f87adc478728",
+      "cardDigest": "sha256:8587c5d005eb551daaf5753d8e8b73ef4140692f93bd05b5b7484d9794d4de95",
+      "evidenceDigest": "sha256:a762ea906786914b69d65fed7dd4f3e2d8ca235b21edad0809053fdbe173fbd3",
       "evidenceIssues": [
         "licence.ambiguous",
         "licence.commercial_unclear",
@@ -23,7 +23,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:2f4cd283d9af8d2be64b91e529bfbbdddad579bd42b0e361810901a6a8467d4b",
+      "cardDigest": "sha256:b30198b33b90bf7147ec28ceccdb289821121a2adbdac5edca87bb8b7865c8d1",
       "evidenceDigest": "sha256:2f62679b58e83cfa17eada2a8cf59b6c0e65a075d9b01ca36e4f987a37b9020e",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -37,7 +37,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:b873928e5d469a200bd00a5d16fafbb1af6cfa9fd2fcd55ef50393b86ffbe48f",
+      "cardDigest": "sha256:8927dab89a35c834e3eb3fee43a7c9ab2515e06ad74d8f594e8a847faf1d7a88",
       "evidenceDigest": "sha256:72b0b457b0dc89d81104c921e56b28c824475b537b77ed27bf74619e9dca6bc4",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -51,7 +51,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:346e14cf62044e5ce6f7b6047fa6f5238ebd52e016c7772ebc7ae26cc0d9d75e",
+      "cardDigest": "sha256:4ec2a11e5eab76f69fb09d4a6dc271adab8b30b2cea924f8617ebd6a1cc2a438",
       "evidenceDigest": "sha256:0d1a1c9335f539dc7b16ec650879454cc50667c2238aa44245b158db11911a3a",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -65,7 +65,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:735c5d6071bbc188d6f0e61d30f17e05370c2c91df7e800ac2a73080d8d8e0bb",
+      "cardDigest": "sha256:9bcd2b25983a3ca5292cfea5b36fc604be864a377abc15543861461cfb7fe9fe",
       "evidenceDigest": "sha256:3d89c7e27f5d94984a5d698167054e79f8a66b15928d63eda7c47b034ceeb1b7",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -79,7 +79,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:d7483fe1eb15f2676224d718a57b8f95ffeca00df689f12a302274aa1aefbe72",
+      "cardDigest": "sha256:3bbfe7d78d504f410ac8c552acb83e11a70b0d06dbe39d485ba1136aa685d2fd",
       "evidenceDigest": "sha256:e1aa57ddd2a6189288838ad6711de044f762f595e302e4377a4a95c8a497da9b",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -93,7 +93,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:6b4dfa043c3a6ceb0e81247725b70aca32e2c499dfc7789fad37a7b8bbfc3417",
+      "cardDigest": "sha256:8d40e8f472616ef0d65b6d3e0b620f3f5043568688ed92953a9657f052fd1c3a",
       "evidenceDigest": "sha256:3702dfe8ded10e87af1a18341d3ccc5a8f31183e24ed7dbaf353e45cbff0cc2d",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -107,7 +107,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:78e16db30268d2fabcd43394ba048badb47682a307deb9604da711abaff9317f",
+      "cardDigest": "sha256:d0f8212cd2619419a3e036ab022f9db248056844a6ddc6e20f50d5c6c84d1eba",
       "evidenceDigest": "sha256:819a1b6b82957193b3e5340e4930cb3ba25f876364fa3d1dfc11cbe523785228",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -121,7 +121,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:ac924a807f673bd3e0e7c403ae3319e3612d589b1eec271735f5cac44a18bb85",
+      "cardDigest": "sha256:cedcb89623d86a1cbc8477c6191054322769ed023a1115dab9ec288644e795e0",
       "evidenceDigest": "sha256:13d3149de927cadec49fc93ef49ae542b5c42a8c92a5bd3d9dbc7c3eca14c5c7",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -135,7 +135,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:6114f0b9dd6ebb49d80a1f92a9d001765d6a87c9b4839dd9541bb814c8edffa8",
+      "cardDigest": "sha256:d6f46885e04991099ce7b79e5c02525ed7a9a622b8a69cab46725e0bceff4ffc",
       "evidenceDigest": "sha256:4edc038c20d2bbf13bd86a8603151d223828ce118c7dbff3ee16de364d09a8ec",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -149,7 +149,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:c8a935a2cc5dfe7a9ebc4fdc2d74ad8d5c373d92dcd74fa080266121fb3ddf42",
+      "cardDigest": "sha256:7e9b6a0fdd9ff247f27bdede63d39f9eff2237478165aab8cf580abf6e286c29",
       "evidenceDigest": "sha256:6c58b2e45c277894aaf9135a7bde43a1d9f58cf11d8b7535af29d59505f16051",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -163,20 +163,21 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:cd6e6e4195edd9c6829d06b962831058ba4bce5978565c85857d82407c9594e3",
+      "cardDigest": "sha256:43aed0b3b9477bb5dcac73b99d3893af973a38566a66c98fba4c9a96edf66c9c",
       "evidenceDigest": "sha256:7c7280e1e5528945fca42cd5872a85858fc8ccbf0b1d8520405470ccdcf29c27",
       "evidenceIssues": [
         "licence.attribution_required",
+        "licence.model_training_unclear",
         "third_party.excluded"
       ],
-      "evidenceSuggestion": "TRAINING_CANDIDATE",
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
       "file": "docs/aivo-model-program/evidence/cc-14/source-cards/gb-eng-dfe-nc-2014-maths-ks1-2-pdf.json",
       "issues": [],
       "notes": [],
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:bd427ead73e7a87baf3b023bfc25bd03423ddf711f2783441c3a506060b03652",
+      "cardDigest": "sha256:58fab38a21a853ad18c5861af2ecc7361b9be0edc945c34f1dfd9aea12f3af50",
       "evidenceDigest": "sha256:f69da16fa6983b14b7a33da8d003eb693c355cac3543c6b167573cfea5779cd3",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -190,7 +191,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:6972211577fb595161910d4ae658abceba5382a4586a4aa33f798ec47851996f",
+      "cardDigest": "sha256:3aefb16efec4f7978cc6912f5a1b1b974a586484b18dfbb5bc2b1a3b41063143",
       "evidenceDigest": "sha256:a4c38dc9387e77eed6a84c25247e5339e77d8f924ec41730bcd06c97fff4456b",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -204,7 +205,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:9a353b7d6ce6b19d8c2672ca5f55f687b43901754b913fd1b74ae6a02e665157",
+      "cardDigest": "sha256:e2aa322d1c90493fcca10cb7b6e194e083179a35746b22fe5a04b929912b0b1d",
       "evidenceDigest": "sha256:c7cf4afd5f10ccc8d7ba8c407a7a5a7e0730bd47d5d42a8165fb7606f29d58fd",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -218,7 +219,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:4283d9cc0c3f83a2004755e6b956ad93556e7ba19c545513a958937cead0e5f8",
+      "cardDigest": "sha256:6b72b88b20af7495469be3ead127b93eceefc568e79de4e925dd282346db5cda",
       "evidenceDigest": "sha256:ef0330d5555f74cb942fe12ebb4f0783485215ba855a0378f6def103b4c9c305",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -232,20 +233,21 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:42bb8c154cab254b17114d7ddc3915e02f045fe28a63b8c5e5ddebadeb3dd7e7",
+      "cardDigest": "sha256:902fe1b1f5eed78408d1a354adfc531129c50e730046d9325e57d2a9b9f8cc64",
       "evidenceDigest": "sha256:d63734a29c79b7ea68108fd3301654395551c2c13d1482763aa87551dbd08f36",
       "evidenceIssues": [
         "licence.attribution_required",
+        "licence.model_training_unclear",
         "third_party.excluded"
       ],
-      "evidenceSuggestion": "TRAINING_CANDIDATE",
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
       "file": "docs/aivo-model-program/evidence/cc-14/source-cards/gb-eng-dfe-nc-2014-science-ks1-2-pdf.json",
       "issues": [],
       "notes": [],
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:def38560f728f0a143c09954f728320d5216470f67299be417bc35e8a5e4fad1",
+      "cardDigest": "sha256:70ca90de3e61e7a11055396f996f05e01d9ccabdfb5c109ed67b801436cde6bb",
       "evidenceDigest": "sha256:a76dc6eddae153d68b5c3ad4473a8eeb42c12da949ae14181f20645722028577",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -259,7 +261,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:776c14a66a43bea14026ac8950a866f482261b680bc29320bdbb85a0ca3a1018",
+      "cardDigest": "sha256:e5d239a142f7e80b4e9d62429b221d253abaa0e8f5ab654e88188bccad315fa2",
       "evidenceDigest": "sha256:1746a04e906a34f06e85a8a52be925372eedbb23f17ce799e01d4a1a60b58036",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -273,7 +275,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:7510322779e1a849f074da975a04d2787dc8d75f0bb11e800da9e888b12370ec",
+      "cardDigest": "sha256:5f44edbdc7aac51245de56987078f4ce36d41470446226d7ba8fb8757b569af1",
       "evidenceDigest": "sha256:9ef0d37f3c73e8143c7cf93df472724aff7048b8f13c2b6e301de86c8083cc42",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -353,7 +355,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:589c2ae57d0472861e81cb07e439cbedd69aaee5e164895503fe6319920872a0",
+      "cardDigest": "sha256:35d85f1a1ed95a33e8226606a8d5b1f07201e4474f4a9bc7e5a1bea53291d4cf",
       "evidenceDigest": "sha256:4df85eee738bf1e8a63814ce74dfad95db63332c4745b888f046eeb0b404bc0f",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -368,7 +370,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:60c14aefbc97c66032083dffe240e64c17c7b2aad01afe09bb5eacba36a177dd",
+      "cardDigest": "sha256:b151b262e870b455d0a876603ed16679a9f3dfe4159d0682ec36cb9ea0acf97c",
       "evidenceDigest": "sha256:d49b6f5f97e935c562d848c63fd9db33712c679baae08210cfb9d814a604cbcc",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -383,7 +385,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:b6dc28e50e6875516a916a8fea4e494479528fce6312bd2663d63b23addd5c5f",
+      "cardDigest": "sha256:3560524799774250ddfe6bc9e08355ab4b90b3dcdf7435c76a773845ad52833e",
       "evidenceDigest": "sha256:27db79318a313009761c58fb38e2958290db8c298d13002d41e45f34e101cf4a",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -429,7 +431,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:da3b1e94c53a7ba309ccad3bd154229e104d243281d12ad2358702a985fab182",
+      "cardDigest": "sha256:2cfa87c5de0dcacb63a6f6932c5139795501eabe5cbb51340485748c50280ac5",
       "evidenceDigest": "sha256:ae9702cd3d110239b943c8aa084998aa43ed2a61d404e31b4a9cd0ff37033503",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -445,15 +447,16 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:24db920bc10e18240ea488eb489c153cbad145b31e692dcf50a8c4e6508e71a5",
-      "evidenceDigest": "sha256:0ab64f2966d9228ed9dd499da6d44ad05cb021cad656ec5af4c298a6a161f837",
+      "cardDigest": "sha256:c35cfe52eba24d5a761ab93479aac64f86e55451404a08c1724df9eec4e209e6",
+      "evidenceDigest": "sha256:14df133b18a74d3345626ede42ea06017de845202f3181701321c4b4eb33c0f5",
       "evidenceIssues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
@@ -464,15 +467,16 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:22ec4e06782dd352ed011e7d9092452ec26598fc2accb19ebaaf6656d6b31b86",
-      "evidenceDigest": "sha256:a7c97ccf01730e4920f91b1b9a7081fc309ef6f196d2ea2026ded1d16aee0d93",
+      "cardDigest": "sha256:517cfee4bfe85279c2a3b5ce97ab24deba69dc7578a0be323bc6bc0f7418e803",
+      "evidenceDigest": "sha256:106114833ef3e6f621084e9b5182cc5eb0b66b62992f3c10f97fe1d8a0316bc2",
       "evidenceIssues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
@@ -483,15 +487,16 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:04e26c2cd15b44e72b9f37346e1aa744d0fc69f343a97c9d162c9d16f1a2edbc",
-      "evidenceDigest": "sha256:ba23f6157c817fdef00e7a8de050d2f7d75e90588b5b221febce052180a1a1ea",
+      "cardDigest": "sha256:a41209e396a549658dc491e3411e6d39d337107777ad869889b6e9317f6a39ad",
+      "evidenceDigest": "sha256:b7a657f3e8ea186d13d69918aef276adf4d05bb9c75d2a5e60482139dd495778",
       "evidenceIssues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
@@ -502,15 +507,16 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:6ed29ed5f1a98681030fa3307850ad49d44bbfc7ac9096f88b5d5f4ef1170f16",
-      "evidenceDigest": "sha256:53d4e44df70983a16adb980c0d5ae944b4a44e7413f54a46a5c4e32dec7a057a",
+      "cardDigest": "sha256:78738c8c8805e6fabc60f7ccdd1064c239df23f4420e2d03a7a43da829057b2d",
+      "evidenceDigest": "sha256:99e579a5643f7a6d379e3b2b4d84c4b8ca7f59a3631e24d2b95d8b0e4fbb9cf4",
       "evidenceIssues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
@@ -521,15 +527,16 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:00d6cbbd73393b3325b28f5ed85441bbc85fa03b12ee815cd01cabf3cc16699c",
-      "evidenceDigest": "sha256:2d75b139ccfaf1f303cfe949a68baf264d05fa8202f26f62fa1e750e48a3ca04",
+      "cardDigest": "sha256:7c6beb5ab22953180149221864dbe8ec392aceecb98439564a8c7638a71c6039",
+      "evidenceDigest": "sha256:893c142b5c60cd6b8a618b920b00c229a9260528398b042db4b0fe9a03b6a437",
       "evidenceIssues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
@@ -540,15 +547,16 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:79e402f2f87e88b70d9d435771fc8dc917913d7d2570476625f6f40ba0f497a2",
-      "evidenceDigest": "sha256:9107e3682e476beaed9652aff15ae0a72783d6d361186d04aacb35f3f2b809c0",
+      "cardDigest": "sha256:e2c69f0416c5e5b44de436ff29d0274b8ee13ad30eecefc827778a5c9a387789",
+      "evidenceDigest": "sha256:930c68a7d34004d9293587616b00e830ca1b244e704044c48e574b847dd20bdc",
       "evidenceIssues": [
         "licence.ambiguous",
         "licence.identifier_unresolved",
-        "licence.model_training_unclear",
+        "licence.model_training_prohibited",
         "licence.noncommercial",
         "licence.redistribution_unclear",
         "licence.trademark_restricted",
+        "robots.disallows",
         "third_party.excluded",
         "third_party.unresolved"
       ],
@@ -559,7 +567,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:8d582824596036c95a379777ddcc920beaaf37d9574d7a0031292970595dea3e",
+      "cardDigest": "sha256:6f88cbcc37f2280cf22a5194989e1a024b5e4da7b822e6577c3f54feedddaa01",
       "evidenceDigest": "sha256:a72d82bb31678427322a6756b9a66d24a175b9fa7c98d422d5324156bdb08b8d",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -574,7 +582,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:07416ea67ef59a63383f61af7761a49472d4a6a92abc351355a065edf9065eb9",
+      "cardDigest": "sha256:2cd0dd7dd9d3a19f3f385ae765730cff6f631e312838efd9552db19cefdd7a3e",
       "evidenceDigest": "sha256:06b9483442a0b80e5c285c38748f458dff86f86bceb29e46579ff2167b82c291",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -706,7 +714,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:648f1bb52316bea1df3581d5655e6bb145d046207f5c716da02369564ff80dbb",
+      "cardDigest": "sha256:9c27ded9ca724082b0217b09e9ae6597da1b5d8933af8979571b0fc65eadfcf6",
       "evidenceDigest": "sha256:30a7d2ba125fd355d46a39a14e72aa5efb6f753be8e1ef9633db8c38aa739569",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -721,7 +729,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:5193f13a244158f78f4be022890e367203502dce4d8555bbd207b52d99888337",
+      "cardDigest": "sha256:356e9b5228ae87dc245dced1614c4b8bf67988baa87ec1b11216d2e7ed1df6dd",
       "evidenceDigest": "sha256:d30f6df7564e76ce11060abd96ef7e3206e7787a669949e65bbb90a673b6f72f",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -736,7 +744,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:7eb9c8a3918f5982d98da62b38daa327f27528594922d1b3b965e56ddd15fd04",
+      "cardDigest": "sha256:583ea2907c53c962f73ee77030b7929f854a93f12658c429798a7abbe2a6a373",
       "evidenceDigest": "sha256:260f36dc53fff60476916727b322b1bb8047a49f9d610c30be1eb326ef5201bf",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -751,7 +759,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:094ab92800dfa238e1ac51ead9b4a6df724bd62bf099e267312ef008dde911b7",
+      "cardDigest": "sha256:67e10152e7ebe71c52afbf708cc36180d99ea337a376533b18d101360a392a0c",
       "evidenceDigest": "sha256:a79d4558f26166758e969c97802bb839f476d473464b48a9399580b0e422e790",
       "evidenceIssues": [
         "licence.ambiguous",
@@ -769,7 +777,7 @@
       "outcome": "valid"
     },
     {
-      "cardDigest": "sha256:8656a6a04c91588f07d65356c253b663692a6d5002c0c4e6d872b71dc83a9e04",
+      "cardDigest": "sha256:3cd00483727c7e0acffa06ae3b48c92d92f6161259e2f27728d0ec16260264c1",
       "evidenceDigest": "sha256:1d60428885e3d2777155d0ccf4cf22ed0cb5d710b9186627a05a0fedd8669b54",
       "evidenceIssues": [
         "licence.attribution_required",
@@ -785,7 +793,7 @@
     }
   ],
   "command": "validate",
-  "nowIso": "2026-09-02T00:26:53Z",
+  "nowIso": "2026-09-02T01:52:36Z",
   "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json",
   "summary": {
     "failed": 0,

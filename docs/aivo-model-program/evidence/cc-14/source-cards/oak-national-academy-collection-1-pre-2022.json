@@ -51,7 +51,7 @@
       "status": "does_not_apply",
       "url": "https://www.thenational.academy/robots.txt",
       "snapshotSha256": "c3d6dce0ec49e88cd5603c79e3a57da8345ffbb9920e8f2aa49f1b7217932b65",
-      "note": "Operative statement (T&Cs §'Collection 1'): 'made available to teachers on a revocable, non-exclusive, non-transferable, limited licence to use for non-commercial educational purposes … no licence is granted for the download, recording or reproduction of lesson videos for any reason.' Licensing guide: 'You may not commercially exploit this lesson content in any way.' Post-2022 OGL terms do NOT extend to this collection. Commercial model training requires a separate written grant from Oak. SNAPSHOT: the T&Cs page is dynamic Next.js markup — raw sha256 d91d8fa27d4533184ec8b5b00929ef9414eb937f9e16a039716ed693f8bcbeb2 (2026-09-01), 7447db18d7d44f42b5b482dbfc1d8c020bd56189d5e7dd3ecd2c6751064ba816 and a53204951d1268c96d865a4ab0afa01467266204e7f12d43ae71161cb857edce (2026-09-02), all 395,183 bytes — so licence.snapshot.sha256 is the digest of the normalised verbatim text (26,152 UTF-8 bytes; method retrieval-log.json derivedTextSnapshot), identical across all three fetches; retrievalEvidence keeps the raw page digest. termsEffectiveFrom = printed 'Updated 20 August 2026' on the T&Cs (the revision snapshotted). termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+      "note": "Operative statement (T&Cs §'Collection 1'): 'made available to teachers on a revocable, non-exclusive, non-transferable, limited licence to use for non-commercial educational purposes … no licence is granted for the download, recording or reproduction of lesson videos for any reason.' Licensing guide: 'You may not commercially exploit this lesson content in any way.' Post-2022 OGL terms do NOT extend to this collection. Commercial model training requires a separate written grant from Oak. SNAPSHOT: the T&Cs page is dynamic Next.js markup — raw sha256 d91d8fa27d4533184ec8b5b00929ef9414eb937f9e16a039716ed693f8bcbeb2 (2026-09-01), 7447db18d7d44f42b5b482dbfc1d8c020bd56189d5e7dd3ecd2c6751064ba816 and a53204951d1268c96d865a4ab0afa01467266204e7f12d43ae71161cb857edce (2026-09-02), all 395,183 bytes — so licence.snapshot.sha256 is the digest of the normalised verbatim text (26,152 UTF-8 bytes; method retrieval-log.json derivedTextSnapshot), identical across all three fetches; retrievalEvidence keeps the raw page digest. termsEffectiveFrom = printed 'Updated 20 August 2026' on the T&Cs (the revision snapshotted). termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01) — the verification key is the normalised-text-v1 digest 7bd0176fccc235d42e6577f0780bfcf086fd96c99255c181706ffab43b619a41 (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/oak-terms-text)."
     }
   },
   "privacy": {
@@ -66,8 +66,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "REJECTED",
     "issues": [

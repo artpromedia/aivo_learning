@@ -54,7 +54,7 @@
       "status": "does_not_apply",
       "url": "https://www.gov.wales/robots.txt",
       "snapshotSha256": "15accedec0b1f6a48a857c97868bb6c9f75cd43de72e7bd3b140a465f14a3f1a",
-      "note": "gov.wales copyright statement licenses website information under OGL v3 (not including logos). Retrieval evidence is the HTML publication page; the PDF attachment was not retrieved. termsEffectiveFrom omitted (was 2021-11-15, a page/edition date): the gov.wales publication page carries no OGL footer (site copyright statement is a separate, undated page); the PDF was not retrieved. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+      "note": "gov.wales copyright statement licenses website information under OGL v3 (not including logos). Retrieval evidence is the HTML publication page; the PDF attachment was not retrieved. termsEffectiveFrom omitted (was 2021-11-15, a page/edition date): the gov.wales publication page carries no OGL footer (site copyright statement is a separate, undated page); the PDF was not retrieved. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (re-fetch govwales-progression-code-refetch-r3 on 2026-09-02: HTTP 200, 22856 bytes (recorded 22856), different raw sha256; normalised-text-v1 digest identical (1465 UTF-8 bytes)) — the verification key is the normalised-text-v1 digest 29930338268fed0fb020ef89c3d3c071eac5139bb67a048047d5348565aef8ee (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/govwales-progression-code-text)."
     }
   },
   "privacy": {
@@ -74,8 +74,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

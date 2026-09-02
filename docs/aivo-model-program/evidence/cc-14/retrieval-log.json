@@ -1,10 +1,10 @@
 {
   "mission": "CC-14",
   "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-  "fetchPolicy": "curl -sSL --max-time 30 --max-filesize 5000000 through the session proxy; single-page licence/terms/index fetches only; no crawling; bodies kept in the session scratchpad and never committed; bot challenges not circumvented; one retry per blocked host with curl's default User-Agent (no browser impersonation).",
+  "fetchPolicy": "curl -sSL --max-time 30 --max-filesize 5000000 through the session proxy; single-page licence/terms/index fetches only; no crawling; bodies kept in the session scratchpad and never committed; bot challenges not circumvented; one retry per blocked host with curl's default User-Agent (no browser impersonation). Round 3 (2026-09-02): 40 single-page volatility re-fetches of card-bearing HTML pages; NO Hwb page was re-fetched (the Hwb T&Cs prohibit text and data mining and web scraping — read on 2026-09-02 after the round-1/2 fetches; no further Hwb retrieval before a Welsh Government grant).",
   "evidenceStoreStatus": "BLOCKED_REAL_ENV — no object store credentials in this environment; every card's evidenceObjectRef.uri is a deterministic PENDING reference (aivo-evidence://blocked-real-env/cc-14/<key>) whose sha256 is the real digest of the retrieved bytes; an operator must re-fetch, verify the digest and store the object before the reference resolves.",
-  "totalFetches": 129,
-  "totalBytesRetrievedInScratchpad": 16404063,
+  "totalFetches": 169,
+  "totalBytesRetrievedInScratchpad": 19276761,
   "fetches": [
     {
       "key": "ccea-copyright",
@@ -312,7 +312,19 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/datagovie-licence",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "340d034491687a9190bb6159e71395d4fcc61c34db12d3a3f08ac0789234f97d",
+        "utf8ByteLength": 3825,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/datagovie-licence-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (datagovie-licence-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 19968 bytes, text digest identical)",
+      "volatilityChecks": [
+        "datagovie-licence-refetch-r3"
+      ]
     },
     {
       "key": "deni-consult-2028",
@@ -335,6 +347,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-consult-2028",
       "usedOnCards": [
         "gb-nir-deni-curriculum-2028-consultation"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "50e5f302dce16c63049a94175658c76663579cd8ecc78279776444cc8fe36d86",
+        "utf8ByteLength": 5461,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-consult-2028-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (deni-consult-2028-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 40504 bytes, text digest identical)",
+      "volatilityChecks": [
+        "deni-consult-2028-refetch-r3"
       ]
     },
     {
@@ -372,12 +396,27 @@
       "curlExit": 0,
       "userAgent": "AIVO-CC14-rights-discovery/1.0",
       "outcome": "RETRIEVED",
-      "operativeQuote": "The material on this site is subject to Crown copyright protection unless otherwise indicated. […] You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence with only a few conditions. […] Copying nidirect logos or images or any other third party logos or images from this website is not permitted",
+      "operativeQuote": "The material on this site is subject to Crown copyright protection unless otherwise indicated. […] You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence with only a few conditions.",
       "note": null,
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-crown-copyright-edu",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "0b04be71eefaf0908490d62c61b6a510a401d4d5e744ce03c06d24614fdde7a7",
+        "utf8ByteLength": 4143,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-crown-copyright-edu-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (deni-crown-copyright-edu-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 36053 bytes, text digest identical)",
+      "volatilityChecks": [
+        "deni-crown-copyright-edu-refetch-r3"
+      ],
+      "additionalVerbatimQuotes": [
+        "Copying nidirect logos or images or any other third party logos or images from this website is not permitted"
+      ]
     },
     {
       "key": "deni-crown-copyright2",
@@ -440,7 +479,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-curriculum-review",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "03010503823983d6f6f935941fccc6ae5e6cd7fdcc01df535e91b7028a2ab055",
+        "utf8ByteLength": 4880,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-curriculum-review-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "deni-home",
@@ -461,7 +508,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-home",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "1103ac6763ef39df56d0866f6f16590c290023bc338851004dd44296e9880728",
+        "utf8ByteLength": 6733,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-home-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "deni-robots",
@@ -506,7 +561,19 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-statutory-curriculum",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "279b3c75a84baeffe21f5572bf4d2e612d59b2f5422726cefde850f10ab81f97",
+        "utf8ByteLength": 12237,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-statutory-curriculum-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (deni-statutory-curriculum-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 48895 bytes, text digest identical)",
+      "volatilityChecks": [
+        "deni-statutory-curriculum-refetch-r3"
+      ]
     },
     {
       "key": "deni-terms",
@@ -527,7 +594,19 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-terms",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "b0668d892c6dde28061bbbb1a0e95cd0437626ad1eacf1cb7c98eb8c8770bec1",
+        "utf8ByteLength": 5021,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-terms-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (deni-terms-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 36576 bytes, text digest identical)",
+      "volatilityChecks": [
+        "deni-terms-refetch-r3"
+      ]
     },
     {
       "key": "deni-topics-curriculum",
@@ -550,6 +629,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-topics-curriculum",
       "usedOnCards": [
         "gb-nir-deni-curriculum-pages"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "c80fea0c42a13fb95cc1b31f092e989d86dc4b4be6a3c26e9cc2d0ed05b04dc0",
+        "utf8ByteLength": 2842,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-topics-curriculum-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (deni-topics-curriculum-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 37583 bytes, text digest identical)",
+      "volatilityChecks": [
+        "deni-topics-curriculum-refetch-r3"
       ]
     },
     {
@@ -571,7 +662,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-topics-learning",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "48f3dc78474675b2aa683e8074a61904459d46a1ef844ad8498b725cb7646960",
+        "utf8ByteLength": 8328,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/deni-topics-learning-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "es-benchmarks",
@@ -615,6 +714,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-benchmarks2",
       "usedOnCards": [
         "gb-sct-es-cfe-benchmarks"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "2e5e8261c7a6351bc13e59bfaf9a6fd97e6512e10d0b7bdd484f76a6ed7d5def",
+        "utf8ByteLength": 15710,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-benchmarks2-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (es-benchmarks2-refetch-r3, 2026-09-02: HTTP 200, 106831 bytes vs 106829 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "es-benchmarks2-refetch-r3"
       ]
     },
     {
@@ -636,7 +747,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-bge",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "52f697ea5cccf4bbfe6c5b60f4c29073183bc3f3168de9405a77d694e1a830de",
+        "utf8ByteLength": 11756,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-bge-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "es-cfe",
@@ -657,7 +776,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-cfe",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "2e450bff82c8dfc93edd66d83099930de140a7e878bf2adcad98c0e6ac1dae69",
+        "utf8ByteLength": 5732,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-cfe-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "es-curriculum-areas",
@@ -678,7 +805,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-curriculum-areas",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "4fc58cfd4024931a1235b5e3db7d3e1a367bcd014cacf60d3ff2e42cc2ddf909",
+        "utf8ByteLength": 5983,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-curriculum-areas-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "es-eos",
@@ -768,6 +903,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-eos2",
       "usedOnCards": [
         "gb-sct-es-cfe-eos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "41d2b008a310c5ed279525766d92baab00dcda69db612dcac5e623b0b130b6c1",
+        "utf8ByteLength": 11330,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-eos2-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (es-eos2-refetch-r3, 2026-09-02: HTTP 200, 84526 bytes vs 84524 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "es-eos2-refetch-r3"
       ]
     },
     {
@@ -810,7 +957,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-senior-phase",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "a3e05f60bd20af8b385342ba9a9c1fbd3e5a5e2427eaa2f536e650bfdd086e1b",
+        "utf8ByteLength": 5034,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-senior-phase-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "es-terms",
@@ -847,12 +1002,27 @@
       "curlExit": 0,
       "userAgent": "AIVO-CC14-rights-discovery/1.0",
       "outcome": "RETRIEVED",
-      "operativeQuote": "The material contained within the Education Scotland website is © Crown copyright 2022. You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence. Images and videos on this site are subject to Crown copyright protection unless otherwise indicated. […] some photographs and videos which are identified as the copyright of a third party are not covered",
+      "operativeQuote": "The material contained within the Education Scotland website is © Crown copyright 2022. You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence. Images and videos on this site are subject to Crown copyright protection unless otherwise indicated.",
       "note": null,
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-terms-of-use",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "24a82622655cec0160eb6d590fe8915a2edcf853d5a3eed2c276eee2f5f8b396",
+        "utf8ByteLength": 12446,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/es-terms-of-use-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (es-terms-of-use-refetch-r3, 2026-09-02: HTTP 200, 79223 bytes vs 79221 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "es-terms-of-use-refetch-r3"
+      ],
+      "additionalVerbatimQuotes": [
+        "some photographs and videos which are identified as the copyright of a third party are not covered"
+      ]
     },
     {
       "key": "govie-copyright",
@@ -998,12 +1168,27 @@
       "curlExit": 0,
       "userAgent": "AIVO-CC14-rights-discovery/1.0",
       "outcome": "RETRIEVED",
-      "operativeQuote": "You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence. […] Any material on this site which is identified as the copyright of a third party is not covered by Crown copyright. — footer: All content is available under the Open Government Licence v3.0, except for graphic assets and where otherwise stated",
+      "operativeQuote": "You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence.",
       "note": null,
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govscot-crown-copyright",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "466af28b97f1c1025fc98928adb83446c967c4ab040da64cd5b6e8f99d201744",
+        "utf8ByteLength": 5673,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govscot-crown-copyright-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govscot-crown-copyright-refetch-r3, 2026-09-02: HTTP 200, 26105 bytes vs 26105 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govscot-crown-copyright-refetch-r3"
+      ],
+      "additionalVerbatimQuotes": [
+        "Any material on this site which is identified as the copyright of a third party is not covered by Crown copyright. — footer: All content is available under the Open Government Licence v3.0, except for graphic assets and where otherwise stated"
+      ]
     },
     {
       "key": "govscot-curriculum",
@@ -1024,7 +1209,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govscot-curriculum",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "df4b839ad6b184c752f8fd444c1d6329602abd4a9762c2bca13a57a518b0cb3a",
+        "utf8ByteLength": 9786,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govscot-curriculum-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "govscot-robots",
@@ -1066,7 +1259,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-car-final",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "3aac751719add3ae5d5165ff2e2043e219b1baff5cacdef162e2f77b7a0ae999",
+        "utf8ByteLength": 6358,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-car-final-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "govuk-content-api-docs",
@@ -1087,7 +1288,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-content-api-docs",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "94dbeba30dd8bba8f109a7241c9f83bd9eba1dd7516567072f04151102226879",
+        "utf8ByteLength": 5162,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-content-api-docs-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "govuk-eyfs",
@@ -1110,6 +1319,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-eyfs",
       "usedOnCards": [
         "gb-eng-dfe-eyfs-statutory-framework"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "b6530686c01737e87ce4e56bc5320705849052adf76042787458706a66a987a8",
+        "utf8ByteLength": 12268,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-eyfs-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-eyfs-refetch-r3, 2026-09-02: HTTP 200, 98545 bytes vs 98545 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-eyfs-refetch-r3"
       ]
     },
     {
@@ -1131,7 +1352,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-genai-education",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "ffe7f61a9694d04f7eed50e99b9064af9d8a6d70f88384106f3cf2ae24a64577",
+        "utf8ByteLength": 4685,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-genai-education-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "govuk-nc-art",
@@ -1154,6 +1383,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-art",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-art-and-design-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "3fd47c4638f13f017a987ff5b25e16f40d1bbb994deddde36c782453613d7bdb",
+        "utf8ByteLength": 4390,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-art-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-art-refetch-r3, 2026-09-02: HTTP 200, 77711 bytes vs 77711 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-art-refetch-r3"
       ]
     },
     {
@@ -1177,6 +1418,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-citizenship",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-citizenship-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "20899ffcfcef4ebdc52755e4c2f9c1601de79d23433c96db88d7e8a1cf2966b1",
+        "utf8ByteLength": 4203,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-citizenship-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-citizenship-refetch-r3, 2026-09-02: HTTP 200, 74371 bytes vs 74371 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-citizenship-refetch-r3"
       ]
     },
     {
@@ -1202,14 +1455,15 @@
         "gb-eng-dfe-nc-2014"
       ],
       "volatile": true,
-      "volatilityNote": "dynamic markup — the raw page digest is not reproducible across fetches (same byte length, different sha256); operators verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix) instead of the raw digest (demonstrated: see the *-refetch-* entries)",
+      "volatilityNote": "dynamic markup — raw digest not reproducible (round-2 re-fetches); verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix)",
       "derivedTextSnapshot": {
-        "method": "normalised-text-v1: Python 3.11 html.parser (convert_charrefs=True); drop the subtrees of <script>, <style>, <noscript>, <template>, <svg>; join the remaining text nodes with single spaces; collapse every whitespace run to one space; strip; encode UTF-8; sha256",
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
         "sha256": "16ca585ce7f88b57e290f871f5f9fba7e785a8c578aee66c38d332a325dc1b59",
         "utf8ByteLength": 6205,
         "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-collection-text",
         "evidence_object_ref": null
-      }
+      },
+      "rawDigestReproducibility": "not-reproducible — demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01"
     },
     {
       "key": "govuk-nc-computing",
@@ -1232,6 +1486,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-computing",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-computing-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "4f08c3c4758c4e04dc3f05474c3307edd9f6bc8d68b5c22d15d63d6a541fb9f3",
+        "utf8ByteLength": 4342,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-computing-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-computing-refetch-r3, 2026-09-02: HTTP 200, 77671 bytes vs 77671 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-computing-refetch-r3"
       ]
     },
     {
@@ -1255,6 +1521,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-dt",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-design-and-technology-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "212c94f8247c415e718bf81aa3bc443875c3b1021692bf02e5c9f756b825be80",
+        "utf8ByteLength": 4418,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-dt-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-dt-refetch-r3, 2026-09-02: HTTP 200, 78023 bytes vs 78023 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-dt-refetch-r3"
       ]
     },
     {
@@ -1278,6 +1556,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-english",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-english-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "555f12b275fcc256b8c680f620473bcb74328993bcec8dd84f891a22a106295a",
+        "utf8ByteLength": 5132,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-english-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-english-refetch-r3, 2026-09-02: HTTP 200, 89136 bytes vs 89136 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-english-refetch-r3"
       ]
     },
     {
@@ -1301,6 +1591,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-framework",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-framework-ks1-4"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "fa0a7fd6b6dc2dee95b72629d3991b781357292bcaebd979731bcfd50545f79c",
+        "utf8ByteLength": 5748,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-framework-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-framework-refetch-r3, 2026-09-02: HTTP 200, 85521 bytes vs 85521 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-framework-refetch-r3"
       ]
     },
     {
@@ -1324,6 +1626,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-geography",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-geography-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "f815643736921c775b1f8705361bbbf2be00e0414eaef062717eedb51b23e203",
+        "utf8ByteLength": 4418,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-geography-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-geography-refetch-r3, 2026-09-02: HTTP 200, 77831 bytes vs 77831 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-geography-refetch-r3"
       ]
     },
     {
@@ -1347,6 +1661,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-history",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-history-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "c622ae76b4788ce936c8764cc0de65d48fa74798b2de89c20d00459bd714f6c1",
+        "utf8ByteLength": 4458,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-history-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-history-refetch-r3, 2026-09-02: HTTP 200, 77738 bytes vs 77738 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-history-refetch-r3"
       ]
     },
     {
@@ -1370,6 +1696,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-languages",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-languages-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "5d28d4f9093b02de59b34f257378edad99731eecdb3197d4006d3d00e26f1480",
+        "utf8ByteLength": 4377,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-languages-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-languages-refetch-r3, 2026-09-02: HTTP 200, 76936 bytes vs 76936 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-languages-refetch-r3"
       ]
     },
     {
@@ -1393,6 +1731,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-maths",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-maths-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "88274f02e906ef65e5b51f92e5915e4ed23267a33ac6209fea1ccafc7973e66c",
+        "utf8ByteLength": 6112,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-maths-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-maths-refetch-r3, 2026-09-02: HTTP 200, 89028 bytes vs 89028 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-maths-refetch-r3"
       ]
     },
     {
@@ -1439,6 +1789,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-music",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-music-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "4f6d570678707fb2debaa3b5f4d51c9d964ed5205c6606347833487df6934c26",
+        "utf8ByteLength": 4639,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-music-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-music-refetch-r3, 2026-09-02: HTTP 200, 79558 bytes vs 79558 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-music-refetch-r3"
       ]
     },
     {
@@ -1462,6 +1824,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-pe",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-physical-education-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "2076ad1fc6ce746b9e7af331b1467aa4b3fb1121779316d13d0c5fc098cca82b",
+        "utf8ByteLength": 4461,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-pe-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-pe-refetch-r3, 2026-09-02: HTTP 200, 77908 bytes vs 77908 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-pe-refetch-r3"
       ]
     },
     {
@@ -1485,6 +1859,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-primary",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-primary-ks1-2"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "73a84e4dfa5c6000b4e5dd5074b47e4e0da97a2ab058f4234df4498bd8d51212",
+        "utf8ByteLength": 4629,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-primary-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-primary-refetch-r3, 2026-09-02: HTTP 200, 76152 bytes vs 76152 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-primary-refetch-r3"
       ]
     },
     {
@@ -1508,6 +1894,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-science",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-science-pos"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "ef41692dbe9c328eccec71f3d5962408e3e6ae2ec26b7db6645b5ebdc2a54758",
+        "utf8ByteLength": 4915,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-science-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-science-refetch-r3, 2026-09-02: HTTP 200, 82320 bytes vs 82320 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-science-refetch-r3"
       ]
     },
     {
@@ -1554,6 +1952,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-secondary",
       "usedOnCards": [
         "gb-eng-dfe-nc-2014-secondary-ks3-4"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "452166f99a7ec90fe5728b8b8fbcf07f003b173ab57bf3432d4ae69a443b3fe5",
+        "utf8ByteLength": 5456,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-secondary-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-nc-secondary-refetch-r3, 2026-09-02: HTTP 200, 80005 bytes vs 80005 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-nc-secondary-refetch-r3"
       ]
     },
     {
@@ -1577,7 +1987,15 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-ai-tools-2025",
       "usedOnCards": [],
       "volatile": true,
-      "volatilityNote": "dynamic markup — the raw page digest is not reproducible across fetches (same byte length, different sha256); operators verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix) instead of the raw digest (same page family as a demonstrated-volatile page; not separately re-fetched)"
+      "volatilityNote": "dynamic markup — raw digest not reproducible (round-2 re-fetches); verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix)",
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "3f9353013d6d79746ec33f1c968d7c693ca4b16dea2d87b3a6b2095cb497f6e6",
+        "utf8ByteLength": 8651,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-ai-tools-2025-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-reproducible — demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01"
     },
     {
       "key": "govuk-news-ai-tutoring-2026",
@@ -1602,7 +2020,15 @@
         "gb-eng-dfe-ai-content-store"
       ],
       "volatile": true,
-      "volatilityNote": "dynamic markup — the raw page digest is not reproducible across fetches (same byte length, different sha256); operators verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix) instead of the raw digest (same page family as a demonstrated-volatile page; not separately re-fetched)"
+      "volatilityNote": "dynamic markup — raw digest not reproducible (round-2 re-fetches); verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix)",
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "605cb86d15e14130e00846af45f099fade8ffcba9e70a8e2e1a665c5ef957a7b",
+        "utf8ByteLength": 11643,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-ai-tutoring-2026-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-reproducible — demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01"
     },
     {
       "key": "govuk-news-content-store",
@@ -1625,7 +2051,7 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-content-store",
       "usedOnCards": [],
       "volatile": true,
-      "volatilityNote": "dynamic markup — the raw page digest is not reproducible across fetches (same byte length, different sha256); operators verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix) instead of the raw digest (same page family as a demonstrated-volatile page; not separately re-fetched)"
+      "volatilityNote": "dynamic markup — raw digest not reproducible (round-2 re-fetches); verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix)"
     },
     {
       "key": "govuk-news-content-store-2024",
@@ -1648,7 +2074,15 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-content-store-2024",
       "usedOnCards": [],
       "volatile": true,
-      "volatilityNote": "dynamic markup — the raw page digest is not reproducible across fetches (same byte length, different sha256); operators verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix) instead of the raw digest (same page family as a demonstrated-volatile page; not separately re-fetched)"
+      "volatilityNote": "dynamic markup — raw digest not reproducible (round-2 re-fetches); verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix)",
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "fe292266e32b80f25c55aebac731e66abd519eb7d617b1f9b25ebd95f1b2fcfb",
+        "utf8ByteLength": 12158,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-news-content-store-2024-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-reproducible — demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01"
     },
     {
       "key": "govuk-robots",
@@ -1752,7 +2186,19 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-terms",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "1de2a2f6c5a7639be4ad0ff5b596bb8935792a6f181685be098cc8fe47405e05",
+        "utf8ByteLength": 10595,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-terms-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govuk-terms-refetch-r3, 2026-09-02: HTTP 200, 80543 bytes vs 80543 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govuk-terms-refetch-r3"
+      ]
     },
     {
       "key": "govwales-cfw",
@@ -1773,7 +2219,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govwales-cfw",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "cba88c5710cd67ea7c0927316697be51b8b1aa114dd30b6a1fcb41ee1f13e964",
+        "utf8ByteLength": 2574,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govwales-cfw-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "govwales-copyright",
@@ -1794,7 +2248,19 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govwales-copyright",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "cdbfc0daefe197f655512b49db6d6d6715b1940cb9e8a05eca81185433dc7617",
+        "utf8ByteLength": 1033,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govwales-copyright-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govwales-copyright-refetch-r3, 2026-09-02: HTTP 200, 17557 bytes vs 17557 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govwales-copyright-refetch-r3"
+      ]
     },
     {
       "key": "govwales-progression-code",
@@ -1817,6 +2283,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govwales-progression-code",
       "usedOnCards": [
         "gb-wls-wg-cfw-progression-code-en"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "29930338268fed0fb020ef89c3d3c071eac5139bb67a048047d5348565aef8ee",
+        "utf8ByteLength": 1465,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govwales-progression-code-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (govwales-progression-code-refetch-r3, 2026-09-02: HTTP 200, 22856 bytes vs 22856 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "govwales-progression-code-refetch-r3"
       ]
     },
     {
@@ -1864,7 +2342,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govwales-swm-code",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "76fabb9f75babfd2509700b514226c9825bbd89e27c4761fd0fb8e209b69a872",
+        "utf8ByteLength": 1518,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govwales-swm-code-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "govwales-swm-code-pdf",
@@ -1910,7 +2396,16 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw",
       "usedOnCards": [
         "gb-wls-hwb-cfw-guidance-en"
-      ]
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "d945a293eed5d8d3542d3757f1fb657b40be377ae4a6303e64a938388ba7a657",
+        "utf8ByteLength": 3318,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested — Hwb T&Cs (sha256 685005…) prohibit text and data mining and web scraping; no further Hwb retrieval before a Welsh Government grant; the derivedTextSnapshot digest computed from the recorded bytes is the verification key if retrieval is ever permitted",
+      "retrievalRestriction": "HWB_TERMS_PROHIBIT_TDM_SCRAPING — do not re-fetch"
     },
     {
       "key": "hwb-cfw-cy",
@@ -1933,7 +2428,16 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-cy",
       "usedOnCards": [
         "gb-wls-hwb-cfw-guidance-cy"
-      ]
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "8291c514f616ea61ee336664eb31ae98f441cd6fa5499e560e6ef15c1403fb13",
+        "utf8ByteLength": 3592,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-cy-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested — Hwb T&Cs (sha256 685005…) prohibit text and data mining and web scraping; no further Hwb retrieval before a Welsh Government grant; the derivedTextSnapshot digest computed from the recorded bytes is the verification key if retrieval is ever permitted",
+      "retrievalRestriction": "HWB_TERMS_PROHIBIT_TDM_SCRAPING — do not re-fetch"
     },
     {
       "key": "hwb-cfw-llc",
@@ -1956,7 +2460,16 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-llc",
       "usedOnCards": [
         "gb-wls-hwb-cfw-languages-literacy-communication-en"
-      ]
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "8832a13a361e08772095d907b16a2e1167f1a3a4c8d6034fe0ef3b970dd0f97e",
+        "utf8ByteLength": 4707,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-llc-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested — Hwb T&Cs (sha256 685005…) prohibit text and data mining and web scraping; no further Hwb retrieval before a Welsh Government grant; the derivedTextSnapshot digest computed from the recorded bytes is the verification key if retrieval is ever permitted",
+      "retrievalRestriction": "HWB_TERMS_PROHIBIT_TDM_SCRAPING — do not re-fetch"
     },
     {
       "key": "hwb-cfw-llc-cy",
@@ -1979,7 +2492,16 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-llc-cy",
       "usedOnCards": [
         "gb-wls-hwb-cfw-languages-literacy-communication-cy"
-      ]
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "1732412863696c7aca2f6e42ae93a42ed066d0896c70134510ad5f5ec05a809a",
+        "utf8ByteLength": 4896,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-llc-cy-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested — Hwb T&Cs (sha256 685005…) prohibit text and data mining and web scraping; no further Hwb retrieval before a Welsh Government grant; the derivedTextSnapshot digest computed from the recorded bytes is the verification key if retrieval is ever permitted",
+      "retrievalRestriction": "HWB_TERMS_PROHIBIT_TDM_SCRAPING — do not re-fetch"
     },
     {
       "key": "hwb-cfw-maths",
@@ -2002,7 +2524,16 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-maths",
       "usedOnCards": [
         "gb-wls-hwb-cfw-maths-numeracy-en"
-      ]
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "562a3b4edb9963d43ab6237b1595e5f4b7dc32a80a8e0a4c40bf81721ef870ea",
+        "utf8ByteLength": 6047,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-maths-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested — Hwb T&Cs (sha256 685005…) prohibit text and data mining and web scraping; no further Hwb retrieval before a Welsh Government grant; the derivedTextSnapshot digest computed from the recorded bytes is the verification key if retrieval is ever permitted",
+      "retrievalRestriction": "HWB_TERMS_PROHIBIT_TDM_SCRAPING — do not re-fetch"
     },
     {
       "key": "hwb-cfw-maths-cy",
@@ -2025,7 +2556,16 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-maths-cy",
       "usedOnCards": [
         "gb-wls-hwb-cfw-maths-numeracy-cy"
-      ]
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "3c1a36fcd76de121964d51851af467872fa51abb42b9b33c1061c499daf78270",
+        "utf8ByteLength": 6446,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-maths-cy-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested — Hwb T&Cs (sha256 685005…) prohibit text and data mining and web scraping; no further Hwb retrieval before a Welsh Government grant; the derivedTextSnapshot digest computed from the recorded bytes is the verification key if retrieval is ever permitted",
+      "retrievalRestriction": "HWB_TERMS_PROHIBIT_TDM_SCRAPING — do not re-fetch"
     },
     {
       "key": "hwb-cfw-summary",
@@ -2046,7 +2586,16 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-summary",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "ac09331765eae871102db71f7dd276790a80d7aa3b863af3bedd2d4c26f8fec2",
+        "utf8ByteLength": 106525,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-cfw-summary-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested — Hwb T&Cs (sha256 685005…) prohibit text and data mining and web scraping; no further Hwb retrieval before a Welsh Government grant; the derivedTextSnapshot digest computed from the recorded bytes is the verification key if retrieval is ever permitted",
+      "retrievalRestriction": "HWB_TERMS_PROHIBIT_TDM_SCRAPING — do not re-fetch"
     },
     {
       "key": "hwb-copyright",
@@ -2067,7 +2616,16 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-copyright",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "81d95b797dba1d33d69e4c088f8a887f0e401e68cd28478036f832cbcb2f0731",
+        "utf8ByteLength": 2358,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-copyright-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested — Hwb T&Cs (sha256 685005…) prohibit text and data mining and web scraping; no further Hwb retrieval before a Welsh Government grant; the derivedTextSnapshot digest computed from the recorded bytes is the verification key if retrieval is ever permitted",
+      "retrievalRestriction": "HWB_TERMS_PROHIBIT_TDM_SCRAPING — do not re-fetch"
     },
     {
       "key": "hwb-robots",
@@ -2111,8 +2669,8 @@
       "curlExit": 0,
       "userAgent": "AIVO-CC14-rights-discovery/1.0",
       "outcome": "RETRIEVED",
-      "operativeQuote": "'The content on our Website is provided for educational purposes only.' […] 'You must not to use our Website for any commercial or business purposes' [sic] […] 'interactive educational purposes only' […] 'The Content includes both content owned or controlled by us and content owned or controlled by third parties and licensed to us.' (Last updated 30 June 2025)",
-      "note": "Review round 2: the explicit commercial/business-use prohibition was missing from the original quote; the T&Cs are the licence designated by the Hwb copyright statement and are now the licence snapshot on every Hwb card. Byte-identical on re-fetch 2026-09-02 (hwb-terms-refetch-1).",
+      "operativeQuote": "'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' […] 'You must not to use our Website for any commercial or business purposes' [sic]",
+      "note": "Review round 3: the T&Cs' explicit prohibition on text and data mining and web scraping ('No text or data mining, or web scraping' heading; verbatim clause in operativeQuote) was missing from the round-1/round-2 quotes. It is a retrieval prohibition (CC-11 hard blocker 'robots/API terms that forbid retrieval') and an explicit model-training prohibition for the six Hwb cards (robotsOrApiTerms = applies, modelTraining = prohibited). The nine Hwb content-page validation fetches of 2026-09-01 and this page's one re-fetch of 2026-09-02 pre-dated reading the clause; no further Hwb retrieval may occur before a written Welsh Government grant. Round 2 note: the commercial/business-use prohibition was missing from the original quote; the T&Cs are the licence designated by the Hwb copyright statement and are the licence snapshot on every Hwb card. Byte-identical on re-fetch 2026-09-02 (hwb-terms-refetch-1).",
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-terms",
@@ -2125,12 +2683,19 @@
         "gb-wls-hwb-cfw-maths-numeracy-en"
       ],
       "derivedTextSnapshot": {
-        "method": "normalised-text-v1: Python 3.11 html.parser (convert_charrefs=True); drop the subtrees of <script>, <style>, <noscript>, <template>, <svg>; join the remaining text nodes with single spaces; collapse every whitespace run to one space; strip; encode UTF-8; sha256",
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
         "sha256": "173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222",
         "utf8ByteLength": 11773,
         "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-terms-text",
         "evidence_object_ref": null
-      }
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible — re-fetch hwb-terms-refetch-1 on 2026-09-02: byte-identical (128,218 bytes); NOT re-tested in round 3: the Hwb T&Cs prohibit text and data mining and web scraping, so no further Hwb retrieval occurs before a Welsh Government grant",
+      "additionalVerbatimQuotes": [
+        "'The content on our Website is provided for educational purposes only.' […] 'The Website is intended as a teaching aid and a means for educational institutions in Wales to harness web based technology for interactive educational purposes only.'",
+        "'The Content includes both content owned or controlled by us and content owned or controlled by third parties and licensed to us.' (First published 23 April 2019 Last updated 30 June 2025)"
+      ],
+      "retrievalRestriction": "HWB_TERMS_PROHIBIT_TDM_SCRAPING — do not re-fetch"
     },
     {
       "key": "llywcymru-copyright",
@@ -2151,7 +2716,19 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/llywcymru-copyright",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "c3939a9202dbcab56f6c39fb9c9a453c4e99dc155cb2c3242709e75e376d5aa0",
+        "utf8ByteLength": 1169,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/llywcymru-copyright-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (llywcymru-copyright-refetch-r3, 2026-09-02: HTTP 200, 17858 bytes vs 17858 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "llywcymru-copyright-refetch-r3"
+      ]
     },
     {
       "key": "llywcymru-progression-code",
@@ -2174,6 +2751,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/llywcymru-progression-code",
       "usedOnCards": [
         "gb-wls-wg-cfw-progression-code-cy"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "dd0b101f3d61a3395088f2b74b2d90997cdd7cffe9d5bbf223374ab84d670bd8",
+        "utf8ByteLength": 1531,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/llywcymru-progression-code-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (llywcymru-progression-code-refetch-r3, 2026-09-02: HTTP 200, 22999 bytes vs 23000 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "llywcymru-progression-code-refetch-r3"
       ]
     },
     {
@@ -2195,7 +2784,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/llywcymru-swm-code",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "f75b17538bb5a23e07a728cda207bfe968bad68bffb465531b2bce1cf71bc2b4",
+        "utf8ByteLength": 1638,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/llywcymru-swm-code-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "llywcymru-swm-code-pdf",
@@ -2371,7 +2968,15 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-api-limits",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "015f6ed34a12e793d4c2048eec89ef9b1565a35ea59692a6d55a9ae06b94ec83",
+        "utf8ByteLength": 2526,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-api-limits-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     },
     {
       "key": "oak-api-overview",
@@ -2394,6 +2999,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-api-overview",
       "usedOnCards": [
         "oak-curriculum-api (note: usage-data statement attributed to this page)"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "26689ec14eeddbf107027ae56b39a546d3acff19b334721dfe3e5a0cbaf8a76e",
+        "utf8ByteLength": 3180,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-api-overview-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (oak-api-overview-refetch-r3, 2026-09-02: HTTP 200, 91621 bytes vs 91622 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "oak-api-overview-refetch-r3"
       ]
     },
     {
@@ -2415,7 +3032,19 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-brand-guide",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "c7f9f2d5edca290fd9158399baa7acaae327571f46edc8164b38d9d006237153",
+        "utf8ByteLength": 3568,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-brand-guide-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (oak-brand-guide-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 121031 bytes, text digest identical)",
+      "volatilityChecks": [
+        "oak-brand-guide-refetch-r3"
+      ]
     },
     {
       "key": "oak-bulk-download",
@@ -2438,6 +3067,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-bulk-download",
       "usedOnCards": [
         "oak-curriculum-api-bulk-download-json"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "c0e695369fe9fa5dc37ae082d7ac709430e2828d748a0136fa2a43056dda3126",
+        "utf8ByteLength": 1825,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-bulk-download-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (oak-bulk-download-refetch-r3, 2026-09-02: HTTP 200, 105429 bytes vs 105429 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "oak-bulk-download-refetch-r3"
       ]
     },
     {
@@ -2459,7 +3100,19 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-copyright",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "5350e5e9c3de0088c16d9d94cb5467eed39da2b732aec86f5cbc4cf04dbb3b74",
+        "utf8ByteLength": 5445,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-copyright-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (oak-copyright-refetch-r3, 2026-09-02: HTTP 200, 312741 bytes vs 312741 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "oak-copyright-refetch-r3"
+      ]
     },
     {
       "key": "oak-home",
@@ -2484,7 +3137,15 @@
         "oak-national-academy-collection-2-post-2022"
       ],
       "volatile": true,
-      "volatilityNote": "dynamic markup — the raw page digest is not reproducible across fetches (same byte length, different sha256); operators verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix) instead of the raw digest (same page family as a demonstrated-volatile page; not separately re-fetched)"
+      "volatilityNote": "dynamic markup — raw digest not reproducible (round-2 re-fetches); verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix)",
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "ec1b2af5ef8ee6ba8b08e9e2e8e3b0d3ed67864467c9e8993cd4d940de35b775",
+        "utf8ByteLength": 12190,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-home-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-reproducible — demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01"
     },
     {
       "key": "oak-lesson-ks2-maths",
@@ -2509,7 +3170,15 @@
         "oak-lesson-ks2-maths-adjacent-multiples-of-eight"
       ],
       "volatile": true,
-      "volatilityNote": "dynamic markup — the raw page digest is not reproducible across fetches (same byte length, different sha256); operators verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix) instead of the raw digest (same page family as a demonstrated-volatile page; not separately re-fetched)"
+      "volatilityNote": "dynamic markup — raw digest not reproducible (round-2 re-fetches); verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix)",
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "b6c261a7e17f19185a66d5a3c51f70c8ffe568e70a10603126ae54fbb10e3bd9",
+        "utf8ByteLength": 8942,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-lesson-ks2-maths-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-reproducible — demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01"
     },
     {
       "key": "oak-licensing-guide",
@@ -2525,12 +3194,27 @@
       "curlExit": 0,
       "userAgent": "AIVO-CC14-rights-discovery/1.0",
       "outcome": "RETRIEVED",
-      "operativeQuote": "Collection 1 lesson content is available to use for non-commercial educational purposes only. […] You may not commercially exploit this lesson content in any way. […] Collection 2 […] is licensed on the Open Government Licence (OGL) v3.0, except where otherwise stated. […] As far as reasonably practicable, all third-party copyright, trademarks and other licensing restrictions will be clearly marked",
+      "operativeQuote": "Collection 1 lesson content is available to use for non-commercial educational purposes only. […] You may not commercially exploit this lesson content in any way. […] Collection 2 […] is licensed on the Open Government Licence (OGL) v3.0, except where otherwise stated.",
       "note": null,
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-licensing-guide",
-      "usedOnCards": []
+      "usedOnCards": [],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "a35bd8345b48019e8f976ae78955203fb6485a18f372d86a3401a3f27618e0b8",
+        "utf8ByteLength": 10393,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-licensing-guide-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (oak-licensing-guide-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 140116 bytes, text digest identical)",
+      "volatilityChecks": [
+        "oak-licensing-guide-refetch-r3"
+      ],
+      "additionalVerbatimQuotes": [
+        "As far as reasonably practicable, all third-party copyright, trademarks and other licensing restrictions will be clearly marked"
+      ]
     },
     {
       "key": "oak-openapi",
@@ -2553,6 +3237,18 @@
       "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-openapi",
       "usedOnCards": [
         "oak-curriculum-api"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "6bc8aad945ba16b4c8d8bed96d4a1704c250bd93142ac9fd8586e7abb2176262",
+        "utf8ByteLength": 2663,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-openapi-text",
+        "evidence_object_ref": null
+      },
+      "volatile": true,
+      "rawDigestReproducibility": "not-reproducible (oak-openapi-refetch-r3, 2026-09-02: HTTP 200, 94540 bytes vs 94541 recorded, raw sha256 differs, text digest identical)",
+      "volatilityChecks": [
+        "oak-openapi-refetch-r3"
       ]
     },
     {
@@ -2636,7 +3332,7 @@
       "curlExit": 0,
       "userAgent": "AIVO-CC14-rights-discovery/1.0",
       "outcome": "RETRIEVED",
-      "operativeQuote": "Collection 1 […] Lesson content originally published before 1st September 2022 […] is made available to teachers on a revocable, non-exclusive, non-transferable, limited licence to use for non-commercial educational purposes […] no licence is granted for the download, recording or reproduction of lesson videos for any reason. Collection 2 […] published after 1st September 2022 […] under an Open Government Licence (OGL) v3.0, except where otherwise stated.",
+      "operativeQuote": "Collection 1 […] Lesson content originally published before 1st September 2022 […] is made available to teachers on a revocable, non-exclusive, non-transferable, limited licence to use for non-commercial educational purposes […] no licence is granted for the download, recording or reproduction of lesson videos for any reason. Collection 2 […] published after 1st September 2022",
       "note": null,
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
@@ -2646,14 +3342,18 @@
         "oak-national-academy-collection-2-post-2022 (note)"
       ],
       "volatile": true,
-      "volatilityNote": "dynamic markup — the raw page digest is not reproducible across fetches (same byte length, different sha256); operators verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix) instead of the raw digest (demonstrated: see the *-refetch-* entries)",
+      "volatilityNote": "dynamic markup — raw digest not reproducible (round-2 re-fetches); verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix)",
       "derivedTextSnapshot": {
-        "method": "normalised-text-v1: Python 3.11 html.parser (convert_charrefs=True); drop the subtrees of <script>, <style>, <noscript>, <template>, <svg>; join the remaining text nodes with single spaces; collapse every whitespace run to one space; strip; encode UTF-8; sha256",
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
         "sha256": "7bd0176fccc235d42e6577f0780bfcf086fd96c99255c181706ffab43b619a41",
         "utf8ByteLength": 26152,
         "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-terms-text",
         "evidence_object_ref": null
-      }
+      },
+      "rawDigestReproducibility": "not-reproducible — demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01",
+      "additionalVerbatimQuotes": [
+        "under an Open Government Licence (OGL) v3.0, except where otherwise stated."
+      ]
     },
     {
       "key": "oak-terms-api",
@@ -2679,14 +3379,15 @@
         "oak-curriculum-api-bulk-download-json (robotsOrApiTerms.snapshotSha256 = derivedTextSnapshot digest)"
       ],
       "volatile": true,
-      "volatilityNote": "dynamic markup — the raw page digest is not reproducible across fetches (same byte length, different sha256); operators verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix) instead of the raw digest (demonstrated: see the *-refetch-* entries)",
+      "volatilityNote": "dynamic markup — raw digest not reproducible (round-2 re-fetches); verify the derivedTextSnapshot digest (or, for GOV.UK, the weak ETag = sha256 prefix)",
       "derivedTextSnapshot": {
-        "method": "normalised-text-v1: Python 3.11 html.parser (convert_charrefs=True); drop the subtrees of <script>, <style>, <noscript>, <template>, <svg>; join the remaining text nodes with single spaces; collapse every whitespace run to one space; strip; encode UTF-8; sha256",
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
         "sha256": "d2af5275398db2f8ded3c85cff05f8c7a3ace06f85833591e043207dca51a414",
         "utf8ByteLength": 17276,
         "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-terms-api-text",
         "evidence_object_ref": null
-      }
+      },
+      "rawDigestReproducibility": "not-reproducible — demonstrated in review round 2 (same byte length, different raw sha256); normalised-text-v1 digest recorded from the bytes of 2026-09-01"
     },
     {
       "key": "ogl3",
@@ -2702,7 +3403,7 @@
       "curlExit": 0,
       "userAgent": "AIVO-CC14-rights-discovery/1.0",
       "outcome": "RETRIEVED",
-      "operativeQuote": "The Licensor grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information subject to the conditions below. […] You are free to: copy, publish, distribute and transmit the Information; adapt the Information; exploit the Information commercially and non-commercially […] This licence does not cover: […] third party rights the Information Provider is not authorised to license",
+      "operativeQuote": "The Licensor grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information subject to the conditions below. […] You are free to: copy, publish, distribute and transmit the Information; adapt the Information; exploit the Information commercially and non-commercially […] This licence does not cover:",
       "note": "Also the resolution target of the unversioned URL http://www.nationalarchives.gov.uk/doc/open-government-licence/ on 2026-09-02 (ogl-unversioned, identical bytes).",
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
@@ -2739,6 +3440,21 @@
         "oak-curriculum-api-bulk-download-json",
         "oak-lesson-ks2-maths-adjacent-multiples-of-eight",
         "oak-national-academy-collection-2-post-2022"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "dfb550889c6b29642241ea7db8f3c6fd653dce8a611888890192c84d7adfe497",
+        "utf8ByteLength": 6387,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/ogl3-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (ogl3-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 10450 bytes, text digest identical)",
+      "volatilityChecks": [
+        "ogl3-refetch-r3"
+      ],
+      "additionalVerbatimQuotes": [
+        "third party rights the Information Provider is not authorised to license"
       ]
     },
     {
@@ -2763,6 +3479,18 @@
       "usedOnCards": [
         "gb-wls-wg-cfw-progression-code-cy",
         "gb-wls-wg-cfw-statements-of-what-matters-code-cy"
+      ],
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "164ec65f36513ee869c39854efba31d3ec8eaf9ee77ad7b8ffd76e8c09a9333c",
+        "utf8ByteLength": 6662,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/ogl3-cy-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (ogl3-cy-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 10386 bytes, text digest identical)",
+      "volatilityChecks": [
+        "ogl3-cy-refetch-r3"
       ]
     },
     {
@@ -2829,116 +3557,6 @@
       "usedOnCards": []
     },
     {
-      "key": "oak-terms-refetch-1",
-      "requestedUrl": "https://www.thenational.academy/legal/terms-and-conditions",
-      "finalUrl": "https://www.thenational.academy/legal/terms-and-conditions",
-      "httpStatus": 200,
-      "retrievedAtUtc": "2026-09-02T00:18:04Z",
-      "etag": null,
-      "lastModified": null,
-      "contentType": "text/html; charset=utf-8",
-      "contentSha256": "7447db18d7d44f42b5b482dbfc1d8c020bd56189d5e7dd3ecd2c6751064ba816",
-      "contentLength": 395183,
-      "curlExit": 0,
-      "userAgent": "AIVO-CC14-rights-discovery/1.0",
-      "outcome": "RETRIEVED",
-      "operativeQuote": "(volatility check) same page, same 395,183 bytes, different raw sha256; normalised text digest identical to oak-terms",
-      "note": "Review round 2 volatility check #1 of the Oak T&Cs page.",
-      "evidence_object_ref": null,
-      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-      "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-terms-refetch-1",
-      "usedOnCards": [],
-      "reviewRound": 2
-    },
-    {
-      "key": "oak-terms-refetch-2",
-      "requestedUrl": "https://www.thenational.academy/legal/terms-and-conditions",
-      "finalUrl": "https://www.thenational.academy/legal/terms-and-conditions",
-      "httpStatus": 200,
-      "retrievedAtUtc": "2026-09-02T00:18:05Z",
-      "etag": null,
-      "lastModified": null,
-      "contentType": "text/html; charset=utf-8",
-      "contentSha256": "a53204951d1268c96d865a4ab0afa01467266204e7f12d43ae71161cb857edce",
-      "contentLength": 395183,
-      "curlExit": 0,
-      "userAgent": "AIVO-CC14-rights-discovery/1.0",
-      "outcome": "RETRIEVED",
-      "operativeQuote": "(volatility check) same page, same 395,183 bytes, third distinct raw sha256; normalised text digest identical to oak-terms",
-      "note": "Review round 2 volatility check #2 of the Oak T&Cs page.",
-      "evidence_object_ref": null,
-      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-      "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-terms-refetch-2",
-      "usedOnCards": [],
-      "reviewRound": 2
-    },
-    {
-      "key": "oak-terms-api-refetch-1",
-      "requestedUrl": "https://www.thenational.academy/legal/terms-and-conditions-api-version",
-      "finalUrl": "https://www.thenational.academy/legal/terms-and-conditions-api-version",
-      "httpStatus": 200,
-      "retrievedAtUtc": "2026-09-02T00:18:05Z",
-      "etag": null,
-      "lastModified": null,
-      "contentType": "text/html; charset=utf-8",
-      "contentSha256": "6918931887d1253f35bce6df266d28e32cc7c80f421d7d1d17a69087f2cabe20",
-      "contentLength": 358444,
-      "curlExit": 0,
-      "userAgent": "AIVO-CC14-rights-discovery/1.0",
-      "outcome": "RETRIEVED",
-      "operativeQuote": "(volatility check) same page, same 358,444 bytes, different raw sha256; normalised text digest identical to oak-terms-api",
-      "note": "Review round 2 volatility check of the Oak API T&Cs page.",
-      "evidence_object_ref": null,
-      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-      "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/oak-terms-api-refetch-1",
-      "usedOnCards": [],
-      "reviewRound": 2
-    },
-    {
-      "key": "govuk-nc-collection-refetch-1",
-      "requestedUrl": "https://www.gov.uk/government/collections/national-curriculum",
-      "finalUrl": "https://www.gov.uk/government/collections/national-curriculum",
-      "httpStatus": 200,
-      "retrievedAtUtc": "2026-09-02T00:18:08Z",
-      "etag": "W/\"5c29f5af20e9f2f05a08787c16efca2d\"",
-      "lastModified": null,
-      "contentType": "text/html; charset=utf-8",
-      "contentSha256": "5c29f5af20e9f2f05a08787c16efca2d4e6902efef9fb9e062813a389348a568",
-      "contentLength": 88777,
-      "curlExit": 0,
-      "userAgent": "AIVO-CC14-rights-discovery/1.0",
-      "outcome": "RETRIEVED",
-      "operativeQuote": "(volatility check) same page, same 88,777 bytes, different raw sha256 (weak ETag = sha256 prefix); normalised text digest identical to govuk-nc-collection",
-      "note": "Review round 2 volatility check of the GOV.UK collection page.",
-      "evidence_object_ref": null,
-      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-      "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/govuk-nc-collection-refetch-1",
-      "usedOnCards": [],
-      "reviewRound": 2
-    },
-    {
-      "key": "hwb-terms-refetch-1",
-      "requestedUrl": "https://hwb.gov.wales/help-and-support/trust-centre/data-protection/terms-and-conditions",
-      "finalUrl": "https://hwb.gov.wales/help-and-support/trust-centre/data-protection/terms-and-conditions",
-      "httpStatus": 200,
-      "retrievedAtUtc": "2026-09-02T00:18:07Z",
-      "etag": "\"r5tk7JVza-eJHWEI1ZqXVsItu7U\"",
-      "lastModified": null,
-      "contentType": "text/html; charset=utf-8",
-      "contentSha256": "685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a",
-      "contentLength": 128218,
-      "curlExit": 0,
-      "userAgent": "AIVO-CC14-rights-discovery/1.0",
-      "outcome": "RETRIEVED",
-      "operativeQuote": "(reproducibility check) byte-identical to hwb-terms (sha256 685005…); 'Last updated 30 June 2025'",
-      "note": "Review round 2: Hwb T&Cs re-fetch through the proxy succeeded (HTTP 200) and reproduced the 2026-09-01 digest exactly.",
-      "evidence_object_ref": null,
-      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-      "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/hwb-terms-refetch-1",
-      "usedOnCards": [],
-      "reviewRound": 2
-    },
-    {
       "key": "ogl2",
       "requestedUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/",
       "finalUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/2/",
@@ -2961,7 +3579,19 @@
         "gb-eng-dfe-nc-2014-maths-ks1-2-pdf (note)",
         "gb-eng-dfe-nc-2014-science-ks1-2-pdf (note)"
       ],
-      "reviewRound": 2
+      "reviewRound": 2,
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "57edb2386d9c26a07bdc17dd2cd77efe0ae307dda01638a1b9eae12ed8979578",
+        "utf8ByteLength": 6055,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/ogl2-text",
+        "evidence_object_ref": null
+      },
+      "volatile": false,
+      "rawDigestReproducibility": "reproducible (ogl2-refetch-r3, 2026-09-02: HTTP 200, byte-identical, 9853 bytes, text digest identical)",
+      "volatilityChecks": [
+        "ogl2-refetch-r3"
+      ]
     },
     {
       "key": "ogl-unversioned",
@@ -2986,7 +3616,15 @@
         "gb-eng-dfe-nc-2014-maths-ks1-2-pdf (note)",
         "gb-eng-dfe-nc-2014-science-ks1-2-pdf (note)"
       ],
-      "reviewRound": 2
+      "reviewRound": 2,
+      "derivedTextSnapshot": {
+        "method": "normalised-text-v1 (top-level derivedTextSnapshotMethod)",
+        "sha256": "dfb550889c6b29642241ea7db8f3c6fd653dce8a611888890192c84d7adfe497",
+        "utf8ByteLength": 6387,
+        "pendingEvidenceObjectUri": "aivo-evidence://blocked-real-env/cc-14/ogl-unversioned-text",
+        "evidence_object_ref": null
+      },
+      "rawDigestReproducibility": "not-tested (page not relied on by any card; text digest recorded)"
     }
   ],
   "reviewRound2": {
@@ -3004,5 +3642,142 @@
     "derivedTextSnapshotValidation": "normalised-text digests were identical across oak-terms ×3, oak-terms-api ×2, govuk-nc-collection ×2 and hwb-terms ×2 fetches while the raw digests of the three dynamic pages differed at identical byte lengths",
     "operatorRunbookAmendment": "for every entry flagged volatile:true, verify derivedTextSnapshot.sha256 (recompute with the method above on the re-fetched bytes) rather than contentSha256; store both the raw bytes and the normalised text as separate objects (pendingEvidenceObjectUri and derivedTextSnapshot.pendingEvidenceObjectUri)",
     "hwbTermsCorrection": "hwb-terms operativeQuote now carries the verbatim commercial/business-use prohibition"
-  }
+  },
+  "reviewRound3": {
+    "date": "2026-09-02T01:52:35Z",
+    "fetchesAdded": [
+      "datagovie-licence-refetch-r3",
+      "deni-consult-2028-refetch-r3",
+      "deni-crown-copyright-edu-refetch-r3",
+      "deni-statutory-curriculum-refetch-r3",
+      "deni-terms-refetch-r3",
+      "deni-topics-curriculum-refetch-r3",
+      "es-benchmarks2-refetch-r3",
+      "es-eos2-refetch-r3",
+      "es-terms-of-use-refetch-r3",
+      "govscot-crown-copyright-refetch-r3",
+      "govuk-eyfs-refetch-r3",
+      "govuk-nc-art-refetch-r3",
+      "govuk-nc-citizenship-refetch-r3",
+      "govuk-nc-computing-refetch-r3",
+      "govuk-nc-dt-refetch-r3",
+      "govuk-nc-english-refetch-r3",
+      "govuk-nc-framework-refetch-r3",
+      "govuk-nc-geography-refetch-r3",
+      "govuk-nc-history-refetch-r3",
+      "govuk-nc-languages-refetch-r3",
+      "govuk-nc-maths-refetch-r3",
+      "govuk-nc-music-refetch-r3",
+      "govuk-nc-pe-refetch-r3",
+      "govuk-nc-primary-refetch-r3",
+      "govuk-nc-science-refetch-r3",
+      "govuk-nc-secondary-refetch-r3",
+      "govuk-terms-refetch-r3",
+      "govwales-copyright-refetch-r3",
+      "govwales-progression-code-refetch-r3",
+      "llywcymru-copyright-refetch-r3",
+      "llywcymru-progression-code-refetch-r3",
+      "oak-api-overview-refetch-r3",
+      "oak-brand-guide-refetch-r3",
+      "oak-bulk-download-refetch-r3",
+      "oak-copyright-refetch-r3",
+      "oak-licensing-guide-refetch-r3",
+      "oak-openapi-refetch-r3",
+      "ogl3-refetch-r3",
+      "ogl3-cy-refetch-r3",
+      "ogl2-refetch-r3"
+    ],
+    "bytesAddedToScratchpad": 2872698,
+    "volatilityResult": {
+      "pagesReFetched": 40,
+      "rawDigestNotReproducible": [
+        "es-benchmarks2",
+        "es-eos2",
+        "es-terms-of-use",
+        "govscot-crown-copyright",
+        "govuk-eyfs",
+        "govuk-nc-art",
+        "govuk-nc-citizenship",
+        "govuk-nc-computing",
+        "govuk-nc-dt",
+        "govuk-nc-english",
+        "govuk-nc-framework",
+        "govuk-nc-geography",
+        "govuk-nc-history",
+        "govuk-nc-languages",
+        "govuk-nc-maths",
+        "govuk-nc-music",
+        "govuk-nc-pe",
+        "govuk-nc-primary",
+        "govuk-nc-science",
+        "govuk-nc-secondary",
+        "govuk-terms",
+        "govwales-copyright",
+        "govwales-progression-code",
+        "llywcymru-copyright",
+        "llywcymru-progression-code",
+        "oak-api-overview",
+        "oak-bulk-download",
+        "oak-copyright",
+        "oak-openapi"
+      ],
+      "rawDigestReproducible": [
+        "datagovie-licence",
+        "deni-consult-2028",
+        "deni-crown-copyright-edu",
+        "deni-statutory-curriculum",
+        "deni-terms",
+        "deni-topics-curriculum",
+        "oak-brand-guide",
+        "oak-licensing-guide",
+        "ogl2",
+        "ogl3",
+        "ogl3-cy"
+      ],
+      "normalisedTextDigestIdentical": 40,
+      "normalisedTextDigestDiffers": 0
+    },
+    "hwbNotReFetched": [
+      "deni-curriculum-review",
+      "deni-home",
+      "deni-topics-learning",
+      "es-bge",
+      "es-cfe",
+      "es-curriculum-areas",
+      "es-senior-phase",
+      "govscot-curriculum",
+      "govuk-car-final",
+      "govuk-content-api-docs",
+      "govuk-genai-education",
+      "govwales-cfw",
+      "govwales-swm-code",
+      "hwb-cfw",
+      "hwb-cfw-cy",
+      "hwb-cfw-llc",
+      "hwb-cfw-llc-cy",
+      "hwb-cfw-maths",
+      "hwb-cfw-maths-cy",
+      "hwb-cfw-summary",
+      "hwb-copyright",
+      "llywcymru-swm-code",
+      "oak-api-limits",
+      "ogl-unversioned"
+    ],
+    "hwbTermsCorrection": "hwb-terms / hwb-terms-refetch-1 operativeQuote now leads with the verbatim 'No text or data mining, or web scraping' clause; robotsOrApiTerms = applies and modelTraining = prohibited on all six Hwb cards",
+    "operatorRunbookAmendment": "verification key by media type: for EVERY text/html entry verify derivedTextSnapshot.sha256 (normalised-text-v1 recomputed on the re-fetched bytes) — raw contentSha256 is informational for HTML (29 of 40 re-fetched pages differ raw at identical or near-identical length); for PDF, robots.txt, plain-text and JSON entries verify contentSha256. Hwb entries cannot be verified by re-fetch at all until a Welsh Government grant permits retrieval. Store raw bytes and normalised text as two objects.",
+    "quoteCapEnforced": "every operativeQuote ≤ 400 characters; longer verbatim material moved to additionalVerbatimQuotes (each ≤ 400)",
+    "quotesSplit": [
+      "deni-crown-copyright-edu",
+      "es-terms-of-use",
+      "govscot-crown-copyright",
+      "oak-licensing-guide",
+      "oak-terms",
+      "ogl3"
+    ]
+  },
+  "derivedTextSnapshotMethod": "normalised-text-v1: Python 3.11 html.parser (convert_charrefs=True); drop the subtrees of <script>, <style>, <noscript>, <template>, <svg>; join the remaining text nodes with single spaces; collapse every whitespace run to one space; strip; encode UTF-8; sha256",
+  "evidenceFetches": 124,
+  "volatilityCheckFetches": 45,
+  "volatilityChecksFile": "retrieval-log-volatility-checks.json — the 45 same-URL re-fetch entries (5 in round 2, 40 in round 3) used only to test raw-digest reproducibility; same entry shape; none is cited by a card's retrievalEvidence",
+  "volatilityRule": "every text/html evidence entry carries rawDigestReproducibility and derivedTextSnapshot; volatile:true = raw digest demonstrated not reproducible (verify the text digest); volatile:false = demonstrated byte-identical; Hwb entries carry retrievalRestriction and were not re-tested"
 }

@@ -56,7 +56,7 @@
       "status": "does_not_apply",
       "url": "https://www.education-ni.gov.uk/robots.txt",
       "snapshotSha256": "884f9c533e8734c346ca075eb668fb995ceaa6515e14a7c6a1f8b9a8987307e8",
-      "note": "DE NI Crown copyright page (sha256 e54d7f0f68b0c3b8dcd5e1132a874d77795be0f86be54a173da95ec5dffb4e8b): 'The material on this site is subject to Crown copyright protection unless otherwise indicated. … You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence with only a few conditions.' (link: OGL v3). Logos and third-party images excluded. Consultation documents are drafts subject to change before legislative approval; version-grounding hazard for any model. termsEffectiveFrom omitted (was 2026-09-01, a page/edition date): the DE NI pages carry no OGL footer and the Crown copyright page prints no date. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+      "note": "DE NI Crown copyright page (sha256 e54d7f0f68b0c3b8dcd5e1132a874d77795be0f86be54a173da95ec5dffb4e8b): 'The material on this site is subject to Crown copyright protection unless otherwise indicated. … You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence with only a few conditions.' (link: OGL v3). Logos and third-party images excluded. Consultation documents are drafts subject to change before legislative approval; version-grounding hazard for any model. termsEffectiveFrom omitted (was 2026-09-01, a page/edition date): the DE NI pages carry no OGL footer and the Crown copyright page prints no date. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: raw contentSha256 reproduced byte-identically on re-fetch 2026-09-02 (deni-consult-2028-refetch-r3); normalised-text-v1 digest 50e5f302dce16c63049a94175658c76663579cd8ecc78279776444cc8fe36d86 also recorded as a secondary key."
     }
   },
   "privacy": {
@@ -76,8 +76,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

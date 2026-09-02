@@ -55,7 +55,7 @@
       "status": "does_not_apply",
       "url": "https://www.gov.uk/robots.txt",
       "snapshotSha256": "459835d29527b9c00f00f6af00f45c73a909af1944e81fefa153f585e1857305",
-      "note": "GOV.UK robots.txt (2026-08-27) disallows only /*/print$ and /search/all*; no AI-specific restriction on publications. termsEffectiveFrom = printed 'Published 11 September 2013' on the OGL-footered publication page revision retrieved (page footer: 'All content is available under the Open Government Licence v3.0, except where otherwise stated'); the OGL footer itself carries no date. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+      "note": "GOV.UK robots.txt (2026-08-27) disallows only /*/print$ and /search/all*; no AI-specific restriction on publications. termsEffectiveFrom = printed 'Published 11 September 2013' on the OGL-footered publication page revision retrieved (page footer: 'All content is available under the Open Government Licence v3.0, except where otherwise stated'); the OGL footer itself carries no date. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (re-fetch govuk-nc-citizenship-refetch-r3 on 2026-09-02: HTTP 200, 74371 bytes (recorded 74371), different raw sha256; normalised-text-v1 digest identical (4203 UTF-8 bytes)) — the verification key is the normalised-text-v1 digest 20899ffcfcef4ebdc52755e4c2f9c1601de79d23433c96db88d7e8a1cf2966b1 (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/govuk-nc-citizenship-text)."
     },
     "termsEffectiveFrom": "2013-09-11"
   },
@@ -76,8 +76,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

@@ -6,10 +6,11 @@
     "CC-11 raw-zone download gate: nothing may be fetched into the raw zone before a complete card AND a signed two-person decision exist (TRAINING_SOURCE_CARD.md §6).",
     "Collections enter a manifest only when every known descendant is eligible or listed in excludedSourceIds; HOLD/REJECTED descendants must be excluded by id.",
     "Estimates below are ESTIMATES with their basis; measured values are labelled measured (HEAD Content-Length or retrieved byte length).",
-    "Review round 2 (2026-09-02): the collection card gb-eng-dfe-nc-2014 is HOLD_RIGHTS_UNCLEAR (15 of 17 descendants unverified). Because the manifest gate requires every ancestor to be live-eligible, the two wave-1 PDFs cannot enter a manifest until the collection is decided with the unverified page cards excluded by id (or the PDFs are re-carded as root cards with their own evidence); legal must also confirm the governing OGL version (v2/v3) for the 2013 in-document notices."
+    "Review round 2 (2026-09-02): the collection card gb-eng-dfe-nc-2014 is HOLD_RIGHTS_UNCLEAR (15 of 17 descendants unverified). Because the manifest gate requires every ancestor to be live-eligible, the two wave-1 PDFs cannot enter a manifest until the collection is decided with the unverified page cards excluded by id (or the PDFs are re-carded as root cards with their own evidence); legal must also confirm the governing OGL version (v2/v3) for the 2013 in-document notices.",
+    "Review round 3 (2026-09-02): the two wave-1 PDFs are HOLD_RIGHTS_UNCLEAR (licence.modelTraining 'unclear' because the governing OGL version of their unversioned 2013 notices is not established); 0 cards are TRAINING_CANDIDATE. Wave 1 cannot start until legal confirms the version (new evidence revision), the collection is decided with exclusions by id, and a two-person decision exists. Hwb (Wales) is REJECTED and its T&Cs forbid text and data mining and web scraping: no Hwb page may be fetched by any wave absent a written Welsh Government grant with an express TDM/scraping exemption."
   ],
   "firstWave": {
-    "scope": "England only — GOV.UK national-curriculum PDFs whose OGL v3 evidence is verified or verifiable with a single-file fetch; nothing from Scotland, Wales, Northern Ireland, Ireland, Oak or the DfE AI Content Store enters wave 1.",
+    "scope": "England only — GOV.UK national-curriculum PDFs whose in-document OGL notice is verified or verifiable with a single-file fetch (governing OGL version to be confirmed by legal); nothing from Scotland, Wales, Northern Ireland, Ireland, Oak or the DfE AI Content Store enters wave 1.",
     "priority": "P0",
     "items": [
       {
@@ -19,9 +20,9 @@
         "gradeBand": "KS1-KS2 (Years 1-6)",
         "domain": "mathematics",
         "language": "en-GB",
-        "state": "TRAINING_CANDIDATE (suggestion) — awaiting two-person decision",
+        "state": "HOLD_RIGHTS_UNCLEAR (suggestion, round 3) — licence.modelTraining unclear until legal confirms the governing OGL version (new evidence revision); then two-person decision",
         "parentGate": "parent gb-eng-dfe-nc-2014 is HOLD — decide the collection with excludedSourceIds naming the 15 unverified page cards, or re-card this PDF as a root, before any manifest",
-        "ogl_version": "notice unversioned (2013); link resolves to v3 today; legal to confirm governing version"
+        "ogl_version": "notice unversioned (2013); link resolves to v3 today; governing version NOT established — legal to confirm (v2 or v3)"
       },
       {
         "sourceId": "gb-eng-dfe-nc-2014-science-ks1-2-pdf",
@@ -30,9 +31,9 @@
         "gradeBand": "KS1-KS2 (Years 1-6)",
         "domain": "science",
         "language": "en-GB",
-        "state": "TRAINING_CANDIDATE (suggestion) — awaiting two-person decision",
+        "state": "HOLD_RIGHTS_UNCLEAR (suggestion, round 3) — licence.modelTraining unclear until legal confirms the governing OGL version (new evidence revision); then two-person decision",
         "parentGate": "parent gb-eng-dfe-nc-2014 is HOLD — decide the collection with excludedSourceIds naming the 15 unverified page cards, or re-card this PDF as a root, before any manifest",
-        "ogl_version": "notice unversioned (2013); link resolves to v3 today; legal to confirm governing version"
+        "ogl_version": "notice unversioned (2013); link resolves to v3 today; governing version NOT established — legal to confirm (v2 or v3)"
       }
     ],
     "followOnInSameWave": {
@@ -192,7 +193,7 @@
     {
       "wave": 3,
       "priority": "P1",
-      "scope": "Wales — statutory Codes (SWM Code en/cy measured 309,431 / 321,510 bytes; Progression Code 603 KB stated) after WG confirmation; Hwb AoLE guidance (6 areas × 2 languages; sampled HTML pages 121,627-140,532 bytes measured) only after an explicit Welsh Government grant that supersedes the Hwb Terms and Conditions, which prohibit commercial or business use of the website ('You must not to use our Website for any commercial or business purposes') — the six Hwb cards are suggested REJECTED absent that grant."
+      "scope": "Wales — statutory Codes (SWM Code en/cy measured 309,431 / 321,510 bytes; Progression Code 603 KB stated) after WG confirmation; Hwb AoLE guidance (6 areas × 2 languages; sampled HTML pages 121,627-140,532 bytes measured) only after an explicit Welsh Government grant that supersedes the Hwb Terms and Conditions, which prohibit text and data mining and web scraping ('You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site') and commercial or business use ('You must not to use our Website for any commercial or business purposes'); until then no Hwb page may be fetched at all — the six Hwb cards are suggested REJECTED absent that grant."
     },
     {
       "wave": 4,
@@ -214,5 +215,9 @@
   "reviewRound2": {
     "date": "2026-09-02T00:26:36Z",
     "note": "counts: TRAINING_CANDIDATE 2 (both PDFs, parent-gated), HOLD 39, REJECTED 7; wave 1 remains NOT_APPROVED"
+  },
+  "reviewRound3": {
+    "date": "2026-09-02T01:52:35Z",
+    "note": "counts: {\"HOLD_RIGHTS_UNCLEAR\": 41, \"REJECTED\": 7} — TRAINING_CANDIDATE 0; wave 1 remains NOT_APPROVED and additionally gated on legal's OGL-version confirmation; Hwb retrieval blocked by T&Cs"
   }
 }

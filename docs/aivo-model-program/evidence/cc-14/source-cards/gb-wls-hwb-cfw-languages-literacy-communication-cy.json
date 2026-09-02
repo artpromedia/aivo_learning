@@ -33,7 +33,7 @@
   },
   "licence": {
     "identifier": "custom-terms",
-    "name": "Hwb Terms and Conditions (last updated 30 June 2025) — the website licence designated by the Hwb copyright statement: educational purposes only; commercial or business use prohibited",
+    "name": "Hwb Terms and Conditions (last updated 30 June 2025) — the website licence designated by the Hwb copyright statement: educational purposes only; commercial or business use prohibited; text and data mining and web scraping prohibited",
     "url": "https://hwb.gov.wales/help-and-support/trust-centre/data-protection/terms-and-conditions",
     "snapshot": {
       "sha256": "685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a",
@@ -44,17 +44,17 @@
       }
     },
     "commercialUse": "prohibited",
-    "modelTraining": "unclear",
+    "modelTraining": "prohibited",
     "redistribution": "unclear",
     "attribution": "unclear",
     "shareAlike": "unclear",
     "noDerivatives": "unclear",
     "trademarkRestrictions": "applies",
     "robotsOrApiTerms": {
-      "status": "does_not_apply",
-      "url": "https://hwb.gov.wales/robots.txt",
-      "snapshotSha256": "3382b8e952c80929c20251828d6b8e539595480dff55b9b44cc465dc1dafc3dd",
-      "note": "Licence = Hwb Terms and Conditions ('First published 23 April 2019 Last updated 30 June 2025'; raw sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a, 128,218 bytes, byte-identical on re-fetch 2026-09-02), which the Hwb copyright statement (last updated 31 August 2024, sha256 72facb18ffd7e528918661c3f3736740b5936519b0b4a62f2988d6c574941ba1) designates as the licence: 'You agree to abide by all additional copyright notices or restrictions contained in the website and the licence set out in the Terms and conditions.' Operative T&Cs text — Purpose of the Website: 'The Website is intended as a teaching aid and a means for educational institutions in Wales to harness web based technology for interactive educational purposes only. Our Website is intended for maintained schools and people living in Wales.' — 'The content on our Website is provided for educational purposes only.' — 'Please note that we only provide our Website for educational purposes. You must not to use our Website for any commercial or business purposes, and, if you do, we will have no liability to you for any loss of profit, loss of business, business interruption, or loss of business opportunity.' [sic] — 'The Content includes both content owned or controlled by us and content owned or controlled by third parties and licensed to us.' No Open Government Licence statement appears on Hwb (unlike gov.wales). commercialUse = prohibited (explicit); model training not addressed (unclear). Suggested REJECTED for commercial model training absent a written Welsh Government grant (a grant is a new evidence revision, never an override). robots.txt 'Allow: /' is a retrieval permission only. termsEffectiveFrom = printed 'Last updated 30 June 2025' on the T&Cs (basis rule in verification.md). Welsh-language edition (Cymraeg) is the authoritative Welsh text; never substitute a translation."
+      "status": "applies",
+      "url": "https://hwb.gov.wales/help-and-support/trust-centre/data-protection/terms-and-conditions",
+      "snapshotSha256": "685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a",
+      "note": "robotsOrApiTerms = applies: the Hwb Terms and Conditions ('First published 23 April 2019 Last updated 30 June 2025'; raw sha256 685005… = licence.snapshot / robots snapshotSha256, 128,218 bytes, byte-identical on re-fetch 2026-09-02; normalised-text-v1 sha256 173c14d8…) — designated as the licence by the Hwb copyright statement ('the licence set out in the Terms and conditions'; sha256 72facb18…) — state verbatim: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' This forbids retrieval for training (CC-11 hard blocker: terms that forbid retrieval) and is an explicit text-and-data-mining prohibition, so modelTraining = prohibited. Also: 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only.'; 'The Content includes both content owned or controlled by us and content owned or controlled by third parties and licensed to us.' No OGL statement on Hwb. robots.txt 'Allow: /' (sha256 3382b8e9…) is not a licence and does not override the T&Cs. Suggested REJECTED absent a written Welsh Government grant that expressly supersedes both prohibitions for the named editions (a grant is a new evidence revision, never an override). Round 3 (2026-09-02): the clause was read after the nine Hwb validation fetches of 2026-09-01 and one T&Cs re-fetch; no further Hwb retrieval may occur before such a grant, so this page's raw digest was NOT re-tested — its normalised-text-v1 digest 1732412863696c7aca2f6e42ae93a42ed066d0896c70134510ad5f5ec05a809a (retrieval-log.json derivedTextSnapshot) is the verification key. termsEffectiveFrom = printed 'Last updated 30 June 2025' on the T&Cs. Welsh-language edition (Cymraeg) is the authoritative Welsh text; never substitute a translation."
     },
     "termsEffectiveFrom": "2025-06-30"
   },
@@ -75,17 +75,18 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "REJECTED",
     "issues": [
       "licence.ambiguous",
       "licence.identifier_unresolved",
-      "licence.model_training_unclear",
+      "licence.model_training_prohibited",
       "licence.noncommercial",
       "licence.redistribution_unclear",
       "licence.trademark_restricted",
+      "robots.disallows",
       "third_party.excluded",
       "third_party.unresolved"
     ]

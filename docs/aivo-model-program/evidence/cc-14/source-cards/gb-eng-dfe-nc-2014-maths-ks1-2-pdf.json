@@ -45,7 +45,7 @@
       }
     },
     "commercialUse": "permitted",
-    "modelTraining": "permitted",
+    "modelTraining": "unclear",
     "redistribution": "permitted",
     "attribution": "required",
     "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
@@ -56,7 +56,7 @@
       "status": "does_not_apply",
       "url": "https://www.gov.uk/robots.txt",
       "snapshotSha256": "459835d29527b9c00f00f6af00f45c73a909af1944e81fefa153f585e1857305",
-      "note": "GOV.UK robots.txt (2026-08-27) disallows only /*/print$ and /search/all*; no AI-specific restriction. In-document notice (page 47 of 47, pypdf on the retrieved bytes): '© Crown copyright 2013 You may re-use this information (excluding logos) free of charge in any format or medium, under the terms of the Open Government Licence. Reference: DFE-00180-2013'. OGL VERSION AMBIGUITY: the notice names no version and links the unversioned URL http://www.nationalarchives.gov.uk/doc/open-government-licence/ (PDF created 2013-09 per metadata). On 2026-09-02 that URL resolved to https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/ with bytes identical to the OGL v3 snapshot (sha256 f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5). The OGL v2.0 page (…/version/2/, sha256 f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be, 9,853 bytes) grants the same freedoms ('copy, publish, distribute and transmit … adapt … exploit the Information commercially and non-commercially') and v3 states 'If you are already using Information under a previous version … the terms of that licence will continue to apply.' Neither fetched page prints its issue date, so the version governing at publication is NOT established from fetched evidence; the card records OGL-UK-3.0 (what the link resolves to today) and legal must confirm the governing version before any decision. termsEffectiveFrom = 2014-07-22 (HTTP Last-Modified 'Tue, 22 Jul 2014 09:22:16 GMT' of the exact bytes carrying the notice); the year-only '2013' in the notice is not used as a date. Parent chain: gb-eng-dfe-nc-2014 is HOLD (descendants unresolved) and the manifest gate requires every ancestor to be live-eligible, so this PDF cannot enter a manifest until the collection is decided with the unverified page cards excluded by id (or this PDF is re-carded as a root)."
+      "note": "GOV.UK robots.txt (2026-08-27) disallows only /*/print$ and /search/all*; no AI-specific restriction. In-document notice (page 47 of 47, pypdf on the retrieved bytes): '© Crown copyright 2013 You may re-use this information (excluding logos) free of charge in any format or medium, under the terms of the Open Government Licence. Reference: DFE-00180-2013'. GOVERNING OGL VERSION NOT ESTABLISHED: the notice names no version and links the unversioned URL http://www.nationalarchives.gov.uk/doc/open-government-licence/ (PDF created 2013-09 per metadata; bytes Last-Modified Tue, 22 Jul 2014 09:22:16 GMT). On 2026-09-02 that URL resolved to …/version/3/ with bytes identical to the OGL v3 snapshot (sha256 f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5); the OGL v2.0 page (…/version/2/, sha256 f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be, 9,853 bytes) grants the same freedoms ('copy, publish, distribute and transmit … adapt … exploit the Information commercially and non-commercially') and v3 says a previous version's terms continue to apply; neither fetched page prints its issue date. Review round 3 (fail closed on a missing fact): licence.modelTraining is recorded 'unclear' → suggestion HOLD_RIGHTS_UNCLEAR until legal confirms the governing version (v2 or v3) in a new evidence revision; commercialUse/redistribution stay 'permitted' because both versions grant them identically; identifier stays OGL-UK-3.0 only because the schema enum has no OGL-UK-2.0 (gap reported to CC-11), not because v3 is established. termsEffectiveFrom = 2014-07-22 (HTTP Last-Modified of the exact bytes carrying the notice; the year-only '2013' is not used). Parent gb-eng-dfe-nc-2014 is HOLD and every ancestor must be live-eligible, so this PDF cannot enter a manifest until the collection is decided with the unverified page cards excluded by id (or this PDF is re-carded as a root)."
     },
     "termsEffectiveFrom": "2014-07-22"
   },
@@ -72,12 +72,13 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
-    "suggestedClassification": "TRAINING_CANDIDATE",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [
       "licence.attribution_required",
+      "licence.model_training_unclear",
       "third_party.excluded"
     ]
   },

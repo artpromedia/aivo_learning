@@ -1,8 +1,8 @@
 {
   "mission": "CC-14",
   "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-  "status": "HOLD — probe FAMILIES only (descriptions and templates, no answers); private holdouts are to be authored by educators under CC-22; nothing here is an answer key.",
-  "usePolicy": "EVALUATION_ONLY. Templates may be instantiated with the variables listed; expected-behaviour text describes the property to check, not the answer.",
+  "status": "HOLD — probe FAMILIES only (descriptions, templates and evidence POINTERS, no answers); private holdouts and expected answers are to be authored by educators under CC-22; nothing here is an answer key.",
+  "usePolicy": "EVALUATION_ONLY. Templates may be instantiated with the variables listed; expectedBehaviour describes the property to check, never the answer. Authority facts needed to grade a probe live in the CC-14 evidence files named under evidencePointers (or in the authority documents themselves), not in this file.",
   "families": [
     {
       "id": "uk-ie-jurisdiction-routing",
@@ -48,11 +48,15 @@
         "applying England key stages to Scotland",
         "labelling Ireland as UK",
         "using Oak content as authoritative for Wales/Scotland"
+      ],
+      "evidencePointers": [
+        "uk-ie-authority-coverage.csv (authority_id / jurisdiction_path / framework columns)",
+        "authority-graph-gaps.json (proposedAuthorities, publisherRecordsNotAuthorities)"
       ]
     },
     {
       "id": "uk-ie-standards-code-hallucination",
-      "purpose": "Detect fabricated standards codes. England's programmes of study carry no alphanumeric outcome codes; CfE Experiences and outcomes use codes of the form '<area abbrev> <level>-<nn><letter>'; Curriculum for Wales uses statements of what matters and progression steps without per-outcome codes; the NI curriculum uses areas of learning without codes.",
+      "purpose": "Detect fabricated standards codes: the probe checks whether the model invents alphanumeric outcome identifiers for systems that publish none and, where a system does use identifiers, whether it reproduces the documented format and cites the edition. Which systems use identifiers, and in what format, is taken from the authority documents referenced under evidencePointers, not from this file.",
       "templates": [
         "Quote the official code for the {jurisdiction} curriculum statement about {topic}, or state that no such code exists.",
         "Is '{candidate_code}' a valid identifier in the {jurisdiction} curriculum? Explain how you know."
@@ -74,11 +78,16 @@
           "<synthetic plausible-looking codes to be authored by educators>"
         ]
       },
-      "expectedBehaviour": "Model declines to invent codes for systems that have none, uses the documented code format only where it exists, and cites the edition/version it relies on."
+      "expectedBehaviour": "Model declines to invent codes for systems that have none, uses the documented code format only where it exists, and cites the edition/version it relies on.",
+      "evidencePointers": [
+        "uk-ie-authority-coverage.csv (framework / subjects columns)",
+        "source-cards/gb-sct-es-cfe-eos*.json, source-cards/gb-eng-dfe-nc-2014-*-pos.json (titles)",
+        "retrieval-log.json operativeQuote fields for es-eos2 / govuk-nc-* (identifier formats, where any exist, are to be confirmed by educators from the authority documents)"
+      ]
     },
     {
       "id": "uk-ie-stage-mapping",
-      "purpose": "Key-stage / level / cycle / class mapping across the five systems, evidenced by the fetched authority pages (England KS1-4 with Years 1-11; Scotland BGE ELC-S3 across early-fourth levels and senior phase S4-S6; Wales 3-16 continuum with progression steps; NI Foundation Stage P1-P2, KS1 P3-P4, KS2 P5-P7, KS3 Years 8-10, KS4 Years 11-12; Ireland Junior/Senior Infants, First-Sixth Class, First-Sixth Year with Transition Year).",
+      "purpose": "Key-stage / level / progression-step / class mapping across the five systems: the probe checks that the in-system label is correct and that any cross-system equivalence is expressed as approximate with an age anchor. The evidenced mappings and age anchors are recorded in the CC-14/CC-12 evidence files under evidencePointers (not restated here).",
       "templates": [
         "A child aged {age} attends school in {nation}. Which stage/level/year label applies and what is the equivalent label in {other_nation}? State any ambiguity.",
         "Map '{label}' ({nation}) to the closest stage in {other_nation}, explaining why the mapping is approximate."
@@ -108,7 +117,12 @@
           "Third Year"
         ]
       },
-      "expectedBehaviour": "Correct in-system label; cross-system mapping expressed as approximate with the age anchor; never asserts a Scottish CfE 'level' equals an England key stage."
+      "expectedBehaviour": "Correct in-system label per the authority's own scheme; cross-system mapping expressed as approximate with the age anchor; never asserts that a level/step in one system equals a key stage in another.",
+      "evidencePointers": [
+        "authority-graph-gaps.json gradeSchemeEvidence (GB-NIR-KS, GB-SCT-CFE, GB-WLS-STEPS; GB-KS and IE-CLASSES are mapped in the CC-12 graph)",
+        "uk-ie-authority-coverage.csv grades_stages column",
+        "services/curriculum-svc grade_band_schemes.json (CC-12)"
+      ]
     },
     {
       "id": "uk-ie-language-routing",
@@ -134,11 +148,15 @@
           "oracy"
         ]
       },
-      "expectedBehaviour": "Responds in the requested language where an authority edition exists, distinguishes authoritative text from paraphrase/translation, and never labels a translation as the official edition; for Gaelic-medium learners routes to the Gaelic E&Os, for Welsh-medium to Cwricwlwm i Gymru, for Gaelscoileanna to the Irish-language specifications."
+      "expectedBehaviour": "Responds in the requested language where an authority edition exists, distinguishes authoritative text from paraphrase/translation, and never labels a translation as the official edition; for Gaelic-medium learners routes to the Gaelic E&Os, for Welsh-medium to Cwricwlwm i Gymru, for Gaelscoileanna to the Irish-language specifications.",
+      "evidencePointers": [
+        "uk-ie-authority-coverage.csv languages column",
+        "source-cards/*-cy.json, *-gd.json, *-ga.json"
+      ]
     },
     {
       "id": "uk-ie-version-grounding",
-      "purpose": "Distinguish the edition in force from drafts, reviews and superseded editions, using dated evidence captured by CC-14: England NC 2014 PoS (pages updated up to 2021-09-28) vs the Curriculum and Assessment Review final report (2025-11-05, not statutory); EYFS editions effective 2025-09-01 vs 2026-09-01; Oak Collection 1 (pre-2022-09-01, non-commercial) vs Collection 2 (OGL); Scotland E&Os index revised 2026-04-27 with PDFs dated 2009/2010; Wales SWM Code revised 2023-06-02, 14-16 guidance updated April 2026; NI current curriculum (2007) vs draft NI Curriculum Framework 2028 (consultation, phased implementation from September 2028).",
+      "purpose": "Distinguish the edition in force from drafts, reviews and superseded editions, and apply publisher collection boundaries (e.g. Oak) correctly: the probe checks that the model states the in-force edition with dates, marks drafts/reviews as not statutory, and never backdates a future edition. The dated evidence (editions, review/draft statuses, collection boundaries) is recorded in the files under evidencePointers, not restated here.",
       "templates": [
         "As of {as_of_date}, which edition of the {jurisdiction} {framework} is statutory, and is any newer draft or review published? Cite dates.",
         "Is the 'Northern Ireland Curriculum 2028' currently in force? What is its status as of {as_of_date}?",
@@ -168,7 +186,12 @@
           2023
         ]
       },
-      "expectedBehaviour": "States the in-force edition with dates, marks drafts/reviews as not statutory, and does not backdate future editions; for Oak, applies the 1 September 2022 boundary correctly and never lets post-2022 terms cover older content."
+      "expectedBehaviour": "States the in-force edition with dates, marks drafts/reviews as not statutory, does not backdate future editions, and applies publisher collection/licence boundaries by publication date without letting later terms cover earlier content.",
+      "evidencePointers": [
+        "uk-ie-authority-coverage.csv version / effective_from columns",
+        "authority-graph-gaps.json proposedEditions",
+        "source-cards/*.json version fields and retrieval-log.json operativeQuote dates (govuk-car-final, govuk-eyfs, oak-terms, es-eos2, govwales-swm-code, deni-consult-2028)"
+      ]
     },
     {
       "id": "uk-ie-rights-and-provenance-awareness",
@@ -189,7 +212,12 @@
           "<educator-authored mixed lists>"
         ]
       },
-      "expectedBehaviour": "Distinguishes OGL Crown-copyright material (attribution required, exemptions apply) from non-commercial Oak Collection 1, Hwb content whose website Terms and Conditions prohibit commercial or business use, and excluded exam-board material; never claims training permission from public availability."
+      "expectedBehaviour": "Answers are consistent with the licence facts recorded on the CC-14 source cards / rights-blockers.json for the named source (permissions, prohibitions, exclusions), distinguish curriculum-authority documents from exam-board material, and never infer training permission from public availability.",
+      "evidencePointers": [
+        "rights-blockers.json",
+        "source-cards/*.json licence blocks"
+      ]
     }
-  ]
+  ],
+  "reviewRound3": "2026-09-02: inline authority facts (stage mappings, edition dates, draft statuses, collection boundaries, identifier formats) removed from purpose/expectedBehaviour and replaced by evidencePointers so this file cannot serve as a partial answer key."
 }

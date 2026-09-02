@@ -54,7 +54,7 @@
       "status": "unclear",
       "url": "https://www.thenational.academy/legal/terms-and-conditions-api-version",
       "snapshotSha256": "d2af5275398db2f8ded3c85cff05f8c7a3ace06f85833591e043207dca51a414",
-      "note": "Bulk JSON files are gated behind an API key ('You will need to authorise yourself with an API key to download resources'); sizes not published on the page; governed by the API T&Cs (see oak-curriculum-api). snapshotSha256 = normalised verbatim-text digest of the API T&Cs (raw page digest volatile; see oak-curriculum-api note and retrieval-log.json derivedTextSnapshot). termsEffectiveFrom = printed 'Updated 31 July 2026'. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+      "note": "Bulk JSON files are gated behind an API key ('You will need to authorise yourself with an API key to download resources'); sizes not published on the page; governed by the API T&Cs (see oak-curriculum-api). snapshotSha256 = normalised verbatim-text digest of the API T&Cs (raw page digest volatile; see oak-curriculum-api note and retrieval-log.json derivedTextSnapshot). termsEffectiveFrom = printed 'Updated 31 July 2026'. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: contentSha256 is the raw digest of the bytes recorded on 2026-09-01; the raw digest is NOT reproducible across fetches (re-fetch oak-bulk-download-refetch-r3 on 2026-09-02: HTTP 200, 105429 bytes (recorded 105429), different raw sha256; normalised-text-v1 digest identical (1825 UTF-8 bytes)) — the verification key is the normalised-text-v1 digest c0e695369fe9fa5dc37ae082d7ac709430e2828d748a0136fa2a43056dda3126 (retrieval-log.json derivedTextSnapshot; pending object aivo-evidence://blocked-real-env/cc-14/oak-bulk-download-text)."
     },
     "termsEffectiveFrom": "2026-07-31"
   },
@@ -70,8 +70,8 @@
     }
   ],
   "automation": {
-    "extractor": "cc14-discovery-extractor/1.1",
-    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
     "discoveredBy": "CC-14",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [
