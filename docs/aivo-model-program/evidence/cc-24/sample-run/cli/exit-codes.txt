@@ -1,0 +1,8 @@
+verify-plan-valid: exit 0
+verify-plan-wrong-digest: exit 1
+plan-cli-run: exit 0
+plan-without-fixture-mode: exit 1
+plan-s3-blocked-real-env: exit 2
+legacy-gated: exit 2
+verify-receipt: exit 0
+register-run: exit 0

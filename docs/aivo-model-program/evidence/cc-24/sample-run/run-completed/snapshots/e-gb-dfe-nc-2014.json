@@ -1,0 +1,73 @@
+{
+  "acquisitionPlanDigest": "sha256:ca61d2dc42d9266f01de7e0aa09add11fa3d11505eb7eac984f405d459f2257d",
+  "acquisitionReceiptDigest": "sha256:876514ec198546a1444ec2e7ed98403e6d717250dc4d21de6ce1a308a908bdca",
+  "authorityId": "gb-dfe-nc-2014",
+  "authorityVersion": "2014-09-01",
+  "connector": {
+    "kind": "http_bulk",
+    "version": "1.0.0"
+  },
+  "createdAtUtc": "2026-09-02T05:57:27Z",
+  "divergence": [],
+  "modelFamilies": [
+    "aivo-educore"
+  ],
+  "objects": [
+    {
+      "authorityId": "gb-dfe-nc-2014",
+      "authorityVersion": "2014-09-01",
+      "byteSize": 1640,
+      "declaredLanguage": null,
+      "etag": "\"fx-a\"",
+      "finalUrl": "https://fixture.test:8443/asset",
+      "httpStatus": 200,
+      "kindHint": null,
+      "lastModified": null,
+      "mediaType": "text/plain",
+      "objectKey": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+      "objectRef": "asset",
+      "parserHints": {},
+      "path": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+      "retrievedAtUtc": "2026-09-02T05:57:27Z",
+      "sha256": "3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01",
+      "structurallyImportant": false
+    },
+    {
+      "authorityId": "gb-dfe-nc-2014",
+      "authorityVersion": "2014-09-01",
+      "byteSize": 1640,
+      "declaredLanguage": null,
+      "etag": null,
+      "finalUrl": "https://fixture.test:8443/b.txt",
+      "httpStatus": 200,
+      "kindHint": null,
+      "lastModified": null,
+      "mediaType": "text/plain",
+      "objectKey": "raw/gb-dfe-nc-2014/2014-09-01/c700fcc3a22fae4c832afe274bb41fcf7adbdabae3a9770c3f34b32a2a453814",
+      "objectRef": "b",
+      "parserHints": {},
+      "path": "raw/gb-dfe-nc-2014/2014-09-01/c700fcc3a22fae4c832afe274bb41fcf7adbdabae3a9770c3f34b32a2a453814",
+      "retrievedAtUtc": "2026-09-02T05:57:27Z",
+      "sha256": "c700fcc3a22fae4c832afe274bb41fcf7adbdabae3a9770c3f34b32a2a453814",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01",
+      "structurallyImportant": false
+    }
+  ],
+  "purpose": "model_training",
+  "rawZoneManifestVersion": "1.0.0",
+  "reviewState": "awaiting_review",
+  "robotsSnapshotSha256": null,
+  "snapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6",
+  "snapshotManifestVersion": "1.0.0",
+  "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+  "sourceCardId": "gb-dfe-nc-2014",
+  "sourceCardVersion": "2014-09-01",
+  "supersedesSnapshotId": null,
+  "termsLiveCheck": {
+    "checked": false
+  },
+  "termsSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4"
+}

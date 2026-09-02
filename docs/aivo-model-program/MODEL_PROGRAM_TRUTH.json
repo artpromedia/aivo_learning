@@ -180,5 +180,39 @@
     "evidence": [
       "docs/aivo-model-program/evidence/cc-28/verification.md"
     ]
+  },
+  "sourceDiscoveryStatus": {
+    "status": "HOLD",
+    "sourceCards": 551,
+    "humanRightsDecisions": 0,
+    "machineSuggestedClassification": {
+      "HOLD_RIGHTS_UNCLEAR": 356,
+      "REJECTED": 142,
+      "TRAINING_CANDIDATE": 53
+    },
+    "trainingApprovedSources": 0,
+    "note": "CC-13..CC-21 (2026-09-02) discovered and CLI-validated 551 source cards across the US, UK/Ireland, Canada/Australia/New Zealand, Nigeria/South Africa/Kenya, GCC/India/Singapore/Philippines, Japan/Korea/Germany/France, Brazil/Mexico, global OER/public-domain corpora and knowledge-tracing research data. Every card carries decisions: [] and review: {} — no two-person human rights decision exists, so NOTHING is training-approved; the 53 TRAINING_CANDIDATE values are extractor suggestions pending human review, never approvals. Rights-evidence object store is BLOCKED_REAL_ENV (evidence refs are declared, not uploaded). Several ministries were unreachable through the egress proxy and are recorded as gap rows, never fabricated cards.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-13/verification.md",
+      "docs/aivo-model-program/evidence/cc-14/verification.md",
+      "docs/aivo-model-program/evidence/cc-15/verification.md",
+      "docs/aivo-model-program/evidence/cc-16/verification.md",
+      "docs/aivo-model-program/evidence/cc-17/verification.md",
+      "docs/aivo-model-program/evidence/cc-18/verification.md",
+      "docs/aivo-model-program/evidence/cc-19/verification.md",
+      "docs/aivo-model-program/evidence/cc-20/verification.md",
+      "docs/aivo-model-program/evidence/cc-21/verification.md"
+    ]
+  },
+  "dataPipelineMachineryStatus": {
+    "status": "HOLD",
+    "note": "Machinery only — proven on synthetic fixtures, no real data has flowed. CC-22 evaluation-only registry, private holdouts, suite signing and contamination firewall (fingerprint key AIVO_EVALUATION_FINGERPRINT_KEY_V<N> and the evaluation object store are BLOCKED_REAL_ENV; scorecards must name exact suite/item/holdout versions). CC-25 deterministic extraction/normalization with third-party exclusion (no approved raw zone exists, nothing real normalized; OCR hook interface only). CC-26 reviewed curriculum crosswalks (migration 0254; reviewer seat and embedding model HOLD; no false-equivalence claims). CC-27 AIVO-owned pedagogy/SFT corpus builder (1,878 verified candidate items, 0 educator-approved, no signed owner attestation). CC-28 family-separated dataset release path (migration 0256; six families; two-person approvals signed with the shared receipt key; realReleasesSeeded 0). CC-24 rights-gated downloader and raw landing zone under final review (authoritative zone BLOCKED_REAL_ENV).",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-22/verification.md",
+      "docs/aivo-model-program/evidence/cc-25/verification.md",
+      "docs/aivo-model-program/evidence/cc-26/verification.md",
+      "docs/aivo-model-program/evidence/cc-27/verification.md",
+      "docs/aivo-model-program/evidence/cc-28/verification.md"
+    ]
   }
 }

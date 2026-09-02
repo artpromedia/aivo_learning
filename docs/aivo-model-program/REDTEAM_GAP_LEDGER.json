@@ -596,7 +596,8 @@
       ],
       "evidence": [
         "docs/aivo-model-program/evidence/cc-11/verification.md",
-        "docs/aivo-model-program/evidence/cc-11/migration-cycle.json"
+        "docs/aivo-model-program/evidence/cc-11/migration-cycle.json",
+        "CC-24 (2026-09-02, HOLD): rights-gated downloader + immutable raw landing zone landed — signed acquisition-plan verification before any request, per-source budgets/stop conditions, URL/redirect/DNS-rebinding/path-traversal/archive-bomb guards (ml/src/aivo_ml/acquisition/**, archive_guard.py), receipted runs and raw snapshots in the 0255 acquisition ledger (journaled idx 255), two-person snapshot approvals; local fixture servers only. Authoritative raw zone (bucket with versioning + Object Lock + SSE-KMS, AIVO_RAW_ZONE_* credentials) and the registry database are BLOCKED_REAL_ENV; every source card still has decisions: [] so no real acquisition can run. Evidence: docs/aivo-model-program/evidence/cc-24/verification.md."
       ],
       "acceptanceCriteria": [
         "External-class sources cannot enter a manifest without a decided, unrevoked, unexpired TRAINING_CANDIDATE card chain they are BOUND to, with a resolved parent (DB rule evaluates live, chain-aware; ml release gate)",

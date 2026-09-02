@@ -1,0 +1,140 @@
+{
+  "classificationsDigest": "sha256:82d639bc7019d6a6e6d18c59587ef2dd632abc3ab9f24bd0c24c4b38e4ec268e",
+  "registryVersion": "1.0.0",
+  "revisions": [
+    {
+      "card": {
+        "authority": {
+          "kind": "national_ministry",
+          "name": "Fixture Authority (synthetic)"
+        },
+        "automation": {
+          "discoveredBy": "CC-14",
+          "extractedAtUtc": "2026-08-30T10:16:00Z",
+          "extractor": "source-card-extractor/1",
+          "issues": [
+            "licence.attribution_required"
+          ],
+          "suggestedClassification": "TRAINING_CANDIDATE"
+        },
+        "cardContractVersion": "1.0.0",
+        "decisions": [
+          {
+            "cardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+            "classification": "TRAINING_CANDIDATE",
+            "decidedAtUtc": "2026-09-01T21:57:27Z",
+            "decidedBy": "u-legal-a",
+            "decidedByRole": "legal-compliance",
+            "eventId": "scd-c79cf6481c764c61906715906e44a00f",
+            "kind": "classify",
+            "rationale": "Reviewed.",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:a5e19c08d0e79f2173dd048550bb94a6883ec72c302f74af2abafe81efee5a00",
+              "signature": "33159f0c8c86bcbf908ff2bcb83631686adbc6d31c7246ae4e9c614feced7f60",
+              "signedAt": "2026-09-02T05:57:27Z",
+              "signer": "u-legal-a"
+            },
+            "sourceId": "gb-dfe-nc-2014",
+            "version": "2014-09-01"
+          },
+          {
+            "cardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+            "classification": "TRAINING_CANDIDATE",
+            "decidedAtUtc": "2026-09-01T22:57:27Z",
+            "decidedBy": "u-admin-c",
+            "decidedByRole": "platform-admin",
+            "eventId": "scd-b5ed0a7624df4c39984ee0dfbc0222eb",
+            "kind": "classify",
+            "rationale": "Reviewed.",
+            "signature": {
+              "alg": "hmac-sha256",
+              "keyVersion": 1,
+              "payloadSha256": "sha256:2d0950c7793d65dca7f2bc18c5e1c947898bdc9b0f354569c7552b88010503d9",
+              "signature": "3e75023c0f19900b56a3795cd22895ff0caa63adecfba75a9eff1a7c2496dd01",
+              "signedAt": "2026-09-02T05:57:27Z",
+              "signer": "u-admin-c"
+            },
+            "sourceId": "gb-dfe-nc-2014",
+            "version": "2014-09-01"
+          }
+        ],
+        "jurisdictionPath": [
+          "GB",
+          "ENG"
+        ],
+        "language": "en-GB",
+        "level": "collection",
+        "licence": {
+          "attribution": "required",
+          "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+          "commercialUse": "permitted",
+          "identifier": "OGL-UK-3.0",
+          "modelTraining": "permitted",
+          "name": "Open Government Licence v3.0",
+          "noDerivatives": "does_not_apply",
+          "redistribution": "permitted",
+          "robotsOrApiTerms": {
+            "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc",
+            "status": "does_not_apply",
+            "url": "https://fixture.example.invalid/robots.txt"
+          },
+          "shareAlike": "does_not_apply",
+          "snapshot": {
+            "evidenceObjectRef": {
+              "sha256": "5d43bdffe82a2134be623042b622b0b7cbc07e4ce12d5b42131412813941d717",
+              "uri": "s3://aivo-rights-evidence-fixture/licence/ogl3"
+            },
+            "retrievedAtUtc": "2026-08-30T10:15:05Z",
+            "sha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4"
+          },
+          "termsEffectiveFrom": "2014-09-01",
+          "trademarkRestrictions": "does_not_apply",
+          "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/"
+        },
+        "privacy": {
+          "childData": "none",
+          "personalData": "none"
+        },
+        "retrievalEvidence": {
+          "contentLength": 1640,
+          "contentSha256": "3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "etag": "\"fx-a\"",
+          "evidenceObjectRef": {
+            "sha256": "ab715e3d86c8c777c287ea33ee681ac22e2c09a8772e1cf649ec8e4edb04b3e9",
+            "uri": "s3://aivo-rights-evidence-fixture/retrieval/gb-nc-2014"
+          },
+          "finalUrl": "https://fixture.test:8443/asset",
+          "httpStatus": 200,
+          "mediaType": "text/html",
+          "retrievedAtUtc": "2026-08-30T10:15:00Z"
+        },
+        "review": {},
+        "rightsOwner": "Fixture Rights Owner (synthetic)",
+        "sourceId": "gb-dfe-nc-2014",
+        "sourceUrl": "https://fixture.test:8443/asset",
+        "thirdPartyExclusions": [],
+        "title": "National curriculum in England (2014 programmes of study)",
+        "version": "2014-09-01"
+      },
+      "registry": {
+        "approvers": [
+          "u-legal-a",
+          "u-admin-c"
+        ],
+        "cardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+        "classification": "TRAINING_CANDIDATE",
+        "discoveredBy": "CC-14",
+        "evidenceDigest": "sha256:0b0f7c37d227d48a610dde3b33fbaa79e0b8952eaa08860a1e6596b7c9c043ae",
+        "importedAtUtc": "2026-09-02T04:57:27Z",
+        "importedBy": "u-importer",
+        "revision": 1,
+        "sourceId": "gb-dfe-nc-2014",
+        "state": "decided",
+        "trainingEligible": true,
+        "version": "2014-09-01"
+      }
+    }
+  ]
+}

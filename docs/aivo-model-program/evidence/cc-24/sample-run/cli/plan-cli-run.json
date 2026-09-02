@@ -1,0 +1,29 @@
+{
+  "budgetsConsumed": {
+    "bytes": 3280,
+    "documents": 2,
+    "requests": 3,
+    "spendUnits": 0.0
+  },
+  "command": "plan",
+  "entries": [
+    {
+      "entryId": "e-gb-dfe-nc-2014",
+      "excluded": 0,
+      "landed": 2,
+      "outcome": "landed",
+      "reviewState": "approved",
+      "snapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01"
+    }
+  ],
+  "exclusionCount": 0,
+  "ledger": "<work>/run-cli/exclusions.jsonl",
+  "outcome": "completed",
+  "planDigest": "sha256:ca61d2dc42d9266f01de7e0aa09add11fa3d11505eb7eac984f405d459f2257d",
+  "receipt": "<work>/run-cli/receipt.json",
+  "receiptDigest": "sha256:9c1681518b2f2b88da0cbaeedc3c661ca97d6be53dc1d0edba17a18ec38175fd",
+  "runId": "acqrun-e341e20a96d32198",
+  "signed": true
+}

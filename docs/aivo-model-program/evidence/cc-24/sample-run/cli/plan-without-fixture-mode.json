@@ -1,0 +1,8 @@
+{
+  "command": "plan",
+  "issues": [
+    "landing-zone-not-authoritative: the local store is a test double; open the authoritative store (s3) or pass fixture_mode (recorded on the receipt)"
+  ],
+  "outcome": "refused",
+  "receipt": "<work>/run-cli-refused/receipt.json"
+}

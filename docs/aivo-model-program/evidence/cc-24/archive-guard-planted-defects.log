@@ -1,0 +1,13 @@
+archive guard 1.1.0; bounds: maxDecompressedBytes=1 MiB, maxRatio=1000
+bad-crc.zip                -> ['archive-corrupt:bad-crc.zip/doc.txt:zip:BadZipFile']
+forged-size.zip            -> ['archive-corrupt:forged-size.zip/doc.txt:zip:BadZipFile']
+name-mismatch.zip          -> ['archive-corrupt:name-mismatch.zip/doc.txt:zip:BadZipFile']
+truncated.tar              -> ['archive-corrupt:truncated.tar:tar:ReadError']
+truncated.tar.gz           -> ['archive-corrupt:truncated.tar.gz:gzip:truncated']
+multi-member-bomb.gz       -> ['archive-bomb:decompressed-exceeds:multi-member-bomb.gz:1048576']
+nested-bad-crc.zip         -> ['archive-corrupt:nested-bad-crc.zip/inner.zip/doc.txt:zip:BadZipFile']
+trailing-garbage.gz        -> ['archive-corrupt:trailing-garbage.gz:gzip:trailing-data']
+garbage-after-magic.zip    -> ['archive-corrupt:garbage-after-magic.zip:zip:BadZipFile']
+magic-only.gz              -> ['archive-corrupt:magic-only.gz:gzip:truncated']
+legit-two-member.gz        -> accepted (no issue)
+RESULT: PASS (no exception escaped)

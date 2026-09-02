@@ -1,0 +1,6 @@
+{
+  "command": "verify-plan",
+  "issues": [],
+  "outcome": "valid",
+  "planDigest": "sha256:ca61d2dc42d9266f01de7e0aa09add11fa3d11505eb7eac984f405d459f2257d"
+}

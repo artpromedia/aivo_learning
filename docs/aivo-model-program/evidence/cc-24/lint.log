@@ -1,0 +1,13 @@
+== cd ml && python -m mypy
+Success: no issues found in 116 source files
+
+== cd ml && ruff check + ruff format --check (17 touched files under ml/)
+All checks passed!
+17 files already formatted
+
+== repo root: ruff check + format --check on the three docs scripts
+All checks passed!
+3 files already formatted
+
+== cd packages/db && npx tsc --noEmit (schema unchanged this round)
+exit 0

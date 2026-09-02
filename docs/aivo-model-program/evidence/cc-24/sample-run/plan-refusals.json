@@ -1,0 +1,360 @@
+{
+  "approvals": [
+    {
+      "approvedAtUtc": "2026-09-02T04:57:27Z",
+      "approver": "u-legal-a",
+      "entriesDigest": "sha256:79f80bdcdfa31708e66d76892a1fb6c216fd4e7ebc44ca9127ee0e942a11313d",
+      "rationale": "Reviewed the entries, budgets and decisions of this plan.",
+      "role": "legal-compliance",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:6dab98a6c0e427424cae89664cce6205d561c003ab083e526b8cb9d7d4daf4e4",
+        "signature": "adcbc6c9a4dff6035e22e689da3e987eb32ffe96669d86e6754f613c1464afca",
+        "signedAt": "2026-09-02T04:57:27Z",
+        "signer": "u-legal-a"
+      }
+    },
+    {
+      "approvedAtUtc": "2026-09-02T04:57:27Z",
+      "approver": "u-admin-c",
+      "entriesDigest": "sha256:79f80bdcdfa31708e66d76892a1fb6c216fd4e7ebc44ca9127ee0e942a11313d",
+      "rationale": "Reviewed the entries, budgets and decisions of this plan.",
+      "role": "platform-admin",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:de7a8682bb43c110016d8218b4facbf04e22558c218d67092740b3ecb07835c1",
+        "signature": "4b480e8a1504e5c0bfa76f4c79446224195c443a691c3508d4a86e23c88b4931",
+        "signedAt": "2026-09-02T04:57:27Z",
+        "signer": "u-admin-c"
+      }
+    }
+  ],
+  "budgets": {
+    "maxTotalBytes": 268435456,
+    "maxTotalDocuments": 1000,
+    "maxTotalRequests": 2000
+  },
+  "entries": [
+    {
+      "authorityId": "gb-dfe-nc-2014",
+      "authorityVersion": "2014-09-01",
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "connector": {
+        "config": {
+          "objects": [
+            {
+              "objectRef": "asset",
+              "url": "https://fixture.test:8443/asset"
+            }
+          ]
+        },
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "entryId": "e-good",
+      "expectedExclusions": [],
+      "licenceSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4",
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "network": {
+        "allowedContentTypes": [
+          "text/plain",
+          "text/html",
+          "application/json",
+          "application/gzip",
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "allowedHosts": [
+          "fixture.test:8443"
+        ],
+        "allowedMethods": [
+          "GET"
+        ],
+        "allowedPathPrefixes": [
+          "/"
+        ],
+        "allowedSchemes": [
+          "https"
+        ],
+        "connectTimeoutSeconds": 5,
+        "maxRedirects": 3,
+        "readTimeoutSeconds": 10,
+        "totalTimeoutSeconds": 60
+      },
+      "purpose": "model_training",
+      "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01"
+    },
+    {
+      "authorityId": "oak-pre-2022-lesson-y4-fractions",
+      "authorityVersion": "2021-03-15",
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "connector": {
+        "config": {
+          "objects": [
+            {
+              "objectRef": "oak",
+              "url": "https://fixture.test:8443/oak"
+            }
+          ]
+        },
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "entryId": "e-reference-only-for-training",
+      "expectedExclusions": [],
+      "licenceSnapshotSha256": "a6b7dd04ce3fdd8246640a917046713d0a671158eb415342ce76f454eb47f363",
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "network": {
+        "allowedContentTypes": [
+          "text/plain",
+          "text/html",
+          "application/json",
+          "application/gzip",
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "allowedHosts": [
+          "fixture.test:8443"
+        ],
+        "allowedMethods": [
+          "GET"
+        ],
+        "allowedPathPrefixes": [
+          "/"
+        ],
+        "allowedSchemes": [
+          "https"
+        ],
+        "connectTimeoutSeconds": 5,
+        "maxRedirects": 3,
+        "readTimeoutSeconds": 10,
+        "totalTimeoutSeconds": 60
+      },
+      "purpose": "model_training",
+      "sourceCardDigest": "sha256:0804bdc4d8edf2d1fc179fa548e59eb497a7a6b74f21aeafa98324136b41dd34",
+      "sourceCardId": "oak-pre-2022-lesson-y4-fractions",
+      "sourceCardVersion": "2021-03-15"
+    },
+    {
+      "authorityId": "ccss-standards-2010",
+      "authorityVersion": "2010-06-02",
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "connector": {
+        "config": {
+          "objects": [
+            {
+              "objectRef": "ccss",
+              "url": "https://fixture.test:8443/ccss"
+            }
+          ]
+        },
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "entryId": "e-hold",
+      "expectedExclusions": [],
+      "licenceSnapshotSha256": "05086e829bc85fcab7548503202985e7b48631eb158dea3eff6614283051dbe5",
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "network": {
+        "allowedContentTypes": [
+          "text/plain",
+          "text/html",
+          "application/json",
+          "application/gzip",
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "allowedHosts": [
+          "fixture.test:8443"
+        ],
+        "allowedMethods": [
+          "GET"
+        ],
+        "allowedPathPrefixes": [
+          "/"
+        ],
+        "allowedSchemes": [
+          "https"
+        ],
+        "connectTimeoutSeconds": 5,
+        "maxRedirects": 3,
+        "readTimeoutSeconds": 10,
+        "totalTimeoutSeconds": 60
+      },
+      "purpose": "reference_retrieval",
+      "sourceCardDigest": "sha256:fceb4d9e0c3a4e05c5f42b7d40159a73d86267d2517dc70f82e9e846df5e02b3",
+      "sourceCardId": "ccss-standards-2010",
+      "sourceCardVersion": "2010-06-02"
+    },
+    {
+      "authorityId": "gb-dfe-nc-2014",
+      "authorityVersion": "2014-09-01",
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "connector": {
+        "config": {
+          "objects": [
+            {
+              "objectRef": "asset",
+              "url": "https://fixture.test:8443/asset"
+            }
+          ]
+        },
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "entryId": "e-unapproved-version",
+      "expectedExclusions": [],
+      "licenceSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4",
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "network": {
+        "allowedContentTypes": [
+          "text/plain",
+          "text/html",
+          "application/json",
+          "application/gzip",
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "allowedHosts": [
+          "fixture.test:8443"
+        ],
+        "allowedMethods": [
+          "GET"
+        ],
+        "allowedPathPrefixes": [
+          "/"
+        ],
+        "allowedSchemes": [
+          "https"
+        ],
+        "connectTimeoutSeconds": 5,
+        "maxRedirects": 3,
+        "readTimeoutSeconds": 10,
+        "totalTimeoutSeconds": 60
+      },
+      "purpose": "model_training",
+      "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2020-01-01"
+    },
+    {
+      "authorityId": "gb-dfe-nc-2014",
+      "authorityVersion": "2014-09-01",
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 16,
+        "maxDocuments": 100,
+        "maxObjectBytes": 16,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "connector": {
+        "config": {
+          "objects": [
+            {
+              "objectRef": "b",
+              "url": "https://fixture.test:8443/b.txt"
+            }
+          ]
+        },
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "entryId": "e-budget",
+      "expectedExclusions": [],
+      "licenceSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4",
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "network": {
+        "allowedContentTypes": [
+          "text/plain",
+          "text/html",
+          "application/json",
+          "application/gzip",
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "allowedHosts": [
+          "fixture.test:8443"
+        ],
+        "allowedMethods": [
+          "GET"
+        ],
+        "allowedPathPrefixes": [
+          "/"
+        ],
+        "allowedSchemes": [
+          "https"
+        ],
+        "connectTimeoutSeconds": 5,
+        "maxRedirects": 3,
+        "readTimeoutSeconds": 10,
+        "totalTimeoutSeconds": 60
+      },
+      "purpose": "reference_retrieval",
+      "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01"
+    }
+  ],
+  "issuedAtUtc": "2026-09-02T04:57:27Z",
+  "issuedBy": "cc-23-consolidation",
+  "planId": "acq-plan-sample-refusals",
+  "planVersion": "1.0.0",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:930181bbb4f038e42641d3d6c2040eb6e4c20694845fd7777b9c51b0aab46110",
+    "signature": "852a3bff70019e425e4e312c178394bba4ae14c3420ffc210c03c2f402cc8fa0",
+    "signedAt": "2026-09-02T04:57:27Z",
+    "signer": "cc-23-consolidation"
+  },
+  "sourceDecisionLedgerDigest": "sha256:abababababababababababababababababababababababababababababababab",
+  "validUntilUtc": "2026-12-01T05:57:27Z"
+}
