@@ -32,22 +32,11 @@ checks, artifact/model-version attribution, shadow routing and rollback.
 | No raw learner content in logs | `--disable-log-requests`; adapter never echoes the prompt |
 | API key is not the sole control | `API_KEY_IS_SOLE_CONTROL = False`; layered with mTLS/proxy + NetworkPolicy + loopback |
 
-## 3. Production authentication (`internal_context.py`)
+## 3. Production authentication (`workload_identity.py`)
 
-Static shared tokens are **development only** — `static` mode is refused
-in production (`static-token-refused-in-production`). Production uses
-mTLS + workload identity, service-mesh identity, or a short-lived signed
-service assertion (≤5 min TTL) carrying: requestId, tenantBoundary, role,
-authorizedLearnerScope, modelTask, policyVersion, expiry, issuer,
-audience, nonce. Every nonce is single-use (replay rejected).
+Every privileged gateway route is bound to a workload-identity scope (audience): `invoke`, `binding.register`, `promote`, `rollback`, `kill-switch`, `campaign.run`, `program.govern`, `read`. Callers present short-lived, audience-bound, asymmetrically signed assertions (Kubernetes projected service-account JWTs; CI OIDC for the release pipeline; SPIFFE JWT-SVIDs where a mesh exists) verified against a JWKS-backed trust document with issuer/audience/subject/exp/nbf/skew, replay (single-use scopes, consumed in the registry table `model_serving_consumed_jti` on EVERY replica until exp + skew), revocation and rate-limited key rotation. The runtime kill switch (`POST /internal/kill-switch`) is registry-backed (`model_serving_kill_switch`) and stops every replica within 2 s; the env lever `AIVO_MODEL_KILL_SWITCH` remains the durable override. `MODEL_SERVING_AUTH_MODE=static` is LOCAL/TEST ONLY — refused at boot in production (`PROD-AUTH-STATIC`) and per request; `dual` is a timed window (`MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC`, <= 30 days; anonymous reads end with it); `identity` is the production posture; production identity/dual also requires the registry (`PROD-AUTH-SHARED-STATE`). Unsigned headers (`X-Forwarded-*`, `X-Service-Identity`) are never trusted. Bearer material is never logged. `internal_context.py` (tenant boundary, learner scope, task — the call context) is a separate, complementary assertion. See `PRODUCTION_AUTH_MIGRATION.md`.
 
-**No raw identity claim reaches vLLM.** `runtime_context()` emits only
-`{requestId, cacheSalt, modelTask, policyVersion}`, and the adapter
-structurally refuses to forward any identity-shaped key.
-
-**Cache salt:** HMAC of the tenant boundary under the server-side
-`AIVO_CACHE_SALT_SECRET` — never the tenant name, UUID, learner id or
-email, and not a bare hash of any of them.
+Re-verified 2026-09-02 (orchestrator, CC-05 follow-up): `services/model-serving-svc/src/model_serving_svc/workload_identity.py` is wired into every privileged route; `tests/test_workload_identity.py`, `tests/test_auth_negative_suite.py`, `tests/test_shared_state_ddl.py` and `tests/test_shared_state_db.py` run in CI's model-program-integration job against the migrated schema.
 
 ## 4. Multimodal media (`media_refs.py`)
 
