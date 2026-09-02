@@ -264,4 +264,7 @@ tags:
     visible:
       id: "learner-session-complete"
     timeout: 15000
-- assertVisible: "Here’s what you worked through.*"
+# Exact catalog copy (ASCII apostrophe — run 33582196891 failed on a
+# typographic ’ the catalog does not contain; no .* suffix, so the flow
+# audit machine-checks this string against the catalog from now on).
+- assertVisible: "Here's what you worked through"
