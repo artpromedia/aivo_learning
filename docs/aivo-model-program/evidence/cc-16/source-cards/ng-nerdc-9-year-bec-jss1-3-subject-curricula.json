@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ng-nerdc-9-year-bec-jss1-3-subject-curricula",
+  "version": "9-year-bec-listing-2026-09-01",
+  "level": "document",
+  "parentSourceId": "ng-nerdc-website",
+  "parentVersion": "site-2026-09-01",
+  "title": "Junior Secondary School (JSS) 1–3 Basic Education Curriculum — subject listing page (prior 9-Year BEC edition; edition date UNVERIFIED — e-Curriculum portal states the 9-year BEC has been 'in use across the country since 2015'): Arabic, Basic Science and Technology, Business Studies, CRS, Cultural and Creative Arts, English Studies, French, Hausa, History, Igbo, Islamic Studies, Mathematics, National Values, Pre-Vocational Studies, Yoruba. Document links resolve to the e-Curriculum portal (HTTP ",
+  "authority": {
+    "name": "Nigerian Educational Research and Development Council (NERDC) — authority_id ng-nerdc",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Nigerian Educational Research and Development Council (NERDC)",
+  "jurisdictionPath": [
+    "NG"
+  ],
+  "language": "en-NG",
+  "additionalLanguages": [
+    "ha",
+    "ig",
+    "yo",
+    "ar",
+    "fr"
+  ],
+  "sourceUrl": "https://nerdc.gov.ng/",
+  "assetUrl": "https://nerdc.gov.ng/content_manager/jss1-3.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:07:35Z",
+    "httpStatus": 200,
+    "finalUrl": "https://nerdc.gov.ng/content_manager/jss1-3.html",
+    "contentSha256": "10e473a81475542a67a1968d8fdf067180196c4ad3436171b39438f8151d2e47",
+    "contentLength": 24776,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/10e473a81475542a67a1968d8fdf067180196c4ad3436171b39438f8151d2e47",
+      "sha256": "10e473a81475542a67a1968d8fdf067180196c4ad3436171b39438f8151d2e47"
+    },
+    "lastModified": "Mon, 01 Apr 2024 12:19:40 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — footer '© Copyright NERDC All rights reserved.'; Nigerian Copyright Act 2022 protects government works; explicit written grant required",
+    "url": "https://nerdc.gov.ng/content_manager/jss1-3.html",
+    "snapshot": {
+      "sha256": "10e473a81475542a67a1968d8fdf067180196c4ad3436171b39438f8151d2e47",
+      "retrievedAtUtc": "2026-09-01T23:07:35Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/10e473a81475542a67a1968d8fdf067180196c4ad3436171b39438f8151d2e47",
+        "sha256": "10e473a81475542a67a1968d8fdf067180196c4ad3436171b39438f8151d2e47"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://nerdc.gov.ng/robots.txt",
+      "snapshotSha256": "cc0b4e42510d49c6decd464123ecf3b14ae9b47f9b4ed2ee64893e2d6520a264",
+      "note": "nerdc.gov.ng/robots.txt answered HTTP 404 (no robots file published); only single-page terms/landing fetches were made"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

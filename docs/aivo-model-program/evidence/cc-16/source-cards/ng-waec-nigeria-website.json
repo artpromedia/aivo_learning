@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ng-waec-nigeria-website",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "West African Examinations Council — Nigeria (waecnigeria.org): WASSCE registration/results portal; '© 2020 WAEC. All rights reserved. Powered by Vatebra Limited.'; syllabi and past examination papers are not published on this site (exam papers/answer keys are never training candidates)",
+  "authority": {
+    "name": "West African Examinations Council, Nigeria National Office (proposed authority_id ng-waec)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "The West African Examinations Council",
+  "jurisdictionPath": [
+    "NG"
+  ],
+  "language": "en-NG",
+  "sourceUrl": "https://www.waecnigeria.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:26Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.waecnigeria.org/",
+    "contentSha256": "364c6ee97b4c5c312caf88366c288ee4c323c3e923312d56b1892cd29d950c92",
+    "contentLength": 19362,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/364c6ee97b4c5c312caf88366c288ee4c323c3e923312d56b1892cd29d950c92",
+      "sha256": "364c6ee97b4c5c312caf88366c288ee4c323c3e923312d56b1892cd29d950c92"
+    },
+    "etag": "\"1786633922\"",
+    "lastModified": "Thu, 13 Aug 2026 15:12:02 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — '© 2020 WAEC. All rights reserved.'",
+    "url": "https://www.waecnigeria.org/",
+    "snapshot": {
+      "sha256": "364c6ee97b4c5c312caf88366c288ee4c323c3e923312d56b1892cd29d950c92",
+      "retrievedAtUtc": "2026-09-01T23:05:26Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/364c6ee97b4c5c312caf88366c288ee4c323c3e923312d56b1892cd29d950c92",
+        "sha256": "364c6ee97b4c5c312caf88366c288ee4c323c3e923312d56b1892cd29d950c92"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.waecnigeria.org/robots.txt",
+      "snapshotSha256": "8bf105e7048939b31a020ba1d6b525d019315d900bf0de458d0b30e9859256c7",
+      "note": "waecnigeria.org/robots.txt is a Drupal default (disallows /core/, /admin/, /search/, /user/*); no AI-training signal; exam papers are not published on this site"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

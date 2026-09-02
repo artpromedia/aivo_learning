@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ng-ubec-website",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Universal Basic Education Commission (ubec.gov.ng) — federal basic-education intervention agency (ECCDE, primary, junior secondary; instructional materials procurement); 'Copyright © 2024 Universal Basic Education Commission (UBEC). All rights reserved.'; robots.txt carries Content-Signal ai-train=no and blocks AI crawlers — automated AI-training collection is refused; privacy-policy page 404",
+  "authority": {
+    "name": "Universal Basic Education Commission (UBEC), Nigeria — federal parastatal (proposed authority_id ng-ubec)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Universal Basic Education Commission (UBEC), Nigeria",
+  "jurisdictionPath": [
+    "NG"
+  ],
+  "language": "en-NG",
+  "sourceUrl": "https://ubec.gov.ng/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:24Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ubec.gov.ng/",
+    "contentSha256": "03a5f6bba88ca3bf28e6e151984045b80cb4d967f3f63a46c7fbb39b5290cba1",
+    "contentLength": 426528,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/03a5f6bba88ca3bf28e6e151984045b80cb4d967f3f63a46c7fbb39b5290cba1",
+      "sha256": "03a5f6bba88ca3bf28e6e151984045b80cb4d967f3f63a46c7fbb39b5290cba1"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — 'All rights reserved'; robots Content-Signal ai-train=no",
+    "url": "https://ubec.gov.ng/",
+    "snapshot": {
+      "sha256": "03a5f6bba88ca3bf28e6e151984045b80cb4d967f3f63a46c7fbb39b5290cba1",
+      "retrievedAtUtc": "2026-09-01T23:05:24Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/03a5f6bba88ca3bf28e6e151984045b80cb4d967f3f63a46c7fbb39b5290cba1",
+        "sha256": "03a5f6bba88ca3bf28e6e151984045b80cb4d967f3f63a46c7fbb39b5290cba1"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://ubec.gov.ng/robots.txt",
+      "snapshotSha256": "08b087d3a850e2b0a19700f6216dab8cba5ec39f7f35b0c50ccf0f3fd545b5ef",
+      "note": "ubec.gov.ng/robots.txt carries 'Content-Signal: search=yes,ai-train=no,use=reference' plus 'Disallow: /' for Amazonbot, Applebot-Extended, Bytespider, CCBot, ClaudeBot, Google-Extended, GPTBot, meta-externalagent — AI-training collection is explicitly refused"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

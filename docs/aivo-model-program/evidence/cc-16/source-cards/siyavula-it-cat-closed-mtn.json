@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "siyavula-it-cat-closed-mtn",
+  "version": "closed-2026-09-01",
+  "level": "collection",
+  "title": "Siyavula Information Technology (IT) and Computer Applications Technology (CAT) Grades 10–12 — '/read' states: 'These books have been provided by MTN and are under a closed copyright license.'; read-online URL /read/za/cat/grade-10 redirected to the catalogue (no open access); rights owner MTN/Siyavula unclear; REJECTED for every AIVO use absent a separate written grant (CAT/IT CAPS also amended 2024 per DBE circular S9 of 2025)",
+  "authority": {
+    "name": "Siyavula (Siyavula Foundation / Siyavula EdTech Enterprises; open textbooks endorsed by DBE)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "MTN (per Siyavula statement) / Siyavula — closed copyright",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "sourceUrl": "https://www.siyavula.com/read",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:06:17Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.siyavula.com/read",
+    "contentSha256": "9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+    "contentLength": 241506,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+      "sha256": "9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Closed copyright licence (MTN-provided IT/CAT books) — no reproduction, adaptation or training right offered",
+    "url": "https://www.siyavula.com/read",
+    "snapshot": {
+      "sha256": "9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+      "retrievedAtUtc": "2026-09-01T23:06:17Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+        "sha256": "9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.siyavula.com/robots.txt",
+      "snapshotSha256": "dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530",
+      "note": "siyavula.com/robots.txt disallows account/practice/assessment/API paths (e.g. /api, /practice, /dashboard, /@@textbook-catalogue) but not /read or /downloads/books; no AI-training signal"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "MTN-provided content and MTN marks",
+      "scope": "all IT/CAT titles",
+      "licenceIdentifier": "custom-terms",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

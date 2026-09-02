@@ -1,0 +1,25 @@
+{
+ "coverage_state": "CC-12 vocabulary: registered → source_discovered (an official page/document was retrieved and carded) → reference_ingested → … ; NOTHING here is training_eligible or certified",
+ "cc12_coverage_state": "the state the CC-12 graph reports today (ng-nerdc: content_grounded for math/ela from the vendored catalogue only)",
+ "rights_blocker": {
+  "RNE": "rights-not-established: only an 'All rights reserved' notice; explicit written grant required",
+  "CUSTOM_TERMS_ALL_RIGHTS_RESERVED": "an explicit Terms-of-Use page reserves all rights (DBE)",
+  "PORTAL_ACCESS_403_OR_SUBSCRIPTION": "the curriculum document is only reachable via a 403-answering portal or a paid read-only subscription",
+  "ECURRICULUM_500": "document link resolves to the NERDC e-Curriculum portal which answered HTTP 500",
+  "GOOGLE_DRIVE_HOSTED": "document served as an embedded Google Drive preview — Google's terms govern automated download",
+  "CC_BY_ND_ONLY": "only no-derivatives (branded) editions exist — cannot enter adaptation data",
+  "TRADEMARK_CARVEOUT|IMAGES_UNRESOLVED": "CC BY text but trademarks excluded and per-image licences not enumerated — HOLD until a text-only, mark-stripped edition is digested",
+  "CLOSED_COPYRIGHT_MTN": "closed licence stated by the publisher",
+  "EXAM_PAPERS_ANSWER_KEYS / ANSWER_KEYS / EXAM_BOARD": "examination material — never adaptation data",
+  "THIRD_PARTY_UNRESOLVED": "embedded third-party works not separated",
+  "ROBOTS_NO_AI": "robots.txt Content-Signal ai-train=no / AI-crawler Disallow",
+  "UNRETRIEVED_*": "no usable bytes (TLS failure, placeholder page, JS shell, 404); no card",
+  "EXCEEDS_5MB_CAP": "asset larger than the discovery fetch cap; not measured",
+  "LOGIN_GATED": "content behind authentication",
+  "COMMERCIAL_PUBLISHERS": "the listed items are commercial publisher works",
+  "PER_STORY_NC_UNRESOLVED": "some items carry a non-commercial restriction; per-item licence read required",
+  "NOT_ENUMERATED / NOT_FETCHED": "known to exist from an index page; not fetched in this wave"
+ },
+ "version": "exact edition where the page/file states one; otherwise a dated snapshot label; 'UNVERIFIED' is written rather than guessed",
+ "languages": "BCP-47 where the page evidences the language of the document; 'ha|ig|yo' = Hausa/Igbo/Yoruba (one Nigerian language)"
+}

@@ -1,0 +1,94 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ke-kicd-cbc-designs-grade-4",
+  "version": "designs-2026-09-01",
+  "level": "document",
+  "parentSourceId": "ke-kicd-cbc-curriculum-designs-index",
+  "parentVersion": "designs-2026-09-01",
+  "title": "KICD CBC Curriculum Designs — Grade 4 (Upper Primary): Agriculture, Arabic, Creative Arts, CRE, English, French, German, HRE, Indigenous Language, IRE, Kiswahili, Mandarin, Mathematics, Science & Technology, Social Studies — 15 subject designs embedded as Google Drive previews (15 distinct Drive ids); language of the designs: English (Kiswahili design in Kiswahili; Indigenous Language design generic)",
+  "authority": {
+    "name": "Kenya Institute of Curriculum Development (KICD) — authority_id ke-kicd",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Kenya Institute of Curriculum Development (KICD)",
+  "jurisdictionPath": [
+    "KE"
+  ],
+  "language": "en-KE",
+  "additionalLanguages": [
+    "sw-KE",
+    "ar",
+    "fr",
+    "de",
+    "zh"
+  ],
+  "sourceUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/",
+  "assetUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-four-designs/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:21Z",
+    "httpStatus": 200,
+    "finalUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-four-designs/",
+    "contentSha256": "aa3273cdfe7a280efafafef7905f594dc184a05b0937b8f67b418523742c46c0",
+    "contentLength": 65550,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/aa3273cdfe7a280efafafef7905f594dc184a05b0937b8f67b418523742c46c0",
+      "sha256": "aa3273cdfe7a280efafafef7905f594dc184a05b0937b8f67b418523742c46c0"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — footer '© 2026 Kenya Institute of Curriculum Development. All Rights Reserved'; KICD Act No. 4 of 2013; Kenya Copyright Act 2001 protects government works; explicit written grant required",
+    "url": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-four-designs/",
+    "snapshot": {
+      "sha256": "aa3273cdfe7a280efafafef7905f594dc184a05b0937b8f67b418523742c46c0",
+      "retrievedAtUtc": "2026-09-01T23:09:21Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/aa3273cdfe7a280efafafef7905f594dc184a05b0937b8f67b418523742c46c0",
+        "sha256": "aa3273cdfe7a280efafafef7905f594dc184a05b0937b8f67b418523742c46c0"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://kicd.ac.ke/robots.txt",
+      "snapshotSha256": "78040c57c6fcb0dc941c3f0a33871654a165f29f7ef0051a5b4d114971fd186e",
+      "note": "kicd.ac.ke/robots.txt: 'User-agent: * / Disallow: /wp-admin/ / Allow: /wp-admin/admin-ajax.php'; curriculum-design PDFs are embedded from drive.google.com (Google Drive terms govern any download)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Google Drive-hosted PDFs (drive.google.com/file/d/…/preview) — third-party platform terms govern download",
+      "scope": "all embedded designs",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

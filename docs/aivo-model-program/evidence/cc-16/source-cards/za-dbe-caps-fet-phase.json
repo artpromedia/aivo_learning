@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "za-dbe-caps-fet-phase",
+  "version": "ncs-caps-2012",
+  "level": "document",
+  "parentSourceId": "za-dbe-caps-ncs-grades-r-12",
+  "parentVersion": "ncs-caps-2012",
+  "title": "CAPS — Further Education and Training Phase (Grades 10–12): index page enumerating downloadable CAPS PDFs (LinkClick.aspx file tickets → /Portals/0/CD/… PDFs): Home/First Additional/Second Additional Language CAPS (11 official languages; SAL incl. French, Mandarin); 36 non-language subjects in English (Accounting … Visual Arts, incl. Computer Applications Technology, Information Technology, Mathematics, Mathematical Literacy, Physical Sciences, Life Sciences, Technical Mathematics/Sciences, Mari",
+  "authority": {
+    "name": "South Africa Department of Basic Education (DBE) — authority_id za-dbe",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Department of Basic Education, Republic of South Africa",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "additionalLanguages": [
+    "af",
+    "zu",
+    "xh",
+    "nr",
+    "nso",
+    "st",
+    "tn",
+    "ss",
+    "ve",
+    "ts"
+  ],
+  "sourceUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS).aspx",
+  "assetUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFET/tabid/570/Default.aspx",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:23Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFET/tabid/570/Default.aspx",
+    "contentSha256": "bbed3937bcf9bee372f0f2fa45596c6cfd2afa7cc6d5373734c43a637d16444c",
+    "contentLength": 123627,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/bbed3937bcf9bee372f0f2fa45596c6cfd2afa7cc6d5373734c43a637d16444c",
+      "sha256": "bbed3937bcf9bee372f0f2fa45596c6cfd2afa7cc6d5373734c43a637d16444c"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "DBE website Terms Of Use: 'All contents … are: Copyright: Department of Basic Education 2026 and/or its suppliers. All rights reserved.' 'Any rights not expressly granted herein are reserved.' No open licence; state copyright (Copyright Act 98 of 1978 s.5",
+    "url": "https://www.education.gov.za/terms.aspx",
+    "snapshot": {
+      "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+      "retrievedAtUtc": "2026-09-01T23:05:30Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+        "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education.gov.za/robots.txt",
+      "snapshotSha256": "48eb17bc91de9df8f94be7112eb4736d30016f101bb2596f3b0b288810f531f1",
+      "note": "education.gov.za/robots.txt answered HTTP 404 (IIS detailed error page); no robots file published; only single-page fetches were made"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

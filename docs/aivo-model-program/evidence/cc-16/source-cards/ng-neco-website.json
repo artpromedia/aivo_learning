@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ng-neco-website",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "National Examinations Council (neco.gov.ng) — client-rendered application shell (464 bytes, no text; robots.txt returns the same shell); terms UNRETRIEVED as text; examination body (SSCE/BECE) — exam papers/answer keys never training candidates",
+  "authority": {
+    "name": "National Examinations Council, Nigeria (proposed authority_id ng-neco)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "National Examinations Council, Nigeria",
+  "jurisdictionPath": [
+    "NG"
+  ],
+  "language": "en-NG",
+  "sourceUrl": "https://neco.gov.ng/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:24Z",
+    "httpStatus": 200,
+    "finalUrl": "https://neco.gov.ng/",
+    "contentSha256": "c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b",
+    "contentLength": 464,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b",
+      "sha256": "c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b"
+    },
+    "etag": "\"26a920305605d11d7f10bae2ac08bfc8\"",
+    "lastModified": "Wed, 26 Aug 2026 08:35:48 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Terms UNRETRIEVED (JavaScript shell); no licence statement captured",
+    "url": "https://neco.gov.ng/",
+    "snapshot": {
+      "sha256": "c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b",
+      "retrievedAtUtc": "2026-09-01T23:05:24Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b",
+        "sha256": "c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://neco.gov.ng/robots.txt",
+      "snapshotSha256": "c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b",
+      "note": "neco.gov.ng/robots.txt returns the JavaScript application shell (HTML, 464 bytes), not a robots file — crawl intent unverifiable"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

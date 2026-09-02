@@ -1,0 +1,2230 @@
+{
+ "generatedAtUtc": "2026-09-01T23:33:45Z",
+ "method": "curl -sSL --max-time 30 --max-filesize 5000000 -D <headers> -o <body> <url> (single-page fetches through the egress proxy; ≤ 3 in parallel; identified User-Agent 'aivo-cc16-rights-discovery/1'); sha256sum over the received bytes; HEAD-only (curl -sSI[L]) for large assets — no asset bytes retrieved",
+ "evidenceStoreStatus": "BLOCKED_REAL_ENV — the rights-evidence object store (planned s3://aivo-rights-evidence/cc-16/{retrieval,licence}/<sha256>) is not provisioned in this environment; fetched bytes were NOT committed and exist only in the discovery session scratchpad; every card's evidenceObjectRef is the planned content-addressed location and its sha256 is the measured digest of the bytes retrieved on 2026-09-01. The mission rule 'evidence_object_ref null' cannot be expressed in the CC-11 schema (evidenceObjectRef is required), so the planned URI convention of CC-13/CC-14 is followed and the null-equivalent is recorded HERE.",
+ "bytesCommitted": false,
+ "totalRequests": 111,
+ "totalBytesReceived": 13917980,
+ "unretrievable": {
+  "za-thunderbolt-kids": {
+   "urls": [
+    "https://www.thunderboltkids.co.za/",
+    "https://thunderboltkids.co.za/"
+   ],
+   "reason": "curl 60: SSL: no alternative certificate subject name matches target host name (both hosts) — no bytes; no card; DBE Siyavula page names it as the Gr 4–6 NST source"
+  },
+  "za-mstworkbooks": {
+   "urls": [
+    "https://www.mstworkbooks.co.za/index.html",
+    "https://siyavula.github.io/gr7-9-websites/index.html"
+   ],
+   "reason": "both redirect to https://mstworkbooks.co.za/index.html which answers HTTP 404 (32,270 bytes error page) — Gr 7–9 MST workbooks no longer hosted there"
+  },
+  "za-wced-eportal": {
+   "urls": [
+    "https://wcedeportal.co.za/"
+   ],
+   "reason": "redirects to wcedeportal.westerncape.gov.za/home → HTTP 403 (5,582 bytes); provincial portal not carded"
+  },
+  "ke-oer-portal": {
+   "urls": [
+    "https://oer.kec.ac.ke/",
+    "https://oer.kec.ac.ke/robots.txt"
+   ],
+   "reason": "curl 60: SSL certificate problem: certificate has expired — no bytes; KICD's own OER portal could not be rights-checked"
+  },
+  "ke-knec": {
+   "urls": [
+    "https://www.knec.ac.ke/"
+   ],
+   "reason": "curl 60: unable to get local issuer certificate — no bytes; examination council not carded (exam papers would be REJECTED for training regardless)"
+  },
+  "ng-lagos-state-moe": {
+   "urls": [
+    "https://education.lagosstate.gov.ng/"
+   ],
+   "reason": "301 to http:// (non-TLS) placeholder page 'Your new web server is ready to use' (2,588 bytes) — no content; schema forbids http finalUrl; no card; state-level curriculum adaptation UNVERIFIED"
+  },
+  "ng-nerdc-national-language-policy": {
+   "urls": [
+    "https://nerdc.gov.ng/content_manager/pdf_files/national_language_policy.pdf"
+   ],
+   "reason": "HTTP 200 but exceeds the 5 MB discovery cap (curl 63) — size unmeasured; language-policy context not extracted"
+  },
+  "ng-nerdc-assessment-manual": {
+   "urls": [
+    "https://nerdc.gov.ng/content_manager/pdf_files/assessment_manual.pdf"
+   ],
+   "reason": "HTTP 200 but exceeds the 5 MB discovery cap (curl 63)"
+  },
+  "ng-nerdc-ecurriculum": {
+   "urls": [
+    "https://nerdc.org.ng/eCurriculum/",
+    "https://nerdc.org.ng/eCurriculum/subjects"
+   ],
+   "reason": "HTTP 500 (Internal server error, 1,208 bytes) — subscription portal content not reachable"
+  },
+  "ng-nerdc-lmis": {
+   "urls": [
+    "https://lmis.nerdcportals.com.ng/jss_1",
+    "https://lmis.nerdcportals.com.ng/sss_1"
+   ],
+   "reason": "HTTP 403 with an HTML subject-offering table in the body; documents behind 'Click to View' not accessible"
+  },
+  "storyweaver-pratham": {
+   "urls": [
+    "https://storyweaver.org.in/",
+    "https://storyweaver.org.in/terms_and_conditions"
+   ],
+   "reason": "HTTP 403 (bot challenge, 5.5 KB) — multilingual CC BY storybook platform (Kiswahili/Yoruba/Hausa/Igbo) not rights-checked; no card"
+  },
+  "za-dbe-caps-first-attempts": {
+   "urls": [
+    "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS).aspx",
+    "…/CAPSFET/tabid/570/Default.aspx"
+   ],
+   "reason": "curl 35 'Recv failure: Connection reset by peer' on first attempt; both succeeded on retry (za-dbe-caps-paren, za-dbe-caps-fet2)"
+  }
+ },
+ "headOnlyAssets": {
+  "https://www.siyavula.com/downloads/books/maths/Gr10_Mathematics_Learner_Eng_CC-BY.epub": {
+   "httpStatus": 200,
+   "contentLength": 49009925,
+   "mediaType": "application/epub+zip",
+   "etag": "\"8bc76385d940a36dd75b9f9acd6a970c-3\"",
+   "lastModified": "Tue, 04 Aug 2026 07:10:58 GMT"
+  },
+  "https://www.siyavula.com/downloads/books/maths/Gr10_Mathematics_Learner_Eng_v11.pdf": {
+   "httpStatus": 200,
+   "contentLength": 7089873,
+   "mediaType": "application/pdf",
+   "etag": "\"c57294ec5310bd651432ca68d3411d15\"",
+   "lastModified": "Tue, 04 Aug 2026 07:10:57 GMT"
+  },
+  "https://www.siyavula.com/downloads/books/maths/Gr10_Mathematics_Learner_Eng_CC-BY-ND.epub": {
+   "httpStatus": 200,
+   "contentLength": 55132297,
+   "mediaType": "application/epub+zip",
+   "etag": "\"3560224c710600335d8d994afa591401-4\"",
+   "lastModified": "Tue, 04 Aug 2026 07:11:13 GMT"
+  },
+  "https://www.siyavula.com/downloads/books/maths/Gr10_Mathematics_Learner_Afr_CC-BY.epub": {
+   "httpStatus": 200,
+   "contentLength": 55132297,
+   "mediaType": "application/epub+zip",
+   "etag": "\"3560224c710600335d8d994afa591401-4\"",
+   "lastModified": "Tue, 04 Aug 2026 07:11:04 GMT",
+   "note": "IDENTICAL ETag and Content-Length to the English CC-BY-ND ePUB — the Afrikaans CC-BY URL may serve the wrong object; variant identity cannot be trusted by filename, only by content fingerprint"
+  },
+  "https://www.siyavula.com/downloads/books/science/Gr10_PhysicalSciences_Learner_Eng_CC-BY.epub": {
+   "httpStatus": 200,
+   "contentLength": 31675351,
+   "mediaType": "application/epub+zip",
+   "etag": "\"11e81361d79ff4a7370bb90d4c2704bd-2\"",
+   "lastModified": "Tue, 04 Aug 2026 07:11:28 GMT"
+  },
+  "https://www.siyavula.com/downloads/books/maths/Gr12_Mathematics_Learner_Eng_CC-BY.epub": {
+   "httpStatus": 200,
+   "contentLength": 40361251,
+   "mediaType": "application/epub+zip",
+   "etag": "\"604c42c5c20042a278360f033499fea2-3\"",
+   "lastModified": "Tue, 04 Aug 2026 07:11:03 GMT"
+  },
+  "https://www.siyavula.com/downloads/books/maths/Gr7A_Mathematics_Learner_Eng.pdf": {
+   "httpStatus": 200,
+   "contentLength": 32791794,
+   "mediaType": "application/pdf",
+   "etag": "\"25994f170b93e5f1c1a0f3b3fbfc0c35-2\"",
+   "lastModified": "Tue, 04 Aug 2026 07:11:42 GMT"
+  },
+  "https://www.siyavula.com/downloads/books/maths/Gr7A_Mathematics_Learner_Afr.pdf": {
+   "httpStatus": 200,
+   "contentLength": 33166784,
+   "mediaType": "application/pdf",
+   "etag": "\"a2b974c1bd6b8cd20e6739ee66368e6d-2\"",
+   "lastModified": "Tue, 04 Aug 2026 07:11:24 GMT"
+  },
+  "https://kicd.ac.ke/wp-content/uploads/2019/08/BASIC-EDUCATION-CURRICULUM-FRAMEWORK-2019.pdf": {
+   "httpStatus": 200,
+   "contentLength": 3025561,
+   "mediaType": "application/pdf",
+   "etag": "\"2e2a99-5de2c16eb4d00\"",
+   "lastModified": "Wed, 04 May 2022 09:17:08 GMT"
+  },
+  "https://kicd.ac.ke/wp-content/uploads/2019/05/National-curriculum-policy-revised-on-may-9-2019.pdf": {
+   "httpStatus": 200,
+   "contentLength": 2161500,
+   "mediaType": "application/pdf",
+   "etag": "\"20fb5c-5de2c16713b00\"",
+   "lastModified": "Wed, 04 May 2022 09:17:00 GMT"
+  },
+  "https://kicd.ac.ke/wp-content/uploads/2017/10/national-curriculum-policy.pdf": {
+   "httpStatus": 200,
+   "contentLength": 918616,
+   "mediaType": "application/pdf",
+   "etag": "\"e0458-5de2c11e99000\"",
+   "lastModified": "Wed, 04 May 2022 09:15:44 GMT"
+  },
+  "https://kicd.ac.ke/wp-content/uploads/2026/03/UPDATED-LIST-OF-APPROVED-GRADE-10-COURSE-BOOKS-PATHWAYS-MARCH-2026.pdf": {
+   "httpStatus": 200,
+   "contentLength": 788663,
+   "mediaType": "application/pdf",
+   "etag": "\"c08b7-64cc316bc4e1e\"",
+   "lastModified": "Wed, 11 Mar 2026 17:37:24 GMT"
+  },
+  "https://www.education.gov.za/Portals/0/CD/National%20Curriculum%20Statements%20and%20Vocational/CAPS%20English%20HL%20GRADES%20R-3%20FS.pdf?ver=2015-01-27-154201-167": {
+   "httpStatus": 200,
+   "contentLength": 2007018,
+   "mediaType": "application/pdf",
+   "etag": "\"3fbd2b7373ad01:0\"",
+   "lastModified": "Tue, 27 Jan 2015 13:42:01 GMT",
+   "note": "reached via 302 from LinkClick.aspx?fileticket=D86-onzL9kg%3d&tabid=571&portalid=0&mid=1560"
+  },
+  "https://www.education.gov.za/Portals/0/CD/National%20Curriculum%20Statements%20and%20Vocational/FP%20Coding%20and%20Robotics%20CAPS%20Final%202025.pdf?ver=2025-10-27-133557-637": {
+   "httpStatus": 200,
+   "contentLength": 15129359,
+   "mediaType": "application/pdf",
+   "etag": "\"8d30bbdc3547dc1:0\"",
+   "lastModified": "Mon, 27 Oct 2025 11:35:57 GMT",
+   "note": "reached via 302 from LinkClick.aspx?fileticket=JWRqJtLQntQ%3d&tabid=571&portalid=0&mid=13003"
+  }
+ },
+ "fetches": {
+  "asb-home": {
+   "requestedUrl": "https://www.africanstorybook.org/",
+   "finalUrl": "https://www.africanstorybook.org/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:22Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "e4d0f4983b5990a290a0c8c9c4396cc6e833f57978b4eb6a7ed3880799ae2d77",
+   "contentLength": 56647,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:african-storybook-saide"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/e4d0f4983b5990a290a0c8c9c4396cc6e833f57978b4eb6a7ed3880799ae2d77",
+   "operativeQuote": "© [phone-redacted] Saide - Creative Commons Licence CC-BY-4.0 ● Connected Video guides Web site introduction Use the Reader App Use the Maker App Create a Storybook Translate or Adapt a Storybook Reading offline Downloading and printing Registering and publishing How to guides Create ASb Storybooks Introduction to ASb Translate and Adapt Use the Maker App Use the Reader App Indepth guides Creating"
+  },
+  "asb-robots": {
+   "requestedUrl": "https://www.africanstorybook.org/robots.txt",
+   "finalUrl": "https://www.africanstorybook.org/robots.txt",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:22Z",
+   "etag": "\"e-549aed4b6787b\"",
+   "lastModified": "Wed, 01 Mar 2017 17:42:05 GMT",
+   "contentSha256": "fd89345af6aca5dab85f2aa6a830e270a362b1fa6b5f19607ddd773a081ed651",
+   "contentLength": 14,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/fd89345af6aca5dab85f2aa6a830e270a362b1fa6b5f19607ddd773a081ed651"
+  },
+  "asb-terms": {
+   "requestedUrl": "https://www.africanstorybook.org/terms.html",
+   "finalUrl": "https://www.africanstorybook.org/terms.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:10:04Z",
+   "etag": "\"5913-60aca71ea599e\"",
+   "lastModified": "Thu, 23 Nov 2023 04:41:11 GMT",
+   "contentSha256": "844f20c30dd9ccc8b6c83b97a0cb9876a0036155acb9778dab5b46019132bae8",
+   "contentLength": 22803,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "terms (per-story NC exceptions)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/844f20c30dd9ccc8b6c83b97a0cb9876a0036155acb9778dab5b46019132bae8",
+   "operativeQuote": "Some people who contribute stories don’t want other people to make money out of their work. So they ask for a non-commercial restriction when their stories are published.When you use stories with a non-commercial restriction, you must acknowledge the source of the story, as well as the writers, illustrators, translators of the stories and the people who hold the copyright (i.e. list them when you "
+  },
+  "ke-kec-home": {
+   "requestedUrl": "https://kec.ac.ke/",
+   "finalUrl": "https://kec.ac.ke/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:06Z",
+   "etag": null,
+   "lastModified": "Tue, 01 Sep 2026 23:06:07 GMT",
+   "contentSha256": "806874e54a6af9d5c6e94c53c2b8b5d30f18e31643fbd35eea5e72587728704e",
+   "contentLength": 49942,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-kec-kenya-education-cloud"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/806874e54a6af9d5c6e94c53c2b8b5d30f18e31643fbd35eea5e72587728704e",
+   "operativeQuote": "Kenya Education Cloud © 2024. All rights reserved. Help and Support Privacy Policy Terms & Conditions"
+  },
+  "ke-kec-robots": {
+   "requestedUrl": "https://kec.ac.ke/robots.txt",
+   "finalUrl": "https://kec.ac.ke/robots.txt",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:06Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
+   "contentLength": 196,
+   "mediaType": "text/html; charset=iso-8859-1",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880"
+  },
+  "ke-kicd-approved-compl": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/approved-complementary-materials/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/approved-complementary-materials/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:05Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "bffeb299a6ce24a58aef6abefd207afe13206834240836982c85a6c6815dda69",
+   "contentLength": 64835,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/bffeb299a6ce24a58aef6abefd207afe13206834240836982c85a6c6815dda69"
+  },
+  "ke-kicd-approved-course": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/approved-cbc-course-materials/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/approved-cbc-course-materials/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:05Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "11435ef48abc70dd72b6e1b55468c208594c992ad5b8af28fe4a4e46b0f3bacc",
+   "contentLength": 67367,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-kicd-approved-course-materials-orange-book"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/11435ef48abc70dd72b6e1b55468c208594c992ad5b8af28fe4a4e46b0f3bacc"
+  },
+  "ke-kicd-becf": {
+   "requestedUrl": "https://kicd.ac.ke/curriculum-reform/basic-education-curriculum-framework/",
+   "finalUrl": "https://kicd.ac.ke/curriculum-reform/basic-education-curriculum-framework/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:03Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "ee77b9acb934c16386bcd5382372ba1fd03bb1a88adee61e239fd01e8d11c880",
+   "contentLength": 55759,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-kicd-basic-education-curriculum-framework-2019"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/ee77b9acb934c16386bcd5382372ba1fd03bb1a88adee61e239fd01e8d11c880"
+  },
+  "ke-kicd-cdp": {
+   "requestedUrl": "https://kicd.ac.ke/curriculum-reform/curriculum-development-policy/",
+   "finalUrl": "https://kicd.ac.ke/curriculum-reform/curriculum-development-policy/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:05Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "c459d5fb8a515f5c7e09fd4ffd0748fb94a05867122fc188a719002311a34166",
+   "contentLength": 56134,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-kicd-national-curriculum-policy-2017"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/c459d5fb8a515f5c7e09fd4ffd0748fb94a05867122fc188a719002311a34166"
+  },
+  "ke-kicd-designs": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:03Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "4f1a126ad6c9b4530d6a17315d7203cbbe51db529ced6cd04311f45f50c01d62",
+   "contentLength": 65466,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-kicd-cbc-curriculum-designs-index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/4f1a126ad6c9b4530d6a17315d7203cbbe51db529ced6cd04311f45f50c01d62"
+  },
+  "ke-kicd-faqs": {
+   "requestedUrl": "https://kicd.ac.ke/about-us/faqs/",
+   "finalUrl": "https://kicd.ac.ke/about-us/faqs/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:10:04Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "28916a2e055ec8a1bcc8d5e1c07b2f59115f976c0af05d8c062a246933c1d570",
+   "contentLength": 62782,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "FAQ (bookshop purchase statement)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/28916a2e055ec8a1bcc8d5e1c07b2f59115f976c0af05d8c062a246933c1d570",
+   "operativeQuote": "Can I purchase books or any other education content from KICD? Do you have branches countrywide? You can visit or contact the institute and order for the educational materials. You will agree on how they shall be delivered. KICD is centralized in Nairobi. How can I get information about KICD including its mandate? Kindly check through our website, and social media platforms. You can also visit the"
+  },
+  "ke-kicd-grade-eleven": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-eleven/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-eleven/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:21Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "a2891194ac75145dc07c8d88d60fba8fc12a25078ae5b2c5c46a8fedc35e44f3",
+   "contentLength": 68203,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-kicd-cbc-designs-grade-11-senior-school"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/a2891194ac75145dc07c8d88d60fba8fc12a25078ae5b2c5c46a8fedc35e44f3"
+  },
+  "ke-kicd-grade-four": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-four-designs/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-four-designs/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:21Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "aa3273cdfe7a280efafafef7905f594dc184a05b0937b8f67b418523742c46c0",
+   "contentLength": 65550,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-kicd-cbc-designs-grade-4"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/aa3273cdfe7a280efafafef7905f594dc184a05b0937b8f67b418523742c46c0"
+  },
+  "ke-kicd-grade-one": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-one-designs/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-one-designs/",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:25Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "3f1b00a2c33b52d76445288425ca037773c00d27b7534b3f3d4472b7555c5fcb",
+   "contentLength": 51444,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/3f1b00a2c33b52d76445288425ca037773c00d27b7534b3f3d4472b7555c5fcb"
+  },
+  "ke-kicd-grade-ten": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-ten/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-ten/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:21Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "bc407a02f2fc6d19eabeb28eaaec1911ea46cabbed137a46c359750e6341f8ce",
+   "contentLength": 68226,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-kicd-cbc-designs-grade-10-senior-school"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/bc407a02f2fc6d19eabeb28eaaec1911ea46cabbed137a46c359750e6341f8ce"
+  },
+  "ke-kicd-home": {
+   "requestedUrl": "https://kicd.ac.ke/",
+   "finalUrl": "https://kicd.ac.ke/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:04:09Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "acf36fde4f3c11ce580e84eab96ed6cee597c0bc94496069700f2f03b8b42cdb",
+   "contentLength": 67145,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing",
+    "licence-snapshot + retrieval:ke-kicd-website"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/acf36fde4f3c11ce580e84eab96ed6cee597c0bc94496069700f2f03b8b42cdb",
+   "operativeQuote": "© 2026 Kenya Institute of Curriculum Development. All Rights Reserved External Links Ministry of Education Kenya National Examinations Council Teachers Service Commission Kenya Kenya Institute of Special Education (KISE) OER Portal TVET Authority Elimika Quick Links Contact Us KICD FAQs Speeches & Presentations Tenders Our Contacts Kenya Institute of Curriculum Development Desai Rd, Off Muranga Rd"
+  },
+  "ke-kicd-kec-service": {
+   "requestedUrl": "https://kicd.ac.ke/our-services/kec-ac-ke/",
+   "finalUrl": "https://kicd.ac.ke/our-services/kec-ac-ke/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:07Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "9ae68c5a7d4e2f3cba643f9cda8aaf310de16dc4df8ecd311ef1ff59dd8b4cd6",
+   "contentLength": 54961,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/9ae68c5a7d4e2f3cba643f9cda8aaf310de16dc4df8ecd311ef1ff59dd8b4cd6"
+  },
+  "ke-kicd-ncp": {
+   "requestedUrl": "https://kicd.ac.ke/curriculum-reform/national-curriculum-policy/",
+   "finalUrl": "https://kicd.ac.ke/curriculum-reform/national-curriculum-policy/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:03Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "b9208782d6a0ebf47f159703296df30aec078b9d0f87c9dbf1ace0d6750d1ed9",
+   "contentLength": 56185,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-kicd-national-curriculum-policy-2019"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/b9208782d6a0ebf47f159703296df30aec078b9d0f87c9dbf1ace0d6750d1ed9"
+  },
+  "ke-kicd-pp": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/pre-primary-curriculum-designs/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/pre-primary-curriculum-designs/",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:25Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "3f1b00a2c33b52d76445288425ca037773c00d27b7534b3f3d4472b7555c5fcb",
+   "contentLength": 51444,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/3f1b00a2c33b52d76445288425ca037773c00d27b7534b3f3d4472b7555c5fcb"
+  },
+  "ke-kicd-reform": {
+   "requestedUrl": "https://kicd.ac.ke/curriculum-reform/",
+   "finalUrl": "https://kicd.ac.ke/curriculum-reform/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:09Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "a4baec33e7673826f05359e30ce454345ff46311b80eaffb0033051e1391104f",
+   "contentLength": 56465,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/a4baec33e7673826f05359e30ce454345ff46311b80eaffb0033051e1391104f"
+  },
+  "ke-kicd-regular-designs": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/regular-curriculum-designs/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/regular-curriculum-designs/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:25Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "455dcc75d6b81c2f3a539165fce2456edd27967012163033fe073f5b2cca8ff7",
+   "contentLength": 66177,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/455dcc75d6b81c2f3a539165fce2456edd27967012163033fe073f5b2cca8ff7"
+  },
+  "ke-kicd-robots": {
+   "requestedUrl": "https://kicd.ac.ke/robots.txt",
+   "finalUrl": "https://kicd.ac.ke/robots.txt",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:04:09Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "78040c57c6fcb0dc941c3f0a33871654a165f29f7ef0051a5b4d114971fd186e",
+   "contentLength": 111,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/78040c57c6fcb0dc941c3f0a33871654a165f29f7ef0051a5b4d114971fd186e"
+  },
+  "ke-kicd-slides": {
+   "requestedUrl": "https://kicd.ac.ke/cbc-materials/popular-slides-on-cbc/",
+   "finalUrl": "https://kicd.ac.ke/cbc-materials/popular-slides-on-cbc/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:07Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "462dd5450793c57411dcd07d656715ea3f706e1f95e8c061ae4da6444a201d02",
+   "contentLength": 76758,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/462dd5450793c57411dcd07d656715ea3f706e1f95e8c061ae4da6444a201d02"
+  },
+  "ke-knec-home": {
+   "requestedUrl": "https://www.knec.ac.ke/",
+   "finalUrl": "https://www.knec.ac.ke/",
+   "httpStatus": null,
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T23:06:09Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": null,
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea"
+  },
+  "ke-moe-home": {
+   "requestedUrl": "https://www.education.go.ke/",
+   "finalUrl": "https://www.education.go.ke/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:09Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "cfac1772178402403afe2c45ef6b484c183f982254c31d71e77af57c19cfde22",
+   "contentLength": 107504,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ke-moe-website"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/cfac1772178402403afe2c45ef6b484c183f982254c31d71e77af57c19cfde22",
+   "operativeQuote": "© Copyright 2023 . Ministry of Education. All Rights Reserved. The Ministry of Education is a corruption-free zone."
+  },
+  "ke-moe-robots": {
+   "requestedUrl": "https://www.education.go.ke/robots.txt",
+   "finalUrl": "https://www.education.go.ke/robots.txt",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:16:37Z",
+   "etag": "\"6a90453c-4a\"",
+   "lastModified": "Thu, 27 Aug 2026 14:10:04 GMT",
+   "contentSha256": "b7cb3ca489a751fa24400693dc23128b893cbcec39bc04a09ca9e8adb07866a1",
+   "contentLength": 74,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/b7cb3ca489a751fa24400693dc23128b893cbcec39bc04a09ca9e8adb07866a1"
+  },
+  "ke-oer-home": {
+   "requestedUrl": "https://oer.kec.ac.ke/",
+   "finalUrl": "https://oer.kec.ac.ke/",
+   "httpStatus": null,
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T23:06:06Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": null,
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (60) SSL certificate problem: certificate has expiredMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, please visit the we"
+  },
+  "ke-oer-robots": {
+   "requestedUrl": "https://oer.kec.ac.ke/robots.txt",
+   "finalUrl": "https://oer.kec.ac.ke/robots.txt",
+   "httpStatus": null,
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T23:06:07Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": null,
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (60) SSL certificate problem: certificate has expiredMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, please visit the we"
+  },
+  "lic-cc-by-30": {
+   "requestedUrl": "https://creativecommons.org/licenses/by/3.0/legalcode",
+   "finalUrl": "https://creativecommons.org/licenses/by/3.0/legalcode",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:22Z",
+   "etag": null,
+   "lastModified": "Tue, 09 Jun 2026 14:26:12 GMT",
+   "contentSha256": "1575ec5fc503cb90e64fc44656704698266747597fe45ca56b0f38d7dfbec782",
+   "contentLength": 51333,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot:CC BY 3.0 (Siyavula unbranded)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/1575ec5fc503cb90e64fc44656704698266747597fe45ca56b0f38d7dfbec782"
+  },
+  "lic-cc-by-40": {
+   "requestedUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+   "finalUrl": "https://creativecommons.org/licenses/by/4.0/legalcode",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:21Z",
+   "etag": null,
+   "lastModified": "Tue, 09 Jun 2026 14:26:12 GMT",
+   "contentSha256": "6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333",
+   "contentLength": 48970,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot:CC BY 4.0 (African Storybook)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333"
+  },
+  "lic-cc-by-nc-sa-40": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode",
+   "finalUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:22Z",
+   "etag": null,
+   "lastModified": "Tue, 09 Jun 2026 14:26:10 GMT",
+   "contentSha256": "b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27",
+   "contentLength": 53058,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence text (unused)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27"
+  },
+  "lic-cc-by-nd-30": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-nd/3.0/legalcode",
+   "finalUrl": "https://creativecommons.org/licenses/by-nd/3.0/legalcode",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:22Z",
+   "etag": null,
+   "lastModified": "Tue, 09 Jun 2026 14:26:11 GMT",
+   "contentSha256": "699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf",
+   "contentLength": 48812,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot:CC BY-ND 3.0 (Siyavula branded)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf"
+  },
+  "lic-cc-by-nd-40": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-nd/4.0/legalcode",
+   "finalUrl": "https://creativecommons.org/licenses/by-nd/4.0/legalcode",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:21Z",
+   "etag": null,
+   "lastModified": "Tue, 09 Jun 2026 14:26:11 GMT",
+   "contentSha256": "1b251c189664746ec46198b31fcf711db366c07e3271305c5f4fcdbb067b6e9f",
+   "contentLength": 48928,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence text (unused)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/1b251c189664746ec46198b31fcf711db366c07e3271305c5f4fcdbb067b6e9f"
+  },
+  "lic-cc-by-sa-40": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+   "finalUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:21Z",
+   "etag": null,
+   "lastModified": "Tue, 09 Jun 2026 14:26:11 GMT",
+   "contentSha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+   "contentLength": 51859,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence text (unused)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246"
+  },
+  "ng-ecurr-portal": {
+   "requestedUrl": "https://nerdc.org.ng/eCurriculum/",
+   "finalUrl": "https://nerdc.org.ng/eCurriculum/",
+   "httpStatus": 500,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:31Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "e1b0a10649c4b92f828523efc2ebe135ea9488179a2816888d1e84f786202dbf",
+   "contentLength": 1208,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/e1b0a10649c4b92f828523efc2ebe135ea9488179a2816888d1e84f786202dbf"
+  },
+  "ng-ecurr-robots": {
+   "requestedUrl": "https://nerdc.org.ng/robots.txt",
+   "finalUrl": "https://nerdc.org.ng/robots.txt",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:34Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+   "contentLength": 1245,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f"
+  },
+  "ng-ecurr-subjects": {
+   "requestedUrl": "https://nerdc.org.ng/eCurriculum/subjects",
+   "finalUrl": "https://nerdc.org.ng/eCurriculum/subjects",
+   "httpStatus": 500,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:41Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "e1b0a10649c4b92f828523efc2ebe135ea9488179a2816888d1e84f786202dbf",
+   "contentLength": 1208,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/e1b0a10649c4b92f828523efc2ebe135ea9488179a2816888d1e84f786202dbf"
+  },
+  "ng-fme-home": {
+   "requestedUrl": "https://education.gov.ng/",
+   "finalUrl": "https://education.gov.ng/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:03:54Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "f4ec8187e53a706fd5204f59fb42691d3d8eb2ccd2565b5eb1175a583c53110b",
+   "contentLength": 744397,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing",
+    "retrieval:ng-fme-website-and-policies"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/f4ec8187e53a706fd5204f59fb42691d3d8eb2ccd2565b5eb1175a583c53110b",
+   "operativeQuote": "Copyright © 2012 – | All Rights Reserved | Federal Ministry of Education get in touch Federal Secretarial Phase III, FCT, Abuja. Nigeria Zip Code: 900242 email [email-redacted] phone [phone-redacted] (Calls) [phone-redacted] (Whatsapp) what we do Home About Our Mandate Our Structure FME Executives Departments Universities Education Basic Education College of Education Senior School Educatio"
+  },
+  "ng-fme-robots": {
+   "requestedUrl": "https://education.gov.ng/robots.txt",
+   "finalUrl": "https://education.gov.ng/robots.txt",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:16:35Z",
+   "etag": null,
+   "lastModified": "Thu, 11 Jun 2026 14:13:51 GMT",
+   "contentSha256": "4e9bd91c85c99e5a3eec20a53724c2b6ecde03c851b545ed796aecd4a84cb996",
+   "contentLength": 69,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/4e9bd91c85c99e5a3eec20a53724c2b6ecde03c851b545ed796aecd4a84cb996"
+  },
+  "ng-lagos-moe": {
+   "requestedUrl": "https://education.lagosstate.gov.ng/",
+   "finalUrl": "http://education.lagosstate.gov.ng/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:26Z",
+   "etag": null,
+   "lastModified": "Sun, 07 Apr 2024 08:11:19 GMT",
+   "contentSha256": "d600be5b04871f4938c4d82f410bc50b484dd4dd0e54f2233bac555dabd9da70",
+   "contentLength": 2588,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/d600be5b04871f4938c4d82f410bc50b484dd4dd0e54f2233bac555dabd9da70"
+  },
+  "ng-lmis-jss1": {
+   "requestedUrl": "https://lmis.nerdcportals.com.ng/jss_1",
+   "finalUrl": "https://lmis.nerdcportals.com.ng/jss_1/",
+   "httpStatus": 403,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:31Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "5cdc0e60fd2be688bbf1069d4e59cb03202c3fa2f3d8767978871800bb2af285",
+   "contentLength": 3386,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "retrieval:ng-nerdc-lmis-curriculum-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/5cdc0e60fd2be688bbf1069d4e59cb03202c3fa2f3d8767978871800bb2af285",
+   "operativeQuote": "NEW REVISED BASIC EDUCATION CURRICULUM - JSS 1 Subject Offering S/N Subject Action 1. English Studies Click to View 2. Mathematics Click to View 3. Hausa Language Click to View 4. Igbo Language Click to View 5. Yoruba Language Click to View 6. Physical and Health Education Click to View 7. Christian Religious Studies Click to View 8. Islamic Studies Click to View 9. Nigerian History Click to View "
+  },
+  "ng-lmis-robots": {
+   "requestedUrl": "https://lmis.nerdcportals.com.ng/robots.txt",
+   "finalUrl": "https://lmis.nerdcportals.com.ng/robots.txt",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:31Z",
+   "etag": null,
+   "lastModified": "Thu, 04 Jan 2024 16:47:27 GMT",
+   "contentSha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+   "contentLength": 24,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f"
+  },
+  "ng-lmis-sss1": {
+   "requestedUrl": "https://lmis.nerdcportals.com.ng/sss_1",
+   "finalUrl": "https://lmis.nerdcportals.com.ng/sss_1/",
+   "httpStatus": 403,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:41Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "a5faf8b5771d0f1769f866b87ce7d4f98100df0c229e04f8be1ee592fd92b5a6",
+   "contentLength": 1499,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/a5faf8b5771d0f1769f866b87ce7d4f98100df0c229e04f8be1ee592fd92b5a6"
+  },
+  "ng-neco-home": {
+   "requestedUrl": "https://neco.gov.ng/",
+   "finalUrl": "https://neco.gov.ng/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:24Z",
+   "etag": "\"26a920305605d11d7f10bae2ac08bfc8\"",
+   "lastModified": "Wed, 26 Aug 2026 08:35:48 GMT",
+   "contentSha256": "c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b",
+   "contentLength": 464,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-neco-website"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b"
+  },
+  "ng-neco-robots": {
+   "requestedUrl": "https://neco.gov.ng/robots.txt",
+   "finalUrl": "https://neco.gov.ng/robots.txt",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:16:37Z",
+   "etag": "\"26a920305605d11d7f10bae2ac08bfc8\"",
+   "lastModified": "Tue, 01 Sep 2026 16:36:09 GMT",
+   "contentSha256": "c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b",
+   "contentLength": 464,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots (app shell)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/c5e6db5168e386fdcf00f6bfe6169ba93d26187ed555e214c3e857ff33ca856b"
+  },
+  "ng-nerdc-abep-pdf": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/pdf_files/assessment_manual.pdf",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/pdf_files/assessment_manual.pdf",
+   "httpStatus": 200,
+   "curlExit": 63,
+   "retrievedAtUtc": "2026-09-01T23:07:41Z",
+   "etag": null,
+   "lastModified": "Mon, 09 Oct 2023 08:17:27 GMT",
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": "application/pdf",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (63) Maximum file size exceeded"
+  },
+  "ng-nerdc-bec-home": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/new_curriculum_home.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/new_curriculum_home.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:16Z",
+   "etag": null,
+   "lastModified": "Mon, 17 Nov 2025 07:46:13 GMT",
+   "contentSha256": "8084c2447a0a3b8b5e40a5077ddac31dc6b725abee94c2ede0195d21c0aaf529",
+   "contentLength": 19549,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-nerdc-revised-bec-2025-index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/8084c2447a0a3b8b5e40a5077ddac31dc6b725abee94c2ede0195d21c0aaf529"
+  },
+  "ng-nerdc-bec-strategy-pdf": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/Revised%209%20Year%20BEC%20Implementation%20Strategy%203.pdf",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/Revised%209%20Year%20BEC%20Implementation%20Strategy%203.pdf",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:35Z",
+   "etag": null,
+   "lastModified": "Sat, 13 Sep 2025 23:03:02 GMT",
+   "contentSha256": "017e139ae77d9c7db17a72c16bc0071734a5770c05549a843e8594571ba38aae",
+   "contentLength": 4662282,
+   "mediaType": "application/pdf",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-nerdc-revised-9-year-bec-implementation-strategy"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/017e139ae77d9c7db17a72c16bc0071734a5770c05549a843e8594571ba38aae"
+  },
+  "ng-nerdc-brief": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/national_curriculum_brief.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/national_curriculum_brief.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:18Z",
+   "etag": null,
+   "lastModified": "Mon, 08 Jul 2019 09:49:10 GMT",
+   "contentSha256": "05ca07f5642c1653cdae8b8e4a099cbf10e35b7928a81eaa402860b87c1d3942",
+   "contentLength": 19341,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/05ca07f5642c1653cdae8b8e4a099cbf10e35b7928a81eaa402860b87c1d3942"
+  },
+  "ng-nerdc-contact": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/contact_us.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/contact_us.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:24Z",
+   "etag": null,
+   "lastModified": "Sun, 30 Jun 2024 09:35:04 GMT",
+   "contentSha256": "692c9fe7deb83311de549bdf8f5fceb264534eef2f9d9086d39800342b1e421d",
+   "contentLength": 22288,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "contact-channel (types only; no personal data recorded)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/692c9fe7deb83311de549bdf8f5fceb264534eef2f9d9086d39800342b1e421d"
+  },
+  "ng-nerdc-curriculum": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/curriculum.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/curriculum.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:16Z",
+   "etag": null,
+   "lastModified": "Mon, 09 Jun 2025 07:03:29 GMT",
+   "contentSha256": "b7ff61f98f58bb4bd16963fe9356302c96fcc0b4630c23bcec49962529d9555c",
+   "contentLength": 19608,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/b7ff61f98f58bb4bd16963fe9356302c96fcc0b4630c23bcec49962529d9555c"
+  },
+  "ng-nerdc-faq": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/faqs.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/faqs.html",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:35Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "cc0b4e42510d49c6decd464123ecf3b14ae9b47f9b4ed2ee64893e2d6520a264",
+   "contentLength": 355,
+   "mediaType": "text/html; charset=iso-8859-1",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/cc0b4e42510d49c6decd464123ecf3b14ae9b47f9b4ed2ee64893e2d6520a264"
+  },
+  "ng-nerdc-history-dl": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/history_curriculum_download.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/history_curriculum_download.html",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:18Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "cc0b4e42510d49c6decd464123ecf3b14ae9b47f9b4ed2ee64893e2d6520a264",
+   "contentLength": 355,
+   "mediaType": "text/html; charset=iso-8859-1",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/cc0b4e42510d49c6decd464123ecf3b14ae9b47f9b4ed2ee64893e2d6520a264"
+  },
+  "ng-nerdc-home": {
+   "requestedUrl": "https://nerdc.gov.ng/",
+   "finalUrl": "https://nerdc.gov.ng/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:03:54Z",
+   "etag": null,
+   "lastModified": "Mon, 08 Jun 2026 19:54:55 GMT",
+   "contentSha256": "3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026",
+   "contentLength": 124822,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing",
+    "licence-snapshot:ng-nerdc-website",
+    "retrieval:ng-nerdc-website"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026",
+   "operativeQuote": "© Copyright NERDC All rights reserved."
+  },
+  "ng-nerdc-jss": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/jss.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/jss.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:34Z",
+   "etag": null,
+   "lastModified": "Sat, 30 Mar 2024 10:58:10 GMT",
+   "contentSha256": "67a99b1dfb00c959439cada9a703d92bd04256dedb980bacc217139dae8d13f4",
+   "contentLength": 19411,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/67a99b1dfb00c959439cada9a703d92bd04256dedb980bacc217139dae8d13f4"
+  },
+  "ng-nerdc-jss13": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/jss1-3.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/jss1-3.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:35Z",
+   "etag": null,
+   "lastModified": "Mon, 01 Apr 2024 12:19:40 GMT",
+   "contentSha256": "10e473a81475542a67a1968d8fdf067180196c4ad3436171b39438f8151d2e47",
+   "contentLength": 24776,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-nerdc-9-year-bec-jss1-3-subject-curricula"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/10e473a81475542a67a1968d8fdf067180196c4ad3436171b39438f8151d2e47"
+  },
+  "ng-nerdc-langpolicy-pdf": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/pdf_files/national_language_policy.pdf",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/pdf_files/national_language_policy.pdf",
+   "httpStatus": 200,
+   "curlExit": 63,
+   "retrievedAtUtc": "2026-09-01T23:05:20Z",
+   "etag": null,
+   "lastModified": "Wed, 02 Aug 2023 23:58:07 GMT",
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": "application/pdf",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (63) Maximum file size exceeded"
+  },
+  "ng-nerdc-nursery-primary": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/nursery_primary.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/nursery_primary.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:07:34Z",
+   "etag": null,
+   "lastModified": "Mon, 08 Jul 2019 11:32:08 GMT",
+   "contentSha256": "f5a216e7225ca6790377cfe07b812d995226d16852dc4b8e33384a83bc5ecc09",
+   "contentLength": 23248,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/f5a216e7225ca6790377cfe07b812d995226d16852dc4b8e33384a83bc5ecc09"
+  },
+  "ng-nerdc-offerings-pdf": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/Basic%20and%20Senior%20Secondary%20Education%20Curriculum%20Offerings.pdf",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/Basic%20and%20Senior%20Secondary%20Education%20Curriculum%20Offerings.pdf",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:20Z",
+   "etag": null,
+   "lastModified": "Mon, 08 Sep 2025 14:13:57 GMT",
+   "contentSha256": "b02bedfee7793adb9fbbb823a703f89b7b2ce6c2e99bdb495dd14e46b50d9319",
+   "contentLength": 85097,
+   "mediaType": "application/pdf",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-nerdc-curriculum-offerings-2025"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/b02bedfee7793adb9fbbb823a703f89b7b2ce6c2e99bdb495dd14e46b50d9319"
+  },
+  "ng-nerdc-org": {
+   "requestedUrl": "https://nerdc.org.ng/",
+   "finalUrl": "https://nerdc.org.ng/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:26Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "fc98363cf1ff0efb20131d246e26d2677f232afa95eb6db0d7fd2c7a4e0c57fb",
+   "contentLength": 36896,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-nerdc-ecurriculum-portal"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/fc98363cf1ff0efb20131d246e26d2677f232afa95eb6db0d7fd2c7a4e0c57fb",
+   "operativeQuote": "Copyright © 2014–2025 NERDC. All Rights Reserved. Admin Portal [email-redacted] | [phone-redacted] | Powered by Sidmach Technologies NERDC Approved Subjects Notice ×"
+  },
+  "ng-nerdc-press-pdf": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/Press%20Release%20On%20New%20FG%20Curriculum.pdf",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:20Z",
+   "etag": null,
+   "lastModified": "Sat, 13 Sep 2025 23:22:16 GMT",
+   "contentSha256": "f2c35e5f841bc8aeca98842f24b320ec340ce9caa833bae5641d2152d0d407e4",
+   "contentLength": 964421,
+   "mediaType": "application/pdf",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-nerdc-press-release-new-fg-curriculum-2025"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/f2c35e5f841bc8aeca98842f24b320ec340ce9caa833bae5641d2152d0d407e4",
+   "operativeQuote": "Implementation commences at the beginning of each 3-year education circle (Primary 1, Primary 4, JSS1 and SS1) as the revised Curricula are unveiled. Professor Salisu Shehu Executive Secretary, NERDC 8th September, 2025"
+  },
+  "ng-nerdc-publications": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/publications.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/publications.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:18Z",
+   "etag": null,
+   "lastModified": "Sat, 13 Sep 2025 23:46:25 GMT",
+   "contentSha256": "530367402304a020a59d91b8e4521687f8261b6866e435dba15e01e5bcb5333e",
+   "contentLength": 21033,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-nerdc-publications-index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/530367402304a020a59d91b8e4521687f8261b6866e435dba15e01e5bcb5333e"
+  },
+  "ng-nerdc-robots": {
+   "requestedUrl": "https://nerdc.gov.ng/robots.txt",
+   "finalUrl": "https://nerdc.gov.ng/robots.txt",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:03:54Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "cc0b4e42510d49c6decd464123ecf3b14ae9b47f9b4ed2ee64893e2d6520a264",
+   "contentLength": 355,
+   "mediaType": "text/html; charset=iso-8859-1",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/cc0b4e42510d49c6decd464123ecf3b14ae9b47f9b4ed2ee64893e2d6520a264"
+  },
+  "ng-nerdc-ssec-home": {
+   "requestedUrl": "https://nerdc.gov.ng/content_manager/new_senior_curriculum_home.html",
+   "finalUrl": "https://nerdc.gov.ng/content_manager/new_senior_curriculum_home.html",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:16Z",
+   "etag": null,
+   "lastModified": "Mon, 17 Nov 2025 07:46:16 GMT",
+   "contentSha256": "f6d4f7b75bd517f22ef88a573db4ade2eec9690bfa2feff0121e124302e929fb",
+   "contentLength": 19047,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-nerdc-revised-ssec-2025-index"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/f6d4f7b75bd517f22ef88a573db4ade2eec9690bfa2feff0121e124302e929fb"
+  },
+  "ng-ubec-home": {
+   "requestedUrl": "https://ubec.gov.ng/",
+   "finalUrl": "https://ubec.gov.ng/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:24Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "03a5f6bba88ca3bf28e6e151984045b80cb4d967f3f63a46c7fbb39b5290cba1",
+   "contentLength": 426528,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-ubec-website"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/03a5f6bba88ca3bf28e6e151984045b80cb4d967f3f63a46c7fbb39b5290cba1",
+   "operativeQuote": "Copyright © 2024 Universal Basic Education Commission (UBEC). All rights reserved. Privacy Policy | Terms & Conditions OFFICIAL DISCLAIMER: FAKE UBEC RECRUITMENT ALERT The Universal Basic Education Commission (UBEC) has noticed with dismay the circulation of fake social media advertisements claiming that the UBEC 2026/2027 recruitment application exercise is ongoing. The Commission wishes to stron"
+  },
+  "ng-ubec-privacy": {
+   "requestedUrl": "https://ubec.gov.ng/privacy-policy/",
+   "finalUrl": "https://ubec.gov.ng/privacy-policy/",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:10:04Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "a9867af4c3d39ed6bc4529983abcbab8c348e7424a4f9d6c9ecce2fd50a6e150",
+   "contentLength": 276395,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/a9867af4c3d39ed6bc4529983abcbab8c348e7424a4f9d6c9ecce2fd50a6e150"
+  },
+  "ng-ubec-robots": {
+   "requestedUrl": "https://ubec.gov.ng/robots.txt",
+   "finalUrl": "https://ubec.gov.ng/robots.txt",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:16:35Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "08b087d3a850e2b0a19700f6216dab8cba5ec39f7f35b0c50ccf0f3fd545b5ef",
+   "contentLength": 2005,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots (Content-Signal ai-train=no)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/08b087d3a850e2b0a19700f6216dab8cba5ec39f7f35b0c50ccf0f3fd545b5ef"
+  },
+  "ng-waec-home": {
+   "requestedUrl": "https://www.waecnigeria.org/",
+   "finalUrl": "https://www.waecnigeria.org/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:26Z",
+   "etag": "\"1786633922\"",
+   "lastModified": "Thu, 13 Aug 2026 15:12:02 GMT",
+   "contentSha256": "364c6ee97b4c5c312caf88366c288ee4c323c3e923312d56b1892cd29d950c92",
+   "contentLength": 19362,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ng-waec-nigeria-website"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/364c6ee97b4c5c312caf88366c288ee4c323c3e923312d56b1892cd29d950c92",
+   "operativeQuote": "© 2020 WAEC. All rights reserved. Powered by Vatebra Limited."
+  },
+  "ng-waec-robots": {
+   "requestedUrl": "https://www.waecnigeria.org/robots.txt",
+   "finalUrl": "https://www.waecnigeria.org/robots.txt",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:16:35Z",
+   "etag": null,
+   "lastModified": "Thu, 07 Jan 2021 01:54:16 GMT",
+   "contentSha256": "8bf105e7048939b31a020ba1d6b525d019315d900bf0de458d0b30e9859256c7",
+   "contentLength": 1586,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/8bf105e7048939b31a020ba1d6b525d019315d900bf0de458d0b30e9859256c7"
+  },
+  "sw-home": {
+   "requestedUrl": "https://storyweaver.org.in/",
+   "finalUrl": "https://storyweaver.org.in/",
+   "httpStatus": 403,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:23Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "2c68a9b8b4b6b55ff9ef1849e9457672afbb908832e11c9278e003e4a1447958",
+   "contentLength": 5515,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/2c68a9b8b4b6b55ff9ef1849e9457672afbb908832e11c9278e003e4a1447958"
+  },
+  "sw-terms": {
+   "requestedUrl": "https://storyweaver.org.in/terms_and_conditions",
+   "finalUrl": "https://storyweaver.org.in/terms_and_conditions",
+   "httpStatus": 403,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:23Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "6a4bf7b9e759b31e3a7f256bc8ca8b33339a3f682960aa33d785e8c957bac875",
+   "contentLength": 5597,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/6a4bf7b9e759b31e3a7f256bc8ca8b33339a3f682960aa33d785e8c957bac875"
+  },
+  "za-dbe-caps": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS).aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS).aspx",
+   "httpStatus": null,
+   "curlExit": 35,
+   "retrievedAtUtc": "2026-09-01T23:04:02Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": null,
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (35) Recv failure: Connection reset by peer"
+  },
+  "za-dbe-caps-fet": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFET/tabid/570/Default.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFET/tabid/570/Default.aspx",
+   "httpStatus": null,
+   "curlExit": 35,
+   "retrievedAtUtc": "2026-09-01T23:05:36Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": null,
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (35) Recv failure: Connection reset by peer"
+  },
+  "za-dbe-caps-fet2": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFET/tabid/570/Default.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFET/tabid/570/Default.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:23Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "bbed3937bcf9bee372f0f2fa45596c6cfd2afa7cc6d5373734c43a637d16444c",
+   "contentLength": 123627,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-caps-fet-phase"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/bbed3937bcf9bee372f0f2fa45596c6cfd2afa7cc6d5373734c43a637d16444c"
+  },
+  "za-dbe-caps-foundation": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFoundation/tabid/571/Default.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSFoundation/tabid/571/Default.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:32Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "cf82357498a96f9cc37016b3800fdf72066963f35d7c175d37bb9cf93c2ac035",
+   "contentLength": 106873,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-caps-foundation-phase (+ FP EHL, FP Coding&Robotics)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/cf82357498a96f9cc37016b3800fdf72066963f35d7c175d37bb9cf93c2ac035",
+   "operativeQuote": "To improve implementation, the National Curriculum Statement was amended, with the amendments coming into effect in January 2012. A single comprehensive Curriculum and Assessment Policy document was developed for each subject to replace Subject Statements, Learning Programme Guidelines and Subject Assessment Guidelines in Grades R-12. Coding and Robotics Title English Download Home Languages Title"
+  },
+  "za-dbe-caps-intermediate": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSIntermediate/tabid/572/Default.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSIntermediate/tabid/572/Default.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:32Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "7645ced9bf3db9cf2e025c28bf8928199144daec5f68d761680dc4991f69ab91",
+   "contentLength": 97200,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-caps-intermediate-phase"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/7645ced9bf3db9cf2e025c28bf8928199144daec5f68d761680dc4991f69ab91"
+  },
+  "za-dbe-caps-paren": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS).aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS).aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:50Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "09c8af24d24f13350fbb1af7cd447bdec7b5f8d6f5a706179d7f7ba46393f3d5",
+   "contentLength": 70904,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "duplicate of caps-tab (same page, .aspx route)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/09c8af24d24f13350fbb1af7cd447bdec7b5f8d6f5a706179d7f7ba46393f3d5"
+  },
+  "za-dbe-caps-senior": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSSenior/tabid/573/Default.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/CAPSSenior/tabid/573/Default.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:32Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "5d383d76f306fd1de202addac3a47be5bf631a462f45362c5cc1674a2e96e58d",
+   "contentLength": 99643,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-caps-senior-phase"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/5d383d76f306fd1de202addac3a47be5bf631a462f45362c5cc1674a2e96e58d"
+  },
+  "za-dbe-caps-tab": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/tabid/420/Default.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/CurriculumAssessmentPolicyStatements(CAPS)/tabid/420/Default.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:30Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "6887e64c476ebe4d070c2d2d840cb45bcc149265ead5fc9cb9f83ef1ec65467c",
+   "contentLength": 70922,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-caps-ncs-grades-r-12"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/6887e64c476ebe4d070c2d2d840cb45bcc149265ead5fc9cb9f83ef1ec65467c"
+  },
+  "za-dbe-circulars": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/NationalCirculars.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/NationalCirculars.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:43Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "504be232902c22896af99026a57365546755f9dfda9183fa7199c5f766fdee92",
+   "contentLength": 201504,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-national-circulars"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/504be232902c22896af99026a57365546755f9dfda9183fa7199c5f766fdee92",
+   "operativeQuote": "Circular S13 of 2025: Compulsory inclusion of Mathematics as a core subject Circular S9 of 2025: Updating of CAT and IT CAPS Timetable for the Oct/Nov 2025 Exams Circular S7 of 2025: Exemplar literature assignment project for Grades 10 and 11 home languages Circular S6 of 2025: Delivery of 2026 Grade R - 9 Workbooks Circular S4 of 2025: Guidance on the change of titles Circular E09 of 2025: 2025 O"
+  },
+  "za-dbe-digital-content": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/DigitalContent.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/DigitalContent.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:46Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "e160f86d5e5daac6fd94f30a6ddffe7d4fb02e982d3fb1598da9e1a74a199a74",
+   "contentLength": 85924,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-digital-content-ltsm"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/e160f86d5e5daac6fd94f30a6ddffe7d4fb02e982d3fb1598da9e1a74a199a74"
+  },
+  "za-dbe-graded-readers": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/GradedReadersandBigBookHL.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/GradedReadersandBigBookHL.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:50Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "3e74e1f9c50baa38e12298eeeb497306eaf36484e94413ca8b0512a6bfe17fc9",
+   "contentLength": 749822,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-graded-readers-big-books-hl"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/3e74e1f9c50baa38e12298eeeb497306eaf36484e94413ca8b0512a6bfe17fc9"
+  },
+  "za-dbe-home": {
+   "requestedUrl": "https://www.education.gov.za/",
+   "finalUrl": "https://www.education.gov.za/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:04:02Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "ebefb83dd11b33725567179a879a5beaa3726fdb2afda51c21cb3c3f5375c953",
+   "contentLength": 75644,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/ebefb83dd11b33725567179a879a5beaa3726fdb2afda51c21cb3c3f5375c953"
+  },
+  "za-dbe-mindthegap": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/MindtheGapStudyGuides.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/MindtheGapStudyGuides.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:43Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "9c361cc91fd6e67778408ef72e702257ca22d94485b554cf374976f8e627667c",
+   "contentLength": 106364,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-mind-the-gap-study-guides"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/9c361cc91fd6e67778408ef72e702257ca22d94485b554cf374976f8e627667c",
+   "operativeQuote": "The second edition of Mind the Gap is aligned to the Curriculum and Assessment Policy Statement (CAPS). Languages Afrikaans Home Language Study Guides Title Size Onderwêreld 3.11 MB Download Poësie 2.91 MB Download English First Additional Language Study Guides Title Size Nothing But The Truth 1.73 MB Download Grain of Wheat 5.68 MB Download Lord of the Flies 4.04 MB Download To Kill a Mocking Bir"
+  },
+  "za-dbe-ncf-birth-four": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/NationalCurriculumFrameworkforChildrenfromBirthtoFour.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/NationalCurriculumFrameworkforChildrenfromBirthtoFour.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:46Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "67e80274af6323b03aaeb6118682b74484827a27316633f26bb17567fec71efa",
+   "contentLength": 59159,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-ncf-birth-to-four"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/67e80274af6323b03aaeb6118682b74484827a27316633f26bb17567fec71efa"
+  },
+  "za-dbe-ncs": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/NationalCurriculumStatementsGradesR-12.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/NationalCurriculumStatementsGradesR-12.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:36Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "a42eb3faca84a82ccbd9130bf891c0919248fa11da8425258a5671c5c6bc563c",
+   "contentLength": 88926,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "index (ATPs, exemplars)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/a42eb3faca84a82ccbd9130bf891c0919248fa11da8425258a5671c5c6bc563c"
+  },
+  "za-dbe-nsc-exams": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:46Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "3c704047200d62650c078b37c2ac94446a2b00156002d034727bdf87a9b7b751",
+   "contentLength": 116311,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-nsc-past-examination-papers"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/3c704047200d62650c078b37c2ac94446a2b00156002d034727bdf87a9b7b751"
+  },
+  "za-dbe-privacy": {
+   "requestedUrl": "https://www.education.gov.za/privacy.aspx",
+   "finalUrl": "https://www.education.gov.za/privacy.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:30Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "6b6b871ce67c2c2d813562d4edbbb1159bf343651bc728c8c24233b9c471bb11",
+   "contentLength": 55180,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "privacy-statement"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/6b6b871ce67c2c2d813562d4edbbb1159bf343651bc728c8c24233b9c471bb11"
+  },
+  "za-dbe-robots": {
+   "requestedUrl": "https://www.education.gov.za/robots.txt",
+   "finalUrl": "https://www.education.gov.za/robots.txt",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:04:02Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "48eb17bc91de9df8f94be7112eb4736d30016f101bb2596f3b0b288810f531f1",
+   "contentLength": 4850,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/48eb17bc91de9df8f94be7112eb4736d30016f101bb2596f3b0b288810f531f1"
+  },
+  "za-dbe-siyavula-ltsm": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/SiyavulaTextbooks/tabid/591/Default.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/SiyavulaTextbooks/tabid/591/Default.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:36Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "67b7456792388dfd7ba20015dcec52edbaab5fd53ec78b539927e33d604069d4",
+   "contentLength": 47807,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-siyavula-ltsm-endorsement-page"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/67b7456792388dfd7ba20015dcec52edbaab5fd53ec78b539927e33d604069d4"
+  },
+  "za-dbe-terms": {
+   "requestedUrl": "https://www.education.gov.za/terms.aspx",
+   "finalUrl": "https://www.education.gov.za/terms.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:30Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+   "contentLength": 74784,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot:all za-dbe-* cards",
+    "retrieval:za-dbe-website-terms-of-use"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+   "operativeQuote": "COPYRIGHT AND TRADEMARK NOTICES: All contents of the National Department of Basic Education Web Site are: Copyright: Department of Basic Education 2026 and/or its suppliers. All rights reserved. TRADEMARKS The names of actual companies and products mentioned herein may be the trademarks of their respective owners. The example companies, organizations, products, people and events depicted herein ar"
+  },
+  "za-dbe-workbooks": {
+   "requestedUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/Workbooks.aspx",
+   "finalUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/Workbooks.aspx",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:43Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "75def33951f361bdab64647cf2c48efb0d1b9b2179fc41ca279a2a083cc6a989",
+   "contentLength": 57186,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-dbe-rainbow-workbooks"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/75def33951f361bdab64647cf2c48efb0d1b9b2179fc41ca279a2a083cc6a989",
+   "operativeQuote": "This has enabled the Department to make these workbooks, in all the official languages, available at no cost. We hope that teachers will find these workbooks useful in their everyday teaching and in ensuring that their learners cover the curriculum. We have taken care to guide the teacher through each of the activities by the inclusion of icons that indicate what it is that the learner should do. "
+  },
+  "za-mstworkbooks": {
+   "requestedUrl": "https://www.mstworkbooks.co.za/index.html",
+   "finalUrl": "https://mstworkbooks.co.za/index.html",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:19Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "db6260e221204a0d9145d862f262971146d37b3b3d9bcb6e3a23abeff3eee5d3",
+   "contentLength": 32270,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/db6260e221204a0d9145d862f262971146d37b3b3d9bcb6e3a23abeff3eee5d3"
+  },
+  "za-siyavula-foundation": {
+   "requestedUrl": "https://www.siyavulafoundation.org/about-us",
+   "finalUrl": "https://www.siyavulafoundation.org/about-us",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:20Z",
+   "etag": "W/\"dc87949018ae9dbf8e4da819375eeba1\"",
+   "lastModified": null,
+   "contentSha256": "1fdf12d08631d8dfb466183a0d4b29a0329d9a55f5a612295e901b6f28602545",
+   "contentLength": 619847,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "publisher succession evidence"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/1fdf12d08631d8dfb466183a0d4b29a0329d9a55f5a612295e901b6f28602545"
+  },
+  "za-siyavula-gh-gr79": {
+   "requestedUrl": "https://siyavula.github.io/gr7-9-websites/index.html",
+   "finalUrl": "https://mstworkbooks.co.za/index.html",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:19Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "db6260e221204a0d9145d862f262971146d37b3b3d9bcb6e3a23abeff3eee5d3",
+   "contentLength": 32270,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/db6260e221204a0d9145d862f262971146d37b3b3d9bcb6e3a23abeff3eee5d3"
+  },
+  "za-siyavula-gr10-cat": {
+   "requestedUrl": "https://www.siyavula.com/read/za/cat/grade-10",
+   "finalUrl": "https://www.siyavula.com/read",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:17Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "309569b62cfd0c109e55b51276b8517270bc6175d1b216cf12614e9c4612abb6",
+   "contentLength": 241506,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "CAT read-online → redirected to catalogue"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/309569b62cfd0c109e55b51276b8517270bc6175d1b216cf12614e9c4612abb6"
+  },
+  "za-siyavula-gr10-maths": {
+   "requestedUrl": "https://www.siyavula.com/read/za/mathematics/grade-10",
+   "finalUrl": "https://www.siyavula.com/read/za/mathematics/grade-10",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:17Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "8c8a9e3476471a8d5cc092ca4412a3ed64b1cf0328d42ada9f042452cf45712d",
+   "contentLength": 158393,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:siyavula-maths-gr10-* document cards"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/8c8a9e3476471a8d5cc092ca4412a3ed64b1cf0328d42ada9f042452cf45712d",
+   "operativeQuote": "All Siyavula textbook content made available on this site is released under the terms of a Creative Commons Attribution License . Embedded videos, simulations and presentations from external sources are not necessarily covered by this license. Terms and Conditions and Privacy Policy ."
+  },
+  "za-siyavula-gr7-maths": {
+   "requestedUrl": "https://www.siyavula.com/read/za/mathematics/grade-7",
+   "finalUrl": "https://www.siyavula.com/read/za/mathematics/grade-7",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:09:17Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "95f6c77f3f05c00db84448ccd87ddb4d3263ecf7b1413cc1100713c261babce4",
+   "contentLength": 148871,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:siyavula-maths-gr7a-* cards"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/95f6c77f3f05c00db84448ccd87ddb4d3263ecf7b1413cc1100713c261babce4"
+  },
+  "za-siyavula-home": {
+   "requestedUrl": "https://www.siyavula.com/",
+   "finalUrl": "https://www.siyavula.com/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:04:09Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "9a3036d0d3aa4045940dce507eb7d59adaf34cd014923c1a6c47f1fe82ec3387",
+   "contentLength": 132693,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing (closed-copyright footer)"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/9a3036d0d3aa4045940dce507eb7d59adaf34cd014923c1a6c47f1fe82ec3387",
+   "operativeQuote": "Except where otherwise noted, this site is covered by a closed copyright license. All rights reserved. Terms and Conditions and Privacy Policy ."
+  },
+  "za-siyavula-privacy": {
+   "requestedUrl": "https://www.siyavula.com/info/privacy-policy",
+   "finalUrl": "https://www.siyavula.com/info/privacy-policy",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:17Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "56d2a1339da673f098c79075f554bcb4eeee701fe371b3ebb4dc141ed81e0fb6",
+   "contentLength": 149684,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "privacy-policy"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/56d2a1339da673f098c79075f554bcb4eeee701fe371b3ebb4dc141ed81e0fb6"
+  },
+  "za-siyavula-read": {
+   "requestedUrl": "https://www.siyavula.com/read/za",
+   "finalUrl": "https://www.siyavula.com/read/za",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:04:11Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "f0fd778bb562ff574386a0660b68f69e5453d67a73f7d4a9bf1f74e3efb819b9",
+   "contentLength": 77525,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/f0fd778bb562ff574386a0660b68f69e5453d67a73f7d4a9bf1f74e3efb819b9"
+  },
+  "za-siyavula-read2": {
+   "requestedUrl": "https://www.siyavula.com/read",
+   "finalUrl": "https://www.siyavula.com/read",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:17Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+   "contentLength": 241506,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:siyavula-open-textbooks-catalogue-za / unbranded / branded / it-cat collections"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+   "operativeQuote": "The only restriction is that you cannot adapt or change these versions of the textbooks, their content or covers in any way as they contain the relevant Siyavula brands, the sponsorship logos and are endorsed by the Department of Basic Education. For more information, visit Creative Commons Attribution-NoDerivs 3.0 Unported . Find out more here about the sponsorships and partnerships with others t"
+  },
+  "za-siyavula-robots": {
+   "requestedUrl": "https://www.siyavula.com/robots.txt",
+   "finalUrl": "https://www.siyavula.com/robots.txt",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:04:11Z",
+   "etag": "W/\"9c27f7caed0c82f5bdd148366348c30a\"",
+   "lastModified": "Tue, 01 Sep 2026 20:26:27 GMT",
+   "contentSha256": "dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530",
+   "contentLength": 3010,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530"
+  },
+  "za-siyavula-tc": {
+   "requestedUrl": "https://www.siyavula.com/info/terms-and-conditions",
+   "finalUrl": "https://www.siyavula.com/info/terms-and-conditions",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:17Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "4c800e010879b366e960591928b2a0985afb9515aa907f4fa1c5051625876646",
+   "contentLength": 157966,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval + licence-snapshot:siyavula-website-terms-and-conditions"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/4c800e010879b366e960591928b2a0985afb9515aa907f4fa1c5051625876646",
+   "operativeQuote": "Only material that is clearly marked with a Creative Commons license can be re-used without permission. The Creative Commons license refers only to copyright for clearly marked material and does not grant any rights over trademarks, brands, Uniform Resource Locators, patents, designs or other Intellectual Property in or related to the Creative Commons licensed material. You are permitted to reprod"
+  },
+  "za-siyavula-terms": {
+   "requestedUrl": "https://www.siyavula.com/terms",
+   "finalUrl": "https://www.siyavula.com/terms",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:04:11Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "bed6469cf16fe070afc0417d4e7f583b6c0d6d06f6f27daa6f871a9bc4b4dd1b",
+   "contentLength": 77525,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/bed6469cf16fe070afc0417d4e7f583b6c0d6d06f6f27daa6f871a9bc4b4dd1b"
+  },
+  "za-thunderbolt-home": {
+   "requestedUrl": "https://www.thunderboltkids.co.za/",
+   "finalUrl": "https://www.thunderboltkids.co.za/",
+   "httpStatus": null,
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T23:06:20Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": null,
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (60) SSL: no alternative certificate subject name matches target host name 'www.thunderboltkids.co.za'More details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this"
+  },
+  "za-thunderbolt-nowww": {
+   "requestedUrl": "https://thunderboltkids.co.za/",
+   "finalUrl": "https://thunderboltkids.co.za/",
+   "httpStatus": null,
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T23:09:19Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": null,
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (60) SSL: no alternative certificate subject name matches target host name 'thunderboltkids.co.za'More details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this sit"
+  },
+  "za-thunderbolt-robots": {
+   "requestedUrl": "https://www.thunderboltkids.co.za/robots.txt",
+   "finalUrl": "https://www.thunderboltkids.co.za/robots.txt",
+   "httpStatus": null,
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T23:06:20Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": null,
+   "contentLength": 0,
+   "mediaType": null,
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": null,
+   "error": "curl: (60) SSL: no alternative certificate subject name matches target host name 'www.thunderboltkids.co.za'More details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this"
+  },
+  "za-umalusi-home": {
+   "requestedUrl": "https://www.umalusi.org.za/",
+   "finalUrl": "https://www.umalusi.org.za/",
+   "httpStatus": 200,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:05:50Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "c3987f37e74c6eb39372161913dfd770b073ab3e83be7828bb607d1caf5092dd",
+   "contentLength": 275900,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "retrieval:za-umalusi-website"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/c3987f37e74c6eb39372161913dfd770b073ab3e83be7828bb607d1caf5092dd",
+   "operativeQuote": "© 2026 Umalusi | All Rights Reserved | Terms & Conditions | Privacy Policy | PAIA Manual Scroll To Top"
+  },
+  "za-umalusi-robots": {
+   "requestedUrl": "https://www.umalusi.org.za/robots.txt",
+   "finalUrl": "https://www.umalusi.org.za/robots.txt",
+   "httpStatus": 404,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:16:37Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "5add6e34eb11f1ee40091d6f4c57f14a9b1a442603ac07e67302e970c034f592",
+   "contentLength": 119226,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/5add6e34eb11f1ee40091d6f4c57f14a9b1a442603ac07e67302e970c034f592"
+  },
+  "za-wced-eportal": {
+   "requestedUrl": "https://wcedeportal.co.za/",
+   "finalUrl": "https://wcedeportal.westerncape.gov.za/home",
+   "httpStatus": 403,
+   "curlExit": 0,
+   "retrievedAtUtc": "2026-09-01T23:06:22Z",
+   "etag": null,
+   "lastModified": null,
+   "contentSha256": "0838ec9308c361bf71bc29ff238af17d664caa11a78d0c76a4f80b739bbe9ad8",
+   "contentLength": 5582,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "auxiliary"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-16/retrieval/0838ec9308c361bf71bc29ff238af17d664caa11a78d0c76a4f80b739bbe9ad8"
+  }
+ }
+}

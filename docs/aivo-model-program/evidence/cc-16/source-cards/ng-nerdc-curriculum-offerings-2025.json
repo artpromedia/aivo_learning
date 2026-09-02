@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ng-nerdc-curriculum-offerings-2025",
+  "version": "2025-09-08",
+  "level": "document",
+  "parentSourceId": "ng-nerdc-website",
+  "parentVersion": "site-2026-09-01",
+  "title": "'Basic and Senior Secondary Education Curriculum Offerings' (PDF, 3 pages, 85,097 bytes, PDF CreationDate 2025-09-08) — approved subject lists for Primary 1–3 (9–10 subjects), Primary 4–6 (11–13), JSS 1–3 (12–14 incl. one trade subject) and Senior Secondary (5 core: English Language, General Mathematics, one Trade subject, Citizenship and Heritage Studies, Digital Technologies; Science / Humanities / Business fields). Reference for subject enumeration only; no licence stated",
+  "authority": {
+    "name": "Nigerian Educational Research and Development Council (NERDC) — authority_id ng-nerdc",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Nigerian Educational Research and Development Council (NERDC)",
+  "jurisdictionPath": [
+    "NG"
+  ],
+  "language": "en-NG",
+  "additionalLanguages": [
+    "ha",
+    "ig",
+    "yo",
+    "ar",
+    "fr"
+  ],
+  "sourceUrl": "https://nerdc.gov.ng/",
+  "assetUrl": "https://nerdc.gov.ng/content_manager/Basic%20and%20Senior%20Secondary%20Education%20Curriculum%20Offerings.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:20Z",
+    "httpStatus": 200,
+    "finalUrl": "https://nerdc.gov.ng/content_manager/Basic%20and%20Senior%20Secondary%20Education%20Curriculum%20Offerings.pdf",
+    "contentSha256": "b02bedfee7793adb9fbbb823a703f89b7b2ce6c2e99bdb495dd14e46b50d9319",
+    "contentLength": 85097,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/b02bedfee7793adb9fbbb823a703f89b7b2ce6c2e99bdb495dd14e46b50d9319",
+      "sha256": "b02bedfee7793adb9fbbb823a703f89b7b2ce6c2e99bdb495dd14e46b50d9319"
+    },
+    "lastModified": "Mon, 08 Sep 2025 14:13:57 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — footer '© Copyright NERDC All rights reserved.'; Nigerian Copyright Act 2022 protects government works; explicit written grant required",
+    "url": "https://nerdc.gov.ng/",
+    "snapshot": {
+      "sha256": "3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026",
+      "retrievedAtUtc": "2026-09-01T23:03:54Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026",
+        "sha256": "3c182d82c0732becfee3517d53ec65ed131b138622ba53deaf232105c4b38026"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://nerdc.gov.ng/robots.txt",
+      "snapshotSha256": "cc0b4e42510d49c6decd464123ecf3b14ae9b47f9b4ed2ee64893e2d6520a264",
+      "note": "nerdc.gov.ng/robots.txt answered HTTP 404 (no robots file published); only single-page terms/landing fetches were made"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

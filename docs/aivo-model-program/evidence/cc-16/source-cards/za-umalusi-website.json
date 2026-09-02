@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "za-umalusi-website",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Umalusi (umalusi.org.za) — quality-assurance council for GENFET qualifications (NSC certification, accreditation, standardisation); '© 2026 Umalusi | All Rights Reserved | Terms & Conditions | Privacy Policy | PAIA Manual'; regulator, not a curriculum content source; robots.txt 404",
+  "authority": {
+    "name": "Umalusi — Council for Quality Assurance in General and Further Education and Training (proposed authority_id za-umalusi, regulator)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Umalusi Council for Quality Assurance in General and Further Education and Training",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "sourceUrl": "https://www.umalusi.org.za/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:50Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.umalusi.org.za/",
+    "contentSha256": "c3987f37e74c6eb39372161913dfd770b073ab3e83be7828bb607d1caf5092dd",
+    "contentLength": 275900,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/c3987f37e74c6eb39372161913dfd770b073ab3e83be7828bb607d1caf5092dd",
+      "sha256": "c3987f37e74c6eb39372161913dfd770b073ab3e83be7828bb607d1caf5092dd"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — 'All Rights Reserved'; T&C page not fetched",
+    "url": "https://www.umalusi.org.za/",
+    "snapshot": {
+      "sha256": "c3987f37e74c6eb39372161913dfd770b073ab3e83be7828bb607d1caf5092dd",
+      "retrievedAtUtc": "2026-09-01T23:05:50Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/c3987f37e74c6eb39372161913dfd770b073ab3e83be7828bb607d1caf5092dd",
+        "sha256": "c3987f37e74c6eb39372161913dfd770b073ab3e83be7828bb607d1caf5092dd"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.umalusi.org.za/robots.txt",
+      "snapshotSha256": "5add6e34eb11f1ee40091d6f4c57f14a9b1a442603ac07e67302e970c034f592",
+      "note": "umalusi.org.za/robots.txt answered HTTP 404 (WordPress 'Page not found'); no robots file published"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

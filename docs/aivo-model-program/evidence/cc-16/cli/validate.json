@@ -1,0 +1,1057 @@
+{
+  "cards": [
+    {
+      "cardDigest": "sha256:bbd71300c5a691587eb67249190d3cac4fdfd55ff01b34c7031b4491526279cf",
+      "evidenceDigest": "sha256:74ba36eb619765d398deea9b655028cdb3c1b2614d8f9d1baf1a5cad636b3cd6",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.trademark_unclear",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/african-storybook-saide.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:4c119113f406684880237ace555709f3ca6203d0f1db34f717706d4ee93f5f7d",
+      "evidenceDigest": "sha256:81b459ecc1a40d0cf5698d7121addbaeac8c5231a688f03d4902c598e05255e8",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kec-kenya-education-cloud.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:16eff7d522058e1b890cc30a1600c676ad1ded79c031e12c6092de85f4d41aa8",
+      "evidenceDigest": "sha256:9aa6e57ee1c9cb698ff1935ccf1524b5834ba04ada2ec991d275875558fd17a0",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kicd-approved-course-materials-orange-book.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:4dc249a8ed2b123b3f2d33b860c7837c1a4cf97305ebf23e80659d6d931c46d6",
+      "evidenceDigest": "sha256:25fdb125b53d6f63641f3c4e77d693c7420abbcaf16ab31e9359774c02116381",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kicd-basic-education-curriculum-framework-2019.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ac080ca5e190022c7c9d34c63aece6e0a02a4b90596d6b8a90e0bcdbd710d4fb",
+      "evidenceDigest": "sha256:900ed0b126fc4771757d97f8d6a63b08ab8527e86fe6fb8d2afde24c4be4b67a",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kicd-cbc-curriculum-designs-index.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:7deedbea454d33520d482416b7b8467779ded18794322a63a203a0b4ba623d85",
+      "evidenceDigest": "sha256:8ff1583356d7448302563f10b145fe41a715edf94d1887b7910cbab7e686d2d9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kicd-cbc-designs-grade-10-senior-school.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:194e2a81ef9a5e49f71989cfbb91dec784e2efef4667b9c8c9d581d505265153",
+      "evidenceDigest": "sha256:e5926fd6c33e35ecf8ff0de8ade8774b0d2ce194ff45be5962f956ab83842dd1",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kicd-cbc-designs-grade-11-senior-school.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:715963d7bab99d508d7f4f4eec98e51dfa9f6da4a1bf3acd5f3078965e09d505",
+      "evidenceDigest": "sha256:59c2cbd00931e4086f615507c3f54697b1fd049d04510c6533f916b97e2841a9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kicd-cbc-designs-grade-4.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:9c290446e478c6a9b9f8826e37dcf3b1155c1cc68e27000cee99185e7f3a6779",
+      "evidenceDigest": "sha256:7dc49f871e8aa9d985638cc58bfa26c1ea3bc9853740df266406c2f5766d106c",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kicd-national-curriculum-policy-2017.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:b33d922e7f68ef3a8ba6dcdddb8085cb4a40c38ffeb4f990fbae4026712b8fef",
+      "evidenceDigest": "sha256:3b27a9c781576365a5c569ad7623d3395bbe63cde401aaee7660fb086fabcca5",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kicd-national-curriculum-policy-2019.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:1cd552ab140eb8bb3fd9bc701f5e2a73607360c97a7021cc46eeb292b2c1389d",
+      "evidenceDigest": "sha256:27795c521f2aabd943e967614acd060fd39f49ba084e20c352a2a86e239b3e5d",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-kicd-website.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:6b3bafeb84c8bf04861abb9d92820e28e07012f4a668d17a26cca5900b3f51f5",
+      "evidenceDigest": "sha256:840f9fc198e96f66a1c375c73d054248fe682b42057d25b92a5d1420ad382758",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ke-moe-website.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:a5e28b5e6d9108e122f53a63a08d098a0b349ac6daecd7552294a7ec38717b60",
+      "evidenceDigest": "sha256:11a451c9368721b94f8d8a2da1b970bec62fc563ce0a86c078088fce1f687eaf",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-fme-website-and-policies.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:43252bdabcb46103d5658b06067490aebe5ad2790511b818d3c485b563f2c036",
+      "evidenceDigest": "sha256:d3069c6419f84fbeda2429ebf6df02e95f1d391b411da66e945cfa562497f3be",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-neco-website.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:8a8caa384b95dfaffd9229eb07f94f57a98089025465524c7516f39494649e21",
+      "evidenceDigest": "sha256:902b550eee6de3bdbae0f3a47ce3c8b6c818f242489ddb6d098866f4c9c91c51",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-9-year-bec-jss1-3-subject-curricula.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:8a382de7192c42ee3a62c8a590e8469de91171070b5055ceaa8426eceb628acc",
+      "evidenceDigest": "sha256:3a2beee61ea532ffbe9f7152d44e1c6f90dbfeb3ed342e085478288809826e45",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-curriculum-offerings-2025.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:5069cb65a1ae3573f7c5bdf736be8845cc8f4c487bb6d1ddd7fdad31ae9f8693",
+      "evidenceDigest": "sha256:b3d3ffa9a3fa85f0c263165ab7bf0d7d945cf0c3fabe25b87eb6cb2ee065c66b",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-ecurriculum-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:5839b23b0b6e63a6e65874beea4e919027ea5dfc8a1e243420fc3ba1f91314a4",
+      "evidenceDigest": "sha256:55f8595f55ece0380ec384fe2facc168bac352f636b747485b8085a79d1459e4",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-lmis-curriculum-portal.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:efe030dd196541c0fc1ccda2f7d14edc9615d79d4d7771aeaf953f0c19f91e1a",
+      "evidenceDigest": "sha256:ec7fb7b4fc38c19fd7ac32c4a66ca297056b1bf20b9fe968d96401984ebc034e",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-press-release-new-fg-curriculum-2025.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:f11307511cd9d4203f27f6c71918661408bb0bf5d9c51b993f385b35ca26e2dd",
+      "evidenceDigest": "sha256:28d166e92ce3d57626007aec303ece12cfb70049601c0e9e6952ea6e0a469535",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-publications-index.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:27460eccbddc0074f13ef50fb2de33e9ca12762c4efd5e2af01d7da6bdf6c17f",
+      "evidenceDigest": "sha256:4d72170672f01d257d7dc19ec95545c53e13202b7ecdecc4604d182c3ecec010",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-revised-9-year-bec-implementation-strategy.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:b5887a2ee497f164401db553c11ca22747d202df1902bd79ed34fa804d2da023",
+      "evidenceDigest": "sha256:44a2f4e716717fe40299fd1803d143e62cff2af55b47308cbf58e8fcf16105b1",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-revised-bec-2025-index.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:09ce7f3edd23c2d266724a269e094323ed7f9ab35e470c62fb77f9faadc859ce",
+      "evidenceDigest": "sha256:d2488a3b64df3c9796da0b9f255e39068d4097bb75dc6c0d4b01b9d0410fc980",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-revised-ssec-2025-index.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:14f0d118a075664e8dfd517ae353cf97789a66a1d52c6a5bd8f1e7495da0326e",
+      "evidenceDigest": "sha256:30aa43a172c52ad71f20c4f467123e8b24b85e668037ca4ebe094d693f225591",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-nerdc-website.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:debf33dbb72aa34d988b112a886078704788d580ba8bafc89da99c37b7dd4b88",
+      "evidenceDigest": "sha256:0473661d78760864598509b2266ea74eb45f031646f650d9f1ab46e9ef2950c7",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-ubec-website.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:b8e5e2c9195a1c8c1f260217d2b86b09c4798e4662ce1f36908d58685240e1e8",
+      "evidenceDigest": "sha256:ee0940539b44a27d68fcad7cb3ef4d1f991bf1cab344aea94922de0a5d19f837",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/ng-waec-nigeria-website.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:aeb8294ae2e2b919ce714c58a70c1aeea3e28aa9db2331ebfdbee00aefa06b66",
+      "evidenceDigest": "sha256:1d78ded2a292743cfe673966658b5c993c5c95e0e2663c3b6f187f9719c5efb8",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-branded-cc-by-nd-3-editions.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ffc57e0dd400e9a1ff64047481e9265610b8865af17b1ea7c0c72e2b1feabc8b",
+      "evidenceDigest": "sha256:30a30ab3001e5fca9a049d0ba235583584d1953b8cc6e7418ed71da1206235f2",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-it-cat-closed-mtn.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:1fefc92c3476c06dd7cb44e36903e2216f91849f2e5d5878f6a2930a68b816d9",
+      "evidenceDigest": "sha256:1d78ded2a292743cfe673966658b5c993c5c95e0e2663c3b6f187f9719c5efb8",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-maths-gr10-branded-cc-by-nd-epub-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:dce76774fddb7ca541f850705058e8fcc42c63d33f90835caf66ec22a0329dab",
+      "evidenceDigest": "sha256:1d78ded2a292743cfe673966658b5c993c5c95e0e2663c3b6f187f9719c5efb8",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-maths-gr10-branded-pdf-en-v11.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:e26f46bd6da39e67c76788836077a43314141882b0efae9ac806a8be5eb44518",
+      "evidenceDigest": "sha256:f486479b02bfbf99528b359946fa1dbad25c30b54370271b0b77e912ff3cd844",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-maths-gr10-read-online-html-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:9968fd00ecdfd701133d62735d4622f4b6cc7eedf555d9baf3c73793ea2327c5",
+      "evidenceDigest": "sha256:f486479b02bfbf99528b359946fa1dbad25c30b54370271b0b77e912ff3cd844",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-maths-gr10-unbranded-cc-by-epub-af.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:51582dea441ed34cbb977e8b5f638b49d9fb3dccf7df2aa25a07b1eb71f5aabe",
+      "evidenceDigest": "sha256:f486479b02bfbf99528b359946fa1dbad25c30b54370271b0b77e912ff3cd844",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-maths-gr10-unbranded-cc-by-epub-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ca4615a3c37574f2c63aafa209fc3435a246e7cf8a9c7a2c3648a9566cb44a64",
+      "evidenceDigest": "sha256:f486479b02bfbf99528b359946fa1dbad25c30b54370271b0b77e912ff3cd844",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-maths-gr12-unbranded-cc-by-epub-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:6d955d6e2a6ecdf976db16ec62c00d08c6121fa56e6308928971da2dc24da0fb",
+      "evidenceDigest": "sha256:bca101e9f2815c5541231823ef30ac615a9f81b302251a4f7627d6dc3cff5b22",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-maths-gr7a-branded-pdf-af.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ec6aca962d62dfdbf6be04ce1b7c2f3e2cff9c2f8443911d9b4d3f275fc18df0",
+      "evidenceDigest": "sha256:bca101e9f2815c5541231823ef30ac615a9f81b302251a4f7627d6dc3cff5b22",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.no_derivatives",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-maths-gr7a-branded-pdf-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:49743fa9f5be3ddecf58cc77736a3e969f0e8fcd7d14bb8a342035049e99fc21",
+      "evidenceDigest": "sha256:30a30ab3001e5fca9a049d0ba235583584d1953b8cc6e7418ed71da1206235f2",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-open-textbooks-catalogue-za.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:f2ff1bb731e684887f32a0587497ca2855fe03c11b2df8fd8a2ffceca99bf867",
+      "evidenceDigest": "sha256:f486479b02bfbf99528b359946fa1dbad25c30b54370271b0b77e912ff3cd844",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-physical-sciences-gr10-unbranded-cc-by-epub-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:00b23862fa7e6e991dd3aba8c13fb2d8e408cc22f923e760b1d683f13c6a58af",
+      "evidenceDigest": "sha256:cdc127937a2144957fcf51ccad10a7f6f0cc7fc502e02f876a40f268045d5b33",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-unbranded-cc-by-3-editions.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:474c20199d6531fe4bd1c7a7f93d2eda2bdaaa4eb444ea86974a726ab33fafe8",
+      "evidenceDigest": "sha256:015cea84b2b4211297e5783a8b3e577759aa03d93cab0f851a8b6c4e627e5bf9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/siyavula-website-terms-and-conditions.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:28ef15362e19c8877272b790e7da19745b328031a258a5b30017432828949e45",
+      "evidenceDigest": "sha256:e1ffd2126b7cc72d6fea01e64a22fceed8e2c5c176b1e396c187b006a2830833",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-caps-fet-phase.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:9178f8767011e95572048e0ca9c99bfb03917b7b6ca9cbf5402e53a45749adcf",
+      "evidenceDigest": "sha256:fa560f484211eefd4d1749f914b09bd5a881d0180425cd1d1407146603d35c0f",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-caps-foundation-phase.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:f6a7c0c077ccc14bb37b307a76a7d09d8977cb938c74d71fa2198d0dfeb5a685",
+      "evidenceDigest": "sha256:fa560f484211eefd4d1749f914b09bd5a881d0180425cd1d1407146603d35c0f",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-caps-fp-coding-and-robotics-2025.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:facab60c7f05d6d828aeb6d8760c33d210e2517ad26f5c0ab4f47347f8034409",
+      "evidenceDigest": "sha256:fa560f484211eefd4d1749f914b09bd5a881d0180425cd1d1407146603d35c0f",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-caps-fp-english-home-language.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:8979d1340a24a140424f99133f623c85e569632ecf85d86bce723adceaf14a50",
+      "evidenceDigest": "sha256:f32236a5fa920c42a616b1a25e092ce1c9c4a277d21eac3dea9231e96067f9d0",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-caps-intermediate-phase.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:6f41c16e2573cbded4eaba020d73f02214adaa6c376820e7727876e0215e79a7",
+      "evidenceDigest": "sha256:8039671d12b44af3a424e0f007bfb6d9e38eceb58d5b3db36f3b489ebd907e1f",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-caps-ncs-grades-r-12.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:acb977345f97faf574ac302a702feaa9ee1c415ea0044dc92683eb47d0e7ce03",
+      "evidenceDigest": "sha256:fdaa39a4a5b7aadeb6a6e36e22ff07ffa79d5eb5173c014925a00e04955feb88",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-caps-senior-phase.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:ada35dc19e994d5d3994e0cbac8f97ef9392303214efa78a4295c915d4c9e008",
+      "evidenceDigest": "sha256:3872d369e5fae690bb17741c8ca840965cbd86245ca796c7b1f58bc4ca2d8ae9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-digital-content-ltsm.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:b516f23f5a66f69f566b3c4d5689c1ae714d8e37770ab247cceb9ff0dcf0b7fe",
+      "evidenceDigest": "sha256:edfe3f2523f7f0b8be28f9bbfcfbcebbcc5b7cf3208d81c7db6d6fede9a22656",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-graded-readers-big-books-hl.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:3be28bfa8adcb459377ef6861514c04b142a2adc38d9c7394dc565f163a754ae",
+      "evidenceDigest": "sha256:41609c10e7933a84b29aadb4191d08155d9608b10176d4959ee72e5378b461c7",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-mind-the-gap-study-guides.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:85f81484668412c33c9af4f433bb19715eedc5af2a73f94996961666ac4b7b3e",
+      "evidenceDigest": "sha256:24a07935da12113e542c61e4a74a8ac0e28141de4af1b3d727b0e4fa0ba30c09",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-national-circulars.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:c66d38b6390d3cce155667810cb4ca4a18e5398f713c43391a347080222f9de8",
+      "evidenceDigest": "sha256:0579191f4e5c7406ea29b1994b9542b9d070ff8fc6f806ffd3efafeed38d9639",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-ncf-birth-to-four.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:549e7af63c1d18662fea667d9af864f6bdf2140911227f9dd7848b7deac1da0c",
+      "evidenceDigest": "sha256:ad38ae2ef4bbf6d4f546cc8eade56df9ce6c89d268e841b820cf79cbe22704c6",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-nsc-past-examination-papers.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:16c27c0a968496e43482d114b0475d7d8ed0226b5af308e0913b9c178c4a6c54",
+      "evidenceDigest": "sha256:bbf50c37b31f8b245b2015a3a3838dce11dfa799f35edfdaf47ffc9d3c9a7053",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-rainbow-workbooks.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:c2522926465f9451630822382aae90206b8468681d09d19ba2d1a52d7a0c8c60",
+      "evidenceDigest": "sha256:e84570e4cc1a645dbafc6006acedfe4d38c4693c862a7b7344a559427294f5dd",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-siyavula-ltsm-endorsement-page.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:96c355202a07418275dd6f86980925372142d9c5a58e4274aa7c9958925a0809",
+      "evidenceDigest": "sha256:f73f6a6fa6ccbd109ec6f056e5ef9d1c0e3bc8350f8425d696f5ead38fb56f95",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-dbe-website-terms-of-use.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:fc7181e77daa0f6a54b035712aa1ab5377b25d02c281919ac3fe68d37aaf472b",
+      "evidenceDigest": "sha256:f5029e53c8a6a251b6706a69160293ef9ddaefada6579db571873dade6d60e4c",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-16/source-cards/za-umalusi-website.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    }
+  ],
+  "command": "validate",
+  "nowIso": "2026-09-01T23:34:04Z",
+  "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json",
+  "summary": {
+    "failed": 0,
+    "ok": 57
+  }
+}

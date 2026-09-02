@@ -1,0 +1,299 @@
+{
+ "status": "NOT_APPROVED — requires CC-23 human approval",
+ "generatedAtUtc": "2026-09-01T23:33:45Z",
+ "scope": "bounded first wave for NG/ZA/KE; discovery estimates only; ZERO training-eligible sources today (every card is HOLD_RIGHTS_UNCLEAR or REJECTED); nothing may be fetched into the raw zone before a signed two-person TRAINING_CANDIDATE decision and the CC-23/24 acquisition ledger (raw_zone_download_blockers) — HOLD per TRAINING_SOURCE_CARD.md §6",
+ "estimationBasis": {
+  "siyavula_unbranded_epubs": "HEAD Content-Length of four files (49,009,925 / 55,132,297 / 31,675,351 / 40,361,251 bytes = 176.2 MB of ePUB containers, image-heavy); ePUB text typically 2–5% of container size → ≈ 0.5–1.5 MB of text per book (ESTIMATE, not measured); the /read page lists ≈ 24 unbranded ePUB editions (Maths 10–12 ×2 langs, Maths Lit 10 ×2, Phys Sci 10 ×1 + 11–12 ×2, Life Sci 10, NS 4–9 ×2) → ≈ 24 files ≈ 0.9–1.1 GB containers, ≈ 15–35 MB text after image exclusion (±50%)",
+  "african_storybook": "site counters: 5,479 storybooks / 9,232 translations in 305 languages; early-reader stories are short (≈ 0.3–2 KB text each, ESTIMATE from the format, not measured) → ≈ 10–20 MB text for all translations; the ASb-approved, CC BY-only subset is UNKNOWN until per-story licence metadata is obtained",
+  "caps": "two CAPS PDFs HEAD-checked (2,007,018 B and 15,129,359 B); the phase pages list ≈ 273 CAPS PDFs; typical CAPS document 1–3 MB → ≈ 300–600 MB of PDFs, REFERENCE ONLY (no training grant) — not counted toward training bytes",
+  "nerdc": "three PDFs measured (85,097 + 964,421 + 4,662,282 bytes); the per-level curricula are not downloadable (LMIS 403 / subscription portal) — 0 bytes acquirable without NERDC delivery",
+  "kicd": "four PDFs HEAD-checked (3,025,561 + 2,161,500 + 918,616 + 788,663 bytes); designs are Google-Drive previews (15 + 39 + 39 ids on the three fetched grade pages; other grades not enumerated) — 0 bytes acquirable by AIVO's fetcher without KICD delivery"
+ },
+ "waves": [
+  {
+   "priority": "P1",
+   "name": "Siyavula unbranded CC BY 3.0 ePUBs (text-only derived edition) — after Siyavula written confirmation + trademark/image exclusion evidence version",
+   "cards": [
+    "siyavula-unbranded-cc-by-3-editions",
+    "siyavula-maths-gr10-unbranded-cc-by-epub-en",
+    "siyavula-maths-gr12-unbranded-cc-by-epub-en",
+    "siyavula-physical-sciences-gr10-unbranded-cc-by-epub-en",
+    "siyavula-maths-gr10-unbranded-cc-by-epub-af"
+   ],
+   "estimatedItems": 24,
+   "estimatedBytes": 25000000,
+   "estimateLabel": "ESTIMATE of extracted text bytes (basis: estimationBasis.siyavula_unbranded_epubs); container bytes ≈ 1.0 GB",
+   "gradeBandBalance": {
+    "4-6": "Natural Sciences 4–6 (3 grades × En/Af)",
+    "7-9": "Natural Sciences 7–9 only (Mathematics 7–9 is ND-only → excluded)",
+    "10-12": "Mathematics 10–12, Maths Literacy 10, Physical Sciences 10–12, Life Sciences 10"
+   },
+   "domainBalance": {
+    "math": 8,
+    "science": 16,
+    "reading": 0,
+    "writing": 0,
+    "note": "STEM only; no languages/humanities/arts — ZA language domains stay uncovered"
+   },
+   "languageBalance": {
+    "en-ZA": 13,
+    "af": 11,
+    "other": 0
+   },
+   "acquisitionMethod": "direct HTTPS download of the exact '*_CC-BY.epub' URLs listed on /read (robots does not disallow /downloads/books), one file at a time, identified User-Agent, ≤ 1 request / 10 s, sha256 of every container recorded BEFORE extraction; strip all images, logos, sponsor blocks, cover pages; keep per-book attribution + 'List of image attributions' as exclusion evidence",
+   "rateLimits": "≤ 1 request per 10 s; ≤ 30 files per day; abort on any 403/429/5xx",
+   "stopConditions": [
+    "any container digest differs from the digest recorded at card time (new revision → re-review)",
+    "Afrikaans CC-BY ePUB fingerprint matches an ND file (variant mixing) → stop the Afrikaans set",
+    "Siyavula written confirmation not on file",
+    "raw_zone_download_blockers not wired (CC-23/24)",
+    "any file found to contain branded/sponsor marks after stripping"
+   ],
+   "gate": "signed two-person TRAINING_CANDIDATE decision on the NEW evidence version; not the current HOLD cards"
+  },
+  {
+   "priority": "P1",
+   "name": "African Storybook — ASb-approved CC BY stories with per-story licence metadata (multilingual early reading; synthetic-seed reference)",
+   "cards": [
+    "african-storybook-saide"
+   ],
+   "estimatedItems": 3000,
+   "estimatedBytes": 8000000,
+   "estimateLabel": "ESTIMATE (basis: estimationBasis.african_storybook; approved CC BY subset unknown — 3,000 is a placeholder upper bound to be replaced by the Saide export count)",
+   "gradeBandBalance": {
+    "K-3": "early readers (levels 1–5)",
+    "4-6": "level 5 stories only",
+    "7-12": "none"
+   },
+   "domainBalance": {
+    "reading": "all",
+    "writing": "n/a",
+    "math": 0,
+    "science": "few (counting/nature themes)"
+   },
+   "languageBalance": {
+    "sw": "ESTIMATE hundreds",
+    "yo|ha|ig": "ESTIMATE tens–hundreds",
+    "zu|xh|af|st|tn|nso": "ESTIMATE hundreds",
+    "en": "ESTIMATE ≥ 1,000",
+    "note": "counts per language must come from the Saide export, not from this discovery"
+   },
+   "acquisitionMethod": "ONLY via a Saide-provided export/API with licence + attribution fields (do not crawl the reader pages); exclude every NC-restricted and non-approved story by id",
+   "rateLimits": "n/a (bulk delivery) — if an API is offered, ≤ 1 request / 5 s",
+   "stopConditions": [
+    "no per-story licence field available",
+    "NC stories not separable",
+    "contributor-minor attribution policy unresolved",
+    "raw_zone_download_blockers not wired"
+   ],
+   "gate": "signed two-person TRAINING_CANDIDATE decision on a new evidence version carrying the export digest"
+  },
+  {
+   "priority": "P2",
+   "name": "CAPS policy documents (DBE) — REFERENCE/RAG ingestion for curriculum sync ONLY (no training bytes) after DBE grant",
+   "cards": [
+    "za-dbe-caps-ncs-grades-r-12",
+    "za-dbe-caps-foundation-phase",
+    "za-dbe-caps-intermediate-phase",
+    "za-dbe-caps-senior-phase",
+    "za-dbe-caps-fet-phase",
+    "za-dbe-caps-fp-english-home-language",
+    "za-dbe-caps-fp-coding-and-robotics-2025"
+   ],
+   "estimatedItems": 273,
+   "estimatedBytes": 450000000,
+   "estimateLabel": "ESTIMATE of PDF bytes (basis: estimationBasis.caps) — REFERENCE ONLY, not training",
+   "gradeBandBalance": {
+    "R-3": "FP",
+    "4-6": "IP",
+    "7-9": "SP",
+    "10-12": "FET"
+   },
+   "domainBalance": {
+    "languages": "11 official + SASL + French/German/Mandarin",
+    "math": "Mathematics/Maths Literacy/Technical Maths",
+    "science": "NS, NST, Physical/Life/Technical Sciences",
+    "other": "≈ 30 FET subjects"
+   },
+   "languageBalance": {
+    "en-ZA": "all subjects",
+    "af": "≈ 35 FET + 4–7 GET subjects",
+    "nr|xh|zu|nso|st|tn|ss|ve|ts": "language CAPS only"
+   },
+   "acquisitionMethod": "official delivery from DBE preferred; else identified fetcher following LinkClick 302 → /Portals/0/CD/ PDFs at ≤ 1 request / 5 s",
+   "rateLimits": "≤ 1 request / 5 s; ≤ 100 files/day",
+   "stopConditions": [
+    "DBE written grant not on file",
+    "connection resets (observed twice)"
+   ],
+   "gate": "curriculum-sync ingestion path (CC-12/CC-26), never the training manifest"
+  },
+  {
+   "priority": "P2",
+   "name": "KICD BECF / National Curriculum Policy / curriculum designs — REFERENCE ingestion after KICD grant and file delivery",
+   "cards": [
+    "ke-kicd-basic-education-curriculum-framework-2019",
+    "ke-kicd-national-curriculum-policy-2019",
+    "ke-kicd-cbc-curriculum-designs-index",
+    "ke-kicd-cbc-designs-grade-4",
+    "ke-kicd-cbc-designs-grade-10-senior-school",
+    "ke-kicd-cbc-designs-grade-11-senior-school"
+   ],
+   "estimatedItems": 120,
+   "estimatedBytes": 250000000,
+   "estimateLabel": "ESTIMATE (basis: 93 Drive ids on 3 grade pages × ~2 MB + framework PDFs; other grades not enumerated)",
+   "gradeBandBalance": {
+    "PP1-2": "not enumerated",
+    "1-3": "not enumerated",
+    "4-6": "Grade 4 enumerated (15)",
+    "7-9": "not enumerated",
+    "10-12": "Grades 10–11 enumerated (39 each)"
+   },
+   "domainBalance": {
+    "languages": "English, Kiswahili, Indigenous, Arabic, French, German, Mandarin",
+    "math": 1,
+    "science": 1,
+    "other": "Agriculture, Creative Arts, CRE/IRE/HRE, Social Studies; SS pathways"
+   },
+   "languageBalance": {
+    "en-KE": "most designs",
+    "sw-KE": "Kiswahili designs",
+    "other": "foreign-language designs"
+   },
+   "acquisitionMethod": "KICD-delivered files only (Google Drive previews are not an approved fetch surface)",
+   "rateLimits": "n/a",
+   "stopConditions": [
+    "KICD written grant not on file",
+    "files only reachable via Google Drive"
+   ],
+   "gate": "curriculum-sync ingestion path, never the training manifest"
+  },
+  {
+   "priority": "P2",
+   "name": "NERDC revised BEC/SSEC (2025) — REFERENCE ingestion after NERDC grant and delivery outside the paid portal",
+   "cards": [
+    "ng-nerdc-curriculum-offerings-2025",
+    "ng-nerdc-press-release-new-fg-curriculum-2025",
+    "ng-nerdc-revised-9-year-bec-implementation-strategy",
+    "ng-nerdc-revised-bec-2025-index",
+    "ng-nerdc-revised-ssec-2025-index"
+   ],
+   "estimatedItems": 60,
+   "estimatedBytes": 150000000,
+   "estimateLabel": "ESTIMATE (basis: 9 levels × ~13 subjects ≈ 60–120 curriculum documents; per-document size unknown — portal inaccessible)",
+   "gradeBandBalance": {
+    "P1-3": "10 subjects",
+    "P4-6": "13",
+    "JSS1-3": "14 + trades",
+    "SSS1-3": "5 core + fields"
+   },
+   "domainBalance": {
+    "languages": "English Studies, Nigerian Languages (Hausa/Igbo/Yoruba), Arabic, French",
+    "math": 1,
+    "science": "Basic/Intermediate Science, BST, Digital Technologies",
+    "other": "History, Social & Citizenship, CCA, CRS/IS, Business, Trades"
+   },
+   "languageBalance": {
+    "en-NG": "all",
+    "ha|ig|yo": "language curricula",
+    "ar|fr": "optional"
+   },
+   "acquisitionMethod": "NERDC-delivered files only; LMIS (403) and e-Curriculum (paid, read-only) are not fetch surfaces",
+   "rateLimits": "n/a",
+   "stopConditions": [
+    "NERDC written grant not on file",
+    "only portal access offered"
+   ],
+   "gate": "curriculum-sync ingestion path, never the training manifest"
+  }
+ ],
+ "excludedFromEveryWave": [
+  "siyavula-branded-cc-by-nd-3-editions and its four document cards (ND)",
+  "siyavula-it-cat-closed-mtn (closed)",
+  "za-dbe-nsc-past-examination-papers (exam papers/answer keys)",
+  "za-dbe-mind-the-gap-study-guides (answer keys; set works)",
+  "ng-ubec-website (robots ai-train=no)",
+  "ng-waec-nigeria-website / ng-neco-website (exam boards)",
+  "ke-kicd-approved-course-materials-orange-book textbooks (commercial publishers)",
+  "ke-kec-kenya-education-cloud (login-gated)"
+ ],
+ "aivoOwnedSyntheticSeedOpportunities": {
+  "status": "descriptions only — no restricted textbook prose copied; every seed item is AIVO-authored (DATA_RIGHTS_PLAN §2.2/§2.6) with owner attestation, reviewer state and curriculum-version pins",
+  "seeds": [
+   {
+    "id": "ng-grade-scheme-and-terminology",
+    "description": "Synthetic tutoring dialogues and item stems that use Nigerian school vocabulary (Primary 1–6, JSS 1–3, SSS 1–3, 'Basic 1–9', terms 1–3, continuous assessment, WASSCE/NECO/BECE naming, NERDC subject names such as 'Basic Science and Technology', 'Social and Citizenship Studies', 'Cultural and Creative Arts') grounded ONLY in the subject-offering structure (public list), never in NERDC curriculum prose",
+    "languages": [
+     "en-NG"
+    ],
+    "grounding": "ng-nerdc-curriculum-offerings-2025 (structure only)"
+   },
+   {
+    "id": "ng-multilingual-context",
+    "description": "Word problems and reading passages set in Nigerian contexts (naira ₦, kobo, markets, states/LGAs, metric units, DD/MM/YYYY dates, Nigerian names, foods, festivals) with Hausa/Igbo/Yoruba glossaries authored by AIVO educators; language-routing seeds where the learner's home language is one of the three major languages",
+    "languages": [
+     "en-NG",
+     "ha",
+     "ig",
+     "yo"
+    ],
+    "grounding": "NERDC Nigerian Languages subject exists (offerings PDF); language policy PDF UNRETRIEVED"
+   },
+   {
+    "id": "za-caps-phase-and-language-of-instruction",
+    "description": "Synthetic items for Foundation/Intermediate/Senior/FET phases using CAPS terminology (Home Language / First Additional Language / Second Additional Language, Life Skills, Natural Sciences and Technology, EMS, Mathematical Literacy, NSC 'matric'), 4-term year, rand (R) currency, metric units, South African contexts; multilingual seeds in isiZulu, isiXhosa, Afrikaans, Sesotho, Setswana, Sepedi authored by AIVO educators — not derived from CAPS or Siyavula prose",
+    "languages": [
+     "en-ZA",
+     "af",
+     "zu",
+     "xh",
+     "st",
+     "tn",
+     "nso"
+    ],
+    "grounding": "CAPS phase pages (subject × language structure only)"
+   },
+   {
+    "id": "za-siyavula-style-stem-practice-without-prose",
+    "description": "AIVO-authored Grade 10–12 mathematics/physical-sciences practice items following CAPS topic headings (as published in the public chapter list, e.g. 'Exponents', 'Number patterns', 'Euclidean geometry', 'Finance and growth') — no Siyavula text reused; eligible immediately as repository-owned content",
+    "languages": [
+     "en-ZA",
+     "af"
+    ],
+    "grounding": "chapter list on siyavula.com/read/za/mathematics/grade-10 (headings only)"
+   },
+   {
+    "id": "ke-cbc-strands-and-kiswahili",
+    "description": "Synthetic learning-activity items using CBC vocabulary (strand / sub-strand / specific learning outcomes / core competencies / values, PP1–PP2, Grades 1–9, Junior School, Senior School pathways, KPSEA/KJSEA/KCSE), Kenyan contexts (shilling KSh, counties, metric, matatu/market scenarios), Kiswahili-medium seeds authored by AIVO educators; bilingual English–Kiswahili glossaries for Mathematics and Science & Technology",
+    "languages": [
+     "en-KE",
+     "sw-KE"
+    ],
+    "grounding": "KICD grade pages (learning-area names only); BECF structure (2-6-3-3-3)"
+   },
+   {
+    "id": "afr-early-reading-openseed",
+    "description": "AIVO-authored decodable early readers in Kiswahili, Yoruba, Hausa, Igbo, isiZulu, isiXhosa modelled on the FORMAT of open storybooks (levelled, illustrated, short) — text written by AIVO educators; African Storybook CC BY stories used only as REFERENCE for level norms until their card is decided",
+    "languages": [
+     "sw",
+     "yo",
+     "ha",
+     "ig",
+     "zu",
+     "xh"
+    ],
+    "grounding": "african-storybook-saide (reference only)"
+   },
+   {
+    "id": "tri-country-jurisdiction-negatives",
+    "description": "Synthetic negative examples where a learner context names NG/ZA/KE and the correct behaviour is to refuse to cite non-existent 'standard codes' (NERDC/CAPS/KICD publish no alphanumeric standard codes), to use the local grade scheme, and to avoid substituting CCSS/UK terms",
+    "languages": [
+     "en-NG",
+     "en-ZA",
+     "en-KE"
+    ],
+    "grounding": "CC-12 authority graph ids ng-nerdc, za-dbe, ke-kicd"
+   }
+  ]
+ }
+}

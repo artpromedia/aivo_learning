@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "za-dbe-national-circulars",
+  "version": "2026-09-01",
+  "level": "document",
+  "parentSourceId": "za-dbe-website-terms-of-use",
+  "parentVersion": "terms-2026-09-01",
+  "title": "DBE National Circulars page — amendment/version evidence for CAPS: S19 of 2025 (retention of Grades R–12 2023/2024 ATPs), S20 of 2025 (vocational/occupational pilot extension), S13 of 2025 (compulsory Mathematics as a core subject), S9 of 2025 (updating of CAT and IT CAPS), S7 of 2025 (literature assignment exemplar), S8 of 2023 (revised FET subject weightings), 2024/2023/2022 circulars (linked PDFs not fetched)",
+  "authority": {
+    "name": "South Africa Department of Basic Education (DBE) — authority_id za-dbe",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Department of Basic Education, Republic of South Africa",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "sourceUrl": "https://www.education.gov.za/Curriculum/NationalCirculars.aspx",
+  "assetUrl": "https://www.education.gov.za/Curriculum/NationalCirculars.aspx",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:43Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education.gov.za/Curriculum/NationalCirculars.aspx",
+    "contentSha256": "504be232902c22896af99026a57365546755f9dfda9183fa7199c5f766fdee92",
+    "contentLength": 201504,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/504be232902c22896af99026a57365546755f9dfda9183fa7199c5f766fdee92",
+      "sha256": "504be232902c22896af99026a57365546755f9dfda9183fa7199c5f766fdee92"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "DBE website Terms Of Use: 'All contents … are: Copyright: Department of Basic Education 2026 and/or its suppliers. All rights reserved.' 'Any rights not expressly granted herein are reserved.' No open licence; state copyright (Copyright Act 98 of 1978 s.5",
+    "url": "https://www.education.gov.za/terms.aspx",
+    "snapshot": {
+      "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+      "retrievedAtUtc": "2026-09-01T23:05:30Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+        "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education.gov.za/robots.txt",
+      "snapshotSha256": "48eb17bc91de9df8f94be7112eb4736d30016f101bb2596f3b0b288810f531f1",
+      "note": "education.gov.za/robots.txt answered HTTP 404 (IIS detailed error page); no robots file published; only single-page fetches were made"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

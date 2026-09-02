@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ke-kec-kenya-education-cloud",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Kenya Education Cloud (kec.ac.ke) — KICD Moodle platform: Pre-Primary 1–2, Grades 1–9 (CBC and SNE tracks), Secondary Form 1–4 (8-4-4 legacy track still served), Elimika courses, OER Portal (oer.kec.ac.ke — UNRETRIEVED: TLS certificate expired), Accessible Digital Textbooks, Orange Book; course content requires login; 'Kenya Education Cloud © 2024. All rights reserved.'; robots.txt 404",
+  "authority": {
+    "name": "Kenya Education Cloud (KICD digital platform)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Kenya Institute of Curriculum Development (KICD) and contributing publishers",
+  "jurisdictionPath": [
+    "KE"
+  ],
+  "language": "en-KE",
+  "additionalLanguages": [
+    "sw-KE"
+  ],
+  "sourceUrl": "https://kec.ac.ke/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:06:06Z",
+    "httpStatus": 200,
+    "finalUrl": "https://kec.ac.ke/",
+    "contentSha256": "806874e54a6af9d5c6e94c53c2b8b5d30f18e31643fbd35eea5e72587728704e",
+    "contentLength": 49942,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/806874e54a6af9d5c6e94c53c2b8b5d30f18e31643fbd35eea5e72587728704e",
+      "sha256": "806874e54a6af9d5c6e94c53c2b8b5d30f18e31643fbd35eea5e72587728704e"
+    },
+    "lastModified": "Tue, 01 Sep 2026 23:06:07 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — 'All rights reserved'; Terms & Conditions link present but not retrievable as a URL; login-gated content",
+    "url": "https://kec.ac.ke/",
+    "snapshot": {
+      "sha256": "806874e54a6af9d5c6e94c53c2b8b5d30f18e31643fbd35eea5e72587728704e",
+      "retrievedAtUtc": "2026-09-01T23:06:06Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/806874e54a6af9d5c6e94c53c2b8b5d30f18e31643fbd35eea5e72587728704e",
+        "sha256": "806874e54a6af9d5c6e94c53c2b8b5d30f18e31643fbd35eea5e72587728704e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://kec.ac.ke/robots.txt",
+      "snapshotSha256": "80c3fe2ae1062abf56456f52518bd670f9ec3917b7f85e152b347ac6b6faf880",
+      "note": "kec.ac.ke/robots.txt answered HTTP 404; the Moodle platform requires login for course content"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Digital textbooks and courses contributed by publishers/partners (Accessible Digital Textbook programme, Elimika) — ownership per item unresolved",
+      "scope": "all courses",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}
