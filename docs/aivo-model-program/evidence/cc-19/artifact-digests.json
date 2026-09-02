@@ -1,7 +1,7 @@
 {
   "mission": "CC-19",
   "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-  "generatedAtUtc": "2026-09-02T01:37:43Z",
+  "generatedAtUtc": "2026-09-02T03:54:26Z",
   "programStartUtc": "2026-09-01T19:55:22Z",
   "firstFetchUtc": "2026-09-01T22:26:55Z",
   "lastFetchUtc": "2026-09-02T01:29:16Z",
@@ -18,13 +18,14 @@
     "UNRETRIEVED": 23
   },
   "gates": {
-    "source_cards_validate": "33 ok, 0 failed (exit 0) — re-run after revision 3",
-    "source_cards_validate_strict": "33 ok, 0 failed (exit 0) — re-run after revision 3",
-    "check_no_large_weights": "PASS total=0 (exit 0) — re-run after revision 3",
+    "source_cards_validate": "33 ok, 0 failed (exit 0) — re-run after revision 3; re-run 2026-09-02T03:54Z from the HEAD 407f9fb0 export (working-tree CLI blocked by a CC-24 in-flight circular import, verification.md §1c)",
+    "source_cards_validate_strict": "33 ok, 0 failed (exit 0) — re-run after revision 3; re-run 2026-09-02T03:54Z from the HEAD 407f9fb0 export",
+    "check_no_large_weights": "PASS total=0 (exit 0) — re-run after revision 3 and 2026-09-02T03:54Z",
     "max_file_bytes_under_200k": true,
     "largest_file_bytes": 118283,
     "no_fetched_bytes_committed": true,
-    "secrets_scan": "0 e-mails, 0 IPs, 0 secret hits — re-run after revision 3"
+    "secrets_scan": "0 e-mails, 0 IPs, 0 secret hits — re-run after revision 3 and 2026-09-02T03:54Z",
+    "file_count_including_digests": 47
   },
   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
   "contentDigests": {
@@ -90,7 +91,7 @@
     "docs/aivo-model-program/evidence/cc-19/source-cards/wmf-pt-wikibooks-matematica-elementar.json": "sha256:1f8902ac052bf5ba3f563fb319c9c24e4b49dbdebeec841e16de0bd242ed5814",
     "docs/aivo-model-program/evidence/cc-19/source-cards/wmf-pt-wikibooks.json": "sha256:2e76d3bb31b150c5ab9a0c25519143306153312e5129a3daa9b60a7c18a3f2b2",
     "docs/aivo-model-program/evidence/cc-19/source-cards/wmf-pt-wikisource-dom-casmurro-1899.json": "sha256:aff4968ab749a900e4e0fcc4889da5de4be3a9965f31d97b2640639aa96ee2b8",
-    "docs/aivo-model-program/evidence/cc-19/verification.md": "sha256:a15c3716f37e73209f81aa1a360260f756841277d6af5df7880839f8bef393ea"
+    "docs/aivo-model-program/evidence/cc-19/verification.md": "sha256:16be0c864a490518da764fcbb17defb4385c21346d0d34abad8a1ab29e836c76"
   },
   "revision": 3,
   "revisionNote": "Revision 3 (second independent review): Câmara portal-terms cl. 22 encoded as robotsOrApiTerms unclear → both statute cards HOLD_RIGHTS_UNCLEAR (no TRAINING_CANDIDATE suggestion remains: 27 HOLD / 6 REJECTED); licence and robots snapshots of the Câmara cards moved to the portal terms page (new evidenceDigests); User-Agent string and curl -A recorded; Câmara robots.txt re-verified byte-exact and its Disallow list described from the measured file; coverage CSV effective_from blanked on the two es.wikisource wrapper rows; Dom Casmurro computed date labelled; DOF edition facts flagged for re-evidencing; robots gate added to the runbook and the acquisition plan. Five cards changed (new cardDigests; no decisions existed). All file digests recomputed with sha256 over the final bytes. Revision 2 (reviewer fixes): access_method/update_cadence/cadence_evidence_basis columns in br-mx-coverage.csv mirrored into rights-blockers.json; DOF provenance wording corrected; Wikisource author-page wrappers relabelled CC-BY-SA-4.0; Câmara portal terms fetched; host count corrected to 42; six cards changed (new cardDigests, no decisions existed). All file digests recomputed with sha256 over the final bytes.",
@@ -117,5 +118,8 @@
     "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6": "sha256:64ba38f6bc866909018f784a5efab49275c6191db046aa0c78c9c79fc36d3047",
     "wmf-pt-wikisource-dom-casmurro-1899": "sha256:b6054db1df6d243bad43d6c05cd0af6a64a5dfcfdd30122b333e7b9cc86b6ac2"
   },
-  "userAgent": "AIVO-CC19-rights-discovery/1 (single-page licence/terms evidence fetch; contact via repository)"
+  "userAgent": "AIVO-CC19-rights-discovery/1 (single-page licence/terms evidence fetch; contact via repository)",
+  "reverifiedAtUtc": "2026-09-02T03:54:26Z",
+  "reverifiedAtHeadSha": "407f9fb03ede51755869d060054b3fe0657d9c06",
+  "reverificationNote": "Revision 3 re-verified in a fresh context: no card, CSV, deliverable or fetch changed; only verification.md (new §1c) and this file were rewritten. CLI validation re-run from a read-only git-archive export of HEAD 407f9fb0 (ml/scripts, ml/src, contract schemas — byte-identical to the working tree for the CLI, the Python twin and TrainingSourceCard.schema.json, sha256 4f347b600c0318fdf0c755309f8149fca33588f536594b12b9407840bcd17c78) because the shared working tree's CLI currently fails with a circular ImportError caused by uncommitted CC-24 files (acquisition/__init__.py, corpus_downloader.py, landing_zone.py) — not a CC-19 defect and not patched by CC-19."
 }
