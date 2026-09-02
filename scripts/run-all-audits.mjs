@@ -148,6 +148,13 @@ export const GATES = [
   // mutate canonical fields; no route accepts client mastery; mastery moves only
   // on server-graded evidence; out-of-remit competing writers are ratcheted as HOLDs.
   { key: "mastery:write-authority", findings: ".sweep/findings-check-mastery-write-authority.json" },
+  // CC-09 — every real deployment path (kustomize base+overlays, Helm) renders an active
+  // model-plane NetworkPolicy whose selectors match the real pods; default-deny both
+  // directions; hosted-provider egress denied. Mutation-proof self-test.
+  { key: "audit:network-policy-render", findings: ".sweep/findings-network-policy-render.json" },
+  // CC-10 — no large binaries / model weights tracked in Git outside a
+  // digest-pinned allowlist of the committed toy artifact (P2-NO-LARGE-WEIGHTS-GATE).
+  { key: "audit:no-large-weights", findings: ".sweep/findings-check-no-large-weights.json" },
   // FIRST-RELEASE SCOPE: AIVO Focus is excluded from the initial store
   // submission (packages/mobile-store-contract MOBILE_RELEASE_PROFILES). P0 on
   // a committed Focus module config (which would autolink the FamilyControls /
