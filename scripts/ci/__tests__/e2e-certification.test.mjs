@@ -15,7 +15,7 @@ import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildCertification, readJournals } from "../generate-e2e-certification.mjs";
-import { classifyCertFailures, verifyOne, verifySet } from "../verify-e2e-certification.mjs";
+import { classifyCertFailures, defaultLoadSelection, verifyOne, verifySet } from "../verify-e2e-certification.mjs";
 
 const SHA = "a".repeat(40);
 
@@ -225,4 +225,18 @@ test("classifyCertFailures: product / infra / plan classes derived from the reco
   mixed.flows[0] = { ...mixed.flows[0], status: "failed", classification: "infrastructure" };
   mixed.flows[1] = { ...mixed.flows[1], status: "failed", classification: "product-failure" };
   assert.deepEqual(classifyCertFailures(mixed), ["infra_failure", "product_test_failure"]);
+});
+
+test("defaultLoadSelection returns the suite's FLOW NAMES, not the manifest envelope keys", async () => {
+  // Run 33587934938: the CLI's inline loader took Object.keys of the whole
+  // manifest() envelope, so the "required flows" were suite/platform/flows/
+  // required and a fully green certification could never verify. Pin the
+  // contract against the real manifest module.
+  const flows = await defaultLoadSelection("smoke", "android");
+  assert.ok(flows.length > 0, "smoke/android selects at least one flow");
+  assert.ok(flows.every((f) => f.endsWith(".yaml")), `flow names expected, got: ${flows.join(", ")}`);
+  assert.ok(flows.includes("learner-lesson-complete.yaml"), "smoke must include learner-lesson-complete.yaml");
+  for (const envelopeKey of ["suite", "platform", "flows", "required"]) {
+    assert.ok(!flows.includes(envelopeKey), `envelope key '${envelopeKey}' must not appear as a flow`);
+  }
 });
