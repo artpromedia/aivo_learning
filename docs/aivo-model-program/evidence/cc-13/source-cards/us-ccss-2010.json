@@ -1,0 +1,96 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ccss-2010",
+  "version": "2010-06-02",
+  "level": "collection",
+  "title": "Common Core State Standards for ELA/Literacy and Mathematics (2010 edition) — official site corestandards.org / thecorestandards.org; licence text UNRETRIEVED",
+  "authority": {
+    "name": "National Governors Association Center for Best Practices and Council of Chief State School Officers (Common Core State Standards Initiative)",
+    "kind": "standards_consortium"
+  },
+  "rightsOwner": "National Governors Association Center for Best Practices and Council of Chief State School Officers (© 2010, per vendored descriptor us-ccss-csp)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://corestandards.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:57Z",
+    "httpStatus": 200,
+    "finalUrl": "https://corestandards.org/",
+    "contentSha256": "2ad9cd23655b052ea6a0687106e5efebbb141ffa1084d4f1ba1e7e6cd6bb636e",
+    "contentLength": 53419,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/2ad9cd23655b052ea6a0687106e5efebbb141ffa1084d4f1ba1e7e6cd6bb636e",
+      "sha256": "2ad9cd23655b052ea6a0687106e5efebbb141ffa1084d4f1ba1e7e6cd6bb636e"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "CCSS Public License — TEXT UNRETRIEVED (HTTP 403 Cloudflare challenge on 2026-09-01); snapshot digest is of the challenge response, not of licence text",
+    "url": "https://www.thecorestandards.org/public-license/",
+    "snapshot": {
+      "sha256": "74de3d4792a40cf5f02aa0333af9816cdbc23b9e3f1874e0102c3abd25457e09",
+      "retrievedAtUtc": "2026-09-01T22:29:02Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/74de3d4792a40cf5f02aa0333af9816cdbc23b9e3f1874e0102c3abd25457e09",
+        "sha256": "74de3d4792a40cf5f02aa0333af9816cdbc23b9e3f1874e0102c3abd25457e09"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "robots.txt carries an explicit machine-readable content signal 'search=yes,ai-train=no,use=reference' (Cloudflare Content Signals; ai-train=no) plus per-agent Disallow: / rules for AI crawlers",
+      "url": "https://www.thecorestandards.org/robots.txt",
+      "snapshotSha256": "627920b648e4700b15b4edc6e17a856a9993fad61c9aea62be252a820556adc2"
+    },
+    "termsEffectiveFrom": "2010-06-02"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Appendix B text exemplars and sample performance tasks reproduce copyrighted third-party literary and informational excerpts (publisher permissions granted to NGA/CCSSO only)",
+      "scope": "ELA Appendix B; ELA Appendix C student samples",
+      "status": "excluded"
+    },
+    {
+      "description": "'Common Core State Standards' and the CCSS logo are marks of the copyright holders; purpose-limited public licence terms (unretrieved) and the commercial-use licence programme require legal review before any reuse of the marks",
+      "scope": "marks/logos",
+      "status": "excluded"
+    },
+    {
+      "description": "Public-licence text could not be retrieved (thecorestandards.org/public-license/ HTTP 403 Cloudflare challenge; corestandards.org/public-license/ HTTP 404); any purpose limitation or example-excluding clause is unverified",
+      "scope": "whole collection",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

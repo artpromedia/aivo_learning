@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "pg-ebook-1952",
+  "version": "pg-1952-release-1999-11-01",
+  "level": "page_or_item",
+  "title": "Project Gutenberg #1952: The Yellow Wallpaper — Gilman, Charlotte Perkins, 1860-1935 (bibrec 'Copyright': Public domain in the USA.; LoC class: PS: Language and Literatures: American and Canadian literature; reading level: Reading ease score: 89.5 (6th grade). Easy to read.)",
+  "authority": {
+    "name": "Project Gutenberg Literary Archive Foundation",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Public domain in the USA (no rights holder) per the PG bibliographic record",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://www.gutenberg.org/policy/permission.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:40Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gutenberg.org/ebooks/1952",
+    "contentSha256": "2a40fe145928165efd613e5a55e37e08c6f08b71e653de86e8527e1e75e1cc55",
+    "contentLength": 23574,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/2a40fe145928165efd613e5a55e37e08c6f08b71e653de86e8527e1e75e1cc55",
+      "sha256": "2a40fe145928165efd613e5a55e37e08c6f08b71e653de86e8527e1e75e1cc55"
+    },
+    "mediaType": "text/html;charset=utf-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "Bibliographic record copyright status: 'Public domain in the USA.' (release date Nov 1, 1999; last update Aug 31, 2024); US publication-date basis to be re-checked against the PG catalog 'Rights' field at acquisition",
+    "url": "https://www.gutenberg.org/policy/permission.html",
+    "snapshot": {
+      "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+      "retrievedAtUtc": "2026-09-01T22:27:02Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+        "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt disallows only /ebooks/search; policy/robot_access.html and terms_of_use.html: the main site is for human users — automated collection MUST use a mirror or the documented harvester (wget -w 2 -m -H https://www.gutenberg.org/robot/harvest?filetypes[]=txt) with a 2-second wait; catalog data (pg_catalog.csv) is granted to the public domain",
+      "url": "https://www.gutenberg.org/robots.txt",
+      "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973"
+    },
+    "termsEffectiveFrom": "1999-11-01",
+    "attributionText": "Gilman, Charlotte Perkins, 1860-1935. The Yellow Wallpaper. Project Gutenberg eBook #1952 (public domain in the USA). PG boilerplate removed from the payload."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Project Gutenberg licence/trademark header and footer boilerplate (the '*** START OF THE PROJECT GUTENBERG EBOOK ... ***' / '*** END OF ... ***' blocks and every reference to Project Gutenberg) is NOT public domain — it is removed from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence; see card pg-licence-trademark-boilerplate",
+      "scope": "header/footer per ebook",
+      "licenceIdentifier": "custom-terms",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "assetUrl": "https://www.gutenberg.org/ebooks/1952",
+  "parentSourceId": "pg-public-domain-k12-literature",
+  "parentVersion": "2026-09-01"
+}

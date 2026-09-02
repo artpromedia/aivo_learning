@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ne-nde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Nebraska Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Nebraska Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Nebraska Department of Education / State of Nebraska (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-NE"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.education.ne.gov/contentareastandards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:58Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education.ne.gov/contentareastandards/",
+    "contentSha256": "73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be",
+    "contentLength": 87337,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be",
+      "sha256": "73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://www.education.ne.gov/contentareastandards/",
+    "snapshot": {
+      "sha256": "73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be",
+      "retrievedAtUtc": "2026-09-01T22:27:58Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be",
+        "sha256": "73ccf932382fc44bee9a0754b95ae8b9c7c5158cab1652095681df98dfbdb0be"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.education.ne.gov/robots.txt",
+      "snapshotSha256": "4ba03a51dba6ef0fb91f269498d6273aa21f8000f121ac31dc813efefc3d3c5e"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

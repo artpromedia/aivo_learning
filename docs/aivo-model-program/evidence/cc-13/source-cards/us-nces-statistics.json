@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-nces-statistics",
+  "version": "site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "National Center for Education Statistics (nces.ed.gov) — home page retrieved; no copyright/licence statement in page text; ED's notice covers www.ed.gov only ('does not pertain to information at web sites other than www.ed.gov')",
+  "authority": {
+    "name": "National Center for Education Statistics (U.S. Department of Education)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) presumed; not stated on nces.ed.gov",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://nces.ed.gov/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:05Z",
+    "httpStatus": 200,
+    "finalUrl": "https://nces.ed.gov/",
+    "contentSha256": "b6238f139872ff7d7164edd1b6c806bf41c2249d989335b0c9015ea7fc342c03",
+    "contentLength": 84605,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/b6238f139872ff7d7164edd1b6c806bf41c2249d989335b0c9015ea7fc342c03",
+      "sha256": "b6238f139872ff7d7164edd1b6c806bf41c2249d989335b0c9015ea7fc342c03"
+    },
+    "etag": "W/\"1788299713-gzip\"",
+    "lastModified": "Tue, 01 Sep 2026 21:55:13 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "17 U.S.C. §105 (statutory basis only; no NCES-specific notice retrieved)",
+    "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title17-section105&num=0&edition=prelim",
+    "snapshot": {
+      "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+      "retrievedAtUtc": "2026-09-01T22:27:03Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+        "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "nces.ed.gov robots.txt not fetched",
+      "url": "https://www.ed.gov/robots.txt",
+      "snapshotSha256": "fbcae90a2f80559c010f4dacc92b0dae76dd39885096e48bf6d517a5ff3ef65e"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "NCES reports, CCD data and contractor-prepared publications — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.model_training_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

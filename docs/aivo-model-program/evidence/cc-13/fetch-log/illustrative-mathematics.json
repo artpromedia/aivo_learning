@@ -1,0 +1,280 @@
+{
+ "shard": "illustrative-mathematics",
+ "count": 15,
+ "fetches": {
+  "im-curriculum": {
+   "requestedUrl": "https://illustrativemathematics.org/math-curriculum/",
+   "finalUrl": "https://illustrativemathematics.org/math-curriculum/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:26:59Z",
+   "lastModified": "Tue, 01 Sep 2026 22:27:00 GMT",
+   "contentSha256": "101359c33950a79ad382dc5c39033f5777956e8aa0b7ca5dadb2ed2ef2c41350",
+   "contentLength": 465617,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "IM v.360 is an open educational resource (OER), which means it’s free and available for anyone to use under a Creative Commons (CC BY-NC) license. Materials can be downloaded directly from IM’s curriculum site, AccessIM.org . For enhanced teacher and student experiences in digital and print formats,",
+   "roles": [
+    "retrieval:im-v360-tk12-math"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/101359c33950a79ad382dc5c39033f5777956e8aa0b7ca5dadb2ed2ef2c41350",
+   "notes": [
+    "termsEffectiveFrom 2024-01-01 = release year stated on the page ('IM v.360, released in 2024') — estimate of the licence start"
+   ]
+  },
+  "im-curriculum-robots": {
+   "requestedUrl": "https://curriculum.illustrativemathematics.org/robots.txt",
+   "finalUrl": "https://im.kendallhunt.com/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:02Z",
+   "lastModified": "Thu, 27 Aug 2026 01:19:21 GMT",
+   "contentSha256": "2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8",
+   "contentLength": 99,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8"
+  },
+  "im-curriculum-site": {
+   "requestedUrl": "https://curriculum.illustrativemathematics.org/",
+   "finalUrl": "https://im.kendallhunt.com/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:02Z",
+   "etag": "W/\"ac74eb1354192d9e11ab763a67945689\"",
+   "contentSha256": "ac74eb1354192d9e11ab763a67945689a90480c4530c8e6aede079d4cff53fb9",
+   "contentLength": 27884,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ac74eb1354192d9e11ab763a67945689a90480c4530c8e6aede079d4cff53fb9",
+   "notes": [
+    "im.kendallhunt.com landing"
+   ]
+  },
+  "im-home": {
+   "requestedUrl": "https://illustrativemathematics.org/",
+   "finalUrl": "https://illustrativemathematics.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:26:59Z",
+   "lastModified": "Tue, 01 Sep 2026 22:20:40 GMT",
+   "contentSha256": "6b18891da3eaa2917f0df487e9f7210a9a23e4762114f93d644547a3ee3f295e",
+   "contentLength": 443177,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Content on this page is licensed. © 2026, Illustrative Mathematics, all rights reserved. Support Free Math Instruction for All Learners As a",
+   "roles": [
+    "landing"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6b18891da3eaa2917f0df487e9f7210a9a23e4762114f93d644547a3ee3f295e"
+  },
+  "im-kh-68-teacher": {
+   "requestedUrl": "https://im.kendallhunt.com/MS/teachers/1/1/1/index.html",
+   "finalUrl": "https://im.kendallhunt.com/MS/teachers/1/1/1/index.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:01Z",
+   "etag": "W/\"b2b1c4bbb41b4d429c70287bcf3ad174\"",
+   "contentSha256": "b2b1c4bbb41b4d429c70287bcf3ad174d23c1f0b10766235f36e05ad8eebd8ab",
+   "contentLength": 250815,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "cs®, and is copyright 2017-2019 by Open Up Resources. It is licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0) . OUR's 6–8 Math Curriculum is available at https://openupresources.org/math-curriculum/ . Adaptations and updates to IM 6–8 Math are copyright 2019 by Illustrative Mathematics , and are licensed under the Creative Commons Attribution 4.0 International L",
+   "roles": [
+    "retrieval:im-68-math-first-edition"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b2b1c4bbb41b4d429c70287bcf3ad174d23c1f0b10766235f36e05ad8eebd8ab",
+   "notes": [
+    "sample lesson page retrieved as the document-level fingerprint (one page); termsEffectiveFrom = first copyright year on the notice (estimate)"
+   ]
+  },
+  "im-kh-hs-alg1-teacher": {
+   "requestedUrl": "https://im.kendallhunt.com/HS/teachers/1/1/1/index.html",
+   "finalUrl": "https://im.kendallhunt.com/HS/teachers/1/1/1/index.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:01Z",
+   "etag": "W/\"3228ca0d1558aed6131ef145f4aaf8ab\"",
+   "contentSha256": "3228ca0d1558aed6131ef145f4aaf8abddab86a27900783f98a8fe2d4bb4b452",
+   "contentLength": 65447,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "ccessibility Information © 2019 Illustrative Mathematics ®. Licensed under the Creative Commons Attribution 4.0 license. The Illustrative Mathematics name and logo are not subject to the Creative Commons license and may not be used without the prior and express written consent of Illustrative Mathematics. This book includes public domain images or openly licensed images that are copyrighted by the",
+   "roles": [
+    "retrieval:im-912-math-first-edition"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3228ca0d1558aed6131ef145f4aaf8abddab86a27900783f98a8fe2d4bb4b452",
+   "notes": [
+    "sample lesson page retrieved as the document-level fingerprint (one page); termsEffectiveFrom = first copyright year on the notice (estimate)"
+   ]
+  },
+  "im-kh-k5-teacher": {
+   "requestedUrl": "https://im.kendallhunt.com/k5/teachers/kindergarten/unit-1/lesson-1/lesson.html",
+   "finalUrl": "https://im.kendallhunt.com/k5/teachers/kindergarten/unit-1/lesson-1/lesson.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:01Z",
+   "etag": "W/\"449165d8acf849035c7ec34bb72720ec\"",
+   "contentSha256": "449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95",
+   "contentLength": 49722,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "ccessibility Information © 2021 Illustrative Mathematics ®. Licensed under the Creative Commons Attribution 4.0 license. The Illustrative Mathematics name and logo are not subject to the Creative Commons license and may not be used without the prior and express written consent of Illustrative Mathematics. These materials include public domain images or openly licensed images that are copyrighted b",
+   "roles": [
+    "retrieval:im-k5-math-first-edition",
+    "licence-snapshot",
+    "retrieval:im-first-edition-embedded-images"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/449165d8acf849035c7ec34bb72720ec52381228bd4100fd066b5a7e3ae61c95",
+   "notes": [
+    "sample lesson page retrieved as the document-level fingerprint (one page); termsEffectiveFrom = first copyright year on the notice (estimate)"
+   ]
+  },
+  "im-kh-robots": {
+   "requestedUrl": "https://im.kendallhunt.com/robots.txt",
+   "finalUrl": "https://im.kendallhunt.com/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:01Z",
+   "lastModified": "Thu, 27 Aug 2026 01:19:21 GMT",
+   "contentSha256": "2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8",
+   "contentLength": 99,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8"
+  },
+  "im-licensing": {
+   "requestedUrl": "https://illustrativemathematics.org/licensing/",
+   "finalUrl": "https://illustrativemathematics.org/licensing/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:26:59Z",
+   "contentSha256": "76edb4a49981970dc3547300f958e776464f10f8bb2a3cad4e244a65dd947ef4",
+   "contentLength": 320449,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/76edb4a49981970dc3547300f958e776464f10f8bb2a3cad4e244a65dd947ef4",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "im-openup-68": {
+   "requestedUrl": "https://access.openupresources.org/curricula/our6-8math/en/grade-6/unit-1/lesson-1/index.html",
+   "finalUrl": "https://access.openupresources.org/curricula/our6-8math/en/grade-6/unit-1/lesson-1/index.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:02Z",
+   "lastModified": "Wed, 06 Sep 2023 04:37:40 GMT",
+   "contentSha256": "8959987b707a81a50f9b523d8fa201313f3d0f1a6ca98bee37683794e8acb039",
+   "contentLength": 29093,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "asoning. Back to top Lesson 2 Open Up Resources 6-8 Math is published as an Open Educational Resource. Learn more about licensing terms applicable to the content on this page.",
+   "roles": [
+    "retrieval:our-68-math-v1"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8959987b707a81a50f9b523d8fa201313f3d0f1a6ca98bee37683794e8acb039"
+  },
+  "im-openup-robots": {
+   "requestedUrl": "https://access.openupresources.org/robots.txt",
+   "finalUrl": "https://access.openupresources.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:02Z",
+   "lastModified": "Thu, 13 Aug 2026 17:07:52 GMT",
+   "contentSha256": "ee267e5c52c9ea6a9125926daa2473feed85d43572e59e2e72501a5d9375e75d",
+   "contentLength": 98,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ee267e5c52c9ea6a9125926daa2473feed85d43572e59e2e72501a5d9375e75d"
+  },
+  "im-robots": {
+   "requestedUrl": "https://illustrativemathematics.org/robots.txt",
+   "finalUrl": "https://illustrativemathematics.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:00Z",
+   "etag": "W/\"66a88492-18\"",
+   "lastModified": "Tue, 30 Jul 2024 06:13:38 GMT",
+   "contentSha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f",
+   "contentLength": 24,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f"
+  },
+  "im-terms": {
+   "requestedUrl": "https://illustrativemathematics.org/terms-of-use/",
+   "finalUrl": "https://illustrativemathematics.org/terms-of-use/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:26:59Z",
+   "lastModified": "Tue, 01 Sep 2026 22:27:00 GMT",
+   "contentSha256": "c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
+   "contentLength": 413352,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "7.1 Curriculum License: IM® K–12 Math | CC BY 4.0 The first edition of IM K–12 Math curriculum (© 2019 – 2021) is freely accessible by teachers, students, and families as an Open Education Resource at http://im.kendallhunt.com and is licensed for use under the Creative Commons Attribution 4.0 International License (CC BY 4.0). Under the license, users are free to share and adapt the materials for",
+   "roles": [
+    "retrieval:im-k12-math-first-edition",
+    "licence-snapshot",
+    "retrieval:im-trademarks-and-logo"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
+   "notes": [
+    "termsEffectiveFrom 2019-01-01 is the first copyright year on the licence notice (estimate; the terms page itself is 'Effective as of May 21, 2026')"
+   ]
+  },
+  "im-trademark": {
+   "requestedUrl": "https://illustrativemathematics.org/trademark-policy/",
+   "finalUrl": "https://illustrativemathematics.org/trademark-policy/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:26:59Z",
+   "contentSha256": "98fe7deb1036ee60f85b4c788da752d7d78afe974712b3206cd2eaa1bb061896",
+   "contentLength": 320449,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "trademark-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/98fe7deb1036ee60f85b4c788da752d7d78afe974712b3206cd2eaa1bb061896",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "im-v360": {
+   "requestedUrl": "https://illustrativemathematics.org/im-360/",
+   "finalUrl": "https://illustrativemathematics.org/math-curriculum/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:00Z",
+   "lastModified": "Tue, 01 Sep 2026 22:27:00 GMT",
+   "contentSha256": "8411d8eb732f198643057e66f3551bc9f183a37fa720089e3842df08b8b7a715",
+   "contentLength": 465617,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8411d8eb732f198643057e66f3551bc9f183a37fa720089e3842df08b8b7a715"
+  }
+ }
+}

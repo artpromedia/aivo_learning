@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "our-68-math-v1",
+  "version": "2017-2019",
+  "level": "collection",
+  "title": "Open Up Resources 6–8 Math (v1, © 2017–2019 Open Up Resources, authored by Illustrative Mathematics) at access.openupresources.org — page says 'published as an Open Educational Resource'; OUR terms page HTTP 404, licence stated only on IM's site (CC BY 4.0)",
+  "authority": {
+    "name": "Open Up Resources",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Open Up Resources (© 2017–2019)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://access.openupresources.org/curricula/our6-8math/en/grade-6/unit-1/lesson-1/index.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:02Z",
+    "httpStatus": 200,
+    "finalUrl": "https://access.openupresources.org/curricula/our6-8math/en/grade-6/unit-1/lesson-1/index.html",
+    "contentSha256": "8959987b707a81a50f9b523d8fa201313f3d0f1a6ca98bee37683794e8acb039",
+    "contentLength": 29093,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/8959987b707a81a50f9b523d8fa201313f3d0f1a6ca98bee37683794e8acb039",
+      "sha256": "8959987b707a81a50f9b523d8fa201313f3d0f1a6ca98bee37683794e8acb039"
+    },
+    "lastModified": "Wed, 06 Sep 2023 04:37:40 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International — stated on im.kendallhunt.com ('IM 6–8 Math was originally developed by Open Up Resources ... copyright 2017-2019 by Open Up Resources. It is licensed under CC BY 4.0'); OUR's own terms page unretrieved (HTT",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "snapshot": {
+      "sha256": "6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333",
+      "retrievedAtUtc": "2026-09-01T22:28:41Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333",
+        "sha256": "6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "access.openupresources.org/robots.txt is a comment-only file (98 bytes)",
+      "url": "https://access.openupresources.org/robots.txt",
+      "snapshotSha256": "ee267e5c52c9ea6a9125926daa2473feed85d43572e59e2e72501a5d9375e75d"
+    },
+    "termsEffectiveFrom": "2017-01-01"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Images and IM marks as in the IM first-edition cards",
+      "scope": "images/marks",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_unclear",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

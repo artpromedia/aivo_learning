@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "casel-sel-framework",
+  "version": "terms-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "CASEL Framework for SEL (five competencies) — casel.org Terms of Use: Service Contents 'only for your own personal, non-commercial use'; reproduction without written permission prohibited",
+  "authority": {
+    "name": "Collaborative for Academic, Social, and Emotional Learning (CASEL)",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "CASEL (© 2026, all rights reserved)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://casel.org/terms-of-use/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:16Z",
+    "httpStatus": 200,
+    "finalUrl": "https://casel.org/terms-of-use/",
+    "contentSha256": "d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193",
+    "contentLength": 87626,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193",
+      "sha256": "d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193"
+    },
+    "etag": "\"1564a-65a20b1ac341e\"",
+    "lastModified": "Fri, 28 Aug 2026 19:45:26 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "casel.org Terms of Use — personal, non-commercial use only; no copying/reproduction without prior written permission",
+    "url": "https://casel.org/terms-of-use/",
+    "snapshot": {
+      "sha256": "d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193",
+      "retrievedAtUtc": "2026-09-01T22:27:16Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193",
+        "sha256": "d9f47721e36f80f9da36aabd2df42ad36cb7b6890f05f86e86eccb1817cd3193"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://casel.org/robots.txt",
+      "snapshotSha256": "af7cf556c6af339443b265bdc0b20c451332c91a0d83b21c551ec211debbee4f"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

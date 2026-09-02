@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "im-trademarks-and-logo",
+  "version": "2019-2021",
+  "level": "embedded_asset",
+  "title": "Illustrative Mathematics® / IM® / IM Certified® marks and the IM logo embedded in first-edition materials — NOT licensed under CC BY; excluded asset",
+  "authority": {
+    "name": "Illustrative Mathematics",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Illustrative Mathematics (registered trademarks, U.S. Reg. Nos. 90021061, 97412460, 88330436, 97412527)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://illustrativemathematics.org/terms-of-use/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:59Z",
+    "httpStatus": 200,
+    "finalUrl": "https://illustrativemathematics.org/terms-of-use/",
+    "contentSha256": "c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
+    "contentLength": 413352,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
+      "sha256": "c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:27:00 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "IM Terms of Use: trademarks 'ALL RIGHTS RESERVED'; 'The Illustrative Mathematics name and logo are not subject to the Creative Commons license'",
+    "url": "https://illustrativemathematics.org/terms-of-use/",
+    "snapshot": {
+      "sha256": "c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
+      "retrievedAtUtc": "2026-09-01T22:26:59Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
+        "sha256": "c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://illustrativemathematics.org/robots.txt",
+      "snapshotSha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f"
+    },
+    "termsEffectiveFrom": "2019-01-01"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "assetUrl": "https://im.kendallhunt.com/",
+  "parentSourceId": "im-k12-math-first-edition",
+  "parentVersion": "2019-2021"
+}

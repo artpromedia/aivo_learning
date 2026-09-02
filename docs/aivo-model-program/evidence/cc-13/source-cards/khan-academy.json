@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "khan-academy",
+  "version": "tos-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Khan Academy — Terms of Service page is a client-rendered application shell (3,038 bytes; no terms text retrievable); licence (historically CC BY-NC-SA) UNVERIFIED at fetch",
+  "authority": {
+    "name": "Khan Academy, Inc.",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Khan Academy, Inc.",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.khanacademy.org/about/tos",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:24Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.khanacademy.org/about/tos",
+    "contentSha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
+    "contentLength": 3038,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
+      "sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Terms of Service UNRETRIEVED as text (JavaScript shell); no licence statement captured",
+    "url": "https://www.khanacademy.org/about/tos",
+    "snapshot": {
+      "sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
+      "retrievedAtUtc": "2026-09-01T22:27:24Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
+        "sha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt request returned the same application shell (HTML)",
+      "url": "https://www.khanacademy.org/robots.txt",
+      "snapshotSha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Videos, exercises and third-party content are separately owned",
+      "scope": "all",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

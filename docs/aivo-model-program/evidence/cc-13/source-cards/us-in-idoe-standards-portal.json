@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-in-idoe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Indiana Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Indiana Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Indiana Department of Education / State of Indiana (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-IN"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.in.gov/doe/students/indiana-academic-standards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:50Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.in.gov/doe/students/indiana-academic-standards/",
+    "contentSha256": "4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87",
+    "contentLength": 78241,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87",
+      "sha256": "4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87"
+    },
+    "mediaType": "text/html;charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: 'Copyright © 2026 State of Indiana - All rights reserved.'",
+    "url": "https://www.in.gov/doe/students/indiana-academic-standards/",
+    "snapshot": {
+      "sha256": "4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87",
+      "retrievedAtUtc": "2026-09-01T22:27:50Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87",
+        "sha256": "4d19eb76aad9c536e2db0c4cf645c57050a77d094736f0c02d63a9861aa67e87"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.in.gov/robots.txt",
+      "snapshotSha256": "742779b93a1cf23c6a0b5c43cb401d8df27e272f8dc83fcc8025e6494927129f"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "epa-students-resources",
+  "version": "web-policies-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "EPA students/educators resources — web policies page retrieved; no copyright statement captured in the page text",
+  "authority": {
+    "name": "U.S. Environmental Protection Agency",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) presumed; not stated on the retrieved page",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.epa.gov/students",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:11Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.epa.gov/students",
+    "contentSha256": "b6ab800cffd14579ab116aa91831801fc9a49e9af133a2f7cbf28f99907df07b",
+    "contentLength": 82909,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/b6ab800cffd14579ab116aa91831801fc9a49e9af133a2f7cbf28f99907df07b",
+      "sha256": "b6ab800cffd14579ab116aa91831801fc9a49e9af133a2f7cbf28f99907df07b"
+    },
+    "etag": "\"1788298013\"",
+    "lastModified": "Tue, 01 Sep 2026 21:26:53 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "17 U.S.C. §105 (statutory basis); EPA web-policies page carries no copyright notice in its text",
+    "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title17-section105&num=0&edition=prelim",
+    "snapshot": {
+      "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+      "retrievedAtUtc": "2026-09-01T22:27:03Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+        "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.epa.gov/robots.txt",
+      "snapshotSha256": "48c441ffe97205c15534e9827d603504d44aeef04ab57e0f6772fdbd9bf49db5"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "EPA lesson plans and images — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.model_training_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

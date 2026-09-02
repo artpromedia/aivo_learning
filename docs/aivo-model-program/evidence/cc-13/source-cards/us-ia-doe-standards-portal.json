@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ia-doe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Iowa Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Iowa Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Iowa Department of Education / State of Iowa (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-IA"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://educate.iowa.gov/pk-12/standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:51Z",
+    "httpStatus": 200,
+    "finalUrl": "https://educate.iowa.gov/pk-12/standards",
+    "contentSha256": "ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd",
+    "contentLength": 164279,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd",
+      "sha256": "ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd"
+    },
+    "lastModified": "Tue, 01 Sep 2026 19:30:46 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '© 2026 State of Iowa - Read our accessibility, data, privacy, and other policies .'",
+    "url": "https://educate.iowa.gov/pk-12/standards",
+    "snapshot": {
+      "sha256": "ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd",
+      "retrievedAtUtc": "2026-09-01T22:27:51Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd",
+        "sha256": "ffc14c0fb44e222acc1a28767a914ee18e6cd26997aa561af696a4971d6457fd"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://educate.iowa.gov/robots.txt",
+      "snapshotSha256": "1da5c0fe7055b01e2f3feac0fcc8c7733599d5259e4eafa26be3ede6efa100b5"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

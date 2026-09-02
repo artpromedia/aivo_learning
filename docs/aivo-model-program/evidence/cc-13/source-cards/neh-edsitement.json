@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "neh-edsitement",
+  "version": "site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "NEH EDSITEment humanities lesson plans — neh.gov project page retrieved; no licence statement; image credits cite third-party Creative Commons photographs",
+  "authority": {
+    "name": "National Endowment for the Humanities",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) presumed for NEH-authored text; lesson plans often authored by grantees/contractors",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://edsitement.neh.gov/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:14Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.neh.gov/project/edsitement",
+    "contentSha256": "7ec71f4912497cd9ad3a2bee3d6597d19da88d1b06597eb5ae9e3d7e19b60fb6",
+    "contentLength": 41104,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/7ec71f4912497cd9ad3a2bee3d6597d19da88d1b06597eb5ae9e3d7e19b60fb6",
+      "sha256": "7ec71f4912497cd9ad3a2bee3d6597d19da88d1b06597eb5ae9e3d7e19b60fb6"
+    },
+    "etag": "\"1787865952\"",
+    "lastModified": "Thu, 27 Aug 2026 21:25:52 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "17 U.S.C. §105 (statutory basis); EDSITEment-specific notice UNRETRIEVED",
+    "url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title17-section105&num=0&edition=prelim",
+    "snapshot": {
+      "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+      "retrievedAtUtc": "2026-09-01T22:27:03Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37",
+        "sha256": "134a68a2a57b5799d6e69b4460584706c8db52211a797e9ebdb9c9f0e0f4fe37"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt not fetched"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "lesson plans (grantee/contractor authorship likely), images — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.model_training_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

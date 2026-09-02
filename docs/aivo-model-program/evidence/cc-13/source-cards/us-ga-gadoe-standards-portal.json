@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ga-gadoe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Georgia Department of Education — official K-12 academic standards portal (UNRETRIEVED: HTTP 200 bot-challenge/shell page); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Georgia Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Georgia Department of Education / State of Georgia (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-GA"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.georgiastandards.org/Georgia-Standards/Pages/default.aspx",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:47Z",
+    "httpStatus": 200,
+    "finalUrl": "https://gadoe.org/georgiastandards-sunset/",
+    "contentSha256": "28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
+    "contentLength": 105977,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
+      "sha256": "28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab"
+    },
+    "etag": "\"v22qf8qgx629qj\"",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://gadoe.org/georgiastandards-sunset/",
+    "snapshot": {
+      "sha256": "28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
+      "retrievedAtUtc": "2026-09-01T22:27:47Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab",
+        "sha256": "28ae06608c945587dd88f445a6bbe8b535a07459a4aa40d55fbfd77986f59fab"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt not fetched for this host"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

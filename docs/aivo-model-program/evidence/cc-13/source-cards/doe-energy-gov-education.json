@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "doe-energy-gov-education",
+  "version": "web-policies-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "U.S. Department of Energy web content — 'Government information at DOE websites is in the public domain'; acknowledgement requested; some images obtained from other organizations",
+  "authority": {
+    "name": "U.S. Department of Energy",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) except third-party images",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.energy.gov/web-policies",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:12Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.energy.gov/web-policies",
+    "contentSha256": "7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f",
+    "contentLength": 132754,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f",
+      "sha256": "7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f"
+    },
+    "etag": "W/\"1788261855:dtagent10341260622154106Gjdi\"",
+    "lastModified": "Tue, 01 Sep 2026 11:24:14 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "DOE Copyright, Restrictions and Permissions Notice — public domain; credit 'U.S. Department of Energy' requested",
+    "url": "https://www.energy.gov/web-policies",
+    "snapshot": {
+      "sha256": "7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f",
+      "retrievedAtUtc": "2026-09-01T22:27:12Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f",
+        "sha256": "7e1ba332ad691377c9871b005402551610ff06f21cffdf448ef788f250efed8f"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.energy.gov/robots.txt",
+      "snapshotSha256": "8e8cb58d810473a52cce903be5ffb73d948eef981bbd101cffbf8dc2c02fcf4e"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "energy.gov STEM pages and national-laboratory materials (laboratories are contractor-operated) — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

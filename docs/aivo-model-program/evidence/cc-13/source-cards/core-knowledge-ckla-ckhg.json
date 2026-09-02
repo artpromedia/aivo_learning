@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "core-knowledge-ckla-ckhg",
+  "version": "terms-of-use-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Core Knowledge Foundation — CKLA™, CKHG™, Core Classics® and related series 'licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License'; NONCOMMERCIAL",
+  "authority": {
+    "name": "Core Knowledge Foundation",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Core Knowledge Foundation",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.coreknowledge.org/terms-of-use/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:31:04Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.coreknowledge.org/terms-of-use/",
+    "contentSha256": "7965f577b30ee98281bf01ac46686c006cb5c4f0b2106de6be703e1b506b8f9d",
+    "contentLength": 96152,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/7965f577b30ee98281bf01ac46686c006cb5c4f0b2106de6be703e1b506b8f9d",
+      "sha256": "7965f577b30ee98281bf01ac46686c006cb5c4f0b2106de6be703e1b506b8f9d"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:31:05 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-SA-4.0",
+    "name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International — coreknowledge.org Terms of Use: series 'available on our website are licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License'",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode",
+    "snapshot": {
+      "sha256": "b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27",
+      "retrievedAtUtc": "2026-09-01T22:28:42Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27",
+        "sha256": "b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt names AI crawlers (GPTBot) with their own rules; the operator's intent for model-training retrieval must be reviewed before any crawl",
+      "url": "https://www.coreknowledge.org/robots.txt",
+      "snapshotSha256": "56586b690662996a1fb291a873c69542cd3698eee13e7ee3ecc5bd53370ab70b"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "'Such third-party content is not covered by the Creative Commons license above and remains subject to the terms of the applicable rights holders'",
+      "scope": "third-party content",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.share_alike",
+      "licence.trademark_restricted",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

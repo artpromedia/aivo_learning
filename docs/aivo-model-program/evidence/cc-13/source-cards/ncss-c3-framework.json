@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ncss-c3-framework",
+  "version": "2013-page-attempt-2026-09-01",
+  "level": "collection",
+  "title": "NCSS College, Career, and Civic Life (C3) Framework for Social Studies State Standards (2013) — socialstudies.org answered HTTP 403; terms UNRETRIEVED",
+  "authority": {
+    "name": "National Council for the Social Studies",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "National Council for the Social Studies (UNVERIFIED)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.socialstudies.org/standards/c3",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:16Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.socialstudies.org/standards/c3",
+    "contentSha256": "89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1",
+    "contentLength": 5491,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1",
+      "sha256": "89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Page UNRETRIEVED (HTTP 403 Cloudflare challenge)",
+    "url": "https://www.socialstudies.org/standards/c3",
+    "snapshot": {
+      "sha256": "89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1",
+      "retrievedAtUtc": "2026-09-01T22:27:16Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1",
+        "sha256": "89f4117624a7501c7242d749539a9bf75cef9c1f23c4fad71af642663c1b23a1"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.socialstudies.org/robots.txt",
+      "snapshotSha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

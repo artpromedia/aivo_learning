@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ak-deed-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Alaska Department of Education & Early Development — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Alaska Department of Education & Early Development",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Alaska Department of Education & Early Development / State of Alaska (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-AK"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://education.alaska.gov/standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:39Z",
+    "httpStatus": 200,
+    "finalUrl": "https://education.alaska.gov/standards",
+    "contentSha256": "4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae",
+    "contentLength": 28835,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae",
+      "sha256": "4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae"
+    },
+    "etag": "331a73b07b7e4bb7b0b165e5adb64fa3",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: 'Copyright © State of Alaska · Education & Early Development'",
+    "url": "https://education.alaska.gov/standards",
+    "snapshot": {
+      "sha256": "4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae",
+      "retrievedAtUtc": "2026-09-01T22:27:39Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae",
+        "sha256": "4d761761e109c1f075370fc361fe7c98353d933c50d24208caf683f36c9958ae"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt request returned HTTP 404 (1471 bytes); crawl permissions unverified",
+      "url": "https://education.alaska.gov/robots.txt",
+      "snapshotSha256": "cf17b02ad65bf753a70a3c00ebb13a2ec8319ead2f5dbc14c0a7db29e3bdab2c"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

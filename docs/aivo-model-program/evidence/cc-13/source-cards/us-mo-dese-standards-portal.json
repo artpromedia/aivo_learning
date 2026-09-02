@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-mo-dese-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Missouri Department of Elementary and Secondary Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Missouri Department of Elementary and Secondary Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Missouri Department of Elementary and Secondary Education / State of Missouri (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-MO"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://dese.mo.gov/college-career-readiness/curriculum/missouri-learning-standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:56Z",
+    "httpStatus": 200,
+    "finalUrl": "https://dese.mo.gov/college-career-readiness/curriculum/missouri-learning-standards",
+    "contentSha256": "0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f",
+    "contentLength": 86204,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f",
+      "sha256": "0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f"
+    },
+    "etag": "W/\"1788300486\"",
+    "lastModified": "Tue, 01 Sep 2026 22:08:06 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://dese.mo.gov/college-career-readiness/curriculum/missouri-learning-standards",
+    "snapshot": {
+      "sha256": "0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f",
+      "retrievedAtUtc": "2026-09-01T22:27:56Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f",
+        "sha256": "0718a514cafdbad6608848f237f98ad2f375f0ba1cf2aa364130ebd50039108f"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://dese.mo.gov/robots.txt",
+      "snapshotSha256": "6c7562183b5dd492acd49172ae8df6e628d3d6b8b0f6cc16e103700fe364c3ab"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

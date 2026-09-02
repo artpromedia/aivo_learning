@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-va-vdoe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Virginia Department of Education — official K-12 academic standards portal (UNRETRIEVED: HTTP 403); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Virginia Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Virginia Department of Education / State of Virginia (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-VA"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:22Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction",
+    "contentSha256": "a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1",
+    "contentLength": 495,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1",
+      "sha256": "a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Standards page UNRETRIEVED (HTTP 403); no terms located",
+    "url": "https://www.doe.virginia.gov/teaching-learning-assessment/k-12-standards-instruction",
+    "snapshot": {
+      "sha256": "a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1",
+      "retrievedAtUtc": "2026-09-01T22:28:22Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1",
+        "sha256": "a10c113678ca9a68b857031b33e1f008091c92afd3cdbe0e5c7dcddeb7fe34c1"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt request returned HTTP 403 (430 bytes); crawl permissions unverified",
+      "url": "https://www.doe.virginia.gov/robots.txt",
+      "snapshotSha256": "c3f3629a4dd39de51f283c3ef558c6c94d092950b767196884a79152978c1f41"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

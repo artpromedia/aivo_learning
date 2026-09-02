@@ -1,0 +1,611 @@
+{
+ "pg-ebook-1": {
+  "id": 1,
+  "author": "Jefferson, Thomas, 1743-1826",
+  "title": "The Declaration of Independence of the United States of America",
+  "language": "English",
+  "loccClass": "E201: History: America: Revolution (1775-1783)",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Dec 1, 1971",
+  "lastUpdate": "Sep 2, 2025",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 52.1 (10th to 12th grade). Somewhat difficult to read.",
+  "subjects": [
+   "United States -- History -- Revolution, 1775-1783 -- Sources",
+   "United States. Declaration of Independence"
+  ]
+ },
+ "pg-ebook-11": {
+  "id": 11,
+  "author": "Carroll, Lewis, 1832-1898",
+  "title": "Alice's Adventures in Wonderland",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jun 27, 2008",
+  "lastUpdate": "Jun 26, 2025",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 87.5 (6th grade). Easy to read.",
+  "subjects": [
+   "Fantasy fiction",
+   "Children's stories",
+   "Imaginary places -- Juvenile fiction",
+   "Alice (Fictitious character from Carroll) -- Juvenile fiction"
+  ]
+ },
+ "pg-ebook-113": {
+  "id": 113,
+  "author": "Burnett, Frances Hodgson, 1849-1924",
+  "title": "The Secret Garden",
+  "language": "English",
+  "loccClass": "PZ: Language and Literatures: Juvenile belles lettres",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Mar 1, 1994",
+  "lastUpdate": "Mar 15, 2021",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 90.9 (5th grade). Very easy to read.",
+  "subjects": [
+   "Orphans -- Juvenile fiction",
+   "People with disabilities -- Juvenile fiction",
+   "Gardens -- Juvenile fiction",
+   "Yorkshire (England) -- Juvenile fiction"
+  ]
+ },
+ "pg-ebook-12": {
+  "id": 12,
+  "author": "Carroll, Lewis, 1832-1898",
+  "title": "Through the Looking-Glass",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jun 25, 2008",
+  "lastUpdate": "Jun 11, 2026",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 90.2 (5th grade). Very easy to read.",
+  "subjects": [
+   "Fantasy fiction",
+   "Children's stories",
+   "Imaginary places -- Juvenile fiction",
+   "Alice (Fictitious character from Carroll) -- Juvenile fiction"
+  ]
+ },
+ "pg-ebook-120": {
+  "id": 120,
+  "author": "Stevenson, Robert Louis, 1850-1894",
+  "title": "Treasure Island",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Feb 26, 2006",
+  "lastUpdate": "Apr 1, 2025",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 86.2 (6th grade). Easy to read.",
+  "subjects": [
+   "Sea stories",
+   "Pirates -- Fiction",
+   "Treasure troves -- Fiction",
+   "Treasure Island (Imaginary place) -- Fiction"
+  ]
+ },
+ "pg-ebook-1228": {
+  "id": 1228,
+  "author": "Darwin, Charles, 1809-1882",
+  "title": "On the Origin of Species By Means of Natural Selection",
+  "language": "English",
+  "loccClass": "QH: Science: Natural history",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Mar 1, 1998",
+  "lastUpdate": "Oct 28, 2023",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 49.4 (College-level). Difficult to read.",
+  "subjects": [
+   "Evolution (Biology)",
+   "Natural selection"
+  ]
+ },
+ "pg-ebook-1257": {
+  "id": 1257,
+  "author": "Dumas, Alexandre, 1802-1870",
+  "title": "The three musketeers",
+  "language": "English",
+  "loccClass": "PQ: Language and Literatures: Romance literatures: French, Italian, Spanish, Portuguese",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Mar 1, 1998",
+  "lastUpdate": "Jul 15, 2026",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 80.1 (6th grade). Easy to read.",
+  "subjects": [
+   "Historical fiction",
+   "France -- History -- Louis XIII, 1610-1643 -- Fiction",
+   "Adventure and adventurers -- Fiction",
+   "Swordsmen -- Fiction"
+  ]
+ },
+ "pg-ebook-1342": {
+  "id": 1342,
+  "author": "Austen, Jane, 1775-1817",
+  "title": "Pride and Prejudice",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jun 1, 1998",
+  "lastUpdate": "Aug 28, 2026",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 69.2 (8th & 9th grade). Neither easy nor difficult to read.",
+  "subjects": [
+   "England -- Fiction",
+   "Young women -- Fiction",
+   "Love stories",
+   "Sisters -- Fiction",
+   "Domestic fiction",
+   "Courtship -- Fiction",
+   "Social classes -- Fiction"
+  ]
+ },
+ "pg-ebook-1400": {
+  "id": 1400,
+  "author": "Dickens, Charles, 1812-1870",
+  "title": "Great Expectations",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jul 1, 1998",
+  "lastUpdate": "Dec 17, 2024",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 77.1 (7th grade). Fairly easy to read.",
+  "subjects": [
+   "Orphans -- Fiction",
+   "England -- Fiction",
+   "Revenge -- Fiction",
+   "Bildungsromans",
+   "Young men -- Fiction",
+   "Man-woman relationships -- Fiction",
+   "Ex-convicts -- Fiction",
+   "Benefactors -- Fiction"
+  ]
+ },
+ "pg-ebook-14474": {
+  "id": 14474,
+  "author": "Faraday, Michael, 1791-1867",
+  "title": "The Chemical History of a Candle",
+  "language": "English",
+  "loccClass": "QD: Science: Chemistry",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Dec 26, 2004",
+  "lastUpdate": "Oct 28, 2024",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 70.0 (8th & 9th grade). Neither easy nor difficult to read.",
+  "subjects": [
+   "Chemistry",
+   "Candles"
+  ]
+ },
+ "pg-ebook-16": {
+  "id": 16,
+  "author": "Barrie, J. M. (James Matthew), 1860-1937",
+  "title": "Peter Pan : [Peter and Wendy]",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jun 25, 2008",
+  "lastUpdate": "Oct 11, 2025",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 89.7 (6th grade). Easy to read.",
+  "subjects": [
+   "Fantasy literature",
+   "Peter Pan (Fictitious character) -- Fiction",
+   "Never-Never Land (Imaginary place) -- Fiction",
+   "Pirates -- Fiction",
+   "Fairies -- Fiction"
+  ]
+ },
+ "pg-ebook-1661": {
+  "id": 1661,
+  "author": "Doyle, Arthur Conan, 1859-1930",
+  "title": "The Adventures of Sherlock Holmes",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Mar 1, 1999",
+  "lastUpdate": "Oct 10, 2023",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 80.6 (6th grade). Easy to read.",
+  "subjects": [
+   "Holmes, Sherlock (Fictitious character) -- Fiction",
+   "Private investigators -- England -- Fiction",
+   "Detective and mystery stories, English"
+  ]
+ },
+ "pg-ebook-1952": {
+  "id": 1952,
+  "author": "Gilman, Charlotte Perkins, 1860-1935",
+  "title": "The Yellow Wallpaper",
+  "language": "English",
+  "loccClass": "PS: Language and Literatures: American and Canadian literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Nov 1, 1999",
+  "lastUpdate": "Aug 31, 2024",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 89.5 (6th grade). Easy to read.",
+  "subjects": [
+   "Psychological fiction",
+   "Mentally ill women -- Fiction",
+   "Feminist fiction",
+   "Married women -- Psychology -- Fiction",
+   "Sex role -- Fiction"
+  ]
+ },
+ "pg-ebook-19942": {
+  "id": 19942,
+  "author": "Voltaire, 1694-1778",
+  "title": "Candide",
+  "language": "English",
+  "loccClass": "PQ: Language and Literatures: Romance literatures: French, Italian, Spanish, Portuguese",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Nov 27, 2006",
+  "lastUpdate": "Nov 5, 2012",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 77.0 (7th grade). Fairly easy to read.",
+  "subjects": [
+   "Satire",
+   "Optimism -- Fiction"
+  ]
+ },
+ "pg-ebook-205": {
+  "id": 205,
+  "author": "Thoreau, Henry David, 1817-1862",
+  "title": "Walden, and On The Duty Of Civil Disobedience",
+  "language": "English",
+  "loccClass": "PS: Language and Literatures: American and Canadian literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jan 1, 1995",
+  "lastUpdate": "Feb 20, 2026",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 68.3 (8th & 9th grade). Neither easy nor difficult to read.",
+  "subjects": [
+   "Civil disobedience",
+   "Authors, American -- 19th century -- Biography",
+   "Thoreau, Henry David, 1817-1862 -- Homes and haunts -- Massachusetts -- Walden Woods",
+   "Wilderness areas -- Massachusetts -- Walden Woods",
+   "Natural history -- Massachusetts -- Walden Woods",
+   "Solitude",
+   "Government, Resistance to",
+   "Walden Woods (Mass.) -- Social life and customs"
+  ]
+ },
+ "pg-ebook-21": {
+  "id": 21,
+  "author": "Aesop, 621? BCE-565? BCE",
+  "title": "Three hundred Aesop\u2019s fables",
+  "language": "English",
+  "loccClass": "PA: Language and Literatures: Classical Languages and Literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jun 25, 2008",
+  "lastUpdate": "Oct 15, 2025",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 74.0 (7th grade). Fairly easy to read.",
+  "subjects": [
+   "Fables, Greek -- Translations into English",
+   "Aesop's fables -- Translations into English"
+  ]
+ },
+ "pg-ebook-215": {
+  "id": 215,
+  "author": "London, Jack, 1876-1916",
+  "title": "The call of the wild",
+  "language": "English",
+  "loccClass": "PS: Language and Literatures: American and Canadian literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jul 2, 2008",
+  "lastUpdate": "Aug 4, 2024",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 77.5 (7th grade). Fairly easy to read.",
+  "subjects": [
+   "Dogs -- Fiction",
+   "Adventure stories",
+   "Nature stories",
+   "Klondike River Valley (Yukon) -- Fiction",
+   "Sled dogs -- Fiction",
+   "Pet theft -- Fiction",
+   "Feral dogs -- Fiction",
+   "Animal welfare -- Fiction"
+  ]
+ },
+ "pg-ebook-236": {
+  "id": 236,
+  "author": "Kipling, Rudyard, 1865-1936",
+  "title": "The Jungle Book",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jan 16, 2006",
+  "lastUpdate": "May 1, 2023",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 87.3 (6th grade). Easy to read.",
+  "subjects": [
+   "Short stories",
+   "Animals -- Fiction",
+   "Jungles -- Fiction",
+   "India -- Fiction",
+   "Jungle animals -- Fiction",
+   "Mowgli (Fictitious character) -- Fiction",
+   "Adventure stories, English",
+   "Feral children -- Fiction"
+  ]
+ },
+ "pg-ebook-2591": {
+  "id": 2591,
+  "author": "Grimm, Jacob, 1785-1863",
+  "title": "Grimms' Fairy Tales",
+  "language": "English",
+  "loccClass": "PT: Language and Literatures: Germanic, Scandinavian, and Icelandic literatures",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Apr 1, 2001",
+  "lastUpdate": "Jun 28, 2021",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 81.8 (6th grade). Easy to read.",
+  "subjects": [
+   "Fairy tales -- Germany"
+  ]
+ },
+ "pg-ebook-2701": {
+  "id": 2701,
+  "author": "Melville, Herman, 1819-1891",
+  "title": "Moby Dick; Or, The Whale",
+  "language": "English",
+  "loccClass": "PS: Language and Literatures: American and Canadian literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jul 1, 2001",
+  "lastUpdate": "Feb 10, 2026",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 73.3 (7th grade). Fairly easy to read.",
+  "subjects": [
+   "Whaling -- Fiction",
+   "Sea stories",
+   "Psychological fiction",
+   "Ship captains -- Fiction",
+   "Adventure stories",
+   "Mentally ill -- Fiction",
+   "Ahab, Captain (Fictitious character) -- Fiction",
+   "Whales -- Fiction"
+  ]
+ },
+ "pg-ebook-2781": {
+  "id": 2781,
+  "author": "Kipling, Rudyard, 1865-1936",
+  "title": "Just so stories",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Aug 1, 2001",
+  "lastUpdate": "May 29, 2019",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 86.4 (6th grade). Easy to read.",
+  "subjects": [
+   "Short stories",
+   "Children's stories, English",
+   "Animals -- Fiction"
+  ]
+ },
+ "pg-ebook-289": {
+  "id": 289,
+  "author": "Grahame, Kenneth, 1859-1932",
+  "title": "The Wind in the Willows",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jul 1, 1995",
+  "lastUpdate": "Nov 30, 2024",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 77.4 (7th grade). Fairly easy to read.",
+  "subjects": [
+   "Fantasy fiction",
+   "Animals -- Fiction",
+   "Humorous stories",
+   "England -- Fiction",
+   "Friendship -- Fiction",
+   "Pastoral fiction",
+   "Country life -- Fiction",
+   "River life -- Fiction"
+  ]
+ },
+ "pg-ebook-45": {
+  "id": 45,
+  "author": "Montgomery, L. M. (Lucy Maud), 1874-1942",
+  "title": "Anne of Green Gables",
+  "language": "English",
+  "loccClass": "PZ: Language and Literatures: Juvenile belles lettres",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jun 27, 2008",
+  "lastUpdate": "Apr 29, 2025",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 81.8 (6th grade). Easy to read.",
+  "subjects": [
+   "Orphans -- Fiction",
+   "Islands -- Fiction",
+   "Friendship -- Fiction",
+   "Bildungsromans",
+   "Girls -- Fiction",
+   "Country life -- Prince Edward Island -- Fiction",
+   "Prince Edward Island -- History -- 20th century -- Fiction",
+   "Canada -- History -- 1867-1914 -- Fiction"
+  ]
+ },
+ "pg-ebook-5": {
+  "id": 5,
+  "author": "United States",
+  "title": "The United States Constitution",
+  "language": "English",
+  "loccClass": "JK: Political science: Political inst. and pub. Admin.: United States",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Dec 1, 1975",
+  "lastUpdate": "Sep 6, 2025",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 35.0 (College-level). Difficult to read.",
+  "subjects": [
+   "United States -- Politics and government -- 1783-1789 -- Sources",
+   "United States. Constitution"
+  ]
+ },
+ "pg-ebook-514": {
+  "id": 514,
+  "author": "Alcott, Louisa May, 1832-1888",
+  "title": "Little Women",
+  "language": "English",
+  "loccClass": "PS: Language and Literatures: American and Canadian literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "May 1, 1996",
+  "lastUpdate": "Nov 4, 2022",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 77.0 (7th grade). Fairly easy to read.",
+  "subjects": [
+   "Autobiographical fiction",
+   "Young women -- Fiction",
+   "Sisters -- Fiction",
+   "Domestic fiction",
+   "Family life -- New England -- Fiction",
+   "New England -- Fiction",
+   "Bildungsromans",
+   "Mothers and daughters -- Fiction"
+  ]
+ },
+ "pg-ebook-55": {
+  "id": 55,
+  "author": "Baum, L. Frank (Lyman Frank), 1856-1919",
+  "title": "The Wonderful Wizard of Oz",
+  "language": "English",
+  "loccClass": "PZ: Language and Literatures: Juvenile belles lettres",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Feb 1, 1993",
+  "lastUpdate": "Dec 29, 2024",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 86.6 (6th grade). Easy to read.",
+  "subjects": [
+   "Oz (Imaginary place) -- Juvenile fiction",
+   "Fantasy literature",
+   "Courage -- Juvenile fiction",
+   "Home -- Juvenile fiction",
+   "Good and evil -- Juvenile fiction",
+   "Dreams -- Juvenile fiction",
+   "Gale, Dorothy (Fictitious character) -- Juvenile fiction",
+   "Cowardly Lion (Fictitious character) -- Juvenile fiction"
+  ]
+ },
+ "pg-ebook-74": {
+  "id": 74,
+  "author": "Twain, Mark, 1835-1910",
+  "title": "The Adventures of Tom Sawyer, Complete",
+  "language": "English",
+  "loccClass": "PS: Language and Literatures: American and Canadian literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jul 1, 2004",
+  "lastUpdate": "May 10, 2025",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 81.2 (6th grade). Easy to read.",
+  "subjects": [
+   "Humorous stories",
+   "Bildungsromans",
+   "Boys -- Fiction",
+   "Male friendship -- Fiction",
+   "Adventure stories",
+   "Missouri -- Fiction",
+   "Sawyer, Tom (Fictitious character) -- Fiction",
+   "Child witnesses -- Fiction"
+  ]
+ },
+ "pg-ebook-76": {
+  "id": 76,
+  "author": "Twain, Mark, 1835-1910",
+  "title": "Adventures of Huckleberry Finn",
+  "language": "English",
+  "loccClass": "PS: Language and Literatures: American and Canadian literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jun 29, 2004",
+  "lastUpdate": "May 17, 2026",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 85.9 (6th grade). Easy to read.",
+  "subjects": [
+   "Humorous stories",
+   "Bildungsromans",
+   "Boys -- Fiction",
+   "Male friendship -- Fiction",
+   "Adventure stories",
+   "Missouri -- Fiction",
+   "Race relations -- Fiction",
+   "Runaway children -- Fiction"
+  ]
+ },
+ "pg-ebook-84": {
+  "id": 84,
+  "author": "Shelley, Mary Wollstonecraft, 1797-1851",
+  "title": "Frankenstein; or, the modern prometheus",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Oct 1, 1993",
+  "lastUpdate": "Feb 10, 2026",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 65.0 (8th & 9th grade). Neither easy nor difficult to read.",
+  "subjects": [
+   "Science fiction",
+   "Horror tales",
+   "Gothic fiction",
+   "Scientists -- Fiction",
+   "Monsters -- Fiction",
+   "Frankenstein, Victor (Fictitious character) -- Fiction",
+   "Frankenstein's monster (Fictitious character) -- Fiction"
+  ]
+ },
+ "pg-ebook-98": {
+  "id": 98,
+  "author": "Dickens, Charles, 1812-1870",
+  "title": "A Tale of Two Cities",
+  "language": "English",
+  "loccClass": "PR: Language and Literatures: English literature",
+  "copyrightStatus": "Public domain in the USA.",
+  "releaseDate": "Jan 1, 1994",
+  "lastUpdate": "Feb 26, 2026",
+  "originalPublication": null,
+  "category": "Text",
+  "readingLevel": "Reading ease score: 78.2 (7th grade). Fairly easy to read.",
+  "subjects": [
+   "Historical fiction",
+   "France -- History -- Revolution, 1789-1799 -- Fiction",
+   "London (England) -- History -- 18th century -- Fiction",
+   "War stories",
+   "Executions and executioners -- Fiction",
+   "French -- England -- London -- Fiction",
+   "Lookalikes -- Fiction",
+   "British -- France -- Paris -- Fiction"
+  ]
+ }
+}

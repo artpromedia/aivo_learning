@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-nv-nde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Nevada Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Nevada Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Nevada Department of Education / State of Nevada (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-NV"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://doe.nv.gov/Standards_Instructional_Support/Nevada_Academic_Standards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:59Z",
+    "httpStatus": 200,
+    "finalUrl": "https://doe.nv.gov/Standards_Instructional_Support/Nevada_Academic_Standards/",
+    "contentSha256": "7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
+    "contentLength": 248438,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
+      "sha256": "7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431"
+    },
+    "etag": "\"89495427\"",
+    "lastModified": "Tue, 01 Sep 2026 16:48:13 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '©2023 State of Nevada All Rights Reserved Version 4.0 Instagram Facebook Twitter Youtube Linkedin search instagram facebook linkedin twitter youtube Combined Shape menu Instagram_logo_2016 linkedin-ap'",
+    "url": "https://doe.nv.gov/Standards_Instructional_Support/Nevada_Academic_Standards/",
+    "snapshot": {
+      "sha256": "7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
+      "retrievedAtUtc": "2026-09-01T22:27:59Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431",
+        "sha256": "7d8e7fd804b6e47cc37e84b389a8774f169cebc57d781148177b86b9c41ff431"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt not fetched for this host"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

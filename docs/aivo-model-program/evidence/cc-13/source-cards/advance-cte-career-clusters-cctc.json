@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "advance-cte-career-clusters-cctc",
+  "version": "site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Advance CTE — National Career Clusters Framework and Common Career Technical Core; careertech.org home retrieved ('© 2023 Advance CTE ... All rights reserved.'); no reuse licence",
+  "authority": {
+    "name": "Advance CTE: State Leaders Connecting Learning to Work",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Advance CTE",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://careertech.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:18Z",
+    "httpStatus": 200,
+    "finalUrl": "https://careertech.org/",
+    "contentSha256": "787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
+    "contentLength": 448190,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
+      "sha256": "787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01"
+    },
+    "lastModified": "Tue, 01 Sep 2026 00:47:37 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "© 2023 Advance CTE: State Leaders Connecting Learning to Work. All rights reserved.",
+    "url": "https://careertech.org/",
+    "snapshot": {
+      "sha256": "787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
+      "retrievedAtUtc": "2026-09-01T22:27:18Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01",
+        "sha256": "787e34a60598b84d5249056df75e6b119e8984adb4fd8df6f02e06f6856a1f01"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "robots.txt carries an explicit machine-readable content signal 'search=yes,ai-train=no,use=reference' (Cloudflare Content Signals; ai-train=no) plus per-agent Disallow: / rules for AI crawlers",
+      "url": "https://careertech.org/robots.txt",
+      "snapshotSha256": "288dd49e598e16b6c5daa1fd84c546fc2a33f889b02acf7719e37cd78f040297"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

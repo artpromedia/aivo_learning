@@ -1,0 +1,679 @@
+{
+ "shard": "gutenberg",
+ "count": 36,
+ "fetches": {
+  "pg-ebook-1": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/1",
+   "finalUrl": "https://www.gutenberg.org/ebooks/1",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:37:11Z",
+   "contentSha256": "ae07ea091480006937f50aa7ac738633b700b642c499683ff71b0472d06b64dd",
+   "contentLength": 24661,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 5558 downloads in the last 30 days. Project Gutenberg eBooks are always fr",
+   "roles": [
+    "retrieval:pg-ebook-1"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ae07ea091480006937f50aa7ac738633b700b642c499683ff71b0472d06b64dd",
+   "notes": [
+    "bibrec metadata: language=English, LoC=E201: History: America: Revolution (1775-1783), subjects=['United States -- History -- Revolution, 1775-1783 -- Sources', 'United States. Declaration of Independence'], readingLevel=Reading ease score: 52.1 (10th to 12th grade). Somewhat difficult to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-11": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/11",
+   "finalUrl": "https://www.gutenberg.org/ebooks/11",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:37:07Z",
+   "contentSha256": "eb74f983d6e83eeeefd25e7ac197859102a9c4ef855e6d195b48942e6c63a97b",
+   "contentLength": 23864,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 106469 downloads in the last 30 days. Project Gutenberg eBooks are always",
+   "roles": [
+    "retrieval:pg-ebook-11"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/eb74f983d6e83eeeefd25e7ac197859102a9c4ef855e6d195b48942e6c63a97b",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Fantasy fiction', \"Children's stories\", 'Imaginary places -- Juvenile fiction', 'Alice (Fictitious character from Carroll) -- Juvenile fiction'], readingLevel=Reading ease score: 87.5 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-113": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/113",
+   "finalUrl": "https://www.gutenberg.org/ebooks/113",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:03Z",
+   "contentSha256": "06b8ebde7cba78ed064df8ceaa4047bb107eada354b3a40e8c32af7c1804a871",
+   "contentLength": 22549,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 39225 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-113"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/06b8ebde7cba78ed064df8ceaa4047bb107eada354b3a40e8c32af7c1804a871",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PZ: Language and Literatures: Juvenile belles lettres, subjects=['Orphans -- Juvenile fiction', 'People with disabilities -- Juvenile fiction', 'Gardens -- Juvenile fiction', 'Yorkshire (England) -- Juvenile fiction'], readingLevel=Reading ease score: 90.9 (5th grade). Very easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-12": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/12",
+   "finalUrl": "https://www.gutenberg.org/ebooks/12",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:15Z",
+   "contentSha256": "10feb7882aee360e9bb9b516eb7fca6afc350229ad2af2afcd818c9c5fae5501",
+   "contentLength": 23748,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 13157 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-12"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/10feb7882aee360e9bb9b516eb7fca6afc350229ad2af2afcd818c9c5fae5501",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Fantasy fiction', \"Children's stories\", 'Imaginary places -- Juvenile fiction', 'Alice (Fictitious character from Carroll) -- Juvenile fiction'], readingLevel=Reading ease score: 90.2 (5th grade). Very easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-120": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/120",
+   "finalUrl": "https://www.gutenberg.org/ebooks/120",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:39Z",
+   "contentSha256": "c4fe79cb1095497f142ef4349786a4b61e110e77262de7065ad502243b32d61c",
+   "contentLength": 24143,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 36070 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-120"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c4fe79cb1095497f142ef4349786a4b61e110e77262de7065ad502243b32d61c",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Sea stories', 'Pirates -- Fiction', 'Treasure troves -- Fiction', 'Treasure Island (Imaginary place) -- Fiction'], readingLevel=Reading ease score: 86.2 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-1228": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/1228",
+   "finalUrl": "https://www.gutenberg.org/ebooks/1228",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:13Z",
+   "contentSha256": "fc655044d11edb6cdc97c5ad83d770ce28cc37c96a884b4087ef98a50648dbfc",
+   "contentLength": 24031,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 17073 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-1228"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fc655044d11edb6cdc97c5ad83d770ce28cc37c96a884b4087ef98a50648dbfc",
+   "notes": [
+    "bibrec metadata: language=English, LoC=QH: Science: Natural history, subjects=['Evolution (Biology)', 'Natural selection'], readingLevel=Reading ease score: 49.4 (College-level). Difficult to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-1257": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/1257",
+   "finalUrl": "https://www.gutenberg.org/ebooks/1257",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:35:01Z",
+   "contentSha256": "1b872d52663d153556ab1f6a8696a35a25cfce7e4f3c5fa50427776e4c4e40c8",
+   "contentLength": 24811,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 25944 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-1257"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1b872d52663d153556ab1f6a8696a35a25cfce7e4f3c5fa50427776e4c4e40c8",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PQ: Language and Literatures: Romance literatures: French, Italian, Spanish, Portuguese, subjects=['Historical fiction', 'France -- History -- Louis XIII, 1610-1643 -- Fiction', 'Adventure and adventurers -- Fiction', 'Swordsmen -- Fiction'], readingLevel=Reading ease score: 80.1 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-1342": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/1342",
+   "finalUrl": "https://www.gutenberg.org/ebooks/1342",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:49Z",
+   "contentSha256": "71f19a9e6e21e56b6b7b07c3a412700f6059c83275f3c1e006c35739a3c566f8",
+   "contentLength": 24270,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 198164 downloads in the last 30 days. Project Gutenberg eBooks are always",
+   "roles": [
+    "retrieval:pg-ebook-1342"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/71f19a9e6e21e56b6b7b07c3a412700f6059c83275f3c1e006c35739a3c566f8",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['England -- Fiction', 'Young women -- Fiction', 'Love stories', 'Sisters -- Fiction', 'Domestic fiction', 'Courtship -- Fiction', 'Social classes -- Fiction'], readingLevel=Reading ease score: 69.2 (8th & 9th grade). Neither easy nor difficult to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-1400": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/1400",
+   "finalUrl": "https://www.gutenberg.org/ebooks/1400",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:54Z",
+   "contentSha256": "492d586e001ff4d90509a8bc5e2d5232fece4b6531d32a3c703ed400316461c9",
+   "contentLength": 24091,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 25306 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-1400"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/492d586e001ff4d90509a8bc5e2d5232fece4b6531d32a3c703ed400316461c9",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Orphans -- Fiction', 'England -- Fiction', 'Revenge -- Fiction', 'Bildungsromans', 'Young men -- Fiction', 'Man-woman relationships -- Fiction', 'Ex-convicts -- Fiction', 'Benefactors -- Fiction'], readingLevel=Reading ease score: 77.1 (7th grade). Fairly easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-14474": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/14474",
+   "finalUrl": "https://www.gutenberg.org/ebooks/14474",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:06Z",
+   "contentSha256": "a6cb4bb52f076b65dd0e55b24f7b228af3ae667f330c9c7c849b1bdb308a8419",
+   "contentLength": 23292,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 1818 downloads in the last 30 days. Project Gutenberg eBooks are always fr",
+   "roles": [
+    "retrieval:pg-ebook-14474"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a6cb4bb52f076b65dd0e55b24f7b228af3ae667f330c9c7c849b1bdb308a8419",
+   "notes": [
+    "bibrec metadata: language=English, LoC=QD: Science: Chemistry, subjects=['Chemistry', 'Candles'], readingLevel=Reading ease score: 70.0 (8th & 9th grade). Neither easy nor difficult to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-16": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/16",
+   "finalUrl": "https://www.gutenberg.org/ebooks/16",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:18Z",
+   "contentSha256": "b91b6ce5d922374bb88af6e4f074c1d16adc1a71b4b356efe90b9bb09f20301d",
+   "contentLength": 23329,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 33712 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-16"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b91b6ce5d922374bb88af6e4f074c1d16adc1a71b4b356efe90b9bb09f20301d",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Fantasy literature', 'Peter Pan (Fictitious character) -- Fiction', 'Never-Never Land (Imaginary place) -- Fiction', 'Pirates -- Fiction', 'Fairies -- Fiction'], readingLevel=Reading ease score: 89.7 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-1661": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/1661",
+   "finalUrl": "https://www.gutenberg.org/ebooks/1661",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:52Z",
+   "contentSha256": "e581e24f999f04334cd04d09f6e42da6d14a2129214707f2e735a93ed6f2a676",
+   "contentLength": 24415,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 119794 downloads in the last 30 days. Project Gutenberg eBooks are always",
+   "roles": [
+    "retrieval:pg-ebook-1661"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e581e24f999f04334cd04d09f6e42da6d14a2129214707f2e735a93ed6f2a676",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Holmes, Sherlock (Fictitious character) -- Fiction', 'Private investigators -- England -- Fiction', 'Detective and mystery stories, English'], readingLevel=Reading ease score: 80.6 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-1952": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/1952",
+   "finalUrl": "https://www.gutenberg.org/ebooks/1952",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:40Z",
+   "contentSha256": "2a40fe145928165efd613e5a55e37e08c6f08b71e653de86e8527e1e75e1cc55",
+   "contentLength": 23574,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 24156 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-1952"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2a40fe145928165efd613e5a55e37e08c6f08b71e653de86e8527e1e75e1cc55",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PS: Language and Literatures: American and Canadian literature, subjects=['Psychological fiction', 'Mentally ill women -- Fiction', 'Feminist fiction', 'Married women -- Psychology -- Fiction', 'Sex role -- Fiction'], readingLevel=Reading ease score: 89.5 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-19942": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/19942",
+   "finalUrl": "https://www.gutenberg.org/ebooks/19942",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:51Z",
+   "contentSha256": "f6631f3bad48a1ee30788258bde8a9602f06805fec1349ff81d6c63651409d41",
+   "contentLength": 23176,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 10447 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-19942"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f6631f3bad48a1ee30788258bde8a9602f06805fec1349ff81d6c63651409d41",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PQ: Language and Literatures: Romance literatures: French, Italian, Spanish, Portuguese, subjects=['Satire', 'Optimism -- Fiction'], readingLevel=Reading ease score: 77.0 (7th grade). Fairly easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-205": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/205",
+   "finalUrl": "https://www.gutenberg.org/ebooks/205",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:09Z",
+   "contentSha256": "a42567032c7e75df7585f31544cd57352254a2f84f9b3afaee3b6405488c18d2",
+   "contentLength": 24869,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 23124 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-205"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a42567032c7e75df7585f31544cd57352254a2f84f9b3afaee3b6405488c18d2",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PS: Language and Literatures: American and Canadian literature, subjects=['Civil disobedience', 'Authors, American -- 19th century -- Biography', 'Thoreau, Henry David, 1817-1862 -- Homes and haunts -- Massachusetts -- Walden Woods', 'Wilderness areas -- Massachusetts -- Walden Woods', 'Natural history -- Massachusetts -- Walden Woods', 'Solitude', 'Government, Resistance to', 'Walden Woods (Mass.) -- Social life and customs'], readingLevel=Reading ease score: 68.3 (8th & 9th grade). Neither easy nor difficult to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-21": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/21",
+   "finalUrl": "https://www.gutenberg.org/ebooks/21",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:22Z",
+   "contentSha256": "90d7bc594f3630bd18245388496e9a03c50e9635a839d7e87ffd1fc6581d00e1",
+   "contentLength": 23453,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 29884 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-21"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/90d7bc594f3630bd18245388496e9a03c50e9635a839d7e87ffd1fc6581d00e1",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PA: Language and Literatures: Classical Languages and Literature, subjects=['Fables, Greek -- Translations into English', \"Aesop's fables -- Translations into English\"], readingLevel=Reading ease score: 74.0 (7th grade). Fairly easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-215": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/215",
+   "finalUrl": "https://www.gutenberg.org/ebooks/215",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:43Z",
+   "contentSha256": "de7dd008bf5cbf5d7f20cf8dc26c6f8ec53efb62e445fb399dbe497fe160e2b8",
+   "contentLength": 24659,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 29166 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-215"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/de7dd008bf5cbf5d7f20cf8dc26c6f8ec53efb62e445fb399dbe497fe160e2b8",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PS: Language and Literatures: American and Canadian literature, subjects=['Dogs -- Fiction', 'Adventure stories', 'Nature stories', 'Klondike River Valley (Yukon) -- Fiction', 'Sled dogs -- Fiction', 'Pet theft -- Fiction', 'Feral dogs -- Fiction', 'Animal welfare -- Fiction'], readingLevel=Reading ease score: 77.5 (7th grade). Fairly easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-236": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/236",
+   "finalUrl": "https://www.gutenberg.org/ebooks/236",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:42Z",
+   "contentSha256": "1ce62fc9b9c1023219b07c8339ce6b35046650b02707ce42d6437d6eb026bcef",
+   "contentLength": 24619,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 27067 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-236"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1ce62fc9b9c1023219b07c8339ce6b35046650b02707ce42d6437d6eb026bcef",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Short stories', 'Animals -- Fiction', 'Jungles -- Fiction', 'India -- Fiction', 'Jungle animals -- Fiction', 'Mowgli (Fictitious character) -- Fiction', 'Adventure stories, English', 'Feral children -- Fiction'], readingLevel=Reading ease score: 87.3 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-2591": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/2591",
+   "finalUrl": "https://www.gutenberg.org/ebooks/2591",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:56Z",
+   "contentSha256": "6e1d5fd5160bfbd4bc1517c9717f6e21a77d420143c45f203b9bfb6d592c170c",
+   "contentLength": 25181,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 45468 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-2591"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6e1d5fd5160bfbd4bc1517c9717f6e21a77d420143c45f203b9bfb6d592c170c",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PT: Language and Literatures: Germanic, Scandinavian, and Icelandic literatures, subjects=['Fairy tales -- Germany'], readingLevel=Reading ease score: 81.8 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-2701": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/2701",
+   "finalUrl": "https://www.gutenberg.org/ebooks/2701",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:37Z",
+   "contentSha256": "31e44d4a9e1b3e92f56a7589d7f1506bb417aa9f5b785ebf8ef101d228455f15",
+   "contentLength": 24783,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 180665 downloads in the last 30 days. Project Gutenberg eBooks are always",
+   "roles": [
+    "retrieval:pg-ebook-2701"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/31e44d4a9e1b3e92f56a7589d7f1506bb417aa9f5b785ebf8ef101d228455f15",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PS: Language and Literatures: American and Canadian literature, subjects=['Whaling -- Fiction', 'Sea stories', 'Psychological fiction', 'Ship captains -- Fiction', 'Adventure stories', 'Mentally ill -- Fiction', 'Ahab, Captain (Fictitious character) -- Fiction', 'Whales -- Fiction'], readingLevel=Reading ease score: 73.3 (7th grade). Fairly easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-2781": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/2781",
+   "finalUrl": "https://www.gutenberg.org/ebooks/2781",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:59Z",
+   "contentSha256": "744a830ce5f2480abc1b7cdb9e4fda79a873453e70ca4772f42d830290b16404",
+   "contentLength": 23198,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 5314 downloads in the last 30 days. Project Gutenberg eBooks are always fr",
+   "roles": [
+    "retrieval:pg-ebook-2781"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/744a830ce5f2480abc1b7cdb9e4fda79a873453e70ca4772f42d830290b16404",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Short stories', \"Children's stories, English\", 'Animals -- Fiction'], readingLevel=Reading ease score: 86.4 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-289": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/289",
+   "finalUrl": "https://www.gutenberg.org/ebooks/289",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:46Z",
+   "contentSha256": "fc41472293a839a8d4b33bb1de49f973d03fc740952070d604adae4920491b7e",
+   "contentLength": 24419,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 8620 downloads in the last 30 days. Project Gutenberg eBooks are always fr",
+   "roles": [
+    "retrieval:pg-ebook-289"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fc41472293a839a8d4b33bb1de49f973d03fc740952070d604adae4920491b7e",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Fantasy fiction', 'Animals -- Fiction', 'Humorous stories', 'England -- Fiction', 'Friendship -- Fiction', 'Pastoral fiction', 'Country life -- Fiction', 'River life -- Fiction'], readingLevel=Reading ease score: 77.4 (7th grade). Fairly easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-45": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/45",
+   "finalUrl": "https://www.gutenberg.org/ebooks/45",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:57Z",
+   "contentSha256": "a9750075b0aecb410db73efa86d98d18453e8650332a8df3b1f2cc4cb9a58323",
+   "contentLength": 24281,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 26039 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-45"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a9750075b0aecb410db73efa86d98d18453e8650332a8df3b1f2cc4cb9a58323",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PZ: Language and Literatures: Juvenile belles lettres, subjects=['Orphans -- Fiction', 'Islands -- Fiction', 'Friendship -- Fiction', 'Bildungsromans', 'Girls -- Fiction', 'Country life -- Prince Edward Island -- Fiction', 'Prince Edward Island -- History -- 20th century -- Fiction', 'Canada -- History -- 1867-1914 -- Fiction'], readingLevel=Reading ease score: 81.8 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-5": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/5",
+   "finalUrl": "https://www.gutenberg.org/ebooks/5",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:30Z",
+   "contentSha256": "8e6e50ab7eb466e8d3921398c5f3695923e1a1efc3bf705c57269914fec16784",
+   "contentLength": 23583,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 3004 downloads in the last 30 days. Project Gutenberg eBooks are always fr",
+   "roles": [
+    "retrieval:pg-ebook-5"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8e6e50ab7eb466e8d3921398c5f3695923e1a1efc3bf705c57269914fec16784",
+   "notes": [
+    "bibrec metadata: language=English, LoC=JK: Political science: Political inst. and pub. Admin.: United States, subjects=['United States -- Politics and government -- 1783-1789 -- Sources', 'United States. Constitution'], readingLevel=Reading ease score: 35.0 (College-level). Difficult to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-514": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/514",
+   "finalUrl": "https://www.gutenberg.org/ebooks/514",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:47Z",
+   "contentSha256": "980daa715f15428648a420c5f915ffcbebe57130c0d802dc3bc0ce8e59ec981c",
+   "contentLength": 23302,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 16352 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-514"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/980daa715f15428648a420c5f915ffcbebe57130c0d802dc3bc0ce8e59ec981c",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PS: Language and Literatures: American and Canadian literature, subjects=['Autobiographical fiction', 'Young women -- Fiction', 'Sisters -- Fiction', 'Domestic fiction', 'Family life -- New England -- Fiction', 'New England -- Fiction', 'Bildungsromans', 'Mothers and daughters -- Fiction'], readingLevel=Reading ease score: 77.0 (7th grade). Fairly easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-55": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/55",
+   "finalUrl": "https://www.gutenberg.org/ebooks/55",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:25Z",
+   "contentSha256": "8f49830ab746fe87bde655b1da244be5049127a4c2dd09e3fb4797732e855bb7",
+   "contentLength": 25437,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 42038 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-55"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/8f49830ab746fe87bde655b1da244be5049127a4c2dd09e3fb4797732e855bb7",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PZ: Language and Literatures: Juvenile belles lettres, subjects=['Oz (Imaginary place) -- Juvenile fiction', 'Fantasy literature', 'Courage -- Juvenile fiction', 'Home -- Juvenile fiction', 'Good and evil -- Juvenile fiction', 'Dreams -- Juvenile fiction', 'Gale, Dorothy (Fictitious character) -- Juvenile fiction', 'Cowardly Lion (Fictitious character) -- Juvenile fiction'], readingLevel=Reading ease score: 86.6 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-74": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/74",
+   "finalUrl": "https://www.gutenberg.org/ebooks/74",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:28Z",
+   "contentSha256": "507ab3278dd7ea131deac49413dbd56ed69cea6c9e3a674a24dbd797c6b9289d",
+   "contentLength": 24619,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 43483 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-74"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/507ab3278dd7ea131deac49413dbd56ed69cea6c9e3a674a24dbd797c6b9289d",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PS: Language and Literatures: American and Canadian literature, subjects=['Humorous stories', 'Bildungsromans', 'Boys -- Fiction', 'Male friendship -- Fiction', 'Adventure stories', 'Missouri -- Fiction', 'Sawyer, Tom (Fictitious character) -- Fiction', 'Child witnesses -- Fiction'], readingLevel=Reading ease score: 81.2 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-76": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/76",
+   "finalUrl": "https://www.gutenberg.org/ebooks/76",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:32Z",
+   "contentSha256": "72626cb05e6a2feb66e1e721840d7348bfc48530c0e251f243d2dc3e49063f31",
+   "contentLength": 25081,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 40657 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-76"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/72626cb05e6a2feb66e1e721840d7348bfc48530c0e251f243d2dc3e49063f31",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PS: Language and Literatures: American and Canadian literature, subjects=['Humorous stories', 'Bildungsromans', 'Boys -- Fiction', 'Male friendship -- Fiction', 'Adventure stories', 'Missouri -- Fiction', 'Race relations -- Fiction', 'Runaway children -- Fiction'], readingLevel=Reading ease score: 85.9 (6th grade). Easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-84": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/84",
+   "finalUrl": "https://www.gutenberg.org/ebooks/84",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:34:33Z",
+   "contentSha256": "cd951425096ce0eae44bb43edac83607a7c188f434767b32e74cbe47f83dea50",
+   "contentLength": 24912,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 84431 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-84"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/cd951425096ce0eae44bb43edac83607a7c188f434767b32e74cbe47f83dea50",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Science fiction', 'Horror tales', 'Gothic fiction', 'Scientists -- Fiction', 'Monsters -- Fiction', 'Frankenstein, Victor (Fictitious character) -- Fiction', \"Frankenstein's monster (Fictitious character) -- Fiction\"], readingLevel=Reading ease score: 65.0 (8th & 9th grade). Neither easy nor difficult to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-ebook-98": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/98",
+   "finalUrl": "https://www.gutenberg.org/ebooks/98",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:33:35Z",
+   "contentSha256": "3952a192b60445eeb85b9ad925ab6f2a4c96a54aa78df1428fd5844bedb74a4d",
+   "contentLength": 24243,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Copyright Public domain in the USA. Downloads 39020 downloads in the last 30 days. Project Gutenberg eBooks are always f",
+   "roles": [
+    "retrieval:pg-ebook-98"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3952a192b60445eeb85b9ad925ab6f2a4c96a54aa78df1428fd5844bedb74a4d",
+   "notes": [
+    "bibrec metadata: language=English, LoC=PR: Language and Literatures: English literature, subjects=['Historical fiction', 'France -- History -- Revolution, 1789-1799 -- Fiction', 'London (England) -- History -- 18th century -- Fiction', 'War stories', 'Executions and executioners -- Fiction', 'French -- England -- London -- Fiction', 'Lookalikes -- Fiction', 'British -- France -- Paris -- Fiction'], readingLevel=Reading ease score: 78.2 (7th grade). Fairly easy to read.; original publication date NOT stated on the bibrec page (PD determination rests on PG's status field; verify against pg_catalog.csv 'Rights' column and the work's US first-publication year before acquisition)"
+   ]
+  },
+  "pg-license": {
+   "requestedUrl": "https://www.gutenberg.org/policy/license.html",
+   "finalUrl": "https://www.gutenberg.org/policy/license.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:02Z",
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+   "contentLength": 32321,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "s: the book text not restricted by U.S. copyright lawand the non public domain Project Gutenberg trademark and license. If you strip the Project Gutenberg license and all references to Project Gutenberg from the text, you are left with a text unrestricted by U.S. intellectual property law. You can do anything you want with that text in the United States and most of the rest of the world. Note that",
+   "roles": [
+    "licence-page",
+    "licence-snapshot",
+    "retrieval:pg-licence-trademark-boilerplate"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
+  },
+  "pg-permission": {
+   "requestedUrl": "https://www.gutenberg.org/policy/permission.html",
+   "finalUrl": "https://www.gutenberg.org/policy/permission.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:02Z",
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentSha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+   "contentLength": 18747,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "The vast majority of Project Gutenberg eBooks are in the public domain in the US. This means that nobody can grant, or withhold, permission to do with this item as you please. “As you please” includes any commercial use, republishing in any format, making derivative works or performances, etc. Read more about the public domain in Wikipedia . Terms of Use All use of the web site and content at www.",
+   "roles": [
+    "licence-page",
+    "retrieval:pg-public-domain-k12-literature",
+    "licence-snapshot"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+   "notes": [
+    "termsEffectiveFrom = release date of PG #1 (Dec 1, 1971), the earliest item in the sample — a bound, not a licence date"
+   ]
+  },
+  "pg-robot-access": {
+   "requestedUrl": "https://www.gutenberg.org/policy/robot_access.html",
+   "finalUrl": "https://www.gutenberg.org/policy/robot_access.html",
+   "curlExit": 35,
+   "retrievedAtUtc": "2026-09-01T22:27:02Z",
+   "error": "curl: (35) Recv failure: Connection reset by peer",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "pg-robot-access-2": {
+   "requestedUrl": "https://www.gutenberg.org/policy/robot_access.html",
+   "finalUrl": "https://www.gutenberg.org/policy/robot_access.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:31:01Z",
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentSha256": "67930b6defd906180812a1b220f748a3750a8f50e782438e31cdc3784c24e465",
+   "contentLength": 9091,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "The Project Gutenberg website is intended for human users only. Any perceived use of automated tools to access the Project Gutenberg website will result in a temporary or permanent block of your IP address. The only exceptions to this rule are below. Contents How to Get All Ebook Files How to Get Certain Ebook Files How to Mirror Project Gutenberg How to Get Catalog Data How to Get all Ebook Files",
+   "roles": [
+    "api-terms"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/67930b6defd906180812a1b220f748a3750a8f50e782438e31cdc3784c24e465"
+  },
+  "pg-robots": {
+   "requestedUrl": "https://www.gutenberg.org/robots.txt",
+   "finalUrl": "https://www.gutenberg.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:03Z",
+   "lastModified": "Sun, 30 Jun 2024 19:50:42 GMT",
+   "contentSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973",
+   "contentLength": 40,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973"
+  },
+  "pg-terms": {
+   "requestedUrl": "https://www.gutenberg.org/policy/terms_of_use.html",
+   "finalUrl": "https://www.gutenberg.org/policy/terms_of_use.html",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:02Z",
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentSha256": "4cd1105f31b4121629d060d9b56c2a53ea8b9ed3cba015b6ea9ee3b8c19eeb9f",
+   "contentLength": 11924,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "This website is intended for human users only. Any perceived use of automated tools to access this website will result in a temporary or permanent block of your IP address. If you want to download many books [1] manually or using an automated download software, download them from one of our mirrors, not from the main site. See the list of PG mirrors and the roboting guidelines . If you want a list",
+   "roles": [
+    "terms-page"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/4cd1105f31b4121629d060d9b56c2a53ea8b9ed3cba015b6ea9ee3b8c19eeb9f"
+  }
+ }
+}

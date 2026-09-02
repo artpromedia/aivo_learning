@@ -1,0 +1,94 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-nd-dpi-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "North Dakota Department of Public Instruction — official K-12 academic standards portal (UNRETRIEVED: HTTP 404); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "North Dakota Department of Public Instruction",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "North Dakota Department of Public Instruction / State of North Dakota (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-ND"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.nd.gov/dpi/education-programs/academic-support/nd-content-standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:46Z",
+    "httpStatus": 404,
+    "finalUrl": "https://www.nd.gov/dpi/education-programs/academic-support/nd-content-standards",
+    "contentSha256": "7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e",
+    "contentLength": 226226,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e",
+      "sha256": "7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e"
+    },
+    "etag": "\"1788301847\"",
+    "lastModified": "Tue, 01 Sep 2026 22:30:47 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Standards page UNRETRIEVED (HTTP 404); no terms located",
+    "url": "https://www.nd.gov/dpi/education-programs/academic-support/nd-content-standards",
+    "snapshot": {
+      "sha256": "7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e",
+      "retrievedAtUtc": "2026-09-01T22:30:46Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e",
+        "sha256": "7de95c9804d790a87f88d96d43aeb286987df439cc2728f200ec342eb0c1737e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.nd.gov/robots.txt",
+      "snapshotSha256": "17f7b0b22f4a02e7b9d4b252bf47b78870c738d7f35dcfdb043b02470e347603"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

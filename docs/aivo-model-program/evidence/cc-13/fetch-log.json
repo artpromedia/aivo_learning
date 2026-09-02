@@ -1,0 +1,90 @@
+{
+ "generatedAtUtc": "2026-09-01T22:54:34Z",
+ "method": "curl -sSL --max-time 30 --max-filesize 5000000 -D <headers> -o <body> <url> (single-page fetches through the egress proxy; ≤ 3 parallel; Project Gutenberg bibrec pages sequential with a 3 s wait); sha256sum over the received bytes",
+ "userAgents": [
+  "aivo-cc13-rights-discovery/1 (single-page terms fetch; contact: platform operator)",
+  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 aivo-cc13-rights-discovery/1 (retries of challenge-blocked hosts only)"
+ ],
+ "evidenceStoreStatus": "BLOCKED_REAL_ENV — the rights-evidence object store (planned s3://aivo-rights-evidence/cc-13/{retrieval,licence}/<sha256>) is not provisioned; fetched bytes were NOT committed and exist only in the discovery session's scratchpad; every card's evidenceObjectRef is the planned content-addressed location and its sha256 is the measured digest of the bytes retrieved on 2026-09-01",
+ "bytesCommitted": false,
+ "unretrievableAuthoritiesWithoutCards": {
+  "AR": {
+   "authorityId": "us-ar-dese",
+   "name": "Arkansas Department of Education",
+   "reason": "dese.ade.arkansas.gov — TLS verification failed through the egress proxy (curl 60: unable to get local issuer certificate) on two attempts; no bytes"
+  },
+  "KS": {
+   "authorityId": "us-ks-ksde",
+   "name": "Kansas State Department of Education",
+   "reason": "ksde.gov — TLS verification failed through the egress proxy (curl 60) on two attempts; no bytes"
+  },
+  "NY": {
+   "authorityId": "us-ny-nysed",
+   "name": "New York State Education Department",
+   "reason": "nysed.gov — TLS verification failed through the egress proxy (curl 60) on four attempts (home, two standards URLs, terms); engageny.org certificate expired; no bytes"
+  }
+ },
+ "headOnlyAssets": {
+  "https://corestandards.org/wp-content/uploads/2023/09/ELA_Standards1.pdf": {
+   "httpStatus": 200,
+   "contentLength": 1663111,
+   "lastModified": "Thu, 21 Sep 2023 17:13:24 GMT",
+   "etag": "\"196087-605e19c16db58\"",
+   "note": "HEAD only; bytes not retrieved"
+  },
+  "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf": {
+   "httpStatus": 200,
+   "contentLength": 1242082,
+   "lastModified": "Thu, 21 Sep 2023 17:13:25 GMT",
+   "etag": "\"12f3e2-605e19c264c7b\"",
+   "note": "HEAD only; bytes not retrieved"
+  },
+  "https://corestandards.org/wp-content/uploads/2023/09/ADA-Compliant-Math-Standards.pdf": {
+   "httpStatus": 200,
+   "contentLength": 666113,
+   "lastModified": "Thu, 21 Sep 2023 17:13:23 GMT",
+   "etag": "\"a2a01-605e19c09bbf5\"",
+   "note": "HEAD only; bytes not retrieved"
+  }
+ },
+ "fieldNote": "per-fetch records omit fields that are null/empty/false (evidence_object_ref is null and bytesCommitted is false for every record — see evidenceStoreStatus)",
+ "shards": {
+  "ccss-ngss": {
+   "file": "fetch-log/ccss-ngss.json",
+   "count": 26
+  },
+  "federal": {
+   "file": "fetch-log/federal.json",
+   "count": 62
+  },
+  "gutenberg": {
+   "file": "fetch-log/gutenberg.json",
+   "count": 36
+  },
+  "illustrative-mathematics": {
+   "file": "fetch-log/illustrative-mathematics.json",
+   "count": 15
+  },
+  "licence-texts": {
+   "file": "fetch-log/licence-texts.json",
+   "count": 10
+  },
+  "national-frameworks": {
+   "file": "fetch-log/national-frameworks.json",
+   "count": 33
+  },
+  "open-publishers": {
+   "file": "fetch-log/open-publishers.json",
+   "count": 42
+  },
+  "states": {
+   "file": "fetch-log/states.json",
+   "count": 144
+  }
+ },
+ "totals": {
+  "attempts": 368,
+  "retrieved2xx": 247,
+  "unretrieved": 121
+ }
+}

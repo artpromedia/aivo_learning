@@ -1,0 +1,699 @@
+{
+ "shard": "open-publishers",
+ "count": 42,
+ "fetches": {
+  "oer-ck12-license": {
+   "requestedUrl": "https://www.ck12info.org/curriculum-materials-license/",
+   "finalUrl": "https://info.ck12.org/curriculum-materials-license",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:22Z",
+   "lastModified": "Thu, 20 Aug 2026 08:45:21 GMT",
+   "contentSha256": "f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0",
+   "contentLength": 138630,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "in order to build or train artificial intelligence or machine learning algorithms or models, including by collecting or analyzing data regarding user interactions with the Curriculum Materials; (iii) to create new content (including derivative works of the Curriculum Materials) using automated means; (iv) if you are an aggregator of content, to distribute through your own online or offline service",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:ck12-flexbooks"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f7182646f92eb7bdb44b1fa9510b5d910e0322d9af905e731068d3a524a835e0",
+   "notes": [
+    "terms-of-use page also retrieved (info.ck12.org/terms-of-use) with the same §4.2 prohibition"
+   ]
+  },
+  "oer-ck12-robots": {
+   "requestedUrl": "https://www.ck12.org/robots.txt",
+   "finalUrl": "https://www.ck12.org/robots.txt",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:23Z",
+   "contentSha256": "de196c32bbfef1d7efbc09ef9914b32270c053bb1c05a68705a07c34b5f1a8c6",
+   "contentLength": 919,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/de196c32bbfef1d7efbc09ef9914b32270c053bb1c05a68705a07c34b5f1a8c6"
+  },
+  "oer-ck12-terms": {
+   "requestedUrl": "https://www.ck12info.org/terms-of-use/",
+   "finalUrl": "https://info.ck12.org/terms-of-use",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:23Z",
+   "lastModified": "Thu, 20 Aug 2026 00:05:22 GMT",
+   "contentSha256": "e71e5878aa843101b26175b509f294e8e2664934df3fe4912a8a08a914070d76",
+   "contentLength": 195575,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "commercial purposes (unless you are an individual tutor not employed by a third party for such tutoring purposes); (b) in order to build or train artificial intelligence or machine learning algorithms or models; (c) if you are an aggregator of content, to obtain educational mate",
+   "roles": [
+    "terms-page"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e71e5878aa843101b26175b509f294e8e2664934df3fe4912a8a08a914070d76"
+  },
+  "oer-coreknowledge-about": {
+   "requestedUrl": "https://www.coreknowledge.org/about-us/",
+   "finalUrl": "https://www.coreknowledge.org/about-us/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:31:04Z",
+   "contentSha256": "1df847a18fea7f05f242649dfd4bce0de5edfa3deefb3d20ac5c421249d358b4",
+   "contentLength": 102553,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/1df847a18fea7f05f242649dfd4bce0de5edfa3deefb3d20ac5c421249d358b4"
+  },
+  "oer-coreknowledge-ckla": {
+   "requestedUrl": "https://www.coreknowledge.org/curriculum/language-arts/",
+   "finalUrl": "https://www.coreknowledge.org/language-arts/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:24Z",
+   "lastModified": "Tue, 01 Sep 2026 21:26:33 GMT",
+   "contentSha256": "a92ed62c15ba3063e926b369d340c1267bec43a1e86e9e23b3655010a037a56a",
+   "contentLength": 240070,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/a92ed62c15ba3063e926b369d340c1267bec43a1e86e9e23b3655010a037a56a"
+  },
+  "oer-coreknowledge-copyright": {
+   "requestedUrl": "https://www.coreknowledge.org/about-us/copyright-and-trademark/",
+   "finalUrl": "https://www.coreknowledge.org/about-us/copyright-and-trademark/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:24Z",
+   "contentSha256": "fb09e757c48b40d1ecb3f210c01ce664f6e7e2ceee2fdb272b3888808486bc83",
+   "contentLength": 87934,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/fb09e757c48b40d1ecb3f210c01ce664f6e7e2ceee2fdb272b3888808486bc83"
+  },
+  "oer-coreknowledge-robots": {
+   "requestedUrl": "https://www.coreknowledge.org/robots.txt",
+   "finalUrl": "https://www.coreknowledge.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:25Z",
+   "etag": "\"6a67c236-1f5\"",
+   "lastModified": "Mon, 27 Jul 2026 20:40:22 GMT",
+   "contentSha256": "56586b690662996a1fb291a873c69542cd3698eee13e7ee3ecc5bd53370ab70b",
+   "contentLength": 501,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/56586b690662996a1fb291a873c69542cd3698eee13e7ee3ecc5bd53370ab70b"
+  },
+  "oer-coreknowledge-terms": {
+   "requestedUrl": "https://www.coreknowledge.org/terms-of-use/",
+   "finalUrl": "https://www.coreknowledge.org/terms-of-use/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:31:04Z",
+   "lastModified": "Tue, 01 Sep 2026 22:31:05 GMT",
+   "contentSha256": "7965f577b30ee98281bf01ac46686c006cb5c4f0b2106de6be703e1b506b8f9d",
+   "contentLength": 96152,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "licensed under a Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License . Under this license, you are free to: Share – copy and redistribute the material in any medium or format. Adapt – remix, transform, and build upon the material. Under the following terms: Attribution – You must give appropriate credit in the following form: This work is based on an original work of th",
+   "roles": [
+    "retrieval:core-knowledge-ckla-ckhg"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/7965f577b30ee98281bf01ac46686c006cb5c4f0b2106de6be703e1b506b8f9d",
+   "notes": [
+    "no effective date stated"
+   ]
+  },
+  "oer-engageny": {
+   "requestedUrl": "https://www.nysed.gov/curriculum-instruction/engageny",
+   "finalUrl": "https://www.nysed.gov/curriculum-instruction/engageny",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:27:23Z",
+   "error": "curl: (60) SSL certificate problem: unable to get local issuer certificateMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, plea",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "oer-engageny-home": {
+   "requestedUrl": "https://www.engageny.org/",
+   "finalUrl": "https://www.engageny.org/",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:31:06Z",
+   "error": "curl: (60) SSL certificate problem: certificate has expiredMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, please visit the we",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "oer-engageny-terms": {
+   "requestedUrl": "https://www.engageny.org/terms-of-use",
+   "finalUrl": "https://www.engageny.org/terms-of-use",
+   "curlExit": 60,
+   "retrievedAtUtc": "2026-09-01T22:27:23Z",
+   "error": "curl: (60) SSL certificate problem: certificate has expiredMore details here: https://curl.se/docs/sslcerts.htmlcurl failed to verify the legitimacy of the server and therefore could notestablish a secure connection to it. To learn more about this situation andhow to fix it, please visit the we",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "oer-eureka-robots": {
+   "requestedUrl": "https://greatminds.org/robots.txt",
+   "finalUrl": "https://greatminds.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:27Z",
+   "contentSha256": "b76e7ad22d3359b0e24edd5e52e93bd804fe680d37656066466cb6234bf97cf0",
+   "contentLength": 2768,
+   "mediaType": "text/plain; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/b76e7ad22d3359b0e24edd5e52e93bd804fe680d37656066466cb6234bf97cf0"
+  },
+  "oer-eureka-terms": {
+   "requestedUrl": "https://greatminds.org/terms-of-use",
+   "finalUrl": "https://greatminds.org/terms-of-use",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:27Z",
+   "contentSha256": "f17805683a86ca8f8ac13460d912ac180a2fe7c7ddf23b15a12196c7a8d605fd",
+   "contentLength": 69348,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f17805683a86ca8f8ac13460d912ac180a2fe7c7ddf23b15a12196c7a8d605fd"
+  },
+  "oer-eureka-terms-2": {
+   "requestedUrl": "https://greatminds.org/terms",
+   "finalUrl": "https://greatminds.org/terms",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:31:06Z",
+   "contentSha256": "f17805683a86ca8f8ac13460d912ac180a2fe7c7ddf23b15a12196c7a8d605fd",
+   "contentLength": 69348,
+   "mediaType": "text/html;charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/f17805683a86ca8f8ac13460d912ac180a2fe7c7ddf23b15a12196c7a8d605fd"
+  },
+  "oer-fishtank-robots": {
+   "requestedUrl": "https://www.fishtanklearning.org/robots.txt",
+   "finalUrl": "https://www.fishtanklearning.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:25Z",
+   "lastModified": "Tue, 01 Sep 2026 21:57:41 GMT",
+   "contentSha256": "ea330c2363b88ad6e10fea19f8f1e2ed9348c232dcba1837b4f92a352728e696",
+   "contentLength": 185,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/ea330c2363b88ad6e10fea19f8f1e2ed9348c232dcba1837b4f92a352728e696"
+  },
+  "oer-fishtank-terms": {
+   "requestedUrl": "https://www.fishtanklearning.org/terms-of-use/",
+   "finalUrl": "https://www.fishtanklearning.org/terms-of-use/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:25Z",
+   "contentSha256": "e30e13f8fe0ee727372eec6fa40de78b7f81d44cc138f1ddeb345a14af6fa405",
+   "contentLength": 308704,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e30e13f8fe0ee727372eec6fa40de78b7f81d44cc138f1ddeb345a14af6fa405"
+  },
+  "oer-fishtank-terms-2": {
+   "requestedUrl": "https://www.fishtanklearning.org/terms/",
+   "finalUrl": "https://www.fishtanklearning.org/terms/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:31:04Z",
+   "contentSha256": "77dea461281ad62791fbdce5695d4f29bf0a253c066cb8f63a9219444786f3e2",
+   "contentLength": 336027,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "pursuant to the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International license. For the avoidance of doubt, the previous sentence does not apply to content made available via a Fishtank Plus subscription. 4.2 The trademarks, service marks, and logos of Fishtank Learning (the “Fishtank Learning Trademarks”) used and displayed on the Website are registered and unregistered trademark",
+   "roles": [
+    "retrieval:fishtank-learning-curriculum"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/77dea461281ad62791fbdce5695d4f29bf0a253c066cb8f63a9219444786f3e2"
+  },
+  "oer-khan-robots": {
+   "requestedUrl": "https://www.khanacademy.org/robots.txt",
+   "finalUrl": "https://www.khanacademy.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:24Z",
+   "contentSha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
+   "contentLength": 3038,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea"
+  },
+  "oer-khan-tos": {
+   "requestedUrl": "https://www.khanacademy.org/about/tos",
+   "finalUrl": "https://www.khanacademy.org/about/tos",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:24Z",
+   "contentSha256": "32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
+   "contentLength": 3038,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:khan-academy"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/32ed63159c77e21ee19ca1b9aa3213ccf0218eb59539560b132a8e68ef0e18ea",
+   "notes": [
+    "already listed as deliberately excluded (CC-BY-NC-SA) in ml/datasets/licensed-corpus/RIGHTS_REGISTER.md"
+   ]
+  },
+  "oer-mit-ocw-terms": {
+   "requestedUrl": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+   "finalUrl": "https://ocw.mit.edu/pages/privacy-and-terms-of-use/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:30Z",
+   "etag": "\"83e5be412a55cfdd00c051958e69bf56\"",
+   "lastModified": "Tue, 01 Sep 2026 20:16:43 GMT",
+   "contentSha256": "54d15902efc52c9be0f9354f2fae8026f79bdf7a79bafaa9cef66c588b7a91be",
+   "contentLength": 27702,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "operativeQuote": "Any use of OCW content for AI training purposes shall be subject to the following restrictions: Attribution . OCW content used in AI training must include proper attribution to the original creator maintained in all training documentation and any derivative works. Attribution shall be provided in a manner that does not suggest the OCW endorses use of the AI system nor its outputs. Non-Commercial U",
+   "roles": [
+    "retrieval:mit-ocw"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/54d15902efc52c9be0f9354f2fae8026f79bdf7a79bafaa9cef66c588b7a91be"
+  },
+  "oer-nroc-terms": {
+   "requestedUrl": "https://www.nroc.org/terms-of-use",
+   "finalUrl": "https://www.nroc.org/terms-of-use",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:29Z",
+   "etag": "W/\"53ba4e253af1c0d31a8ef927663408fc\"",
+   "lastModified": "Thu, 13 Aug 2026 22:29:46 GMT",
+   "contentSha256": "6f1e7bdfadbfd334212da14a33f1fbf547c26a67a2a111f4b84956b0374fd8f7",
+   "contentLength": 41132,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/6f1e7bdfadbfd334212da14a33f1fbf547c26a67a2a111f4b84956b0374fd8f7"
+  },
+  "oer-oercommons-robots": {
+   "requestedUrl": "https://oercommons.org/robots.txt",
+   "finalUrl": "https://oercommons.org/robots.txt",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:26Z",
+   "contentSha256": "58bf2215b395dcac74c009aa98701854e43cbe54a1cd3a95fee6a647ca9910d4",
+   "contentLength": 118,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/58bf2215b395dcac74c009aa98701854e43cbe54a1cd3a95fee6a647ca9910d4"
+  },
+  "oer-oercommons-terms": {
+   "requestedUrl": "https://oercommons.org/terms",
+   "finalUrl": "https://oercommons.org/terms",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T22:27:26Z",
+   "contentSha256": "58bf2215b395dcac74c009aa98701854e43cbe54a1cd3a95fee6a647ca9910d4",
+   "contentLength": 118,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/58bf2215b395dcac74c009aa98701854e43cbe54a1cd3a95fee6a647ca9910d4"
+  },
+  "oer-openscied-home": {
+   "requestedUrl": "https://www.openscied.org/",
+   "finalUrl": "https://openscied.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:31:04Z",
+   "contentSha256": "96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010",
+   "contentLength": 181339,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:openscied-6-12-science"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010"
+  },
+  "oer-openscied-license": {
+   "requestedUrl": "https://www.openscied.org/license/",
+   "finalUrl": "https://openscied.org/license/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:29Z",
+   "contentSha256": "435c1fe71111789ba9c7c324a5488f159190e447da148b0ee8d3e8760949bcec",
+   "contentLength": 82473,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/435c1fe71111789ba9c7c324a5488f159190e447da148b0ee8d3e8760949bcec",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "oer-openscied-robots": {
+   "requestedUrl": "https://www.openscied.org/robots.txt",
+   "finalUrl": "https://www.openscied.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:29Z",
+   "etag": "W/\"67180ca3-ec\"",
+   "lastModified": "Tue, 22 Oct 2024 20:35:47 GMT",
+   "contentSha256": "c58e4a3bb3d28ab555811dd31040a9f4db5aba522e173ffcb88fecc37ccf8de4",
+   "contentLength": 236,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/c58e4a3bb3d28ab555811dd31040a9f4db5aba522e173ffcb88fecc37ccf8de4"
+  },
+  "oer-openscied-terms": {
+   "requestedUrl": "https://www.openscied.org/terms-of-use/",
+   "finalUrl": "https://openscied.org/terms-of-use/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:31:04Z",
+   "contentSha256": "07c14fd391644701ec95838da6c6dd2597da861a1bfed6bcc09f4f202856dd61",
+   "contentLength": 82473,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "licence-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/07c14fd391644701ec95838da6c6dd2597da861a1bfed6bcc09f4f202856dd61",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "oer-openstax-cms-tos": {
+   "requestedUrl": "https://openstax.org/apps/cms/api/v2/pages/?type=pages.TermsOfUse",
+   "finalUrl": "https://openstax.org/apps/cms/api/v2/pages/?type=pages.TermsOfUse",
+   "httpStatus": 400,
+   "retrievedAtUtc": "2026-09-01T22:31:06Z",
+   "contentSha256": "d6a41c5d86b1c135d7e59865d276da85f1e2fc3775f02f791040f3b1ec7871a4",
+   "contentLength": 39,
+   "mediaType": "application/json",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/d6a41c5d86b1c135d7e59865d276da85f1e2fc3775f02f791040f3b1ec7871a4",
+   "notes": [
+    "client-rendered shell / API 400"
+   ]
+  },
+  "oer-openstax-details-bio": {
+   "requestedUrl": "https://openstax.org/details/books/biology-2e",
+   "finalUrl": "https://openstax.org/details/books/biology-2e",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:31:06Z",
+   "etag": "\"ba52469bd53ef08c43e6ab9371c66411\"",
+   "lastModified": "Mon, 31 Aug 2026 07:21:54 GMT",
+   "contentSha256": "9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+   "contentLength": 12343,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+   "notes": [
+    "client-rendered shell / API 400"
+   ]
+  },
+  "oer-openstax-licensing": {
+   "requestedUrl": "https://openstax.org/licensing",
+   "finalUrl": "https://openstax.org/licensing",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:22Z",
+   "etag": "\"ba52469bd53ef08c43e6ab9371c66411\"",
+   "lastModified": "Mon, 31 Aug 2026 07:21:54 GMT",
+   "contentSha256": "9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+   "contentLength": 12343,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+   "notes": [
+    "client-rendered shell / API 400"
+   ]
+  },
+  "oer-openstax-robots": {
+   "requestedUrl": "https://openstax.org/robots.txt",
+   "finalUrl": "https://openstax.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:22Z",
+   "etag": "\"e9ed0ca205d8b09cb0584484c4640fbd\"",
+   "lastModified": "Tue, 12 Sep 2023 14:52:20 GMT",
+   "contentSha256": "254f55cf69abe88ba64e4e7c9308c44fd7b6627d70f77165594cdbee2d3c4068",
+   "contentLength": 453,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/254f55cf69abe88ba64e4e7c9308c44fd7b6627d70f77165594cdbee2d3c4068"
+  },
+  "oer-openstax-subjects": {
+   "requestedUrl": "https://openstax.org/subjects",
+   "finalUrl": "https://openstax.org/subjects",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:22Z",
+   "etag": "\"ba52469bd53ef08c43e6ab9371c66411\"",
+   "lastModified": "Mon, 31 Aug 2026 07:21:54 GMT",
+   "contentSha256": "9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+   "contentLength": 12343,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "landing-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+   "notes": [
+    "client-rendered shell / API 400"
+   ]
+  },
+  "oer-openstax-tos": {
+   "requestedUrl": "https://openstax.org/tos",
+   "finalUrl": "https://openstax.org/tos",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:22Z",
+   "etag": "\"ba52469bd53ef08c43e6ab9371c66411\"",
+   "lastModified": "Mon, 31 Aug 2026 07:21:54 GMT",
+   "contentSha256": "9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+   "contentLength": 12343,
+   "mediaType": "text/html",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:openstax-k12-textbooks"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9a23f14f4b9cfdd7908ba6ac2d191e5740ec129508f2819166211902d35c7dbd",
+   "notes": [
+    "high-value candidate for a follow-up fetch with a rendering client or the OpenStax CMS API; do not assume CC BY"
+   ]
+  },
+  "oer-openupresources-robots": {
+   "requestedUrl": "https://openupresources.org/robots.txt",
+   "finalUrl": "https://www.openupresources.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:26Z",
+   "lastModified": "Tue, 01 Sep 2026 21:15:23 GMT",
+   "contentSha256": "e9d8dadf6b81223b67df12661ce8ad9fbf7ea7edb27c1ac758e637b893f5cf5b",
+   "contentLength": 299,
+   "mediaType": "text/plain; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/e9d8dadf6b81223b67df12661ce8ad9fbf7ea7edb27c1ac758e637b893f5cf5b"
+  },
+  "oer-openupresources-terms": {
+   "requestedUrl": "https://openupresources.org/terms-of-use/",
+   "finalUrl": "https://www.openupresources.org/terms-of-use/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:26Z",
+   "contentSha256": "18460e2bdffe0e80262282d1c2c33d0327b9d9cf39c50a9fdf2796cba7682094",
+   "contentLength": 94691,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "terms-page-attempt"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/18460e2bdffe0e80262282d1c2c33d0327b9d9cf39c50a9fdf2796cba7682094",
+   "notes": [
+    "HTTP 404"
+   ]
+  },
+  "oer-phet-licensing": {
+   "requestedUrl": "https://phet.colorado.edu/en/licensing",
+   "finalUrl": "https://phet.colorado.edu/en/licensing",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:25Z",
+   "lastModified": "Tue, 01 Sep 2026 06:42:25 GMT",
+   "contentSha256": "91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7",
+   "contentLength": 16819,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot",
+    "retrieval:phet-interactive-simulations"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7"
+  },
+  "oer-phet-robots": {
+   "requestedUrl": "https://phet.colorado.edu/robots.txt",
+   "finalUrl": "https://phet.colorado.edu/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:25Z",
+   "lastModified": "Tue, 01 Sep 2026 22:27:26 GMT",
+   "contentSha256": "9873a4da84a63c9ca04fddc011fe0e79e1342b95c9a93659cf8e5ad628c2bb56",
+   "contentLength": 242,
+   "mediaType": "text/plain;charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9873a4da84a63c9ca04fddc011fe0e79e1342b95c9a93659cf8e5ad628c2bb56"
+  },
+  "oer-siyavula-skip": {
+   "requestedUrl": "https://www.mathplanet.com/",
+   "finalUrl": "https://www.mathplanet.com/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:29Z",
+   "contentSha256": "caf9556af4bfebdf1a6e2b8f7c90b21e9bc8fb1f334dd349a4f3ea731f417aa4",
+   "contentLength": 27971,
+   "mediaType": "text/html; charset=utf-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/caf9556af4bfebdf1a6e2b8f7c90b21e9bc8fb1f334dd349a4f3ea731f417aa4"
+  },
+  "oer-uen-home": {
+   "requestedUrl": "https://www.uen.org/",
+   "finalUrl": "https://www.uen.org/",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:31:07Z",
+   "contentSha256": "42dbd1e4ffbaaa8b575af2794460866f2fcfeda1dcc795762dc38bea3798ccfa",
+   "contentLength": 46678,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/42dbd1e4ffbaaa8b575af2794460866f2fcfeda1dcc795762dc38bea3798ccfa"
+  },
+  "oer-uen-robots": {
+   "requestedUrl": "https://www.uen.org/robots.txt",
+   "finalUrl": "https://www.uen.org/robots.txt",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:28Z",
+   "etag": "\"59b-532053b6f183e\"",
+   "lastModified": "Wed, 04 May 2016 14:42:16 GMT",
+   "contentSha256": "9709b30701198c4e61b918572f67152b129e7d72594fd98650a07241933c285c",
+   "contentLength": 1435,
+   "mediaType": "text/plain",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/9709b30701198c4e61b918572f67152b129e7d72594fd98650a07241933c285c"
+  },
+  "oer-utah-oer": {
+   "requestedUrl": "https://www.uen.org/oer/",
+   "finalUrl": "https://www.uen.org/oer/",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T22:27:28Z",
+   "contentSha256": "eaf6b82f8070c5ddf7feb87c0757ebbee82b8a900fa5cebb2bec14aca7b8e908",
+   "contentLength": 40406,
+   "mediaType": "text/html",
+   "retrievalOutcome": "UNRETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/eaf6b82f8070c5ddf7feb87c0757ebbee82b8a900fa5cebb2bec14aca7b8e908"
+  },
+  "oer-wikimedia-tos": {
+   "requestedUrl": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+   "finalUrl": "https://foundation.wikimedia.org/wiki/Policy:Terms_of_Use",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T22:27:30Z",
+   "lastModified": "Tue, 01 Sep 2026 21:06:06 GMT",
+   "contentSha256": "aa51578678e56e7f0eaa3fa7841c01c9def22fc1b4864e48d642c76fe553fd09",
+   "contentLength": 152746,
+   "mediaType": "text/html; charset=UTF-8",
+   "retrievalOutcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "s3://aivo-rights-evidence/cc-13/retrieval/aa51578678e56e7f0eaa3fa7841c01c9def22fc1b4864e48d642c76fe553fd09"
+  }
+ }
+}

@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-de-ddoe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Delaware Department of Education — official K-12 academic standards portal (UNRETRIEVED: HTTP 403); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Delaware Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Delaware Department of Education / State of Delaware (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-DE"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://education.delaware.gov/educators/academic-support/standards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:45Z",
+    "httpStatus": 403,
+    "finalUrl": "https://education.delaware.gov/educators/academic-support/standards/",
+    "contentSha256": "8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f",
+    "contentLength": 5694,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f",
+      "sha256": "8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Standards page UNRETRIEVED (HTTP 403); no terms located",
+    "url": "https://education.delaware.gov/educators/academic-support/standards/",
+    "snapshot": {
+      "sha256": "8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f",
+      "retrievedAtUtc": "2026-09-01T22:27:45Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f",
+        "sha256": "8838f6dc396b8bf7b8a0f4d71c27c31dc97fb6d5dfccdc11e7d426550f44af6f"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "robots.txt carries an explicit machine-readable content signal 'search=yes,ai-train=no,use=reference' (Cloudflare Content Signals; ai-train=no) plus per-agent Disallow: / rules for AI crawlers",
+      "url": "https://education.delaware.gov/robots.txt",
+      "snapshotSha256": "f1c73566a5c98392b184fe389b1ea93c205f270addb46afd874532155be43e76"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

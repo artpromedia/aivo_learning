@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ncas-national-core-arts-standards",
+  "version": "2014-site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "National Core Arts Standards (NCCAS, 2014) — nationalartsstandards.org pages retrieved carry no licence or copyright-permissions statement; permissions page HTTP 404 — rights not established",
+  "authority": {
+    "name": "National Coalition for Core Arts Standards",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "National Coalition for Core Arts Standards / State Education Agency Directors of Arts Education (UNVERIFIED)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.nationalartsstandards.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:31:01Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.nationalartsstandards.org/content/national-core-arts-standards",
+    "contentSha256": "139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e",
+    "contentLength": 23902,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e",
+      "sha256": "139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e"
+    },
+    "etag": "\"1788285288\"",
+    "lastModified": "Tue, 01 Sep 2026 17:54:48 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence or copyright statement in retrieved page text; /content/copyright-permissions HTTP 404",
+    "url": "https://www.nationalartsstandards.org/content/national-core-arts-standards",
+    "snapshot": {
+      "sha256": "139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e",
+      "retrievedAtUtc": "2026-09-01T22:31:01Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e",
+        "sha256": "139d43d4a768ac20950ae85498539f48430f62e1e6987dc05e7dac1b68d0ad9e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.nationalartsstandards.org/robots.txt",
+      "snapshotSha256": "2a787f20489a257692bad5f16ae5ceb28876cd38d8d9cde9c84a2d3835e30bab"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

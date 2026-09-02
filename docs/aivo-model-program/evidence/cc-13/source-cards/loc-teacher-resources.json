@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "loc-teacher-resources",
+  "version": "legal-page-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Library of Congress teacher resources and digital collections — Legal page: 'we generally do not own the rights to materials in our collections. You should determine for yourself whether or not an item is protected by copyright'; /programs/teachers/ HTTP 403",
+  "authority": {
+    "name": "Library of Congress",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Mixed: public-domain and third-party rights per item; LOC-authored text is a U.S. Government work",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.loc.gov/legal/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:07Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.loc.gov/legal/",
+    "contentSha256": "4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893",
+    "contentLength": 44248,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893",
+      "sha256": "4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893"
+    },
+    "etag": "\"95e111c659b556fdd16b120a173a85f6\"",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "LOC Legal — rights determined per item by the user; no blanket licence",
+    "url": "https://www.loc.gov/legal/",
+    "snapshot": {
+      "sha256": "4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893",
+      "retrievedAtUtc": "2026-09-01T22:27:07Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893",
+        "sha256": "4048d51115eedbb7e9369f2372ae98d30cb9189f0bddc9585c1005f070598893"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.loc.gov/robots.txt",
+      "snapshotSha256": "994f1660f526307cafb387d72d060c4691731bc3dea614961dc3e0cc2a5c9121"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "collection items and teacher guides — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,977 @@
+{
+ "AL": {
+  "page": "st-al-standards",
+  "httpStatus": 200,
+  "textChars": 5816,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": false,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "AK": {
+  "page": "st-ak-standards",
+  "httpStatus": 200,
+  "textChars": 5678,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "AZ": {
+  "page": "st-az-standards",
+  "httpStatus": 403,
+  "textChars": 60,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "AR": {
+  "page": null,
+  "textChars": 0,
+  "subjects": {}
+ },
+ "CA": {
+  "page": "st-ca-standards",
+  "httpStatus": 200,
+  "textChars": 14251,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": true,
+   "ccss": true,
+   "ngss": true
+  }
+ },
+ "CO": {
+  "page": "st-co-standards",
+  "httpStatus": 200,
+  "textChars": 26486,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": true,
+   "financial_literacy": true,
+   "cte": false,
+   "world_languages": true,
+   "ccss": true,
+   "ngss": false
+  }
+ },
+ "CT": {
+  "page": "st-ct-standards",
+  "httpStatus": 200,
+  "textChars": 3421,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": true,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": true,
+   "ngss": false
+  }
+ },
+ "DE": {
+  "page": "st-de-standards",
+  "httpStatus": 403,
+  "textChars": 60,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "DC": {
+  "page": "st-dc-standards",
+  "httpStatus": 404,
+  "textChars": 1461,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "FL": {
+  "page": "st-fl-cpalms-home",
+  "httpStatus": 200,
+  "textChars": 4786,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "GA": {
+  "page": "st-ga-gadoe",
+  "httpStatus": 200,
+  "textChars": 58,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "HI": {
+  "page": "st-hi-home",
+  "httpStatus": 200,
+  "textChars": 6778,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": true,
+   "arts": false,
+   "sel": true,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "ID": {
+  "page": "st-id-standards",
+  "httpStatus": 200,
+  "textChars": 9123,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "IL": {
+  "page": "st-il-standards",
+  "httpStatus": 200,
+  "textChars": 12180,
+  "subjects": {
+   "ela": true,
+   "math": false,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "IN": {
+  "page": "st-in-standards",
+  "httpStatus": 200,
+  "textChars": 4215,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": false,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "IA": {
+  "page": "st-ia-standards",
+  "httpStatus": 200,
+  "textChars": 2956,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "KS": {
+  "page": null,
+  "textChars": 0,
+  "subjects": {}
+ },
+ "KY": {
+  "page": "st-ky-standards",
+  "httpStatus": 200,
+  "textChars": 2944,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": false,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "LA": {
+  "page": "st-la-standards",
+  "httpStatus": 200,
+  "textChars": 10276,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "ME": {
+  "page": "st-me-learning",
+  "httpStatus": 200,
+  "textChars": 6978,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "MD": {
+  "page": "st-md-home",
+  "httpStatus": 200,
+  "textChars": 4645,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "MA": {
+  "page": "st-ma-standards",
+  "httpStatus": 200,
+  "textChars": 7484,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "MI": {
+  "page": "st-mi-standards",
+  "httpStatus": 403,
+  "textChars": 243,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "MN": {
+  "page": "st-mn-standards",
+  "httpStatus": 200,
+  "textChars": 108,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "MS": {
+  "page": "st-ms-home",
+  "httpStatus": 200,
+  "textChars": 3753,
+  "subjects": {
+   "ela": true,
+   "math": false,
+   "science": true,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "MO": {
+  "page": "st-mo-standards",
+  "httpStatus": 200,
+  "textChars": 13538,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "MT": {
+  "page": "st-mt-standards",
+  "httpStatus": 200,
+  "textChars": 17290,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": false,
+   "sel": true,
+   "financial_literacy": true,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "NE": {
+  "page": "st-ne-standards",
+  "httpStatus": 200,
+  "textChars": 11444,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "NV": {
+  "page": "st-nv-standards",
+  "httpStatus": 200,
+  "textChars": 3947,
+  "subjects": {
+   "ela": true,
+   "math": false,
+   "science": true,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "NH": {
+  "page": "st-nh-standards",
+  "httpStatus": 403,
+  "textChars": 305,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "NJ": {
+  "page": "st-nj-standards",
+  "httpStatus": 200,
+  "textChars": 4570,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "NM": {
+  "page": "st-nm-standards-2",
+  "httpStatus": 202,
+  "textChars": 1,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "NY": {
+  "page": null,
+  "textChars": 0,
+  "subjects": {}
+ },
+ "NC": {
+  "page": "st-nc-standards",
+  "httpStatus": 200,
+  "textChars": 20490,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "ND": {
+  "page": "st-nd-standards-2",
+  "httpStatus": 404,
+  "textChars": 11120,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": false,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "OH": {
+  "page": "st-oh-standards",
+  "httpStatus": 200,
+  "textChars": 3268,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": false,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "OK": {
+  "page": "st-ok-standards",
+  "httpStatus": 200,
+  "textChars": 6818,
+  "subjects": {
+   "ela": true,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "OR": {
+  "page": "st-or-standards",
+  "httpStatus": 200,
+  "textChars": 8085,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": false,
+   "health_pe": true,
+   "arts": true,
+   "sel": true,
+   "financial_literacy": true,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "PA": {
+  "page": "st-pa-standards",
+  "httpStatus": 200,
+  "textChars": 5557,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": false,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "RI": {
+  "page": "st-ri-home",
+  "httpStatus": 200,
+  "textChars": 3691,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": false,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "SC": {
+  "page": "st-sc-standards",
+  "httpStatus": 200,
+  "textChars": 6749,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": false,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "SD": {
+  "page": "st-sd-standards",
+  "httpStatus": 200,
+  "textChars": 2966,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "TN": {
+  "page": "st-tn-standards-2",
+  "httpStatus": 200,
+  "textChars": 7632,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "TX": {
+  "page": "st-tx-teks",
+  "httpStatus": 404,
+  "textChars": 10584,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": true,
+   "computer_science": false,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "UT": {
+  "page": "st-ut-curr",
+  "httpStatus": 200,
+  "textChars": 4466,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": true,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "VT": {
+  "page": "st-vt-standards",
+  "httpStatus": 200,
+  "textChars": 7185,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": false,
+   "health_pe": true,
+   "arts": true,
+   "sel": true,
+   "financial_literacy": true,
+   "cte": false,
+   "world_languages": true,
+   "ccss": true,
+   "ngss": true
+  }
+ },
+ "VA": {
+  "page": "st-va-standards",
+  "httpStatus": 403,
+  "textChars": 285,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": false,
+   "health_pe": false,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": false,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "WA": {
+  "page": "st-wa-standards",
+  "httpStatus": 200,
+  "textChars": 42693,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": true,
+   "financial_literacy": true,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "WV": {
+  "page": "st-wv-standards",
+  "httpStatus": 200,
+  "textChars": 6045,
+  "subjects": {
+   "ela": false,
+   "math": false,
+   "science": false,
+   "social_studies": false,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "WI": {
+  "page": "st-wi-standards",
+  "httpStatus": 200,
+  "textChars": 12736,
+  "subjects": {
+   "ela": true,
+   "math": true,
+   "science": true,
+   "social_studies": true,
+   "computer_science": true,
+   "health_pe": true,
+   "arts": true,
+   "sel": false,
+   "financial_literacy": true,
+   "cte": true,
+   "world_languages": true,
+   "ccss": false,
+   "ngss": false
+  }
+ },
+ "WY": {
+  "page": "st-wy-standards",
+  "httpStatus": 200,
+  "textChars": 9603,
+  "subjects": {
+   "ela": true,
+   "math": false,
+   "science": false,
+   "social_studies": true,
+   "computer_science": false,
+   "health_pe": true,
+   "arts": false,
+   "sel": false,
+   "financial_literacy": false,
+   "cte": true,
+   "world_languages": false,
+   "ccss": false,
+   "ngss": false
+  }
+ }
+}

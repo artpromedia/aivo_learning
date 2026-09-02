@@ -1,0 +1,726 @@
+{
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "mission": "CC-13",
+ "generatedAtUtc": "2026-09-01T22:57:41Z",
+ "fileCount": 190,
+ "fileDigests": {
+  "docs/aivo-model-program/evidence/cc-13/authority-graph-gaps.json": "sha256:043864b47cc7945e44df6862543da08cbef42d9a3be1b72bba11d60cb3b324a4",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/illustrative-mathematics.md": "sha256:e2682f75b74e0ffcb582321f3517d32ab59f3b48fe156e872d310213c19bc873",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ar-dese.md": "sha256:ef1894e2f0b920a2597533c8452d6b022738f8d0c88dcf0a2e226ddb9cd3729d",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-az-ade.md": "sha256:dbf4f585bd8bd73779333237d3fe40c62ff4bb341632747e6dff87df1f9f76e9",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ca-cde.md": "sha256:405293d4522f4e15300aa563a7dae0c2dfb91d9deb53cc85064c85a1065c5bb8",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ccss.md": "sha256:e745cbd95e3861c9f27c6fd757d6ebb4047333470dcb770662d4ff22c2112fe1",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-co-cde.md": "sha256:b7de19ec66f361c1472258a6c72a4afcbb0c7527e6bab4cfe1425383a9af2d63",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-dc-osse.md": "sha256:6589581de84530ec7442356f809da4c45dac27ea3a2511902293c3d5b09b8628",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-de-ddoe.md": "sha256:bced5864360f74d1178f4b0a3e375fa0592e4123c72a9f0369b8efc355250fdf",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-fl-fdoe.md": "sha256:98c500f23750f3614946aa38f53512f8935dc2658783672c568c99d2502cff16",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ga-gadoe.md": "sha256:b13fc5d8f0430604b2378f81d43ff4fd4bd3bde0fde1a50c617425043f002efd",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-il-isbe.md": "sha256:2f39462a7c734fa0bd7fa146fe2cc755685ff8b3b80c0516e55330d2be154ac6",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-in-idoe.md": "sha256:4f47f6ef19aa4db6f55415a253ac517be9fa38f5c5c96c211ad457a8761530cc",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ks-ksde.md": "sha256:7949d5fed8a15a7853ad554bb3dd6d4dd38c3cda297f6ffc422dfc6a1f5e4367",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ma-dese.md": "sha256:b268cc84932a9ccb71ef66bc008a0b886fbc9ff78214059792b21a9b6a177097",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-md-msde.md": "sha256:11545ba72619bd4dc98da0e687a1c711d41beb9921af28fa28b0043b8f0892db",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-mi-mde.md": "sha256:582498dfdbbe0c6a5f65a9b7bf992e238871c6a58aa083713313a31ccfaa1611",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-mn-mde.md": "sha256:2c3869c3a8cfe002814a700073798d2004de7680161a3755dcd6afba99689e15",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-mo-dese.md": "sha256:cebd684f6eb125b1d34f84c96c416a7dcf3959ca834717e7e6e17da6e8dcfaba",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-nc-ncdpi.md": "sha256:4d4f689b92ac0863fb4e1b38793d50c2d4415575ba2be74b84b7990a92a245bf",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-nd-dpi.md": "sha256:1ec5f120b87a23e1ab2151a7aa43c9f4f885a8af8fa973423841d1b51bd6109d",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ngss.md": "sha256:700c9087f6d4fd68e0984a55dc0a7bba8b9fa4f0660e2cb83550859d04eb2096",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-nh-doe.md": "sha256:0f2ffbddb5093a5b1248e50551065eaeb8e46eeb8cae981813634c3ac3048fc3",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-nj-njdoe.md": "sha256:317dbaa13c8664a8fb70f06d5c01725c6d50a1cd327e2d9a932bfe6fe21a978d",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-nm-ped.md": "sha256:c965f4f2bf2f00243f81092baff21edd3f5012c953bdc4449b97efe64599f2ca",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ny-nysed.md": "sha256:e6711bf20b483c1d9e74960e45eb929644539b3c6d1414c8817f13ac053a1cc7",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-oh-ode.md": "sha256:ee415ce9e7e54f6d8a26dda7e575d23b1d3cc90650efbd5437ac8ab2a13280ce",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-pa-pde.md": "sha256:a145dc53da5d642ec5434f4369d47c8075278583a213225b946139ee60899cb1",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-tn-tdoe.md": "sha256:90cad91f5e54b05a9c958eac9439fea4edf079c0fe1ecd74fc6c4dd344074416",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-tx-tea.md": "sha256:6f30f143cad42abfa146d06868b2a9f259adcc95061406be0e189712c8e1d284",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-va-vdoe.md": "sha256:499a771433f389276b5a353b04bed5a6fd51f2ae6f1873449da22880b482dd34",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-vt-aoe.md": "sha256:4a01bb7ae468fb21096e01d8616ec9b02d823535c58a8ca4623aa0846db81ce9",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-wa-ospi.md": "sha256:96f6a2decfb5ef030336c84feb2e7bb439e9aa186ab1ac6a0c8bc8f94262049b",
+  "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-wi-dpi.md": "sha256:ee1978725302f31530f15ab70577268d6edb884ae635eba6f56bf4f3cac9c8ed",
+  "docs/aivo-model-program/evidence/cc-13/cli/check-no-large-weights.log": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "docs/aivo-model-program/evidence/cc-13/cli/exit-codes.txt": "sha256:e324d9687c5ea13d4b26d8a43abc23ee989da7ea8488ae53bde599dbad41172c",
+  "docs/aivo-model-program/evidence/cc-13/cli/extract.py": "sha256:619e6245c2d8ed86faf810c078864ec655fcf0165155b1b5c744453492e7f5c1",
+  "docs/aivo-model-program/evidence/cc-13/cli/fetch-manifests.tsv": "sha256:d8ace2bee2817028e31a886b56a79ac4bee65c5ecf6378590c57744dba7e9071",
+  "docs/aivo-model-program/evidence/cc-13/cli/fetch_one.sh": "sha256:57145938ee692a9600baf14f540a3a561ab252dbf0da0bc7abcc2bebc9b30a62",
+  "docs/aivo-model-program/evidence/cc-13/cli/gen_cards.py": "sha256:b8f0d0ebbf9b5edb6ae1b5ab7cab88bd534d31941a6044a949a92599ad53ebba",
+  "docs/aivo-model-program/evidence/cc-13/cli/gen_reports.py": "sha256:a3a5f00967e5d7683281eb7d975e21fcbf7e0c390c7f9c359e4116787b30c17c",
+  "docs/aivo-model-program/evidence/cc-13/cli/gutenberg-bibrec-metadata.json": "sha256:d498d98d3b702bb5d733b7eb2f6bfa922f1e7c0413833b9637b086c52707d0aa",
+  "docs/aivo-model-program/evidence/cc-13/cli/state-subject-scan.json": "sha256:6e7c0c24aa4bd7670b599242eb981c1dd2fe49cbaaa1880c5e13e3aa3363225a",
+  "docs/aivo-model-program/evidence/cc-13/cli/validate-strict.log": "sha256:9880d258f5c9b18697040d457dd0da3b2d7029a2fba1543d5514ba1359ce2304",
+  "docs/aivo-model-program/evidence/cc-13/cli/validate.json": "sha256:704b2d4d29f24da4b2e11df0187320338e6c739daf2771bc6d4589ff326e35a4",
+  "docs/aivo-model-program/evidence/cc-13/eval-leads.json": "sha256:eafacb9f2532201e61ad601ac98c7605bb652a68adabacc4366ba0a00b844893",
+  "docs/aivo-model-program/evidence/cc-13/fetch-log/ccss-ngss.json": "sha256:31481dd386362fa795fe7c474cfa6e084578de17b66fcb0242b86c1d7298d76d",
+  "docs/aivo-model-program/evidence/cc-13/fetch-log/federal.json": "sha256:c04fa45c3fbe778c0ece46535ac5e14659b5aec9b9248d2cfaf755030b47ca22",
+  "docs/aivo-model-program/evidence/cc-13/fetch-log/gutenberg.json": "sha256:62fe156e96b7a19f2d99bf74802e4a3ac063a474a8e05e1495e72c28ba407895",
+  "docs/aivo-model-program/evidence/cc-13/fetch-log/illustrative-mathematics.json": "sha256:3d214f59e518eed9d3eb5a1d68761603e12e63839269bd1a2ea25122f9270baa",
+  "docs/aivo-model-program/evidence/cc-13/fetch-log/licence-texts.json": "sha256:1a2653a18203fb2f960d3bb0dc0cd1a636f4d1dcec98aaa65554db0dae8167b1",
+  "docs/aivo-model-program/evidence/cc-13/fetch-log/national-frameworks.json": "sha256:4dc534712a38463e82fe4421f513c25e5ebb651b559343e150e19a4cb06a9d83",
+  "docs/aivo-model-program/evidence/cc-13/fetch-log/open-publishers.json": "sha256:e801105ebe61d69fbdbbe36eecf8ee52219e8f36f306b436ab1d619017c58794",
+  "docs/aivo-model-program/evidence/cc-13/fetch-log/states.json": "sha256:a38a29e0df403d5942da9c194fab2b8b6fa2b6623cf58ce5078768d00f1af993",
+  "docs/aivo-model-program/evidence/cc-13/fetch-log.json": "sha256:7833936f9250297e11b4c73a6054efabeaf574721d1a775b100a89e51c9dc7a6",
+  "docs/aivo-model-program/evidence/cc-13/recommended-acquisition-plan.json": "sha256:4492ed76a86ae5f696c83b5898e6dde30ee2b72a6de38127f4470d406e753a65",
+  "docs/aivo-model-program/evidence/cc-13/rights-blockers.json": "sha256:ccfd4755f2e95ce30adcc3ec0eaba6d6ed16d3a67ae1cdb850a918306de2a5b9",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/actfl-world-readiness-standards.json": "sha256:8a3e6545b7594c794cf2edbe5237904933e08bab38d99c4b695b009b9c0e4774",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/advance-cte-career-clusters-cctc.json": "sha256:b4f21dd5af8c9671b691884d972e7384e5ff04ef3a2d2549cb3e9ef41dcb1e85",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/casel-sel-framework.json": "sha256:a26061780a5b0520f56e9219909e2a3fe615e63a84f4fe7bb00622c225c90ec1",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/cdc-health-education-materials.json": "sha256:daa764d1e4c086c1b98eec89b10c035f2adbc5ab4a9d17ffb7ec001f0ba064d2",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/cee-national-standards-financial-literacy.json": "sha256:c12d26fa9ba5b5574dc335490b89f6b6dc4947d7706dea741402023db21e4097",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/census-statistics-in-schools.json": "sha256:b25591750dc0620098a005c22307853d0ff989c9efdc2a066b2d4a21e1fa49b4",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/ck12-flexbooks.json": "sha256:76d1077896cd1b96fd747e8419de721b3a010c211a846406488fc047fb752bed",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/core-knowledge-ckla-ckhg.json": "sha256:9d445e0601a89f135ba13418cb8ea75f758612bcdb76ca1a7bf714747c05694f",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/csta-k12-cs-standards.json": "sha256:19d09d9c7d1a91375537b1cf8577eb29b2b51e8c63bd09dc950128b3e6107569",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/doe-energy-gov-education.json": "sha256:2f63de78ee311e05a62ac9171a302e226eb94f91b7abdf586cc28d628d1fd120",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/epa-students-resources.json": "sha256:8b812aefc764efe9d1e99410d1c2382db08d4a48286feb19a79f2118fe1951b3",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/federal-reserve-education.json": "sha256:c711a96cd426e1c188ac60529ef6368ab42366db9bf1029b460b49a5af9f1d3f",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/fishtank-learning-curriculum.json": "sha256:08dde79aeb51452fbf44aa2c3846c452f0de98a5f8be04a99988fb666eedd463",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/govinfo-us-government-publications.json": "sha256:e9f741015bb62115f349ad14cbc4acbbc0d7d1d37c3404983686596a88fc5eb2",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/im-68-math-first-edition.json": "sha256:86e9c060f39921995703f9e5b82aed7d134d494538ea854967e8de537e7709e4",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/im-912-math-first-edition.json": "sha256:b7c5bb569bd9121c7541984747abea0c251fcd09e66f5570f8b0a335b1cdf10c",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/im-first-edition-embedded-images.json": "sha256:bf12fab98439b483ff429e04c1109245108b4ee05477287f67f892b9014cdf12",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/im-k12-math-first-edition.json": "sha256:f72aa5a43462f5b1035374474698042de5394a5ae12aba14ac2d58f5ecdbe331",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/im-k5-math-first-edition.json": "sha256:415f0564f0d63ce0c4bc310a9e88f35757463afcc2fcf6d234c89bd1543fb712",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/im-trademarks-and-logo.json": "sha256:6b30df22ad8c53532ca65c3bd3b8bd3e3a8538d27a66c11bed57a95cd2209f36",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/im-v360-tk12-math.json": "sha256:a0f9c8126c2219caf228954fa4740835bbcafaef242af01c456e5097fb9ad508",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/iste-standards.json": "sha256:4748925f9bcf28fb88e808c6e5a112003af76325af4c57a337872cd03e286879",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/jumpstart-national-standards-personal-finance.json": "sha256:5af90345c9d563f6843034f41da154520ff5d16b884395c014a081b7b7f99071",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/khan-academy.json": "sha256:e2d42804401e085fb19cce0bfa6ab1ad23a723f31700d89fe434e53e7be2805c",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/loc-teacher-resources.json": "sha256:8565a3c3099c429429e21f857d910db5d497f83ae82370024581359b9a9eb351",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/mit-ocw.json": "sha256:f6effd70993cd542b5604dad50dff3849837cfd8946520b0c282fcdeb09aed44",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/nara-docsteach-activities.json": "sha256:e48dd373bb69c6a16460efd6debf19671651094d9567dde128bb0ddeb208358b",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/nara-website-and-catalog.json": "sha256:4bef6605803fc96b85825441b22d6e34c26a51228dd45ffb0a0a78931b0e8492",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/nasa-learning-resources.json": "sha256:11e4d9592a373b7fa81d215ad39d4aa2009312096c1d8b6b086ba89ebe56bdd8",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/ncas-national-core-arts-standards.json": "sha256:d374bb3f61afd643b1a1a9855a6442d14b1eded59b11e3bf402ea32dd553b893",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/ncss-c3-framework.json": "sha256:01eac02382bfdeee2f218869f4341856c122de53d18bd4045999562c25aa5c6b",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/neh-edsitement.json": "sha256:827c586d5d48675662f3bef3ee5bacd5afc392946766506451b8a76c74f0b99d",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/nhes-national-health-education-standards-3e.json": "sha256:abb0f4bd8fbe1dadd1388c0f839c1b11cdcae3b3caa4d4fa0c04e107eddc5216",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/nist-educational-resources.json": "sha256:b0317c7af7a35e79057dbc3d41e40a591b56948dc8c93d9ee4604c842ec5228d",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/noaa-education-resources.json": "sha256:f1187d550b8df96884a10fbd340f0be2a7cafcc78754cf75a2b84ea816dc8611",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/nps-education-materials.json": "sha256:34677c947c567f90e78bf79456ad0f5c0fc770b7bf28a730a790456f82e7116f",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/openscied-6-12-science.json": "sha256:d962cf7c0b01ddd22b7fb9f204a4f8ccc93fa6179b8bec7a8723f265be4766b3",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/openstax-k12-textbooks.json": "sha256:64eebd65487878b66a1980764b90ce4f0b109e433aa71fdfaef4465582b7ded0",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/our-68-math-v1.json": "sha256:61310a24079dd47078922a050fa56aa5383ca081c0f0b3128832902b7063771e",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-1.json": "sha256:25e1e26a7cd5c930fdc6647673c337b1ef30d51e7127632f166f02721caed36f",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-11.json": "sha256:07230666a8fbee3eda05138049c1ff4e20c8952432158933858f86c1b8fc047c",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-113.json": "sha256:da92a24817d12b335140fd333c1a1e38641c9dee7aa468f973d8b6528fad8ba5",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-12.json": "sha256:3499cef5c9ec4d85e8a3334a9a496122d987eeba1551a0b8c25c9db98c9e9266",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-120.json": "sha256:9277986718fb2e6e041708212c51665f130a639354b450c58e31059ef4236eea",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-1228.json": "sha256:85dba422c9f7012b489ee8b853f9962536ceb9578c6e8e343198c34aed535b8c",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-1257.json": "sha256:b6d6e5ab93220ab0d7663d409d906dd82f0e6c82ef4c22a7758c115d61bf5908",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-1342.json": "sha256:13ec51c7049ca2d2039ea860975b672c7f3eed6212dc1084d6986b1be7ae83c1",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-1400.json": "sha256:0ac62973c0c62c828e7cc5bb0a93b3c304946a7cf3be1f102074460e21d089ea",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-14474.json": "sha256:ff26e40d1a653bdc699fe5cd705a47d53b9cb0b78ff1534006b139048e08506a",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-16.json": "sha256:319b871bd0d3c886d558b560de2d432e5f2c624122d10a67c475f7aad7d54224",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-1661.json": "sha256:662f00534a156764b707c78d1776884f20d51df3af635d620c1ecab838e8446d",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-1952.json": "sha256:0ff952e9824e8580adbc540cf860093e6cbbc545a93bd44700cbcedb31d9df6e",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-19942.json": "sha256:942320a7426e9c1e6ab81aa5976f02fc2044191ec8338472089ca7ec97c822ee",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-205.json": "sha256:3ce5d300d1dca94bb41df704596778bae7a91c02452a00c0c84477e3186decd4",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-21.json": "sha256:f36e47a1ea706c362dc9b9020094c7b42a28a503e22152c60d81fa03c1a1788d",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-215.json": "sha256:39b7e26a36eacc269e1462b91f67238556586adddf4316eb41316822caa5e75f",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-236.json": "sha256:6309607e1bcfe8fb970bc2bc34cf45923e7f84e4344610206321c9d88ec8096e",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-2591.json": "sha256:b02d686e72781208df75a6fca1dbef5e1b50d64005325d9d90eb1589e50d3eec",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-2701.json": "sha256:1ef1427354c0e66a44b3f244f08a21a51ebd070558d2e4b2c2108efc33f5e64e",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-2781.json": "sha256:2b5ec0866e31006a0dabe81bfec0f8defdbd997b30e4198b21543885b512ab01",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-289.json": "sha256:17df7e1d098a2bc3a02c313879fb1f26c0d7ae7e73e5107cc522f9c0ecadf340",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-45.json": "sha256:9bc9b37c281c9d09d1c17d3fb64faa5426dea85d7bb8b05b43120d4cdf6a8304",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-5.json": "sha256:a4a5621786680b7274317e77541aa41c0a6921974ff7f00a219246740a659c73",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-514.json": "sha256:147c22f8d594cc5d16093660707134994054cb8b05b089e3813266ab51732a82",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-55.json": "sha256:14cad2f3abf4864160027b95695ed814d6f8c5e8257dd0a04fd6e9ad95a9f155",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-74.json": "sha256:7da74ef159f1eea996511913447cbf3f7552495e3f8aa64dec5e07555e237e64",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-76.json": "sha256:7806418778c1d4f43bf3a60086c8f713b73c2fb9f8d42d4192e5b4bbf7489b1c",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-84.json": "sha256:dfeff88aed0059fb1ca0f5746cfd388e34bc65c56ff7d173abc47f148b0d42c9",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-98.json": "sha256:cefecfc307d40ec3f267b91ee0f56935f29313c08e91da8b7d9b993cc4e84ec0",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-licence-trademark-boilerplate.json": "sha256:7063985120499b0971a2712c2c3b901bf3b52b3562a1f0fd3657f8f20d7b1c4a",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/pg-public-domain-k12-literature.json": "sha256:1841648a35aa8f768e3faa0f45748129bdc276f4f72314557465e2e2c079ae78",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/phet-interactive-simulations.json": "sha256:6bfcccd84c61ff944be8757d398ed2c87fc4a31a3ddf12bea9fd6a30a0438c6a",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/shape-america-pe-standards.json": "sha256:ef57944cf5a02501bacbd2b2597f680e58ce9a1fc1940f513e00dcc8b6feb472",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/smithsonian-learning-lab.json": "sha256:9a00ed796d86ede7b8d0dc1a405cd46400d7ceeeaa589e9eb0e1e2dbc063a22a",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ak-deed-standards-portal.json": "sha256:ff14bc4aee5c4bdf56ab2c3c96cbae6eee67582105a4054dfb150f86bdf1e291",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-al-alsde-standards-portal.json": "sha256:a4e583fdb7587d87d158814e59865f0b9878a8d03b26f87942e38aaf97aee73b",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-az-ade-standards-portal.json": "sha256:a8e393bd351983a395672f1e390d7641ced5a05f5b80c4657a988de4a248a4a4",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ca-cde-standards-portal.json": "sha256:8c50d2d8759b34de68e3331e7890d8318cba5eb6161c8363963b08126f0a9c00",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ccss-2010-ela-ada-pdf.json": "sha256:baf238421809a8e5ef89b6e99986af90f27af955141c822c39e5a809766c3388",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ccss-2010.json": "sha256:b48d5debc8f625c231abeea8627fe3c3d7e8e20ae34d5adf7b9bfa92a922c153",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ccss-csp-api-2010.json": "sha256:5ac36ba82d0f5503423c2f68ed7fc5ede32dc0c5a82caa767ad9b715ba167b59",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-co-cde-standards-portal.json": "sha256:b7384e9d9c5aa36ef294fc6cf1d1ac3199091512a7cf547a8114fdf73a82950b",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ct-csde-standards-portal.json": "sha256:94b819d3664c2aab2f5207ec0b0fe7754995b9296136a1bd82432c11abbe9210",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-dc-osse-standards-portal.json": "sha256:d32c5367dd7de749eacd9fe4e7246d0e48e6dffad4b5c49226b32469eefc6ea5",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-de-ddoe-standards-portal.json": "sha256:21b41f911b6f492ba5f89093749235307af953381e4f15da30b2f9054546dd89",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ed-gov-website-content.json": "sha256:26a17f56a79f3c6f747db2f22f6f4206c7e3d66354be8287112e2f098a88dfa8",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-fl-cpalms-portal.json": "sha256:53d3516710fcbe4a96766cc78f28c1fe78660c32972124a4a52fdfda4de1c0ae",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-fl-fdoe-standards-portal.json": "sha256:f4a3cae252c679c82435db866b1d401db052ba8d14f082c0e22b643afd61804b",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ga-gadoe-standards-portal.json": "sha256:b86409e766148766b80d4174256915fbf407467e13c7dd6602ce632f60b8b778",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-hi-hidoe-standards-portal.json": "sha256:b7415a264cc75d839881dfddae897ecef459dd8292cb40c40397b059990b4b9e",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ia-doe-standards-portal.json": "sha256:cbb1dad9fa02d9ef43889ba0665f7bae4dfa0d47d4ba57a1cc4889bf5048b092",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-id-sde-standards-portal.json": "sha256:35a9d6f8ff16bf0f617b3282a074e4135d9b65901a816a197fdffeb184b80d15",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-il-isbe-standards-portal.json": "sha256:c55a5139440f2d992e392832f62be3faed90cb502cb97765db6cd599c8f6e6dd",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-in-idoe-standards-portal.json": "sha256:b8e784e609c8c02f06890be74b43de43552d0f836c5b7405dcf5c710dfeaa4f3",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ky-kde-standards-portal.json": "sha256:9119159c2e80d81f16d86d37d1352001095ebdebd3c3b7d3d11772c88ef98eb6",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-la-ldoe-standards-portal.json": "sha256:44a1607ef747004bffe5877413dbe368fea2a563bb850460fd05a1a17126ffd3",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ma-dese-standards-portal.json": "sha256:b1186b21039f3450106a2591b387f3c51167cf93009b5aa8c024b7a63c5c9cca",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-md-msde-standards-portal.json": "sha256:d045f44d8e176a203d2a6129d8ebccb77a4f8df1bc6f1252f4c7a9ff56d1edfc",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-me-doe-standards-portal.json": "sha256:c493c5cbad0fa4bb80fe34b381cf5271e36fc23443a712d03fea74d5b4429bd1",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-mi-mde-standards-portal.json": "sha256:ef6ce4acfe32edebe748d3e8ce16279b1694672cd1577cb3c16b8a67d296742c",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-mn-mde-standards-portal.json": "sha256:178ca51beb78eda4a774f1741405c8c61fe21eda7b8151201886a01bb57c6c36",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-mo-dese-standards-portal.json": "sha256:a3d21447fa104a79f819fb08e2673d6cfd51b91d2cf798878a47c2191ad47cc6",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ms-mde-standards-portal.json": "sha256:0513ea56f91a5b5df8c6191e8f92c3abba64568bc716c39ea4e8a35274d16107",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-mt-opi-standards-portal.json": "sha256:a6e7c1b7c1cb6d22134072b83d89c1bf83fd4874cebb40482c5d5b00dcf52c35",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-nc-ncdpi-standards-portal.json": "sha256:f03695d86423304f17cdbbb019b739964001a88c89b193cfd4b35a31c16507ab",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-nces-statistics.json": "sha256:60d486655e449164e3df75c3d790ac5ce3386d0152258758277c92a0eb53105d",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-nd-dpi-standards-portal.json": "sha256:2395728e01732769fd72ea4f737e768d90d743d1a12fc68c44f11771d1c13125",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ne-nde-standards-portal.json": "sha256:b0c7bf507920efc33184b6e2a70b8d38fe2da1e42264bd80c6e2b848bd3db690",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ngss-2013.json": "sha256:7bdc8aebbf1f8ed681af24cea1cc2a1e79f91c1ad45900c9e37fd1abda12d008",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-nh-doe-standards-portal.json": "sha256:ccc08bcbef6a8d4e0c499d6f15853dacd7103376507802d35124cd3e5d3ebb30",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-nj-njdoe-standards-portal.json": "sha256:63fe27db78dba791cd1e9bbdd8e91fd2a7c3675c509061586a2f1ce503c17c73",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-nm-ped-standards-portal.json": "sha256:910f3350bc275829eba79dc4b9a972def67b94fee876738ed4b1d5d05379c796",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-nv-nde-standards-portal.json": "sha256:9d8794dcffe480a101673cfb60501ccbf22bdf70c872cdfd88d348a79ededd66",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-oh-ode-standards-portal.json": "sha256:57313a9888363e8d18e9a0a7ef5e8e53ed6277c1fb03f7ad14d1fb5c831e2039",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ok-osde-standards-portal.json": "sha256:7f05c867c491d3c164ddecb970d8cf21a26926e97e8f64beb83f1c1974330d97",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-or-ode-standards-portal.json": "sha256:f3fb21b8533bbb65a483e6e616d279f8acb850c15c8e219a904178995914cc57",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-pa-pde-standards-portal.json": "sha256:402f80e1d2e7e129eb16d88aafd631277654eaa2cfb2e78f5d207e26993733d8",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ri-ride-standards-portal.json": "sha256:41bea5b7b1310f32e878e8489b830921b1da33cbf247d189de0b0a7c85b2000b",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-sc-scde-standards-portal.json": "sha256:001d08180b7282fff4dbac158f5cf2cdbe36458df39e7d9f45042f0138665a44",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-sd-doe-standards-portal.json": "sha256:24e0a543542241cd7b0b3d145d54af2ab702d7d2232cc6032eee22c91fe9003d",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-tn-tdoe-standards-portal.json": "sha256:817755bfcf3f3d4a41ccfed6cfe03524374f1358fd4a261783429e809222fc25",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-tx-tea-standards-portal.json": "sha256:1dcfbfb69c7ae709745b2a1e7d0028704c7b7600d01145c60436bf2353bc4f28",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-ut-usbe-standards-portal.json": "sha256:053ebe10adad5fd24dde091829f7cc0966daecf64c82bef73e9a927fddbaab52",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-va-vdoe-standards-portal.json": "sha256:9144bb5b0b0fa0995e17d3b5f22a8c98c08101ecaf04036187deecca28533714",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-vt-aoe-standards-portal.json": "sha256:548590b74f5161ce50fd6f82f3360c964bb94c4f1350d3e2c42a99c02217c6dc",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-wa-ospi-standards-portal.json": "sha256:a02748070cff622e3dbf83f8bc0a940fd83b5d31e40295ff63d0860ea327b82a",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-wi-dpi-standards-portal.json": "sha256:bc3c45c012017b2af7b4b2ec6ef992367c4a65fda199abc11099747aaa040c68",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-wv-wvde-standards-portal.json": "sha256:5829dce239135906d4971759c76d392ac9e4f9462a56c099bff17f073a58c889",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/us-wy-wde-standards-portal.json": "sha256:6f00d63c84cf4591c4305b2fb103391708d9ca004e8ea96cbc91eae262b030c5",
+  "docs/aivo-model-program/evidence/cc-13/source-cards/wida-eld-standards-framework-2020.json": "sha256:3a499d6e74b870099fe6ad14742cfdc0aa628a7052561839425d90df8db119a5",
+  "docs/aivo-model-program/evidence/cc-13/us-authority-coverage.csv": "sha256:687773310e1fcfc81cff7cfbd546786b942bde3a1aea724aba38f6585f20de2b",
+  "docs/aivo-model-program/evidence/cc-13/us-authority-coverage.legend.json": "sha256:efbdf25440c80db1d9eb2d742ac736b4dca16721b88769055c19e7cfd78c983c",
+  "docs/aivo-model-program/evidence/cc-13/verification.md": "sha256:09a570188ebb39fd371ab846b1fd04b73629d56708ddc027f209212686c1b78a"
+ },
+ "inputsPinned": {
+  "packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json": "sha256:4f347b600c0318fdf0c755309f8149fca33588f536594b12b9407840bcd17c78",
+  "services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json": "sha256:a1ea5529faaa7fe0ef056971993b7ba98df607fce662d838a07f9a73448d4d7c",
+  "graphVersion": "cag-f75e67554498d8f4"
+ },
+ "sourceCardDigests": {
+  "actfl-world-readiness-standards": {
+   "cardDigest": "sha256:ee43e78f13bfc0d2eeef6fc9199253ac779aaf76a47056804f4348d4c42561f1",
+   "evidenceDigest": "sha256:388c7af5a4c679977afd1cfbc6f966da657fc6e88e2fa58ed929567b3cc7c9c7"
+  },
+  "advance-cte-career-clusters-cctc": {
+   "cardDigest": "sha256:72ea507070d34b4659d61e676d4d14f937dc2e35a76d029bac57440a6a864376",
+   "evidenceDigest": "sha256:6d1b4441f0fc3da10b341340d0714855dcbdde77723216b4956865928bd874c1"
+  },
+  "casel-sel-framework": {
+   "cardDigest": "sha256:9d585f98ad30cbabee1620b9cbccab94b87e47df98cc016f5ff022b4b214fd0b",
+   "evidenceDigest": "sha256:0da5fed502e105c53b4c9663571e47f1b7a5c690b7c4740b14a86d05c3b99a9e"
+  },
+  "cdc-health-education-materials": {
+   "cardDigest": "sha256:d108f233a5ca2952c8e7ce5b420eee8770fd5ef68f77d02cae955b346d01d48d",
+   "evidenceDigest": "sha256:3be107e9bace82c053914e97f59ce012eff6ce5517ee7d4aed8c7d422eeb53ce"
+  },
+  "cee-national-standards-financial-literacy": {
+   "cardDigest": "sha256:905404d18e6be28e5760a71aa73fa31c458ff60a96ac1844f99ed71e2a767fd7",
+   "evidenceDigest": "sha256:a543ab200ab1996ef0a9b83921929c7dea64fdaf8857ee1886cab05b81aa0302"
+  },
+  "census-statistics-in-schools": {
+   "cardDigest": "sha256:00e9c81a3ddcb4bbca2240aa26cae97db308c0e2a26bb4f54f05b8955b41cf26",
+   "evidenceDigest": "sha256:80f65fc1e06fe8d0352b78e703b5346712263781ae06855755693b33da042af8"
+  },
+  "ck12-flexbooks": {
+   "cardDigest": "sha256:64b276e2c5a84836604e2754325389234f4bf592cd884d7dbadbdaccdc060012",
+   "evidenceDigest": "sha256:bba8c3a94eaeb474f6b8cb3e9826ede04d94b75875f8aef7d9105dfa32938783"
+  },
+  "core-knowledge-ckla-ckhg": {
+   "cardDigest": "sha256:0ff57c9df200f42f483e0abe876c837306424a510d8fc808584d238d15c66d96",
+   "evidenceDigest": "sha256:3812180c7a28f50dae064fef883401551b2b8de9ea382569204225566346cfbe"
+  },
+  "csta-k12-cs-standards": {
+   "cardDigest": "sha256:e0e29cd391b4b61b503bb2686e9345b4520e31e869cde06e52553d2b4bf85402",
+   "evidenceDigest": "sha256:02ddf3b2277c27b472829316b0462990701d99c968c121a3124f3b2e5937c391"
+  },
+  "doe-energy-gov-education": {
+   "cardDigest": "sha256:c32ef412293ee10dcfbd013ba80c134616f6837afd205cca40ac7cbff93af812",
+   "evidenceDigest": "sha256:5f1a24ae081e2083959fd43c8f29a4d92e88f494a17801fb3d1f9728721b85a0"
+  },
+  "epa-students-resources": {
+   "cardDigest": "sha256:d1c1b11e2e816f005542b42b3e794c43b20fd1a85ccb93508bac4cd90dab1cca",
+   "evidenceDigest": "sha256:09c34e55842f1b79720f265b30b369fd0a72b4c1242352b885431f9461275acf"
+  },
+  "federal-reserve-education": {
+   "cardDigest": "sha256:89be1afcb7ef0aa60a792688f7a6b95998a2acd90c25caee6434bc5f08c0ec32",
+   "evidenceDigest": "sha256:111f770f8a147d459665c3662e204f49bd74af8032cacf1524984600d2f1f7be"
+  },
+  "fishtank-learning-curriculum": {
+   "cardDigest": "sha256:895b3c444b645c3edc8a8e51d63d80389ed88c607c4cbb33c3c73cc67facc73e",
+   "evidenceDigest": "sha256:4f0f10b6d2e52d2e8264e2321a9592598a7e20f8078ab36e673b17f805e2cafb"
+  },
+  "govinfo-us-government-publications": {
+   "cardDigest": "sha256:054d8af259bb02893cddb44769751626716f5feb9115bb329148b3af1dca6d43",
+   "evidenceDigest": "sha256:53afda5f99bd43d1812b7df5214decd9d08b0098da1beabfbd0eee03b8edf981"
+  },
+  "im-68-math-first-edition": {
+   "cardDigest": "sha256:bb9552eb052bae2eace6fc1eb4e613eefeba343ae4390f6f6d0bee0ed83cc69b",
+   "evidenceDigest": "sha256:2b4e5340320e6fc08f84bc63d76a9029440441538569d5e3bf67a921fc0ed87e"
+  },
+  "im-912-math-first-edition": {
+   "cardDigest": "sha256:33a50446468e858784488c101309ac87ca266bd849ce96a15292bbe017648843",
+   "evidenceDigest": "sha256:c95beed261a05d585d1c49e8ad6c7277b89e8216a0223579ada2274b4eab3963"
+  },
+  "im-first-edition-embedded-images": {
+   "cardDigest": "sha256:b51a2ea8f911aad4432c04eb72f77b0163de6d729d8b85355f3482bfb5c1eee1",
+   "evidenceDigest": "sha256:b10108da01088631d2061529305f0b6637f84bc86e9e557c4ac7eaf7461c44a5"
+  },
+  "im-k12-math-first-edition": {
+   "cardDigest": "sha256:91a2b251b510c1f36f22b6a7b28a2c441040e2d2ca1c4ad23c88674f3b17d972",
+   "evidenceDigest": "sha256:8ffec0fe44cb03f519d714daf609f6d1739e55dad9cecd407e8a44432d1dd376"
+  },
+  "im-k5-math-first-edition": {
+   "cardDigest": "sha256:b15220803fb6b5d5de6f7c7b242428d906a60b25d2afd3fcb7c29479f523cf49",
+   "evidenceDigest": "sha256:d1430a6a968d68996bee7700a8d66e9617d4807e29e16ebc8ad0d319d7293422"
+  },
+  "im-trademarks-and-logo": {
+   "cardDigest": "sha256:29b7eabf2307b1e8247fd7932abe7ece7efef99d6e948a01bac3da59fa53636e",
+   "evidenceDigest": "sha256:92cf9e73ee97bc31ecd5849ba86da229e8fc7510575911206c69d6a096799548"
+  },
+  "im-v360-tk12-math": {
+   "cardDigest": "sha256:c28c0722a3cd3fdba9acdefc11c5fc0a2fdc025ce3d42d64725a6ccae5a985f2",
+   "evidenceDigest": "sha256:28c251a0b95ce8de9050c6724c316d08084c6730066851c369423ae09b95646e"
+  },
+  "iste-standards": {
+   "cardDigest": "sha256:29747275266bf11c860ef2837ca44db6ef748872c9939389dee4805ce13a4caf",
+   "evidenceDigest": "sha256:9152f4b8cf2018df564fd8b0eb8079fd6f89a227555959c8376af4420d2e794f"
+  },
+  "jumpstart-national-standards-personal-finance": {
+   "cardDigest": "sha256:cdee6581797c1dd4ff5858b2a4720c09b4f1bed416ee6c261cebf72522bb5bb8",
+   "evidenceDigest": "sha256:bb7962f1f7cadac62b0e33715fa16091d675d5a67c0d49ef69213dfafcc5bbe8"
+  },
+  "khan-academy": {
+   "cardDigest": "sha256:ecaa8a07e1f3fde552276e5b76fc30e7b5e4d5a3de00a4f5165cb3092d834fac",
+   "evidenceDigest": "sha256:5b35650d642d365707cc5b8dc5208a68af096e8059c6db570b31af388abd7781"
+  },
+  "loc-teacher-resources": {
+   "cardDigest": "sha256:61a475b181ce3c3c09140d9c32ecf450e4d5c75ca4b3b392aad00fff2ea081f9",
+   "evidenceDigest": "sha256:ea82f5c2e067fe82d95eec53f1ec80b34b2f70e91b5214d7b29e74c6cdeffd06"
+  },
+  "mit-ocw": {
+   "cardDigest": "sha256:206e297c260607ee1e2c2b37a8d141db2b148b3e812c9b47df7d45bc78406417",
+   "evidenceDigest": "sha256:3f363f10e9c69b3eddd26cafa114211f2f0c2e5ba1cb8356441998c04cc63e8a"
+  },
+  "nara-docsteach-activities": {
+   "cardDigest": "sha256:54fe9ba35210bb7361edb766fe3b2a1993b13bb2e40945c2d6a2bf80a84604ef",
+   "evidenceDigest": "sha256:b8c777fe0a86d9a4f72bdfa95a284cb6ae5e12f20e22bd5c6fefc3fb35657b9e"
+  },
+  "nara-website-and-catalog": {
+   "cardDigest": "sha256:85ef588394deb49577fcb33fc882e3af359514da8f18e36e6a61ad162f1b42d8",
+   "evidenceDigest": "sha256:c5bd335876ff53be2d66696a3f5d52a83770ad3712db8d4d5bce97695fdc3eb3"
+  },
+  "nasa-learning-resources": {
+   "cardDigest": "sha256:01b7c9bd23b9d8b9f1ada0db7065a734900832ec37dc385ec308622b9ea60076",
+   "evidenceDigest": "sha256:df7f9c688f40520b1bcc1cee50e5033ef55d983ac4af92c2ba1802de58293f5f"
+  },
+  "ncas-national-core-arts-standards": {
+   "cardDigest": "sha256:9ddfc425b6edfdb624afee7d45204ae910c7f9f69e0ec2d8b28c2ca66bc4cd50",
+   "evidenceDigest": "sha256:ba51f877dc14743fc539c50a97df4b6af2a51cd60cb835fe91995803fb92dd58"
+  },
+  "ncss-c3-framework": {
+   "cardDigest": "sha256:6cf56d0fd6436fe0616faf34d4b5ae6defcf16f7ee1c54f6a516c9b4c84a457f",
+   "evidenceDigest": "sha256:c927112f41d990dd4e02231eeeb03facb1e0c5af15598c7f0797da56408f36bb"
+  },
+  "neh-edsitement": {
+   "cardDigest": "sha256:88a16a755f1e8cf96d3f18293847a756ec0d08c8f23ed9f2664880e06b8f9f83",
+   "evidenceDigest": "sha256:da18c3cd5882ad61358faf01d92567a6f49577ae172e3cc2e3dfac6878426c04"
+  },
+  "nhes-national-health-education-standards-3e": {
+   "cardDigest": "sha256:743a244979336163c1e64282dfb60c05fe4aba28c3454ad267c18998746c9804",
+   "evidenceDigest": "sha256:707826ed95fa0f8c05ad28ae3b8c1db40298545c517395285a0fa6e97010c18d"
+  },
+  "nist-educational-resources": {
+   "cardDigest": "sha256:3618c6f3997b396640c54eb1171122865d38a938d5ca1e267a10cf6010294853",
+   "evidenceDigest": "sha256:686c8d434cdd207b0e2f24c16dc420ae9c23a9da636a31ea5fad66607d298fd7"
+  },
+  "noaa-education-resources": {
+   "cardDigest": "sha256:ce6f3301da314f6f2362be313f6d5d9b0d96d5287370243420f7211a53d6a7a9",
+   "evidenceDigest": "sha256:559f9ed6666eab84f19f0691432eb541b640a0e094f631daab91040a9a831233"
+  },
+  "nps-education-materials": {
+   "cardDigest": "sha256:1dcec2561ea1e67a16bb18aa34899815e48f03933e7e1cacbaf53a8b813ef880",
+   "evidenceDigest": "sha256:046e88c5bdc87b1e172b15b7f70ce523150ce221ef5cbec99815c68cd491ed14"
+  },
+  "openscied-6-12-science": {
+   "cardDigest": "sha256:6ec811f154beffd1b7e350f91108279e8be0852a1539cadfd650493c42989514",
+   "evidenceDigest": "sha256:c67161ea78102b427cd43ad260aa997c05718e9ff796111a0f623087c9b0cfde"
+  },
+  "openstax-k12-textbooks": {
+   "cardDigest": "sha256:d51e2d2fb470c41d7b83b38aa3f5fa8df04a0a471bcc69722ae4910ef444d813",
+   "evidenceDigest": "sha256:63f8b1fd5cc89085482450e3304a6bc50fae1d4c0b520c3cea0168bd1c032d27"
+  },
+  "our-68-math-v1": {
+   "cardDigest": "sha256:b34da80293c915c133c0890d5a1000a1ee10da36c8c61626288045456d887195",
+   "evidenceDigest": "sha256:9ccbda47c5e8d794c14725d619decf0a0638ae3befb893db4807ea275515b77e"
+  },
+  "pg-ebook-1": {
+   "cardDigest": "sha256:e5681f23122df338783208ee1a192e737381cce439faff8543638d14c233dd0e",
+   "evidenceDigest": "sha256:484a1f73682e8b784c4a6bfdacefd3dad7af9264ecda4870915cd3d02ee5d008"
+  },
+  "pg-ebook-11": {
+   "cardDigest": "sha256:81d56334e58477cb0a006e37f6a11d9e1d8c2667493e7b8f23dab1d7e17e93ad",
+   "evidenceDigest": "sha256:ef07287ace0c4a34dfd9eb3b9927f184519d1bcfa05973162f1c85c127e3ffd6"
+  },
+  "pg-ebook-113": {
+   "cardDigest": "sha256:636c936e39009fe37aed70ddd673b1bf025db08c777c4edd929f2ac30d984714",
+   "evidenceDigest": "sha256:b1a3fc49dc88b3f91a8ebfa794d62b7ba0e5c2058dfac4651d180d6786a021ee"
+  },
+  "pg-ebook-12": {
+   "cardDigest": "sha256:8ac032ab9eb011f0b7bc1f0495582891d1224bce2acb33901fcedf2d4514a0c1",
+   "evidenceDigest": "sha256:9ff983faf62dae9226b3158c784d523e13e7cdc5a4d0c6a4e0f650c9db0695d4"
+  },
+  "pg-ebook-120": {
+   "cardDigest": "sha256:5c347eb2443bc5b264732ce23754260e479d38c696d7842ab168d5a313256651",
+   "evidenceDigest": "sha256:7c79522cb5b61b6121e30b7120c3944a35c4920d539b41f65296bbf655e50a24"
+  },
+  "pg-ebook-1228": {
+   "cardDigest": "sha256:0428643415b1324764995e6172a173e94398b7e56c2ebb71211535292fb8269e",
+   "evidenceDigest": "sha256:2570a96bea3b2c729e614f17feca896e3edfc9ee7f0cf5dc962ec450e55c820e"
+  },
+  "pg-ebook-1257": {
+   "cardDigest": "sha256:bceb39c019ab4afde07b3549b863937d0a74de2309990d5a886efb965371dd62",
+   "evidenceDigest": "sha256:d507e00d81eea6a9c23dc8ee29b9f0ad2ad11ad97997020d42b38b4f2ae3f9de"
+  },
+  "pg-ebook-1342": {
+   "cardDigest": "sha256:5db06fd172fdb789cf8c90ad868d16ffe7c57a699ab84adfadba1a09de367402",
+   "evidenceDigest": "sha256:0c8281805951cc5d4dff40c0b127103febeb56cab48dd21d6ae9f94a4c833c91"
+  },
+  "pg-ebook-1400": {
+   "cardDigest": "sha256:e408e3d9eed27a219109202379e859672dff8872a75c3c83e30de7d76f22be77",
+   "evidenceDigest": "sha256:62a1b2d4a018c03e98bd79f2f4f3e35518b4915dcf09ee3a90619af8807af924"
+  },
+  "pg-ebook-14474": {
+   "cardDigest": "sha256:7fc73214ca8c1e617c13f950dc91b9d8e7b358b4dac3a803db83d31a6f559fdd",
+   "evidenceDigest": "sha256:17558fa8e49dc79b564ef3a19305bdf47fb76d26cd14de0cc626aa47efe440cf"
+  },
+  "pg-ebook-16": {
+   "cardDigest": "sha256:1c3d494ef78a0eca927995f87d86a2acedbb38b8a8e5bb55e9a16c322e878ef0",
+   "evidenceDigest": "sha256:63be817392df9c01b4f4f3ab19c76db7c5f4508eaa1103af654dcbb459d91bdb"
+  },
+  "pg-ebook-1661": {
+   "cardDigest": "sha256:a9859749940637c1637089c495f553a21548120f4b7de44f07dea5040c397595",
+   "evidenceDigest": "sha256:ab84aaf03e6cbc6957c83b7b62b6a679f1d2d3227cd4817cf8a53759e30a7cf3"
+  },
+  "pg-ebook-1952": {
+   "cardDigest": "sha256:ed0d16f59e006884823b3dddc1696672b34ebf00af8bb92a1c968a89040288c7",
+   "evidenceDigest": "sha256:581e7552455f7a6e0d60f2e0f4c5614f0a30b38b0fef3802d62a5898da32be78"
+  },
+  "pg-ebook-19942": {
+   "cardDigest": "sha256:dd43c2bd819c69168074fffc42a2a5352ae35be75064ab5b596b095e67f22065",
+   "evidenceDigest": "sha256:fd9e0bd5708ba37774cec9c23efef7dc7b891362e478f31979e9e63dd2c210fd"
+  },
+  "pg-ebook-205": {
+   "cardDigest": "sha256:cb0f9e6549a4351395a58a0d9b5b6e001989b6f1fd601a548237e39df446e953",
+   "evidenceDigest": "sha256:d928845c802aa8eaf1fe82820cd6c890e0795c4118a7cf6e057701d48a195f60"
+  },
+  "pg-ebook-21": {
+   "cardDigest": "sha256:7263cedc62bfa9b10c2dc1792f8f39693b111a5fc022b4ca4abd6e05e567fc71",
+   "evidenceDigest": "sha256:b933505466371ea61ec77fc8e7fb01e47fac6c35fc2e566ae782b18edc53e0ee"
+  },
+  "pg-ebook-215": {
+   "cardDigest": "sha256:a6d3026c23fa4afbfd1b7b5e12c6a949bac110d5a4c4aba9bbaf52fd7056966e",
+   "evidenceDigest": "sha256:1ab1dc0c6d52e60d506e81eca930b5d5fe45f91b262f42b205e2d417af07abb2"
+  },
+  "pg-ebook-236": {
+   "cardDigest": "sha256:118da997d76408acdd8d438191a068654c8c49d3a1f475b71ea28d8ffaca0b98",
+   "evidenceDigest": "sha256:99ac8b5f556d0510222b919e8d5f27d2a3f97b82123d77d02a38e3b02525d276"
+  },
+  "pg-ebook-2591": {
+   "cardDigest": "sha256:428d55b9283c9fd7f0a69a6a947fdef3735dbbc72b9fa9356e9b5c73bf9b9bc7",
+   "evidenceDigest": "sha256:288af21b87ab672f641bfb42009e6e272fef64510362c6230b6896796cbefd32"
+  },
+  "pg-ebook-2701": {
+   "cardDigest": "sha256:ceab51056ebf252bb7b11ae8d7ca40f63d7e74d91799fe83276a7e7ed3ffdb21",
+   "evidenceDigest": "sha256:744121303a45089f4f59695c827b6c6b74c07e1245d36b8686bceecae89b7fa6"
+  },
+  "pg-ebook-2781": {
+   "cardDigest": "sha256:4f1842d0bc872c5188a026a1fba83f0de18b263829413b6ec062d9504171340f",
+   "evidenceDigest": "sha256:80523c00d2602da074db0c71a1a6b585014489ec1c1693831eab3e00cf918d64"
+  },
+  "pg-ebook-289": {
+   "cardDigest": "sha256:d4d101c16ea121bfe297ab593bbe6a7be8a4bbee75e0b94d629f328f823c4afb",
+   "evidenceDigest": "sha256:6b7b7205ed66ef1992faff844343b100e01ecb1cbf4c8a47a6a1db260e7aa102"
+  },
+  "pg-ebook-45": {
+   "cardDigest": "sha256:e8f40c3dfe7c8a4121cb39353f940a160cfb9616031a42c6c3a246e4534aeeaf",
+   "evidenceDigest": "sha256:2495475bafba06d542dd3666f5e6f28137833a42931e423b6b8c7d98b799ab7b"
+  },
+  "pg-ebook-5": {
+   "cardDigest": "sha256:790982ee9a2f5b3e00ba0e43453b2290d7a9a025b4bd9555fb5a91f432bdbd88",
+   "evidenceDigest": "sha256:744c5912b750c16cd8d8b170e071e359052198ab8cfc5b5711269d4b789f7a71"
+  },
+  "pg-ebook-514": {
+   "cardDigest": "sha256:1fdce7dc831c844f661a56fe20c7a0f0393940caab76ab271f8309c1d2f06719",
+   "evidenceDigest": "sha256:62604341d9af086c4680c64fbc81c32c6f2aa8f8936cda9d5fdac41b5dbff351"
+  },
+  "pg-ebook-55": {
+   "cardDigest": "sha256:cef215c5c473cb4024d0cdf4da902c1a722b1104f21ca23ebe94c979e76045ec",
+   "evidenceDigest": "sha256:9a9e6c63152732ba576f4e8827d7d9802d38373feb9758e86ce4d5b6feafe66a"
+  },
+  "pg-ebook-74": {
+   "cardDigest": "sha256:c8007e55293ceec6e1e4a6ca3e5ff6096f7f43a3bdf86501824b1ba04fb13988",
+   "evidenceDigest": "sha256:3faba7544255fe25d4d67f16dd7f15af0e194c7aacfd263a15a915df2c4e8dac"
+  },
+  "pg-ebook-76": {
+   "cardDigest": "sha256:1abe8eec25d28a98c23b8875da45287d347ad48f920ddccb1769f58febd2ed83",
+   "evidenceDigest": "sha256:61393446f7d9c38f01513e47f9cfabb404e693431edcdc198574230629131480"
+  },
+  "pg-ebook-84": {
+   "cardDigest": "sha256:334377ce5b1df2f654398336bb80374eebe47ecbca7a68334b62e2a305234ee1",
+   "evidenceDigest": "sha256:d5b2ae97875ddb5bab9dc35dff768a3088430d825bd1af497b9ee43027439b21"
+  },
+  "pg-ebook-98": {
+   "cardDigest": "sha256:bd32faaf09fb01f112537007f0943b6b79e1458a364701e331bdcfc113107345",
+   "evidenceDigest": "sha256:a5327bc6dee8576a5bed90d6ee9c72dda604cf5323e0b71cbb23a2b2723801f5"
+  },
+  "pg-licence-trademark-boilerplate": {
+   "cardDigest": "sha256:d40a7c867c6d206426545fd6892582da47d744816525f1f993eda4c4b1b168e6",
+   "evidenceDigest": "sha256:e3eff91eabc7fafac3a0ce7d099562918eab2aedff202543a501db45bbfda947"
+  },
+  "pg-public-domain-k12-literature": {
+   "cardDigest": "sha256:8e40a76ec92feeab1b9a71449f60edbbdd4862cde1e22acc47bff34afe779e07",
+   "evidenceDigest": "sha256:9e621ee47d5be753a57adf18ba7551f3215bf2838de294992381f06f1f5ffe5c"
+  },
+  "phet-interactive-simulations": {
+   "cardDigest": "sha256:b5fbac3895aee0222e4b8c3692fac06decac698bbdbe02b6235a9234e340c00c",
+   "evidenceDigest": "sha256:cdb1fa5115f9a144150c2383c713709cb2385e037c58fcf8c31da94387bdf950"
+  },
+  "shape-america-pe-standards": {
+   "cardDigest": "sha256:d3e6ab34de1d6933a98c8199d3c83c9c7354d6a36b90f8be2d4ea1d13c6e5b48",
+   "evidenceDigest": "sha256:3b082e092df993fbd8a4e68b7d9720dfb67590a2bb657385f6c35e09ede2b1a4"
+  },
+  "smithsonian-learning-lab": {
+   "cardDigest": "sha256:329c7b3c652a0eabc6afe97d8c7895d0cfe2e3fd6de64cab60e69436e9736309",
+   "evidenceDigest": "sha256:4d552150bb2b4dd0f507a26d3fe9a838c2baf30fda9c479410b73cc3362cc318"
+  },
+  "us-ak-deed-standards-portal": {
+   "cardDigest": "sha256:3b96f655f9f69afc00838e852cfe411b738a01e83bf92220822fe7f14e8eb6cd",
+   "evidenceDigest": "sha256:44157cb0beee4c17cc727ff7f892f7a366e085707bb34adbb224628b36f10bcf"
+  },
+  "us-al-alsde-standards-portal": {
+   "cardDigest": "sha256:6bef13f73bf7d34b062229222aacb94a7f6ccd6b81ac8c94b5a42e9d1da38c1d",
+   "evidenceDigest": "sha256:b427b499ffc61169852b32beb016c65e01d424bcd2b76927ba0e48f3a98cfe9e"
+  },
+  "us-az-ade-standards-portal": {
+   "cardDigest": "sha256:765233dda3496d98d1671bda2c6ec67d15452cfbb61890f0abdbd2366cefe0be",
+   "evidenceDigest": "sha256:cb581f65789690e7db89811f7a16681d2488c99fbe8a032f4632c53c8cab18c3"
+  },
+  "us-ca-cde-standards-portal": {
+   "cardDigest": "sha256:b619dbdf04fdbfabd47d57139b9051357756cae1971d3994c8e6c1f7fcf9d7bd",
+   "evidenceDigest": "sha256:7e7c279ad2ee35dfcfd8207c300e7150fb263bb5816e2051ae9cee1c434ffb09"
+  },
+  "us-ccss-2010-ela-ada-pdf": {
+   "cardDigest": "sha256:781274dd98c4e1fb693081e1d531d88ebdf1b9aa8855854e51bc876440f67a70",
+   "evidenceDigest": "sha256:928c5619b33ff57a3bcf195fbaef7062bed19b40b46e3abf8ce16ff3a6163f00"
+  },
+  "us-ccss-2010": {
+   "cardDigest": "sha256:2852d7beeb8ccf2616689f3d3675ba0a99dd2c5f0549ae018cf6f013711605f2",
+   "evidenceDigest": "sha256:489c9e740367bdbdc6831cb0be5bf7436b6fdd72e174747b8240ec84c9e6676b"
+  },
+  "us-ccss-csp-api-2010": {
+   "cardDigest": "sha256:6a495bd6a79689f72afa7c3e4617dce199a0d8b0670a1b6034cf1c710544ead3",
+   "evidenceDigest": "sha256:f76225ee5c25c15e2ea425631ab48cf85948601074186ffd7294eb76a5bb8aa1"
+  },
+  "us-co-cde-standards-portal": {
+   "cardDigest": "sha256:65f93bb3ce403a49d6d8ac003bda1860be26828481a746c67b43f360ff3f5585",
+   "evidenceDigest": "sha256:2ddcdd2fbb352ba1ae740fc152a449d6779af017740d8975fc15823a85e34552"
+  },
+  "us-ct-csde-standards-portal": {
+   "cardDigest": "sha256:ee2c59043c8a37693e971990e77d8a21005246d8471c9571cda8c6867e942617",
+   "evidenceDigest": "sha256:71afa40f7aa2a6718f863515e1a7b915583b3ad4f0b11c2275e62c1149fca3ee"
+  },
+  "us-dc-osse-standards-portal": {
+   "cardDigest": "sha256:ea58558bf15f9564a65f96df050cad742491d8e817870b409db06d131210ccea",
+   "evidenceDigest": "sha256:bd9c770006e6056ca284927e9d9ef118fd91907e284c86a22f4b5bfd3be19d10"
+  },
+  "us-de-ddoe-standards-portal": {
+   "cardDigest": "sha256:81b9b8967a962a66e6691a590711e823befe2d21f270c1571d3e3352d5f2e38d",
+   "evidenceDigest": "sha256:80f774e306cead251f329f28a8406950106750ba5edd717a1ce4860cc5242c5f"
+  },
+  "us-ed-gov-website-content": {
+   "cardDigest": "sha256:f7a6294d35acd6d2ea19359d72bdd854aa9b7613905c1e6e9844f56613fe8b68",
+   "evidenceDigest": "sha256:319452cc6205f40d35ace75488a733b8b156cfcc165b9f499f63b053e8f1a1b6"
+  },
+  "us-fl-cpalms-portal": {
+   "cardDigest": "sha256:12dbca6e26587c41ffa4a812c97c004a35086b93dc3f484d04762e08d7a5b908",
+   "evidenceDigest": "sha256:61d81bb546c23cc13b81bb7fc13ee53f71a91b6d02d2781e494c6709969a564d"
+  },
+  "us-fl-fdoe-standards-portal": {
+   "cardDigest": "sha256:be55c4f06d83e0b1fb0d220525d6824011c2320ae21b0e64c0ff6adad46af935",
+   "evidenceDigest": "sha256:a81a2ef123c1ce45e2fe4692b4f23575f311c172de526489f623b4d5c5bad63a"
+  },
+  "us-ga-gadoe-standards-portal": {
+   "cardDigest": "sha256:2a0979c5a0d555b5f0b386fadbd2725dd5c58434c0f72cee1cabe35101cec2ac",
+   "evidenceDigest": "sha256:e1f46b8cab43b31580c4f0f8078f930cf8ccb7861556ad9f1d465089a3c1c53b"
+  },
+  "us-hi-hidoe-standards-portal": {
+   "cardDigest": "sha256:585135d62f19d76659438ff44ab5cc712334ab7c6f4a147768c5ae89aaec0587",
+   "evidenceDigest": "sha256:196d3e168f278639ea96a9cd294bd728c80d7c002a1d5e327475c619eb4eaf53"
+  },
+  "us-ia-doe-standards-portal": {
+   "cardDigest": "sha256:e676404039c0e40f068e28b121a4e04e14efce75886c5599ec385a2d7e6d264a",
+   "evidenceDigest": "sha256:4da678bc28a8c28d7050777549dfb84914213cb82e37628075d346aba2247538"
+  },
+  "us-id-sde-standards-portal": {
+   "cardDigest": "sha256:a84fc58ee13a6143bcdbe63e43983318837b0a46b9adcab81ef2d284fa5d54bb",
+   "evidenceDigest": "sha256:23ce56d3de5653253245568b2c7e8cae6bf701802183a829e0612537912fb821"
+  },
+  "us-il-isbe-standards-portal": {
+   "cardDigest": "sha256:cf0b5c3bcfe053d9273bc052fe8cdd0a48b2dc5b2da01a3bd8da0a3ef66728a5",
+   "evidenceDigest": "sha256:9c6ec04f901a304c53d85d75a76458b5a13889623950f22206efd94ec9583ad7"
+  },
+  "us-in-idoe-standards-portal": {
+   "cardDigest": "sha256:e4258c4a0f2625c5933b404d9c9727eee011a9574810e46c3c96f8c3f65eecbb",
+   "evidenceDigest": "sha256:8889715fe1f98f3789df49e43fef607c3a1620fdef2ee42e0b169a9b4b40f550"
+  },
+  "us-ky-kde-standards-portal": {
+   "cardDigest": "sha256:5495b32a1e57a320af98f4398df6fde71a03b7c01565bf2640748d22c9860829",
+   "evidenceDigest": "sha256:9f2c4fd2da845fac427f36449a9c8a70685059da20fc9e1e047d28f9afe3dafc"
+  },
+  "us-la-ldoe-standards-portal": {
+   "cardDigest": "sha256:5cbf48013c89ab0d95b61fae72428b9628d9265884152e687d29c5848f4a17f2",
+   "evidenceDigest": "sha256:658abab00ed84c6317c3b88803c2a9e2f71c8ad3648268b12f9584bfc060837a"
+  },
+  "us-ma-dese-standards-portal": {
+   "cardDigest": "sha256:68de96cd9c1b11c0f99892647c97c036188d89534b03cb4e253ba15127763b48",
+   "evidenceDigest": "sha256:eb4b35141ffab17547162232c92629f07024d2750ee1ea8f98a756997529809b"
+  },
+  "us-md-msde-standards-portal": {
+   "cardDigest": "sha256:2e084223ea820362ec7bba4445390399075ac1b930e2257a15e908285831c0da",
+   "evidenceDigest": "sha256:b7c728316c0467065ea815a1f51918a9c27060bea201cbee905c1097a94b1232"
+  },
+  "us-me-doe-standards-portal": {
+   "cardDigest": "sha256:dce5a42562c44f544ec969bd5290f969d9365eda76ff62cf41f18391d0652f27",
+   "evidenceDigest": "sha256:c4dca8a4becc7bb5955b74ed5b711698e4cacdb09ba4582b14fa43bad8192e75"
+  },
+  "us-mi-mde-standards-portal": {
+   "cardDigest": "sha256:2997fbd9a2ea5a5d7b3847fdcf5d716e936bee6848ae6e5c7e6e5f3a4e9498f4",
+   "evidenceDigest": "sha256:3c0617db9261173e6d3a056e6880afcb78ddaaa512afb0a9a1b2747b2f3ad026"
+  },
+  "us-mn-mde-standards-portal": {
+   "cardDigest": "sha256:33bef6364c358fb62db958675b8bf43e4940db909925593b49b6d01857fff91c",
+   "evidenceDigest": "sha256:cf8f5f56f7f4ea5e0237df952347a7b81cee08f8abb236997fe1bdd2afb43813"
+  },
+  "us-mo-dese-standards-portal": {
+   "cardDigest": "sha256:4d76126dec5e760ddc17e1e05f6b777f91188f43d2b281a40044115f4a670849",
+   "evidenceDigest": "sha256:af8f601c5b5612ecb76f499384197b6a704079f278357bd5d593c2921d190f7c"
+  },
+  "us-ms-mde-standards-portal": {
+   "cardDigest": "sha256:31003fcbaaf8363434dd99fbf574753bd2ce5d46eb63f327404fe4543faa1d5e",
+   "evidenceDigest": "sha256:7fb3c4b56f6e77870089a6480c429cc4f9798f499917e8ac028cd3734c598d92"
+  },
+  "us-mt-opi-standards-portal": {
+   "cardDigest": "sha256:a5f0e5c02808053879ada94ea16e473735cf63cfaae075a849301082198484a9",
+   "evidenceDigest": "sha256:5ced5dc4b434bf35673d66ce9c08d5b3afee19d69b55177bd1721b2e1243558f"
+  },
+  "us-nc-ncdpi-standards-portal": {
+   "cardDigest": "sha256:70c8288a3c3bb3a5121118f377e25c6a37881b748d49f738d5af5390ddd9fed9",
+   "evidenceDigest": "sha256:faa901c8f4f25d9e28e3e04eb4552ca3a75ada9a6fe35b29f7d6667b1c6188ff"
+  },
+  "us-nces-statistics": {
+   "cardDigest": "sha256:18019a2216c8ed7c7b423baa2b5aada8177e95959b34153a30cd3ea5f8ac0f1d",
+   "evidenceDigest": "sha256:8c6b3a4d530089912153bdc0e3084653405b76174c4d50d054b1a3fca6d91b7f"
+  },
+  "us-nd-dpi-standards-portal": {
+   "cardDigest": "sha256:021f609a60451f63690661bbf9035f2c6d460196e6d89a6af1ce0e9ccbc7270f",
+   "evidenceDigest": "sha256:9f8827c775f8de734b69c7c128670ce20dd11e63bcffee73e4dadb5348b965cd"
+  },
+  "us-ne-nde-standards-portal": {
+   "cardDigest": "sha256:186d571ce55b705c47f293f5fc95210e357df3092c2250982716cfc805664c88",
+   "evidenceDigest": "sha256:9a8dd496a1585caf16e7bfcee42ca09bc2e3b843fd84e55e85b68d1df3df36c1"
+  },
+  "us-ngss-2013": {
+   "cardDigest": "sha256:9f282192b2040983ab9bf718cf8d2af06355874cf4aa618640bb1af2e051788f",
+   "evidenceDigest": "sha256:c5aca4942141d60b6b7f566c997af44c13cc758cd4a2cd0cc808e6f91f78f9b2"
+  },
+  "us-nh-doe-standards-portal": {
+   "cardDigest": "sha256:ebea225a528582b7f319609e7f38f3d6e2a72bc682c1ce67f5fede14508f2192",
+   "evidenceDigest": "sha256:160d27fff65e8dfacb9cbedf513552867b430e809f9193a9a5ed09fe342689a2"
+  },
+  "us-nj-njdoe-standards-portal": {
+   "cardDigest": "sha256:01e6164d479ad01c60b5819c2abf89a00aed7199cbcc89c0cbb9a5ac29d644fe",
+   "evidenceDigest": "sha256:3072a9db9f94211f56e8c9c548bd21936e22d154ed8f87803ac1b0b470dd835e"
+  },
+  "us-nm-ped-standards-portal": {
+   "cardDigest": "sha256:35cc5095cb151f0b52514582518cc229a53e04a8934730cd6ce97e1690cbbba6",
+   "evidenceDigest": "sha256:8969de80075d1600c9d29442b0c6d3db28b10edcb18957d427d4c5f906421091"
+  },
+  "us-nv-nde-standards-portal": {
+   "cardDigest": "sha256:9834af52d88bef3a4555c060bd6f3d515c89610205347b2c6da4995f2bedcd75",
+   "evidenceDigest": "sha256:2bdbc3b0edec26eff2f35c2a9f01736dffa5549cff25a7aab0bb23bd40ca1a43"
+  },
+  "us-oh-ode-standards-portal": {
+   "cardDigest": "sha256:2f72ea4c9c46eaf8d29ca592b9c802f7869848682c1f4264ae2d7c37ad3ac487",
+   "evidenceDigest": "sha256:6bf3d764c35130adecb87075da254dbcc036888c4964e0f4b31a0c596f8f94f5"
+  },
+  "us-ok-osde-standards-portal": {
+   "cardDigest": "sha256:0665c41481c683b67072dac346d6b2cb570329e86d5cab9b989fcb8f103e06ae",
+   "evidenceDigest": "sha256:416d0035698efa9d44f21420fc6aa7f2e3f9b72abc35333421fd4a5e8b3158bb"
+  },
+  "us-or-ode-standards-portal": {
+   "cardDigest": "sha256:d827808953aa5e281dd1e49dd2aebd730ad743e5354114b5f4205b8e25783473",
+   "evidenceDigest": "sha256:37534893694404253d1039d49fd108f487b6833cf7f7ec9afffa540c872e0c36"
+  },
+  "us-pa-pde-standards-portal": {
+   "cardDigest": "sha256:4534828ba2a262b6ff79ea75a11a581a0225ac492116b749738146a4f37ee992",
+   "evidenceDigest": "sha256:1783bb1424d0c6e061b16bbf91fe4bd33eee476318a2f924e05c6a9e1b40ce8f"
+  },
+  "us-ri-ride-standards-portal": {
+   "cardDigest": "sha256:157655623de271be29db1d8728edf535c7356ee345b14761b0dbccb98fc35242",
+   "evidenceDigest": "sha256:6b55442d141b59591d67ff2d9a6f75b7fe94b21edb6b7bf738898c3ff7246bda"
+  },
+  "us-sc-scde-standards-portal": {
+   "cardDigest": "sha256:592b122c24fa9a94d157526e3b265bc0c3dd6c8389e2b31cca43b1d1fd9d3a1b",
+   "evidenceDigest": "sha256:f243ad95635d945ee3b83e2c9d84771ac79ea827ec1aa726089f741013b6c32b"
+  },
+  "us-sd-doe-standards-portal": {
+   "cardDigest": "sha256:11591436be142f2fe083ca217e3fc813f58a148b381038fb0deb40124db81f5d",
+   "evidenceDigest": "sha256:bb421f7b8cd466311bf0a0fba564512dc97cf27f804ccd2ddb3306e58c7bdd5f"
+  },
+  "us-tn-tdoe-standards-portal": {
+   "cardDigest": "sha256:17306be5160e1b0fe24985a7c6028bef8e3ba80f4901e378269bbb87b1820695",
+   "evidenceDigest": "sha256:0a5d854dd805de5be3619890674d7c78d22842fd86082c8789f11d417ce20ee8"
+  },
+  "us-tx-tea-standards-portal": {
+   "cardDigest": "sha256:21be49dc89fe9773a1239ea72d9f704e5cdfe7910035a431f642660614a4c111",
+   "evidenceDigest": "sha256:309f4ab53a8c35f49c9821cd0fe71aa1e12682fa8284e1eb4656663097348af9"
+  },
+  "us-ut-usbe-standards-portal": {
+   "cardDigest": "sha256:7db1453f5911015fb7c3aeec8804126c5ac3cb11f057cdd8d1fb3e049a1ec1c5",
+   "evidenceDigest": "sha256:f5afa3aeab7895479a97e528c0ec922e47ec2df023b1446c4a06d57fccd0185e"
+  },
+  "us-va-vdoe-standards-portal": {
+   "cardDigest": "sha256:a64f9b74c2692a3781ff6d20904e9f4ae55fea9ca65bec58ee25f1709dfe6ad2",
+   "evidenceDigest": "sha256:bb55030ad5865e154ba04347e69e1b1f1dac064266f9a0ec39121dbd37bbec0f"
+  },
+  "us-vt-aoe-standards-portal": {
+   "cardDigest": "sha256:566368c4d89619d449c90357181c98a72248fe732f93337c9e35b60c67fbc961",
+   "evidenceDigest": "sha256:78078fcffff39c2a0ce87ba2e3296b117e96e1a66bc0dfb2cccb56a4527e25e4"
+  },
+  "us-wa-ospi-standards-portal": {
+   "cardDigest": "sha256:3cc645c931a3059f6b2cdd3cb40cd5f08d44bd92b93a4a084ab3949d7427c733",
+   "evidenceDigest": "sha256:f79126c63e2b41292e06b796ab22a8fbbc1e393017f61f2ed0955292659d1d3b"
+  },
+  "us-wi-dpi-standards-portal": {
+   "cardDigest": "sha256:99d5b480d0573fdde752c58d86281751b910e00a669afafc9246038c3400c443",
+   "evidenceDigest": "sha256:a73d3557bf6f838ce28b47bbf35ffbb0f9875d1e159066a893d044cb3338412c"
+  },
+  "us-wv-wvde-standards-portal": {
+   "cardDigest": "sha256:5e4660f81ef0a09e5c6b6ad41c68d5dc24627570af69a9d515ad1e60bf8ac3f5",
+   "evidenceDigest": "sha256:383cec35aafab24f3b5fc5e59429ce7f623d7c5d874c4c0b26b5143a293fb575"
+  },
+  "us-wy-wde-standards-portal": {
+   "cardDigest": "sha256:51bdee220696b722374095ac4f7ea5be961c196fb62fdfc40ebd397c4eb1bf46",
+   "evidenceDigest": "sha256:83aeee884b23c93da8211058ce0f1e8cfbf49f33a1bad9815bfe808b2da81118"
+  },
+  "wida-eld-standards-framework-2020": {
+   "cardDigest": "sha256:641a3343a3a268f7fc08e74ea30bdcc60f8fb178697896628acd678755857a88",
+   "evidenceDigest": "sha256:bb91b8a97a28bf457bed8152a70c3846b3a7be44c7ce4eac939ea587844aecd2"
+  }
+ },
+ "fetchedBytes": "NOT COMMITTED \u2014 per-fetch sha256 in fetch-log/*.json; evidenceStoreStatus BLOCKED_REAL_ENV"
+}

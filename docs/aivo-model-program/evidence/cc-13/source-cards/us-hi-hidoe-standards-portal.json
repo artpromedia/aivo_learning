@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-hi-hidoe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Hawaii State Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Hawaii State Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Hawaii State Department of Education / State of Hawaii (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-HI"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://hawaiipublicschools.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:42Z",
+    "httpStatus": 200,
+    "finalUrl": "https://hawaiipublicschools.org/",
+    "contentSha256": "3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f",
+    "contentLength": 270159,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f",
+      "sha256": "3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f"
+    },
+    "lastModified": "Mon, 31 Aug 2026 08:32:45 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '© Hawaiʻi State Department of Education Privacy Policy | Terms | Accessibility | USDA Nondiscrimination Statement | ADA Notice'",
+    "url": "https://hawaiipublicschools.org/",
+    "snapshot": {
+      "sha256": "3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f",
+      "retrievedAtUtc": "2026-09-01T22:30:42Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f",
+        "sha256": "3740711208a02e9a972a901aceb2f0df1b8cf9f75f582150aa4108bc12defd0f"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.hawaiipublicschools.org/robots.txt",
+      "snapshotSha256": "9c8fd67b67ae21ec44834b3e533aa9d60a87657555cf347b37e61b5b2f4d66ea"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

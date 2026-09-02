@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "shape-america-pe-standards",
+  "version": "2024-site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "SHAPE America National Physical Education Standards (2024 revision) — 'Copyright © 2026 SHAPE America. All Rights Reserved.'; no reuse licence",
+  "authority": {
+    "name": "SHAPE America — Society of Health and Physical Educators",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "SHAPE America",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.shapeamerica.org/standards/pe/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:16Z",
+    "httpStatus": 200,
+    "finalUrl": "https://shapeamerica.org/standards/pe/",
+    "contentSha256": "8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39",
+    "contentLength": 245500,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39",
+      "sha256": "8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39"
+    },
+    "lastModified": "Tue, 01 Sep 2026 21:46:07 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Copyright © 2026 SHAPE America. All Rights Reserved. — no licence",
+    "url": "https://shapeamerica.org/standards/pe/",
+    "snapshot": {
+      "sha256": "8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39",
+      "retrievedAtUtc": "2026-09-01T22:27:16Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39",
+        "sha256": "8e135bc48a21d692ab9b419074be9c10b59d5d8130803aeac4f034ca42643f39"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.shapeamerica.org/robots.txt",
+      "snapshotSha256": "88aa70ca04f8310c9c11d76c54cf4732ea2ef9ac3a9036eeafd9c12f5db5961d"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

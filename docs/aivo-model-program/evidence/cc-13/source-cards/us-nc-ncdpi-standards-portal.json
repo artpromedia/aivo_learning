@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-nc-ncdpi-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "North Carolina Department of Public Instruction — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "North Carolina Department of Public Instruction",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "North Carolina Department of Public Instruction / State of North Carolina (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-NC"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.dpi.nc.gov/districts-schools/classroom-resources/academic-standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:04Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.dpi.nc.gov/districts-schools/classroom-resources/office-teaching-and-learning",
+    "contentSha256": "d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e",
+    "contentLength": 180954,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e",
+      "sha256": "d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e"
+    },
+    "etag": "\"1788294535:dtagent10343260715123811lUIV\"",
+    "lastModified": "Tue, 01 Sep 2026 20:28:54 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://www.dpi.nc.gov/districts-schools/classroom-resources/office-teaching-and-learning",
+    "snapshot": {
+      "sha256": "d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e",
+      "retrievedAtUtc": "2026-09-01T22:28:04Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e",
+        "sha256": "d01e68db93187a966490d25d21d6b508e26e8a667b9079999c3e02c6591a870e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.dpi.nc.gov/robots.txt",
+      "snapshotSha256": "d8c9b3bbc32812ae6261cf6e2d621fa9e1beb9c6934f6123e28d390fc313aaae"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-la-ldoe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Louisiana Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Louisiana Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Louisiana Department of Education / State of Louisiana (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-LA"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://doe.louisiana.gov/academics/academic-standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:53Z",
+    "httpStatus": 200,
+    "finalUrl": "https://doe.louisiana.gov/school-system-leaders/academic-strategy/louisiana-student-standards",
+    "contentSha256": "41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127",
+    "contentLength": 183082,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127",
+      "sha256": "41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://doe.louisiana.gov/school-system-leaders/academic-strategy/louisiana-student-standards",
+    "snapshot": {
+      "sha256": "41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127",
+      "retrievedAtUtc": "2026-09-01T22:27:53Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127",
+        "sha256": "41ed212ec5f4a10f864eb4b83d633595f898112faf9a0aea0705c8a2897e9127"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt request returned HTTP 404 (137970 bytes); crawl permissions unverified",
+      "url": "https://doe.louisiana.gov/robots.txt",
+      "snapshotSha256": "c2f6ded54dffa1c78d21b25046fa77197be607b9dd05ad299eba7db94df4788c"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

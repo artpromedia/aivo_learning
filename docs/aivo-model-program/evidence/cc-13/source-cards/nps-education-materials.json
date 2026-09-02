@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "nps-education-materials",
+  "version": "disclaimer-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "National Park Service educational materials — Disclaimer: NPS-created material 'is generally considered in the public domain'; Arrowhead symbol is a registered trademark; some content protected by third-party rights",
+  "authority": {
+    "name": "National Park Service (U.S. Department of the Interior)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) except third-party content; NPS Arrowhead trademark",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.nps.gov/aboutus/disclaimer.htm",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:08Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.nps.gov/aboutus/disclaimer.htm",
+    "contentSha256": "3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4",
+    "contentLength": 38285,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4",
+      "sha256": "3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4"
+    },
+    "mediaType": "text/html;charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "NPS Disclaimer — public domain; commercial republication must reference the original U.S. Government work (17 U.S.C. §403); trademarks excluded",
+    "url": "https://www.nps.gov/aboutus/disclaimer.htm",
+    "snapshot": {
+      "sha256": "3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4",
+      "retrievedAtUtc": "2026-09-01T22:27:08Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4",
+        "sha256": "3f332d17bb0dfb2f48be3825ad5ba4a0b6af2bde2c82e4f37c39e006566aa6a4"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.nps.gov/robots.txt",
+      "snapshotSha256": "7fdf9eb41209068c7a8663b838beb34efcf30f31dd709b1643c724554b4e2a8c"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "NPS teacher lesson plans, photos, maps — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

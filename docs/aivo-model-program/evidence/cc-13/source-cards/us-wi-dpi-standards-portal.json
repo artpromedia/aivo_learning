@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-wi-dpi-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Wisconsin Department of Public Instruction — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Wisconsin Department of Public Instruction",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Wisconsin Department of Public Instruction / State of Wisconsin (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-WI"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://dpi.wi.gov/standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:25Z",
+    "httpStatus": 200,
+    "finalUrl": "https://dpi.wi.gov/standards",
+    "contentSha256": "fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e",
+    "contentLength": 132453,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e",
+      "sha256": "fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e"
+    },
+    "etag": "\"1788298636\"",
+    "lastModified": "Tue, 01 Sep 2026 21:37:16 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://dpi.wi.gov/standards",
+    "snapshot": {
+      "sha256": "fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e",
+      "retrievedAtUtc": "2026-09-01T22:28:25Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e",
+        "sha256": "fc9807111b6574ea945dd9b95b5e509be1b9bfb1c4a2b0542c31e6462089987e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://dpi.wi.gov/robots.txt",
+      "snapshotSha256": "773fb8d35bb9a39d35335ee6db8dc5c912d2aacbfb823152d9c61cd647dd902d"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

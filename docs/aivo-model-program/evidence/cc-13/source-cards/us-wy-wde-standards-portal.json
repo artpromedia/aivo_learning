@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-wy-wde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Wyoming Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Wyoming Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Wyoming Department of Education / State of Wyoming (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-WY"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://edu.wyoming.gov/for-district-leadership/standards-and-assessment/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:25Z",
+    "httpStatus": 200,
+    "finalUrl": "https://edu.wyoming.gov/",
+    "contentSha256": "f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a",
+    "contentLength": 655099,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a",
+      "sha256": "f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:25:15 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '© Wyoming Department of Education. All rights reserved. Site by West Edge . Page load link Go to Top'",
+    "url": "https://edu.wyoming.gov/",
+    "snapshot": {
+      "sha256": "f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a",
+      "retrievedAtUtc": "2026-09-01T22:28:25Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a",
+        "sha256": "f07f6dabf5d4b04c425b82d8f84c938582166f1c78825b25f7b4221a2ce8d56a"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://edu.wyoming.gov/robots.txt",
+      "snapshotSha256": "25071f5b0914bca7e9691c150823e33921fe03b7d921e663c636b1f23d820690"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

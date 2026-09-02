@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-dc-osse-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "DC Office of the State Superintendent of Education — official K-12 academic standards portal (UNRETRIEVED: HTTP 404); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "DC Office of the State Superintendent of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "DC Office of the State Superintendent of Education / State of the District of Columbia (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-DC"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://osse.dc.gov/service/dc-educational-standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:45Z",
+    "httpStatus": 404,
+    "finalUrl": "https://osse.dc.gov/service/dc-educational-standards",
+    "contentSha256": "7a98f3d1ac4dacfb8803191d4d210469778e1017ae09ecd2ccba6bf1de2acdd5",
+    "contentLength": 89694,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/7a98f3d1ac4dacfb8803191d4d210469778e1017ae09ecd2ccba6bf1de2acdd5",
+      "sha256": "7a98f3d1ac4dacfb8803191d4d210469778e1017ae09ecd2ccba6bf1de2acdd5"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:27:46 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-3.0",
+    "name": "DC.gov Terms and Conditions of Use — 'Except for third party content that is copyright protected or for content otherwise noted, content on this site is licensed under a Creative Commons Attribution 3.0 License'; applicability to osse.dc.gov standards doc",
+    "url": "https://dc.gov/page/terms-and-conditions-use",
+    "snapshot": {
+      "sha256": "484a0ac8040c0d9f083bcceac19e03edc7c4aca646ca763ce3233a1e4a7279b7",
+      "retrievedAtUtc": "2026-09-01T22:27:46Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/484a0ac8040c0d9f083bcceac19e03edc7c4aca646ca763ce3233a1e4a7279b7",
+        "sha256": "484a0ac8040c0d9f083bcceac19e03edc7c4aca646ca763ce3233a1e4a7279b7"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt names AI crawlers (bytespider) with their own rules; the operator's intent for model-training retrieval must be reviewed before any crawl",
+      "url": "https://osse.dc.gov/robots.txt",
+      "snapshotSha256": "4cbd7524c776b95e1e7e1b7f2bedeee01048515cd6fe56ec8bc8977eee32fe69"
+    },
+    "attributionText": "Content licensed by the Government of the District of Columbia under CC BY 3.0 (dc.gov Terms and Conditions of Use); item-level applicability to OSSE standards documents to be confirmed"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.attribution_required",
+      "licence.model_training_unclear",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

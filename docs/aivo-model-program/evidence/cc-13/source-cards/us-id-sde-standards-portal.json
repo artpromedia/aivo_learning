@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-id-sde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Idaho State Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Idaho State Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Idaho State Department of Education / State of Idaho (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-ID"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.sde.idaho.gov/academic/standards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:49Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.sde.idaho.gov/about-us/departments/content-and-curriculum/idaho-content-standards/",
+    "contentSha256": "ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f",
+    "contentLength": 180211,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f",
+      "sha256": "ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f"
+    },
+    "lastModified": "Tue, 01 Sep 2026 21:51:45 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://www.sde.idaho.gov/about-us/departments/content-and-curriculum/idaho-content-standards/",
+    "snapshot": {
+      "sha256": "ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f",
+      "retrievedAtUtc": "2026-09-01T22:27:49Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f",
+        "sha256": "ac2c56167f69a53eeeb2ec7797699535474c70162042d610137ea9ed8d73481f"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.sde.idaho.gov/robots.txt",
+      "snapshotSha256": "56275776415dbbe78f0bd819a39a283bb5629ab1044bda6bf035ea5b32338811"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "im-k12-math-first-edition",
+  "version": "2019-2021",
+  "level": "collection",
+  "title": "Illustrative Mathematics IM K–12 Math, FIRST EDITION (© 2019–2021) as published at im.kendallhunt.com — CC BY 4.0 per IM Terms of Use §7.1 (effective May 21, 2026); NOT IM v.360",
+  "authority": {
+    "name": "Illustrative Mathematics (open educational publisher; distributed by Kendall Hunt Publishing)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Illustrative Mathematics (© 2019–2021); IM 6–8 Math base © 2017–2019 Open Up Resources",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://illustrativemathematics.org/terms-of-use/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:59Z",
+    "httpStatus": 200,
+    "finalUrl": "https://illustrativemathematics.org/terms-of-use/",
+    "contentSha256": "c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
+    "contentLength": 413352,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb",
+      "sha256": "c535a0cac3c570e3aa74ef57364c56d9228e2a01e647150f4b31bc1566ff0fbb"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:27:00 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International — IM Terms of Use §7.1: 'The first edition of IM K–12 Math curriculum (© 2019 – 2021) ... is licensed for use under the Creative Commons Attribution 4.0 International License (CC BY 4.0)'",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "snapshot": {
+      "sha256": "6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333",
+      "retrievedAtUtc": "2026-09-01T22:28:41Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333",
+        "sha256": "6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://illustrativemathematics.org/robots.txt",
+      "snapshotSha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f"
+    },
+    "termsEffectiveFrom": "2019-01-01",
+    "attributionText": "IM K–12 Math first edition © 2019–2021 Illustrative Mathematics, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); adapted by AIVO; the Illustrative Mathematics name and logo are not subject to the CC licence"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Illustrative Mathematics®, IM®, IM Certified® and the IM logo (U.S. Reg. Nos. 90021061, 97412460, 88330436, 97412527) are excluded from the CC BY licence — strip all marks from any payload",
+      "scope": "trademarks/logos",
+      "licenceIdentifier": "custom-terms",
+      "status": "excluded"
+    },
+    {
+      "description": "'These materials include public domain images or openly licensed images that are copyrighted by their respective owners. Openly licensed images remain under the terms of their respective licenses.' — image assets carry per-image licences listed in the image attribution section; not yet enumerated",
+      "scope": "embedded images",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

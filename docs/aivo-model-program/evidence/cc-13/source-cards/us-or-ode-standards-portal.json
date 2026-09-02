@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-or-ode-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Oregon Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Oregon Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Oregon Department of Education / State of Oregon (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-OR"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.oregon.gov/ode/educator-resources/standards/Pages/default.aspx",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:10Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.oregon.gov/ode/educator-resources/standards/Pages/default.aspx",
+    "contentSha256": "def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423",
+    "contentLength": 117056,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423",
+      "sha256": "def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:28:11 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://www.oregon.gov/ode/educator-resources/standards/Pages/default.aspx",
+    "snapshot": {
+      "sha256": "def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423",
+      "retrievedAtUtc": "2026-09-01T22:28:10Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423",
+        "sha256": "def0fbbb2405439b47eeab489975faa63623a532607361652089e2c2ce692423"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.oregon.gov/robots.txt",
+      "snapshotSha256": "2ef1edea8e98db2a4acc9dab9163437dde690b60f4ac19954ea6260e62672683"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

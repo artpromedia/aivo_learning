@@ -1,0 +1,23 @@
+{
+ "framework_basis / version_basis": {
+  "FETCHED_PAGE": "stated verbatim-derived on the fetched official page (fetch-log note carries the excerpt)",
+  "CC12_GRAPH_NAME": "frameworkFamilyName from the CC-12 authority graph (registered only; the graph does not assert CCSS adoption)",
+  "NONE": "no official page evidence captured \u2014 UNVERIFIED"
+ },
+ "coverage_state": "CC-12 vocabulary: registered \u2192 source_discovered (an official page with text was retrieved and carded) \u2192 \u2026 ; content_grounded only for us-ccss (vendored)",
+ "rights_blocker": {
+  "UNRETRIEVED_TLS": "TLS verification failed through the egress proxy; no bytes; no card",
+  "UNRETRIEVED_HTTP_<n>": "official page answered a non-2xx status (card carries the response digest)",
+  "UNRETRIEVED_SHELL": "2xx but a bot-challenge / client-rendered shell (<200 characters of text)",
+  "RNE": "rights-not-established: no licence stated on the retrieved page; state copyright; explicit grant required",
+  "CUSTOM": "custom or unresolved licence terms",
+  "TRAINING_PROHIBITED": "licence prohibits model training",
+  "ROBOTS_NO_AI": "robots.txt Content-Signal ai-train=no or site-wide Disallow",
+  "THIRD_PARTY_UNRESOLVED": "embedded national frameworks / third-party items not yet separated",
+  "NONE": "no blocker recorded (never true for a state portal in this wave)"
+ },
+ "national_framework_card_id": "the shared national framework card that would also need a grant for that subject family (ela/math only when the page evidences CCSS)",
+ "grades": "K-12 = US-K12 grade scheme; per-subject grade spans UNVERIFIED",
+ "languages": "en-US; CA adds 'es' because the CDE page lists Spanish-language ELA standards PDFs",
+ "adoption_date": "UNVERIFIED unless the fetched page states an adoption/approval statement (then the statement is repeated verbatim-derived)"
+}

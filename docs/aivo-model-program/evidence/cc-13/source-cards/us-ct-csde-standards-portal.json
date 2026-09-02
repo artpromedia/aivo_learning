@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ct-csde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Connecticut State Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Connecticut State Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Connecticut State Department of Education / State of Connecticut (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-CT"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://portal.ct.gov/sde/ct-core-standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:44Z",
+    "httpStatus": 200,
+    "finalUrl": "https://portal.ct.gov/sde/ct-core-standards",
+    "contentSha256": "070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5",
+    "contentLength": 33883,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5",
+      "sha256": "070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '© 2016 CT.gov | Connecticut's Official State Website'",
+    "url": "https://portal.ct.gov/sde/ct-core-standards",
+    "snapshot": {
+      "sha256": "070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5",
+      "retrievedAtUtc": "2026-09-01T22:27:44Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5",
+        "sha256": "070420192d2d4a973db02fd3d97c9495e90c1f8b4255a70696b3d68580e3dae5"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://portal.ct.gov/robots.txt",
+      "snapshotSha256": "a48b77ecb2303d4483fe619219075211227ad714e7c96b564ede5e6da0754199"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

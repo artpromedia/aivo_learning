@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "im-912-math-first-edition",
+  "version": "2019",
+  "level": "document",
+  "title": "IM 9–12 Math (first edition, © 2019 Illustrative Mathematics) — Algebra 1/Geometry/Algebra 2 teacher materials at im.kendallhunt.com/HS; footer: 'Licensed under the Creative Commons Attribution 4.0 license'",
+  "authority": {
+    "name": "Illustrative Mathematics (open educational publisher; distributed by Kendall Hunt Publishing)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Illustrative Mathematics (© 2019)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://im.kendallhunt.com/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:01Z",
+    "httpStatus": 200,
+    "finalUrl": "https://im.kendallhunt.com/HS/teachers/1/1/1/index.html",
+    "contentSha256": "3228ca0d1558aed6131ef145f4aaf8abddab86a27900783f98a8fe2d4bb4b452",
+    "contentLength": 65447,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/3228ca0d1558aed6131ef145f4aaf8abddab86a27900783f98a8fe2d4bb4b452",
+      "sha256": "3228ca0d1558aed6131ef145f4aaf8abddab86a27900783f98a8fe2d4bb4b452"
+    },
+    "etag": "W/\"3228ca0d1558aed6131ef145f4aaf8ab\"",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "Creative Commons Attribution 4.0 International — page footer: 'Licensed under the Creative Commons Attribution 4.0 license.' The Illustrative Mathematics name and logo are not subject to the Creative Commons license and may not be used without the prior a",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode",
+    "snapshot": {
+      "sha256": "6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333",
+      "retrievedAtUtc": "2026-09-01T22:28:41Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333",
+        "sha256": "6d55b998ed5c54f43426d059a8c549ed58a3321e5463e6a6af1c6b56ab78c333"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "im.kendallhunt.com/robots.txt is a comment-only file (99 bytes); no rules published — crawl intent unverified",
+      "url": "https://im.kendallhunt.com/robots.txt",
+      "snapshotSha256": "2f15987e4606501202b9d337085439339e53a374e3d194847192c12f85ba78f8"
+    },
+    "termsEffectiveFrom": "2019-01-01",
+    "attributionText": "Illustrative Mathematics (© 2019); licensed under CC BY 4.0; IM name and logo excluded"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Illustrative Mathematics®, IM®, IM Certified® and the IM logo (U.S. Reg. Nos. 90021061, 97412460, 88330436, 97412527) are excluded from the CC BY licence — strip all marks from any payload",
+      "scope": "trademarks/logos",
+      "licenceIdentifier": "custom-terms",
+      "status": "excluded"
+    },
+    {
+      "description": "'These materials include public domain images or openly licensed images that are copyrighted by their respective owners. Openly licensed images remain under the terms of their respective licenses.' — image assets carry per-image licences listed in the image attribution section; not yet enumerated",
+      "scope": "embedded images",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "robots.unclear",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "assetUrl": "https://im.kendallhunt.com/HS/teachers/1/1/1/index.html",
+  "parentSourceId": "im-k12-math-first-edition",
+  "parentVersion": "2019-2021"
+}

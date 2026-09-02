@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "csta-k12-cs-standards",
+  "version": "2017-revision-page-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "CSTA K–12 Computer Science Standards — page: free to 'download, print, share, and adapt ... as long as they provide proper attribution, use for non-commercial purposes, and share contributions or derivations under the same license' (BY-NC-SA terms; CC version not stated); NONCOMMERCIAL",
+  "authority": {
+    "name": "Computer Science Teachers Association",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Computer Science Teachers Association (© 2026, All Rights Reserved)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://csteachers.org/k12standards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:14Z",
+    "httpStatus": 200,
+    "finalUrl": "https://csteachers.org/pk12standards/",
+    "contentSha256": "650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48",
+    "contentLength": 291831,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48",
+      "sha256": "650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:25:04 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "CSTA standards page: attribution + non-commercial + share-alike conditions ('Contact [the CSTA standards e-mail named on the page] for other licensing inquiries')",
+    "url": "https://csteachers.org/k12standards/",
+    "snapshot": {
+      "sha256": "650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48",
+      "retrievedAtUtc": "2026-09-01T22:27:14Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48",
+        "sha256": "650b97c3cde72b7e0ef7117ca8586d2f3c635d146844b75fadf5dd81339a2e48"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://csteachers.org/robots.txt",
+      "snapshotSha256": "99df813be5326a385ef8306d459aaf962f2b14f423c18002c7ec27309ac4c1c2"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.share_alike",
+      "licence.trademark_restricted",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

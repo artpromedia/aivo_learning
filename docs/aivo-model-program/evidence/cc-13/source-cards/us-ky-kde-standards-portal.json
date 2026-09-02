@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ky-kde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Kentucky Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Kentucky Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Kentucky Department of Education / State of Kentucky (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-KY"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://kystandards.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:52Z",
+    "httpStatus": 200,
+    "finalUrl": "https://kystandards.org/",
+    "contentSha256": "df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa",
+    "contentLength": 112888,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa",
+      "sha256": "df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:27:52 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '© Copyright | All Rights Reserved | Kentucky Department of Education PRIVACY | SECURITY | DISCLAIMER | ACCESSIBILITY | LANGUAGES Page load link Notice The following grade 5 health standard does not al'",
+    "url": "https://kystandards.org/",
+    "snapshot": {
+      "sha256": "df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa",
+      "retrievedAtUtc": "2026-09-01T22:27:52Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa",
+        "sha256": "df2e1683a67735acf4a2c8265db71929cb78a158121f0cf29d2acb72ee5867fa"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://kystandards.org/robots.txt",
+      "snapshotSha256": "56a009aef042825c03d1155055ee101a6992487244346c1cc522840d3195c6d8"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

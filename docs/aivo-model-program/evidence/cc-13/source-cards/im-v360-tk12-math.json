@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "im-v360-tk12-math",
+  "version": "2024",
+  "level": "collection",
+  "title": "IM® TK–12 Math v.360 (released 2024; hosted at accessim.org) — CC BY-NC 4.0 per IM Terms of Use §7 and the IM curriculum page ('available for anyone to use under a Creative Commons (CC BY-NC) license'); NONCOMMERCIAL — not usable for AIVO commercial model training without a separate grant",
+  "authority": {
+    "name": "Illustrative Mathematics",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Illustrative Mathematics (© 2026, all rights reserved except as licensed)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://illustrativemathematics.org/math-curriculum/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:59Z",
+    "httpStatus": 200,
+    "finalUrl": "https://illustrativemathematics.org/math-curriculum/",
+    "contentSha256": "101359c33950a79ad382dc5c39033f5777956e8aa0b7ca5dadb2ed2ef2c41350",
+    "contentLength": 465617,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/101359c33950a79ad382dc5c39033f5777956e8aa0b7ca5dadb2ed2ef2c41350",
+      "sha256": "101359c33950a79ad382dc5c39033f5777956e8aa0b7ca5dadb2ed2ef2c41350"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:27:00 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-4.0",
+    "name": "Creative Commons Attribution-NonCommercial 4.0 International — IM Terms of Use §7: 'IM v.360 ... is licensed under the Creative Commons Attribution-NonCommercial 4.0 International License (CC BY-NC 4.0). The Creative Commons license governs the IM v.360 c",
+    "url": "https://creativecommons.org/licenses/by-nc/4.0/legalcode",
+    "snapshot": {
+      "sha256": "f4048cdd87e96bb2d08efc2a2dc1a5824a759123959a404edbce3dade336f5fe",
+      "retrievedAtUtc": "2026-09-01T22:28:42Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/f4048cdd87e96bb2d08efc2a2dc1a5824a759123959a404edbce3dade336f5fe",
+        "sha256": "f4048cdd87e96bb2d08efc2a2dc1a5824a759123959a404edbce3dade336f5fe"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://illustrativemathematics.org/robots.txt",
+      "snapshotSha256": "e5c4b84484ee4216e9373be99380320c25dd94805f99f0a805846f087636553f"
+    },
+    "termsEffectiveFrom": "2024-01-01"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "IM trademarks and IM Certified partner content excluded",
+      "scope": "marks / partner editions",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.trademark_restricted",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

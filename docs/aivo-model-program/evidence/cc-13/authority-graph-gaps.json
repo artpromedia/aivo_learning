@@ -1,0 +1,150 @@
+{
+ "generatedAtUtc": "2026-09-01T22:54:35Z",
+ "graphVersion": "cag-f75e67554498d8f4",
+ "note": "Authorities/publishers CC-13 needed that the CC-12 graph does not register. Proposed ids follow the graph's slug convention; nothing here is asserted into the graph.",
+ "gaps": [
+  {
+   "proposedAuthorityId": "us-ngss",
+   "displayName": "Next Generation Science Standards (NGSS Lead States)",
+   "jurisdictionPath": [
+    "US"
+   ],
+   "authorityType": "consortium",
+   "parentAuthorityId": "us-ed",
+   "frameworkFamilyId": "us-ngss",
+   "version": {
+    "edition": "2013-04",
+    "effectiveFrom": "2013-04-01",
+    "evidence": "registered_only — nextgenscience.org unreachable (Imperva challenge); pack matrix SRC-010"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": [
+    "us-ngss-2013"
+   ]
+  },
+  {
+   "proposedAuthorityId": "us-pr-de",
+   "displayName": "Puerto Rico Department of Education (Departamento de Educación)",
+   "jurisdictionPath": [
+    "US",
+    "US-PR"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered — territories are absent from the CC-12 graph, so CC-13 enumerated none"
+   },
+   "languages": [
+    "es-PR",
+    "en-US"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-gu-gdoe",
+   "displayName": "Guam Department of Education",
+   "jurisdictionPath": [
+    "US",
+    "US-GU"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-vi-vide",
+   "displayName": "U.S. Virgin Islands Department of Education",
+   "jurisdictionPath": [
+    "US",
+    "US-VI"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-as-asdoe",
+   "displayName": "American Samoa Department of Education",
+   "jurisdictionPath": [
+    "US",
+    "US-AS"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US",
+    "sm"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-mp-pss",
+   "displayName": "CNMI Public School System",
+   "jurisdictionPath": [
+    "US",
+    "US-MP"
+   ],
+   "authorityType": "territory",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": []
+  },
+  {
+   "proposedAuthorityId": "us-dodea",
+   "displayName": "Department of Defense Education Activity",
+   "jurisdictionPath": [
+    "US"
+   ],
+   "authorityType": "district",
+   "parentAuthorityId": "us-ed",
+   "version": {
+    "edition": "unspecified",
+    "evidence": "not discovered"
+   },
+   "languages": [
+    "en-US"
+   ],
+   "usedByCards": []
+  }
+ ],
+ "publishersNotAuthorities": [
+  "Illustrative Mathematics",
+  "Open Up Resources",
+  "Project Gutenberg Literary Archive Foundation",
+  "CK-12",
+  "Core Knowledge Foundation",
+  "Fishtank Learning",
+  "OpenStax",
+  "PhET",
+  "OpenSciEd",
+  "federal agencies (NASA, NPS, CDC, DOE, NARA, LOC, GPO, NIST, EPA, NOAA, NEH, Census, ED/NCES)",
+  "national associations (CSTA, NCCAS, SHAPE, NCSS, CASEL, Jump$tart, CEE, Advance CTE, NCSHE, WIDA, ACTFL, ISTE)"
+ ]
+}

@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-mt-opi-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Montana Office of Public Instruction — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Montana Office of Public Instruction",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Montana Office of Public Instruction / State of Montana (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-MT"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://opi.mt.gov/Educators/Teaching-Learning/K-12-Content-Standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:57Z",
+    "httpStatus": 200,
+    "finalUrl": "https://opi.mt.gov/Educators/Teaching-Learning/K-12-Content-Standards/",
+    "contentSha256": "2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94",
+    "contentLength": 80544,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-13/retrieval/2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94",
+      "sha256": "2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94"
+    },
+    "etag": "\"b88c7dd62f30dd1:0\"",
+    "lastModified": "Wed, 19 Aug 2026 23:09:51 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement found in the retrieved page text; state-agency works are not federal public domain and no grant exists",
+    "url": "https://opi.mt.gov/Educators/Teaching-Learning/K-12-Content-Standards/",
+    "snapshot": {
+      "sha256": "2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94",
+      "retrievedAtUtc": "2026-09-01T22:27:57Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-13/licence/2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94",
+        "sha256": "2d6d7d6810a7336f23404693bafd906c892224137fd870100c285a6d7b0b2e94"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://opi.mt.gov/robots.txt",
+      "snapshotSha256": "e4dd04f539b4d8c6ccd6e7a46d6aca1577d862abc8c96f708588a32c62f54d87"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:54:34Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}
