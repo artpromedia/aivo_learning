@@ -22,6 +22,7 @@ import {
   CURRICULUM_CROSSWALK_REVIEWED_BANDS,
   CURRICULUM_CROSSWALK_REVIEWER_ROLES,
   CURRICULUM_CROSSWALK_RIGHTS_INDEPENDENCE,
+  isCrosswalkDisputeResolved,
   isLearnerFacingCrosswalk,
   type CurriculumCrosswalkRecord,
 } from "./curriculum-crosswalk.js";
@@ -97,6 +98,7 @@ describe("parity with real curriculum-svc output", () => {
     expect(golden.refusals.map((r) => r.case).sort()).toEqual(
       [
         "differences_unassessed",
+        "dispute_self_concurrence",
         "reviewer_is_generator",
         "reviewer_role_not_authorized",
         "stale_record_reviewed_in_place",
@@ -214,6 +216,37 @@ describe("every learner-facing mapping has human review and exact version eviden
     expect(concurred.reviewerDisagreement).toBe(true); // history is kept
     expect(concurred.learnerFacingEligible).toBe(true);
     expect(curriculumCrosswalkRecordSchema.safeParse({ ...disputed, learnerFacingEligible: true }).success).toBe(false);
+  });
+
+  it("a dispute is resolved only by a DIFFERENT expert: the same reviewer repeating their verdict is refused and a self-concurred band is invalid", () => {
+    const disputed = named("countEquivalentThenDisputed");
+    const concurred = named("countConcurred");
+    // The producer refused the disputing reviewer's second identical review.
+    expect(golden.refusals.find((r) => r.case === "dispute_self_concurrence")!.error).toMatch(
+      /cannot concur with their own verdict/,
+    );
+    // The resolution on record is backed by two DISTINCT reviewers.
+    const [a, b, c] = concurred.reviewEvents;
+    expect(b.reviewer).not.toBe(c.reviewer);
+    expect(b.relationAsserted).toBe(c.relationAsserted);
+    expect(isCrosswalkDisputeResolved(concurred)).toBe(true);
+    // The same events with the third review re-attributed to the disputing
+    // reviewer resolve nothing: the confirmed band is refused.
+    const selfConcurred = { ...concurred, reviewEvents: [a, b, { ...c, reviewer: b.reviewer }] };
+    expect(isCrosswalkDisputeResolved(selfConcurred)).toBe(false);
+    const parsed = curriculumCrosswalkRecordSchema.safeParse(selfConcurred);
+    expect(parsed.success).toBe(false);
+    if (!parsed.success) expect(parsed.error.issues.some((i) => i.path[0] === "confidenceBand")).toBe(true);
+    // A disputed record cannot simply flip its band; a resolved one cannot pretend to be disputed;
+    // reviewerDisagreement must match the events.
+    expect(
+      curriculumCrosswalkRecordSchema.safeParse({ ...disputed, confidenceBand: "reviewed_confirmed", learnerFacingEligible: true }).success,
+    ).toBe(false);
+    expect(
+      curriculumCrosswalkRecordSchema.safeParse({ ...concurred, confidenceBand: "reviewed_disputed", learnerFacingEligible: false }).success,
+    ).toBe(false);
+    expect(curriculumCrosswalkRecordSchema.safeParse({ ...concurred, reviewerDisagreement: false }).success).toBe(false);
+    expect(curriculumCrosswalkRecordSchema.safeParse(concurred).success).toBe(true);
   });
 
   it("abstention is stored and keeps the record a candidate", () => {

@@ -25,6 +25,8 @@ import {
   CURRICULUM_CROSSWALK_SCHEMA_VERSION,
   CURRICULUM_CROSSWALK_STALE_REASON_KINDS,
   CURRICULUM_CROSSWALK_STATUSES,
+  hasCrosswalkDecisiveDisagreement,
+  isCrosswalkDisputeResolved,
   isLearnerFacingCrosswalk,
 } from "./curriculum-crosswalk.js";
 
@@ -222,6 +224,17 @@ export const curriculumCrosswalkRecordSchema = z
         if (last !== null && (last.verdict !== "approve" || last.relationAsserted !== r.relation)) {
           issue("relation", "the relation must equal the last decisive approval");
         }
+        if (last !== null) {
+          // Dispute resolution needs a quorum of DISTINCT reviewers (mirrors
+          // validate_record): one expert repeating themselves resolves nothing.
+          const resolved = isCrosswalkDisputeResolved(r);
+          if ((r.confidenceBand === "reviewed_confirmed" || r.confidenceBand === "reviewed_qualified") && !resolved) {
+            issue("confidenceBand", "a verdict over a recorded disagreement stays reviewed_disputed until a second distinct curriculum expert concurs");
+          }
+          if (r.confidenceBand === "reviewed_disputed" && resolved) {
+            issue("confidenceBand", "reviewed_disputed requires an unresolved decisive disagreement");
+          }
+        }
         if (learnerFacing.has(r.relation)) {
           for (const k of ["sequence", "depth", "terminology", "jurisdictionSpecific"] as const) {
             if (r.differences[k] === null) issue(`differences.${k}`, "a learner-facing relation requires every difference to be assessed");
@@ -241,6 +254,9 @@ export const curriculumCrosswalkRecordSchema = z
     }
     if (r.learnerFacingEligible !== isLearnerFacingCrosswalk(r)) {
       issue("learnerFacingEligible", "learnerFacingEligible must equal reviewed_approved ∧ learner-facing relation ∧ not disputed");
+    }
+    if (r.reviewerDisagreement !== hasCrosswalkDecisiveDisagreement(r.reviewEvents)) {
+      issue("reviewerDisagreement", "reviewerDisagreement must equal 'the decisive events assert more than one verdict/relation'");
     }
     if (r.differences.language.translationVerified && decisive.length === 0) {
       issue("differences.language", "translationVerified requires a review");

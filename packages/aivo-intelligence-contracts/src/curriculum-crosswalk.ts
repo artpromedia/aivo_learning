@@ -16,6 +16,11 @@
  * - a learner-facing mapping is `reviewed_approved`, `equivalent | broader |
  *   narrower`, not `reviewed_disputed`, recorded by a `curriculum_expert`
  *   who is not the candidate generator;
+ * - once two decisive verdicts on a lineage disagree (whoever asserted
+ *   them) the band is `reviewed_disputed` until the prevailing verdict has
+ *   been asserted by `CURRICULUM_CROSSWALK_DISPUTE_RESOLUTION_QUORUM`
+ *   DISTINCT reviewers — one expert can never out-vote a colleague by
+ *   repeating themselves (`isCrosswalkDisputeResolved`);
  * - every record is immutable and content-addressed: `crosswalkId` is the
  *   address of `recordDigest`; a change is a NEW record naming its
  *   predecessor (`supersedesCrosswalkId`); `supersededByCrosswalkId` is
@@ -87,6 +92,13 @@ export type CurriculumCrosswalkReviewVerdict = (typeof CURRICULUM_CROSSWALK_REVI
 
 /** The only role that may record a crosswalk review (`CROSSWALK_REVIEWER_ROLES`). */
 export const CURRICULUM_CROSSWALK_REVIEWER_ROLES = ["curriculum_expert"] as const;
+
+/**
+ * Distinct curriculum experts who must have asserted the SAME verdict and
+ * relation before it prevails over a recorded disagreement
+ * (`crosswalks.DISPUTE_RESOLUTION_QUORUM`).
+ */
+export const CURRICULUM_CROSSWALK_DISPUTE_RESOLUTION_QUORUM = 2 as const;
 
 export const CURRICULUM_CROSSWALK_STALE_REASON_KINDS = [
   "source_edition_superseded",
@@ -260,6 +272,36 @@ export function isLearnerFacingCrosswalk(record: {
   );
 }
 
+/** Decisive (non-abstain) events assert more than one (verdict, relation) pair — whoever asserted them. */
+export function hasCrosswalkDecisiveDisagreement(
+  events: ReadonlyArray<Pick<CurriculumCrosswalkReviewEvent, "verdict" | "relationAsserted">>,
+): boolean {
+  const keys = new Set<string>();
+  for (const e of events) if (e.verdict !== "abstain") keys.add(`${e.verdict}/${e.relationAsserted ?? ""}`);
+  return keys.size > 1;
+}
+
+/**
+ * Mirrors `CrosswalkRecord.dispute_resolved`: true when no decisive
+ * disagreement exists, or the prevailing (last decisive) verdict was asserted
+ * by `CURRICULUM_CROSSWALK_DISPUTE_RESOLUTION_QUORUM` DISTINCT reviewers.
+ * A `reviewed_confirmed` / `reviewed_qualified` band requires it;
+ * `reviewed_disputed` requires its absence.
+ */
+export function isCrosswalkDisputeResolved(record: {
+  reviewEvents: ReadonlyArray<Pick<CurriculumCrosswalkReviewEvent, "reviewer" | "verdict" | "relationAsserted">>;
+}): boolean {
+  const decisive = record.reviewEvents.filter((e) => e.verdict !== "abstain");
+  if (decisive.length === 0 || !hasCrosswalkDecisiveDisagreement(decisive)) return true;
+  const last = decisive[decisive.length - 1];
+  const supporters = new Set(
+    decisive
+      .filter((e) => e.verdict === last.verdict && e.relationAsserted === last.relationAsserted)
+      .map((e) => e.reviewer),
+  );
+  return supporters.size >= CURRICULUM_CROSSWALK_DISPUTE_RESOLUTION_QUORUM;
+}
+
 /**
  * Cross-field invariants of the JSON Schema artifact (draft-07 `allOf`
  * if/then), attached by `json-schema-refinements.ts` so a non-TypeScript
@@ -326,5 +368,17 @@ export const CURRICULUM_CROSSWALK_JSON_SCHEMA_INVARIANTS: readonly Record<string
         confidenceBand: { enum: ["reviewed_confirmed", "reviewed_qualified"] },
       },
     },
+  },
+  {
+    $comment:
+      "Dispute resolution needs a quorum: a reviewed_confirmed/reviewed_qualified band over a recorded disagreement (reviewerDisagreement=true) requires the prevailing verdict to have been asserted by 2 DISTINCT reviewers. JSON Schema cannot count distinct reviewers; this clause carries the necessary condition (at least one dissent + 2 supporters = 3 review events). The full rule is enforced by the producer (validate_record) and the Zod refinement (isCrosswalkDisputeResolved) — a non-TypeScript consumer must apply it before trusting such a band.",
+    if: {
+      properties: {
+        reviewerDisagreement: { const: true },
+        confidenceBand: { enum: ["reviewed_confirmed", "reviewed_qualified"] },
+      },
+      required: ["reviewerDisagreement", "confidenceBand"],
+    },
+    then: { properties: { reviewEvents: { minItems: 3 } } },
   },
 ];

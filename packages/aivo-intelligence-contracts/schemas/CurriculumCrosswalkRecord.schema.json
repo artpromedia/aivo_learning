@@ -846,6 +846,33 @@
               }
             }
           }
+        },
+        {
+          "$comment": "Dispute resolution needs a quorum: a reviewed_confirmed/reviewed_qualified band over a recorded disagreement (reviewerDisagreement=true) requires the prevailing verdict to have been asserted by 2 DISTINCT reviewers. JSON Schema cannot count distinct reviewers; this clause carries the necessary condition (at least one dissent + 2 supporters = 3 review events). The full rule is enforced by the producer (validate_record) and the Zod refinement (isCrosswalkDisputeResolved) — a non-TypeScript consumer must apply it before trusting such a band.",
+          "if": {
+            "properties": {
+              "reviewerDisagreement": {
+                "const": true
+              },
+              "confidenceBand": {
+                "enum": [
+                  "reviewed_confirmed",
+                  "reviewed_qualified"
+                ]
+              }
+            },
+            "required": [
+              "reviewerDisagreement",
+              "confidenceBand"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reviewEvents": {
+                "minItems": 3
+              }
+            }
+          }
         }
       ]
     }

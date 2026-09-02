@@ -51,8 +51,24 @@ def _bundled_raw() -> dict:
 
 # Entity kinds the authoring path can mutate. ``authorityPins`` (CC-12) are
 # the explicit school / district / homeschool-learner authority assignments
-# the resolver honours; the bundled snapshot carries none.
-ENTITY_KINDS = ("districts", "skills", "contentPacks", "misconceptions", "authorityPins")
+# the resolver honours; the bundled snapshot carries none. ``crosswalks``
+# (CC-26) are the APPEND-ONLY, content-addressed crosswalk records
+# (``curriculum_crosswalks``): an upsert of an existing id is a no-op when
+# the content is identical and an error otherwise, and delete is refused —
+# a change is always a new record naming its predecessor.
+ENTITY_KINDS = (
+    "districts",
+    "skills",
+    "contentPacks",
+    "misconceptions",
+    "authorityPins",
+    "crosswalks",
+)
+
+#: Entity kinds whose rows are immutable once written (no in-place update,
+#: no delete). Enforced here for every backend and again by the database
+#: trigger for Postgres.
+IMMUTABLE_KINDS = frozenset({"crosswalks"})
 
 
 class CatalogueStore(Protocol):
@@ -65,6 +81,10 @@ class CatalogueStore(Protocol):
     def delete(self, kind: str, record_id: str) -> bool: ...
 
     def reload(self) -> None: ...
+
+    def crosswalk_records(self) -> list[dict]: ...
+
+    def append_crosswalks(self, records: list[dict]) -> None: ...
 
 
 class _BaseStore:
@@ -79,6 +99,7 @@ class _BaseStore:
             "contentPacks": [],
             "misconceptions": [],
             "authorityPins": [],
+            "crosswalks": [],
         }
         self._cache: Catalogue | None = None
 
@@ -105,9 +126,105 @@ class _BaseStore:
             raise ValueError(f"{kind} record requires a non-empty 'id'")
         return rid
 
+    # -- CC-26 crosswalk records (append-only) --
+    def crosswalk_records(self) -> list[dict]:
+        """Every stored crosswalk record in insertion order (wire shape).
+        The bundled snapshot carries none; the crosswalk domain rebuilds its
+        ledger from these rows on every read."""
+        with self._lock:
+            return copy.deepcopy(list(self._raw.get("crosswalks", [])))
+
+    @staticmethod
+    def _parse_crosswalk(record: dict):
+        """The validated domain record of a row about to be stored. The
+        content address is recomputed (a row can never be stored under an
+        id that is not its content address) and every structural invariant
+        is checked on EVERY backend — the store refuses a candidate dressed
+        as an equivalence exactly as the ledger and the Postgres CHECKs do,
+        so a stored row can never poison the ledger rebuild."""
+        from curriculum_svc.crosswalks import assert_valid, record_from_dict
+
+        return assert_valid(record_from_dict(record))
+
+    @staticmethod
+    def _assert_chain_link(parsed, predecessor_row: dict) -> None:
+        """A successor continues ITS OWN chain: the same lineage (source /
+        target pair) as its predecessor and the next record version — the
+        store twin of the ``curriculum_crosswalks_chain_link`` row trigger.
+        Enforced on every backend so a row written through the store API
+        (an import script, an admin tool) can never poison the ledger
+        rebuild with a cross-lineage successor."""
+        from curriculum_svc.crosswalks import CrosswalkConflictError, record_from_dict
+
+        pred_lineage = predecessor_row.get("lineageId")
+        pred_version = predecessor_row.get("recordVersion")
+        if pred_lineage is None or pred_version is None:
+            pred = record_from_dict(predecessor_row)
+            pred_lineage, pred_version = pred.lineage_id, pred.record_version
+        pid = predecessor_row.get("crosswalkId") or parsed.supersedes_crosswalk_id
+        if pred_lineage != parsed.lineage_id:
+            raise CrosswalkConflictError(
+                f"{parsed.crosswalk_id} does not share {pid}'s lineage "
+                f"({parsed.lineage_id} vs {pred_lineage}); a successor continues its own chain"
+            )
+        if parsed.record_version != int(pred_version) + 1:
+            raise CrosswalkConflictError(
+                f"{parsed.crosswalk_id} (recordVersion {parsed.record_version}) does not "
+                f"continue {pid} (recordVersion {pred_version})"
+            )
+
+    def _apply_append_crosswalks(self, records: list[dict]) -> list[dict]:
+        """Append a batch of crosswalk rows to the raw dict, all-or-nothing.
+        Mirrors the ``curriculum_crosswalks`` constraints for the in-memory
+        backend: a known id with identical content is a no-op, a known id
+        with different content is refused, a predecessor must exist (in the
+        store or earlier in the batch), has at most ONE successor, and that
+        successor continues the predecessor's own chain (same lineage, next
+        record version). Returns the rows actually appended."""
+        from curriculum_svc.crosswalks import CrosswalkConflictError
+
+        items = self._raw["crosswalks"]
+        by_id: dict[str, dict] = {row["crosswalkId"]: row for row in items}
+        successor: dict[str, str] = {
+            row["supersedesCrosswalkId"]: row["crosswalkId"]
+            for row in items
+            if row.get("supersedesCrosswalkId")
+        }
+        staged: list[dict] = []
+        for raw in records:
+            parsed = self._parse_crosswalk(raw)
+            cid, digest = parsed.crosswalk_id, parsed.record_digest
+            existing = by_id.get(cid)
+            if existing is not None:
+                if existing.get("recordDigest") != digest:
+                    raise CrosswalkConflictError(
+                        f"crosswalks records are immutable: {cid} already exists with "
+                        "different content"
+                    )
+                continue
+            pred = parsed.supersedes_crosswalk_id
+            if pred is not None:
+                if pred not in by_id:
+                    raise CrosswalkConflictError(f"{cid} supersedes unknown record {pred}")
+                if pred in successor:
+                    raise CrosswalkConflictError(
+                        f"{pred} is already superseded by {successor[pred]}; "
+                        "review the current record"
+                    )
+                self._assert_chain_link(parsed, by_id[pred])
+                successor[pred] = cid
+            row = {**raw, "crosswalkId": cid, "recordDigest": digest}
+            by_id[cid] = row
+            staged.append(row)
+        items.extend(staged)
+        return staged
+
     # -- mutations on the in-memory raw dict (subclasses persist + invalidate) --
     def _apply_upsert(self, kind: str, record: dict) -> None:
         items = self._raw[kind]
+        if kind in IMMUTABLE_KINDS:
+            self._apply_append_crosswalks([record])
+            return
         rid = self._id_of(kind, record)
         for i, existing in enumerate(items):
             if existing.get("id") == rid:
@@ -116,6 +233,11 @@ class _BaseStore:
         items.append(record)
 
     def _apply_delete(self, kind: str, record_id: str) -> bool:
+        if kind in IMMUTABLE_KINDS:
+            raise ValueError(
+                f"{kind} records are append-only and cannot be deleted; "
+                "supersede them with a new record instead"
+            )
         items = self._raw[kind]
         for i, existing in enumerate(items):
             if existing.get("id") == record_id:
@@ -138,6 +260,13 @@ class InMemoryCatalogueStore(_BaseStore):
         with self._lock:
             self._apply_upsert(kind, record)
             self._invalidate()
+
+    def append_crosswalks(self, records: list[dict]) -> None:
+        """Append a batch of crosswalk rows under ONE lock acquisition with
+        ONE read-model invalidation (a candidate run writes hundreds)."""
+        with self._lock:
+            if self._apply_append_crosswalks(list(records)):
+                self._invalidate()
 
     def delete(self, kind: str, record_id: str) -> bool:
         if kind not in ENTITY_KINDS:
@@ -301,18 +430,40 @@ class PostgresCatalogueStore(_BaseStore):
             for skill in skills:
                 skill["misconceptionIds"] = sorted(misconceptions_by_skill.get(skill["id"], []))
 
+            # CC-26: append-only crosswalk records (migration 0254). The
+            # stored JSON is the wire shape; the ledger re-derives ids and
+            # digests and refuses a row whose content drifted from its id.
+            # A database without the table is refused with the migration
+            # named — never read as "no crosswalks".
+            cur.execute("SELECT to_regclass('curriculum_crosswalks')")
+            present = cur.fetchone()
+            if present is None or present[0] is None:
+                raise RuntimeError(
+                    "table curriculum_crosswalks is missing: apply migration "
+                    "0254_curriculum_crosswalks (packages/db/drizzle, journal entry required) "
+                    "before running curriculum-svc with CURRICULUM_PERSISTENCE=postgres"
+                )
+            cur.execute(
+                "SELECT record FROM curriculum_crosswalks ORDER BY record_version, created_at, crosswalk_id"
+            )
+            crosswalks = [dict(r[0]) for r in cur.fetchall()]
+
             self._raw = {
                 "districts": districts,
                 "skills": skills,
                 "contentPacks": packs,
                 "misconceptions": misconceptions,
                 "authorityPins": authority_pins,
+                "crosswalks": crosswalks,
             }
             self._invalidate()
 
     def upsert(self, kind: str, record: dict) -> None:
         if kind not in ENTITY_KINDS:
             raise ValueError(f"unknown entity kind: {kind}")
+        if kind == "crosswalks":
+            self.append_crosswalks([record])
+            return
         with self._lock, self._connect() as conn, conn.cursor() as cur:
             if kind == "districts":
                 self._upsert_district(cur, record)
@@ -327,9 +478,44 @@ class PostgresCatalogueStore(_BaseStore):
             conn.commit()
         self.reload()
 
+    def append_crosswalks(self, records: list[dict]) -> None:
+        """Append a batch of crosswalk rows in ONE transaction followed by
+        ONE reload (a candidate run between real editions writes hundreds of
+        rows; one transaction + one full-catalogue reload per row would be
+        hundreds of reloads per request). Every row is parsed and validated
+        before the first INSERT; a constraint the database refuses — a
+        second successor of the same predecessor written by a concurrent
+        worker (``curriculum_crosswalks_supersedes_uq``), a duplicate id, a
+        CHECK or an FK — rolls the whole batch back and surfaces as
+        :class:`~curriculum_svc.crosswalks.CrosswalkConflictError` (HTTP
+        409), never as an unhandled driver error."""
+        from curriculum_svc.crosswalks import CrosswalkConflictError
+
+        parsed = [self._parse_crosswalk(r) for r in records]
+        if not parsed:
+            return
+        try:
+            with self._lock, self._connect() as conn, conn.cursor() as cur:
+                for record in parsed:
+                    self._insert_crosswalk(cur, record)
+                conn.commit()
+        except self._psycopg.errors.IntegrityError as exc:
+            constraint = getattr(getattr(exc, "diag", None), "constraint_name", None) or "?"
+            raise CrosswalkConflictError(
+                f"curriculum_crosswalks refused the write (constraint {constraint}): a "
+                "concurrent write already superseded the record or an equivalent row exists; "
+                "re-read the current record"
+            ) from exc
+        self.reload()
+
     def delete(self, kind: str, record_id: str) -> bool:
         if kind not in ENTITY_KINDS:
             raise ValueError(f"unknown entity kind: {kind}")
+        if kind in IMMUTABLE_KINDS:
+            raise ValueError(
+                f"{kind} records are append-only and cannot be deleted; "
+                "supersede them with a new record instead"
+            )
         with self._lock, self._connect() as conn, conn.cursor() as cur:
             if kind == "authorityPins":
                 removed = self._delete_pin(cur, record_id)
@@ -401,6 +587,91 @@ class PostgresCatalogueStore(_BaseStore):
             (scope_type, scope_id, authority_id, effective_from),
         )
         return cur.rowcount > 0
+
+    # -- CC-26 crosswalk records --
+    @staticmethod
+    def _insert_crosswalk(cur, parsed) -> None:
+        """INSERT-only, for one already-validated domain record inside the
+        caller's transaction. An existing id with identical content is a
+        no-op (``ON CONFLICT DO NOTHING``), an existing id with different
+        content is refused before the INSERT, a successor must continue its
+        predecessor's own chain (same lineage, next version — checked here
+        in the same transaction AND by the ``curriculum_crosswalks_chain_link``
+        row trigger), and the table's trigger refuses UPDATE/DELETE anyway."""
+        from psycopg.types.json import Json
+
+        from curriculum_svc.crosswalks import CrosswalkConflictError
+
+        cur.execute(
+            "SELECT record_digest FROM curriculum_crosswalks WHERE crosswalk_id = %s",
+            (parsed.crosswalk_id,),
+        )
+        row = cur.fetchone()
+        if row is not None:
+            if row[0] != parsed.record_digest:
+                raise CrosswalkConflictError(
+                    f"crosswalks records are immutable: {parsed.crosswalk_id} already exists "
+                    "with different content"
+                )
+            return
+        if parsed.supersedes_crosswalk_id is not None:
+            cur.execute(
+                "SELECT lineage_id, record_version FROM curriculum_crosswalks "
+                "WHERE crosswalk_id = %s",
+                (parsed.supersedes_crosswalk_id,),
+            )
+            pred = cur.fetchone()
+            if pred is None:
+                raise CrosswalkConflictError(
+                    f"{parsed.crosswalk_id} supersedes unknown record "
+                    f"{parsed.supersedes_crosswalk_id}"
+                )
+            _BaseStore._assert_chain_link(
+                parsed,
+                {
+                    "crosswalkId": parsed.supersedes_crosswalk_id,
+                    "lineageId": pred[0],
+                    "recordVersion": pred[1],
+                },
+            )
+        review = parsed.review
+        cur.execute(
+            "INSERT INTO curriculum_crosswalks "
+            "(crosswalk_id, lineage_id, record_version, source_authority_id, "
+            "source_authority_version_id, source_standard_id, target_authority_id, "
+            "target_authority_version_id, target_standard_id, relation, status, "
+            "confidence_band, algorithm_version, model_version, generated_by, generated_at, "
+            "reviewer, reviewer_role, reviewed_at, supersedes_crosswalk_id, stale_reason, "
+            "learner_facing_eligible, record, record_digest) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, "
+            "%s, %s, %s, %s, %s, %s) ON CONFLICT (crosswalk_id) DO NOTHING",
+            (
+                parsed.crosswalk_id,
+                parsed.lineage_id,
+                parsed.record_version,
+                parsed.source.authority_id,
+                parsed.source.authority_version_id,
+                parsed.source.standard_id,
+                parsed.target.authority_id,
+                parsed.target.authority_version_id,
+                parsed.target.standard_id,
+                parsed.relation,
+                parsed.status,
+                parsed.confidence_band,
+                parsed.algorithm_version,
+                parsed.model_version,
+                parsed.generated_by,
+                parsed.generated_at_utc,
+                review.reviewer if review else None,
+                review.reviewer_role if review else None,
+                review.reviewed_at_utc if review else None,
+                parsed.supersedes_crosswalk_id,
+                Json(parsed.stale_reason.to_dict()) if parsed.stale_reason else None,
+                parsed.learner_facing_eligible,
+                Json(parsed.to_dict()),
+                parsed.record_digest,
+            ),
+        )
 
     # -- per-entity SQL (psycopg adapts list -> array/jsonb) --
     @staticmethod

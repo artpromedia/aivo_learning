@@ -1,0 +1,441 @@
+{
+ "$comment": "CC-26 alignment audit — inventory of the pre-existing alignment surfaces at base 1118c73 and what each asserts. Nothing here is a coverage or equivalence claim.",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "generatedAtUtc": "2026-09-01T22:58:38Z",
+ "skillGraphs": {
+  "bundledSnapshot": "services/curriculum-svc/src/curriculum_svc/data/skill_graphs.json",
+  "curriculumVersion": "cv-263f9e88052a2d69",
+  "skills": 1538,
+  "contentPacks": 44,
+  "districts": 106,
+  "packsByFrameworkCode": {
+   "UAE-MOE": 2,
+   "AIVO": 16,
+   "UK-NC": 2,
+   "US-CCSS": 22,
+   "NG-NERDC": 2
+  },
+  "packsWithDeclaredAuthorityVersion": 0,
+  "subjects": {
+   "world-languages": 26,
+   "speech": 25,
+   "social-studies": 42,
+   "social": 21,
+   "reading": 39,
+   "ela": 730,
+   "math": 441,
+   "writing": 20,
+   "life": 29,
+   "coding": 19,
+   "executive-function": 14,
+   "art": 16,
+   "music": 21,
+   "geography": 16,
+   "science": 41,
+   "engineering": 18,
+   "physical-education": 20
+  },
+  "nativeGradeBands": {
+   "12": 31,
+   "11": 36,
+   "9": 37,
+   "10": 38,
+   "8": 147,
+   "6": 166,
+   "7": 152,
+   "1": 129,
+   "2": 122,
+   "3": 163,
+   "4": 158,
+   "5": 161,
+   "K": 157,
+   "PRE_K": 21,
+   "ADULT": 2,
+   "Primary-3": 8,
+   "Grade-1": 5,
+   "Year-1": 5
+  },
+  "tsPackage": {
+   "path": "packages/skill-graphs/src/types.ts",
+   "frameworkIds": [
+    "CCSS-Math",
+    "CCSS-ELA",
+    "NGSS",
+    "NGSS-Engineering",
+    "WIDA-ELD",
+    "ISTE",
+    "C3",
+    "NCSS",
+    "NCGE",
+    "CSTA",
+    "CASEL",
+    "ASHA",
+    "NCAS",
+    "SHAPE",
+    "ACTFL",
+    "CEC-LS"
+   ],
+   "subjectIds": [
+    "math",
+    "ela",
+    "writing",
+    "science",
+    "social_studies",
+    "geography",
+    "coding",
+    "speech",
+    "sel",
+    "life_skills",
+    "executive_function",
+    "music",
+    "pe_health",
+    "world_languages",
+    "stem_engineering",
+    "creative_arts"
+   ],
+   "note": "FrameworkRef anchors a skill to a framework CODE; it is not a cross-framework mapping."
+  },
+  "finding": "Skills carry a single framework attribution (pack frameworkCode → family → owner authority) and a `source` provenance string; there is no standard-to-standard relation between authorities anywhere in the catalogue."
+ },
+ "subjectTaxonomy": {
+  "platformSubjects": [
+   "art",
+   "coding",
+   "ela",
+   "engineering",
+   "executive-function",
+   "geography",
+   "life",
+   "math",
+   "music",
+   "physical-education",
+   "reading",
+   "science",
+   "social",
+   "social-studies",
+   "speech",
+   "world-languages",
+   "writing"
+  ],
+  "authorityDeclaredSubjects": {
+   "ae-moe": [
+    "ela",
+    "math"
+   ],
+   "aivo-platform": [
+    "art",
+    "coding",
+    "engineering",
+    "executive-function",
+    "geography",
+    "life",
+    "math",
+    "music",
+    "physical-education",
+    "reading",
+    "science",
+    "social",
+    "social-studies",
+    "speech",
+    "world-languages",
+    "writing"
+   ],
+   "gb-eng-dfe": [
+    "ela",
+    "math"
+   ],
+   "ng-nerdc": [
+    "ela",
+    "math"
+   ],
+   "us-ccss": [
+    "ela",
+    "math"
+   ]
+  },
+  "finding": "Subjects are platform slugs shared across authorities; the authority graph declares which subjects each framework is EVIDENCED to cover (CC-12). Same subject slug does not imply the same construct — crosswalks are per standard."
+ },
+ "gradeSchemes": {
+  "artifact": "services/curriculum-svc/src/curriculum_svc/data/grade_band_schemes.json",
+  "basis": "age-anchored",
+  "mappedSchemes": {
+   "US-K12": [
+    "Pre-K",
+    "Kindergarten",
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5",
+    "Grade 6",
+    "Grade 7",
+    "Grade 8",
+    "Grade 9",
+    "Grade 10",
+    "Grade 11",
+    "Grade 12",
+    "K-12",
+    "Adult"
+   ],
+   "GB-KS": [
+    "Nursery",
+    "Reception",
+    "Year 1",
+    "Year 2",
+    "Year 3",
+    "Year 4",
+    "Year 5",
+    "Year 6",
+    "Year 7",
+    "Year 8",
+    "Year 9",
+    "Year 10",
+    "Year 11",
+    "Year 12",
+    "Year 13",
+    "KS1",
+    "KS2",
+    "KS3",
+    "KS4",
+    "KS5"
+   ],
+   "NG-BASIC": [
+    "Primary 1",
+    "Primary 2",
+    "Primary 3",
+    "Primary 4",
+    "Primary 5",
+    "Primary 6",
+    "JSS 1",
+    "JSS 2",
+    "JSS 3",
+    "SSS 1",
+    "SSS 2",
+    "SSS 3",
+    "Basic 1",
+    "Basic 2",
+    "Basic 3",
+    "Basic 4",
+    "Basic 5",
+    "Basic 6",
+    "Basic 7",
+    "Basic 8",
+    "Basic 9"
+   ],
+   "AE-CYCLE": [
+    "KG1",
+    "KG2",
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5",
+    "Grade 6",
+    "Grade 7",
+    "Grade 8",
+    "Grade 9",
+    "Grade 10",
+    "Grade 11",
+    "Grade 12",
+    "Cycle 1",
+    "Cycle 2",
+    "Cycle 3"
+   ],
+   "KE-GRADES": [
+    "PP1",
+    "PP2",
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5",
+    "Grade 6",
+    "Grade 7",
+    "Grade 8",
+    "Grade 9",
+    "Grade 10",
+    "Grade 11",
+    "Grade 12"
+   ],
+   "ZA-GRADES": [
+    "Grade R",
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5",
+    "Grade 6",
+    "Grade 7",
+    "Grade 8",
+    "Grade 9",
+    "Grade 10",
+    "Grade 11",
+    "Grade 12"
+   ],
+   "AU-YEARS": [
+    "Foundation",
+    "Year 1",
+    "Year 2",
+    "Year 3",
+    "Year 4",
+    "Year 5",
+    "Year 6",
+    "Year 7",
+    "Year 8",
+    "Year 9",
+    "Year 10",
+    "Year 11",
+    "Year 12"
+   ],
+   "NZ-LEVELS": [
+    "Year 1",
+    "Year 2",
+    "Year 3",
+    "Year 4",
+    "Year 5",
+    "Year 6",
+    "Year 7",
+    "Year 8",
+    "Year 9",
+    "Year 10",
+    "Year 11",
+    "Year 12",
+    "Year 13"
+   ],
+   "PH-K12": [
+    "Kindergarten",
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5",
+    "Grade 6",
+    "Grade 7",
+    "Grade 8",
+    "Grade 9",
+    "Grade 10",
+    "Grade 11",
+    "Grade 12"
+   ],
+   "CAN-GRADES": [
+    "Kindergarten",
+    "Grade 1",
+    "Grade 2",
+    "Grade 3",
+    "Grade 4",
+    "Grade 5",
+    "Grade 6",
+    "Grade 7",
+    "Grade 8",
+    "Grade 9",
+    "Grade 10",
+    "Grade 11",
+    "Grade 12"
+   ],
+   "IN-CLASSES": [
+    "LKG",
+    "UKG",
+    "Class 1",
+    "Class 2",
+    "Class 3",
+    "Class 4",
+    "Class 5",
+    "Class 6",
+    "Class 7",
+    "Class 8",
+    "Class 9",
+    "Class 10",
+    "Class 11",
+    "Class 12"
+   ],
+   "IE-CLASSES": [
+    "Junior Infants",
+    "Senior Infants",
+    "First Class",
+    "Second Class",
+    "Third Class",
+    "Fourth Class",
+    "Fifth Class",
+    "Sixth Class",
+    "First Year",
+    "Second Year",
+    "Third Year",
+    "Transition Year",
+    "Fifth Year",
+    "Sixth Year"
+   ]
+  },
+  "unmappedSchemeCodes": [
+   "SG-PRIMARY",
+   "JP-GRADES",
+   "KR-GRADES",
+   "DE-KLASSEN",
+   "FR-NIVEAUX",
+   "BR-ANOS",
+   "MX-GRADOS"
+  ],
+  "finding": "Grade schemes map native labels to the AIVO ladder by typical ENTRY AGE. The module header says it is not a standard-by-standard content alignment; crosswalk records keep both native labels verbatim and carry the age-anchored distance as an explicit `gradePhase` difference, never as equivalence."
+ },
+ "curriculumVersionsAndEditions": {
+  "graphVersion": "cag-f75e67554498d8f4",
+  "authorities": 135,
+  "editions": 132,
+  "editionsWithSupersedesLink": 0,
+  "editionEvidence": {
+   "registered_only": 125,
+   "evidenced": 7
+  },
+  "finding": "Editions are immutable rows with forward `supersedes` links (CC-12); `supersededBy` is derived. A crosswalk pins BOTH edition ids exactly, and an edition change (supersession / expiry / removal) is what stales it."
+ },
+ "alignmentApis": [
+  {
+   "api": "GET /api/curriculum/lookup, /skills/{id}/path",
+   "file": "services/curriculum-svc/src/curriculum_svc/routes/lookup.py",
+   "asserts": "content served by district scope + exact authority resolution; no cross-authority mapping"
+  },
+  {
+   "api": "POST /api/curriculum/validate",
+   "file": "services/curriculum-svc/src/curriculum_svc/validation.py",
+   "asserts": "syllabus topic/standard ↔ approved skills of ONE jurisdiction (exact code match; deterministic token overlap for topics); explicitly never fuzzy for standards; no cross-authority relation"
+  },
+  {
+   "api": "GET /api/curriculum/jurisdictions/*",
+   "file": "services/curriculum-svc/src/curriculum_svc/routes/jurisdictions.py",
+   "asserts": "authority/edition/language/grade pins; coverage ladder with a `crosswalked` provider hook defaulting to 0 (CC-12)"
+  },
+  {
+   "api": "packages/curriculum-sync (engine.ts, diff.ts, impact.ts)",
+   "file": "packages/curriculum-sync/src",
+   "asserts": "source-to-source SYNC diffs and impact counts over one source's own published versions; not a mapping between authorities"
+  },
+  {
+   "api": "packages/db curriculum-alignment.ts (curriculum_sources/versions/assignments)",
+   "file": "packages/db/src/schema/curriculum-alignment.ts",
+   "asserts": "which published version a scope is assigned; no standard-to-standard relation"
+  }
+ ],
+ "coverageAtBase": {
+  "byCoverageState": {
+   "registered": 130,
+   "source_discovered": 0,
+   "reference_ingested": 0,
+   "crosswalked": 0,
+   "content_grounded": 5,
+   "training_eligible": 0,
+   "certified": 0
+  },
+  "note": "crosswalked = 0 everywhere: no crosswalk provider existed"
+ },
+ "gaps": [
+  "No crosswalk record type, no relation vocabulary, no review workflow, no version-impact analysis existed.",
+  "No `curriculum_expert` role exists in identity-svc / @aivo/security Role; the crosswalk review route defines the role it requires and refuses everything else.",
+  "No embedding model is approved for candidate generation; the hook is defined and disabled (HOLD).",
+  "platform-admin has no BFF route to curriculum-svc's new endpoints (only the admin-svc jurisdiction proxy); no console renders the review queue."
+ ],
+ "digests": {
+  "services/curriculum-svc/src/curriculum_svc/data/skill_graphs.json": "sha256:b2b01d4c439d8200bf3624e2caba1814c434203e3ca5b1730d7c06c9d744a034",
+  "services/curriculum-svc/src/curriculum_svc/data/grade_band_schemes.json": "sha256:1fcf1840eb4c3b25331ba69900000eea8803845bc1ba133f495b0bfdae3e826a",
+  "services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json": "sha256:a1ea5529faaa7fe0ef056971993b7ba98df607fce662d838a07f9a73448d4d7c",
+  "packages/skill-graphs/src/types.ts": "sha256:becf85babc2ae24ef7d2065aee9e7b603c53361fbaa8bc758ac2c6af518c6e38"
+ }
+}

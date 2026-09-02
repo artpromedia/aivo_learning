@@ -15,7 +15,9 @@
  *     and not `reviewed_disputed`.
  *   * Rows are IMMUTABLE (append-only trigger): a review, an abstention or a
  *     stale mark is a NEW row naming its predecessor (`supersedesCrosswalkId`,
- *     at most one successor per record). `supersededBy` is derived by readers.
+ *     at most one successor per record). A successor continues its own chain
+ *     (the predecessor's `lineageId`, `recordVersion + 1` — row trigger
+ *     `curriculum_crosswalks_chain_link`). `supersededBy` is derived by readers.
  *   * `crosswalkId` is the content address of `recordDigest`
  *     (`'cw-' || first 32 hex`); the full wire record lives in `record`.
  *   * Rights are separate: `record` may carry source-card decision REFERENCES

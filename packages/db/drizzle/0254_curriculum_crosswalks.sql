@@ -16,8 +16,11 @@
 --     a reviewer whose role is `curriculum_expert`, a reviewer who is NOT
 --     the candidate generator, and a band that is not `reviewed_disputed`;
 --   * every change is a NEW row naming its predecessor
---     (`supersedes_crosswalk_id`, at most one successor per record); the
---     trigger refuses UPDATE / DELETE / TRUNCATE;
+--     (`supersedes_crosswalk_id`, at most one successor per record); a
+--     successor continues ITS OWN chain — the predecessor's `lineage_id`
+--     and `record_version + 1` (row trigger `curriculum_crosswalks_chain_link`,
+--     since a CHECK cannot read another row); the statement trigger
+--     refuses UPDATE / DELETE / TRUNCATE;
 --   * `crosswalk_id` IS the content address (`'cw-' || first 32 hex of the
 --     record digest`) — a row cannot be stored under a foreign id;
 --   * rights are separate: `record` may carry source-card decision
@@ -195,3 +198,44 @@ DROP TRIGGER IF EXISTS "curriculum_crosswalks_no_mutate" ON "curriculum_crosswal
 CREATE TRIGGER "curriculum_crosswalks_no_mutate"
   BEFORE UPDATE OR DELETE OR TRUNCATE ON "curriculum_crosswalks"
   FOR EACH STATEMENT EXECUTE FUNCTION curriculum_crosswalks_no_mutate();
+--> statement-breakpoint
+-- A successor continues ITS OWN chain: the same lineage (source / target
+-- pair) as its predecessor and the next record version. A CHECK cannot
+-- read another row, so this is a BEFORE INSERT row trigger. It raises with
+-- an integrity-constraint SQLSTATE (class 23) and its own constraint name,
+-- so curriculum-svc maps it to the same 409 conflict as the partial unique
+-- index and the FKs. An unknown predecessor is left to the FK.
+CREATE OR REPLACE FUNCTION curriculum_crosswalks_chain_link() RETURNS trigger AS $$
+DECLARE
+  pred RECORD;
+BEGIN
+  IF NEW."supersedes_crosswalk_id" IS NULL THEN
+    RETURN NEW;
+  END IF;
+  SELECT "lineage_id", "record_version" INTO pred
+    FROM "curriculum_crosswalks"
+    WHERE "crosswalk_id" = NEW."supersedes_crosswalk_id";
+  IF NOT FOUND THEN
+    RETURN NEW;
+  END IF;
+  IF pred."lineage_id" <> NEW."lineage_id" THEN
+    RAISE EXCEPTION 'curriculum_crosswalks_chain_link: % (lineage %) cannot supersede % (lineage %) — a successor continues its own chain',
+      NEW."crosswalk_id", NEW."lineage_id", NEW."supersedes_crosswalk_id", pred."lineage_id"
+      USING ERRCODE = 'integrity_constraint_violation',
+            CONSTRAINT = 'curriculum_crosswalks_chain_link';
+  END IF;
+  IF NEW."record_version" <> pred."record_version" + 1 THEN
+    RAISE EXCEPTION 'curriculum_crosswalks_chain_link: % (recordVersion %) does not continue % (recordVersion %)',
+      NEW."crosswalk_id", NEW."record_version", NEW."supersedes_crosswalk_id", pred."record_version"
+      USING ERRCODE = 'integrity_constraint_violation',
+            CONSTRAINT = 'curriculum_crosswalks_chain_link';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+--> statement-breakpoint
+DROP TRIGGER IF EXISTS "curriculum_crosswalks_chain_link" ON "curriculum_crosswalks";
+--> statement-breakpoint
+CREATE TRIGGER "curriculum_crosswalks_chain_link"
+  BEFORE INSERT ON "curriculum_crosswalks"
+  FOR EACH ROW EXECUTE FUNCTION curriculum_crosswalks_chain_link();
