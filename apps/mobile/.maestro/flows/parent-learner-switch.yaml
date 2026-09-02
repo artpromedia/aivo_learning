@@ -88,8 +88,13 @@ tags:
 
 # The IEP surface renders no switcher chips — the learner's name is in the
 # surface's own copy, so the name regex is the honest follow-the-selection
-# assert here.
-- tapOn: "IEP"
+# assert here. Tap the TAB by its stable id: the bare "IEP" text tap
+# full-matched Android's standalone text node, but iOS merges the badge into
+# one accessibility label ("IEP, 1 new") that the regex never matches
+# (run 33624770001 ios-shard2) — and any badge count makes text inherently
+# unstable on both platforms.
+- tapOn:
+    id: "nav-tab-iep-review"
 - extendedWaitUntil:
     visible: ".*${MAESTRO_LEARNER_B_NAME}.*"
     timeout: 30000
