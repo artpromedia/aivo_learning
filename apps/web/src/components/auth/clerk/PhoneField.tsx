@@ -83,7 +83,7 @@ export function PhoneField({
           disabled={disabled}
           aria-label={label}
           aria-invalid={error || undefined}
-          className="w-full border-none bg-transparent text-[15px] text-ink outline-none placeholder:text-muted-faint"
+          className="w-full border-none bg-transparent text-[15px] text-ink outline-none placeholder:text-muted"
         />
       </div>
     </div>

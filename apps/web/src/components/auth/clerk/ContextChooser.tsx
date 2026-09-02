@@ -183,7 +183,7 @@ export function ContextChooser({
         </div>
       )}
 
-      <p className="mt-5 text-center text-[13px] text-muted-faint">{t("grantNote")}</p>
+      <p className="mt-5 text-center text-[13px] text-muted">{t("grantNote")}</p>
     </>
   );
 }

@@ -39,13 +39,13 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(function Inp
         containerClassName,
       )}
     >
-      {leftIcon && <span className="flex text-muted-faint">{leftIcon}</span>}
+      {leftIcon && <span className="flex text-muted">{leftIcon}</span>}
       <input
         ref={ref}
         aria-invalid={state === "error" || undefined}
         className={cn(
           "flex-1 bg-transparent border-none outline-none text-[15px] text-ink",
-          "placeholder:text-muted-faint",
+          "placeholder:text-muted",
           className,
         )}
         {...rest}

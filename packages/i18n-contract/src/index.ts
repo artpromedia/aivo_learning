@@ -1048,6 +1048,12 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // Verified identical after translation (platform-admin settings tab): the German and
   // French words for webhooks are the English loanword.
   "Webhooks",
+  // Apple's brand (marketing.appDownload.appStoreShort): App Store is not localized —
+  // Apple's own storefront branding is identical across every supported locale.
+  "App Store",
+  // ICU-only template (marketing.pricing.household.exampleMixed): placeholders plus a
+  // plus sign, no translatable words.
+  "{planA} + {planB}",
 ];
 
 /* ============================================================================

@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 314 | 244 | 667 |
+| apps/web | 314 | 244 | 666 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
 | apps/mobile | 82 (82 registered) | — | 305 |
-| **Repo** | **381 + 82 screens** | **268** | **1497** |
+| **Repo** | **381 + 82 screens** | **268** | **1496** |
 
 ## apps/web
 
@@ -253,7 +253,7 @@ this contract — drift means an unreviewed surface shipped.
 | `/platform/learner-profile` | public | — |
 | `/platform/teams` | public | — |
 | `/platform/tour` | public | — |
-| `/pricing` | public | getHouseholdBillingCatalog (service → services/billing-svc) |
+| `/pricing` | public | — |
 | `/privacy` | public | — |
 | `/profile-review/[learnerId]` | staff | — |
 | `/providers/me/services` | staff | — |

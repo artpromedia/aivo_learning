@@ -15,7 +15,7 @@ export async function AuthAdultLearnerToggle({ active }: { active: "adult" | "le
       <Link
         href="/signin"
         aria-current={active === "adult" ? "page" : undefined}
-        className={cn(seg, active === "adult" ? "bg-primary text-white shadow-sm" : "text-muted")}
+        className={cn(seg, active === "adult" ? "bg-primary text-white shadow-sm" : "text-muted-strong")}
       >
         <User className="size-[17px]" aria-hidden />
         {t("adult")}
@@ -23,7 +23,7 @@ export async function AuthAdultLearnerToggle({ active }: { active: "adult" | "le
       <Link
         href="/signin/learner"
         aria-current={active === "learner" ? "page" : undefined}
-        className={cn(seg, active === "learner" ? "bg-primary text-white shadow-sm" : "text-muted")}
+        className={cn(seg, active === "learner" ? "bg-primary text-white shadow-sm" : "text-muted-strong")}
       >
         <Baby className="size-[17px]" aria-hidden />
         {t("learner")}

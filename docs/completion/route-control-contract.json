@@ -6,7 +6,7 @@
       "web": {
         "routes": 314,
         "apis": 244,
-        "controls": 667
+        "controls": 666
       },
       "platform-admin": {
         "routes": 53,
@@ -28,7 +28,7 @@
       "routes": 381,
       "apis": 268,
       "screens": 82,
-      "controls": 1497
+      "controls": 1496
     }
   },
   "apps": {
@@ -5471,15 +5471,7 @@
           "route": "/pricing",
           "file": "apps/web/src/app/(marketing)/pricing/page.tsx",
           "persona": "public",
-          "controls": [
-            {
-              "name": "getHouseholdBillingCatalog",
-              "wire": "service",
-              "store": "services/billing-svc",
-              "path": "/api/billing/plans",
-              "auditWired": null
-            }
-          ]
+          "controls": []
         },
         {
           "route": "/privacy",
