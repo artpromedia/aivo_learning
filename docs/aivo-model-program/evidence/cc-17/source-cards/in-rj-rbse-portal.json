@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-rj-rbse-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "Board of Secondary Education, Rajasthan — rajeduboard.rajasthan.gov.in (FrontPage frameset: top.htm / contents.htm / main.asp / footer.htm); footer '© Board of Secondary Education, Rajasthan'; no terms/copyright policy page located; robots.txt disallows admin/login/uploads paths only",
+  "authority": {
+    "name": "Board of Secondary Education, Rajasthan (RBSE)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Board of Secondary Education, Rajasthan, Ajmer (Government of Rajasthan)",
+  "jurisdictionPath": [
+    "IN",
+    "IN-RJ"
+  ],
+  "language": "hi-IN",
+  "additionalLanguages": [
+    "en-IN"
+  ],
+  "sourceUrl": "https://rajeduboard.rajasthan.gov.in/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:47:40Z",
+    "httpStatus": 200,
+    "finalUrl": "https://rajeduboard.rajasthan.gov.in/",
+    "contentSha256": "0f52eedbb44c0c770f3df8f7d27ce182f9fb79d4615a88f0a0062e51ca1a8cc6",
+    "contentLength": 1893,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-rj-rbse-home",
+      "sha256": "0f52eedbb44c0c770f3df8f7d27ce182f9fb79d4615a88f0a0062e51ca1a8cc6"
+    },
+    "etag": "\"e47e323b19a1d11:0\"",
+    "lastModified": "Thu, 28 Apr 2016 06:43:10 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Footer copyright line only ('© Board of Secondary Education, Rajasthan'); no licence or terms",
+    "url": "https://rajeduboard.rajasthan.gov.in/footer.htm",
+    "snapshot": {
+      "sha256": "be45acbf3ab928079d660adc01a8a883bc521cb2171f417b4e37a5041982be33",
+      "retrievedAtUtc": "2026-09-02T00:01:53Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-rj-rbse-footer",
+        "sha256": "be45acbf3ab928079d660adc01a8a883bc521cb2171f417b4e37a5041982be33"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://rajeduboard.rajasthan.gov.in/robots.txt",
+      "snapshotSha256": "ab48e9685133c234580e277d47b1269ecf5e5f56cd03c97e949ffc87494d3fc1",
+      "note": "robots.txt (HTTP 200): 'Disallow: /admin/ /login/ /dashboard/ /search/ /temp/ /test/ /staging/ /uploads/ /rootUpload/' — syllabus pages under /anudeshika-etc/ not disallowed; NOTE the disallowed /uploads/ path may host syllabus PDFs (unverified)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "footer.htm names an officer and telephone numbers (organisational contact data; not copied into this bundle)"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Old papers / model questions (books/books.htm) are exam materials — excluded",
+      "status": "excluded",
+      "scope": "books/books.htm"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "sg-moe-primary-science-syllabus-2023",
+  "version": "2023-cohort-updated-2026-01",
+  "level": "document",
+  "parentSourceId": "sg-moe-primary-syllabuses-2026",
+  "parentVersion": "page-updated-2026-08-14",
+  "title": "MOE 'Science Teaching & Learning Syllabus — Primary Three to Six, Standard / Foundation — Implementation starting with 2023 Primary Three Cohort — Updated Jan 2026' (87 pages, 1,006,566 bytes, redirected to files.app.optical.gov.sg): '©2022 Curriculum Planning and Development Division. This publication is not for sale. Permission is granted to reproduce this publication in its entirely for personal or non-commercial educational use only. All other rights reserved.'",
+  "authority": {
+    "name": "Singapore Ministry of Education (MOE)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Government of Singapore — Ministry of Education, Curriculum Planning and Development Division",
+  "jurisdictionPath": [
+    "SG"
+  ],
+  "language": "en-SG",
+  "sourceUrl": "https://www.moe.gov.sg/primary/curriculum/syllabus",
+  "assetUrl": "https://cms.moe.gov.sg/assets/ba3562d3-5b31-4459-8693-45cde7b97273/Primary%20Science%20Syllabus%202023.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:09:21Z",
+    "httpStatus": 200,
+    "finalUrl": "https://files.app.optical.gov.sg/moe/production/assets/ba3562d3-5b31-4459-8693-45cde7b97273.pdf",
+    "contentSha256": "0556023ceb55fe80de75ae044011b8c77ea7ea494a1873d2b224a9b2b8083ab0",
+    "contentLength": 1006566,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/sg-moe-cms-primary-science-2023",
+      "sha256": "0556023ceb55fe80de75ae044011b8c77ea7ea494a1873d2b224a9b2b8083ab0"
+    },
+    "etag": "\"942b5908005ecbc60078a20f59dbb0ae\"",
+    "lastModified": "Thu, 09 Apr 2026 15:22:09 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "In-document notice: '©2022 Curriculum Planning and Development Division. This publication is not for sale. Permission is granted to reproduce this publication in its entirely for personal or non-commercial educational use only. All other rights reserved.'",
+    "url": "https://cms.moe.gov.sg/assets/ba3562d3-5b31-4459-8693-45cde7b97273/Primary%20Science%20Syllabus%202023.pdf",
+    "snapshot": {
+      "sha256": "0556023ceb55fe80de75ae044011b8c77ea7ea494a1873d2b224a9b2b8083ab0",
+      "retrievedAtUtc": "2026-09-02T00:09:21Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/sg-moe-cms-primary-science-2023",
+        "sha256": "0556023ceb55fe80de75ae044011b8c77ea7ea494a1873d2b224a9b2b8083ab0"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.moe.gov.sg/robots.txt",
+      "snapshotSha256": "2c86b340ab0b585edb08e79cc106dd2ef5b5d1ada9fbbc977c415a777e86484c",
+      "note": "robots.txt (HTTP 200): 'User-Agent: * / Allow: /' — crawling allowed; no API terms; the Terms of Use govern reuse; PDF carries Microsoft sensitivity label 'Official (Open)'"
+    },
+    "termsEffectiveFrom": "2023-01-01"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "Acknowledgement pages name MOE officers (organisational context)"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "privacy.personal_data_possible"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

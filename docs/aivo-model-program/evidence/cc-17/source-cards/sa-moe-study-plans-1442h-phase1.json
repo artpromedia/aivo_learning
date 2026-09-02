@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "sa-moe-study-plans-1442h-phase1",
+  "version": "1442H-S2-phase1",
+  "level": "document",
+  "parentSourceId": "sa-moe-portal-ar",
+  "parentVersion": "2026-09-01",
+  "title": "الخطط الدراسية المطوّرة للمرحلتين الابتدائية والمتوسطة (المرحلة الأولى) — مدارس التعليم العام ومدارس تحفيظ القرآن الكريم (التعليم عن بُعد) للفصل الدراسي الثاني 1442هـ — مركز تطوير المناهج، وزارة التعليم (PDF, 6 pages, PowerPoint-authored 2021-01-18, Last-Modified 2021-03-01; no in-document copyright notice)",
+  "authority": {
+    "name": "Saudi Arabia Ministry of Education (وزارة التعليم)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Saudi Arabia Ministry of Education (Kingdom of Saudi Arabia)",
+  "jurisdictionPath": [
+    "SA"
+  ],
+  "language": "ar-SA",
+  "sourceUrl": "https://www.moe.gov.sa/ar/Pages/default.aspx",
+  "assetUrl": "https://www.moe.gov.sa/ar/education/generaleducation/Documents/GeneralPlanQur.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:03:32Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.moe.gov.sa/ar/education/generaleducation/Documents/GeneralPlanQur.pdf",
+    "contentSha256": "e170b661bae2b653d8c93bee88245dfa0e08ea5934be2a5c25a54cdc7926f6dc",
+    "contentLength": 413997,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/sa-moe-general-plan-pdf",
+      "sha256": "e170b661bae2b653d8c93bee88245dfa0e08ea5934be2a5c25a54cdc7926f6dc"
+    },
+    "etag": "\"{E01FDC15-2EBB-40BE-AC1B-41FD44EA0B3B},2\"",
+    "lastModified": "Mon, 01 Mar 2021 07:25:43 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "شروط وأحكام بوابة وزارة التعليم: المواد المنشورة 'تتعلق بالمجال العلمي وغير هادفة للربح'؛ 'أي استخدام عام أو تفاعلي داخل البوابة لا يضمن للمستخدم أي حقوق أو تراخيص أو أي امتيازات من أي نوع'؛ اللغة العربية هي اللغة الأساسية والترجمة غير معتمدة لتفسير أي خل",
+    "url": "https://www.moe.gov.sa/ar/aboutus/Portal/Pages/TermsandConditions.aspx",
+    "snapshot": {
+      "sha256": "06a54e18586471275b2c712c4fb9137c00e06b8673a9447ea1a47578e65a00ea",
+      "retrievedAtUtc": "2026-09-01T23:54:55Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/sa-moe-ar-terms",
+        "sha256": "06a54e18586471275b2c712c4fb9137c00e06b8673a9447ea1a47578e65a00ea"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.moe.gov.sa/robots.txt",
+      "snapshotSha256": "48b840bcfc37da92a1fa6771faaeb4f9daf478638c2b324e75649d1e6d0a9cd8",
+      "note": "robots.txt (HTTP 200) does not disallow /ar/education/generaleducation/Documents/"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,95 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-up-upmsp-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "UP Board (UPMSP) portal — upmsp.edu.in; no terms/copyright page located; robots.txt (HTTP 200) carries Cloudflare Content-Signal 'search=yes,ai-train=no,use=reference' and 'User-agent: ClaudeBot / Disallow: /' (also GPTBot, CCBot, Google-Extended, ...)",
+  "authority": {
+    "name": "Uttar Pradesh Madhyamik Shiksha Parishad (UP Board)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Uttar Pradesh Madhyamik Shiksha Parishad, Prayagraj (Government of Uttar Pradesh)",
+  "jurisdictionPath": [
+    "IN",
+    "IN-UP"
+  ],
+  "language": "hi-IN",
+  "additionalLanguages": [
+    "en-IN"
+  ],
+  "sourceUrl": "https://upmsp.edu.in/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:45:52Z",
+    "httpStatus": 200,
+    "finalUrl": "https://upmsp.edu.in/",
+    "contentSha256": "0538df6b6458d926590201718238d63fd740cfebb85419098e6e6e96cb6afee4",
+    "contentLength": 142350,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-up-upmsp-home",
+      "sha256": "0538df6b6458d926590201718238d63fd740cfebb85419098e6e6e96cb6afee4"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms located; AI training expressly reserved via robots Content-Signal ai-train=no",
+    "url": "https://upmsp.edu.in/robots.txt",
+    "snapshot": {
+      "sha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "retrievedAtUtc": "2026-09-01T23:45:54Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-up-upmsp-robots",
+        "sha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "prohibited",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://upmsp.edu.in/robots.txt",
+      "snapshotSha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "note": "robots.txt (HTTP 200) carries Cloudflare Content-Signal 'search=yes,ai-train=no,use=reference' and 'User-agent: ClaudeBot / Disallow: /' (also GPTBot, CCBot, Google-Extended, ...)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Examination results, scrutiny results and question papers are exam/personal-data materials — excluded",
+      "status": "excluded",
+      "scope": "Downloads/*Result*"
+    },
+    {
+      "description": "UP Board follows NCERT textbooks (price list 'NCERT_and_Non_NCERT_Books_price_list.pdf') — NCERT terms apply to textbook content",
+      "status": "excluded",
+      "scope": "textbooks",
+      "licenceIdentifier": "custom-terms"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_prohibited",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

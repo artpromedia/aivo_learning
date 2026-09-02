@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-gj-gseb-portal",
+  "version": "2025",
+  "level": "collection",
+  "title": "Gujarat Secondary and Higher Secondary Education Board — gseb.org (results front page) and website.gseb.org (main site; footer 'Copyright ©2025 All rights reserved by GSHSEB Powered By : GIPL'); no terms/copyright policy page located; robots.txt HTTP 404; textbooks are published by the Gujarat State School Textbook Board (separate body, not retrieved)",
+  "authority": {
+    "name": "Gujarat Secondary and Higher Secondary Education Board (GSHSEB)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Gujarat Secondary and Higher Secondary Education Board",
+  "jurisdictionPath": [
+    "IN",
+    "IN-GJ"
+  ],
+  "language": "gu-IN",
+  "additionalLanguages": [
+    "en-IN",
+    "hi-IN"
+  ],
+  "sourceUrl": "https://website.gseb.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:01:57Z",
+    "httpStatus": 200,
+    "finalUrl": "https://website.gseb.org/",
+    "contentSha256": "9b35038935e9f51d8bb65259b2019f9bafcc2baa58aea09c55dfe0c3e8f01aef",
+    "contentLength": 37965,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-gj-gseb-website",
+      "sha256": "9b35038935e9f51d8bb65259b2019f9bafcc2baa58aea09c55dfe0c3e8f01aef"
+    },
+    "etag": "\"3d9596e815dd1:0\"",
+    "lastModified": "Fri, 17 Jul 2026 12:34:18 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Footer notice 'Copyright ©2025 All rights reserved by GSHSEB' — all rights reserved, no permission granted",
+    "url": "https://website.gseb.org/",
+    "snapshot": {
+      "sha256": "9b35038935e9f51d8bb65259b2019f9bafcc2baa58aea09c55dfe0c3e8f01aef",
+      "retrievedAtUtc": "2026-09-02T00:01:57Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-gj-gseb-website",
+        "sha256": "9b35038935e9f51d8bb65259b2019f9bafcc2baa58aea09c55dfe0c3e8f01aef"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.gseb.org/robots.txt",
+      "snapshotSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "note": "robots.txt HTTP 404 (empty response); no API terms located"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Board results, GUJCET registrations and question papers are personal-data / exam materials — excluded",
+      "status": "excluded",
+      "scope": "Result/*, GUJCET"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

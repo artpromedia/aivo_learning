@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ph-deped-lrmds-learning-portal",
+  "version": "2026",
+  "level": "collection",
+  "title": "DepEd Learning Resource Management and Development System (LRMDS) 'DepEd Learning Portal' (lrmds.deped.gov.ph) — Terms and Conditions page reproduces the Creative Commons Attribution-NonCommercial-ShareAlike deed text ('NonCommercial — You may not use the material for commercial purposes. ShareAlike — ...'); licence version number and canonical CC link NOT stated on the page; footer 'Department of Education, Republic of the Philippines 2026'",
+  "authority": {
+    "name": "Department of Education, Republic of the Philippines (DepEd)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Department of Education (and contributing authors/partners per resource)",
+  "jurisdictionPath": [
+    "PH"
+  ],
+  "language": "en-PH",
+  "additionalLanguages": [
+    "fil"
+  ],
+  "sourceUrl": "https://lrmds.deped.gov.ph/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:48:19Z",
+    "httpStatus": 200,
+    "finalUrl": "https://lrmds.deped.gov.ph/",
+    "contentSha256": "a408fcf8134d104b7c1dd493efd2d79f0e1b674dfcae336d4a9a88894b617c0b",
+    "contentLength": 78357,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/ph-deped-lrmds",
+      "sha256": "a408fcf8134d104b7c1dd493efd2d79f0e1b674dfcae336d4a9a88894b617c0b"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "LRMDS Terms and Conditions: CC BY-NC-SA deed wording (Attribution; NonCommercial — 'You may not use the material for commercial purposes'; ShareAlike) without a stated version or link — treated as custom noncommercial share-alike terms",
+    "url": "https://lrmds.deped.gov.ph/terms",
+    "snapshot": {
+      "sha256": "856b7c0ab6248f6c5baee74d8d09c38da802a7bb3e3682b8f080500cd6ded6df",
+      "retrievedAtUtc": "2026-09-01T23:55:45Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/ph-deped-lrmds-terms",
+        "sha256": "856b7c0ab6248f6c5baee74d8d09c38da802a7bb3e3682b8f080500cd6ded6df"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://lrmds.deped.gov.ph/robots.txt",
+      "snapshotSha256": "7c55f46de40de31de6cd1ddebe7663ace5183933647b3600c2a328c135299b13",
+      "note": "robots.txt (HTTP 200): 'User-agent: *' with no Disallow lines; resource downloads require registration/login for some items"
+    },
+    "attributionText": "Attribution per the LRMDS terms (credit, link to the licence, indicate changes) — exact form to be confirmed with DepEd"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "Registered-user accounts; resources may name teacher-authors"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Resources contributed by partners (publishers, NGOs, regional offices) may carry their own notices — not enumerated",
+      "status": "unresolved",
+      "scope": "all resources"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.share_alike",
+      "licence.trademark_unclear",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

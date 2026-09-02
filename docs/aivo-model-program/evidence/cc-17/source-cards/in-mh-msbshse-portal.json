@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-mh-msbshse-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "Maharashtra State Board of Secondary and Higher Secondary Education — mahahsscboard.in (/mr and /en) is a SvelteKit application shell (1,040 bytes; no legible content or terms); robots.txt allows all",
+  "authority": {
+    "name": "Maharashtra State Board of Secondary and Higher Secondary Education",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Maharashtra State Board of Secondary and Higher Secondary Education",
+  "jurisdictionPath": [
+    "IN",
+    "IN-MH"
+  ],
+  "language": "mr-IN",
+  "additionalLanguages": [
+    "en-IN",
+    "hi-IN"
+  ],
+  "sourceUrl": "https://mahahsscboard.in/mr",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:44:11Z",
+    "httpStatus": 200,
+    "finalUrl": "https://mahahsscboard.in/mr",
+    "contentSha256": "51d4894904495b5a1dcb9e08072d16d1a100f3b91a37b63a0bc4843c091fb9f1",
+    "contentLength": 1040,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-mh-msbshse-home",
+      "sha256": "51d4894904495b5a1dcb9e08072d16d1a100f3b91a37b63a0bc4843c091fb9f1"
+    },
+    "etag": "\"18h4awq\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms located (JavaScript application shell)",
+    "url": "https://mahahsscboard.in/mr",
+    "snapshot": {
+      "sha256": "51d4894904495b5a1dcb9e08072d16d1a100f3b91a37b63a0bc4843c091fb9f1",
+      "retrievedAtUtc": "2026-09-01T23:44:11Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-mh-msbshse-home",
+        "sha256": "51d4894904495b5a1dcb9e08072d16d1a100f3b91a37b63a0bc4843c091fb9f1"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://mahahsscboard.in/robots.txt",
+      "snapshotSha256": "90d24bc3bf698ac1e173739502298ccca72adf1f564fab05f484b8c48d1cadd2",
+      "note": "robots.txt (HTTP 200): 'User-agent: * / Disallow:' — nothing disallowed"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "SSC/HSC examination papers are exam materials — excluded",
+      "status": "excluded",
+      "scope": "examinations"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

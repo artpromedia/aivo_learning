@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-kl-scert-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "SCERT Kerala — scert.kerala.gov.in (WordPress; footer '© 2017 Copyright ©2018, Website Maintained by C-Dit'; no terms/copyright policy page located; robots.txt allows all); Kerala Curriculum Framework 2023 page not retrievable (connection reset)",
+  "authority": {
+    "name": "State Council of Educational Research and Training (SCERT) Kerala",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "State Council of Educational Research and Training, Kerala (Government of Kerala)",
+  "jurisdictionPath": [
+    "IN",
+    "IN-KL"
+  ],
+  "language": "ml-IN",
+  "additionalLanguages": [
+    "en-IN"
+  ],
+  "sourceUrl": "https://scert.kerala.gov.in/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:45:36Z",
+    "httpStatus": 200,
+    "finalUrl": "https://scert.kerala.gov.in/",
+    "contentSha256": "60eede2d2f3593ddff74206f3143212983c8e54d31ed844ee9d5f9ddf0c98cd1",
+    "contentLength": 154982,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-kl-scert-home",
+      "sha256": "60eede2d2f3593ddff74206f3143212983c8e54d31ed844ee9d5f9ddf0c98cd1"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms located; footer copyright line only",
+    "url": "https://scert.kerala.gov.in/",
+    "snapshot": {
+      "sha256": "60eede2d2f3593ddff74206f3143212983c8e54d31ed844ee9d5f9ddf0c98cd1",
+      "retrievedAtUtc": "2026-09-01T23:45:36Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-kl-scert-home",
+        "sha256": "60eede2d2f3593ddff74206f3143212983c8e54d31ed844ee9d5f9ddf0c98cd1"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://scert.kerala.gov.in/robots.txt",
+      "snapshotSha256": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95",
+      "note": "robots.txt (HTTP 200): 'User-agent: * / Allow: /'"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Question pools (Std X 2017) and model examinations are exam materials — excluded",
+      "status": "excluded",
+      "scope": "question-pool-std-x-2017"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

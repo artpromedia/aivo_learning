@@ -1,0 +1,393 @@
+{
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "mission": "CC-17",
+ "generatedAtUtc": "2026-09-02T00:50:00Z",
+ "cardCount": 44,
+ "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+ "cliValidation": {
+  "command": "python ml/scripts/source_cards.py --json validate --strict docs/aivo-model-program/evidence/cc-17/source-cards/",
+  "summary": {
+   "failed": 0,
+   "ok": 44
+  },
+  "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json"
+ },
+ "fileDigests": {
+  "docs/aivo-model-program/evidence/cc-17/authority-graph-gaps.json": "sha256:f98ab77e23024f8c3fe0a6f59a60c772e1c331c84ad2a13f69dce094b6e52464",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/ae-du-khda.md": "sha256:21b80eae1763bc02f5fec63642d50b96add6533673f7eaca37c3d915c552bd9f",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/ae-moe.md": "sha256:0fd83c0ee43127612d408cc1e88c7b98d59419be10bc8dc6ffa77a72443ac2d8",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/in-cbse.md": "sha256:6341ed5875269ef0aee6bcc02320cefe2499196db4985835e70fe45347d2bb66",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/in-cisce.md": "sha256:a89a572d34d7e6c28ec86d2672ea211d25413a93f8abd442d79bf50179c03cb8",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/in-mh-balbharati.md": "sha256:e4d30091d05cf082bed385b749b5ee792152f724c1b2665a44daa89af67e320e",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/in-ncert.md": "sha256:638b51023d02af0d8bd5e634dcc48704325656cab5ba0479aa0a8c6a60032b30",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/ph-deped.md": "sha256:5cd6356d50e4dc14958713cbf8fc051f78a19043ff6a0fea9514e7e87fec7db5",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/qa-moehe.md": "sha256:8bc8ab355274a826be73a6052bd26b6123e2f48a172cf5290f5af9111fa7006a",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/sa-etec.md": "sha256:8b40892a69e9b1aed617931e7f8cda933eedd4df1317d618cbebc1f92b64e3a0",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/sa-moe.md": "sha256:7899fe212ab7ca7a95561b6e8bbb6a82c25fadd303a94d5b18126dcae4d21332",
+  "docs/aivo-model-program/evidence/cc-17/authority-outreach/sg-moe.md": "sha256:1c50ee113f94c1f111d0abe16fba588d54e77fbd12cc415045f88e0384f9ace9",
+  "docs/aivo-model-program/evidence/cc-17/cli-validate-strict.json": "sha256:7bdbf611b5858abd35bd0b46aef6e8ca0683349496d9acd45bbeeb035e000ee6",
+  "docs/aivo-model-program/evidence/cc-17/eval-leads.json": "sha256:4cc7523432ee9f85edd15fec7e61823e334df4fdba8fcab7bdf602dc93abe926",
+  "docs/aivo-model-program/evidence/cc-17/gcc-in-sg-ph-authority-coverage.csv": "sha256:a177f7b3871c9d28ceb837625735f912bf591dc93684714da4ce4a1bf22afabf",
+  "docs/aivo-model-program/evidence/cc-17/gcc-in-sg-ph-authority-coverage.legend.json": "sha256:7b0e6d4513ce8ea111e900a7684c453a0211707416ec59225851f33cf7b2e927",
+  "docs/aivo-model-program/evidence/cc-17/recommended-acquisition-plan.json": "sha256:60b9964dd52295fdc5bece35d2afb215d1b3c115917ca8d0246cd9d520badf47",
+  "docs/aivo-model-program/evidence/cc-17/retrieval-log.json": "sha256:24924bf48b138a53a2120a6a8d5e444b4aed3e1a54f63f1d0bad327aae10139e",
+  "docs/aivo-model-program/evidence/cc-17/rights-blockers.json": "sha256:dacece962941573a1fd108b1be653bb8f87a18b3c76a0fdf99c2df885f030c1d",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/ae-ad-adek-portal.json": "sha256:a16b2e0c7e82010d46a03a1d485a02c868a37dbd76b2903c9d4f930d8f0cf573",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/ae-moe-portal-ar.json": "sha256:c13cd401215343ed9734256e8817e58c86a95e1b7aa8d3b63e6eb8629e49093b",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/ae-moe-portal-en.json": "sha256:6135dcbdb09b65d38e9b48f7048b0bbd1856699fca19d52b59a6bf3701f35719",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/ae-sh-spea-portal.json": "sha256:016944d80509234cfc27ba6e884f25950168b84d8944bbb5c55ae5dde0364663",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/ae-tdra-u-ae-portal.json": "sha256:2f4f32a792889965e6434eda35aab919b7e8e5fa7e71c28408352b364e5593cd",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-cbse-academic-curriculum-2025-26.json": "sha256:6649b076c9e2dc72cbf79fb24f72899fb65d3a3810f495b6c5064f55a242b6f7",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-cbse-academic-curriculum-2026-27.json": "sha256:4f9959fe61864fb9943da64558745a1d3502d4075f7d01ff2487126421f6cd2d",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-cbse-ctai-curriculum-classes-3-8-2026-27.json": "sha256:1896d2872e05d030d16263a85698636604544f05d9c526e4536bc89533bef459",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-cbse-portal.json": "sha256:d9283ce46b693fb09598c5c5b8244719be4ccf111676f603dc61162c6f1bda6d",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-cisce-portal.json": "sha256:730743c189abb3096ece629ad2387cf196aaed79ab8066a2fef5a14b5513c5ef",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-diksha-platform.json": "sha256:ac2ff6f6adf01c5b937703d3a5c59e691d887cedc62de729f019e18fe0131470",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-dl-doe-portal.json": "sha256:fc5b91befb5ece0a02e6df7afadd0e5911fb3688fef4521a1f4d213c4795b794",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-gj-gseb-portal.json": "sha256:decd8eef7a887e694335848283ecae295360d12ce12de3ad3bf9ee2b90ec4bf4",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-kl-kite-samagra-portal.json": "sha256:65c5f9bec1460f7e6ef013b9a0adb5bbf7c33d079537867e19feb3c5ed3d4eea",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-kl-scert-portal.json": "sha256:b68c3b1d09a79f9386849618cae7a50fc911dbd01606141708ab2110794bba04",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-kl-scert-textbooks-2024.json": "sha256:e99bcaab3ca2e68af18e2132aa53bd8731a8f4809d30b928e57e472279c850e7",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-mh-balbharati-content-licensing-policy-2020.json": "sha256:3adb77a65a6b18cfbaaf40cc678c6ff4fb1d87e7de1b229fb777ecd61e4fe9a8",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-mh-balbharati-portal.json": "sha256:c37180b2a887104ba427f39d8ddcbf67684ca67ce65e30f84d8a83eeddf4983a",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-mh-msbshse-portal.json": "sha256:35edca3a36edccd3a9083c429aba78826cb75297c24548f1169c02cbde864350",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-ncert-class10-ganit-hi-reprint-2026-27.json": "sha256:69708cef2a7d6f12a5cd54be4b94341b9020a824f30c1471778b791d0e4e6884",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-ncert-class10-mathematics-en-reprint-2026-27.json": "sha256:f864b0e0ca2b133bc4cf3fbab214f3e2531220bbe57b801430994723c35607c3",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-ncert-portal.json": "sha256:e48a6ec9813e7cc51087b6ef0a34e4cfae1622f984132a70fe3c1d1b4b890d79",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-ncert-textbooks-2026-27.json": "sha256:18c6caec8001ee2f729e8bdd966d2f7237762dfabef4fda6d4a3cd42993d1720",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-rj-rbse-portal.json": "sha256:a4c7f7754a917db9b7651db6591b018e437cc1383d5948ec2bd1bb58e69fa71b",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-rj-rbse-syllabus-2027.json": "sha256:f588b68824178b76d08259cd58165212e92cc6a722147888e745ee3eb8c784d8",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-up-upmsp-portal.json": "sha256:37b885b073e907f0838f6b660f21c11a89e12f1ce12e563a9c42282499edca8f",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-up-upmsp-syllabus-2026-27.json": "sha256:47081f026cfce74e3d60594d986b0f6f0b1dbdff4853b0b84d6369fd94bbe9e6",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/in-up-upmsp-syllabus-class11-general-foundation-2026-27.json": "sha256:ec8c7e1698ac76ef1bada849a6a9c5c89e633b5f95ddbb7490f068a4f91458a1",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/ph-deped-k-to-12-basic-education-curriculum.json": "sha256:2ba2e219d4af6d56f4f39830bfe1521329728cde8c30a6798dd7eecfd5ce6fff",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/ph-deped-lrmds-learning-portal.json": "sha256:c312b20c7caa4522aa05ab5dbfbfe660ec5a99e81789c103e3bd8fa7f8520217",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/ph-deped-matatag-curriculum.json": "sha256:c90e4ede309809b3bb70a59f051f155ec171ca075df81b4758682cfacaa1be71",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/ph-deped-portal.json": "sha256:f760e16e36e937bb2b8bd6376777301d414c93cc5c10d18109af24a1bb697fb9",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/qa-npc-open-data-platform-licence.json": "sha256:c5bf2b5c34e8dfe1271c4dcfa703f0594d67a489bc34624c078a386714ece55f",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sa-moe-portal-ar.json": "sha256:e5c885cf5193804b62d63f3f40f2e0425521879768f0401f2e7604318d6b13d4",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sa-moe-portal-en.json": "sha256:735935b6ea3c59027637e47ef65940d9f99a0937943c8c197917ecbbb19dd790",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sa-moe-study-plans-1442h-phase1.json": "sha256:27023ce11327c075b1906f686c6c0763a0079c7e1271bbdcf338ed5d668def74",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sg-govtech-open-data-licence-v1.json": "sha256:b857e6a0b11d15858042527b5d4b2db3bfb057d75b86a4a0f58940f86d48f189",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-a-level-syllabuses-2026.json": "sha256:67fd06d6b5d1b8a0930ac25a7488534c8171c3ddc4bf2e58959a012071af918c",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-portal.json": "sha256:5a02cad5b3977ffbdef448bcfc913cd640876478cf5d2fbfb801487f22f2f42c",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-primary-mother-tongue-languages.json": "sha256:f07c0ce3e51161a7ec0458c2c2e6aed0823626e966a3e16c65adb6873493c866",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-primary-science-syllabus-2023.json": "sha256:a4cca87aa41ab69d2deb505c9ddfa5c682c4060bb0c7f794120d7db3fce2cac0",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-primary-syllabuses-2026.json": "sha256:8a5f12a8e118425a8577234c372bb6ce623c8089729541b5241707433ae59d98",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sg-moe-secondary-courses-2026.json": "sha256:5e9019802400f02c71b1b3f41eb5b07449ce2af315e330a32a4bf1742daf90e2",
+  "docs/aivo-model-program/evidence/cc-17/source-cards/sg-seab-portal.json": "sha256:d4ee0de8cfdc11c0a66a43e9ad97608fdec82c70874759c6856628a78c9c1ad9",
+  "docs/aivo-model-program/evidence/cc-17/verification.md": "sha256:554f7587f22c6cafd936526cc81fc7c7fd319e08832c7c2823e916b7114ef19b"
+ },
+ "cardDigests": {
+  "ae-ad-adek-portal": {
+   "cardDigest": "sha256:3a5cb5738cfe27db9601cb6a4235babf3e2f0d31b4ca61de886c39f9adf50e42",
+   "evidenceDigest": "sha256:7b88866ad5285ee1feaccd0b7aa6b6f4541603730569dc258b7dd49a4e2bbbb4",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "ae-moe-portal-ar": {
+   "cardDigest": "sha256:3e4d92f8a9fdb3c6a5b2ef2ed7c3409d090b6969886a9076fbd294942dea3da3",
+   "evidenceDigest": "sha256:1f361f63d31db4424ccb1eac7ac9523f16e5aef28cc5135bf51ea8313eb9af60",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "ae-moe-portal-en": {
+   "cardDigest": "sha256:38b50ce7aab5a2cbc89bc1eb2778955f6c38ffaad41672a82dcc1476adbeb151",
+   "evidenceDigest": "sha256:0bc5c05b554d702bcf428b166c52ddef0e3a4b623429aad82e401c4dcccee0de",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "ae-sh-spea-portal": {
+   "cardDigest": "sha256:ac6d60e8bcd35de8b3859ce9a5cdfb827901a620ebf6837032286861b47c6ab4",
+   "evidenceDigest": "sha256:e5d8e3f10b116ff3b1580656c1e91b3e813a394b76ce5e5295d42054446fb0c9",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "ae-tdra-u-ae-portal": {
+   "cardDigest": "sha256:6e375908855dc462da159c87c206bcb17247457cc04b8a7ce064298df0558e01",
+   "evidenceDigest": "sha256:942b57aba57188808186f46f5cb154351a9f35e409cfa78da2b9b3c4c1c5cd14",
+   "suggestion": "REJECTED"
+  },
+  "in-cbse-academic-curriculum-2025-26": {
+   "cardDigest": "sha256:f9bafc5612772d67425015cbee10047b27da3dcd3f7a07f6ca611d2003dd93cc",
+   "evidenceDigest": "sha256:60f0f7927538397d729df958eb30f461f6feaeacaee387b5616015159d1c9f66",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-cbse-academic-curriculum-2026-27": {
+   "cardDigest": "sha256:96c0b26beb9dcadd606eb36a7a406f5f67e60523689d0d3e8e43e14a6c220bc2",
+   "evidenceDigest": "sha256:8459e31c7903000789870660e2715a08ac55de22112964cc6b8b5d736648bfe8",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-cbse-ctai-curriculum-classes-3-8-2026-27": {
+   "cardDigest": "sha256:38a440fe074393e51b0388ebb3b3c7b1d8ad6568832b54b0f065e33acd3924f1",
+   "evidenceDigest": "sha256:632d1bba8a3e10eb33cc82947d6ce5b587a8323a8e2736f8681a14b4c7b46858",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-cbse-portal": {
+   "cardDigest": "sha256:39b3ecb47933108ef8c77fa79e35d7c444e5011ca44411f402020386a1a8a78b",
+   "evidenceDigest": "sha256:ea4aa5422bd4d2ced26175d288e2edc3012e10f1e001488945bfa04322ac72f8",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-cisce-portal": {
+   "cardDigest": "sha256:5297693eb037c7ad8c8d895aa5c0bec4819e155684a5d5fa750f496175a4702e",
+   "evidenceDigest": "sha256:c46e79891f3e008acd68fe0ed14617930b0ff79e46c3e3147d2af601b5e3362b",
+   "suggestion": "REJECTED"
+  },
+  "in-diksha-platform": {
+   "cardDigest": "sha256:53a94580dd0fcd4533abb6f94b3bf550cd18df7c6b153ae33ae3cd8dc0fcc24f",
+   "evidenceDigest": "sha256:22f2374600b74aae2c929d15e4f9d63b491352e6bf7a27bdfd7621e75c3a13c5",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-dl-doe-portal": {
+   "cardDigest": "sha256:ec9b463b5b407699b0824f012eb921306b40d4cd64c8ef3370b387cf24bf84d8",
+   "evidenceDigest": "sha256:7aed12cdb209a5a7453fb7b4f6288db079ea1a89d390594865bc1b9f4b4baba1",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-gj-gseb-portal": {
+   "cardDigest": "sha256:7a135aa5320410bc0f59e2e94310b51a82cac2f0d541896bb3005fe67e04410b",
+   "evidenceDigest": "sha256:775fc237d74b47fd024be89e72f2a69c89f6e405ae5e88e1a551cde547ca029d",
+   "suggestion": "REJECTED"
+  },
+  "in-kl-kite-samagra-portal": {
+   "cardDigest": "sha256:d3a0393c1da0e6f136d849c4b52603a98f48a9e4b925484b8e1fcb4f0bfc8427",
+   "evidenceDigest": "sha256:91ef197a17aaa6337a979001a63b6c1725ec0ac8ad4a0d389c7a1f83f16122b9",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-kl-scert-portal": {
+   "cardDigest": "sha256:2d66f67dfb7382743bcf1bbf63c00bb98a1183f376ba089648cd652954203850",
+   "evidenceDigest": "sha256:a0f718a08aa516218fed1182c62de162872a58f5aa699f4fc629c9627743edec",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-kl-scert-textbooks-2024": {
+   "cardDigest": "sha256:ef5bea0da66f434cc959c030602c7851817a749119cfd530e7df1e7976d52259",
+   "evidenceDigest": "sha256:a4fbba2e6600dc63d0c3c855451a03652bacab367d931f50fa1cbf49be3739e9",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-mh-balbharati-content-licensing-policy-2020": {
+   "cardDigest": "sha256:ca3bbd73fdb762160c3e777148fa596b6dea2006cda19ab769f382a6684794b5",
+   "evidenceDigest": "sha256:300bd773b78c748e636d7e887a2572e99a4301647dfb64200f9a5959df289590",
+   "suggestion": "REJECTED"
+  },
+  "in-mh-balbharati-portal": {
+   "cardDigest": "sha256:d296ecc60bc64f8725d5f8a21d7ffb53cdf0d205e73e61c8d6a8701f3fb77890",
+   "evidenceDigest": "sha256:5407047ace1b6250b38118228ca44f78f6eac8336dacdfb67e0f2b424fe6d8b9",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-mh-msbshse-portal": {
+   "cardDigest": "sha256:84c833289d143a5e27995c253b7dc83321efffe71a23407311c9b439f0285315",
+   "evidenceDigest": "sha256:45ab1a7f07c88fea638fdbfff6ed2f3ecde647b8f3436c6e2c8388e08d43ea90",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-ncert-class10-ganit-hi-reprint-2026-27": {
+   "cardDigest": "sha256:c18efa8bade1bcf2a2e6a3cdde4b31a1e520766daed62f7f3143ba985df463fd",
+   "evidenceDigest": "sha256:8b7c3d222a343a23722d1e09add1f6d7cbd8336236b424c5f0c66911c8b5bd15",
+   "suggestion": "REJECTED"
+  },
+  "in-ncert-class10-mathematics-en-reprint-2026-27": {
+   "cardDigest": "sha256:2a98ea049aca1edbaeef1ba6938546e6595c69be46373466da153084f70ed0bc",
+   "evidenceDigest": "sha256:53c1b336cb1a2d1bd0a680bf9636131e63e05f2da2464bad37f47d2832c02827",
+   "suggestion": "REJECTED"
+  },
+  "in-ncert-portal": {
+   "cardDigest": "sha256:0bb6925006a36a21690d60d6081301d65152e919a8d308ea74d9b8592a6f5831",
+   "evidenceDigest": "sha256:6da63b2a828a023669ced7d9511bbb545a4568235135eb8fea74b11973053a5c",
+   "suggestion": "REJECTED"
+  },
+  "in-ncert-textbooks-2026-27": {
+   "cardDigest": "sha256:9f215c2c7a7ea3433bf5c8f39943a3a7c2f75002b7d27b3241af4e17ea0497d6",
+   "evidenceDigest": "sha256:e844fce30f0476288aed32a063e1b797170aeb63991bf3ab4c7a379f35c97295",
+   "suggestion": "REJECTED"
+  },
+  "in-rj-rbse-portal": {
+   "cardDigest": "sha256:68540bd7118fe8314e0ea9a26661c4b9e1f0b9d459235d2c31c89f41a086bc53",
+   "evidenceDigest": "sha256:96135506c8f130f8e0c1a72dd7f41e435582bd7f9673780b2248f98de9e1f6f4",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-rj-rbse-syllabus-2027": {
+   "cardDigest": "sha256:14a103846d6a58892cf24be412eadf4c8c4d47e32b6bc650814961f95c3c3b04",
+   "evidenceDigest": "sha256:d14af5eef4258f958cf18e0c5acb406b347c4f2d62a6b56dc67be5c00cc394f9",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "in-up-upmsp-portal": {
+   "cardDigest": "sha256:ae4dad8992c474f463a97a4ee834fdb9b28a28e20f6f84bf91ae25414409eede",
+   "evidenceDigest": "sha256:eb3986ec415aec3761925c9b7d532f0298fb61bcc76fc98ac09968e5eb17adf9",
+   "suggestion": "REJECTED"
+  },
+  "in-up-upmsp-syllabus-2026-27": {
+   "cardDigest": "sha256:0e63e52da03eabf3d48181503e8043537c863a74d1f7acf51e504e106e5a9d98",
+   "evidenceDigest": "sha256:6e4e1d5b8c633672ecb59d2853c81675e4f57ad4f8a3d5991defd2dc8c83f6cb",
+   "suggestion": "REJECTED"
+  },
+  "in-up-upmsp-syllabus-class11-general-foundation-2026-27": {
+   "cardDigest": "sha256:0bc263f780b43a2ee98f03409b012ad9286a747adeb575f86f587244af68c392",
+   "evidenceDigest": "sha256:35db3992c7cb762d1151539f300b3389c59a010dd3f8268452ad6722de38d4a4",
+   "suggestion": "REJECTED"
+  },
+  "ph-deped-k-to-12-basic-education-curriculum": {
+   "cardDigest": "sha256:1ae495764f263d52b282f5e013afa46d01d970daf819b61f5e2cc386f4a570df",
+   "evidenceDigest": "sha256:3f48db4881e846a2d6b3244396411cbc36f9d1393db0847430b2e73a4d48702c",
+   "suggestion": "REJECTED"
+  },
+  "ph-deped-lrmds-learning-portal": {
+   "cardDigest": "sha256:2c1bdb1a672c992455f1a569f5b00e11fac5ef82a6f89b2d1f8d6a454a08e9f0",
+   "evidenceDigest": "sha256:92c274073611ec0dedf0d0b316083f15124e93d06b8772f6dffeed507126b121",
+   "suggestion": "REJECTED"
+  },
+  "ph-deped-matatag-curriculum": {
+   "cardDigest": "sha256:cff9c28c867c17cd6ddc985289091d87fbe0eedaf2a32de9cef75f94376c949e",
+   "evidenceDigest": "sha256:3f48db4881e846a2d6b3244396411cbc36f9d1393db0847430b2e73a4d48702c",
+   "suggestion": "REJECTED"
+  },
+  "ph-deped-portal": {
+   "cardDigest": "sha256:d4fb7725e363764b312aa62e53003e32dd1343463e89152fccf4b5d2ff41891d",
+   "evidenceDigest": "sha256:3f48db4881e846a2d6b3244396411cbc36f9d1393db0847430b2e73a4d48702c",
+   "suggestion": "REJECTED"
+  },
+  "qa-npc-open-data-platform-licence": {
+   "cardDigest": "sha256:fbeaf5527a3c7ae1bda9a323ddfa405753fe35aa06e42a35480bf99fd2d50b06",
+   "evidenceDigest": "sha256:d36c5e71424ba9df7d34bae82bf9492d7ceb31ce77164fff5e2c73996679fe75",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "sa-moe-portal-ar": {
+   "cardDigest": "sha256:1cd94d4a05778d3fb36175cceb5a9bb1242f3c5658908bb08e6eadd94332cabe",
+   "evidenceDigest": "sha256:a9d601072ecd569ef747cad72e679a634cec8c6217119378dbc88b00f9fc700f",
+   "suggestion": "REJECTED"
+  },
+  "sa-moe-portal-en": {
+   "cardDigest": "sha256:77831627e4debe0df37f2ced14f1879586f4505b88b39184274d8291f3c28f33",
+   "evidenceDigest": "sha256:18e200b5d4a1e382617a380ad2d7e2da7be1feb6a2052dd4b834db6a681c1f8a",
+   "suggestion": "REJECTED"
+  },
+  "sa-moe-study-plans-1442h-phase1": {
+   "cardDigest": "sha256:bfcb032127bf873151ce2af9c3e68f6be22b34fe36db9f03316da85a83969ff7",
+   "evidenceDigest": "sha256:de17b72159c3ae5a572f79e17b30b63bae147403f6fb56bd47ab2394bae30d63",
+   "suggestion": "REJECTED"
+  },
+  "sg-govtech-open-data-licence-v1": {
+   "cardDigest": "sha256:a599fc6c2f9bcd1e58b45c8cfe05c0d68bad88aec8b44da577c49cadb62da139",
+   "evidenceDigest": "sha256:fce20930c661f509a2f74824c908123b337151192c96662c576cc79784b3fb82",
+   "suggestion": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "sg-moe-a-level-syllabuses-2026": {
+   "cardDigest": "sha256:b7349a58d6289ba69b7942b8778158506e1e0fca0d0a02d02b80bf438d441e58",
+   "evidenceDigest": "sha256:3ced482490183ba9015fcbaa6b41f4b9602667a0f96f52cacd0e91c65a8b79cd",
+   "suggestion": "REJECTED"
+  },
+  "sg-moe-portal": {
+   "cardDigest": "sha256:2883331c745f1a86f1c66f35d6bc7bb9a57e351d91905cc856afbd3dd558beb5",
+   "evidenceDigest": "sha256:909f558f5c36a9ae0d65ef08b012084f7b2e1d324af942da6a2baa825d17df03",
+   "suggestion": "REJECTED"
+  },
+  "sg-moe-primary-mother-tongue-languages": {
+   "cardDigest": "sha256:70722d3b2f6622dd57f2192f98f903150e8c1cbea4b789b1b5c2e61bab07fc61",
+   "evidenceDigest": "sha256:8c5c1ecee059f94df90da5d7b7feb5757e6eea284bf2165b3d1e2b9942b239ba",
+   "suggestion": "REJECTED"
+  },
+  "sg-moe-primary-science-syllabus-2023": {
+   "cardDigest": "sha256:e4b28950b405f3b49bc93c353292dc9108b6159852fac2744d8f69f3783cb2a2",
+   "evidenceDigest": "sha256:0e9ac9f61a32aaf3bbcfb3644bc183287c0cb82aea2b81a5dd661e1c0c4b8395",
+   "suggestion": "REJECTED"
+  },
+  "sg-moe-primary-syllabuses-2026": {
+   "cardDigest": "sha256:f407801461a83052e346961dc0fef1d60ad21a3d0009f1438c50eadd3f7d0244",
+   "evidenceDigest": "sha256:c1a61355373417fb9c5e974ca61781f906abc614a334070b546658761a979e23",
+   "suggestion": "REJECTED"
+  },
+  "sg-moe-secondary-courses-2026": {
+   "cardDigest": "sha256:ebe3d080261db2966c460f469cddf9f667f5f213a4c5bf1c0c22f94b3df55d63",
+   "evidenceDigest": "sha256:fc4bc3bda678eb69da1e19ce8c0bb065c5f2e5f32caf6befbd1d9ccdb51df1ab",
+   "suggestion": "REJECTED"
+  },
+  "sg-seab-portal": {
+   "cardDigest": "sha256:1e78ed0c63bf3c2540c3b8758fda9653bddbcdcb8450a441260a53ce89d1fa65",
+   "evidenceDigest": "sha256:0e4277512ef172eab26bd4808dfc7703e3b8409f7add3ad7e4f86423bde9c41e",
+   "suggestion": "REJECTED"
+  }
+ },
+ "retrievedContentDigests": {
+  "ae-moe-en-home": "c6f5e9257bec6f113b125c51c874016ccad889ce0c28966f57d585121ff8a893",
+  "ae-adek-robots": "cce0df2225e8d10e394850c8d213f0e58b9ffce8f0e1f6ef08311bab0be3e118",
+  "ae-spea-home": "527dd8868d981068c81b750459899d7f082616ce22bdcf3ac95daf36959bffae",
+  "sa-moe-ar-home": "d467d2fc6718f6e5a12561994f9d4b6f9a892ee9abb7c980c8bee20d25702369",
+  "sa-moe-robots": "48b840bcfc37da92a1fa6771faaeb4f9daf478638c2b324e75649d1e6d0a9cd8",
+  "qa-opendata-home": "21e665bb19608638ea9a24f51df5b2c2f0249343a92724e418f7b466332d7ae9",
+  "in-ncert-home": "84f4a062cd3a54f7326ac0020a24eade79d8fa8c2417f95435cb683f3a20dce6",
+  "in-ncert-textbook": "895ce006fe49f64927fc4a7f30d1c90088b112e3b30ac9f4dd8d5ff3e2374eec",
+  "in-cbse-home": "5d35d8b622dc5cf752c60f030c2c03b427037e478712b624d89c16de0c4d748b",
+  "in-cbse-academic-home": "3efee8e6e664430bd35e32ce8823e6824301f8803b797947d532a1dffef042ed",
+  "in-cbse-academic-curriculum-2026": "67d3197d1b57e05d531b8412418768326553be6dc6a7f3a269e0f031a4bac3fc",
+  "in-cisce-robots": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+  "in-diksha-home": "18384d4aa0c66064e95b443e26d3f9d110cecb08728678ae5eec8bdde680b01a",
+  "in-diksha-terms": "628385d298701545ddd192c72f6a778354895bd3632413de7cdc70b52ecddad4",
+  "in-diksha-robots": "e233e45951a1b376907e901d42a34ee46b14390fcc1c17c2fc1f5f635a971942",
+  "in-godl": "1033c94c7ddde91ee542ee2e734f70531ab3ae0f42f0a5ffb798dce1bdadfcc5",
+  "in-mh-msbshse-home": "51d4894904495b5a1dcb9e08072d16d1a100f3b91a37b63a0bc4843c091fb9f1",
+  "in-mh-msbshse-robots": "90d24bc3bf698ac1e173739502298ccca72adf1f564fab05f484b8c48d1cadd2",
+  "in-mh-balbharati-home": "e1646ffd1b58d78c3f5b9287cce9230b26d5dc4000da215586afff34127079a4",
+  "in-kl-scert-home": "60eede2d2f3593ddff74206f3143212983c8e54d31ed844ee9d5f9ddf0c98cd1",
+  "in-kl-scert-robots": "16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95",
+  "in-kl-samagra-home": "3a724b638cb75767780a8404bef1c6df4839aab9a86de42353bce23050b41632",
+  "in-up-upmsp-home": "0538df6b6458d926590201718238d63fd740cfebb85419098e6e6e96cb6afee4",
+  "in-up-upmsp-robots": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+  "in-gj-gseb-home": "26ded812ed13463f6673c20e5d3176f863b1894d2223949974236b81a3346aae",
+  "in-rj-rbse-home": "0f52eedbb44c0c770f3df8f7d27ce182f9fb79d4615a88f0a0062e51ca1a8cc6",
+  "in-rj-rbse-robots": "ab48e9685133c234580e277d47b1269ecf5e5f56cd03c97e949ffc87494d3fc1",
+  "in-dl-edudel-home": "dd0b98cc33d9c835a5a2e4300f38fd0e6227b28e67305eea16e52491e81bd708",
+  "sg-moe-home": "542c7c3b0974c19ebc0de1c923a619a9b5f080720c518707776c0affc3e9542f",
+  "sg-moe-robots": "2c86b340ab0b585edb08e79cc106dd2ef5b5d1ada9fbbc977c415a777e86484c",
+  "sg-moe-terms": "b1e6bb1ab30f6cf879fcfbb3ab0eab02a872be354685b3fce1d265527b9fe7b4",
+  "sg-moe-primary-syllabus": "47738ce35dd3419208378bbd14d6a821bc8a0419d6029daa2090ea6f4794cd6e",
+  "sg-opendata-licence": "f079517018a25352a93c1084ef3f06cffcca49eb461ee4e39b60b6ef6693731c",
+  "sg-seab-home": "5be407f51e1ea3ec74f4ef8a54a0fd651ead03f1baafff40d3ad913fff436495",
+  "sg-seab-robots": "816a804508a6a15b8f51e3aa4d0354d05f4b214748f545ca70c300d224116a98",
+  "ph-deped-lrmds": "a408fcf8134d104b7c1dd493efd2d79f0e1b674dfcae336d4a9a88894b617c0b",
+  "ph-deped-lrmds-robots": "7c55f46de40de31de6cd1ddebe7663ace5183933647b3600c2a328c135299b13",
+  "ph-ipophl-home": "d02032286070b4dd9d8fbd985a7bdca8af8edf52b89ff177db3bfcb2c8a9c43d",
+  "ae-adek-home": "32baf5ea61f6fe32e92780a1a0932000f9c37eb86ef5a07eb799c7bc162e2052",
+  "ae-moe-ar-root": "d741cce83d80543afa5b7c825c9f53aac22556e29e0156ebe0aecfad5e2f9076",
+  "sa-moe-ar-terms": "06a54e18586471275b2c712c4fb9137c00e06b8673a9447ea1a47578e65a00ea",
+  "sa-moe-en-terms": "621a4157ebf19558cfd1bb88e5d2ff17e4a34d4996e6cbaea38702efe3a8dd58",
+  "sa-moe-en-home-retry": "fe503c8dc44652aed9ec38a7aac6b75492ad7ff67b706d701384a89c4c3790df",
+  "qa-opendata-licence": "2969557f6b48e2038c273a3f4434b539a38179ad25bbc70323706d31c8dc6f01",
+  "qa-opendata-policy": "50d443d81e7c6bf18345d2da130207f3aee7163fbc62b6e66347a0792119e101",
+  "qa-opendata-terms": "2c259c937d2d35f95d87b1035744c42683a4b534366f1b908da2a8ae09e3718b",
+  "in-ncert-copyright-press": "3f5540bc4bdc0aa4a832c41fa674e9528c727ca1bb9e749e4a6a00de26fdf149",
+  "in-ncert-class10-maths-en-prelims": "62867d1b27b42e110948ee1301446a15e89ed386e04bb5b29dc6e301fa679f94",
+  "in-ncert-class10-maths-hi-prelims": "c3a94c7c347882f6e2634434bfda01dc23584a1c46afe3db0927e6395126c9ee",
+  "in-cbse-portal": "e0a34cd768149fed5808c0d3878ef65e3efa24934b13c2a0d6d5237b6c039d2a",
+  "in-mh-balbharati-copyright": "22fbcfb987f8c34482451d98d2f800785b732d71ee4997c4287f078b64179914",
+  "in-mh-balbharati-terms": "f24d7cd1f49cc4304c07250aa18953510ab083a3e38b11a2a68c2a4fd7cbec49",
+  "in-mh-balbharati-services-copyright": "ef0393b8d3c43c7f5f1e02caddcf2972c4b1cfef10d8bdaff35a2ac2acf4e828",
+  "in-mh-msbshse-en": "51d4894904495b5a1dcb9e08072d16d1a100f3b91a37b63a0bc4843c091fb9f1",
+  "in-dl-edudel-disclaimer": "46a335cf3324a9301cbe506e337e9143d72e645347157a5138387463b24ff9b4",
+  "sg-seab-terms2": "a92277b7132d84590123c3f56e65e6dce90a759e319f5bdae92d6bc6a7448591",
+  "ph-deped-lrmds-terms": "856b7c0ab6248f6c5baee74d8d09c38da802a7bb3e3682b8f080500cd6ded6df",
+  "ph-lawphil-ra8293": "9da8e412db30cb6cb76ec0713236d131589bd095262a90e471a9bc5b0323e52b",
+  "ae-spea-terms-r2": "3cc0e3ebecabdd642b06d03d564f8584eae032851ac0e4e54c9ce6078832368a",
+  "ae-uae-home-r2": "865ae936678e456df8bc69743a0667a77738cacd6c47f3a47aac95ec4b5dbf3d",
+  "ae-adek-tamm-copyright": "6622d0399a4340cca4ea96e274346aff81c242aa775b9ff433f7bebbe388649f",
+  "ae-adek-tamm-terms": "e5cf09026376d7c735f9772f1d0faa80c42a8fdbf12588c3effd3aef754e2d0f",
+  "ae-adek-private-schools": "8d1a155662e435470c7084de9e028f08c790da2bb8a14ead9b585c8d9054af34",
+  "in-ncert-policy-framework": "ca52212dfef9034f35575e80a46de2f46308403c31c2bf291c02258e51bf9129",
+  "in-ncert-rationalised": "f0613f0fd6e8ceaee19ab6c14f4386976388b4949302e75d0446b43bde35c411",
+  "in-cbse-academic-curriculum-2027": "0e7d48ac15c64c46fbef2988e37185934444cb085176b8ebc35cda33248a5b30",
+  "in-cbse-academic-curriculum-archive": "1876ce4c7f1817286b86b3630628ec577d3e7b250880e0b734b7a6bf5fd3f696",
+  "in-kl-scert-textbook-menu": "ce9a3b30178066aeddb5a44372330bbc5734eee234351468c3bfe0b57ec21d88",
+  "in-up-upmsp-syllabus": "a9de6757e3a625662a31db353b941a2058e7262358de958b128ae64e0960e6e3",
+  "in-up-upmsp-books": "59c64306a0d75cc9b0fb6135db177a892e160bf54978f887be598e3f28ad2edf",
+  "in-rj-rbse-footer": "be45acbf3ab928079d660adc01a8a883bc521cb2171f417b4e37a5041982be33",
+  "in-rj-rbse-main": "15828490870f5a94408b0c1924b547e678a990abda7a14be4e9bbfd3981966e2",
+  "in-gj-gseb-website": "9b35038935e9f51d8bb65259b2019f9bafcc2baa58aea09c55dfe0c3e8f01aef",
+  "sg-moe-secondary-page": "d3864f03ceb10279fc553b40f68d217a42593b45df425ca75a1ff7b30d73ea41",
+  "sg-moe-post-secondary": "af8fcc177500b800a3203606d0fe097ed215822fbf3ab0198509f6c7432bdf59",
+  "sg-moe-primary-page": "3db96ac15e8633fbb81dd6067682ec3173fb7a084f8c9809b0ebc024f5053856",
+  "in-cbse-academic-ctai-primary-2026-27-pdf": "78bed53986faafb0d0b6cd171e8d84d2fda1d00b42cb7bd332aca4762c5839e0",
+  "sa-moe-general-plan-pdf": "e170b661bae2b653d8c93bee88245dfa0e08ea5934be2a5c25a54cdc7926f6dc",
+  "sg-moe-primary-syllabus-mtl": "1fdcc678feb54ab666f161ab48ed0e4753bc6792df486f72377e3c4026110357",
+  "sg-moe-secondary-courses": "4ac09a4f61f74186af51241f5ca42b66ac96134de6977fde3673b34ff91eeb69",
+  "ae-uae-footer-copyright": "b916c3454e2fb1ae5ea093b7ab421c6f118cb8fa7f1bd59370f84e5b46368921",
+  "ae-uae-footer-terms": "52043a837577767ab2508bce1b1b2e929eea9e27ba0ddc2157de7f119511169b",
+  "sg-moe-alevel-syllabuses": "a053f24008125f98b2b806122b098eae26f67c379c09890308fe99e700f0676c",
+  "in-rj-rbse-contents": "dc6055538584fffd966d2d6c428334febf16fa4e982d12d55be822075dbe373d",
+  "in-up-upmsp-syllabus-class11-general-foundation-pdf": "af3048f4f851b6fc5c300b8c77b937acbff8d2ae898d25a40cfa65545b647361",
+  "sg-moe-secondary-express": "e250cce15a2ef50e08510274165ee6c54642637271a96b1d730b301f0739927b",
+  "in-rj-rbse-syllabus-page": "5a7e793012aaeb57dd6651156cb5346b2db370470c3a5571ac9a55adc5526661",
+  "sg-moe-cms-primary-science-2023": "0556023ceb55fe80de75ae044011b8c77ea7ea494a1873d2b224a9b2b8083ab0"
+ }
+}

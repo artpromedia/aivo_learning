@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-cbse-academic-curriculum-2026-27",
+  "version": "2026-27",
+  "level": "collection",
+  "title": "CBSE Academic Unit — 'Curriculum for the Academic Year 2026-27' (cbseacademic.nic.in/curriculum_2027.html): Secondary Curriculum Part-1 (Class IX) with ~45 language options, main subjects (Mathematics / Mathematics at Advanced Level, Science / Science at Advanced Level, ...), Senior Secondary; No terms-of-use or copyright policy page located on cbse.gov.in or cbseacademic.nic.in (footer '© 2025 CBSE Academic Unit' only; robots.txt HTTP 404 on both hosts)",
+  "authority": {
+    "name": "Central Board of Secondary Education (CBSE)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Central Board of Secondary Education",
+  "jurisdictionPath": [
+    "IN"
+  ],
+  "language": "en-IN",
+  "additionalLanguages": [
+    "hi-IN"
+  ],
+  "sourceUrl": "https://cbseacademic.nic.in/curriculum_2027.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:01:31Z",
+    "httpStatus": 200,
+    "finalUrl": "https://cbseacademic.nic.in/curriculum_2027.html",
+    "contentSha256": "0e7d48ac15c64c46fbef2988e37185934444cb085176b8ebc35cda33248a5b30",
+    "contentLength": 45261,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-cbse-academic-curriculum-2027",
+      "sha256": "0e7d48ac15c64c46fbef2988e37185934444cb085176b8ebc35cda33248a5b30"
+    },
+    "etag": "\"61265ca646e7dc1:0\"",
+    "lastModified": "Tue, 19 May 2026 04:19:13 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms-of-use or copyright policy page located on cbse.gov.in or cbseacademic.nic.in (footer '© 2025 CBSE Academic Unit' only; robots.txt HTTP 404 on both hosts)",
+    "url": "https://cbseacademic.nic.in/curriculum_2027.html",
+    "snapshot": {
+      "sha256": "0e7d48ac15c64c46fbef2988e37185934444cb085176b8ebc35cda33248a5b30",
+      "retrievedAtUtc": "2026-09-02T00:01:31Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-cbse-academic-curriculum-2027",
+        "sha256": "0e7d48ac15c64c46fbef2988e37185934444cb085176b8ebc35cda33248a5b30"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://cbseacademic.nic.in/robots.txt",
+      "snapshotSha256": "8c5e162cc4ad0b203061fcf8dc1edd08d46a3455bf0c544d2459818f0c3799d6",
+      "note": "robots.txt HTTP 404; PDFs served from /web_material/CurriculumMain27/; Secondary Part-1 PDF HEAD-measured at 22,529,690 bytes (not fetched)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Secondary Curriculum Part-1 PDF (22,529,690 bytes, Last-Modified 2026-05-15, ETag \"cef5242a75e4dc1:0\") not retrieved (exceeds 5 MB cap); in-document notice unverified",
+      "status": "unresolved",
+      "scope": "web_material/CurriculumMain27/SecPart1/Curriculum_SecP1_2026-27.pdf"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

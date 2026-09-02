@@ -1,0 +1,330 @@
+{
+ "mission": "CC-17",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "status": "NOT_APPROVED — requires CC-23 human approval",
+ "governingGates": [
+  "CC-11 raw-zone download gate: nothing may be fetched into the raw zone before a complete card AND a signed two-person decision exist (TRAINING_SOURCE_CARD.md §6).",
+  "No card in this bundle is TRAINING_CANDIDATE: wave 0 acquires ZERO bytes. Every later wave is CONDITIONAL on a written grant recorded as a new evidence revision (identifier commercial-grant + agreementReference) and two-person approval.",
+  "Estimates are ESTIMATES with their basis; 'measured' values are HEAD Content-Length or retrieved byte length from retrieval-log.json.",
+  "Wrapper/aggregator licences (DIKSHA, LRMDS, data.gov.sg, data.gov.qa) never override item licences; noncommercial (LRMDS) and AI-training-reserved (CISCE, UPMSP robots) sources are excluded from every wave."
+ ],
+ "wave0": {
+  "name": "Outreach only — no acquisition",
+  "bytes": 0,
+  "items": 0,
+  "actions": [
+   "Send the 11 packets in authority-outreach/ (Saudi and Qatar first).",
+   "Retry the 14 TLS-chain / transport-failed hosts from a permitted network and card them (new fetch keys).",
+   "Import the 44 cards through the governed API when available; queue nothing for grant."
+  ]
+ },
+ "conditionalWaves": [
+  {
+   "wave": 1,
+   "priority": "P0",
+   "condition": "Saudi MoE (and ETEC) written grant recorded",
+   "scope": "Saudi national curriculum standards and MoE textbooks (Arabic originals only; authorised translations only if the grant names them)",
+   "estimates": {
+    "items": "unknown — iEN unreachable; the only measured Saudi document is the 1442H study plan (413,997 bytes, 6 pages, superseded)",
+    "bytes": "NO_ESTIMATE (source unreachable); basis: none",
+    "estimationBasis": "none available — do not plan bytes until iEN/ETEC pages are retrieved"
+   },
+   "balance": {
+    "gradeBands": [
+     "ابتدائي 1-6",
+     "متوسط 1-3",
+     "ثانوي 1-3"
+    ],
+    "domains": [
+     "Arabic",
+     "mathematics",
+     "science",
+     "Islamic studies (policy review before any use)",
+     "social studies"
+    ],
+    "languages": [
+     "ar-SA"
+    ]
+   },
+   "rateLimits": "≤ 1 request / 2 s per host; ≤ 50 MB / day per host; single-threaded",
+   "stopConditions": [
+    "any HTTP 403/429",
+    "robots.txt or terms digest change",
+    "Content-Signal ai-train=no appears",
+    "WAF challenge",
+    "personal data detected in a document",
+    "grant revoked or expired"
+   ]
+  },
+  {
+   "wave": 1,
+   "priority": "P0",
+   "condition": "Qatar MoEHE written grant recorded (Arabic + English editions named)",
+   "scope": "Qatar national curriculum standards / frameworks by stage and subject",
+   "estimates": {
+    "items": "unknown",
+    "bytes": "NO_ESTIMATE (edu.gov.qa unreachable from this network)",
+    "estimationBasis": "none"
+   },
+   "balance": {
+    "gradeBands": [
+     "KG",
+     "primary",
+     "preparatory",
+     "secondary (as published; QA-GRADES unmapped)"
+    ],
+    "domains": [
+     "Arabic",
+     "English",
+     "mathematics",
+     "science",
+     "social studies",
+     "Islamic studies (policy review)"
+    ],
+    "languages": [
+     "ar-QA",
+     "en-QA"
+    ]
+   },
+   "rateLimits": "as wave 1 SA",
+   "stopConditions": "as wave 1 SA"
+  },
+  {
+   "wave": 1,
+   "priority": "P0",
+   "condition": "NCERT Publication Division written licence naming exact ISBN/reprint editions and languages",
+   "scope": "NCERT textbooks Classes 6-10 mathematics, science, English, Hindi (rationalised 2022 editions, Reprint 2026-27) + NCF-SE 2023",
+   "estimates": {
+    "itemsEstimate": "~40 textbooks (5 classes × 4 subjects × 2 languages)",
+    "bytesPerTextbookEstimate": "~30 MB PDF (basis: prelims 1,969,484 bytes / 14 pages ≈ 141 KB/page × ~220 pages)",
+    "totalBytesEstimate": "~1.2 GB PDF",
+    "textTokensEstimate": "~10 M tokens (basis: ~250 words/page × 220 pages × 40 books × ~1.3 tokens/word)",
+    "measured": {
+     "jemh1ps.pdf": 1969484,
+     "jhmh1ps.pdf": 2444868,
+     "NCFSE-2023-August_2023.pdf (HEAD)": 47030865
+    }
+   },
+   "balance": {
+    "gradeBands": [
+     "Classes 6-8",
+     "Classes 9-10"
+    ],
+    "domains": [
+     "mathematics",
+     "science",
+     "English",
+     "Hindi"
+    ],
+    "languages": [
+     "en-IN",
+     "hi-IN"
+    ]
+   },
+   "rateLimits": "≤ 1 request / 3 s to ncert.nic.in; ≤ 100 MB / day",
+   "stopConditions": [
+    "in-book notice differs from the licensed edition",
+    "ISBN/reprint mismatch with the grant",
+    "third-party credited item without exclusion list",
+    "any 403/429"
+   ]
+  },
+  {
+   "wave": 1,
+   "priority": "P0",
+   "condition": "CBSE written permission for the 2026-27 curriculum documents",
+   "scope": "CBSE Curriculum 2026-27 subject syllabi (Secondary Part 1, Senior Secondary) + CT&AI Classes 3-8",
+   "estimates": {
+    "measured": {
+     "Curriculum_SecP1_2026-27.pdf (HEAD)": 22529690,
+     "CTAI_Pri_2026-27.pdf": 1852288
+    },
+    "itemsEstimate": "~150 subject PDFs (basis: link count on curriculum_2026.html/curriculum_2027.html)",
+    "totalBytesEstimate": "~200 MB (basis: 2 measured files; most subject PDFs are 10-40 pages ≈ 0.3-1.5 MB)"
+   },
+   "balance": {
+    "gradeBands": [
+     "Classes 3-8 (CT&AI)",
+     "Class IX",
+     "Classes X-XII"
+    ],
+    "domains": [
+     "mathematics",
+     "science",
+     "languages",
+     "social science",
+     "skill subjects"
+    ],
+    "languages": [
+     "en-IN",
+     "hi-IN"
+    ]
+   },
+   "rateLimits": "≤ 1 request / 3 s; ≤ 100 MB / day",
+   "stopConditions": [
+    "exam papers / marking schemes encountered (never acquire)",
+    "any 403/429",
+    "edition page changes (curriculum_2028.html appears) → re-card"
+   ]
+  },
+  {
+   "wave": 2,
+   "priority": "P1",
+   "condition": "MOE Singapore written permission covering commercial use, modification and model training",
+   "scope": "MOE primary/secondary/pre-U syllabus PDFs (excluding SEAB/Cambridge examination syllabuses)",
+   "estimates": {
+    "measured": {
+     "Primary Science Syllabus 2023.pdf": 1006566
+    },
+    "itemsEstimate": "~60 syllabus PDFs (basis: PDF link counts on the primary, secondary and A-level pages)",
+    "totalBytesEstimate": "~60 MB (basis: 1 measured file ≈ 1 MB)"
+   },
+   "balance": {
+    "gradeBands": [
+     "Primary 1-6",
+     "Secondary 1-5",
+     "Pre-U"
+    ],
+    "domains": [
+     "English",
+     "mathematics",
+     "science",
+     "humanities",
+     "MTL"
+    ],
+    "languages": [
+     "en-SG",
+     "zh-SG",
+     "ms-SG",
+     "ta-SG"
+    ]
+   },
+   "rateLimits": "≤ 1 request / 2 s; ≤ 50 MB / day",
+   "stopConditions": [
+    "in-document notice not matching the permission",
+    "SEAB co-branded document",
+    "any 403/429"
+   ]
+  },
+  {
+   "wave": 2,
+   "priority": "P1",
+   "condition": "DepEd prior approval (RA 8293 §176.1) + express training permission",
+   "scope": "MATATAG curriculum guides / shaping papers and K to 12 CGs (English/Filipino)",
+   "estimates": {
+    "items": "unknown (deped.gov.ph HTTP 403)",
+    "bytes": "NO_ESTIMATE",
+    "estimationBasis": "none"
+   },
+   "balance": {
+    "gradeBands": [
+     "K-3",
+     "4-6",
+     "7-10",
+     "11-12"
+    ],
+    "domains": [
+     "Language",
+     "mathematics",
+     "science",
+     "Araling Panlipunan",
+     "Makabansa"
+    ],
+    "languages": [
+     "en-PH",
+     "fil"
+    ]
+   },
+   "rateLimits": "≤ 1 request / 2 s",
+   "stopConditions": [
+    "WAF 403 persists",
+    "LRMDS (NC-SA) items encountered — never acquire",
+    "any 429"
+   ]
+  },
+  {
+   "wave": 2,
+   "priority": "P1",
+   "condition": "Balbharati licence under the 2020 Licensing (Copyright) Policy with model training expressly in scope",
+   "scope": "Maharashtra Std I-X textbooks (Marathi, English, Hindi media)",
+   "estimates": {
+    "items": "unknown (textbook PDFs not retrieved)",
+    "bytes": "NO_ESTIMATE",
+    "estimationBasis": "none"
+   },
+   "balance": {
+    "gradeBands": [
+     "Std I-V",
+     "Std VI-VIII",
+     "Std IX-X"
+    ],
+    "domains": [
+     "mathematics",
+     "science",
+     "languages",
+     "social sciences"
+    ],
+    "languages": [
+     "mr-IN",
+     "en-IN",
+     "hi-IN"
+    ]
+   },
+   "rateLimits": "≤ 1 request / 3 s",
+   "stopConditions": [
+    "licence not renewed (annual, 1 May-30 April)",
+    "third-party material not excluded"
+   ]
+  },
+  {
+   "wave": 3,
+   "priority": "P2",
+   "condition": "Per-state written licences",
+   "scope": "Kerala SCERT, Rajasthan RBSE, Gujarat GSHSEB/GSSTB, Delhi DoE and the six unretrieved states (TN, KA, WB, AP, TG; plus MP not attempted)",
+   "estimates": {
+    "items": "unknown",
+    "bytes": "NO_ESTIMATE",
+    "estimationBasis": "none — most hosts unretrieved"
+   },
+   "balance": {
+    "languages": [
+     "ml-IN",
+     "hi-IN",
+     "gu-IN",
+     "ta-IN",
+     "kn-IN",
+     "bn-IN",
+     "te-IN"
+    ]
+   },
+   "rateLimits": "as above",
+   "stopConditions": "as above"
+  }
+ ],
+ "excludedFromEveryWave": [
+  {
+   "sourceId": "in-cisce-portal",
+   "reason": "robots Content-Signal ai-train=no + geo-block (express reservation of rights)"
+  },
+  {
+   "sourceId": "in-up-upmsp-*",
+   "reason": "robots Content-Signal ai-train=no"
+  },
+  {
+   "sourceId": "ph-deped-lrmds-learning-portal",
+   "reason": "noncommercial share-alike terms"
+  },
+  {
+   "sourceId": "sg-seab-portal",
+   "reason": "examination board; all use prohibited without written permission; exam materials"
+  },
+  {
+   "sourceId": "ae-tdra-u-ae-portal",
+   "reason": "context only; reproduction strictly prohibited"
+  },
+  {
+   "sourceId": "qa-npc-open-data-platform-licence / sg-govtech-open-data-licence-v1",
+   "reason": "dataset licences, not curriculum content; model training not named"
+  }
+ ]
+}
