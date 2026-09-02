@@ -1,0 +1,10 @@
+{
+  "command": "run",
+  "exitCode": 1,
+  "issues": [
+    "derived-version-exists-with-invalid-signature:dv-b717d556ed46de5e404ca1dd769392b2:payload-digest-mismatch",
+    "derived-version-exists-with-invalid-signature:dv-b717d556ed46de5e404ca1dd769392b2:signature-mismatch"
+  ],
+  "outcome": "refused",
+  "receipt": null
+}

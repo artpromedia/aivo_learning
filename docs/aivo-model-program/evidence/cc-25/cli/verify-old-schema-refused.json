@@ -1,0 +1,13 @@
+{
+  "command": "verify",
+  "derivedVersionId": "dv-b717d556ed46de5e404ca1dd769392b2",
+  "exitCode": 1,
+  "issues": [
+    "schema-version-mismatch:receipt:0.9.0:current:1.2.0 (an older derived version; pass --allow-old-schema to accept it without record validation, or re-run the pipeline to mint a current one)"
+  ],
+  "outcome": "completed",
+  "recordsValidated": false,
+  "runDir": "<scratch>/old-schema-out/dv-b717d556ed46de5e404ca1dd769392b2",
+  "schemaVersion": "0.9.0",
+  "verified": false
+}
