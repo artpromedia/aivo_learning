@@ -277,12 +277,6 @@ export const ALLOWLIST = [
     rules: ["HOSTED-RUNTIME-URL"],
     reason: "fail-closed production config validator naming the hosted endpoints it refuses",
   },
-  // ── speech-eval-svc: ASR provider module (non-LLM) ────────────────────
-  {
-    path: "services/speech-eval-svc/src/services/asr-provider.ts",
-    rules: ["HOSTED-RUNTIME-URL"],
-    reason: "ASR provider module (Whisper endpoint) — non-LLM speech transcription, no AIVO model ids",
-  },
   // ── ml: runtime-side / eval-host modules — never imported by an app ───
   {
     path: "ml/runtime/adapter.py",

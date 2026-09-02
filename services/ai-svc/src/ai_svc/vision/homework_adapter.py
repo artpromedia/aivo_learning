@@ -16,6 +16,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from ..log_redaction import content_digest
+from ..services.budget_caps import require_tenant_budget
 from ..services.llm_gateway import generate_completion
 
 logger = logging.getLogger(__name__)
@@ -219,9 +220,19 @@ async def adapt_homework(
     extracted_problems: list[dict[str, Any]],
     brain_context: dict[str, Any],
     subject: str = "math",
+    tenant_id: str | None = None,
 ) -> AdaptedAssignment:
+    # CC-07 follow-up: the adaptation is a hosted call and must be charged to
+    # the learner's tenant — the explicit ``tenant_id`` the route resolved, or
+    # the tenant carried in the brain context. Raises TenantBudgetRequired
+    # (typed, BEFORE the fallback-wrapping try below) when neither is present.
+    tenant = require_tenant_budget(
+        tenant_id or str(brain_context.get("tenant_id") or ""), purpose="homework.adapt"
+    )
     functioning_level = brain_context.get("functioning_level_profile", {}).get("level", "STANDARD")
-    communication_mode = brain_context.get("disability_signals", {}).get("communication_mode", "verbal")
+    communication_mode = brain_context.get("disability_signals", {}).get(
+        "communication_mode", "verbal"
+    )
     # The learner's working level: prefer the baseline-derived delivery_level,
     # then the enrolled grade_band. NEVER a hardcoded grade — when neither is
     # present we say so explicitly and let the model adapt from the problem
@@ -242,7 +253,9 @@ async def adapt_homework(
 
     problems_text = ""
     for p in extracted_problems:
-        problems_text += f"\nProblem {p.get('number', '?')}: {p.get('problem_text', p.get('text', ''))}\n"
+        problems_text += (
+            f"\nProblem {p.get('number', '?')}: {p.get('problem_text', p.get('text', ''))}\n"
+        )
         if p.get("extracted_choices") or p.get("choices"):
             choices = p.get("extracted_choices") or p.get("choices", [])
             problems_text += f"Choices: {', '.join(choices)}\n"
@@ -254,7 +267,9 @@ async def adapt_homework(
         functioning_level=functioning_level,
         communication_mode=communication_mode,
         grade_level=grade_level,
-        accommodations=", ".join(accommodations) if isinstance(accommodations, list) else str(accommodations),
+        accommodations=", ".join(accommodations)
+        if isinstance(accommodations, list)
+        else str(accommodations),
         max_sentences=max_sentences,
         max_choices=max_choices,
         adaptation_rules=rules,
@@ -267,13 +282,16 @@ async def adapt_homework(
             user_prompt=prompt,
             max_tokens=3000,
             temperature=0.4,
+            tenant_id=tenant,
         )
 
         adapted = _parse_adaptation_response(result["content"])
         adapted.functioning_level = functioning_level
         adapted.model = result.get("model", "")
 
-        passed, issues = _validate_adaptation_quality(adapted, extracted_problems, functioning_level)
+        passed, issues = _validate_adaptation_quality(
+            adapted, extracted_problems, functioning_level
+        )
         if not passed:
             logger.warning(
                 "Adaptation quality gate failed",
@@ -301,7 +319,7 @@ async def adapt_homework(
         # Sprint 06: hand off to homework-svc (flag-gated, fire-and-forget).
         await _forward_to_homework_svc(
             learner_id=str(brain_context.get("learner_id") or ""),
-            tenant_id=str(brain_context.get("tenant_id") or ""),
+            tenant_id=tenant,
             subject=subject,
             problems=extracted_problems,
         )
@@ -347,7 +365,9 @@ def _validate_adaptation_quality(
         if max_sentences > 0:
             sentences = [s.strip() for s in p.adapted.split(".") if s.strip()]
             if len(sentences) > max_sentences * 2:
-                issues.append(f"Problem {p.problem_number}: adapted text too long ({len(sentences)} sentences)")
+                issues.append(
+                    f"Problem {p.problem_number}: adapted text too long ({len(sentences)} sentences)"
+                )
 
     if functioning_level in ("NON_VERBAL", "PRE_SYMBOLIC") and not adapted.parent_guide:
         issues.append("Missing parent guide for NON_VERBAL/PRE_SYMBOLIC level")
@@ -372,16 +392,18 @@ def _parse_adaptation_response(text: str) -> AdaptedAssignment:
 
     problems: list[AdaptedProblem] = []
     for p in data.get("adapted_problems", []):
-        problems.append(AdaptedProblem(
-            problem_number=p.get("problem_number", len(problems) + 1),
-            original=p.get("original", ""),
-            adapted=p.get("adapted", ""),
-            scaffolding=p.get("scaffolding", ""),
-            accommodation_notes=p.get("accommodation_notes", ""),
-            visual_supports=p.get("visual_supports", []),
-            choices=p.get("choices", []),
-            parent_guide=p.get("parent_guide", ""),
-        ))
+        problems.append(
+            AdaptedProblem(
+                problem_number=p.get("problem_number", len(problems) + 1),
+                original=p.get("original", ""),
+                adapted=p.get("adapted", ""),
+                scaffolding=p.get("scaffolding", ""),
+                accommodation_notes=p.get("accommodation_notes", ""),
+                visual_supports=p.get("visual_supports", []),
+                choices=p.get("choices", []),
+                parent_guide=p.get("parent_guide", ""),
+            )
+        )
 
     return AdaptedAssignment(
         original_summary=data.get("original_summary", ""),

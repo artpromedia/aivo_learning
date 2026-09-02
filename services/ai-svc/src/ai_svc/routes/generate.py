@@ -392,6 +392,9 @@ async def tutor_chat(req: TutorChatRequest):
 class BaselineRequest(BaseModel):
     parent_assessment: dict
     functioning_level: str = "STANDARD"
+    # CC-07 follow-up: tenant for the per-tenant budget cap (service-asserted
+    # under X-Internal-Auth, like IEPDraftRequest.tenant_id).
+    tenant_id: str | None = None
     iep: dict | None = None
     district: dict | None = None
     interest_profile: dict | None = None
@@ -523,6 +526,7 @@ async def generate_baseline(req: BaselineRequest):
             max_tokens=8000,
             temperature=0.6,
             response_format=response_format,
+            tenant_id=req.tenant_id,
         )
 
     try:
@@ -639,6 +643,7 @@ class DiscoveryChapterRequest(BaseModel):
     parent_assessment: dict
     chapter: dict
     functioning_level: str = "STANDARD"
+    tenant_id: str | None = None
     iep: dict | None = None
     district: dict | None = None
     interest_profile: dict | None = None
@@ -703,6 +708,7 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
             user_prompt=user_prompt,
             max_tokens=8000,
             temperature=0.7,
+            tenant_id=req.tenant_id,
         )
     except Exception as e:
         raise HTTPException(
@@ -761,6 +767,7 @@ class IEPParseRequest(BaseModel):
     document_text: str
     learner_name: str = ""
     learner_age: int | None = None
+    tenant_id: str | None = None
 
 
 class IEPParseResponse(BaseModel):
@@ -820,6 +827,7 @@ Return ONLY valid JSON, no markdown formatting."""
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             max_tokens=2000,
+            tenant_id=request.tenant_id,
         )
     except Exception as e:
         logger.error("IEP parse LLM error: %s", e)
@@ -886,6 +894,7 @@ class EvaluationEvidenceSummaryRequest(BaseModel):
     assessment_areas: list = []
     observations: str = ""
     parent_input: str = ""
+    tenant_id: str | None = None
 
 
 class EvaluationEvidenceSummaryResponse(BaseModel):
@@ -988,6 +997,7 @@ Parent input:
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             max_tokens=1100,
+            tenant_id=request.tenant_id,
         )
     except Exception as e:
         logger.error("Evaluation evidence summary LLM error: %s", e)
@@ -1049,6 +1059,7 @@ class DraftGoalRequest(BaseModel):
     domain: str = "academic"
     grade_level: str | None = None
     sub_domain: str | None = None
+    tenant_id: str | None = None
 
 
 class DraftGoalResponse(BaseModel):
@@ -1108,6 +1119,7 @@ Rules:
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             max_tokens=600,
+            tenant_id=req.tenant_id,
         )
     except Exception as e:
         logger.error("Goal drafter LLM error: %s", e)

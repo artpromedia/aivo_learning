@@ -199,6 +199,9 @@ export interface OrchestratorDeps {
     args: Record<string, unknown>,
     ctx: {
       learnerId: string;
+      /** The session's verified tenant — forwarded by tools that call
+       *  budget-attributed peers (speech-eval-svc → ai-svc). */
+      tenantId?: string;
       observation: LessonObservation;
       /** Compact brain context (DAPE profile, grade band, language profile)
        *  so access-profile-aware tools never fabricate an access fact. */
@@ -939,6 +942,7 @@ export class AgentOrchestrator {
           if (DOMAIN_TOOLS.has(name as AgentToolId) && this.deps.runDomainTool) {
             return await this.deps.runDomainTool(name, args, {
               learnerId: ctx.learnerId,
+              tenantId: ctx.tenantId,
               observation: ctx.observation,
               brain: ctx.brain,
             });

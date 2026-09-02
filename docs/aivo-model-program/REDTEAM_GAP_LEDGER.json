@@ -703,19 +703,21 @@
       "gapId": "NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK",
       "title": "LLM tutor-agent tool writes a model-proposed mastery delta directly into gradebook_entries",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
+        "docs/aivo-model-program/REDTEAM_GAP_LEDGER.json",
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
         "services/tutor-svc/src/agent/write-tools.ts",
-        "services/tutor-svc/src/routes/agentSession.ts",
-        "docs/aivo-model-program/REDTEAM_GAP_LEDGER.json"
+        "services/tutor-svc/src/routes/agentSession.ts"
       ],
       "evidence": [
         "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — model output mutates official mastery state (teacher gradebook, later mastery-movement baselines) without deterministic-service or human adjudication; bounded to ±0.25 per session",
         "services/tutor-svc/src/agent/write-tools.ts:155-184 — tool `file_evidence` takes `args.mastery_delta` from the model, clamps to ±0.05 (:21-22,166-167), and calls deps.applySupplementalMastery when non-zero (:177-184); cap 5 evidence writes/session (:25)",
         "services/tutor-svc/src/routes/agentSession.ts:345-364 — UPDATE gradebook_entries.mastery_score = clamp01(existing + delta) (existing rows only)",
         "docs/aivo-model-program/REDTEAM_GAP_LEDGER.json P1-COMPETING-MASTERY-WRITERS.rollbackImpact asserts 'model/tutor-agent output cannot write these directly' — contradicted",
-        "Orchestrator re-check at 85067c5 (2026-09-02): services/tutor-svc/src/agent/write-tools.ts is unchanged since base (file_evidence still forwards the model's mastery_delta to applySupplementalMastery). CC-08 established the owner-inbox contract; this writer was outside CC-08's remit and is not in the mastery gate's ratchet because it targets gradebook_entries through tutor-svc's own service. Open for CC-37 / a CC-08 follow-up: record the delta as evidence only."
+        "Orchestrator re-check at 85067c5 (2026-09-02): services/tutor-svc/src/agent/write-tools.ts is unchanged since base (file_evidence still forwards the model's mastery_delta to applySupplementalMastery). CC-08 established the owner-inbox contract; this writer was outside CC-08's remit and is not in the mastery gate's ratchet because it targets gradebook_entries through tutor-svc's own service. Open for CC-37 / a CC-08 follow-up: record the delta as evidence only.",
+        "CC-07 follow-up (2026-09-02): tutor-svc src/agent/write-tools.ts file_evidence persists proposedMasteryDelta with status 'proposed' on the evidence row only (applySupplementalMastery removed from WriteToolDeps), src/routes/agentSession.ts gradebook UPDATE removed; tests/agent-write-tools.test.ts 'a model-proposed delta NEVER changes gradebook mastery (real deps, recording db)' and 'the tool's write path has no gradebook writer (source pin)'; check-mastery-write-authority PASS. HOLD: proposal is persisted in the existing tutor_session_evidence.mastery_delta column with status enforced in code (no dedicated column/migration yet)."
       ],
       "acceptanceCriteria": [
         "Model-proposed mastery deltas are recorded as evidence/proposals only; any official mastery movement is derived by mastery-svc/learning-svc from graded evidence or approved by a human"
@@ -754,19 +756,21 @@
       "gapId": "NEW-AI-SVC-MEDIA-PATHS-UNGOVERNED",
       "title": "ai-svc media generation (image, transcription, speech-buddy STT/TTS) egresses to hosted providers outside routing receipts and, except images, outside the budget ledger",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "privacy-engineer",
       "affectedPaths": [
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
         "services/ai-svc/src/ai_svc/routes/transcribe.py",
-        "services/ai-svc/src/ai_svc/speech_buddy/stt.py",
-        "services/ai-svc/src/ai_svc/services/image_generator.py"
+        "services/ai-svc/src/ai_svc/services/image_generator.py",
+        "services/ai-svc/src/ai_svc/speech_buddy/stt.py"
       ],
       "evidence": [
         "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — learner audio/images egress to hosted providers with no routing receipt and (STT/TTS/transcribe) no budget attribution",
         "services/ai-svc/src/ai_svc/routes/transcribe.py:105 litellm.atranscription (require_auth; no ledger/receipt)",
         "services/ai-svc/src/ai_svc/speech_buddy/stt.py:88 litellm.atranscription and tts.py:121 litellm.aspeech (no ledger/receipt)",
         "services/ai-svc/src/ai_svc/services/image_generator.py:293 litellm.aimage_generation (ledger yes :462-479; audit log yes :343-379; no routing receipt; reached unauthenticated via baseline_images.py:103)",
-        "Orchestrator re-check at 85067c5 (2026-09-02): CC-10 added tenant/learner media authorization (services/ai-svc/tests/test_tenant_media_authorization.py) and the shared media-cache fix, but routes/transcribe.py, speech_buddy/stt.py and speech_buddy/tts.py still call litellm without a routing receipt or budget-ledger record. Still FAIL."
+        "Orchestrator re-check at 85067c5 (2026-09-02): CC-10 added tenant/learner media authorization (services/ai-svc/tests/test_tenant_media_authorization.py) and the shared media-cache fix, but routes/transcribe.py, speech_buddy/stt.py and speech_buddy/tts.py still call litellm without a routing receipt or budget-ledger record. Still FAIL.",
+        "CC-07 follow-up (2026-09-02): services/media_gateway.py run_governed_media_call (tenant required -> ledger check -> provider -> conservative cost -> ledger record -> routing receipt with modality/provider/model/tenant/byte counts, never the payload), wired into routes/transcribe.py (resolve_media_principal), speech_buddy/stt.py, speech_buddy/tts.py, speech_buddy/orchestrator_impl.py, services/image_generator.py; tests/test_media_gateway.py (8 tests incl. test_served_transcription_charges_and_receipts_without_payload, test_orchestrator_hands_the_session_tenant_to_stt_and_tts, test_image_generation_emits_a_receipt_with_byte_counts_only), tests/test_transcribe_auth.py (4 new tests); CC-10 tenant/learner media authorization tests unchanged and green."
       ],
       "acceptanceCriteria": [
         "Every hosted media call emits a routing receipt and records tenant budget; STT/TTS providers are governed like LLM routes"
@@ -781,15 +785,17 @@
       "gapId": "NEW-SPEECH-EVAL-DIRECT-HOSTED-ASR",
       "title": "speech-eval-svc sends learner audio directly to OpenAI Whisper / Azure Speech outside ai-svc",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "privacy-engineer",
       "affectedPaths": [
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
         "services/speech-eval-svc/src/services/asr-provider.ts"
       ],
       "evidence": [
         "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — a second hosted-egress surface for learner audio with no routing receipt, budget, or self-hosted-first option",
         "services/speech-eval-svc/src/services/asr-provider.ts:186-217 (OPENAI_API_KEY :192; AZURE_SPEECH_KEY :205); NullProvider when unset",
-        "Orchestrator re-check at 85067c5 (2026-09-02): services/speech-eval-svc/src/services/asr-provider.ts unchanged since base (OPENAI_API_KEY / AZURE_SPEECH_KEY providers). Still FAIL."
+        "Orchestrator re-check at 85067c5 (2026-09-02): services/speech-eval-svc/src/services/asr-provider.ts unchanged since base (OPENAI_API_KEY / AZURE_SPEECH_KEY providers). Still FAIL.",
+        "CC-07 follow-up (2026-09-02): speech-eval-svc src/services/asr-provider.ts AiSvcTranscribeProvider (direct OpenAI/Azure providers deleted; openai/azure selectors retire to NullProvider and are refused by the boot contract), src/routes/evaluate.ts, src/routes/require-auth.ts, src/boot-env.ts; tutor-svc src/agent/tools.ts sends x-tenant-id; tests/asr-provider.test.ts (7 tests incl. source pin), tests/boot-env.test.ts; no AZURE_SPEECH_KEY / api.openai.com reference remains under services/apps/packages. Helm production values switched to ASR_PROVIDER=ai-svc with AI_SVC_URL + INTERNAL_AI_TOKEN (orchestrator follow-up)."
       ],
       "acceptanceCriteria": [
         "speech-eval ASR routes through ai-svc (or a governed media gateway) with receipts and budget"
@@ -803,16 +809,18 @@
       "gapId": "NEW-AI-SVC-CALLS-WITHOUT-TENANT-BUDGET",
       "title": "Several ai-svc generation calls omit tenant_id, so the per-tenant budget ledger is neither checked nor charged",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "application-security-engineer",
       "affectedPaths": [
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
         "services/ai-svc/src/ai_svc/routes/curriculum.py",
         "services/term_syllabus_parser.py"
       ],
       "evidence": [
         "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — unbounded hosted spend on those routes is attributed to no tenant and never trips a cap",
         "services/ai-svc/src/ai_svc/routes/curriculum.py:161; routes/baseline_presentation.py:344; services/term_syllabus_parser.py:255; vision/homework_adapter.py:264; vision/ocr_processor.py:128,175 — generate_completion without tenant_id (llm_gateway.py:233-236 checks/records only when tenant_id is set)",
-        "Orchestrator re-check at 85067c5 (2026-09-02): the five call sites (routes/curriculum.py:162, routes/baseline_presentation.py:344, services/term_syllabus_parser.py:255, vision/homework_adapter.py:265, vision/ocr_processor.py:128,175) still call generate_completion without tenant_id. Still FAIL."
+        "Orchestrator re-check at 85067c5 (2026-09-02): the five call sites (routes/curriculum.py:162, routes/baseline_presentation.py:344, services/term_syllabus_parser.py:255, vision/homework_adapter.py:265, vision/ocr_processor.py:128,175) still call generate_completion without tenant_id. Still FAIL.",
+        "CC-07 follow-up (2026-09-02): budget_caps.py TenantBudgetRequired/require_tenant_budget, llm_gateway.py _preflight_tenant_budget (+AIVO_LLM_REQUIRE_TENANT_BUDGET), routes/curriculum.py, routes/baseline_presentation.py, services/term_syllabus_parser.py, vision/homework_adapter.py, vision/ocr_processor.py, routes/homework.py, routes/generate.py plumb tenant_id; tests/test_tenant_budget_call_sites.py::test_every_gateway_call_site_names_tenant_id, ::test_scanner_catches_a_planted_unbudgeted_call, ::test_strict_mode_refuses_an_empty_tenant_before_any_provider_call, tests/test_baseline_presentation.py::TestAvailabilityAndAuth::test_missing_tenant_is_refused_before_any_llm_call. Residual HOLD: the gateway strict switch AIVO_LLM_REQUIRE_TENANT_BUDGET ships off until internal callers are audited; family-svc curriculum-parse and assessment-svc baseline-item-presenter now send the tenant (orchestrator follow-up)."
       ],
       "acceptanceCriteria": [
         "Every generate_completion call carries an authenticated tenant_id (or an explicit system budget)"
@@ -827,16 +835,18 @@
       "gapId": "NEW-AI-SVC-STREAM-PATH-UNRECEIPTED",
       "title": "generate_chat_completion(stream=True) returns the raw provider stream without a routing receipt or ledger record",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "application-security-engineer",
       "affectedPaths": [
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
         "services/ai-svc/src/ai_svc/services/llm_gateway.py"
       ],
       "evidence": [
         "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — latent: a future streaming caller would bypass receipts, budget and self-hosted-first routing silently",
         "services/ai-svc/src/ai_svc/services/llm_gateway.py:506-507 `if stream: return litellm.acompletion(**chat_kwargs, stream=True), model` — no route outcome, receipt or cost record; :445 also skips self-hosted routing when stream",
         "no caller passes stream=True at base (git grep: only generate.py:304 without stream) — latent",
-        "Orchestrator re-check at 85067c5 (2026-09-02): services/ai-svc/src/ai_svc/services/llm_gateway.py:506-507 still returns the raw provider stream without a receipt; no caller passes stream=True. Latent; still FAIL."
+        "Orchestrator re-check at 85067c5 (2026-09-02): services/ai-svc/src/ai_svc/services/llm_gateway.py:506-507 still returns the raw provider stream without a receipt; no caller passes stream=True. Latent; still FAIL.",
+        "CC-07 follow-up (2026-09-02): llm_gateway.py generate_chat_completion stream branch removed (the only user was one test); tests/test_tenant_budget_call_sites.py::test_chat_completion_has_no_stream_parameter, ::test_gateway_source_has_no_streaming_provider_call, ::test_stream_keyword_is_a_type_error_and_never_reaches_the_provider; tests/test_default_first_routing.py::test_streaming_requests_are_refused_not_shimmed."
       ],
       "acceptanceCriteria": [
         "The streaming branch emits a receipt/ledger record on completion or is removed"

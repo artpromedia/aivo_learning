@@ -1,14 +1,25 @@
 /**
- * ASR provider interface (Sprint F — completion plan).
+ * ASR provider interface (Sprint F — completion plan; CC-07 follow-up).
  *
  * Splits the speech-eval-svc evaluate route from a specific transcription
  * backend. The route picks a provider via env at request time and reports
  * service unavailability when no provider is configured.
  *
- *   ASR_PROVIDER=openai   → OpenAiWhisperProvider (uses OPENAI_API_KEY)
- *   ASR_PROVIDER=azure    → AzureSpeechProvider   (uses AZURE_SPEECH_KEY +
- *                                                   AZURE_SPEECH_REGION)
+ *   ASR_PROVIDER=ai-svc   → AiSvcTranscribeProvider — learner audio goes to
+ *                            ai-svc's governed POST /api/ai/transcribe over the
+ *                            shared internal-service credential (X-Internal-Auth
+ *                            + X-Internal-Service + X-Tenant-Id). ai-svc applies
+ *                            self-hosted-first routing policy, the per-tenant
+ *                            budget ledger and a routing receipt; this service
+ *                            holds NO hosted-provider key.
  *   ASR_PROVIDER unset    → NullProvider (returns `unavailable`)
+ *
+ * NEW-SPEECH-EVAL-DIRECT-HOSTED-ASR: the former OpenAI Whisper / Azure Speech
+ * providers (OPENAI_API_KEY / AZURE_SPEECH_KEY) sent learner audio directly
+ * to hosted vendors with no receipt, no budget and no self-hosted option.
+ * They are REMOVED, not merely deselected: `ASR_PROVIDER=openai|azure` now
+ * resolves to the NullProvider with a logged reason, so a stale deployment
+ * env can never re-open the direct egress path.
  *
  * Every provider must return either an `ok` transcript or `unavailable`;
  * provider errors never throw out of `transcribe()`. The route converts an
@@ -30,10 +41,17 @@ export interface AsrInput {
   audio: Buffer;
   /** Original mimetype as advertised by the multipart upload. */
   mimetype: string;
-  /** Optional original filename — Whisper uses the extension as a hint. */
+  /** Optional original filename — kept for parity with the multipart part. */
   filename?: string;
   /** BCP-47 language code. */
   language: string;
+  /**
+   * The verified tenant the hosted spend is attributed to: the caller's JWT
+   * `tenantId` claim, or the `x-tenant-id` a peer service asserted under the
+   * shared service token. Empty → the provider refuses (no egress without a
+   * tenant to charge — ai-svc would refuse too).
+   */
+  tenantId: string;
 }
 
 export interface AsrProvider {
@@ -41,108 +59,90 @@ export interface AsrProvider {
   transcribe(input: AsrInput): Promise<AsrResult>;
 }
 
+/** Selector values that still name the retired direct hosted providers. */
+export const RETIRED_DIRECT_PROVIDERS = ["openai", "openai-whisper", "azure", "azure-speech"] as const;
+export const RETIRED_DIRECT_PROVIDER_REASON = "direct_hosted_asr_removed_use_ai_svc";
+
+const IS_PROD = process.env.NODE_ENV === "production";
+
+/** Same dev fallback every other ai-svc caller uses outside production. */
+const DEV_INTERNAL_AI_TOKEN = "dev-tutor-svc-internal";
+
 class NullProvider implements AsrProvider {
   readonly name = "null";
+  constructor(private readonly reason: string = "no_provider_configured") {}
   async transcribe(): Promise<AsrResult> {
-    return { status: "unavailable", provider: this.name, reason: "no_provider_configured" };
+    return { status: "unavailable", provider: this.name, reason: this.reason };
   }
 }
 
-class OpenAiWhisperProvider implements AsrProvider {
-  readonly name = "openai-whisper";
+export interface AiSvcTranscribeOptions {
+  /** ai-svc base URL, e.g. http://ai-svc:3004 (no trailing slash needed). */
+  baseUrl: string;
+  /** INTERNAL_AI_TOKEN — the X-Internal-Auth shared secret. */
+  internalToken: string;
+  /** Injectable for tests. */
+  fetchImpl?: typeof fetch;
+  timeoutMs?: number;
+}
+
+interface AiSvcTranscribeResponse {
+  transcript?: string;
+  language?: string | null;
+  model?: string;
+  duration_ms?: number | null;
+}
+
+/**
+ * ai-svc-backed ASR: the ONLY transcription path. ai-svc owns the provider
+ * decision, the tenant budget and the routing receipt; this class only
+ * carries the audio to it under the internal-service credential.
+ */
+export class AiSvcTranscribeProvider implements AsrProvider {
+  readonly name = "ai-svc-transcribe";
   private readonly baseUrl: string;
-  private readonly model: string;
-  constructor(
-    private readonly apiKey: string,
-    opts: { baseUrl?: string; model?: string } = {},
-  ) {
-    this.baseUrl = opts.baseUrl ?? "https://api.openai.com/v1";
-    this.model = opts.model ?? "whisper-1";
+  private readonly internalToken: string;
+  private readonly fetchImpl: typeof fetch;
+  private readonly timeoutMs: number;
+
+  constructor(opts: AiSvcTranscribeOptions) {
+    this.baseUrl = opts.baseUrl.replace(/\/+$/, "");
+    this.internalToken = opts.internalToken;
+    this.fetchImpl = opts.fetchImpl ?? fetch;
+    this.timeoutMs = opts.timeoutMs ?? 15_000;
   }
 
   async transcribe(input: AsrInput): Promise<AsrResult> {
-    try {
-      const form = new FormData();
-      const filename = input.filename ?? guessFilename(input.mimetype);
-      // node's Blob requires a Uint8Array (not a Node Buffer) typing-wise.
-      const blob = new Blob([new Uint8Array(input.audio)], { type: input.mimetype });
-      form.append("file", blob, filename);
-      form.append("model", this.model);
-      form.append("language", normalizeLanguage(input.language));
-      form.append("response_format", "json");
-
-      const res = await fetch(`${this.baseUrl}/audio/transcriptions`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${this.apiKey}` },
-        body: form,
-        signal: AbortSignal.timeout(15_000),
-      });
-      if (!res.ok) {
-        return {
-          status: "unavailable",
-          provider: this.name,
-          reason: `http_${res.status}`,
-        };
-      }
-      const json = (await res.json()) as { text?: string; duration?: number };
-      const text = (json.text ?? "").trim();
-      if (!text) {
-        return { status: "unavailable", provider: this.name, reason: "empty_transcript" };
-      }
-      return {
-        status: "ok",
-        provider: this.name,
-        transcript: {
-          text,
-          language: input.language,
-          durationMs:
-            typeof json.duration === "number" ? Math.round(json.duration * 1000) : undefined,
-        },
-      };
-    } catch (err) {
-      return {
-        status: "unavailable",
-        provider: this.name,
-        reason: err instanceof Error ? err.message : String(err),
-      };
+    const tenantId = (input.tenantId ?? "").trim();
+    if (!tenantId) {
+      // No tenant → no hosted egress. ai-svc would answer 400/403 for the
+      // same reason; refusing here keeps the bytes in-process.
+      return { status: "unavailable", provider: this.name, reason: "tenant_required" };
     }
-  }
-}
-
-class AzureSpeechProvider implements AsrProvider {
-  readonly name = "azure-speech";
-  constructor(
-    private readonly apiKey: string,
-    private readonly region: string,
-  ) {}
-
-  async transcribe(input: AsrInput): Promise<AsrResult> {
+    if (input.audio.length === 0) {
+      return { status: "unavailable", provider: this.name, reason: "empty_audio" };
+    }
     try {
-      const url = `https://${this.region}.stt.speech.microsoft.com/speech/recognition/conversation/cognitiveservices/v1?language=${encodeURIComponent(
-        normalizeLanguage(input.language),
-      )}&format=detailed`;
-      const res = await fetch(url, {
+      const res = await this.fetchImpl(`${this.baseUrl}/api/ai/transcribe`, {
         method: "POST",
         headers: {
-          "Ocp-Apim-Subscription-Key": this.apiKey,
-          "Content-Type": input.mimetype,
-          Accept: "application/json",
+          "content-type": "application/json",
+          "x-internal-auth": this.internalToken,
+          "x-internal-service": "speech-eval-svc",
+          "x-tenant-id": tenantId,
         },
-        body: new Uint8Array(input.audio),
-        signal: AbortSignal.timeout(15_000),
+        body: JSON.stringify({
+          audio_base64: input.audio.toString("base64"),
+          mime_type: input.mimetype || "audio/webm",
+          locale: input.language || null,
+        }),
+        signal: AbortSignal.timeout(this.timeoutMs),
       });
       if (!res.ok) {
-        return {
-          status: "unavailable",
-          provider: this.name,
-          reason: `http_${res.status}`,
-        };
+        return { status: "unavailable", provider: this.name, reason: `http_${res.status}` };
       }
-      const json = (await res.json()) as {
-        DisplayText?: string;
-        Duration?: number;
-      };
-      const text = (json.DisplayText ?? "").trim();
+      const json = (await res.json()) as AiSvcTranscribeResponse;
+      const text = (json.transcript ?? "").trim();
       if (!text) {
         return { status: "unavailable", provider: this.name, reason: "empty_transcript" };
       }
@@ -152,9 +152,7 @@ class AzureSpeechProvider implements AsrProvider {
         transcript: {
           text,
           language: input.language,
-          // Azure reports Duration in 100-nanosecond ticks.
-          durationMs:
-            typeof json.Duration === "number" ? Math.round(json.Duration / 10_000) : undefined,
+          durationMs: typeof json.duration_ms === "number" ? json.duration_ms : undefined,
         },
       };
     } catch (err) {
@@ -165,50 +163,43 @@ class AzureSpeechProvider implements AsrProvider {
       };
     }
   }
-}
-
-function normalizeLanguage(lang: string): string {
-  // Whisper wants ISO-639-1 only ("en"), Azure wants BCP-47 ("en-US").
-  // Pass BCP-47 through unchanged; the providers map internally.
-  return lang || "en-US";
-}
-
-function guessFilename(mime: string): string {
-  if (mime.includes("webm")) return "audio.webm";
-  if (mime.includes("ogg")) return "audio.ogg";
-  if (mime.includes("mp4") || mime.includes("m4a")) return "audio.m4a";
-  if (mime.includes("wav")) return "audio.wav";
-  return "audio.bin";
 }
 
 let _instance: AsrProvider | null = null;
 
+function resolveInternalAiToken(): string {
+  const configured = (process.env.INTERNAL_AI_TOKEN ?? "").trim();
+  if (configured) return configured;
+  return IS_PROD ? "" : DEV_INTERNAL_AI_TOKEN;
+}
+
+function resolveAiSvcUrl(): string {
+  const configured = (process.env.AI_SVC_URL ?? "").trim();
+  if (configured) return configured;
+  return IS_PROD ? "" : "http://localhost:3004";
+}
+
 export function getAsrProvider(): AsrProvider {
   if (_instance) return _instance;
   const provider = (process.env.ASR_PROVIDER ?? "").trim().toLowerCase();
+  if ((RETIRED_DIRECT_PROVIDERS as readonly string[]).includes(provider)) {
+    console.warn(
+      `[speech-eval-svc] ASR_PROVIDER=${provider} names a retired direct hosted provider ` +
+        "(CC-07: learner audio must route through ai-svc). Set ASR_PROVIDER=ai-svc.",
+    );
+    _instance = new NullProvider(RETIRED_DIRECT_PROVIDER_REASON);
+    return _instance;
+  }
   switch (provider) {
-    case "openai":
-    case "openai-whisper": {
-      const key = process.env.OPENAI_API_KEY;
-      if (!key) {
-        _instance = new NullProvider();
+    case "ai-svc":
+    case "aivo": {
+      const baseUrl = resolveAiSvcUrl();
+      const internalToken = resolveInternalAiToken();
+      if (!baseUrl || !internalToken) {
+        _instance = new NullProvider("ai_svc_not_configured");
         return _instance;
       }
-      _instance = new OpenAiWhisperProvider(key, {
-        baseUrl: process.env.OPENAI_API_BASE_URL,
-        model: process.env.WHISPER_MODEL,
-      });
-      return _instance;
-    }
-    case "azure":
-    case "azure-speech": {
-      const key = process.env.AZURE_SPEECH_KEY;
-      const region = process.env.AZURE_SPEECH_REGION;
-      if (!key || !region) {
-        _instance = new NullProvider();
-        return _instance;
-      }
-      _instance = new AzureSpeechProvider(key, region);
+      _instance = new AiSvcTranscribeProvider({ baseUrl, internalToken });
       return _instance;
     }
     default:

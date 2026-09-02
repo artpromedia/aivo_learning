@@ -14,6 +14,7 @@ server-enforced invariants:
 - internal auth (X-Internal-Auth) is required;
 - the prompt is built with delimited DATA blocks and never sees answerKey.
 """
+
 from __future__ import annotations
 
 import json
@@ -39,6 +40,7 @@ from ai_svc.services.prompt_builder import (
 )
 
 DEV_TOKEN = "dev-tutor-svc-internal"
+TENANT = "tenant-baseline-test"
 
 MATH_BLUEPRINT = {
     "itemKey": "math-g3-div-001",
@@ -126,6 +128,7 @@ class TestHappyPath:
         res = client.post(
             "/api/ai/baseline/present-item",
             json={
+                "tenantId": TENANT,
                 "blueprint": MATH_BLUEPRINT,
                 "learner": {"interests": ["dinosaurs"], "gradeBand": "3-5"},
             },
@@ -147,7 +150,7 @@ class TestHappyPath:
         client, headers, _ = _make_client(monkeypatch, [GOOD_MODEL_OUTPUT])
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": MATH_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": MATH_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 200
@@ -160,7 +163,7 @@ class TestHappyPath:
         client, headers, _ = _make_client(monkeypatch, [GOOD_MODEL_OUTPUT])
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": MATH_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": MATH_BLUEPRINT},
             headers=headers,
         )
         gates = res.json()["gates"]
@@ -178,7 +181,7 @@ class TestNumericInvariance:
         client, headers, calls = _make_client(monkeypatch, [bad])
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": SIMPLE_SUM_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": SIMPLE_SUM_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 422
@@ -193,7 +196,7 @@ class TestNumericInvariance:
         client, headers, calls = _make_client(monkeypatch, [bad])
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": SIMPLE_SUM_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": SIMPLE_SUM_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 422
@@ -238,17 +241,14 @@ class TestKeyTermHeuristic:
         client, headers, calls = _make_client(monkeypatch, [bad])
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": self.ELA_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": self.ELA_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 422
         body = res.json()
         assert "key_terms" in body["reasons"]
         assert len(calls) == 1
-        assert (
-            "alphabetically"
-            in body["gates"]["deterministicDetails"]["keyTerms"]["missing"]
-        )
+        assert "alphabetically" in body["gates"]["deterministicDetails"]["keyTerms"]["missing"]
 
     def test_key_term_extraction_is_deterministic(self):
         terms = key_terms(self.ELA_BLUEPRINT["prompt"])
@@ -286,7 +286,11 @@ class TestChoiceIntegrity:
         client, headers, calls = _make_client(monkeypatch, [bad])
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": self.ART_BLUEPRINT, "learner": {"gradeBand": "6-8"}},
+            json={
+                "tenantId": TENANT,
+                "blueprint": self.ART_BLUEPRINT,
+                "learner": {"gradeBand": "6-8"},
+            },
             headers=headers,
         )
         assert res.status_code == 422
@@ -309,14 +313,13 @@ class TestQualityGatePolicy:
     def test_pii_failure_is_rejected_and_never_retried(self, monkeypatch):
         leaky = {
             "stem": (
-                "You have 2 toy cars. You get 3 more cars. Email me at "
-                "helper@example.com to play."
+                "You have 2 toy cars. You get 3 more cars. Email me at helper@example.com to play."
             )
         }
         client, headers, calls = _make_client(monkeypatch, [leaky])
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": SIMPLE_SUM_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": SIMPLE_SUM_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 422
@@ -330,7 +333,7 @@ class TestQualityGatePolicy:
         )
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": SIMPLE_SUM_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": SIMPLE_SUM_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 422
@@ -345,7 +348,7 @@ class TestQualityGatePolicy:
         )
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": SIMPLE_SUM_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": SIMPLE_SUM_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 200
@@ -356,7 +359,7 @@ class TestQualityGatePolicy:
         client, headers, calls = _make_client(monkeypatch, ["this is not json at all"])
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": SIMPLE_SUM_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": SIMPLE_SUM_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 422
@@ -374,7 +377,7 @@ class TestHintPolicy:
         client, headers, _ = _make_client(monkeypatch, [out])
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": self.NO_HINT_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": self.NO_HINT_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 200
@@ -386,6 +389,7 @@ class TestHintPolicy:
         res = client.post(
             "/api/ai/baseline/present-item",
             json={
+                "tenantId": TENANT,
                 "blueprint": self.NO_HINT_BLUEPRINT,
                 "accessPlan": {"hintPolicy": "on_request"},
             },
@@ -396,10 +400,38 @@ class TestHintPolicy:
 
 
 class TestAvailabilityAndAuth:
+    def test_missing_tenant_is_refused_before_any_llm_call(self, monkeypatch):
+        # CC-07 follow-up: hosted spend must be attributable — no tenantId, no
+        # model call, typed envelope (never an invented tenant).
+        client, headers, calls = _make_client(monkeypatch, [GOOD_MODEL_OUTPUT])
+        res = client.post(
+            "/api/ai/baseline/present-item", json={"blueprint": MATH_BLUEPRINT}, headers=headers
+        )
+        assert res.status_code == 400, res.text
+        body = res.json()
+        # The bare test app has no envelope handler installed, so the typed
+        # envelope arrives under FastAPI's ``detail`` wrapper; ai_svc.main
+        # unwraps it to the top-level contract shape.
+        err = body.get("error") or body["detail"]["error"]
+        assert err["code"] == "validation-failed"
+        assert err["details"]["reason"] == "tenant-budget-required"
+        assert err["retryable"] is False
+        assert calls == []
+
+    def test_tenant_is_passed_to_the_gateway(self, monkeypatch):
+        client, headers, calls = _make_client(monkeypatch, [GOOD_MODEL_OUTPUT])
+        res = client.post(
+            "/api/ai/baseline/present-item",
+            json={"tenantId": TENANT, "blueprint": MATH_BLUEPRINT},
+            headers=headers,
+        )
+        assert res.status_code == 200, res.text
+        assert calls and calls[0]["kwargs"]["tenant_id"] == TENANT
+
     def test_missing_internal_auth_is_401(self, monkeypatch):
         client, _, calls = _make_client(monkeypatch, [GOOD_MODEL_OUTPUT], with_auth=False)
         res = client.post(
-            "/api/ai/baseline/present-item", json={"blueprint": MATH_BLUEPRINT}
+            "/api/ai/baseline/present-item", json={"tenantId": TENANT, "blueprint": MATH_BLUEPRINT}
         )
         assert res.status_code == 401
         assert calls == []
@@ -410,7 +442,7 @@ class TestAvailabilityAndAuth:
         )
         res = client.post(
             "/api/ai/baseline/present-item",
-            json={"blueprint": MATH_BLUEPRINT},
+            json={"tenantId": TENANT, "blueprint": MATH_BLUEPRINT},
             headers=headers,
         )
         assert res.status_code == 503
@@ -421,6 +453,7 @@ class TestAvailabilityAndAuth:
         res = client.post(
             "/api/ai/baseline/present-item",
             json={
+                "tenantId": TENANT,
                 "blueprint": MATH_BLUEPRINT,
                 "learner": {"functioningLevel": "PRE_SYMBOLIC"},
             },
@@ -436,7 +469,9 @@ class TestAvailabilityAndAuth:
         client, headers, calls = _make_client(monkeypatch, [GOOD_MODEL_OUTPUT])
         broken = {**MATH_BLUEPRINT, "answerKey": "zz"}
         res = client.post(
-            "/api/ai/baseline/present-item", json={"blueprint": broken}, headers=headers
+            "/api/ai/baseline/present-item",
+            json={"tenantId": TENANT, "blueprint": broken},
+            headers=headers,
         )
         assert res.status_code == 422  # pydantic validation, before any LLM call
         assert calls == []

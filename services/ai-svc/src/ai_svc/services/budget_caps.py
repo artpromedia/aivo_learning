@@ -26,6 +26,7 @@ log-aggregation alert layer.
 Thread-safety: a single `asyncio.Lock` guards the in-process ledger; the
 fleet ledger's writes are atomic at the database row.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -52,6 +53,7 @@ def _today_utc() -> str:
 @dataclass
 class TenantBudget:
     """Per-tenant spend record for a single UTC day."""
+
     tenant_id: str
     day: str  # YYYY-MM-DD UTC
     cents: int = 0
@@ -72,6 +74,39 @@ class BudgetExceeded(Exception):
             f"Tenant {tenant_id} has exceeded its daily LLM budget "
             f"(spent ${spend_cents / 100:.2f} of ${cap_cents / 100:.2f} cap)."
         )
+
+
+class TenantBudgetRequired(Exception):
+    """A hosted call was requested with NO tenant to attribute it to.
+
+    CC-07 follow-up (NEW-AI-SVC-CALLS-WITHOUT-TENANT-BUDGET): the ledger's
+    ``check``/``record`` are no-ops without a tenant, so a call that reaches
+    the gateway with an empty ``tenant_id`` is neither pre-flight checked nor
+    charged. There is no system/service budget concept in this ledger
+    (spend is only ever attributed to a tenant), so the honest answer to "no
+    tenant" is a typed refusal — never an invented tenant, never a silent
+    unbudgeted call. ``purpose`` names the calling surface for the envelope.
+    """
+
+    def __init__(self, purpose: str) -> None:
+        self.purpose = purpose
+        super().__init__(
+            f"{purpose}: a verified tenant_id is required to attribute hosted spend; "
+            "refusing an unbudgeted call"
+        )
+
+
+def require_tenant_budget(tenant_id: str | None, *, purpose: str) -> str:
+    """Return the non-empty tenant id or raise :class:`TenantBudgetRequired`.
+
+    Call at the boundary that owns the verified tenant (a route's auth
+    context, or the tenant a calling service asserted under the shared
+    internal credential) BEFORE any hosted-provider call is issued.
+    """
+    tenant = (tenant_id or "").strip() if isinstance(tenant_id, str) else ""
+    if not tenant:
+        raise TenantBudgetRequired(purpose)
+    return tenant
 
 
 class BudgetLedger:
@@ -415,7 +450,9 @@ def _parse_overrides(raw: str) -> dict[str, dict[str, float]]:
         logger.error("AI_SVC_TENANT_CAP_OVERRIDES is not valid JSON: %s", exc)
         return {}
     if not isinstance(parsed, dict):
-        logger.error("AI_SVC_TENANT_CAP_OVERRIDES must be a JSON object, got %s", type(parsed).__name__)
+        logger.error(
+            "AI_SVC_TENANT_CAP_OVERRIDES must be a JSON object, got %s", type(parsed).__name__
+        )
         return {}
     cleaned: dict[str, dict[str, float]] = {}
     for k, v in parsed.items():
@@ -487,6 +524,26 @@ def quota_exhausted_envelope(exc: BudgetExceeded) -> dict:
             "spendCents": exc.spend_cents,
             "capCents": exc.cap_cents,
         },
+    )
+
+
+def tenant_budget_required_envelope(
+    exc: TenantBudgetRequired, *, code: str = "validation-failed"
+) -> dict:
+    """ApiErrorEnvelope body for a refused unbudgeted call (not retryable: the
+    caller must supply the verified tenant — retrying unchanged cannot
+    succeed). The contract vocabulary is closed, so the machine code is
+    ``validation-failed`` (a service caller omitted the tenant, 400) or
+    ``tenant-scope-violation`` (a verified principal carries no tenant scope,
+    403); ``details.reason`` names the precise cause. Pass as HTTPException
+    detail."""
+    from ai_svc.error_envelopes import api_error
+
+    return api_error(
+        code,
+        str(exc),
+        retryable=False,
+        details={"reason": "tenant-budget-required", "purpose": exc.purpose},
     )
 
 

@@ -324,6 +324,15 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
         return reply.code(403).send({ error: "You do not have access to this learner" });
       }
 
+      // CC-07 follow-up: the learner's authoritative tenant (learners.tenant_id)
+      // rides with every ai-svc hosted call so OCR + adaptation spend is
+      // budget-checked and charged; ai-svc refuses an image OCR without it.
+      const [uploadTenantRow] = await db
+        .select({ tenantId: learners.tenantId })
+        .from(learners)
+        .where(eq(learners.id, learnerId));
+      const uploadTenantId: string | null = uploadTenantRow?.tenantId ?? null;
+
       try {
         const ocrRes = await fetch(`${AI_SVC_URL}/api/ai/homework/ocr`, {
           method: "POST",
@@ -332,6 +341,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
             image_base64: imageBase64 || null,
             text_input: textInput || null,
             mime_type: mimeType || "image/jpeg",
+            tenant_id: uploadTenantId,
           }),
         });
 
@@ -385,6 +395,7 @@ export function registerHomeworkRoutes(app: FastifyInstance, db: any) {
                 extracted_problems: ocrData.problems,
                 brain_context: brainContext,
                 subject: detectedSubject.toLowerCase(),
+                tenant_id: uploadTenantId,
               }),
             });
 

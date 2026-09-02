@@ -15,6 +15,7 @@ Tracing spans cover STT, planner, safety filter (per side), and TTS.
 The orchestrator is in-process; multiple workers should pin sessions to
 a single instance via tutor-svc's session router (the WS endpoint).
 """
+
 from __future__ import annotations
 
 import json
@@ -326,7 +327,12 @@ class DefaultOrchestrator:
             if text is not None:
                 child_text = text.strip()
             elif audio_bytes is not None:
-                stt_res = await self.stt.transcribe(audio_bytes, mime_type=mime_type, locale=rec.session.locale)
+                stt_res = await self.stt.transcribe(
+                    audio_bytes,
+                    mime_type=mime_type,
+                    locale=rec.session.locale,
+                    tenant_id=rec.session.tenant_id,
+                )
                 child_text = stt_res.transcript
                 # Drop the audio reference deliberately and immediately.
                 audio_bytes = None
@@ -350,7 +356,11 @@ class DefaultOrchestrator:
             # pause. We must NOT continue tutoring having only run the
             # deterministic layers on the child's utterance.
             return await self._fire_degraded_pause(
-                rec, correlation_id, child_text, stt_ms, span_safety_in.duration_ms,
+                rec,
+                correlation_id,
+                child_text,
+                stt_ms,
+                span_safety_in.duration_ms,
                 planner_ms_pre=0.0,
                 reason=f"safety_judge_unavailable(child_input): {exc}",
                 ended_reason="safety_judge_unavailable",
@@ -359,7 +369,12 @@ class DefaultOrchestrator:
         in_flag = self._promote_or_keep(in_decision, rec, source="child_input")
         if in_flag is not None and in_flag.severity == "hard":
             return await self._fire_crisis_script(
-                rec, correlation_id, in_flag, child_text, stt_ms, safety_in_ms,
+                rec,
+                correlation_id,
+                in_flag,
+                child_text,
+                stt_ms,
+                safety_in_ms,
             )
 
         # ---- planner -------------------------------------------------------
@@ -370,16 +385,19 @@ class DefaultOrchestrator:
                 buddy_text = in_decision.routed_text
             else:
                 try:
-                    planned = await self.planner.plan(
-                        self._plan_context(rec, child_text)
-                    )
+                    planned = await self.planner.plan(self._plan_context(rec, child_text))
                 except PlannerUnavailableError as exc:
                     # A judge/provider failure enters a safe DEGRADED state:
                     # the session ends with a calm pause script instead of
                     # silently continuing on deterministic tutoring text.
                     return await self._fire_degraded_pause(
-                        rec, correlation_id, child_text, stt_ms, safety_in_ms,
-                        planner_ms_pre=span_plan.duration_ms, reason=str(exc),
+                        rec,
+                        correlation_id,
+                        child_text,
+                        stt_ms,
+                        safety_in_ms,
+                        planner_ms_pre=span_plan.duration_ms,
+                        reason=str(exc),
                     )
                 buddy_text = planned.buddy_text
                 planner_evidence = planned.skill_evidence
@@ -399,7 +417,11 @@ class DefaultOrchestrator:
             # Judge outage while screening the buddy's OWN output → we cannot
             # certify the generated line is safe to speak. Fail safe: pause.
             return await self._fire_degraded_pause(
-                rec, correlation_id, child_text, stt_ms, safety_in_ms,
+                rec,
+                correlation_id,
+                child_text,
+                stt_ms,
+                safety_in_ms,
                 planner_ms_pre=planner_ms,
                 reason=f"safety_judge_unavailable(buddy_output): {exc}",
                 ended_reason="safety_judge_unavailable",
@@ -408,8 +430,14 @@ class DefaultOrchestrator:
         out_flag = self._promote_or_keep(out_decision, rec, source="buddy_output")
         if out_flag is not None and out_flag.severity == "hard":
             return await self._fire_crisis_script(
-                rec, correlation_id, out_flag, child_text, stt_ms, safety_in_ms,
-                planner_ms_pre=planner_ms, safety_out_ms_pre=safety_out_ms,
+                rec,
+                correlation_id,
+                out_flag,
+                child_text,
+                stt_ms,
+                safety_in_ms,
+                planner_ms_pre=planner_ms,
+                safety_out_ms_pre=safety_out_ms,
             )
         if not out_decision.allowed and out_decision.routed_text is not None:
             # Soft buddy flag — substitute the routed response.
@@ -422,6 +450,7 @@ class DefaultOrchestrator:
                 age_band=rec.session.age_band,
                 locale=rec.session.locale,
                 slow_talk=False,
+                tenant_id=rec.session.tenant_id,
             )
         tts_ms = span_tts.duration_ms
 
@@ -553,7 +582,9 @@ class DefaultOrchestrator:
                 session_id=session_id,
                 duration_seconds=duration_seconds,
                 turn_count=len(rec.turns),
-                skill_evidence_totals={k: round(v, 3) for k, v in rec.skill_evidence_totals.items()},
+                skill_evidence_totals={
+                    k: round(v, 3) for k, v in rec.skill_evidence_totals.items()
+                },
                 quest_assigned=quest[0] if quest else None,
                 ended_reason=rec.ended_reason,
             )
@@ -571,7 +602,8 @@ class DefaultOrchestrator:
             "reflectionPrompts": reflection_prompts,
             "questAssigned": (
                 {"quest": rec.quest_assigned[0], "skill": rec.quest_assigned[1]}
-                if rec.quest_assigned else None
+                if rec.quest_assigned
+                else None
             ),
             "terminalSafetyFlag": (
                 {
@@ -580,7 +612,8 @@ class DefaultOrchestrator:
                     "correlationId": rec.terminal_flag.correlation_id,
                     "raisedAt": rec.terminal_flag.raised_at,
                 }
-                if rec.terminal_flag else None
+                if rec.terminal_flag
+                else None
             ),
             "transcriptCiphertext": (
                 rec.encrypted_transcript.to_dict() if rec.encrypted_transcript else None
@@ -647,6 +680,7 @@ class DefaultOrchestrator:
                 age_band=rec.session.age_band,
                 locale=rec.session.locale,
                 slow_talk=True,
+                tenant_id=rec.session.tenant_id,
             )
             pause_audio = tts_res.audio_bytes
         except Exception:
@@ -753,6 +787,7 @@ class DefaultOrchestrator:
                 age_band=rec.session.age_band,
                 locale=rec.session.locale,
                 slow_talk=True,
+                tenant_id=rec.session.tenant_id,
             )
             crisis_audio = tts_res.audio_bytes
         except Exception:
@@ -816,7 +851,9 @@ class DefaultOrchestrator:
         if rec.terminal_flag is not None:
             return []  # crisis ends — no reflection.
         out = ["What was the hardest part of this scene?"]
-        out.append(f"What's one thing you'd say differently next time about {rec.targeted_skill.replace('_', ' ')}?")
+        out.append(
+            f"What's one thing you'd say differently next time about {rec.targeted_skill.replace('_', ' ')}?"
+        )
         return out
 
     def _maybe_assign_quest(self, rec: _SessionRecord) -> tuple[str, SkillTag] | None:

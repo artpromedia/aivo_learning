@@ -10,6 +10,12 @@ from typing import Any
 from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from ..services.budget_caps import (
+    BudgetExceeded,
+    TenantBudgetRequired,
+    quota_exhausted_envelope,
+    tenant_budget_required_envelope,
+)
 from ..services.chat_safety import injection_redirect, safe_chat_fallback
 from ..services.injection_guard import detect_prompt_injection
 from ..services.llm_gateway import generate_completion
@@ -30,9 +36,7 @@ logger = logging.getLogger("ai-svc.homework")
 # X-Internal-Auth. These routes accept learner homework content and burn LLM
 # budget, so they must not be reachable without a credential even in-cluster.
 _INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal"
-    if os.environ.get("NODE_ENV", "development") != "production"
-    else None
+    "dev-tutor-svc-internal" if os.environ.get("NODE_ENV", "development") != "production" else None
 )
 if _INTERNAL_TOKEN is None:
     raise RuntimeError(
@@ -43,7 +47,11 @@ if _INTERNAL_TOKEN is None:
 async def _require_internal(
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
 ) -> None:
-    if x_internal_auth is None or _INTERNAL_TOKEN is None or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN):
+    if (
+        x_internal_auth is None
+        or _INTERNAL_TOKEN is None
+        or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN)
+    ):
         raise HTTPException(status_code=401, detail="Invalid internal auth token")
 
 
@@ -58,12 +66,19 @@ class OCRRequest(BaseModel):
     image_base64: str | None = None
     text_input: str | None = None
     mime_type: str = "image/jpeg"
+    # CC-07 follow-up: the learner's tenant as verified by the calling
+    # service (tutor-svc). Required whenever the request reaches the vision
+    # model (image / image-only PDF); pasted text needs none.
+    tenant_id: str | None = Field(default=None, max_length=128)
 
 
 class AdaptRequest(BaseModel):
     extracted_problems: list[dict[str, Any]] = Field(default_factory=list)
     brain_context: dict[str, Any] = Field(default_factory=dict)
     subject: str = "math"
+    # CC-07 follow-up: explicit tenant (preferred) — falls back to
+    # ``brain_context.tenant_id``; the adaptation is refused without one.
+    tenant_id: str | None = Field(default=None, max_length=128)
 
 
 class HomeworkChatRequest(BaseModel):
@@ -117,8 +132,13 @@ async def homework_ocr(body: OCRRequest):
             image_base64=body.image_base64,
             text_input=body.text_input,
             mime_type=body.mime_type,
+            tenant_id=body.tenant_id,
         )
         return result.to_dict()
+    except TenantBudgetRequired as e:
+        raise HTTPException(status_code=400, detail=tenant_budget_required_envelope(e)) from e
+    except BudgetExceeded as e:
+        raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
     except Exception as e:
         logger.error("OCR failed: %s", e)
         raise HTTPException(status_code=500, detail=f"OCR processing failed: {e!s}") from e
@@ -134,8 +154,11 @@ async def adapt_homework_route(body: AdaptRequest):
             extracted_problems=body.extracted_problems,
             brain_context=body.brain_context,
             subject=body.subject,
+            tenant_id=body.tenant_id,
         )
         return result.to_dict()
+    except TenantBudgetRequired as e:
+        raise HTTPException(status_code=400, detail=tenant_budget_required_envelope(e)) from e
     except Exception as e:
         logger.error("Adaptation failed: %s", e)
         raise HTTPException(status_code=500, detail=f"Homework adaptation failed: {e!s}") from e
@@ -180,9 +203,7 @@ async def homework_chat(body: HomeworkChatRequest):
                 num = p.get("problem_number", "?")
                 text = p.get("adapted", p.get("original", ""))
                 if detect_prompt_injection(str(text)):
-                    logger.warning(
-                        "homework_chat: dropped injected problem text (problem=%s)", num
-                    )
+                    logger.warning("homework_chat: dropped injected problem text (problem=%s)", num)
                     continue
                 homework_summary += f"- Problem {num}: {text[:200]}\n"
 
@@ -206,6 +227,7 @@ async def homework_chat(body: HomeworkChatRequest):
             user_prompt=learner_message or "I need help with my homework!",
             max_tokens=body.max_tokens,
             temperature=0.7,
+            tenant_id=body.brain_context.get("tenant_id"),
         )
 
         # Homework replies are child-facing: run the same quality gate as

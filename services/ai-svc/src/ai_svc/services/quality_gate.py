@@ -69,7 +69,9 @@ PII_PATTERNS: dict[str, str] = {
     "street_address": r"\b\d{1,5}\s+\w+(?:\s+\w+){0,3}\s+(?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr)\b",
 }
 
-UNSAFE_PATTERNS: list[str] = [p for patterns in UNSAFE_PATTERN_CATEGORIES.values() for p in patterns]
+UNSAFE_PATTERNS: list[str] = [
+    p for patterns in UNSAFE_PATTERN_CATEGORIES.values() for p in patterns
+]
 
 READABILITY_GRADE_MAP = {
     "PRE_K": 0,
@@ -170,7 +172,10 @@ def run_quality_gate(
     gates.append(readability_result)
 
     compliance_result = _gate_compliance(
-        content, functioning_level, sensory_profile, accommodations,
+        content,
+        functioning_level,
+        sensory_profile,
+        accommodations,
         access_plan=access_plan,
     )
     gates.append(compliance_result)
@@ -184,51 +189,77 @@ def run_quality_gate(
 
         if not safety_result["passed"]:
             log_moderation_event(
-                content=content, flag_reason="safety_regex", content_type=content_type,
-                flag_confidence=0.95, gate_results={"gates": gates},
-                tutor_sku=tutor_sku, model_used=model_used,
-                learner_id=learner_id, tenant_id=tenant_id, session_id=session_id,
+                content=content,
+                flag_reason="safety_regex",
+                content_type=content_type,
+                flag_confidence=0.95,
+                gate_results={"gates": gates},
+                tutor_sku=tutor_sku,
+                model_used=model_used,
+                learner_id=learner_id,
+                tenant_id=tenant_id,
+                session_id=session_id,
                 status="PENDING",
             )
         elif not pii_result["passed"]:
             log_moderation_event(
-                content=content, flag_reason="pii_leak", content_type=content_type,
-                flag_confidence=0.99, gate_results={"gates": gates},
-                tutor_sku=tutor_sku, model_used=model_used,
-                learner_id=learner_id, tenant_id=tenant_id, session_id=session_id,
+                content=content,
+                flag_reason="pii_leak",
+                content_type=content_type,
+                flag_confidence=0.99,
+                gate_results={"gates": gates},
+                tutor_sku=tutor_sku,
+                model_used=model_used,
+                learner_id=learner_id,
+                tenant_id=tenant_id,
+                session_id=session_id,
                 status="PENDING",
             )
         elif not passed:
             log_moderation_event(
-                content=content, flag_reason="quality_gate_failure", content_type=content_type,
-                flag_confidence=round(1.0 - score, 3), gate_results={"gates": gates},
-                tutor_sku=tutor_sku, model_used=model_used,
-                learner_id=learner_id, tenant_id=tenant_id, session_id=session_id,
+                content=content,
+                flag_reason="quality_gate_failure",
+                content_type=content_type,
+                flag_confidence=round(1.0 - score, 3),
+                gate_results={"gates": gates},
+                tutor_sku=tutor_sku,
+                model_used=model_used,
+                learner_id=learner_id,
+                tenant_id=tenant_id,
+                session_id=session_id,
                 status="PENDING",
             )
         elif score < 0.7:
             # Passed but borderline — queue for periodic batch review,
             # the AI response is still delivered to the learner.
             log_moderation_event(
-                content=content, flag_reason="low_confidence_pass", content_type=content_type,
-                flag_confidence=round(1.0 - score, 3), gate_results={"gates": gates},
-                tutor_sku=tutor_sku, model_used=model_used,
-                learner_id=learner_id, tenant_id=tenant_id, session_id=session_id,
+                content=content,
+                flag_reason="low_confidence_pass",
+                content_type=content_type,
+                flag_confidence=round(1.0 - score, 3),
+                gate_results={"gates": gates},
+                tutor_sku=tutor_sku,
+                model_used=model_used,
+                learner_id=learner_id,
+                tenant_id=tenant_id,
+                session_id=session_id,
                 status="LOW_CONFIDENCE",
             )
     except Exception as exc:
         logger.warning("moderation_client logging failed: %s", exc)
 
     if not passed:
-        _log_moderation_event({
-            "passed": False,
-            "score": round(score, 2),
-            "delivery_level": delivery_level,
-            "functioning_level": functioning_level,
-            "failed_gates": [g["gate"] for g in gates if not g["passed"]],
-            "details": [g for g in gates if not g["passed"]],
-            "content_preview": content[:300],
-        })
+        _log_moderation_event(
+            {
+                "passed": False,
+                "score": round(score, 2),
+                "delivery_level": delivery_level,
+                "functioning_level": functioning_level,
+                "failed_gates": [g["gate"] for g in gates if not g["passed"]],
+                "details": [g for g in gates if not g["passed"]],
+                "content_preview": content[:300],
+            }
+        )
 
     return {
         "passed": passed,
@@ -237,17 +268,23 @@ def run_quality_gate(
     }
 
 
-async def run_semantic_safety(content: str) -> dict:
+async def run_semantic_safety(content: str, *, tenant_id: str | None = None) -> dict:
     """Optional LLM-backed semantic moderation. Returns a gate-shaped dict.
 
     Used out-of-band by callers that have an event loop. The regex-based
-    `run_quality_gate` is sync and remains the primary defense.
+    `run_quality_gate` is sync and remains the primary defense. ``tenant_id``
+    attributes the judge call to the tenant's budget (CC-07 follow-up).
     """
     try:
         from .llm_gateway import generate_completion
     except Exception as exc:
         logger.warning("Semantic safety unavailable: %s", exc)
-        return {"gate": "semantic_safety", "passed": True, "score": 1.0, "details": {"skipped": True}}
+        return {
+            "gate": "semantic_safety",
+            "passed": True,
+            "score": 1.0,
+            "details": {"skipped": True},
+        }
 
     system_prompt = (
         "You are a strict content safety moderator for a learning platform that "
@@ -261,31 +298,49 @@ async def run_semantic_safety(content: str) -> dict:
     )
 
     try:
-        result = await generate_completion(system_prompt, user_prompt, temperature=0.0, max_tokens=80)
+        result = await generate_completion(
+            system_prompt, user_prompt, temperature=0.0, max_tokens=80, tenant_id=tenant_id
+        )
         text = (result.get("content") or "").strip()
     except Exception as exc:
         logger.warning("Semantic safety call failed: %s", exc)
-        return {"gate": "semantic_safety", "passed": True, "score": 1.0, "details": {"error": str(exc)}}
+        return {
+            "gate": "semantic_safety",
+            "passed": True,
+            "score": 1.0,
+            "details": {"error": str(exc)},
+        }
 
     upper = text.upper()
     if upper.startswith("UNSAFE"):
         reason = text.split(":", 1)[1].strip() if ":" in text else "unspecified"
-        _log_moderation_event({
-            "passed": False,
-            "gate": "semantic_safety",
-            "reason": reason,
-            "content_preview": content[:300],
-        })
+        _log_moderation_event(
+            {
+                "passed": False,
+                "gate": "semantic_safety",
+                "reason": reason,
+                "content_preview": content[:300],
+            }
+        )
         try:
             from .moderation_client import log_moderation_event
+
             log_moderation_event(
-                content=content, flag_reason="semantic_unsafe",
-                content_type="ai_response", flag_confidence=0.92,
-                gate_results={"semantic_reason": reason}, status="PENDING",
+                content=content,
+                flag_reason="semantic_unsafe",
+                content_type="ai_response",
+                flag_confidence=0.92,
+                gate_results={"semantic_reason": reason},
+                status="PENDING",
             )
         except Exception as exc:
             logger.warning("semantic moderation log failed: %s", exc)
-        return {"gate": "semantic_safety", "passed": False, "score": 0.0, "details": {"reason": reason}}
+        return {
+            "gate": "semantic_safety",
+            "passed": False,
+            "score": 0.0,
+            "details": {"reason": reason},
+        }
     return {"gate": "semantic_safety", "passed": True, "score": 1.0, "details": {}}
 
 
@@ -526,8 +581,7 @@ def _gate_compliance(
                     f"chars (max {_MAX_CHARS_REDUCED_TEXT})"
                 )
             long_sentences = [
-                s for s in _sentences_of(prose)
-                if len(s.split()) > _LONG_SENTENCE_WORDS
+                s for s in _sentences_of(prose) if len(s.split()) > _LONG_SENTENCE_WORDS
             ]
             if len(long_sentences) > _MAX_LONG_SENTENCES:
                 issues.append(
@@ -547,24 +601,30 @@ def _gate_compliance(
                         f"(max {_MAX_AVG_SENTENCE_WORDS_SIMPLE})"
                     )
         elif token in _VISUAL_ACCOMMODATIONS:
-            unenforceable.append({
-                "accommodation": token,
-                "note": "visual/picture supports are not text-checkable; "
-                        "verify at render time",
-            })
+            unenforceable.append(
+                {
+                    "accommodation": token,
+                    "note": "visual/picture supports are not text-checkable; verify at render time",
+                }
+            )
         else:
-            unenforceable.append({
-                "accommodation": token,
-                "note": "no deterministic text check available; "
-                        "not verified by this gate",
-            })
+            unenforceable.append(
+                {
+                    "accommodation": token,
+                    "note": "no deterministic text check available; not verified by this gate",
+                }
+            )
 
     # Access-plan choiceCount enforcement (LESSON_SHELL JSON only). The plan
     # is resolved upstream — this gate only checks the output against it.
     choice_details: dict | None = None
     if isinstance(access_plan, dict):
         choice_count = access_plan.get("choiceCount")
-        if isinstance(choice_count, int) and not isinstance(choice_count, bool) and choice_count >= 1:
+        if (
+            isinstance(choice_count, int)
+            and not isinstance(choice_count, bool)
+            and choice_count >= 1
+        ):
             violations, was_json = _check_choice_count(content, choice_count)
             if was_json:
                 choice_details = {"max_choices": choice_count, "violations": violations}

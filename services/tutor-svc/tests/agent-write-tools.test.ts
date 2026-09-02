@@ -1,10 +1,12 @@
 /**
  * Wave E (S11) — write-tool adapter tests.
  *
- * file_evidence: the ledger row always lands, the supplemental mastery
- * signal is HARD-clamped to ±0.05 (property-tested across hostile
- * inputs), and no gradebook row means evidence-only (supplemental never
- * creates baseline truth).
+ * file_evidence: the ledger row always lands; the model's mastery signal
+ * is HARD-clamped to ±0.05 (property-tested across hostile inputs) and is
+ * recorded as a PROPOSAL only (status `proposed`) — CC-07 follow-up
+ * (NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK): it can never change gradebook
+ * mastery, proven here against the real Drizzle-backed deps with a fake db
+ * that records every write.
  *
  * propose_recommendation: type policy pre-checked in-process; server
  * policy refusals come back as structured rejections; transport trouble
@@ -12,16 +14,24 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { gradebookEntries, tutorSessionEvidence } from "@aivo/db";
 import {
   clampMasteryDelta,
   executeWriteTool,
+  EVIDENCE_PROPOSAL_STATUS,
   MAX_SUPPLEMENTAL_MASTERY_DELTA,
   type EvidenceRowInput,
   type ProposeRecommendationInput,
   type WriteToolContext,
   type WriteToolDeps,
 } from "../src/agent/write-tools.js";
+import { makeWriteToolDeps } from "../src/routes/agentSession.js";
 import type { LessonObservation } from "../src/agent/orchestrator.js";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 const OBSERVATION: LessonObservation = {
   beatIndex: 4,
@@ -44,14 +54,10 @@ const CTX: WriteToolContext = {
 
 function makeDeps(overrides: Partial<WriteToolDeps> = {}) {
   const evidence: EvidenceRowInput[] = [];
-  const masteryApplies: Array<{ skillId: string; delta: number }> = [];
   const proposals: ProposeRecommendationInput[] = [];
   const deps: WriteToolDeps = {
     async insertEvidence(row) {
       evidence.push(row);
-    },
-    async applySupplementalMastery(input) {
-      masteryApplies.push({ skillId: input.skillId, delta: input.delta });
     },
     async proposeRecommendation(input) {
       proposals.push(input);
@@ -59,7 +65,52 @@ function makeDeps(overrides: Partial<WriteToolDeps> = {}) {
     },
     ...overrides,
   };
-  return { deps, evidence, masteryApplies, proposals };
+  return { deps, evidence, proposals };
+}
+
+/** Minimal drizzle fake that records every table a write touches. The
+ *  gradebook carries a real-looking row so a regression that re-introduces
+ *  the nudge would find something to update — and be caught. */
+function makeRecordingDb() {
+  const inserts: Array<{ table: unknown; values: Record<string, unknown> }> = [];
+  const updates: Array<{ table: unknown; set: Record<string, unknown> }> = [];
+  const gradebookRow = {
+    id: "gb-1",
+    tenantId: CTX.tenantId,
+    learnerId: CTX.learnerId,
+    skill: "ccss.3.oa.a.1",
+    masteryScore: 0.5,
+  };
+  const db = {
+    select() {
+      return {
+        from(table: unknown) {
+          return {
+            where() {
+              return Promise.resolve(table === gradebookEntries ? [gradebookRow] : []);
+            },
+          };
+        },
+      };
+    },
+    insert(table: unknown) {
+      return {
+        values(values: Record<string, unknown>) {
+          inserts.push({ table, values });
+          return Promise.resolve();
+        },
+      };
+    },
+    update(table: unknown) {
+      return {
+        set(set: Record<string, unknown>) {
+          updates.push({ table, set });
+          return { where: () => Promise.resolve() };
+        },
+      };
+    },
+  };
+  return { db, inserts, updates, gradebookRow };
 }
 
 describe("clampMasteryDelta (property)", () => {
@@ -103,8 +154,8 @@ describe("clampMasteryDelta (property)", () => {
 });
 
 describe("file_evidence", () => {
-  it("writes the ledger row and applies the clamped nudge", async () => {
-    const { deps, evidence, masteryApplies } = makeDeps();
+  it("writes the ledger row with the clamped delta as a PROPOSAL only", async () => {
+    const { deps, evidence } = makeDeps();
     const result = await executeWriteTool(
       "file_evidence",
       { kind: "mastery_signal", note: "Solved 3 multiplication items independently.", mastery_delta: 0.9 },
@@ -112,18 +163,19 @@ describe("file_evidence", () => {
       deps,
     );
     assert.equal(result.filed, true);
-    assert.equal(result.applied_mastery_delta, MAX_SUPPLEMENTAL_MASTERY_DELTA);
+    assert.equal(result.proposed_mastery_delta, MAX_SUPPLEMENTAL_MASTERY_DELTA);
+    assert.equal(result.status, EVIDENCE_PROPOSAL_STATUS);
+    assert.equal(result.applied_mastery_delta, 0, "nothing is ever applied");
     assert.ok(String(result.note).includes("clamped"));
+    assert.ok(String(result.note).includes("not applied"));
     assert.equal(evidence.length, 1);
-    assert.equal(evidence[0].masteryDelta, MAX_SUPPLEMENTAL_MASTERY_DELTA);
+    assert.equal(evidence[0].proposedMasteryDelta, MAX_SUPPLEMENTAL_MASTERY_DELTA);
+    assert.equal(evidence[0].status, "proposed");
     assert.equal(evidence[0].skillId, "ccss.3.oa.a.1");
-    assert.deepEqual(masteryApplies, [
-      { skillId: "ccss.3.oa.a.1", delta: MAX_SUPPLEMENTAL_MASTERY_DELTA },
-    ]);
   });
 
-  it("zero / absent delta files evidence without touching mastery", async () => {
-    const { deps, evidence, masteryApplies } = makeDeps();
+  it("zero / absent delta files evidence with a zero proposal", async () => {
+    const { deps, evidence } = makeDeps();
     const result = await executeWriteTool(
       "file_evidence",
       { kind: "observation", note: "Counts on fingers for sums over five." },
@@ -132,7 +184,43 @@ describe("file_evidence", () => {
     );
     assert.equal(result.filed, true);
     assert.equal(evidence.length, 1);
-    assert.equal(masteryApplies.length, 0);
+    assert.equal(evidence[0].proposedMasteryDelta, 0);
+    assert.equal(evidence[0].status, "proposed");
+  });
+
+  it("a model-proposed delta NEVER changes gradebook mastery (real deps, recording db)", async () => {
+    const { db, inserts, updates, gradebookRow } = makeRecordingDb();
+    const deps = makeWriteToolDeps(db);
+    const before = gradebookRow.masteryScore;
+    const result = await executeWriteTool(
+      "file_evidence",
+      { kind: "mastery_signal", note: "Independently solved every equal-groups item.", mastery_delta: 0.05 },
+      CTX,
+      deps,
+    );
+    assert.equal(result.filed, true);
+    assert.equal(result.proposed_mastery_delta, 0.05);
+    assert.equal(result.applied_mastery_delta, 0);
+    // Exactly one write: the evidence ledger row carrying the proposal.
+    assert.equal(inserts.length, 1);
+    assert.equal(inserts[0].table, tutorSessionEvidence);
+    assert.equal(inserts[0].values.masteryDelta, 0.05);
+    assert.equal(inserts[0].values.skillId, "ccss.3.oa.a.1");
+    // No UPDATE of any table, and the gradebook row is untouched.
+    assert.equal(updates.length, 0);
+    assert.equal(gradebookRow.masteryScore, before);
+    assert.ok(!updates.some((u) => u.table === gradebookEntries));
+    // The dep surface itself has no mastery writer.
+    assert.ok(!("applySupplementalMastery" in deps));
+  });
+
+  it("the tool's write path has no gradebook writer (source pin)", () => {
+    const writeTools = readFileSync(path.join(HERE, "../src/agent/write-tools.ts"), "utf8");
+    assert.ok(!writeTools.includes("applySupplementalMastery("));
+    assert.ok(!writeTools.includes("gradebookEntries"));
+    const agentSession = readFileSync(path.join(HERE, "../src/routes/agentSession.ts"), "utf8");
+    assert.ok(!/\.update\(\s*gradebookEntries\s*\)/.test(agentSession));
+    assert.ok(!agentSession.includes("applySupplementalMastery"));
   });
 
   it("rejects bad kinds and empty notes without writing", async () => {

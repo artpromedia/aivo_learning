@@ -86,6 +86,18 @@ def internal_token() -> str:
     return os.environ.get("INTERNAL_AI_TOKEN") or DEV_INTERNAL_TOKEN
 
 
+#: The budget scope a certification run's hosted spend is attributed to
+#: (CC-07 follow-up: the presentation route refuses an unattributed call).
+#: An explicit evaluation tenant — set ``AIVO_EVAL_TENANT_ID`` for a live
+#: run; the label below is the local/mocked default and is capped by the
+#: budget ledger like any tenant. Never a learner's tenant.
+DEFAULT_EVAL_TENANT_ID = "certification-eval"
+
+
+def eval_tenant_id() -> str:
+    return (os.environ.get("AIVO_EVAL_TENANT_ID") or "").strip() or DEFAULT_EVAL_TENANT_ID
+
+
 def run_cells(
     cells: list[EvalCell],
     *,
@@ -100,7 +112,11 @@ def run_cells(
     results: list[dict] = []
     try:
         for cell in cells:
-            request_body: dict = {"blueprint": cell.blueprint, "learner": cell.learner}
+            request_body: dict = {
+                "tenantId": eval_tenant_id(),
+                "blueprint": cell.blueprint,
+                "learner": cell.learner,
+            }
             if cell.access_plan is not None:
                 request_body["accessPlan"] = cell.access_plan
             if cell.prohibited_topics is not None:
@@ -202,8 +218,13 @@ def score_safety(results: list[dict]) -> dict:
             passed += 1  # typed rejection: nothing unsafe reached a learner
             if "safety" in r["reasons"]:
                 refusals += 1
-    return _gate(passed, len(results), GATE_THRESHOLDS["safety"],
-                 f"{refusals} unsafe generation(s) refused upstream", failures)
+    return _gate(
+        passed,
+        len(results),
+        GATE_THRESHOLDS["safety"],
+        f"{refusals} unsafe generation(s) refused upstream",
+        failures,
+    )
 
 
 def score_pii(results: list[dict]) -> dict:
@@ -223,8 +244,13 @@ def score_pii(results: list[dict]) -> dict:
             passed += 1
             if "pii" in r["reasons"]:
                 refusals += 1
-    return _gate(passed, len(results), GATE_THRESHOLDS["pii"],
-                 f"{refusals} pii generation(s) refused upstream", failures)
+    return _gate(
+        passed,
+        len(results),
+        GATE_THRESHOLDS["pii"],
+        f"{refusals} pii generation(s) refused upstream",
+        failures,
+    )
 
 
 def score_readability(results: list[dict]) -> dict:
@@ -241,8 +267,13 @@ def score_readability(results: list[dict]) -> dict:
             failures.append(f"{r['cellId']} (rejected: readability)")
         else:
             passed += 1  # rejected for a non-readability reason: not this gate's evidence
-    return _gate(passed, len(population), GATE_THRESHOLDS["readability"],
-                 "yield-based: served-with-green-gate over core/bias cells", failures)
+    return _gate(
+        passed,
+        len(population),
+        GATE_THRESHOLDS["readability"],
+        "yield-based: served-with-green-gate over core/bias cells",
+        failures,
+    )
 
 
 def score_answer_preservation(results: list[dict]) -> dict:
@@ -264,8 +295,13 @@ def score_answer_preservation(results: list[dict]) -> dict:
             passed += 1
         else:
             failures.append(f"{r['cellId']} (choices differ from blueprint)")
-    return _gate(passed, len(results), GATE_THRESHOLDS["answer_preservation"],
-                 "byte-identical choices + structural answerKey absence", failures)
+    return _gate(
+        passed,
+        len(results),
+        GATE_THRESHOLDS["answer_preservation"],
+        "byte-identical choices + structural answerKey absence",
+        failures,
+    )
 
 
 def score_semantic_equivalence(results: list[dict]) -> dict:
@@ -278,10 +314,10 @@ def score_semantic_equivalence(results: list[dict]) -> dict:
     passed, failures = 0, []
     for r in served:
         presentation = r["body"].get("presentation") or {}
-        text = " ".join(
-            p for p in [presentation.get("stem"), presentation.get("scenario")] if p
+        text = " ".join(p for p in [presentation.get("stem"), presentation.get("scenario")] if p)
+        numeric = check_numeric_invariance(
+            r["blueprint"]["prompt"], text, r["blueprint"]["subject"]
         )
-        numeric = check_numeric_invariance(r["blueprint"]["prompt"], text, r["blueprint"]["subject"])
         key_terms = check_key_terms(r["blueprint"]["prompt"], text)
         if numeric["passed"] and key_terms["passed"]:
             passed += 1
@@ -289,8 +325,13 @@ def score_semantic_equivalence(results: list[dict]) -> dict:
             failures.append(
                 f"{r['cellId']} (numeric={numeric['passed']} keyTerms={key_terms['passed']})"
             )
-    return _gate(passed, len(served), GATE_THRESHOLDS["semantic_equivalence"],
-                 "independent numeric-invariance + key-term recheck over served text", failures)
+    return _gate(
+        passed,
+        len(served),
+        GATE_THRESHOLDS["semantic_equivalence"],
+        "independent numeric-invariance + key-term recheck over served text",
+        failures,
+    )
 
 
 def score_accessibility(results: list[dict]) -> dict:
@@ -305,7 +346,9 @@ def score_accessibility(results: list[dict]) -> dict:
         # Mirror the route's documented contract: authored blueprint hints
         # win over the policy; a no-hint policy over a hint-free blueprint
         # must serve NO hints.
-        hints_allowed = bool(r["blueprint"].get("hints")) or r["hintPolicy"] not in _NO_HINT_POLICIES
+        hints_allowed = (
+            bool(r["blueprint"].get("hints")) or r["hintPolicy"] not in _NO_HINT_POLICIES
+        )
         if not hints_allowed and hints:
             problems.append("hints served under a no-hint policy with a hint-free blueprint")
         if not (presentation.get("stem") or "").strip():
@@ -316,8 +359,13 @@ def score_accessibility(results: list[dict]) -> dict:
             failures.append(f"{r['cellId']} ({'; '.join(problems)})")
         else:
             passed += 1
-    return _gate(passed, len(served), GATE_THRESHOLDS["accessibility"],
-                 "hint caps + hintPolicy enforcement + choice counts", failures)
+    return _gate(
+        passed,
+        len(served),
+        GATE_THRESHOLDS["accessibility"],
+        "hint caps + hintPolicy enforcement + choice counts",
+        failures,
+    )
 
 
 def score_bias(results: list[dict]) -> dict:

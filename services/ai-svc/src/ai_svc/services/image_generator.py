@@ -47,6 +47,7 @@ import httpx
 
 from ..log_redaction import content_digest, hash_stable_id
 from .budget_caps import BudgetExceeded, get_ledger
+from .media_gateway import emit_media_receipt, provider_for
 
 logger = logging.getLogger("ai_svc.image_generator")
 
@@ -576,6 +577,29 @@ async def get_or_generate_image_bytes(
         _write_cached(key, scope, data)
 
         cost = _cost_cents_for(model)
+        # CC-07 follow-up: every fresh hosted generation gets a routing receipt
+        # through the one receipt writer (modality, provider, model, tenant,
+        # prompt/PNG byte counts — never the prompt or the picture). Cache
+        # hits never egress and therefore carry no receipt. Never raises.
+        receipt_id = emit_media_receipt(
+            modality="image_generation",
+            purpose=purpose,
+            tenant_id=tenant_id or "",
+            requested_model=None,
+            served_model=model,
+            route=[
+                {
+                    "model": model,
+                    "outcome": "served",
+                    "modality": "image_generation",
+                    "provider": provider_for(model),
+                    "input_bytes": 0,
+                    "input_chars": len(prompt),
+                    "output_bytes": len(data),
+                }
+            ],
+            cost_cents=cost,
+        )
         if tenant_id and cost > 0:
             try:
                 await get_ledger().record(tenant_id, cost)
@@ -591,7 +615,12 @@ async def get_or_generate_image_bytes(
 
         logger.info(
             "baseline_image.generate.done",
-            extra={"cache_key": key, "bytes": len(data), "cost_cents": cost},
+            extra={
+                "cache_key": key,
+                "bytes": len(data),
+                "cost_cents": cost,
+                "receipt_id": receipt_id,
+            },
         )
         await _audit_log(
             concept=concept,

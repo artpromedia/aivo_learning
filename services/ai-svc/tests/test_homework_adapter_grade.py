@@ -25,6 +25,7 @@ _LLM_RESPONSE = {
 
 def _brain_context(alignment: dict | None) -> dict:
     return {
+        "tenant_id": "tenant-hw-test",
         "functioning_level_profile": {"level": "STANDARD"},
         "disability_signals": {"communication_mode": "verbal"},
         "curriculum_alignment": alignment,
