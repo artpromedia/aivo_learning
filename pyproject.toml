@@ -45,6 +45,7 @@ select = [
     "SIM", # flake8-simplify
     "PL",  # pylint (subset)
     "RUF", # ruff-specific rules
+    "G004", # logging-f-string: learner/LLM content must never be interpolated into a log message (CC-10)
 ]
 
 # Pragmatic ignores that match how the FastAPI services already read.
@@ -87,8 +88,8 @@ extend-immutable-calls = [
 
 [tool.ruff.lint.per-file-ignores]
 # Tests are allowed to use looser security/style rules.
-"**/tests/**" = ["S", "PLR", "B011"]
-"**/test_*.py" = ["S", "PLR", "B011"]
+"**/tests/**" = ["S", "PLR", "B011", "G004"]
+"**/test_*.py" = ["S", "PLR", "B011", "G004"]
 "**/conftest.py" = ["S", "PLR"]
 
 [tool.ruff.lint.isort]

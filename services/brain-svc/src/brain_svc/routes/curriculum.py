@@ -129,7 +129,7 @@ async def pull_curriculum_standards(
                 district_id=district_id,
             )
     except Exception as e:
-        logger.error(f"Standards extraction failed for {learner_id}: {e}")
+        logger.error("Standards extraction failed: %s", type(e).__name__)
         raise HTTPException(
             status_code=503, detail="Curriculum standards extraction temporarily unavailable"
         ) from e
@@ -232,7 +232,7 @@ async def generate_learner_scope_sequence(
                 term_count=request.term_count,
             )
     except Exception as e:
-        logger.error(f"Scope & sequence generation failed for {learner_id}: {e}")
+        logger.error("Scope & sequence generation failed: %s", type(e).__name__)
         raise HTTPException(
             status_code=503, detail="Scope and sequence generation temporarily unavailable"
         ) from e
@@ -305,7 +305,7 @@ async def generate_learner_topic_sequence(
                 completed_topics=request.completed_topics,
             )
     except Exception as e:
-        logger.error(f"Topic sequence generation failed for {learner_id}: {e}")
+        logger.error("Topic sequence generation failed: %s", type(e).__name__)
         raise HTTPException(
             status_code=503, detail="Topic sequence generation temporarily unavailable"
         ) from e
