@@ -44,13 +44,22 @@ test("the gate passes on the current repository and reports the ratchet baseline
   assert.equal(findings.script, "check-mastery-write-authority");
   assert.equal(typeof findings.summary.total, "number");
   assert.equal(findings.summary.p0, 0, JSON.stringify(findings.findings.filter((f) => f.severity === "P0")));
-  assert.ok(findings.findings.every((f) => f.severity === "P1" && f.holdId), "every remaining finding is a classified HOLD");
+  // The release-gate engine blocks on ANY P0–P3 finding, so the ratchet baseline is evidence
+  // under `holds`, never a finding, in the default mode; `--strict` promotes it (test below).
+  assert.equal(findings.findings.length, 0, JSON.stringify(findings.findings));
+  assert.ok(Array.isArray(findings.holds) && findings.holds.length > 0, "baseline HOLDs are recorded as evidence");
+  assert.ok(findings.holds.every((h) => h.holdId && h.classification && h.file), "every HOLD is classified with an owner entry");
+  assert.equal(findings.summary.holds, findings.holds.length);
 });
 
 test("--strict fails on the baseline (the target state once every HOLD is remediated)", () => {
   const { code, stderr } = run(["--strict"]);
   assert.equal(code, 1);
   assert.match(stderr, /HOLD CC-08-HOLD-/);
+  const findings = JSON.parse(readFileSync(path.join(ROOT, ".sweep", "findings-check-mastery-write-authority.json"), "utf8"));
+  assert.ok(findings.findings.length > 0 && findings.findings.every((f) => f.severity === "P1" && f.holdId), "strict mode promotes every HOLD to a P1 finding");
+  assert.equal(findings.summary.strict, true);
+  run([], { expectExit: 0 }); // leave the default-mode evidence behind for the release gate
 });
 
 test("the classified inventory and the gate agree on every baseline writer", () => {

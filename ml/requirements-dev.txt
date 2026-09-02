@@ -9,3 +9,5 @@ ruff>=0.15
 # environment that runs the acquisition suite.
 safetensors>=0.5
 numpy>=1.26
+# infra/runpod deploy-wiring tests parse Helm/kustomize YAML (ml/tests/test_startup_gate_deploy_wiring.py).
+PyYAML>=6.0

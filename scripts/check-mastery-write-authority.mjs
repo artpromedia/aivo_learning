@@ -37,9 +37,15 @@
  * Pre-existing competing writers OUTSIDE this mission's remit are carried as
  * a RATCHET baseline (KNOWN_VIOLATIONS): each is reported as a HOLD with its
  * classification and owner, must still exist exactly where recorded (remove
- * the entry when it is remediated), and no NEW violation may appear. Pass
- * `--strict` to fail on the baseline too (the target state once every entry
- * is remediated).
+ * the entry when it is remediated), and no NEW violation may appear. The
+ * findings file (.sweep/findings-check-mastery-write-authority.json) keeps
+ * `findings` for violations only — the release-gate engine treats every
+ * P0–P3 finding as blocking and has no waiver layer — and carries the
+ * baseline verbatim under `holds` (+ `summary.holds`) so the ratchet stays
+ * visible evidence, never a silent allowlist; the gap ledger row
+ * P1-COMPETING-MASTERY-WRITERS stays HOLD until `holds` is empty. Pass
+ * `--strict` to promote every HOLD to a P1 finding and fail (the target
+ * state once every entry is remediated).
  *
  *   node scripts/check-mastery-write-authority.mjs            # gate
  *   node scripts/check-mastery-write-authority.mjs --strict   # baseline fails too
@@ -215,6 +221,7 @@ function stripComments(src, ext) {
 export function runChecks(root, { strict = false, known = KNOWN_VIOLATIONS, structural = STRUCTURAL } = {}) {
   const failures = [];
   const holds = [];
+  const holdRecords = [];
   const findings = [];
   const seenKnown = new Set();
 
@@ -260,8 +267,11 @@ export function runChecks(root, { strict = false, known = KNOWN_VIOLATIONS, stru
           seenKnown.add(knownEntry.holdId);
           const msg = `${rel}:${line}: ${label} — HOLD ${knownEntry.holdId} [${knownEntry.classification}] owner: ${knownEntry.owner}; remediation: ${knownEntry.remediation}`;
           holds.push(msg);
-          findings.push({ severity: "P1", file: rel, line, message: msg, holdId: knownEntry.holdId, classification: knownEntry.classification });
-          if (strict) failures.push(msg);
+          holdRecords.push({ file: rel, line, message: msg, holdId: knownEntry.holdId, classification: knownEntry.classification });
+          if (strict) {
+            failures.push(msg);
+            findings.push({ severity: "P1", file: rel, line, message: msg, holdId: knownEntry.holdId, classification: knownEntry.classification });
+          }
           continue;
         }
         failures.push(`${rel}:${line}: ${label} (NEW competing writer — route through the owner's inbox${rule === "ts_projection" ? ", or classify it in ALLOWED_WRITERS with its server-side evidence source" : ""})`);
@@ -286,8 +296,11 @@ export function runChecks(root, { strict = false, known = KNOWN_VIOLATIONS, stru
           seenKnown.add(knownEntry.holdId);
           const msg = `${rel}:${line}: route reads client mastery (${m[0].trim().slice(0, 40)}) — HOLD ${knownEntry.holdId} [${knownEntry.classification}] owner: ${knownEntry.owner}; remediation: ${knownEntry.remediation}`;
           holds.push(msg);
-          findings.push({ severity: "P1", file: rel, line, message: msg, holdId: knownEntry.holdId, classification: knownEntry.classification });
-          if (strict) failures.push(msg);
+          holdRecords.push({ file: rel, line, message: msg, holdId: knownEntry.holdId, classification: knownEntry.classification });
+          if (strict) {
+            failures.push(msg);
+            findings.push({ severity: "P1", file: rel, line, message: msg, holdId: knownEntry.holdId, classification: knownEntry.classification });
+          }
           continue;
         }
         failures.push(`${rel}:${line}: route reads client mastery from the request body (${m[0].trim().slice(0, 60)}) — clients submit observations, owners derive mastery`);
@@ -327,7 +340,7 @@ export function runChecks(root, { strict = false, known = KNOWN_VIOLATIONS, stru
     }
   }
 
-  return { failures, holds, findings };
+  return { failures, holds, holdRecords, findings };
 }
 
 /* ------------------------------ self-test ------------------------------ */
@@ -427,12 +440,14 @@ if (isMain) {
     selfTest();
   } else {
     const strict = process.argv.includes("--strict");
-    const { failures, holds, findings } = runChecks(ROOT, { strict });
+    const { failures, holds, holdRecords, findings } = runChecks(ROOT, { strict });
     const findingsFile = path.join(ROOT, ".sweep", `findings-${SCRIPT_NAME}.json`);
-    const summary = { total: findings.length, p0: 0, p1: 0, p2: 0, p3: 0 };
+    const summary = { total: findings.length, p0: 0, p1: 0, p2: 0, p3: 0, holds: holdRecords.length, strict };
     for (const f of findings) summary[f.severity.toLowerCase()] += 1;
     mkdirSync(path.dirname(findingsFile), { recursive: true });
-    writeFileSync(findingsFile, JSON.stringify({ script: SCRIPT_NAME, ran_at: null, findings, summary }, null, 2) + "\n");
+    // `findings` = violations (blocking in the release-gate engine); `holds` = the ratchet baseline,
+    // recorded verbatim as evidence (P1-COMPETING-MASTERY-WRITERS stays HOLD while it is non-empty).
+    writeFileSync(findingsFile, JSON.stringify({ script: SCRIPT_NAME, ran_at: null, findings, holds: holdRecords, summary }, null, 2) + "\n");
     if (holds.length > 0) {
       console.log(`[${SCRIPT_NAME}] ${holds.length} baseline HOLD writer(s) (ratcheted; --strict to fail):`);
       for (const h of holds) console.log(`  HOLD ${h}`);

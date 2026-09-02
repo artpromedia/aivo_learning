@@ -12,9 +12,17 @@
  *   P1 eval_gate_weakened      — the eval gate lost its scorecard integrity
  *                                (sha256), corpus-provenance, or verdict
  *                                checks, or the flag-only enable path.
- *   P1 serve_without_eval      — resolveAdapter() no longer requires the
- *                                recorded passing evaluation (evalPassedAt)
- *                                before routing a learner to an adapter.
+ *   P1 serve_without_eval      — a per-learner adapter serving path exists
+ *                                without the recorded passing evaluation.
+ *                                Two acceptable postures: (a) the legacy
+ *                                resolveAdapter() that requires evalPassedAt;
+ *                                (b) the CC-06 posture — NO inference-side
+ *                                adapter resolution anywhere in apps/web
+ *                                (resolveAdapter/evaluateAdapterForServing
+ *                                and the LORA_SERVING_URL runtime call are
+ *                                deleted, not gated). Any resurrected
+ *                                resolver or serving-runtime call without
+ *                                the eval gate fails.
  *   P1 unverified_erasure      — purgeAdapter() lost its erasure
  *                                verification (absent-after-delete check).
  *   P1 agent_eval_unwired      — root package.json has no agent:eval
@@ -48,6 +56,9 @@ const read = (rel) => {
     return null;
   }
 };
+// Code-only view: block and line comments removed, so a retirement NOTE that names the deleted
+// symbols can never count as a serving path (and can never hide one either).
+const stripComments = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:\\])\/\/[^\n]*/g, "$1");
 
 // 1. Agent session route consults the gate.
 {
@@ -93,9 +104,35 @@ const read = (rel) => {
   if (!src) {
     push("P1", rel, 1, "LoRA personalization module is missing");
   } else {
-    const resolveBody = src.split("export async function resolveAdapter")[1]?.split("export ")[0] ?? "";
-    if (!/evalPassedAt/.test(resolveBody)) {
-      push("P1", rel, 1, "resolveAdapter() no longer requires a recorded passing evaluation (evalPassedAt) before serving an adapter");
+    if (src.includes("export async function resolveAdapter")) {
+      // Legacy posture: an adapter resolver exists — it must require the recorded eval.
+      const resolveBody = src.split("export async function resolveAdapter")[1]?.split("export ")[0] ?? "";
+      if (!/evalPassedAt/.test(resolveBody)) {
+        push("P1", rel, 1, "resolveAdapter() no longer requires a recorded passing evaluation (evalPassedAt) before serving an adapter");
+      }
+    } else {
+      // CC-06 posture: per-learner adapter serving is DELETED from the web app. The module must
+      // say so, and no web source may resolve/probe/call a per-learner adapter runtime.
+      const code = stripComments(src);
+      if (!/RETIRED|DELETED/.test(src) || /LORA_SERVING_URL|evaluateAdapterForServing/.test(code)) {
+        push("P1", rel, 1, "resolveAdapter() is gone but the module still carries an adapter serving path (LORA_SERVING_URL / evaluateAdapterForServing) or does not document the retirement — serving without the recorded eval is possible");
+      }
+      const webSrc = path.join(ROOT, "apps/web/src");
+      const stack = [webSrc];
+      while (stack.length) {
+        const dir = stack.pop();
+        let entries = [];
+        try { entries = fs.readdirSync(dir, { withFileTypes: true }); } catch { continue; }
+        for (const ent of entries) {
+          const abs = path.join(dir, ent.name);
+          if (ent.isDirectory()) { if (ent.name !== "node_modules" && ent.name !== "__tests__") stack.push(abs); continue; }
+          if (!/\.(ts|tsx|mts)$/.test(ent.name) || /\.test\.(ts|tsx|mts)$/.test(ent.name)) continue;
+          const body = stripComments(fs.readFileSync(abs, "utf8"));
+          if (/\bresolveAdapter\s*\(|\bevaluateAdapterForServing\s*\(|LORA_SERVING_URL/.test(body)) {
+            push("P1", path.relative(ROOT, abs), 1, "per-learner adapter serving path resurrected in the web app without the evidence-gated resolver — adapters must never be served without a recorded passing evaluation");
+          }
+        }
+      }
     }
     const purgeBody = src.split("export async function purgeAdapter")[1]?.split("export ")[0] ?? "";
     if (!/verified/.test(purgeBody) || !/404/.test(purgeBody)) {
