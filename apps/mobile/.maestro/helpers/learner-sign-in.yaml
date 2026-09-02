@@ -47,6 +47,20 @@ appId: com.aivo.mobile
 # the family this device just remembered.
 - tapOn:
     id: "auth-mode-learner"
+# One guarded re-tap before the hard wait: run 33672565116 ios-shard2 tapped
+# the toggle 522ms after the legacy door mounted; iOS swallowed the press
+# mid-transition and the flow burned its whole 15s wait staring at the adult
+# door (Maestro saw "hierarchy changed" from spinner churn, so its own retry
+# never fired). The toggle renders in BOTH modes and switchMode is
+# idempotent (Login.tsx), so re-tapping when the picker header is absent is
+# safe on every interleaving: registered-and-rendered skips it, a swallowed
+# press is healed, a registered-but-still-rendering press gets a no-op.
+- runFlow:
+    when:
+      notVisible: "Choose your profile"
+    commands:
+      - tapOn:
+          id: "auth-mode-learner"
 - extendedWaitUntil:
     visible: "Choose your profile"
     timeout: 15000
