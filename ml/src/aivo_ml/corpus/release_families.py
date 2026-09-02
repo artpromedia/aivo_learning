@@ -216,28 +216,12 @@ def sha256_hex(data: bytes) -> str:
 # ── Storage identities ───────────────────────────────────────────────
 
 #: The FIFTH store: learner-interaction research data (aivo-kt / aivo-policy).
-#: DATA_RIGHTS_PLAN §2.5 — never eligible for generative text training, so it
-#: must not live behind the generative training principal. Disjoint from
-#: every CC-22 / CC-03 identity by principal, prefix and credential NAME.
-INTERACTION_RESEARCH_IDENTITY = StoreIdentity(
-    kind="interaction_research",
-    principal_rw="aivo-interaction-research-rw",
-    principal_ro="aivo-interaction-research-ro",
-    key_prefixes=("interaction-research/",),
-    credential_env=(
-        "AIVO_INTERACTION_OBJECT_STORE_ACCESS_KEY",
-        "AIVO_INTERACTION_OBJECT_STORE_SECRET_KEY",
-    ),
-    signing_key_env_pattern=None,
-    purpose="de-identified learner-interaction event sequences and logged policy "
-    "decisions/outcomes for aivo-kt / aivo-policy research; opaque surrogates only, "
-    "no free text; never readable by the generative training principal",
-)
+#: Declared ONCE upstream in :data:`aivo_ml.evals.registry.STORE_IDENTITIES`
+#: (``store_separation_issues()`` proves all five disjoint); re-exported here
+#: for the release tooling and the runbook.
+INTERACTION_RESEARCH_IDENTITY: StoreIdentity = STORE_IDENTITIES["interaction_research"]
 
-RELEASE_STORE_IDENTITIES: dict[str, StoreIdentity] = {
-    **STORE_IDENTITIES,
-    "interaction_research": INTERACTION_RESEARCH_IDENTITY,
-}
+RELEASE_STORE_IDENTITIES: dict[str, StoreIdentity] = dict(STORE_IDENTITIES)
 
 
 # ── Families ─────────────────────────────────────────────────────────
@@ -456,19 +440,12 @@ def family_for(family_id: str) -> ReleaseFamily:
 def family_separation_issues() -> list[str]:
     """Prove the six families cannot be confused by identity."""
     issues: list[str] = []
+    # All five stores (incl. interaction_research) are declared upstream;
+    # store_separation_issues() proves no principal, prefix or credential
+    # name is shared and no prefix nests inside another's.
     issues.extend(store_separation_issues())
-    extra = INTERACTION_RESEARCH_IDENTITY
-    for kind, identity in STORE_IDENTITIES.items():
-        for principal in (identity.principal_rw, identity.principal_ro):
-            if principal in (extra.principal_rw, extra.principal_ro):
-                issues.append(f"shared-principal:{principal}:{kind}+interaction_research")
-        for prefix in identity.key_prefixes:
-            for mine in extra.key_prefixes:
-                if prefix.startswith(mine) or mine.startswith(prefix):
-                    issues.append(f"nested-prefix:{mine}({kind})~{prefix}")
-        for env in identity.credential_env:
-            if env in extra.credential_env:
-                issues.append(f"shared-credential-name:{env}:{kind}+interaction_research")
+    if STORE_IDENTITIES.get("interaction_research") is not INTERACTION_RESEARCH_IDENTITY:
+        issues.append("interaction-research-store-not-the-upstream-identity")
     kinds = [f.manifest_kind for f in RELEASE_FAMILIES.values()]
     if len(set(kinds)) != len(kinds):
         issues.append("manifest-kinds-not-distinct")

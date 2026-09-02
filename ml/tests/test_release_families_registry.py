@@ -77,15 +77,20 @@ def test_reference_training_interaction_and_evaluation_data_live_behind_differen
         evaluation.principal_rw,
     }
     assert len(principals) == 4
-    # The generative training principal can never read interaction data.
-    assert store_kind_for_key(interaction.key_prefix + "x") is None
+    # The generative training principal can never read interaction data; the
+    # interaction prefix belongs to the fifth store, declared upstream.
+    assert store_kind_for_key(interaction.key_prefix + "x") == "interaction_research"
+    assert INTERACTION_RESEARCH_IDENTITY is STORE_IDENTITIES["interaction_research"]
     assert training.principal_rw not in (
         INTERACTION_RESEARCH_IDENTITY.principal_rw,
         INTERACTION_RESEARCH_IDENTITY.principal_ro,
     )
     # The CC-22 store kinds keep their identities; the fifth is disjoint.
+    assert set(RELEASE_STORE_IDENTITIES) == set(STORE_IDENTITIES)
     for kind, identity in STORE_IDENTITIES.items():
         assert RELEASE_STORE_IDENTITIES[kind] is identity
+        if kind == "interaction_research":
+            continue
         assert not set(identity.credential_env) & set(INTERACTION_RESEARCH_IDENTITY.credential_env)
 
 

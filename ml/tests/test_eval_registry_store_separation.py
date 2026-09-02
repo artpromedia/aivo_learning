@@ -1,7 +1,7 @@
 """Store separation and the evaluation registry manifests (CC-22).
 
-Training, generation, retrieval and evaluation stores have distinct
-identities and access paths — proven here against the code AND the
+Training, generation, retrieval, evaluation and interaction-research stores
+have distinct identities and access paths — proven here against the code AND the
 committed ``ml/evals/registry/stores.json``; cross-use is refused in code.
 """
 
@@ -41,11 +41,11 @@ REPO_ROOT = ML_ROOT.parent
 SHA = "a" * 64
 
 
-def test_four_stores_have_distinct_principals_prefixes_and_credential_names():
+def test_five_stores_have_distinct_principals_prefixes_and_credential_names():
     assert (
         set(STORE_IDENTITIES)
         == set(STORE_KINDS)
-        == {"training", "generation", "retrieval", "evaluation"}
+        == {"training", "generation", "retrieval", "evaluation", "interaction_research"}
     )
     assert store_separation_issues() == []
     principals = [
@@ -64,6 +64,22 @@ def test_four_stores_have_distinct_principals_prefixes_and_credential_names():
     # The CC-03 training principal keeps its identity; it is not the evaluation principal.
     assert STORE_IDENTITIES["training"].principal_rw == "aivo-model-training-rw"
     assert "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY" not in evaluation.credential_env
+    # The fifth store (CC-28, de-identified learner interaction research) is
+    # declared upstream: its own principals, prefix and credential names, and
+    # its purpose says what it is NOT.
+    interaction = STORE_IDENTITIES["interaction_research"]
+    assert interaction.principal_rw == "aivo-interaction-research-rw"
+    assert interaction.principal_ro == "aivo-interaction-research-ro"
+    assert interaction.key_prefixes == ("interaction-research/",)
+    assert interaction.credential_env == (
+        "AIVO_INTERACTION_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_INTERACTION_OBJECT_STORE_SECRET_KEY",
+    )
+    assert interaction.signing_key_env_pattern is None
+    assert "never a training, generation, retrieval or evaluation store" in interaction.purpose
+    assert store_kind_for_key(f"interaction-research/kt-event-sequences/{SHA}/f") == (
+        "interaction_research"
+    )
 
 
 def test_planted_sharing_defects_are_detected():

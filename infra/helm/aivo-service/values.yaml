@@ -213,6 +213,10 @@ externalSecrets:
   #  - secretKey: DATABASE_URL
   #    remoteRef:
   #      key: aivo/database-url
+  # secretKeys from the fleet-wide `data` list that THIS release must not
+  # receive (per-service values file; merged, so `data` stays shared). Every
+  # name must exist in `data` or the render fails.
+  excludeKeys: []
 
 # Agent certification scorecard mount (ai-svc / tutor-svc only).
 # The deploy pipeline creates a Kubernetes Secret from the SEALED scorecard

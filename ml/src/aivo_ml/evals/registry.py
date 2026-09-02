@@ -2,9 +2,11 @@
 
 Two things live here, and both are enforced rather than described:
 
-1. **Store identities.** Training, synthetic generation, retrieval and
-   evaluation content live behind DISTINCT principals, DISTINCT key
-   prefixes and DISTINCT credential names (:data:`STORE_IDENTITIES`).
+1. **Store identities.** Training, synthetic generation, retrieval,
+   evaluation and de-identified learner-interaction research content live
+   behind DISTINCT principals, DISTINCT key prefixes and DISTINCT credential
+   names (:data:`STORE_IDENTITIES` — the single upstream definition of all
+   five; ``aivo_ml.corpus.release_families`` re-exports the fifth).
    :func:`store_separation_issues` proves nothing is shared;
    :func:`validate_evaluation_key` refuses a key outside the evaluation
    prefix or with a mutable segment; :class:`LocalEvaluationStore` is the
@@ -37,7 +39,13 @@ from typing import Any
 
 from aivo_ml.evals.fingerprints import FingerprintKey, SourceFamilyRule, content_field_leaks
 
-STORE_KINDS: tuple[str, ...] = ("training", "generation", "retrieval", "evaluation")
+STORE_KINDS: tuple[str, ...] = (
+    "training",
+    "generation",
+    "retrieval",
+    "evaluation",
+    "interaction_research",
+)
 STORE_ACCESS: tuple[str, ...] = ("rw", "ro")
 
 #: Segments that would make a key mutable — refused everywhere (as in CC-03).
@@ -136,6 +144,20 @@ STORE_IDENTITIES: dict[str, StoreIdentity] = {
         "suite manifests, keyed fingerprint indexes (AIVO_EVALUATION_FINGERPRINT_KEY_V<N> is "
         "held by this principal and the firewall runtime only), isolated attack assets "
         "(canaries), contamination reports",
+    ),
+    "interaction_research": StoreIdentity(
+        kind="interaction_research",
+        principal_rw="aivo-interaction-research-rw",
+        principal_ro="aivo-interaction-research-ro",
+        key_prefixes=("interaction-research/",),
+        credential_env=(
+            "AIVO_INTERACTION_OBJECT_STORE_ACCESS_KEY",
+            "AIVO_INTERACTION_OBJECT_STORE_SECRET_KEY",
+        ),
+        signing_key_env_pattern=None,
+        purpose="de-identified learner interaction research store (aivo-kt / aivo-policy "
+        "event sequences and logged policy decisions, CC-28; opaque surrogates only, no "
+        "free text); never a training, generation, retrieval or evaluation store",
     ),
 }
 
@@ -450,8 +472,9 @@ def stores_config_document() -> dict[str, Any]:
         "recordKind": "store-separation",
         "version": 1,
         "$comment": "Distinct identities and access paths for the training, generation, "
-        "retrieval and evaluation stores. Parity with aivo_ml.evals.registry.STORE_IDENTITIES "
-        "is enforced by stores_config_issues(); credential values never appear anywhere.",
+        "retrieval, evaluation and interaction-research stores. Parity with "
+        "aivo_ml.evals.registry.STORE_IDENTITIES is enforced by stores_config_issues(); "
+        "credential values never appear anywhere.",
         "stores": {kind: STORE_IDENTITIES[kind].to_dict() for kind in STORE_KINDS},
         "evaluationObjectClasses": dict(EVALUATION_OBJECT_CLASSES),
         "canaryObjectClass": CANARY_OBJECT_CLASS,

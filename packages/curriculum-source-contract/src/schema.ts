@@ -240,6 +240,11 @@ export const TrainingSourceCardSchema = z
             scope: z.string().min(1).max(1000).optional(),
             licenceIdentifier: z.string().min(1).max(64).optional(),
             status: z.enum(THIRD_PARTY_EXCLUSION_STATUSES),
+            sourceId: SOURCE_ID.optional().describe(
+              "Links the exclusion to a descendant source card (its sourceId) so two borrowed " +
+                "components under one licence identifier can be distinguished; without it a " +
+                "licence identifier links only when exactly one descendant carries it.",
+            ),
           })
           .strict(),
       )

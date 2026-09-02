@@ -175,6 +175,18 @@ describe("validation — precise, every problem at once", () => {
     );
   });
 
+  it("an exclusion may name the descendant card it is about (sourceId), validated as a source id", () => {
+    const card = fixture("gb-nc-2014-collection");
+    card.thirdPartyExclusions = [
+      { description: "Borrowed passage", scope: "section:Borrowed passage", licenceIdentifier: "custom-terms", status: "excluded", sourceId: "gb-nc-2014-collection:borrowed-passage" },
+    ];
+    expect(validateTrainingSourceCard(card).some((i) => i.startsWith("thirdPartyExclusions[0]"))).toBe(false);
+    expect(TrainingSourceCardSchema.safeParse(card).success).toBe(true);
+    card.thirdPartyExclusions[0].sourceId = "Not A Source Id";
+    expect(validateTrainingSourceCard(card)).toContain("thirdPartyExclusions[0].sourceId:invalid-format");
+    expect(TrainingSourceCardSchema.safeParse(card).success).toBe(false);
+  });
+
   it("evidence refs are object-store references, never bytes or credentials", () => {
     const card = fixture("gb-nc-2014-collection");
     card.retrievalEvidence.evidenceObjectRef.uri = "data:text/html;base64,PGh0bWw+";

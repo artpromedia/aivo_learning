@@ -23,7 +23,7 @@
   registry-bound scorecard exists yet** (`HOLD` — the binder exists and is
   proven, the campaign path has not produced one; see §6).
 
-## 1. Four stores, four identities
+## 1. Five stores, five identities
 
 | store | principal (rw / ro) | key prefix(es) | credential names | signing key |
 | --- | --- | --- | --- | --- |
@@ -31,6 +31,7 @@
 | generation | `aivo-synthetic-generation-rw` / — | `synthetic-generation/` | `AIVO_GENERATION_OBJECT_STORE_*` | — |
 | retrieval | `aivo-retrieval-index-rw` / `-ro` | `retrieval-index/` | `AIVO_RETRIEVAL_OBJECT_STORE_*` | — |
 | evaluation | `aivo-evaluation-registry-rw` / `-ro` | `evaluation/` | `AIVO_EVALUATION_OBJECT_STORE_*` | `AIVO_EVALUATION_SUITE_KEY_V<N>` |
+| interaction_research | `aivo-interaction-research-rw` / `-ro` | `interaction-research/` | `AIVO_INTERACTION_OBJECT_STORE_*` | — |
 
 `aivo_ml.evals.registry.store_separation_issues()` proves no principal,
 prefix, credential name or signing key is shared and no prefix nests inside

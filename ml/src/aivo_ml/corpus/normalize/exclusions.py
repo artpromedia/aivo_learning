@@ -566,11 +566,11 @@ def asset_matches_card(asset: AssetRef, card: dict, base_url: str | None = None)
 @dataclass(frozen=True)
 class ScopeEntry:
     """One ``thirdPartyExclusions[]`` entry as the linker sees it: its index,
-    scope text, ``licenceIdentifier``, an explicit descendant ``sourceId``
-    when the card contract carries one (today it does not — CC-11's schema
-    is ``additionalProperties: false``; the field is honoured the moment it
-    exists), and whether the scope MATCHED at least one unit candidate or
-    asset of the object (an unmatched scope excluded nothing)."""
+    scope text, ``licenceIdentifier``, the explicit descendant ``sourceId``
+    the entry may carry (an optional ``thirdPartyExclusions[].sourceId`` in
+    the CC-11 card contract), and whether the scope MATCHED at least one
+    unit candidate or asset of the object (an unmatched scope excluded
+    nothing)."""
 
     index: int
     scope_text: str

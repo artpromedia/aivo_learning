@@ -127,6 +127,13 @@ export interface ThirdPartyExclusion {
   scope?: string;
   licenceIdentifier?: string;
   status: ThirdPartyExclusionStatus;
+  /**
+   * The descendant source card this exclusion is about. Optional: it lets two
+   * borrowed components under ONE licence identifier be told apart (the
+   * normaliser links an exclusion to a descendant by `sourceId` first and by
+   * `licenceIdentifier` only when exactly one descendant carries it).
+   */
+  sourceId?: string;
 }
 
 export interface SourceCardAutomation {
@@ -476,6 +483,11 @@ export function validateTrainingSourceCard(card: TrainingSourceCard): string[] {
         issues,
         !inVocab(THIRD_PARTY_EXCLUSION_STATUSES, x.status),
         `thirdPartyExclusions[${i}].status:unknown:${String(x.status)}`,
+      );
+      pushIf(
+        issues,
+        x.sourceId !== undefined && !matches(SOURCE_ID_RE, x.sourceId),
+        `thirdPartyExclusions[${i}].sourceId:invalid-format`,
       );
     });
   }

@@ -339,8 +339,8 @@ def test_descendant_scope_link_is_strictly_one_to_one():
         {},
         {"fx-bare": "no-licence-identifier-to-link-by"},
     )
-    # an explicit sourceId (honoured the moment the card contract carries
-    # it) names ONE descendant; the other card under the same identifier
+    # an explicit sourceId (thirdPartyExclusions[].sourceId in the card
+    # contract) names ONE descendant; the other card under the same identifier
     # stays unlocatable — and an unmatched explicit scope locates nothing
     named = ScopeEntry(0, "section:Borrowed passage", "custom-terms", "fx-rhyme", True)
     assert link_descendants_to_scopes([rhyme, song], ["fx-rhyme", "fx-song"], set(), [named]) == (

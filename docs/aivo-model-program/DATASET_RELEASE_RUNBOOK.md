@@ -95,10 +95,12 @@ manifest · dataset receipt (signed; outcome `released` or `refused`).
 
 A request names exactly one family; a record of another kind, a manifest of
 another family's kind, or a record whose `releasePurpose` differs is refused
-BEFORE any gate (`IncompatibleRelease`). The interaction-research store is a
-fifth identity, disjoint from CC-22's four by principal, prefix and credential
-name, so the generative training principal can never read learner-interaction
-data (DATA_RIGHTS_PLAN §2.5). The manifest kind is covered by the corpus
+BEFORE any gate (`IncompatibleRelease`). The interaction-research store is the
+fifth identity in `aivo_ml.evals.registry.STORE_IDENTITIES` (one upstream
+definition, re-exported here as `INTERACTION_RESEARCH_IDENTITY`), disjoint from
+the other four by principal, prefix and credential name
+(`store_separation_issues()`), so the generative training principal can never
+read learner-interaction data (DATA_RIGHTS_PLAN §2.5). The manifest kind is covered by the corpus
 manifest digest (`manifest.py: manifest_kind`; the default kind is not
 serialised, so historical digests are unchanged).
 

@@ -22,10 +22,26 @@
 #                       admin-only operator playground is charged to, so
 #                       operator experiments never spend a real tenant's quota.
 # Provider API keys and AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS are no longer read
-# by brain-svc; none are set for it here (the fleet-wide aivo-common-env secret
-# contract is unchanged by this file).
+# by brain-svc; none are set for it here, and the hosted-provider keys the
+# FLEET-WIDE externalSecrets.data list (values-production.yaml) would otherwise
+# materialise into this release's ExternalSecret are dropped by name below
+# (chart templates/externalsecret.yaml honours excludeKeys; an unknown name
+# fails the render). brain-svc's pod therefore receives no ANTHROPIC_API_KEY /
+# OPENAI_API_KEY from ESO. The operator-managed aivo-common-env Secret (envFrom
+# in values-production.yaml) is outside Git: if it still carries provider keys,
+# brain-svc still inherits them from there — keep those keys in
+# ai-common-secrets / the aivo-prod/ai Vault document only.
 # =============================================================================
 
 env:
   AI_SVC_URL: "http://ai-svc:3000"
   AIVO_PLAYGROUND_BUDGET_TENANT: "operator-playground"
+
+# CC-07 follow-up — brain-svc calls hosted models only through ai-svc, so it
+# must not RECEIVE hosted-provider credentials either. `externalSecrets` is a
+# map: this merges with values-production.yaml and keeps every other fleet
+# credential (DATABASE_URL, INTERNAL_AI_TOKEN, ...) exactly as before.
+externalSecrets:
+  excludeKeys:
+    - ANTHROPIC_API_KEY
+    - OPENAI_API_KEY

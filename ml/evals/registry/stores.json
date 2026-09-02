@@ -1,5 +1,5 @@
 {
-  "$comment": "Distinct identities and access paths for the training, generation, retrieval and evaluation stores. Parity with aivo_ml.evals.registry.STORE_IDENTITIES is enforced by stores_config_issues(); credential values never appear anywhere.",
+  "$comment": "Distinct identities and access paths for the training, generation, retrieval, evaluation and interaction-research stores. Parity with aivo_ml.evals.registry.STORE_IDENTITIES is enforced by stores_config_issues(); credential values never appear anywhere.",
   "canaryObjectClass": "attack-assets",
   "evaluationObjectClasses": {
     "attack-assets": "evaluation/attack-assets/{asset_id}/{sha256}/{filename}",
@@ -48,6 +48,20 @@
       "principalRo": null,
       "principalRw": "aivo-synthetic-generation-rw",
       "purpose": "teacher-model prompts, generation batches and review queues (CC-27); prompt payloads pass the contamination firewall before any teacher call",
+      "signingKeyEnvPattern": null
+    },
+    "interaction_research": {
+      "credentialEnv": [
+        "AIVO_INTERACTION_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_INTERACTION_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "interaction-research/"
+      ],
+      "kind": "interaction_research",
+      "principalRo": "aivo-interaction-research-ro",
+      "principalRw": "aivo-interaction-research-rw",
+      "purpose": "de-identified learner interaction research store (aivo-kt / aivo-policy event sequences and logged policy decisions, CC-28; opaque surrogates only, no free text); never a training, generation, retrieval or evaluation store",
       "signingKeyEnvPattern": null
     },
     "retrieval": {

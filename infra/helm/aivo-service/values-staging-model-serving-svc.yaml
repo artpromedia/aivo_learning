@@ -82,12 +82,18 @@ env:
   # static token ONLY until the sunset, then refuses it (static-token-sunset);
   # Phase 3 sets `identity` and drops the sunset. The validator refuses boot when
   # the sunset is unparseable, timezone-naive or MORE THAN 30 DAYS OUT
-  # (PROD-AUTH-DUAL-SUNSET), so the date below is a PLACEHOLDER the operator
-  # replaces AT CUTOVER (PRODUCTION_AUTH_MIGRATION.md §2/§5) — an unreviewed
-  # stale value cannot silently extend the window, and once it has passed the
-  # gateway fails closed for static callers rather than open.
+  # (PROD-AUTH-DUAL-SUNSET), so an unreviewed stale value can never silently
+  # extend the window.
   MODEL_SERVING_AUTH_MODE: "dual"
-  MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC: "2026-10-01T00:00:00Z"
+  # OPERATOR MUST SET (HOLD): the sunset is a real cutover decision, so no date
+  # is committed here. The chart skips empty env values, so this key renders
+  # NOTHING until the operator sets it (an RFC 3339 UTC instant <= 30 days out,
+  # PRODUCTION_AUTH_MIGRATION.md §2/§5). Staging runs NODE_ENV=staging, which
+  # the validator does not treat as production: `dual` without a sunset keeps
+  # the static window OPEN there (workload_identity.static_window_open), so
+  # staging keeps serving while the identity path is soaked. Once set, a
+  # passed sunset fails closed for static callers (static-token-sunset).
+  MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC: ""
   # Trust document (issuers + JWKS + grants) mounted from the OPERATOR-GENERATED
   # ConfigMap `model-serving-workload-trust` (trust.json, jwks.json,
   # github-jwks.json — never committed; shape in

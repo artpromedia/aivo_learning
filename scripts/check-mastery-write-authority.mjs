@@ -98,7 +98,6 @@ export const ALLOWED_WRITERS = [
   { path: "services/learning-svc/src/services/web-mastery-writer.ts", rule: "ts_projection", classification: "read_projection", reason: "web mastery store projection from server-derived movements" },
   { path: "services/learning-svc/src/routes/governance.ts", rule: "ts_projection", classification: "canonical_owner", reason: "data-rights erasure deletes the projection rows" },
   { path: "services/learning-svc/src/routes/test-helpers.ts", rule: "ts_projection", classification: "test_fixture", reason: "E2E fixture rows (LEARNING_TEST_MODE only)" },
-  { path: "services/tutor-svc/src/routes/agentSession.ts", rule: "ts_projection", classification: "read_projection", reason: "supplemental homework nudge on an EXISTING gradebook row from tutor-svc's server-graded turns (bounded delta; never creates baseline truth)" },
   { path: "packages/db/src/seed-demo.ts", rule: "ts_projection", classification: "migration_backfill", reason: "demo seed (never production)" },
 ];
 

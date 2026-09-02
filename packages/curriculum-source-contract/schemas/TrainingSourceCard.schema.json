@@ -408,6 +408,10 @@
                   "excluded",
                   "unresolved"
                 ]
+              },
+              "sourceId": {
+                "$ref": "#/definitions/TrainingSourceCard/properties/sourceId",
+                "description": "Links the exclusion to a descendant source card (its sourceId) so two borrowed components under one licence identifier can be distinguished; without it a licence identifier links only when exactly one descendant carries it."
               }
             },
             "required": [
