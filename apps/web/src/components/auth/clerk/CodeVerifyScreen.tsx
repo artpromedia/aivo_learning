@@ -204,7 +204,7 @@ export function CodeVerifyScreen({
         </span>
         {srIdentifier && <span className="sr-only">{srIdentifier}</span>}
       </p>
-      <p className="mt-1 text-center text-[13px] text-muted-faint">{t("expiresIn")}</p>
+      <p className="mt-1 text-center text-[13px] text-muted">{t("expiresIn")}</p>
 
       {notice && !error && (
         <Banner tone="info" className="mt-4">

@@ -38,7 +38,7 @@ const MONITOR_URL = process.env.E2E_NATS_MONITOR_URL ?? "http://127.0.0.1:18222"
 
 const sampleEvent = (runId: string) => ({
   id: `evt-${runId}`,
-  type: "assessment.baseline.completed",
+  type: "assessment.baseline.completed" as const,
   tenantId: "tenant-e2e",
   subjectId: "learner-e2e",
   source: "e2e-infra",

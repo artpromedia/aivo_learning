@@ -110,7 +110,7 @@ export function CountrySelect({
       >
         <span aria-hidden>{selected.code}</span>
         <span className="text-muted">+{selected.dial}</span>
-        <ChevronDown className="size-4 text-muted-faint" aria-hidden />
+        <ChevronDown className="size-4 text-muted" aria-hidden />
         <span className="sr-only">{selected.name}</span>
       </button>
 
@@ -120,7 +120,7 @@ export function CountrySelect({
           className="absolute left-0 top-[calc(100%+6px)] z-30 w-72 rounded-input border border-default bg-card p-2 shadow-modal"
         >
           <div className="mb-2 flex items-center gap-2 rounded-input border-[1.5px] border-default px-3 py-2">
-            <Search className="size-4 shrink-0 text-muted-faint" aria-hidden />
+            <Search className="size-4 shrink-0 text-muted" aria-hidden />
             <input
               ref={searchRef}
               type="text"
@@ -130,7 +130,7 @@ export function CountrySelect({
                 setHighlight(0);
               }}
               aria-label={searchLabel}
-              className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-muted-faint"
+              className="w-full border-none bg-transparent text-sm text-ink outline-none placeholder:text-muted"
             />
           </div>
           <ul role="listbox" aria-label={listLabel} className="max-h-64 overflow-y-auto">

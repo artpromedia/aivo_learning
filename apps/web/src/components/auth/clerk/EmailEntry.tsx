@@ -236,7 +236,7 @@ export function EmailEntry() {
           state={error === "invalid" ? "error" : "default"}
           leftIcon={<Mail className="size-[18px]" aria-hidden />}
         />
-        <p className="mb-5 mt-1.5 text-[13px] leading-snug text-muted-faint">{t("help")}</p>
+        <p className="mb-5 mt-1.5 text-[13px] leading-snug text-muted">{t("help")}</p>
         {/* Clerk mounts its smart CAPTCHA here during signUp.create when the
             instance has bot protection on; stays empty unless challenged.
             Without this element clerk-js falls back to an invisible widget

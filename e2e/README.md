@@ -33,6 +33,7 @@ npx playwright test --project=api           # HTTP suite (no browser binaries)
 npx playwright install chromium             # once, for the UI journeys
 npx playwright test --project=ui-chromium   # real-browser UI-login journeys
 npx playwright test                         # both hermetic projects
+npm run typecheck                           # tsc over specs/utils/configs (DOM lib + ESM resolution; CI gate)
 
 # exact-SHA journeys against a deployment (what deploy-staging.yml runs):
 E2E_BASE_URL=https://staging.aivolearning.com \
