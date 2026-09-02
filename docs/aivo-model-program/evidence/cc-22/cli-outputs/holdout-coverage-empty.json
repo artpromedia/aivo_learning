@@ -4,7 +4,7 @@
     "ml/scripts/eval_registry.py",
     "holdout-coverage",
     "--records",
-    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/empty-records.json"
+    "<scratch>/empty-records.json"
   ],
   "exitCode": 1,
   "stderr": "",

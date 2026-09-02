@@ -44,7 +44,11 @@ DEFAULT_NGRAM = 13
 #: Containment above this fraction marks a document contaminated.
 DEFAULT_CONTAINMENT_THRESHOLD = 0.5
 
-_TOKEN_RE = re.compile(r"[a-z0-9']+")
+#: Letters, digits and apostrophes of ANY script (``[^\W_]`` is the Unicode
+#: word class minus the underscore); identical to the historical
+#: ``[a-z0-9']+`` on ASCII text, so legacy report digests are unchanged,
+#: and no longer blind to Hindi, Arabic or accented Latin text (CC-22).
+_TOKEN_RE = re.compile(r"(?:[^\W_]|')+")
 
 
 def _tokens(text: str) -> list[str]:
@@ -255,12 +259,21 @@ def absorb_firewall_hits(
     other fingerprint (a registered benchmark item, a holdout answer, a
     canary) is recorded in ``firewall_hit_fingerprint_ids`` — it blocks the
     release but does not distort the eval-set rate.
+
+    One finding is one row: a ``(fingerprint id, document id, kind)`` the
+    report already carries — the n-gram scan's own hit for the same pair,
+    or a repeated absorb — is never appended twice, so counts and the
+    report digest count each finding once.
     """
     scope = set(eval_ids) if eval_ids is not None else set(report.eval_ids)
     contaminated_docs = set(report.contaminated_document_ids)
     contaminated_evals = set(report.contaminated_eval_ids)
     firewall_ids = set(report.firewall_hit_fingerprint_ids)
+    seen = {(h.eval_id, h.document_id, h.kind) for h in report.hits}
     for fingerprint_id, document_id, kind, score in hits:
+        if (fingerprint_id, document_id, kind) in seen:
+            continue
+        seen.add((fingerprint_id, document_id, kind))
         report.hits.append(ContaminationHit(fingerprint_id, document_id, score, kind))
         contaminated_docs.add(document_id)
         if fingerprint_id in scope:

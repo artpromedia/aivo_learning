@@ -317,7 +317,11 @@ class LocalEvaluationStore:
       another store is :class:`CrossStoreRefused`, not merely invalid;
     * the digest embedded in the key must equal the bytes' SHA-256;
     * write-once: a re-put with identical bytes is a no-op, different bytes
-      are refused; ``get`` verifies the digest of what it read;
+      are refused; ``get`` verifies the digest of what it read — a mismatch
+      is refused and audited (``tamper-detected``) and the object is LEFT
+      IN PLACE: a reader, the ``ro`` principal included, never deletes;
+      only the ``rw`` principal may :meth:`quarantine` a tampered object
+      (an intact object can never be removed);
     * a canary object may only live under the ``attack-assets`` class.
     """
 
@@ -389,10 +393,41 @@ class LocalEvaluationStore:
             raise FileNotFoundError(key)
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != key_digest(key):
-            path.unlink()
-            raise ValueError(f"digest mismatch on read; {key!r} removed")
+            self.audit.append(
+                {"op": "tamper-detected", "key": key, "principal": principal.principal_id}
+            )
+            raise ValueError(
+                f"digest mismatch on read of {key!r}: refused; the object is left in place "
+                "(only the rw principal may quarantine it)"
+            )
         self.audit.append({"op": "get", "key": key, "principal": principal.principal_id})
         return data
+
+    def quarantine(self, principal: StorePrincipal, key: str) -> str:
+        """Move a TAMPERED object (digest mismatch) out of the key namespace
+        into ``.quarantine/`` — the ``rw`` principal only. An intact object
+        is never removed (write-once store). Returns the observed digest."""
+        self._authorize(principal, True, key)
+        path = self._path(key)
+        if not path.is_file():
+            raise FileNotFoundError(key)
+        observed = hashlib.sha256(path.read_bytes()).hexdigest()
+        if observed == key_digest(key):
+            raise ValueError(
+                f"{key!r} is intact; a write-once store never removes an intact object"
+            )
+        target = self.root / ".quarantine" / Path(*key.split("/"))
+        target.parent.mkdir(parents=True, exist_ok=True)
+        path.replace(target)
+        self.audit.append(
+            {
+                "op": "quarantine",
+                "key": key,
+                "principal": principal.principal_id,
+                "observedSha256": observed,
+            }
+        )
+        return observed
 
     def exists(self, principal: StorePrincipal, key: str) -> bool:
         self._authorize(principal, False, key)

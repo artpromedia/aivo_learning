@@ -1,0 +1,22 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "fingerprint",
+    "--items",
+    "<scratch>/synthetic-items.jsonl",
+    "--out",
+    "<scratch>/never-index-2.json",
+    "--embedding-hook",
+    "hashed",
+    "--vectors-store",
+    "ml/evals",
+    "--index-id",
+    "synthetic-fixture"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 2,
+  "note": "vectors are content: a vectors store inside the repository is refused (exit 2); no index written",
+  "stderr": "REFUSED: /home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/evals is inside the repository \u2014 vectors are content and live only in the evaluation object store",
+  "stdout": ""
+}

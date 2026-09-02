@@ -45,14 +45,38 @@ of the evaluation principal, rotated by key version (a rotation is a
 re-fingerprinting), and why the firewall runtime — not Git readers, not
 database readers, not the training principal — is the only other holder.
 
+**Text normalisation (every script, not just English).** Tokens are
+Unicode-aware (:func:`split_words`): runs of letters, marks and numbers of
+any script; characters of scripts written without word delimiters (CJK,
+kana, Thai…) are one token each, so shingles and MinHash are character
+n-grams there. Before tokenising, :func:`fold_marks` applies NFKD, drops
+combining marks and format characters (zero-width joiners…), maps every
+script's decimal digits to ASCII and recomposes (NFKC): an accent-stripped
+``niños``, a zero-width-joined copy or ``١٢`` for ``12`` is still the item.
+The exact hash keeps the full NFC text. What does NOT generalise is stated
+on each fingerprint rather than assumed: **template** signals need the
+language's function-word inventory (English ships; other languages get an
+empty template — recorded, never applied blindly) and **names** are only
+recognised in cased scripts (a Hindi/Arabic/Japanese skeleton is its
+numbers). The firewall report's ``signalCoverage`` says how many
+fingerprints each signal could fire on.
+
 The optional ``embedding`` vector is the one field that is NOT a hash. It
 is kept OUT of :meth:`FingerprintIndex.to_dict` by default: a committed or
 database-resident index carries hashes only; vectors live with the private
-evaluation store and are attached at gate time (:class:`FingerprintIndex`
-``include_vectors``). The embedding hook is an interface — no model ships
-here; :func:`hashed_embedding` is the deterministic fallback (feature-hashed
-unigrams+bigrams), honest about being lexical, so a gate that runs without
-a real encoder is still reproducible and never silently skipped.
+evaluation store (``evaluation/fingerprints/…``, written by the CLI's
+``--vectors-store``) and are attached at gate time
+(:meth:`FingerprintIndex.to_dict` ``include_vectors``). A vector IS content
+for the lexical fallback (a dictionary attack recovers its bag of words),
+so the serialised ``vector`` is a content field: every content guard
+refuses it and only the evaluation store may hold a vectors document. The embedding
+hook is an interface — no model ships here; :func:`hashed_embedding` is the
+deterministic fallback (feature-hashed unigrams+bigrams), honest about
+being lexical; a real encoder is plugged in by spec
+(:func:`resolve_embedding_hook`) and must be the SAME hook at fingerprint
+and gate time (:class:`~aivo_ml.evals.firewall.EmbeddingHookMismatch`).
+Whether the embedding gate ran is never implied: the firewall report says
+``applied`` / ``partial`` / ``NOT_APPLICABLE`` and why.
 
 Stdlib-only; deterministic across processes and platforms.
 """
@@ -61,6 +85,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import importlib
 import json
 import math
 import os
@@ -100,7 +125,9 @@ FINGERPRINT_KEY_ENV_PATTERN = "AIVO_EVALUATION_FINGERPRINT_KEY_V<N>"
 _FINGERPRINT_KEY_ENV_RE = re.compile(r"^AIVO_EVALUATION_FINGERPRINT_KEY_V(\d+)$")
 MIN_FINGERPRINT_KEY_BYTES = 16
 INDEX_KIND = "aivo-evaluation-fingerprint-index"
-INDEX_VERSION = 2
+#: Bumped whenever tokenisation changes: an index of another version is
+#: refused on load (hashes of the two are not comparable).
+INDEX_VERSION = 3
 
 #: Keys that would carry evaluation CONTENT. A serialized index, a registry
 #: manifest, a DB row or a scorecard may never contain any of them — the
@@ -135,17 +162,68 @@ CONTENT_FIELD_NAMES: frozenset[str] = frozenset(
         "explanation",
         "canary",
         "canaries",
+        # A vector reconstructs content (the lexical hook is invertible by
+        # dictionary): it belongs in the evaluation store only. (``embedding``
+        # itself stays a legal key: it is a firewall hit KIND.)
+        "vector",
+        "vectors",
     }
 )
+#: The vector fields a store-resident index document carries (never Git,
+#: never a DB row); tolerated on load, refused by every other guard.
+_VECTOR_FIELDS: frozenset[str] = frozenset({"vector", "embeddingHook"})
 
 _MERSENNE_PRIME = (1 << 61) - 1
 _MAX_HASH = (1 << 32) - 1
-_TOKEN_RE = re.compile("[a-z0-9]+(?:[.,/'\\u2019][a-z0-9]+)*")
-_RAW_TOKEN_RE = re.compile("[A-Za-z0-9]+(?:[.,/'\\u2019][A-Za-z0-9]+)*|[.!?]")
 _NUMBER_RE = re.compile(r"^[0-9]+(?:[.,/][0-9]+)*$")
 _SENTENCE_END = frozenset({".", "!", "?"})
+#: Sentence terminators of every supported script, folded to ``.`` / ``!`` /
+#: ``?`` for the name-flagging pass: ``。`` (ideographic full stop), ``؟``
+#: (Arabic question mark), ``।`` / ``॥`` (danda), and ``¿`` / ``¡``, which
+#: OPEN a Spanish question/exclamation (the next word starts a sentence).
+_SENTENCE_END_MAP: dict[str, str] = {
+    ".": ".",
+    "!": "!",
+    "?": "?",
+    "\u3002": ".",
+    "\u061f": "?",
+    "\u0964": ".",
+    "\u0965": ".",
+    "\u00bf": "?",
+    "\u00a1": "!",
+}
+#: Characters that may sit INSIDE a token between two word characters
+#: (``3/4``, ``1,000``, ``3.5``, ``natalia's``); anywhere else they split.
+_INTRA_TOKEN = frozenset(".,/'")
 #: Curly quotes (U+2018/2019/201C/201D) folded to their ASCII forms before hashing.
 _QUOTES = str.maketrans({"\u2018": "'", "\u2019": "'", "\u201c": '"', "\u201d": '"'})
+#: Scripts written WITHOUT word delimiters: every character is its own
+#: token, so shingles, MinHash and containment are character n-grams there
+#: (the standard treatment for CJK). Checked by code-point range; ASCII and
+#: every space-delimited script never reach the check.
+_UNSEGMENTED_RANGES: tuple[tuple[int, int], ...] = (
+    (0x0E00, 0x0EFF),  # Thai, Lao
+    (0x0F00, 0x0FFF),  # Tibetan
+    (0x1000, 0x109F),  # Myanmar
+    (0x1780, 0x17FF),  # Khmer
+    (0x2E80, 0x2FDF),  # CJK / Kangxi radicals
+    (0x3005, 0x3007),  # ideographic iteration/closing marks and ideographic zero
+    (0x3040, 0x30FF),  # Hiragana, Katakana
+    (0x3100, 0x312F),  # Bopomofo
+    (0x31A0, 0x31BF),  # Bopomofo extended
+    (0x31F0, 0x31FF),  # Katakana phonetic extensions
+    (0x3400, 0x4DBF),  # CJK unified ideographs extension A
+    (0x4E00, 0x9FFF),  # CJK unified ideographs
+    (0xF900, 0xFAFF),  # CJK compatibility ideographs
+    (0xFF66, 0xFF9F),  # halfwidth Katakana
+    (0x20000, 0x3134F),  # CJK unified ideographs extensions B to G
+)
+#: Template signals need the language's FUNCTION-WORD inventory (only
+#: English ships): a template with fewer distinct function words than this,
+#: or a smaller share of them, is all ``*`` and would match any text — it
+#: is recorded as NOT applicable rather than applied blindly.
+TEMPLATE_MIN_FUNCTION_WORDS = 3
+TEMPLATE_MIN_FUNCTION_SHARE = 0.2
 _FAMILY_SEGMENT_SPLIT_RE = re.compile(r"[/:@#,;\s]+")
 _FAMILY_ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]{0,63}$")
 
@@ -232,20 +310,124 @@ class FingerprintKey:
 # ── Text canonicalisation ────────────────────────────────────────────────
 
 
+def _strip_format(text: str) -> str:
+    """Drop format characters (Unicode ``Cf``: zero-width space/joiner,
+    soft hyphen, directional marks, BOM) — a zero-width-joined copy of an
+    item is the item. ASCII carries none (fast path)."""
+    if text.isascii():
+        return text
+    return "".join(ch for ch in text if unicodedata.category(ch) != "Cf")
+
+
 def canonical_text(text: str) -> str:
-    """NFC-normalised text with uniform quotes; the input of the exact hash."""
-    return unicodedata.normalize("NFC", text).translate(_QUOTES)
+    """NFC-normalised text with uniform quotes and no format characters;
+    the input of the exact hash (accents, case and script are kept)."""
+    return unicodedata.normalize("NFC", _strip_format(text)).translate(_QUOTES)
+
+
+def fold_marks(text: str) -> str:
+    """The lossy-on-purpose fold every token-level signal runs on:
+    NFKD → drop combining marks (``Mn``) and format characters (``Cf``) →
+    every script's decimal digits (``Nd``) to ASCII → NFKC.
+
+    Identical on BOTH sides of every comparison, so an accent-stripped
+    (``niños`` → ``ninos``), zero-width-joined or Arabic-Indic-digit
+    (``١٢`` → ``12``) copy of an item is still recognised. Arabic harakat
+    and Hebrew niqqud go the same way (standard normalisation); Indic
+    non-spacing signs (virama, anusvara…) and kana voicing marks are folded
+    too — discrimination drops a little, recognition does not, and the
+    exact hash keeps the full NFC text. ASCII is returned unchanged.
+    """
+    if text.isascii():
+        return text
+    out: list[str] = []
+    for ch in unicodedata.normalize("NFKD", text):
+        category = unicodedata.category(ch)
+        if category in ("Mn", "Cf"):
+            continue
+        out.append(str(unicodedata.digit(ch)) if category == "Nd" and not ch.isascii() else ch)
+    return unicodedata.normalize("NFKC", "".join(out))
 
 
 def normalize_text(text: str) -> str:
-    """NFKC + casefold + quote folding + whitespace collapse (no token loss)."""
-    folded = unicodedata.normalize("NFKC", text).translate(_QUOTES).casefold()
+    """:func:`fold_marks` + quote folding + casefold + whitespace collapse."""
+    folded = fold_marks(canonical_text(text)).casefold()
     return " ".join(folded.split())
+
+
+def _is_word_char(ch: str) -> bool:
+    if ch.isascii():
+        return ch.isalnum()
+    return ch != "_" and unicodedata.category(ch)[0] in "LMN"
+
+
+def _is_unsegmented(ch: str) -> bool:
+    code = ord(ch)
+    if code < 0x0E00:
+        return False
+    return any(low <= code <= high for low, high in _UNSEGMENTED_RANGES)
+
+
+def split_words(text: str, sentence_ends: bool = False) -> list[str]:
+    """Unicode-aware word tokens of an already-folded text.
+
+    A token is a run of letters, marks and numbers of ANY script, joined
+    across a single ``.`` ``,`` ``/`` ``'`` between two word characters
+    (``3/4``, ``1,000``, ``natalia's``); punctuation, symbols and
+    whitespace split, and so does a digit/letter boundary when either side
+    is non-ASCII (``15자루`` → ``15``, ``자루``). Characters of scripts
+    without word delimiters (:data:`_UNSEGMENTED_RANGES`) are one token
+    each. With
+    ``sentence_ends`` the sentence terminators of every supported script
+    are emitted as ``.`` / ``!`` / ``?`` tokens (the name-flagging pass
+    needs sentence starts).
+    """
+    out: list[str] = []
+    buf: list[str] = []
+    last = len(text) - 1
+    for i, ch in enumerate(text):
+        if _is_word_char(ch):
+            if _is_unsegmented(ch):
+                if buf:
+                    out.append("".join(buf))
+                    buf = []
+                out.append(ch)
+            else:
+                # A digit glued to a non-ASCII letter ("15자루", "٤دفاتر") is a
+                # number plus a word; ASCII stays whole ("3rd", "H2O").
+                if (
+                    buf
+                    and (buf[-1].isdigit() != ch.isdigit())
+                    and not (ch.isascii() and buf[-1].isascii())
+                ):
+                    out.append("".join(buf))
+                    buf = []
+                buf.append(ch)
+            continue
+        if (
+            ch in _INTRA_TOKEN
+            and buf
+            and i < last
+            and _is_word_char(text[i + 1])
+            and not _is_unsegmented(text[i + 1])
+        ):
+            buf.append(ch)
+            continue
+        if buf:
+            out.append("".join(buf))
+            buf = []
+        if sentence_ends:
+            end = _SENTENCE_END_MAP.get(ch)
+            if end is not None:
+                out.append(end)
+    if buf:
+        out.append("".join(buf))
+    return out
 
 
 def tokens(text: str) -> list[str]:
     """Word/number tokens of the normalised text; punctuation dropped."""
-    return _TOKEN_RE.findall(normalize_text(text))
+    return split_words(normalize_text(text))
 
 
 def sha256_hex(data: str) -> str:
@@ -322,7 +504,8 @@ def minhash(shingles: Iterable[int], num_perm: int = MINHASH_NUM_PERM) -> tuple[
 
 
 def _raw_tokens(text: str) -> list[str]:
-    return _RAW_TOKEN_RE.findall(canonical_text(text))
+    """Case-preserving tokens plus sentence-end markers (for names)."""
+    return split_words(fold_marks(canonical_text(text)), sentence_ends=True)
 
 
 def _is_number(token: str) -> bool:
@@ -743,6 +926,18 @@ def template_tokens(text: str) -> list[str]:
     return out
 
 
+def template_applicable(template: Sequence[str]) -> bool:
+    """Whether a template carries enough of the language's function words
+    to describe a STRUCTURE. Only English function words ship, so an
+    item in any other language (or a very short one) yields a template of
+    ``*`` / ``#`` / ``@`` that would match almost any text: it is recorded
+    as not applicable (empty template fields) instead."""
+    words = [t for t in template if t not in ("#", "@", "~", "*")]
+    if len(set(words)) < TEMPLATE_MIN_FUNCTION_WORDS:
+        return False
+    return len(words) >= TEMPLATE_MIN_FUNCTION_SHARE * len(template)
+
+
 def template_family_sha256(text: str, key: FingerprintKey | None = None) -> str:
     return content_hash(" ".join(template_tokens(text)), key)
 
@@ -809,6 +1004,40 @@ def hashed_embedding(text: str, dims: int = EMBEDDING_DIMS) -> list[float]:
 HASHED_EMBEDDING_HOOK_ID = (
     "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)"
 )
+
+
+def embedding_hook_id_for(hook: EmbeddingHook | None, explicit: str | None = None) -> str | None:
+    """The id a fingerprint / report records for ``hook``: the explicit id,
+    else the hook's own ``embedding_hook_id`` attribute, else its name.
+    :func:`hashed_embedding` always reports :data:`HASHED_EMBEDDING_HOOK_ID`,
+    so the lexical fallback can never pass for a semantic encoder."""
+    if hook is None:
+        return None
+    if explicit:
+        return explicit
+    if hook is hashed_embedding:
+        return HASHED_EMBEDDING_HOOK_ID
+    declared = getattr(hook, "embedding_hook_id", None)
+    if isinstance(declared, str) and declared:
+        return declared
+    return getattr(hook, "__name__", None) or "custom-embedding-hook"
+
+
+def resolve_embedding_hook(spec: str) -> tuple[EmbeddingHook, str]:
+    """An embedding hook from an operator spec: ``hashed`` (the shipped
+    lexical fallback) or ``<module>:<callable>`` (a real — e.g.
+    multilingual — encoder plugged in without a code change; the spec is
+    its recorded id, so fingerprint time and gate time must name the same
+    one). Anything else is refused."""
+    if spec == "hashed":
+        return hashed_embedding, HASHED_EMBEDDING_HOOK_ID
+    module_name, sep, attr = spec.partition(":")
+    if not sep or not module_name or not attr:
+        raise ValueError(f"embedding hook spec {spec!r} is not 'hashed' or '<module>:<callable>'")
+    hook = getattr(importlib.import_module(module_name), attr, None)
+    if not callable(hook):
+        raise ValueError(f"embedding hook {spec!r} is not callable")
+    return hook, spec
 
 
 def cosine(a: Sequence[float], b: Sequence[float]) -> float:
@@ -946,13 +1175,13 @@ class Fingerprint:
             "tags": dict(sorted(self.tags.items())),
         }
         if include_vectors and self.embedding is not None:
-            doc["embedding"] = list(self.embedding)
+            doc["vector"] = list(self.embedding)  # a CONTENT field: store form only
             doc["embeddingHook"] = self.embedding_hook
         return doc
 
     @classmethod
     def from_dict(cls, raw: dict[str, Any]) -> Fingerprint:
-        embedding = raw.get("embedding")
+        embedding = raw.get("vector")
         return cls(
             fingerprint_id=str(raw["fingerprintId"]),
             kind=str(raw["kind"]),
@@ -1007,11 +1236,12 @@ def fingerprint(
         raise ValueError(f"{fingerprint_id}: tags carry content field(s): {leaking}")
     paraphrase = shingle_hashes(words, PARAPHRASE_NGRAM_WIDTH, key)
     vector: tuple[float, ...] | None = None
-    hook_id: str | None = None
+    hook_id = embedding_hook_id_for(embedding_hook, embedding_hook_id)
     if embedding_hook is not None:
         vector = tuple(float(v) for v in embedding_hook(text))
-        hook_id = embedding_hook_id or getattr(embedding_hook, "__name__", "custom-embedding-hook")
     needs_tokens = kind == "canary" or (kind == "answer" and len(words) < ANSWER_SHORT_TOKENS)
+    template = template_tokens(text)
+    structured = template_applicable(template)
     return Fingerprint(
         fingerprint_id=fingerprint_id,
         kind=kind,
@@ -1022,8 +1252,8 @@ def fingerprint(
         shingles=shingle_hashes(words, NGRAM_WIDTH, key),
         paraphrase_shingles=paraphrase,
         minhash=minhash(paraphrase),
-        template_family=template_family_sha256(text, key),
-        template_shingles=shingle_hashes(template_tokens(text), TEMPLATE_NGRAM_WIDTH, key),
+        template_family=content_hash(" ".join(template), key) if structured else "",
+        template_shingles=shingle_hashes(template, TEMPLATE_NGRAM_WIDTH, key) if structured else (),
         skeleton_hashes=skeleton_hashes(text, key),
         skeleton_name_hashes=skeleton_name_hashes(text, key),
         token_hashes=token_hashes(words, key) if needs_tokens else (),
@@ -1154,7 +1384,8 @@ class FingerprintIndex:
             self.paraphrase_index.setdefault(h, set()).add(fp.fingerprint_id)
         for h in fp.template_shingles:
             self.template_index.setdefault(h, set()).add(fp.fingerprint_id)
-        self.template_family_index.setdefault(fp.template_family, set()).add(fp.fingerprint_id)
+        if fp.template_family:  # empty = template not applicable (non-English / short)
+            self.template_family_index.setdefault(fp.template_family, set()).add(fp.fingerprint_id)
         for h in fp.skeleton_hashes:
             self.skeleton_index.setdefault(h, set()).add(fp.fingerprint_id)
         for h in fp.token_hashes:
@@ -1219,6 +1450,8 @@ class FingerprintIndex:
             "indexKind": INDEX_KIND,
             "indexVersion": INDEX_VERSION,
             "params": {
+                "tokeniser": "unicode-words/1 (NFKD, marks+format chars dropped, digits ASCII, "
+                "unsegmented scripts per character)",
                 "ngramWidth": NGRAM_WIDTH,
                 "paraphraseNgramWidth": PARAPHRASE_NGRAM_WIDTH,
                 "templateNgramWidth": TEMPLATE_NGRAM_WIDTH,
@@ -1234,8 +1467,20 @@ class FingerprintIndex:
             "fingerprints": [fp.to_dict(include_vectors) for fp in self.fingerprints],
         }
 
+    @property
+    def vector_count(self) -> int:
+        """Fingerprints carrying an embedding vector (answers and canaries
+        are never compared by embedding)."""
+        return sum(
+            1
+            for fp in self._fps.values()
+            if fp.embedding is not None and fp.kind not in ("answer", "canary")
+        )
+
     def to_dict(self, include_vectors: bool = False) -> dict[str, Any]:
-        """Hash-only serialisation. REFUSED for an unkeyed index."""
+        """Hash-only serialisation. REFUSED for an unkeyed index.
+        ``include_vectors=True`` is the evaluation-store form: it carries
+        content (vectors) and must never be written anywhere else."""
         if self.key_id is None:
             raise UnkeyedIndexNotSerialisable(
                 "refusing to serialise an unkeyed fingerprint index: its short-content "
@@ -1247,7 +1492,23 @@ class FingerprintIndex:
     def from_dict(cls, raw: dict[str, Any], key: FingerprintKey | None = None) -> FingerprintIndex:
         if raw.get("indexKind") != INDEX_KIND:
             raise ValueError("not an evaluation fingerprint index document")
-        leaks = content_field_leaks({"fingerprints": raw.get("fingerprints", [])})
+        version = raw.get("indexVersion")
+        if version != INDEX_VERSION:
+            raise ValueError(
+                f"fingerprint index version {version!r} is not the current {INDEX_VERSION}: "
+                "its hashes were computed under another tokeniser; re-fingerprint (an index is "
+                "never scanned across versions)"
+            )
+        # Vector fields are the store-resident form (attached at gate time);
+        # every OTHER content-shaped key is a leak.
+        leaks = content_field_leaks(
+            {
+                "fingerprints": [
+                    {k: v for k, v in dict(fp).items() if k not in _VECTOR_FIELDS}
+                    for fp in raw.get("fingerprints", [])
+                ]
+            }
+        )
         if leaks:
             raise ValueError(f"fingerprint index carries content fields: {leaks[:5]}")
         params = raw.get("params") or {}

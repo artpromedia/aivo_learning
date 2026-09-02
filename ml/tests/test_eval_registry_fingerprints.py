@@ -12,6 +12,8 @@ import pytest
 from aivo_ml.evals.fingerprints import (
     CONTENT_FIELD_NAMES,
     FINGERPRINT_KINDS,
+    HASHED_EMBEDDING_HOOK_ID,
+    INDEX_VERSION,
     Fingerprint,
     FingerprintIndex,
     FingerprintKey,
@@ -20,6 +22,7 @@ from aivo_ml.evals.fingerprints import (
     UnkeyedIndexNotSerialisable,
     content_field_leaks,
     cosine,
+    embedding_hook_id_for,
     exact_sha256,
     fingerprint,
     hash64,
@@ -27,8 +30,10 @@ from aivo_ml.evals.fingerprints import (
     item_set_digest,
     minhash,
     normalized_sha256,
+    resolve_embedding_hook,
     shingle_hashes,
     skeleton,
+    template_applicable,
     template_tokens,
     tokens,
 )
@@ -193,9 +198,9 @@ def test_embedding_vectors_stay_out_of_the_default_serialisation():
     fp = fingerprint(
         TEXT, fingerprint_id="x", kind="item", embedding_hook=hashed_embedding, key=KEY
     )
-    assert fp.embedding is not None and fp.embedding_hook == "hashed_embedding"
-    assert "embedding" not in fp.to_dict()
-    assert "embedding" in fp.to_dict(include_vectors=True)
+    assert fp.embedding is not None and fp.embedding_hook == HASHED_EMBEDDING_HOOK_ID
+    assert "vector" not in fp.to_dict() and "embedding" not in fp.to_dict()
+    assert "vector" in fp.to_dict(include_vectors=True)
     index = FingerprintIndex([fp])
     assert (
         index.digest()
@@ -325,3 +330,110 @@ def test_item_set_digest_is_order_insensitive_and_content_bound():
     assert a == item_set_digest([("i2", "two"), ("i1", "one")])
     assert a != item_set_digest([("i1", "one"), ("i2", "TWO")])
     assert a.startswith("sha256:")
+
+
+# ── Unicode tokenisation (review fix) ───────────────────────────────────
+
+
+def test_tokeniser_is_unicode_aware_and_folds_marks_digits_and_format_characters():
+    assert tokens("Lucía compró 3 cuadernos. ¿Cuánto recibió?") == [
+        "lucia",
+        "compro",
+        "3",
+        "cuadernos",
+        "cuanto",
+        "recibio",
+    ]
+    assert tokens("niños") == tokens("ninos") == tokens("niños") == ["ninos"]
+    assert tokens("ليلى دفعت ١٦ ريالاً") == ["ليلى", "دفعت", "16", "ريالا"]
+    assert tokens("२४ आम") == ["24", "आम"]
+    assert tokens("りんごを12個") == ["り", "ん", "こ", "を", "12", "個"]
+    assert tokens("연필 15자루를") == ["연필", "15", "자루를"]
+    assert tokens("zero\u200bwidth María \ufeff3rd H2O") == ["zerowidth", "maria", "3rd", "h2o"]
+    assert tokens("\uff11\uff12 \u00b2 \u00bd") == ["12", "2", "1", "2"]
+    # Format characters never make a "different" item; accents stay in the
+    # exact hash (identity) but not in the normalized one (recognition).
+    assert exact_sha256("a\u200bb") == exact_sha256("ab")
+    assert exact_sha256("María") != exact_sha256("Maria")
+    assert (
+        normalized_sha256("María") == normalized_sha256("MARIA") == normalized_sha256("  maria  ")
+    )
+    assert normalized_sha256("١٦ ريالاً") == normalized_sha256("16 ريالا")
+    assert skeleton("Lucía compró 3 cuadernos a 12 pesos. ¿Cuánto recibió?") == (
+        "lucia",
+        "3",
+        "12",
+        "cuanto",
+    )
+    # Caseless scripts: no names, numbers only (a stated limit, not a silent one).
+    assert skeleton("اشترت ليلى ٤ دفاتر بسعر ٣ ريالات") == ("4", "3")
+    assert skeleton("さくらさんはりんごを12個持っています。友だちに5個あげました。") == ("12", "5")
+    assert template_tokens("さくらさんは12個。") == ["*", "*", "*", "*", "*", "*", "#", "*"]
+
+
+def test_index_of_another_tokeniser_version_is_refused():
+    doc = FingerprintIndex.from_items([("a", ITEM)], key=KEY).to_dict()
+    assert doc["indexVersion"] == INDEX_VERSION == 3
+    assert doc["params"]["tokeniser"].startswith("unicode-words/1")
+    with pytest.raises(ValueError, match="version"):
+        FingerprintIndex.from_dict({**doc, "indexVersion": 2})
+    with pytest.raises(ValueError, match="version"):
+        FingerprintIndex.from_dict({k: v for k, v in doc.items() if k != "indexVersion"})
+
+
+def test_vectors_document_is_the_store_form_and_content_everywhere_else():
+    index = FingerprintIndex.from_items([("a", ITEM)], key=KEY, embedding_hook=hashed_embedding)
+    hash_only = index.to_dict()
+    assert "vector" not in json.dumps(hash_only) and index.vector_count == 1
+    with_vectors = index.to_dict(include_vectors=True)
+    assert content_field_leaks(with_vectors) == ["$.fingerprints[0].vector"]
+    assert with_vectors["fingerprints"][0]["embeddingHook"] == HASHED_EMBEDDING_HOOK_ID
+    restored = FingerprintIndex.from_dict(json.loads(json.dumps(with_vectors)), key=KEY)
+    assert restored.vector_count == 1 and restored.digest() == index.digest()
+    assert restored.get("a").embedding_hook == HASHED_EMBEDDING_HOOK_ID
+    assert FingerprintIndex.from_dict(hash_only, key=KEY).vector_count == 0
+    for leak in ({"vector": "x"}, {"vectors": "x"}):
+        with pytest.raises(ValueError):
+            fingerprint(TEXT, fingerprint_id="x", kind="item", tags=leak)
+    poisoned = json.loads(json.dumps(with_vectors))
+    poisoned["fingerprints"][0]["answer"] = "4"
+    with pytest.raises(ValueError):
+        FingerprintIndex.from_dict(poisoned)
+
+
+def test_template_applicability_needs_a_function_word_inventory():
+    assert template_applicable(template_tokens(TEXT))
+    assert not template_applicable(template_tokens("さくらさんはりんごを12個持っています。"))
+    assert not template_applicable(template_tokens("Lucía compró 3 cuadernos a 12 pesos cada uno."))
+    assert not template_applicable(["*", "*", "#"])
+    spanish = fingerprint(
+        "Lucía compró 3 cuadernos a 12 pesos cada uno y pagó 50 pesos en total.",
+        fingerprint_id="es",
+        kind="item",
+        key=KEY,
+    )
+    assert spanish.template_family == "" and spanish.template_shingles == ()
+    english = fingerprint(TEXT, fingerprint_id="en", kind="item", key=KEY)
+    assert english.template_family and english.template_shingles
+    index = FingerprintIndex([spanish, english])
+    assert "" not in index.template_family_index
+
+
+def test_embedding_hook_ids_and_specs():
+    assert embedding_hook_id_for(None) is None
+    assert embedding_hook_id_for(hashed_embedding) == HASHED_EMBEDDING_HOOK_ID
+    assert embedding_hook_id_for(hashed_embedding, "explicit") == "explicit"
+
+    def custom(text: str) -> list[float]:
+        return [1.0]
+
+    assert embedding_hook_id_for(custom) == "custom"
+    hook, hook_id = resolve_embedding_hook("hashed")
+    assert hook is hashed_embedding and hook_id == HASHED_EMBEDDING_HOOK_ID
+    hook, hook_id = resolve_embedding_hook("aivo_ml.evals.fingerprints:hashed_embedding")
+    assert hook is hashed_embedding and hook_id == "aivo_ml.evals.fingerprints:hashed_embedding"
+    for bad in ("", "nope", "aivo_ml.evals.fingerprints:NGRAM_WIDTH", ":x", "m:"):
+        with pytest.raises(ValueError):
+            resolve_embedding_hook(bad)
+    with pytest.raises(ImportError):
+        resolve_embedding_hook("no_such_module_for_cc22:hook")

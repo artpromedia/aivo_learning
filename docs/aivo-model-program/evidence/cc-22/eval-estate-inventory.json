@@ -96,12 +96,25 @@
       "latency_cost"
     ],
     "fingerprintKeying": "HoldoutStore requires a FingerprintKey; records carry fingerprintKeyId; the SPEC's fingerprintIndexDigest/fingerprintKeyId are null until items exist",
+    "languages": [
+      "en-US",
+      "en-GB",
+      "es",
+      "fr",
+      "de",
+      "pt-BR",
+      "hi",
+      "ar",
+      "ja",
+      "ko"
+    ],
     "minItemsTotal": 2032,
+    "multilingualAuthoring": "PASS (harness) \u2014 HoldoutStore.put_item accepts a word or non-ASCII-digit answer in every SPEC language and the keyed index recognises exact and reformatted copies (ml/tests/test_holdout_spec_and_authorship.py::test_holdout_store_accepts_every_spec_language_and_the_index_recognises_the_item)",
     "spec": "ml/evals/registry/holdouts/aivo-private-holdouts-1.0.0.json",
     "specDigest": "sha256:80bf9c4a8bff54f8259d4473f11e692d5d14dd4e463b554caff9f5a476f71673",
     "status": "HOLD \u2014 none exist"
   },
-  "generatedAtUtc": "2026-09-02T00:43:15Z",
+  "generatedAtUtc": "2026-09-02T02:12:35Z",
   "publicBenchmarkCandidates": {
     "acquisition": "BLOCKED_REAL_ENV \u2014 no benchmark downloaded here (no bulk download); items go to evaluation/public-benchmarks/ under aivo-evaluation-registry-rw, never Git",
     "cardValidation": "python ml/scripts/source_cards.py --now 2026-09-01T23:30:00Z validate --strict docs/aivo-model-program/evidence/cc-22/benchmark-cards \u2192 37 ok, 0 failed",

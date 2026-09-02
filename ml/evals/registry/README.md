@@ -76,7 +76,16 @@ Rules:
   (`evaluation-firewall:fingerprint-key-unavailable:…:BLOCKED_REAL_ENV`)
   rather than screening partially. This is what a training release, a
   synthetic-generation prompt or a retrieval index is screened against
-  (`aivo_ml.evals.firewall`).
+  (`aivo_ml.evals.firewall`). Hashes are computed over Unicode-aware
+  tokens (every script; CJK per character; accents, format characters and
+  non-ASCII digits folded — `indexVersion` 3; an index of another version
+  is refused). **Embedding vectors never come here:** `fingerprint --out`
+  is always hash-only; `--embedding-hook … --vectors-store <store root>
+  --index-id <id>` writes the vectors document (a content field, refused
+  by every guard, refused inside the repository) only to
+  `evaluation/fingerprints/<id>/<sha256>.json` in the evaluation store,
+  and the firewall report states whether the embedding gate was
+  `applied` / `partial` / `NOT_APPLICABLE` and why.
 * **Source-family overlap** at the manifest level follows each benchmark's
   rule: `segment` (default — `openai/gsm8k`, `gsm8k-train-split`) or
   `exact` for ordinary-word ids (`arc`, `ethics`, `race`, `bbq`), which match

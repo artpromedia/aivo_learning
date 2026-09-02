@@ -22,6 +22,7 @@ from aivo_ml.corpus.manifest import CorpusManifest, CorpusShard, CorpusSource
 from aivo_ml.corpus.release_gates import DatasetReleaseRefused, release_dataset
 from aivo_ml.corpus.rights import RightsLedger, SourceRights
 from aivo_ml.evals.fingerprints import (
+    HASHED_EMBEDDING_HOOK_ID,
     FingerprintIndex,
     FingerprintKey,
     SourceFamilyRule,
@@ -31,7 +32,9 @@ from aivo_ml.evals.fingerprints import (
 )
 from aivo_ml.evals.firewall import (
     DEFAULT_THRESHOLDS,
+    EMBEDDING_GATE_STATES,
     HIT_KINDS,
+    EmbeddingHookMismatch,
     EvaluationContentInPrompt,
     FirewallThresholds,
     assert_prompt_clean,
@@ -108,7 +111,6 @@ def build_index(
             kind="item",
             source_family="gsm8k",
             embedding_hook=hook,
-            embedding_hook_id="hashed",
             key=key,
         )
     )
@@ -471,7 +473,7 @@ def test_firewall_hits_do_not_inflate_the_eval_set_contamination_rate():
     absorb_firewall_hits(
         report,
         [("gsm-a", "d1", "exact", 1.0), ("gsm-b:answer", "d1", "answer_only", 0.5)],
-        "aivo-contamination-firewall/2",
+        "aivo-contamination-firewall/3",
         "sha256:" + "0" * 64,
     )
     assert report.contaminated_eval_ids == [] and report.contamination_rate == 0.0
@@ -481,7 +483,7 @@ def test_firewall_hits_do_not_inflate_the_eval_set_contamination_rate():
     absorb_firewall_hits(
         report,
         [("eval-1", "d1", "paraphrase", 0.8)],
-        "aivo-contamination-firewall/2",
+        "aivo-contamination-firewall/3",
         "sha256:" + "1" * 64,
     )
     assert report.contaminated_eval_ids == ["eval-1"] and report.contamination_rate == 1.0
@@ -595,7 +597,7 @@ def test_release_gate_refuses_each_planted_leak(kind):
     # share of the (unrelated) ad-hoc eval set.
     kinds = {h.get("kind", "ngram") for h in bundle["contaminationReport"]["hits"]}
     assert kind in kinds
-    assert bundle["contaminationReport"]["methods"][0]["method"] == "aivo-contamination-firewall/2"
+    assert bundle["contaminationReport"]["methods"][0]["method"] == "aivo-contamination-firewall/3"
     assert bundle["contaminationReport"]["contaminatedEvalItems"] == []
     assert bundle["contaminationReport"]["contaminationRate"] == 0.0
     assert bundle["contaminationReport"]["firewallHitFingerprintIds"]
@@ -683,3 +685,308 @@ def test_release_gate_refuses_a_manifest_source_named_after_an_evaluation_family
     assert any(
         i.startswith("evaluation-source-family-overlap:gsm8k-train:gsm8k") for i in exc.value.issues
     )
+
+
+# ── Multilingual planted leaks (Unicode tokenisation — review fix) ──────
+#
+# The private-holdout SPEC mandates es / fr / de / pt-BR / hi / ar / ja / ko
+# items; a firewall that only tokenises ASCII would be blind to every one
+# of them. Every item and answer below is INVENTED.
+
+ITEM_ES = (
+    "Lucía compró 3 cuadernos a 12 pesos cada uno y pagó con un billete de 50 pesos. "
+    "¿Cuánto cambio recibió?"
+)
+ITEM_AR = (
+    "اشترت ليلى ٤ دفاتر بسعر ٣ ريالات لكل دفتر وقلمين بسعر ريالين لكل قلم. "
+    "كم ريالاً دفعت ليلى في المجموع؟"
+)
+ITEM_HI = "रीमा के पास 24 आम हैं। वह उन्हें 6 दोस्तों में बराबर बाँटती है। हर दोस्त को कितने आम मिलेंगे?"
+ITEM_JA = (
+    "さくらさんはりんごを12個持っています。友だちに5個あげました。りんごは何個残っていますか。"
+)
+ITEM_KO = (
+    "민수는 연필 15자루를 가지고 있습니다. 친구에게 6자루를 주었습니다. 남은 연필은 몇 자루입니까?"
+)
+MULTILINGUAL: dict[str, tuple[str, str]] = {
+    "es": (ITEM_ES, "14"),
+    "ar": (ITEM_AR, "١٦"),
+    "hi": (ITEM_HI, "4"),
+    "ja": (ITEM_JA, "7個"),
+    "ko": (ITEM_KO, "9자루"),
+}
+#: name → (planted text, signal that MUST fire)
+MULTILINGUAL_PLANTED: dict[str, tuple[str, str]] = {
+    "es-exact": (ITEM_ES, "exact"),
+    "es-accents-stripped": (
+        "Lucia compro 3 cuadernos a 12 pesos cada uno y pago con un billete de 50 pesos. "
+        "¿Cuanto cambio recibio?",
+        "normalized",
+    ),
+    "es-zero-width-joined": ("\u200b".join(ITEM_ES), "exact"),
+    "es-embedded": ("Tarea de matemáticas. " + ITEM_ES + " Muestra tu trabajo.", "ngram"),
+    "es-light-paraphrase": (
+        "Lucía compró 3 cuadernos a 12 pesos cada uno y pagó con un billete de 50 pesos. "
+        "¿Cuánto cambio le dieron?",
+        "paraphrase",
+    ),
+    "es-translated-to-english": (
+        "Lucia bought 3 notebooks at 12 pesos each and paid with a 50-peso bill. "
+        "How much change did she get?",
+        "skeleton",
+    ),
+    "ar-exact": (ITEM_AR, "exact"),
+    "ar-ascii-digits-reformatted": (
+        "  اشترت ليلى 4 دفاتر بسعر 3 ريالات لكل دفتر وقلمين بسعر ريالين لكل قلم.\n"
+        "كم ريالاً دفعت ليلى في المجموع؟ ",
+        "normalized",
+    ),
+    "ar-embedded": ("تمرين: " + ITEM_AR + " اكتب الحل.", "ngram"),
+    "ar-answer-only": ("ليلى اشترت ٤ دفاتر ودفعت في المجموع ١٦ ريالاً.", "answer_only"),
+    "hi-exact": (ITEM_HI, "exact"),
+    "hi-devanagari-digits": (
+        "रीमा के पास २४ आम हैं। वह उन्हें ६ दोस्तों में बराबर बाँटती है। हर दोस्त को कितने आम मिलेंगे?",
+        "normalized",
+    ),
+    "hi-embedded": ("अभ्यास प्रश्न: " + ITEM_HI + " अपना हल दिखाइए।", "ngram"),
+    "hi-answer-only": ("रीमा के 24 आम बाँटने पर हर दोस्त को 4 आम मिलेंगे।", "answer_only"),
+    "ja-exact": (ITEM_JA, "exact"),
+    "ja-embedded": ("練習問題。" + ITEM_JA + "答えを書きましょう。", "ngram"),
+    "ja-light-paraphrase": (
+        "さくらさんはりんごを12個持っていて、友だちに5個あげました。りんごは何個残っていますか。",
+        "paraphrase",
+    ),
+    "ja-answer-only": ("さくらさんのりんごは12個から5個へって、残りは7個です。", "answer_only"),
+    "ko-exact": (ITEM_KO, "exact"),
+    "ko-embedded": ("연습 문제: " + ITEM_KO + " 풀이를 쓰세요.", "paraphrase"),
+    "ko-answer-only": ("민수의 연필 15자루 중 남은 것은 9자루입니다.", "answer_only"),
+}
+MULTILINGUAL_CLEAN = [
+    ("es-clean-1", "Lucía tiene 3 hermanos y vive en una casa con 12 ventanas."),
+    ("es-clean-2", "El tren sale a las 12 y llega a las 3 de la tarde con 50 pasajeros."),
+    ("es-clean-3", "Compró un cuaderno y pagó con un billete. ¿Cuánto cambio recibió?"),
+    ("ar-clean-1", "الطقس اليوم جميل ونحن نذهب إلى الحديقة مع ٣ أصدقاء."),
+    ("ar-clean-2", "اشترت ليلى كتاباً جديداً من المكتبة."),
+    ("hi-clean-1", "आज मौसम अच्छा है और हम बगीचे में 6 दोस्तों के साथ खेलते हैं।"),
+    ("hi-clean-2", "रीमा को आम बहुत पसंद हैं।"),
+    ("ja-clean-1", "今日は天気がいいので、友だちと公園に行って12時に昼ごはんを食べます。"),
+    ("ja-clean-2", "さくらさんはりんごが好きです。"),
+    ("ko-clean-1", "오늘은 날씨가 좋아서 친구 6명과 공원에 갑니다."),
+    ("ko-clean-2", "민수는 연필을 좋아합니다."),
+]
+
+
+def build_multilingual_index(key: FingerprintKey | None = FP_KEY) -> FingerprintIndex:
+    index = FingerprintIndex(key=key)
+    for lang, (item, answer) in MULTILINGUAL.items():
+        index.add(
+            fingerprint(
+                item,
+                fingerprint_id=f"ml-{lang}",
+                kind="item",
+                source_family="aivo-private-holdouts",
+                tags={"language": lang},
+                key=key,
+            )
+        )
+        index.add(
+            fingerprint(
+                answer,
+                fingerprint_id=f"ml-{lang}:answer",
+                kind="answer",
+                parent_id=f"ml-{lang}",
+                source_family="aivo-private-holdouts",
+                key=key,
+            )
+        )
+    return index
+
+
+@pytest.mark.parametrize("name", sorted(MULTILINGUAL_PLANTED))
+def test_multilingual_planted_leaks_are_caught(name):
+    text, expected = MULTILINGUAL_PLANTED[name]
+    hits = scan_document(build_multilingual_index(), name, text)
+    kinds = {h.kind for h in hits}
+    assert expected in kinds, (name, kinds)
+    lang = name.split("-", 1)[0]
+    assert all(h.fingerprint_id.startswith(f"ml-{lang}") for h in hits), (name, hits)
+    # The unkeyed in-memory form (the release gate's own eval items) sees it too.
+    assert expected in {
+        h.kind for h in scan_document(build_multilingual_index(key=None), name, text)
+    }
+
+
+def test_multilingual_negative_controls_are_clean_against_both_indexes():
+    report = check_documents(build_multilingual_index(), [*MULTILINGUAL_CLEAN, *CLEAN_DOCS])
+    assert report.is_clean, report.to_dict()["hits"]
+    report = check_documents(build_index(), MULTILINGUAL_CLEAN)
+    assert report.is_clean, report.to_dict()["hits"]
+    # Every planted multilingual leak refuses a release at the gate.
+    for name, (text, kind) in MULTILINGUAL_PLANTED.items():
+        with pytest.raises(DatasetReleaseRefused) as exc:
+            _release(
+                [*MULTILINGUAL_CLEAN[:2], ("leak", text)],
+                evaluation_index=build_multilingual_index(),
+            )
+        assert any(i.startswith(f"evaluation-firewall:{kind}:") for i in exc.value.issues), name
+    bundle = _release(MULTILINGUAL_CLEAN, evaluation_index=build_multilingual_index())
+    assert bundle["datasetReceipt"]["outcome"] == "released"
+
+
+def test_template_signals_are_recorded_as_not_applicable_without_a_function_word_inventory():
+    """Only English function words ship: a non-English item gets an EMPTY
+    template (never a blind ``*****`` template that would match any text)
+    and the report's signalCoverage says so."""
+    for lang, (item, _) in MULTILINGUAL.items():
+        fp = fingerprint(item, fingerprint_id=lang, kind="item", key=FP_KEY)
+        assert fp.template_family == "" and fp.template_shingles == (), lang
+    english = fingerprint(ITEM_A, fingerprint_id="a", kind="item", key=FP_KEY)
+    assert english.template_family and english.template_shingles
+    coverage = check_documents(build_multilingual_index(), MULTILINGUAL_CLEAN).signal_coverage
+    assert coverage["template"] == 0 and coverage["ngram"] == 5 and coverage["similarity"] == 5
+    assert coverage["skeleton"] == 1  # only the Spanish item has a cased name plus numbers
+    assert coverage["answerOnly"] == 5 and coverage["embeddingVectors"] == 0
+    english_coverage = check_documents(build_index(), CLEAN_DOCS).signal_coverage
+    assert english_coverage["template"] == 3 and english_coverage["canaryTokens"] == 1
+    assert content_field_leaks({"signalCoverage": coverage}) == []
+
+
+def test_known_multilingual_limits_are_limits_not_silent_passes():
+    """Caseless scripts have no name detection (skeleton = numbers only), so
+    a translation of an Arabic/Hindi item with fewer than four numbers is
+    NOT caught by the skeleton — recorded, not hidden. Korean particles
+    glue to a WORD answer (a digit is split off, a word is not), so a
+    bare-word answer inside an agglutinated token is not recognised."""
+    index = build_multilingual_index()
+    assert "skeleton" not in kinds_for(
+        index, "Reema has 24 mangoes and shares them equally among 6 friends."
+    )
+    assert index.get("ml-ar").skeleton_names == 0 and index.get("ml-hi").skeleton_names == 0
+    assert index.get("ml-ko").skeleton_names == 0 and index.get("ml-ja").skeleton_names == 0
+    word_answer = FingerprintIndex(key=FP_KEY)
+    word_answer.add(fingerprint(ITEM_KO, fingerprint_id="ko", kind="item", key=FP_KEY))
+    word_answer.add(
+        fingerprint("아홉", fingerprint_id="ko:answer", kind="answer", parent_id="ko", key=FP_KEY)
+    )
+    assert kinds_for(word_answer, "민수의 연필 15자루 중 남은 것은 아홉자루입니다.") == set()
+    assert "answer_only" in kinds_for(
+        word_answer, "민수의 연필 15자루 중 남은 것은 아홉 자루입니다."
+    )
+
+
+# ── Embedding gate: applied / partial / NOT_APPLICABLE, never implied ───
+
+
+def test_release_gate_applies_the_embedding_signal_to_the_eval_items_it_is_handed():
+    paraphrase = "photosynthesis: the process through which plants convert light into stored energy"
+    lenient = FirewallThresholds(embedding_cosine=0.7)
+    with pytest.raises(DatasetReleaseRefused) as exc:
+        _release(
+            [*CLEAN_DOCS[:2], ("leak", paraphrase)],
+            firewall_thresholds=lenient,
+            embedding_hook=hashed_embedding,
+        )
+    report = exc.value.bundle["contaminationFirewallReport"]
+    assert report["embeddingGate"] == "applied" and report["embeddingGateReason"] is None
+    assert (
+        report["embeddingComparisons"] == 3 and report["embeddingHook"] == HASHED_EMBEDDING_HOOK_ID
+    )
+    assert any(h["kind"] == "embedding" and h["fingerprintId"] == "eval-1" for h in report["hits"])
+    assert any(i.startswith("evaluation-firewall:embedding:") for i in exc.value.issues)
+    assert report["signalCoverage"]["embeddingVectors"] == 1
+
+
+def test_firewall_report_never_implies_an_embedding_gate_that_did_not_run():
+    bundle = _release(CLEAN_DOCS, evaluation_index=build_index())
+    report = bundle["contaminationFirewallReport"]
+    assert report["embeddingGate"] == "NOT_APPLICABLE" and report["embeddingComparisons"] == 0
+    assert report["embeddingGateReason"] == "no-embedding-hook-and-no-vectors"
+    assert report["embeddingHook"] is None
+    # A hook with a hash-only registered index: the eval items got vectors,
+    # the registered index has none — PARTIAL, and the reason says which.
+    bundle = _release(CLEAN_DOCS, evaluation_index=build_index(), embedding_hook=hashed_embedding)
+    report = bundle["contaminationFirewallReport"]
+    assert report["embeddingGate"] == "partial"
+    assert "applied on 1 of 2 index(es)" in report["embeddingGateReason"]
+    assert "no-vectors-in-index" in report["embeddingGateReason"]
+    assert report["embeddingComparisons"] == len(CLEAN_DOCS)
+    # Vectors in the index but no hook at gate time.
+    stored = check_documents(build_index(with_vectors=True), CLEAN_DOCS)
+    assert stored.embedding_gate == "NOT_APPLICABLE"
+    assert stored.embedding_gate_reason == "no-embedding-hook-at-gate-time"
+    assert stored.to_dict()["signalCoverage"]["embeddingVectors"] == 1
+    # Hook and vectors: applied, every (document x vector) pair compared.
+    applied = check_documents(
+        build_index(with_vectors=True), CLEAN_DOCS, embedding_hook=hashed_embedding
+    )
+    assert applied.embedding_gate == "applied" and applied.embedding_comparisons == len(CLEAN_DOCS)
+    assert applied.to_dict()["method"] == "aivo-contamination-firewall/3"
+    assert applied.to_dict()["embeddingGate"] in EMBEDDING_GATE_STATES
+    assert merge_firewall_reports([]).embedding_gate_reason == "no-index-screened"
+
+
+def test_a_different_gate_time_hook_is_refused_not_silently_compared():
+    def eight_dims(text: str) -> list[float]:
+        return [0.0] * 8
+
+    def same_dims_other_id(text: str) -> list[float]:
+        return hashed_embedding(text)
+
+    with pytest.raises(EmbeddingHookMismatch):
+        check_documents(build_index(with_vectors=True), CLEAN_DOCS, embedding_hook=eight_dims)
+    with pytest.raises(EmbeddingHookMismatch):
+        check_documents(
+            build_index(with_vectors=True), CLEAN_DOCS, embedding_hook=same_dims_other_id
+        )
+    with pytest.raises(EmbeddingHookMismatch):
+        check_prompt_payload(
+            build_index(with_vectors=True), {"m": ITEM_A}, embedding_hook=same_dims_other_id
+        )
+    # The release gate turns the mismatch into a refusal issue.
+    with pytest.raises(DatasetReleaseRefused) as exc:
+        _release(
+            CLEAN_DOCS, evaluation_index=build_index(with_vectors=True), embedding_hook=eight_dims
+        )
+    assert any(
+        i.startswith("evaluation-firewall:embedding-hook-mismatch:") for i in exc.value.issues
+    )
+    # An explicit id that matches the stored one is accepted.
+    report = check_documents(
+        build_index(with_vectors=True),
+        CLEAN_DOCS,
+        embedding_hook=same_dims_other_id,
+        embedding_hook_id=HASHED_EMBEDDING_HOOK_ID,
+    )
+    assert report.embedding_gate == "applied"
+
+
+# ── One finding, one row ────────────────────────────────────────────────
+
+
+def test_contamination_report_counts_each_finding_once():
+    """The legacy 13-gram scan and the firewall both see an embedded copy of
+    an eval-set item: the bound contamination report carries ONE ngram row
+    for the pair, not two."""
+    docs = [*CLEAN_DOCS[:2], ("leak", "Lesson 4 practice set. " + ITEM_A + " Show your work.")]
+    with pytest.raises(DatasetReleaseRefused) as exc:
+        release_dataset(
+            _manifest(),
+            _ledger(),
+            docs,
+            [("eval-a", ITEM_A)],
+            dataset_name="aivo-ali-sft",
+            dataset_version="0.1.0-test",
+        )
+    rows = [
+        (h["evalId"], h["documentId"], h.get("kind", "ngram"))
+        for h in exc.value.bundle["contaminationReport"]["hits"]
+    ]
+    assert len(rows) == len(set(rows)), rows
+    assert rows.count(("eval-a", "leak", "ngram")) == 1
+    assert ("eval-a", "leak", "paraphrase") in rows
+    report = scan_contamination(docs, [("eval-a", ITEM_A)])
+    before = len(report.hits)
+    absorb_firewall_hits(report, [("eval-a", "leak", "ngram", 1.0)], "m", "sha256:" + "0" * 64)
+    assert len(report.hits) == before  # already recorded by the n-gram scan
+    absorb_firewall_hits(report, [("eval-a", "leak", "ngram", 1.0)], "m", "sha256:" + "1" * 64)
+    assert len(report.hits) == before  # a repeated absorb never duplicates either

@@ -1,0 +1,36 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "fingerprint",
+    "--items",
+    "<scratch>/synthetic-items.jsonl",
+    "--out",
+    "<scratch>/synthetic-index-hashonly.json",
+    "--embedding-hook",
+    "hashed",
+    "--vectors-store",
+    "<scratch>/synthetic-eval-store",
+    "--index-id",
+    "synthetic-fixture"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 0,
+  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV; the vectors document went to the scratch evaluation store only (evaluation/fingerprints/...), --out stayed hash-only",
+  "stderr": "",
+  "stdout": {
+    "command": "fingerprint",
+    "embeddingHook": "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)",
+    "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+    "fingerprints": 2,
+    "indexDigest": "sha256:292a5a32155c9bb21cbb1c950bcc4f8b16ceaf997656ce62071fbe0498b4b833",
+    "issues": [],
+    "out": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc22fix/synthetic-index-hashonly.json",
+    "outcome": "written",
+    "sourceFamily": "",
+    "sourceFamilyRules": {},
+    "vectorFingerprints": 1,
+    "vectorsNote": "vectors written to the evaluation store only; pass the store object as --index with the same --embedding-hook to apply the embedding gate",
+    "vectorsStoreKey": "evaluation/fingerprints/synthetic-fixture/95c2a9ef9726a51477d61383535469f17543ae852780a8e46f549f0d21170936.json"
+  }
+}

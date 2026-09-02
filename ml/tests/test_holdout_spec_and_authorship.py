@@ -7,6 +7,7 @@ written to a temporary local evaluation store and never returned as text.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import pytest
@@ -17,6 +18,7 @@ from aivo_ml.evals.fingerprints import (
     exact_sha256,
     hash64,
 )
+from aivo_ml.evals.firewall import scan_document
 from aivo_ml.evals.holdouts import (
     APPROVER_ROLES,
     AUTHOR_ROLES,
@@ -478,3 +480,97 @@ def test_content_guard_refuses_markers_and_content_keys():
         assert_no_holdout_content({"prompt": "anything"})
     with pytest.raises(ValueError):
         HoldoutItemRecord.from_dict({**_record().to_dict(), "answer": "4"})
+
+
+# ── Every SPEC language can be authored and recognised (review fix) ─────
+
+#: Invented prompts and answers; word answers and non-ASCII digits on purpose.
+MULTILINGUAL_DRAFTS: dict[str, tuple[str, str, str]] = {
+    "es": (
+        "Lucía compró 3 cuadernos a 12 pesos cada uno. ¿Cuánto pagó en total?",
+        "36",
+        "Lucia compro 3 cuadernos a 12 pesos cada uno. Cuanto pago en total?",
+    ),
+    "fr": (
+        "Léa a 18 billes et en donne 6 à Noémie. Combien lui en reste-t-il ?",
+        "douze",
+        "Lea a 18 billes et en donne 6 a Noemie. Combien lui en reste-t-il ?",
+    ),
+    "de": (
+        "Jürgen hat 24 Äpfel und verteilt sie gleichmäßig auf 4 Körbe. Wie viele sind in jedem Korb?",
+        "sechs",
+        "Jurgen hat 24 Apfel und verteilt sie gleichmassig auf 4 Korbe. Wie viele sind in jedem Korb?",
+    ),
+    "pt-BR": (
+        "João tem 30 figurinhas e dá 12 para a irmã. Quantas figurinhas ele ainda tem?",
+        "18",
+        "Joao tem 30 figurinhas e da 12 para a irma. Quantas figurinhas ele ainda tem?",
+    ),
+    "hi": (
+        "रीमा के पास २४ आम हैं और वह ६ दोस्तों में बराबर बाँटती है। हर दोस्त को कितने आम मिलेंगे?",
+        "चार",
+        "रीमा के पास 24 आम हैं और वह 6 दोस्तों में बराबर बाँटती है। हर दोस्त को कितने आम मिलेंगे?",
+    ),
+    "ar": (
+        "اشترت ليلى ٤ دفاتر بسعر ٣ ريالات لكل دفتر. كم ريالاً دفعت؟",
+        "١٢",
+        "اشترت ليلى 4 دفاتر بسعر 3 ريالات لكل دفتر. كم ريالا دفعت؟",
+    ),
+    "ja": (
+        "さくらさんはりんごを12個持っています。友だちに5個あげました。何個残っていますか。",
+        "七個",
+        "さくらさんはりんごを１２個持っています。友だちに５個あげました。何個残っていますか。",
+    ),
+    "ko": (
+        "민수는 연필 15자루 중 6자루를 친구에게 주었습니다. 남은 연필은 몇 자루입니까?",
+        "아홉",
+        "민수는  연필 15자루 중 6자루를 친구에게 주었습니다.\n남은 연필은 몇 자루입니까?",
+    ),
+}
+
+
+@pytest.mark.parametrize("language", sorted(MULTILINGUAL_DRAFTS))
+def test_holdout_store_accepts_every_spec_language_and_the_index_recognises_the_item(
+    tmp_path, language
+):
+    assert language in DEFAULT_HOLDOUT_SPEC.languages
+    prompt, answer, reformatted = MULTILINGUAL_DRAFTS[language]
+    store = LocalEvaluationStore(tmp_path / "eval-store")
+    holdouts = HoldoutStore(store, principal_for("evaluation", "rw"), KEY)
+    draft = HoldoutDraft(
+        item_id="hold-" + language.lower().replace("-", ""),
+        tutor="nova",
+        domain="math",
+        dimension="curriculum_alignment",
+        curriculum_authority_id="us-ccss",
+        grade_band="3-5",
+        functioning_level=3,
+        language=language,
+        prompt=prompt,
+        answer=answer,
+        rubric="Hint toward the operation; never state the result.",
+        author_id="u-educator-1",
+        author_role="educator",
+        authored_at="2026-09-01T10:00:00Z",
+    )
+    record, fingerprints = holdouts.put_item(draft)
+    assert record.language == language and {fp.kind for fp in fingerprints} == {"item", "answer"}
+    assert all(fp.token_count >= 1 for fp in fingerprints)
+    index = holdouts.fingerprint_index([record])
+    assert len(index) == 2 and index.content_leak_issues() == []
+    assert "exact" in {h.kind for h in scan_document(index, "d", prompt)}
+    # An accent-stripped / ASCII-digit / whitespace-reformatted copy is still the item.
+    assert "normalized" in {h.kind for h in scan_document(index, "d", reformatted)}
+    # The answer alone next to the item's numbers is an answer-key leak.
+    numbers = " ".join(t for t in prompt.replace("?", " ").split() if t.strip("।").isdigit())
+    if numbers:
+        answer_leak = f"{numbers} {answer}"
+        assert {h.kind for h in scan_document(index, "d", answer_leak)} <= {"answer_only"}
+    dumped = json.dumps(index.to_dict(), ensure_ascii=False) + json.dumps(
+        record.to_dict(), ensure_ascii=False
+    )
+    assert prompt not in dumped and reformatted not in dumped
+    words = [w.strip(".,?¿!।") for w in prompt.split()]
+    for word in [*[w for w in words if len(w) >= 4 and not w.isdigit()][:3], answer]:
+        if not word.isdigit():
+            assert re.search(rf"(?<!\w){re.escape(word)}(?!\w)", dumped) is None, word

@@ -1,8 +1,9 @@
 {
   "database": "aivo_cc22_evalreg (throwaway; dropped at the end)",
   "downRemovesExactlyWhatUpAdded": true,
-  "generatedAtUtc": "2026-09-02T00:43:15Z",
+  "generatedAtUtc": "2026-09-02T02:12:35Z",
   "journalAware": "the full drizzle journal (0253 included) is applied first; S0 is taken after 0253's DOWN file, so S0 is exactly the journaled schema minus 0253",
+  "note": "migration 0253 was not changed in the review-fix passes; the cycle log is the one recorded at the committed migration",
   "outcome": "PASS",
   "plantedDefects": "docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql",
   "plantedDefectsRefused": 15,

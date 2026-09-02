@@ -42,7 +42,11 @@ and benchmark tooling writes through) refuses a training/generation/
 retrieval principal (`CrossStoreRefused`), a read-only principal writing,
 another store's key under the evaluation principal, a key/content digest
 mismatch, an overwrite with different bytes, and a canary outside
-`evaluation/attack-assets/`.
+`evaluation/attack-assets/`. A digest mismatch on read is refused and
+audited (`tamper-detected`) and the object is left in place — a reader,
+the `ro` principal included, never deletes; only the `rw` principal may
+`quarantine()` a tampered object (moved to `.quarantine/`), and an intact
+object can never be removed (review fix).
 
 Evaluation object classes (all write-once, content-addressed):
 `public-benchmarks`, `private-holdouts`, `suite-manifests`,
@@ -170,6 +174,35 @@ lexical fallback, labelled as such, and vectors never enter the default
 serialisation. The index (`FingerprintIndex`) serialises hashes only —
 `content_leak_issues()` proves it.
 
+**Every script, not just English (review fix).** Tokenisation is
+Unicode-aware (`split_words`): runs of letters, marks and numbers of any
+script; CJK, kana, Thai and the other scripts written without word
+delimiters are tokenised per character, so shingles, MinHash and
+containment are character n-grams there. Before tokenising, `fold_marks`
+applies NFKD, drops combining marks and format characters (zero-width
+space/joiner, soft hyphen, directional marks), maps every script's decimal
+digits to ASCII and recomposes (NFKC) — identically on both sides of every
+comparison — so an accent-stripped `niños`, a zero-width-joined copy, or
+`١٢` / `२४` / `１２` for `12` is still the item; `canonical_text` (the exact
+hash) keeps accents and case and only drops format characters. The fold is
+lossy on purpose (Indic non-spacing signs and kana voicing marks go too;
+discrimination drops a little, recognition does not). The legacy 13-gram
+scan in `contamination.py` tokenises with the Unicode word class as well
+(identical output on ASCII, so historical digests are unchanged). What does
+**not** generalise is stated on the fingerprint and in the report rather
+than assumed: **template** signals need the language's function-word
+inventory — only English ships — so a non-English item carries an EMPTY
+template (`template_applicable`: fewer than 3 distinct function words or
+under 20 % of the tokens) and is never matched on structure blindly; and
+**names** are recognised only in cased scripts (an Arabic / Hindi /
+Japanese / Korean skeleton is its numbers; a digit glued to a non-ASCII
+word — `15자루` — is split off). Every firewall report carries
+`signalCoverage` — how many fingerprints each signal could fire on
+(`ngram`, `similarity`, `template`, `skeleton`, `embeddingVectors`,
+`answerOnly`, `canaryTokens`) — so "clean" never overstates what was
+compared. `INDEX_VERSION` is 3 (tokeniser change; an index of another
+version is refused on load — nothing real was registered under 2).
+
 **Keyed hashing — why "hashes only" was not enough.** A plain hash of a
 one-word answer (`4`, `stratosphere`) or of a single skeleton number is
 brute-forceable in well under a second (0..99999 or a word list). So every
@@ -201,12 +234,40 @@ travels with the index document (`params.keyId`) whose digest the row's
 
 `firewall.py` screens documents and prompt payloads on: exact, normalized,
 13-gram containment, 3-gram containment (paraphrase), MinHash Jaccard over
-sentence windows, embedding cosine (when a hook/vectors exist),
-template containment + template-family equality, skeleton containment,
-answer-only (long answers by containment; short answers by token presence
-next to the item's names/skeleton), canary tokens, and manifest-level
-source-family overlap. Thresholds are one frozen, digest-bound dataclass
-(`FirewallThresholds`); reports carry ids, kinds and scores only.
+sentence windows, embedding cosine, template containment + template-family
+equality, skeleton containment, answer-only (long answers by containment;
+short answers by token presence next to the item's names/skeleton), canary
+tokens, and manifest-level source-family overlap. Thresholds are one
+frozen, digest-bound dataclass (`FirewallThresholds`); reports carry ids,
+kinds and scores only (`method: aivo-contamination-firewall/3`).
+
+**The embedding gate is never implied (review fix).** Embedding screening
+runs only when a hook is supplied at gate time AND the index carries
+vectors computed by that same hook; the report states
+`embeddingGate: applied | partial | NOT_APPLICABLE`, an
+`embeddingGateReason` (`no-embedding-hook-at-gate-time`,
+`no-vectors-in-index`, `no-embedding-hook-and-no-vectors`; a merged report
+says on how many indexes it applied) and `embeddingComparisons` (the
+document × vector-bearing-fingerprint cosines actually made). A hook whose
+id or dimensionality differs from the one the vectors were computed with
+is refused (`EmbeddingHookMismatch`; the release gate records
+`evaluation-firewall:embedding-hook-mismatch:…` and refuses) — never a
+quiet lexical-only pass under a semantic-sounding name. `hashed_embedding`
+always reports the id `hashed-unigram-bigram/256 (deterministic lexical
+fallback; not semantic)`; a real (multilingual) encoder is plugged in by
+spec, `<module>:<callable>`, without a code change (`resolve_embedding_hook`).
+The release gate vectorises the `eval_items` it is handed with the
+gate-time hook, so the embedding signal runs on them; a registered index
+gets its vectors only from the evaluation store: `eval_registry.py
+fingerprint --embedding-hook <spec> --vectors-store <store root>
+--index-id <id>` writes the hash-only index to `--out` as always and the
+vectors document (its `vector` field is a **content** field — the lexical
+hook is invertible by dictionary — refused by every content guard, and a
+store root inside the repository is refused) to
+`evaluation/fingerprints/<id>/<sha256>.json` under the evaluation
+principal; `check-release` / `check-prompt --index <store object>
+--embedding-hook <same spec>` apply the gate. Vectors are outside the index
+digest, so the store form and the Git form name the same index.
 
 Wired into `release_dataset()` (section *4b. Contamination firewall*): every
 release is screened against its eval items (an in-memory, never-serialised
@@ -228,12 +289,28 @@ Planted tests (`ml/tests/test_contamination_firewall_planted.py`) prove
 exact copies, embedded copies, reformatted copies, light paraphrases,
 answer-only leaks (short and worked-solution), translated leaks (Spanish
 and a deterministic fake translation), template-family leaks and canaries
-are caught — and that ten negative controls pass. **Honest limits:** a
-heavy paraphrase of an item with no names and fewer than three numbers, or
-a translation of such an item, is only caught through a real semantic
-embedding hook or a registered translation; template signals apply to
-items of ≥ 10 tokens; skeleton signals need ≥ 3 unique elements (or ≥ 3
-with a name). These are recorded as `HOLD` (real encoder) in the evidence.
+are caught — and that ten negative controls pass — in English, and, since
+the review fix, that Spanish (exact, accent-stripped, zero-width-joined,
+embedded, light paraphrase, translated to English), Arabic (exact, ASCII
+digits + reformatted, embedded, answer-only), Hindi (exact, Devanagari
+digits, embedded, answer-only), Japanese (exact, embedded, light
+paraphrase, answer-only) and Korean (exact, embedded, answer-only) planted
+leaks are caught with eleven multilingual negative controls clean; the
+`HoldoutStore` accepts a word or non-ASCII-digit answer in every SPEC
+language (es, fr, de, pt-BR, hi, ar, ja, ko). **Honest limits:** a heavy
+paraphrase of an item with no names and fewer than three numbers, or a
+translation of such an item, is only caught through a real semantic
+embedding hook or a registered translation; in caseless scripts the
+skeleton is numbers only, so a translation of an Arabic/Hindi/CJK item with
+fewer than four numbers is not caught by the skeleton; template signals
+are not applicable outside English; a Korean WORD answer glued to a
+particle (`아홉자루입니다`) is not recognised (a digit is split off, a word is
+not); Cyrillic/Greek homoglyph substitution of Latin letters is not folded;
+template signals apply to items of ≥ 10 tokens; skeleton signals need ≥ 3
+unique elements (or ≥ 3 with a name). These are recorded as `knownLimits`
+(`HOLD` — real multilingual encoder / registered translations) in the
+evidence, and `signalCoverage` on every report says which signals had
+anything to compare.
 
 ## 6. Suite versions, signing, scorecards
 
@@ -317,7 +394,10 @@ key id is carried by the index document the row's `index_digest` names).
    `HOLD_RIGHTS_UNCLEAR` / `REJECTED`) through the source-card registry;
    acquire admitted benchmarks under the evaluation principal and register
    their KEYED fingerprint index (`eval_registry.py fingerprint` with the
-   key in the environment; set `fingerprintIndexDigest` + `fingerprintKeyId`).
+   key in the environment; set `fingerprintIndexDigest` + `fingerprintKeyId`);
+   to make the embedding gate applicable, fingerprint with
+   `--embedding-hook <module>:<callable> --vectors-store <evaluation store
+   root> --index-id <benchmarkId>` and screen with the same spec.
 5. Recruit educator / special-education authors, reviewers and a release
    approver; author holdouts through `HoldoutStore(store, principal, key)`;
    publish the fingerprint index digest + key id into the SPEC record and
@@ -332,3 +412,7 @@ key id is carried by the index document the row's `index_digest` names).
 8. model-serving-svc: serve `GET /model-program/evaluation-registry` from
    the 0253 tables (the console renders the honest
    `EVALUATION_REGISTRY_ENDPOINT_NOT_SERVED` state until then).
+9. Supply a real multilingual embedding encoder as `<module>:<callable>` at
+   fingerprint time (`--vectors-store`) and at gate time (`--embedding-hook`
+   / `release_dataset(embedding_hook=…)`); until then every report says
+   `embeddingGate: NOT_APPLICABLE` or `partial` (lexical fallback only).

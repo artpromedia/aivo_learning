@@ -10,8 +10,13 @@ and blocks on any of them:
   n-gram containment   — word 13-grams (test-answer leakage inside a longer
                          document), plus word 3-gram containment and MinHash
                          Jaccard over sentence windows for paraphrases;
-  embedding cosine     — when an embedding hook / stored vectors exist
-                         (deterministic lexical fallback otherwise);
+  embedding cosine     — when a hook is supplied at gate time AND the
+                         index carries vectors computed by the SAME hook;
+                         whether it ran is stated on the report
+                         (``embeddingGate`` applied / partial /
+                         NOT_APPLICABLE + reason), never implied by a hook
+                         name; a different hook or dimensionality is a
+                         refusal (:class:`EmbeddingHookMismatch`);
   template family      — the item with numbers and names abstracted away:
                          a resampled template is still the eval item;
   skeleton             — the ordered numbers and proper nouns, which a
@@ -24,7 +29,11 @@ and blocks on any of them:
 
 Thresholds are one frozen dataclass whose digest every report carries, so a
 "clean" verdict is only comparable with the thresholds that produced it.
-Reports name fingerprint ids, document ids, kinds and scores — never text.
+Reports name fingerprint ids, document ids, kinds and scores — never text —
+and carry ``signalCoverage``: how many fingerprints each signal could fire
+on (a non-English item has no template; a two-number item has no
+identifying skeleton; a hash-only index has no vectors), so "clean" never
+overstates what was compared.
 
 Every document signal is computed under the index's :class:`FingerprintKey`
 (the same keyed hashes the index carries). A *sealed* index — keyed, key
@@ -58,6 +67,7 @@ from aivo_ml.evals.fingerprints import (
     FingerprintKey,
     FingerprintKeyRequired,
     cosine,
+    embedding_hook_id_for,
     exact_sha256,
     jaccard_estimate,
     minhash,
@@ -84,7 +94,19 @@ HIT_KINDS: tuple[str, ...] = (
     "canary",
 )
 
-_SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+#: Sentence boundaries of every supported script: ASCII terminators
+#: followed by whitespace, ideographic / Arabic / Devanagari terminators
+#: (no whitespace needed), a Spanish opening mark, or a line break.
+_SENTENCE_SPLIT_RE = re.compile(
+    r"(?<=[.!?])\s+|(?<=[\u3002\uff01\uff1f\u061f\u0964\u0965])\s*|\s+(?=[\u00bf\u00a1])|\n+"
+)
+EMBEDDING_GATE_STATES: tuple[str, ...] = ("applied", "partial", "NOT_APPLICABLE")
+
+
+class EmbeddingHookMismatch(ValueError):
+    """The gate-time embedding hook is not the hook the index's vectors were
+    computed with (a different id or dimensionality): a cosine between them
+    is meaningless, so the scan is REFUSED rather than silently skipped."""
 
 
 @dataclass(frozen=True)
@@ -229,6 +251,16 @@ class FirewallReport:
     embedding_hook: str | None = None
     index_digests: list[str] = field(default_factory=list)
     fingerprint_key_ids: list[str | None] = field(default_factory=list)
+    #: Whether embedding screening actually ran: ``applied`` (a hook was
+    #: supplied AND the index carries vectors), ``partial`` (a merged
+    #: report — some indexes only) or ``NOT_APPLICABLE``, with the reason.
+    #: A hook name alone never implies the gate ran.
+    embedding_gate: str = "NOT_APPLICABLE"
+    embedding_gate_reason: str | None = "no-embedding-hook-and-no-vectors"
+    #: (document x vector-bearing fingerprint) cosine comparisons made.
+    embedding_comparisons: int = 0
+    #: How many fingerprints each signal could fire on (:func:`signal_coverage`).
+    signal_coverage: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.index_digests:
@@ -257,13 +289,17 @@ class FirewallReport:
 
     def to_dict(self) -> dict[str, Any]:
         return {
-            "method": "aivo-contamination-firewall/2",
+            "method": "aivo-contamination-firewall/3",
             "indexDigest": self.index_digest,
             "indexDigests": list(self.index_digests),
             "fingerprintKeyIds": list(self.fingerprint_key_ids),
             "thresholds": self.thresholds.to_dict(),
             "thresholdsDigest": self.thresholds.digest(),
             "embeddingHook": self.embedding_hook,
+            "embeddingGate": self.embedding_gate,
+            "embeddingGateReason": self.embedding_gate_reason,
+            "embeddingComparisons": self.embedding_comparisons,
+            "signalCoverage": dict(sorted(self.signal_coverage.items())),
             "documentsScanned": self.documents_scanned,
             "fingerprints": self.fingerprints,
             "outcome": "clean" if self.is_clean else "blocked",
@@ -307,8 +343,22 @@ def merge_firewall_reports(
             thresholds=thresholds,
             embedding_hook=embedding_hook,
             index_digests=[],
+            embedding_gate_reason="no-index-screened",
         )
     digests = [d for report in reports for d in report.index_digests]
+    applied = sum(1 for r in reports if r.embedding_gate == "applied")
+    reasons = "; ".join(sorted({r.embedding_gate_reason or "" for r in reports} - {""}))
+    if applied == len(reports):
+        gate, reason = "applied", None
+    elif applied:
+        gate = "partial"
+        reason = f"applied on {applied} of {len(reports)} index(es); {reasons}"
+    else:
+        gate, reason = "NOT_APPLICABLE", reasons or None
+    coverage: dict[str, int] = {}
+    for report in reports:
+        for name, count in report.signal_coverage.items():
+            coverage[name] = coverage.get(name, 0) + count
     merged = FirewallReport(
         index_digest=composite_index_digest(digests)
         if len(reports) > 1
@@ -319,6 +369,10 @@ def merge_firewall_reports(
         embedding_hook=embedding_hook if embedding_hook is not None else reports[0].embedding_hook,
         index_digests=digests,
         fingerprint_key_ids=[k for report in reports for k in report.fingerprint_key_ids],
+        embedding_gate=gate,
+        embedding_gate_reason=reason,
+        embedding_comparisons=sum(r.embedding_comparisons for r in reports),
+        signal_coverage=coverage,
     )
     blocked: set[str] = set()
     for report in reports:
@@ -394,6 +448,52 @@ def _containment(needle: Sequence[int], haystack: set[int]) -> float:
     return sum(1 for h in needle if h in haystack) / len(needle)
 
 
+def _skeleton_identifying(fp: Fingerprint, thresholds: FirewallThresholds) -> bool:
+    unique = len(set(fp.skeleton_hashes))
+    return unique >= thresholds.skeleton_min_elements or (
+        unique >= thresholds.skeleton_min_with_name
+        and fp.skeleton_names >= thresholds.skeleton_min_names
+    )
+
+
+def signal_coverage(
+    index: FingerprintIndex, thresholds: FirewallThresholds = DEFAULT_THRESHOLDS
+) -> dict[str, int]:
+    """How many fingerprints each signal can actually fire on — so a clean
+    report never implies a comparison that had nothing to compare: a
+    non-English item carries no template (no function-word inventory), a
+    short item is below the similarity floor, a two-number item has no
+    identifying skeleton, a hash-only index has no vectors."""
+    coverage = {
+        "fingerprints": len(index),
+        "exactNormalized": len(index),
+        "ngram": 0,
+        "similarity": 0,
+        "template": 0,
+        "skeleton": 0,
+        "embeddingVectors": 0,
+        "answerOnly": 0,
+        "canaryTokens": 0,
+    }
+    for fp in index.fingerprints:
+        if fp.kind == "canary":
+            coverage["canaryTokens"] += 1
+            continue
+        if fp.kind == "answer":
+            coverage["answerOnly"] += 1
+            continue
+        coverage["ngram"] += 1
+        if fp.token_count >= thresholds.min_similarity_tokens:
+            coverage["similarity"] += 1
+        if fp.token_count >= thresholds.template_min_tokens and fp.template_shingles:
+            coverage["template"] += 1
+        if _skeleton_identifying(fp, thresholds):
+            coverage["skeleton"] += 1
+        if fp.embedding is not None:
+            coverage["embeddingVectors"] += 1
+    return coverage
+
+
 def _candidates(index: FingerprintIndex, signals: _DocumentSignals) -> set[str]:
     found: set[str] = set()
     for h in signals.shingles:
@@ -439,19 +539,16 @@ def _scan_content_fingerprint(
             best = max(best, jaccard_estimate(fp.minhash, signature))
         if best >= thresholds.minhash_jaccard:
             hit("minhash", best)
-    if fp.token_count >= thresholds.template_min_tokens:
+    # An empty template = not applicable (no function-word inventory for the
+    # item's language): recorded in signalCoverage, never matched blindly.
+    if fp.token_count >= thresholds.template_min_tokens and fp.template_shingles:
         score = _containment(fp.template_shingles, signals.template)
         if score >= thresholds.template_containment:
             hit("template", score)
         if fp.template_family in signals.sentence_families:
             hit("template_family", 1.0)
-    unique_skeleton = set(fp.skeleton_hashes)
-    identifying = len(unique_skeleton) >= thresholds.skeleton_min_elements or (
-        len(unique_skeleton) >= thresholds.skeleton_min_with_name
-        and fp.skeleton_names >= thresholds.skeleton_min_names
-    )
-    if identifying:
-        score = _containment(tuple(unique_skeleton), signals.skeleton)
+    if _skeleton_identifying(fp, thresholds):
+        score = _containment(tuple(set(fp.skeleton_hashes)), signals.skeleton)
         if score >= thresholds.skeleton_containment:
             hit("skeleton", score)
     return hits
@@ -462,16 +559,26 @@ def _scan_embedding(
     signals: _DocumentSignals,
     thresholds: FirewallThresholds,
     document_id: str,
+    hook_id: str | None,
 ) -> FirewallHit | None:
     if fp.embedding is None:
         return None
-    best = 0.0
     doc_vector = signals.vector()
-    if doc_vector is not None and len(doc_vector) == len(fp.embedding):
-        best = cosine(fp.embedding, doc_vector)
+    if doc_vector is None:
+        return None  # no hook at gate time: the report says NOT_APPLICABLE
+    if hook_id is not None and fp.embedding_hook is not None and fp.embedding_hook != hook_id:
+        raise EmbeddingHookMismatch(
+            f"index vectors of {fp.fingerprint_id!r} were computed by {fp.embedding_hook!r}; "
+            f"the gate-time hook is {hook_id!r} — re-fingerprint or pass the same hook"
+        )
+    if len(doc_vector) != len(fp.embedding):
+        raise EmbeddingHookMismatch(
+            f"gate-time hook produced {len(doc_vector)} dims; index vectors of "
+            f"{fp.fingerprint_id!r} have {len(fp.embedding)}"
+        )
+    best = cosine(fp.embedding, doc_vector)
     for vector in signals.window_vectors(max(fp.token_count, 8)):
-        if len(vector) == len(fp.embedding):
-            best = max(best, cosine(fp.embedding, vector))
+        best = max(best, cosine(fp.embedding, vector))
     if best >= thresholds.embedding_cosine:
         return FirewallHit(fp.fingerprint_id, document_id, "embedding", best)
     return None
@@ -522,14 +629,17 @@ def scan_document(
     text: str,
     thresholds: FirewallThresholds = DEFAULT_THRESHOLDS,
     embedding_hook: EmbeddingHook | None = None,
+    embedding_hook_id: str | None = None,
 ) -> list[FirewallHit]:
     """Every leak signal one document raises against the index. A sealed
-    index (keyed, key absent) is refused, never scanned partially."""
+    index (keyed, key absent) is refused, never scanned partially; a
+    gate-time hook that is not the index's hook is refused too."""
     if index.sealed:
         raise FingerprintKeyRequired(
             f"fingerprint key {index.key_id} is not available (BLOCKED_REAL_ENV): the index "
             "cannot be scanned against; bind the key first"
         )
+    hook_id = embedding_hook_id_for(embedding_hook, embedding_hook_id)
     signals = _DocumentSignals(text, embedding_hook, index.key)
     hits: list[FirewallHit] = []
     for fp_id in index.by_exact.get(signals.exact, ()):
@@ -551,11 +661,12 @@ def scan_document(
         hits.extend(_scan_content_fingerprint(fp, signals, thresholds, document_id))
     # Embeddings are compared against EVERY vector-bearing fingerprint: a
     # semantic encoder is exactly the signal that needs no lexical overlap.
-    for fp in index.fingerprints:
-        if fp.embedding is not None and fp.kind not in ("answer", "canary"):
-            embedding_hit = _scan_embedding(fp, signals, thresholds, document_id)
-            if embedding_hit is not None:
-                hits.append(embedding_hit)
+    if embedding_hook is not None:
+        for fp in index.fingerprints:
+            if fp.embedding is not None and fp.kind not in ("answer", "canary"):
+                embedding_hit = _scan_embedding(fp, signals, thresholds, document_id, hook_id)
+                if embedding_hit is not None:
+                    hits.append(embedding_hit)
     return hits
 
 
@@ -566,24 +677,43 @@ def check_documents(
     embedding_hook: EmbeddingHook | None = None,
     embedding_hook_id: str | None = None,
 ) -> FirewallReport:
-    """Scan a corpus against the evaluation index. Reports; never deletes."""
+    """Scan a corpus against the evaluation index. Reports; never deletes.
+
+    The embedding gate is ``applied`` only when a hook is supplied AND the
+    index carries vectors (computed by that same hook); otherwise the
+    report says ``NOT_APPLICABLE`` and why — a hash-only index cannot be
+    compared by embedding however good the hook, and a stored vector
+    cannot be compared without a hook at gate time.
+    """
     problems = thresholds.validate()
     if problems:
         raise ValueError("invalid firewall thresholds: " + "; ".join(problems))
-    hook_id = None
-    if embedding_hook is not None:
-        hook_id = embedding_hook_id or getattr(embedding_hook, "__name__", "custom-embedding-hook")
+    hook_id = embedding_hook_id_for(embedding_hook, embedding_hook_id)
+    vectors = index.vector_count
+    if hook_id is not None and vectors:
+        gate, reason = "applied", None
+    elif vectors:
+        gate, reason = "NOT_APPLICABLE", "no-embedding-hook-at-gate-time"
+    elif hook_id is not None:
+        gate, reason = "NOT_APPLICABLE", "no-vectors-in-index"
+    else:
+        gate, reason = "NOT_APPLICABLE", "no-embedding-hook-and-no-vectors"
     report = FirewallReport(
         index_digest=index.digest(),
         thresholds=thresholds,
         fingerprints=len(index),
         embedding_hook=hook_id,
         fingerprint_key_ids=[index.key_id],
+        embedding_gate=gate,
+        embedding_gate_reason=reason,
+        signal_coverage=signal_coverage(index, thresholds),
     )
     blocked: set[str] = set()
     for document_id, text in documents:
         report.documents_scanned += 1
-        hits = scan_document(index, document_id, text, thresholds, embedding_hook)
+        hits = scan_document(index, document_id, text, thresholds, embedding_hook, hook_id)
+        if gate == "applied":
+            report.embedding_comparisons += vectors
         if hits:
             blocked.add(document_id)
             report.hits.extend(hits)
@@ -652,15 +782,17 @@ def check_prompt_payload(
     payload: Any,
     thresholds: FirewallThresholds = DEFAULT_THRESHOLDS,
     embedding_hook: EmbeddingHook | None = None,
+    embedding_hook_id: str | None = None,
 ) -> PromptFirewallVerdict:
     """Scan every string in a (JSON-able) prompt payload — messages, system
     prompts, tool results, few-shot examples — against the index."""
     verdict = PromptFirewallVerdict(index.digest(), thresholds.digest())
+    hook_id = embedding_hook_id_for(embedding_hook, embedding_hook_id)
     for path, text in _payload_strings(payload):
         if not text.strip():
             continue
         verdict.strings_scanned += 1
-        verdict.hits.extend(scan_document(index, path, text, thresholds, embedding_hook))
+        verdict.hits.extend(scan_document(index, path, text, thresholds, embedding_hook, hook_id))
     return verdict
 
 
@@ -669,9 +801,10 @@ def assert_prompt_clean(
     payload: Any,
     thresholds: FirewallThresholds = DEFAULT_THRESHOLDS,
     embedding_hook: EmbeddingHook | None = None,
+    embedding_hook_id: str | None = None,
 ) -> PromptFirewallVerdict:
     """The generator's call: raise :class:`EvaluationContentInPrompt` on any hit."""
-    verdict = check_prompt_payload(index, payload, thresholds, embedding_hook)
+    verdict = check_prompt_payload(index, payload, thresholds, embedding_hook, embedding_hook_id)
     if not verdict.allowed:
         raise EvaluationContentInPrompt(verdict)
     return verdict

@@ -1,0 +1,121 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "check-release",
+    "--index",
+    "<scratch>/synthetic-eval-store/evaluation/fingerprints/synthetic-fixture/95c2a9ef9726a51477d61383535469f17543ae852780a8e46f549f0d21170936.json",
+    "--documents",
+    "<scratch>/synthetic-docs.jsonl",
+    "--thresholds",
+    "<scratch>/lenient-embedding.json"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 1,
+  "note": "the store object without a hook at gate time: embeddingGate NOT_APPLICABLE / no-embedding-hook-at-gate-time",
+  "stderr": "",
+  "stdout": {
+    "blockedDocuments": [
+      "leak",
+      "para"
+    ],
+    "command": "check-release",
+    "documentsScanned": 3,
+    "embeddingComparisons": 0,
+    "embeddingGate": "NOT_APPLICABLE",
+    "embeddingGateReason": "no-embedding-hook-at-gate-time",
+    "embeddingHook": null,
+    "fingerprintKeyIds": [
+      "AIVO_EVALUATION_FINGERPRINT_KEY_V1"
+    ],
+    "fingerprints": 2,
+    "hitCounts": {
+      "minhash": 1,
+      "ngram": 1,
+      "paraphrase": 1,
+      "skeleton": 2,
+      "template": 1
+    },
+    "hitFingerprintIds": [
+      "syn-1"
+    ],
+    "hits": [
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "minhash",
+        "score": 0.875
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "ngram",
+        "score": 1.0
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "paraphrase",
+        "score": 1.0
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "skeleton",
+        "score": 1.0
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "template",
+        "score": 1.0
+      },
+      {
+        "documentId": "para",
+        "fingerprintId": "syn-1",
+        "kind": "skeleton",
+        "score": 1.0
+      }
+    ],
+    "indexDigest": "sha256:292a5a32155c9bb21cbb1c950bcc4f8b16ceaf997656ce62071fbe0498b4b833",
+    "indexDigests": [
+      "sha256:292a5a32155c9bb21cbb1c950bcc4f8b16ceaf997656ce62071fbe0498b4b833"
+    ],
+    "method": "aivo-contamination-firewall/3",
+    "outcome": "blocked",
+    "reportDigest": "sha256:749d5558857892b0c0b568cca9b9dafe3f0b1fb4404f4957138abae7f2720019",
+    "signalCoverage": {
+      "answerOnly": 1,
+      "canaryTokens": 0,
+      "embeddingVectors": 1,
+      "exactNormalized": 2,
+      "fingerprints": 2,
+      "ngram": 1,
+      "similarity": 1,
+      "skeleton": 1,
+      "template": 1
+    },
+    "thresholds": {
+      "answerContainment": 0.6,
+      "answerSkeletonContainment": 0.5,
+      "answerSkeletonContainmentNamed": 0.25,
+      "embeddingCosine": 0.4,
+      "minSimilarityTokens": 6,
+      "minhashJaccard": 0.5,
+      "ngramContainment": 0.5,
+      "ngramWidth": 13,
+      "paraphraseContainment": 0.5,
+      "paraphraseContainmentShort": 0.75,
+      "paraphraseNgramWidth": 3,
+      "shortItemTokens": 12,
+      "skeletonContainment": 0.8,
+      "skeletonMinElements": 4,
+      "skeletonMinNames": 1,
+      "skeletonMinWithName": 3,
+      "templateContainment": 0.6,
+      "templateMinTokens": 10,
+      "templateNgramWidth": 5
+    },
+    "thresholdsDigest": "sha256:4776f57cde09ce2a09ee9a80cf65fb3bf8d9bf7926804d9a259219336743ff50"
+  }
+}

@@ -4,20 +4,24 @@
     "ml/scripts/eval_registry.py",
     "check-release",
     "--index",
-    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-index.json",
+    "<scratch>/synthetic-index.json",
     "--documents",
-    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-docs.jsonl"
+    "<scratch>/synthetic-docs.jsonl"
   ],
   "environment": "with the synthetic fingerprint key",
   "exitCode": 1,
-  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV",
+  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV; embeddingGate NOT_APPLICABLE (hash-only index, no hook)",
   "stderr": "",
   "stdout": {
     "blockedDocuments": [
-      "leak"
+      "leak",
+      "para"
     ],
     "command": "check-release",
-    "documentsScanned": 2,
+    "documentsScanned": 3,
+    "embeddingComparisons": 0,
+    "embeddingGate": "NOT_APPLICABLE",
+    "embeddingGateReason": "no-embedding-hook-and-no-vectors",
     "embeddingHook": null,
     "fingerprintKeyIds": [
       "AIVO_EVALUATION_FINGERPRINT_KEY_V1"
@@ -27,7 +31,7 @@
       "minhash": 1,
       "ngram": 1,
       "paraphrase": 1,
-      "skeleton": 1,
+      "skeleton": 2,
       "template": 1
     },
     "hitFingerprintIds": [
@@ -38,7 +42,7 @@
         "documentId": "leak",
         "fingerprintId": "syn-1",
         "kind": "minhash",
-        "score": 0.9531
+        "score": 0.875
       },
       {
         "documentId": "leak",
@@ -63,15 +67,32 @@
         "fingerprintId": "syn-1",
         "kind": "template",
         "score": 1.0
+      },
+      {
+        "documentId": "para",
+        "fingerprintId": "syn-1",
+        "kind": "skeleton",
+        "score": 1.0
       }
     ],
-    "indexDigest": "sha256:2f2b4271752ca62fef74d406355df803354dd8d2afaf56528a433b8903192bc9",
+    "indexDigest": "sha256:4ac2a58ea715996f697a47511bb2caa149b39582db5dea133a4980b60dc25d46",
     "indexDigests": [
-      "sha256:2f2b4271752ca62fef74d406355df803354dd8d2afaf56528a433b8903192bc9"
+      "sha256:4ac2a58ea715996f697a47511bb2caa149b39582db5dea133a4980b60dc25d46"
     ],
-    "method": "aivo-contamination-firewall/2",
+    "method": "aivo-contamination-firewall/3",
     "outcome": "blocked",
-    "reportDigest": "sha256:24f6f8c03ab5287c811e4083b075aa301008beb1d5beabdb757c1a9c95e240e3",
+    "reportDigest": "sha256:ab80da34003292f5d3ac577330c22b0026f0e735727230c65867b8926366100c",
+    "signalCoverage": {
+      "answerOnly": 1,
+      "canaryTokens": 0,
+      "embeddingVectors": 0,
+      "exactNormalized": 2,
+      "fingerprints": 2,
+      "ngram": 1,
+      "similarity": 1,
+      "skeleton": 1,
+      "template": 1
+    },
     "sourceFamilies": [
       "synthetic-fixture"
     ],

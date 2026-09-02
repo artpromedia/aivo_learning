@@ -1,0 +1,73 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "check-prompt",
+    "--index",
+    "<scratch>/synthetic-eval-store/evaluation/fingerprints/synthetic-fixture/95c2a9ef9726a51477d61383535469f17543ae852780a8e46f549f0d21170936.json",
+    "--payload",
+    "<scratch>/synthetic-prompt.json",
+    "--embedding-hook",
+    "hashed"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 1,
+  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV",
+  "stderr": "",
+  "stdout": {
+    "allowed": false,
+    "command": "check-prompt",
+    "embeddingGate": "applied",
+    "embeddingHook": "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)",
+    "hitCounts": {
+      "embedding": 1,
+      "minhash": 1,
+      "ngram": 1,
+      "paraphrase": 1,
+      "skeleton": 1,
+      "template": 1
+    },
+    "hits": [
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "ngram",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "paraphrase",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "minhash",
+        "score": 0.6172
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "template",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "skeleton",
+        "score": 1.0
+      },
+      {
+        "documentId": "$.messages[0].content",
+        "fingerprintId": "syn-1",
+        "kind": "embedding",
+        "score": 0.9239
+      }
+    ],
+    "indexDigest": "sha256:292a5a32155c9bb21cbb1c950bcc4f8b16ceaf997656ce62071fbe0498b4b833",
+    "stringsScanned": 2,
+    "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b",
+    "vectorFingerprints": 1
+  }
+}

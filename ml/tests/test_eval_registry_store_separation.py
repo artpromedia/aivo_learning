@@ -164,11 +164,33 @@ def test_local_store_refuses_cross_store_access_and_enforces_write_once(tmp_path
         store.put(rw, canary_key, data, object_class="private-holdouts", is_canary=True)
     ok_key = evaluation_key("attack-assets", asset_id="canaries-v1", sha256=sha, filename="c.json")
     assert store.put(rw, ok_key, data, object_class=CANARY_OBJECT_CLASS, is_canary=True) == sha
-    # Tampered bytes are detected on read and removed.
+    # Tampered bytes are detected on read, audited and REFUSED — and left in
+    # place: a reader (the ro principal included) never deletes anything.
     (store.root / Path(*key.split("/"))).write_bytes(b"tampered")
     with pytest.raises(ValueError):
         store.get(ro, key)
-    assert not store.exists(ro, key)
+    assert store.exists(ro, key)
+    assert store.audit[-1]["op"] == "tamper-detected" and store.audit[-1]["principal"] == (
+        ro.principal_id
+    )
+    with pytest.raises(ValueError):
+        store.get(rw, key)
+    assert store.exists(rw, key)
+    # Only the rw principal may quarantine — and only a tampered object.
+    with pytest.raises(CrossStoreRefused):
+        store.quarantine(ro, key)
+    with pytest.raises(CrossStoreRefused):
+        store.quarantine(training, key)
+    with pytest.raises(ValueError):
+        store.quarantine(rw, ok_key)  # intact: a write-once store never removes it
+    assert store.exists(rw, ok_key)
+    observed = store.quarantine(rw, key)
+    assert observed == hashlib.sha256(b"tampered").hexdigest()
+    assert not store.exists(ro, key) and store.audit[-1]["op"] == "quarantine"
+    assert (store.root / ".quarantine" / Path(*key.split("/"))).read_bytes() == b"tampered"
+    assert store.list_keys(ro, "evaluation/private-holdouts/") == []
+    with pytest.raises(FileNotFoundError):
+        store.quarantine(rw, key)
 
 
 def test_committed_stores_document_matches_the_code():

@@ -5,7 +5,7 @@
     "sign-suite",
     "ml/evals/registry/suites/edu-eval-1.0.0.json",
     "--out",
-    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/signed-should-not-exist.json"
+    "<scratch>/signed-should-not-exist.json"
   ],
   "environment": "no fingerprint / signing key in the environment",
   "exitCode": 2,

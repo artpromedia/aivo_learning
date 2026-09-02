@@ -4,9 +4,9 @@
     "ml/scripts/eval_registry.py",
     "check-release",
     "--index",
-    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-index.json",
+    "<scratch>/synthetic-index.json",
     "--documents",
-    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-docs.jsonl"
+    "<scratch>/synthetic-docs.jsonl"
   ],
   "environment": "no fingerprint / signing key in the environment",
   "exitCode": 2,

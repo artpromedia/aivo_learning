@@ -7,7 +7,7 @@
     "--record",
     "ml/evals/registry/suites/edu-eval-1.0.0.json",
     "--out",
-    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/bound-should-not-exist.json"
+    "<scratch>/bound-should-not-exist.json"
   ],
   "exitCode": 1,
   "note": "the pre-registry revision-2 scorecard ran evaluator code that is not the registered version: binding it would be a lie and is refused (criterion stays HOLD until a new campaign run binds)",

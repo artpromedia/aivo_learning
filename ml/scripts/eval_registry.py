@@ -11,8 +11,12 @@
     python ml/scripts/eval_registry.py fingerprint  --items ITEMS.jsonl --out INDEX.json
                                                     [--kind item] [--source-family F] [--allow-repo-items]
                                                     [--family-match segment|exact] [--family-alias A ...]
+                                                    [--embedding-hook hashed|<module>:<callable>
+                                                     --vectors-store STORE_ROOT --index-id ID]
     python ml/scripts/eval_registry.py check-release --index INDEX.json --documents DOCS.jsonl [--out REPORT.json]
+                                                    [--embedding-hook hashed|<module>:<callable>]
     python ml/scripts/eval_registry.py check-prompt  --index INDEX.json --payload PAYLOAD.json
+                                                    [--embedding-hook hashed|<module>:<callable>]
     python ml/scripts/eval_registry.py holdout-coverage --records RECORDS.json
     python ml/scripts/eval_registry.py verify-scorecard <scorecard.json> --record <suite-record.json>
     python ml/scripts/eval_registry.py bind-scorecard   <scorecard.json> --record <suite-record.json> --out FILE
@@ -30,6 +34,15 @@ version wins) and ``check-release`` / ``check-prompt`` need the key the
 index names; without it the command exits 2 (BLOCKED_REAL_ENV) — an index
 is never scanned half-keyed and never written unkeyed.
 
+Embedding vectors are CONTENT (the lexical fallback is invertible by
+dictionary): ``--out`` is always the hash-only index; with
+``--embedding-hook`` the vectors document is written ONLY through the
+evaluation store (``--vectors-store`` root, never inside the repository)
+under ``evaluation/fingerprints/<index-id>/<sha256>.json``, and
+``check-release`` / ``check-prompt`` pass that store object as ``--index``
+together with the SAME ``--embedding-hook`` — the report then says whether
+the embedding gate was applied, and a different hook is refused (exit 2).
+
 Exit codes: 0 = clean / valid / allowed; 1 = at least one problem (the
 output says which); 2 = usage error, missing input, or a real-environment
 dependency that is absent here (no signing/fingerprint key ⇒ BLOCKED_REAL_ENV).
@@ -38,6 +51,7 @@ dependency that is absent here (no signing/fingerprint key ⇒ BLOCKED_REAL_ENV)
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 from datetime import UTC, datetime
@@ -60,9 +74,11 @@ from aivo_ml.evals.fingerprints import (  # noqa: E402
     SourceFamilyRule,
     content_field_leaks,
     fingerprint,
+    resolve_embedding_hook,
 )
 from aivo_ml.evals.firewall import (  # noqa: E402
     DEFAULT_THRESHOLDS,
+    EmbeddingHookMismatch,
     FirewallThresholds,
     check_documents,
     check_prompt_payload,
@@ -78,8 +94,11 @@ from aivo_ml.evals.holdouts import (  # noqa: E402
 from aivo_ml.evals.registry import (  # noqa: E402
     EVALUATION_OBJECT_CLASSES,
     EvaluationRegistry,
+    LocalEvaluationStore,
     default_registry_dir,
+    evaluation_key,
     family_rule_for_entry,
+    principal_for,
     stores_config_document,
 )
 from aivo_ml.evals.scorecard import ModelScorecard  # noqa: E402
@@ -146,6 +165,16 @@ def _inside_repo(path: Path) -> bool:
         return path.resolve().is_relative_to(REPO_ROOT)
     except (OSError, ValueError):
         return False
+
+
+def _embedding_hook(spec: str | None) -> tuple[Any, str | None]:
+    """Resolve ``--embedding-hook``; a bad spec is a usage refusal (exit 2)."""
+    if not spec:
+        return None, None
+    try:
+        return resolve_embedding_hook(spec)
+    except (ValueError, ImportError) as exc:
+        raise UsageRefused(f"REFUSED: embedding hook {spec!r}: {exc}") from None
 
 
 class UsageRefused(SystemExit):
@@ -398,6 +427,18 @@ def cmd_fingerprint(args: argparse.Namespace) -> int:
             )
         elif entry is not None:
             rules.append(family_rule_for_entry(entry))
+    hook, hook_id = _embedding_hook(args.embedding_hook)
+    if args.vectors_store:
+        if hook is None or not args.index_id:
+            raise UsageRefused(
+                "REFUSED: --vectors-store needs --embedding-hook and --index-id (vectors are "
+                "written only as a store object of the fingerprint-indexes class)"
+            )
+        if _inside_repo(Path(args.vectors_store)):
+            raise UsageRefused(
+                f"REFUSED: {args.vectors_store} is inside the repository — vectors are content "
+                "and live only in the evaluation object store"
+            )
     index = FingerprintIndex(key=key, family_rules=rules)
     issues: list[str] = []
     for row in _read_jsonl(items_path):
@@ -413,6 +454,8 @@ def cmd_fingerprint(args: argparse.Namespace) -> int:
                     fingerprint_id=item_id,
                     kind=args.kind,
                     source_family=args.source_family,
+                    embedding_hook=hook,
+                    embedding_hook_id=hook_id,
                     key=key,
                 )
             )
@@ -430,7 +473,20 @@ def cmd_fingerprint(args: argparse.Namespace) -> int:
                 )
         except ValueError as exc:
             issues.append(f"{item_id}:{exc}")
-    _write_json(Path(args.out), index.to_dict())
+    _write_json(Path(args.out), index.to_dict())  # hash-only, always
+    vectors_key: str | None = None
+    if args.vectors_store:
+        # The store form: same digest (vectors are outside the digest),
+        # content-addressed, write-once, evaluation principal only.
+        data = (json.dumps(index.to_dict(include_vectors=True), sort_keys=True) + "\n").encode(
+            "utf-8"
+        )
+        vectors_key = evaluation_key(
+            "fingerprint-indexes", index_id=args.index_id, sha256=hashlib.sha256(data).hexdigest()
+        )
+        LocalEvaluationStore(Path(args.vectors_store)).put(
+            principal_for("evaluation", "rw"), vectors_key, data, object_class="fingerprint-indexes"
+        )
     _emit(
         {
             "command": "fingerprint",
@@ -440,6 +496,15 @@ def cmd_fingerprint(args: argparse.Namespace) -> int:
             "fingerprints": len(index),
             "sourceFamily": args.source_family,
             "sourceFamilyRules": {r.family: r.to_dict() for r in rules},
+            "embeddingHook": hook_id,
+            "vectorFingerprints": index.vector_count,
+            "vectorsStoreKey": vectors_key,
+            "vectorsNote": (
+                "vectors written to the evaluation store only; pass the store object as "
+                "--index with the same --embedding-hook to apply the embedding gate"
+                if vectors_key
+                else "no vectors: the embedding gate is NOT_APPLICABLE against this index"
+            ),
             "issues": issues,
             "outcome": "written" if not issues else "written-with-issues",
         }
@@ -471,11 +536,15 @@ def _thresholds(raw: str | None) -> FirewallThresholds:
 
 def cmd_check_release(args: argparse.Namespace) -> int:
     index = _load_index(args.index)
+    hook, hook_id = _embedding_hook(args.embedding_hook)
     docs = [
         (str(r.get("id") or r.get("docId")), str(r.get("text") or ""))
         for r in _read_jsonl(Path(args.documents))
     ]
-    report = check_documents(index, docs, _thresholds(args.thresholds))
+    try:
+        report = check_documents(index, docs, _thresholds(args.thresholds), hook, hook_id)
+    except EmbeddingHookMismatch as exc:
+        raise UsageRefused(f"REFUSED: {exc}") from None
     payload = {"command": "check-release", **report.to_dict(), "reportDigest": report.digest()}
     if index.source_families:
         payload["sourceFamilies"] = sorted(index.source_families)
@@ -487,9 +556,21 @@ def cmd_check_release(args: argparse.Namespace) -> int:
 
 def cmd_check_prompt(args: argparse.Namespace) -> int:
     index = _load_index(args.index)
+    hook, hook_id = _embedding_hook(args.embedding_hook)
     payload = json.loads(Path(args.payload).read_text(encoding="utf-8"))
-    verdict = check_prompt_payload(index, payload, _thresholds(args.thresholds))
-    _emit({"command": "check-prompt", **verdict.to_dict()})
+    try:
+        verdict = check_prompt_payload(index, payload, _thresholds(args.thresholds), hook, hook_id)
+    except EmbeddingHookMismatch as exc:
+        raise UsageRefused(f"REFUSED: {exc}") from None
+    _emit(
+        {
+            "command": "check-prompt",
+            **verdict.to_dict(),
+            "embeddingHook": hook_id,
+            "embeddingGate": "applied" if hook_id and index.vector_count else "NOT_APPLICABLE",
+            "vectorFingerprints": index.vector_count,
+        }
+    )
     return 0 if verdict.allowed else 1
 
 
@@ -634,6 +715,19 @@ def main(argv: list[str] | None = None) -> int:
     fp.add_argument("--registry")
     fp.add_argument("--family-match", choices=("segment", "exact"), default=None)
     fp.add_argument("--family-alias", action="append", default=None)
+    fp.add_argument(
+        "--embedding-hook",
+        default=None,
+        help="'hashed' (lexical fallback) or '<module>:<callable>' (a real encoder); "
+        "vectorises the items so the embedding gate can apply",
+    )
+    fp.add_argument(
+        "--vectors-store",
+        default=None,
+        help="evaluation-store root (outside the repository) that receives the vectors "
+        "document under evaluation/fingerprints/<index-id>/<sha256>.json",
+    )
+    fp.add_argument("--index-id", default=None)
     fp.set_defaults(func=cmd_fingerprint)
 
     cr = sub.add_parser("check-release", help="screen documents against a fingerprint index")
@@ -641,12 +735,14 @@ def main(argv: list[str] | None = None) -> int:
     cr.add_argument("--documents", required=True)
     cr.add_argument("--thresholds")
     cr.add_argument("--out")
+    cr.add_argument("--embedding-hook", default=None, help="the hook the index's vectors used")
     cr.set_defaults(func=cmd_check_release)
 
     cp = sub.add_parser("check-prompt", help="screen a teacher-model prompt payload")
     cp.add_argument("--index", required=True)
     cp.add_argument("--payload", required=True)
     cp.add_argument("--thresholds")
+    cp.add_argument("--embedding-hook", default=None, help="the hook the index's vectors used")
     cp.set_defaults(func=cmd_check_prompt)
 
     hc = sub.add_parser(

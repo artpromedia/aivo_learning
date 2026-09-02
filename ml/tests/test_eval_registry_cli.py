@@ -323,3 +323,93 @@ def test_missing_inputs_exit_2(args, monkeypatch):
         monkeypatch.setenv(name, value)
     code, _, err = run(*args)
     assert code == 2 and "REFUSED" in err
+
+
+def test_fingerprint_writes_vectors_only_to_the_evaluation_store_and_the_gate_needs_the_same_hook(
+    tmp_path, monkeypatch
+):
+    for name, value in FP_KEY_ENV.items():
+        monkeypatch.setenv(name, value)
+    items = tmp_path / "items.jsonl"
+    items.write_text(json.dumps({"id": "syn-1", "text": ITEM, "answer": "4"}) + "\n")
+    index = tmp_path / "index.json"
+    store_root = tmp_path / "eval-store"
+    # Vectors are content: a store root inside the repository is refused, as
+    # is a vectors store without a hook / index id, or an unknown hook spec.
+    code, _, err = run(
+        "fingerprint", "--items", str(items), "--out", str(index),
+        "--embedding-hook", "hashed", "--vectors-store", str(REPO_ROOT / "ml" / "evals"),
+        "--index-id", "syn",
+    )  # fmt: skip
+    assert code == 2 and "inside the repository" in err and not index.exists()
+    code, _, err = run(
+        "fingerprint", "--items", str(items), "--out", str(index),
+        "--vectors-store", str(store_root), "--index-id", "syn",
+    )  # fmt: skip
+    assert code == 2 and "--embedding-hook" in err
+    code, _, err = run(
+        "fingerprint", "--items", str(items), "--out", str(index), "--embedding-hook", "magic"
+    )
+    assert code == 2 and "embedding hook" in err
+    code, payload, _ = run(
+        "fingerprint", "--items", str(items), "--out", str(index),
+        "--embedding-hook", "hashed", "--vectors-store", str(store_root), "--index-id", "syn",
+    )  # fmt: skip
+    assert code == 0 and payload["vectorFingerprints"] == 1
+    assert payload["vectorsStoreKey"].startswith("evaluation/fingerprints/syn/")
+    hash_only = json.loads(index.read_text())
+    assert "vector" not in json.dumps(hash_only) and content_field_leaks(hash_only) == []
+    store_object = store_root / Path(*payload["vectorsStoreKey"].split("/"))
+    assert store_object.is_file() and '"vector"' in store_object.read_text()
+    assert content_field_leaks(json.loads(store_object.read_text()))  # content: store only
+    assert not store_object.resolve().is_relative_to(REPO_ROOT)
+    docs = tmp_path / "docs.jsonl"
+    docs.write_text(
+        json.dumps(
+            {
+                "id": "para",
+                "text": "Priya split 24 stickers equally between 6 friends, keeping 3. "
+                "How many stickers per friend?",
+            }
+        )
+        + "\n"
+    )
+    thresholds = tmp_path / "thresholds.json"
+    thresholds.write_text(json.dumps({"embedding_cosine": 0.4}))
+    # Hash-only index + hook: NOT_APPLICABLE (no vectors), said out loud.
+    code, payload, _ = run(
+        "check-release", "--index", str(index), "--documents", str(docs),
+        "--embedding-hook", "hashed", "--thresholds", str(thresholds),
+    )  # fmt: skip
+    assert payload["embeddingGate"] == "NOT_APPLICABLE"
+    assert payload["embeddingGateReason"] == "no-vectors-in-index"
+    assert payload["embeddingComparisons"] == 0 and "embedding" not in payload["hitCounts"]
+    # Store object without a hook: NOT_APPLICABLE (no hook at gate time).
+    code, payload, _ = run(
+        "check-release", "--index", str(store_object), "--documents", str(docs),
+        "--thresholds", str(thresholds),
+    )  # fmt: skip
+    assert payload["embeddingGate"] == "NOT_APPLICABLE"
+    assert payload["embeddingGateReason"] == "no-embedding-hook-at-gate-time"
+    # Store object + the same hook: applied, and the embedding signal fires.
+    code, payload, _ = run(
+        "check-release", "--index", str(store_object), "--documents", str(docs),
+        "--embedding-hook", "hashed", "--thresholds", str(thresholds),
+    )  # fmt: skip
+    assert code == 1 and payload["embeddingGate"] == "applied"
+    assert payload["embeddingComparisons"] == 1 and payload["hitCounts"]["embedding"] == 1
+    assert payload["signalCoverage"]["embeddingVectors"] == 1
+    # A different hook (same function under another id) is refused, never compared.
+    code, _, err = run(
+        "check-release", "--index", str(store_object), "--documents", str(docs),
+        "--embedding-hook", "aivo_ml.evals.fingerprints:hashed_embedding",
+    )  # fmt: skip
+    assert code == 2 and "REFUSED" in err and "gate-time hook" in err
+    prompt = tmp_path / "prompt.json"
+    prompt.write_text(json.dumps({"messages": [{"role": "user", "content": "Like: " + ITEM}]}))
+    code, payload, _ = run(
+        "check-prompt", "--index", str(store_object), "--payload", str(prompt),
+        "--embedding-hook", "hashed",
+    )  # fmt: skip
+    assert code == 1 and payload["embeddingGate"] == "applied" and not payload["allowed"]
+    assert payload["vectorFingerprints"] == 1 and content_field_leaks(payload) == []

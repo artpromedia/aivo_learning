@@ -6,7 +6,7 @@
     "--items",
     "ml/tests/fixtures/eval-assets/heldout-documents.jsonl",
     "--out",
-    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/never.json"
+    "<scratch>/never.json"
   ],
   "environment": "with the synthetic fingerprint key",
   "exitCode": 2,
