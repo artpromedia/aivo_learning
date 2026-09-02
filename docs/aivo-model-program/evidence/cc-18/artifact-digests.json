@@ -1,7 +1,7 @@
 {
  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
  "mission": "CC-18",
- "generatedAtUtc": "2026-09-02T00:17:28Z",
+ "generatedAtUtc": "2026-09-02T01:31:52Z",
  "fileDigests": {
   "docs/aivo-model-program/evidence/cc-18/authority-graph-gaps.json": "sha256:a843eeb895f21e883d2fd80f20cb4d523fa61432173d41bd771d3285bc852946",
   "docs/aivo-model-program/evidence/cc-18/authority-outreach/de-bw-zsl.md": "sha256:b49d9b7b5477aa9c63f2a128bd7c4a731f5014f6b284e2802a4fc2a70617b3e9",
@@ -14,15 +14,15 @@
   "docs/aivo-model-program/evidence/cc-18/authority-outreach/jp-nier.md": "sha256:930f244d4ac0f380a81ffcb16957fb0453d7c89288acdc5c52624166fa9ccbe3",
   "docs/aivo-model-program/evidence/cc-18/authority-outreach/kr-kice-ncic.md": "sha256:2072ad5c8d957ff2beee84eeb09b1a2c3f5f42b6ceaa49e15b73dc5a9d04889f",
   "docs/aivo-model-program/evidence/cc-18/authority-outreach/kr-moe.md": "sha256:83d193773c1f497dc603a9163faae244398ea7583bcbedb29f50b30c2c5033fb",
-  "docs/aivo-model-program/evidence/cc-18/eval-leads.json": "sha256:17c8f85a46f0808ad44e15d1d7de6e79a3fcaabbae8ea6a267d8ce60cbec3f17",
+  "docs/aivo-model-program/evidence/cc-18/eval-leads.json": "sha256:c768082ccc515797b0096fe2fbbdcc44a58afbe2eff2a5621d055429d0c3e9f8",
   "docs/aivo-model-program/evidence/cc-18/fetch-ledger.json": "sha256:70fdabf14529934399061d344461cb2bbfd96e1368808c853920a9e8a75fd20b",
-  "docs/aivo-model-program/evidence/cc-18/jp-kr-de-fr-coverage.csv": "sha256:d53cc44cf14f94a747213d19bbb5da6c7693022b3e1af4e9f5a03acce092c7e6",
+  "docs/aivo-model-program/evidence/cc-18/jp-kr-de-fr-coverage.csv": "sha256:ad2572d2223e483977b2629705fb6a51acc68538f462440e072a749d45c232fb",
   "docs/aivo-model-program/evidence/cc-18/recommended-acquisition-plan.json": "sha256:a16cf2a2630c3a46790e56aa2774d16ef6d59ec846f05acabf39eab4b82f249d",
-  "docs/aivo-model-program/evidence/cc-18/rights-blockers.json": "sha256:c4c455c95d6111f92dd2b1370d7329baa8de9831ba2060a5a8e54256209e3112",
+  "docs/aivo-model-program/evidence/cc-18/rights-blockers.json": "sha256:e4a5e0ecfd1471cbad11309a6d87ff9e33139818ceff3e4b622991b160efc06c",
   "docs/aivo-model-program/evidence/cc-18/source-cards/de-bb-rahmenlehrplan-1-10.json": "sha256:f6fbbf1dc2bcc23ec96dd4f89d0bcb8390cb725b2dd41c4d02fc13be9bac6805",
   "docs/aivo-model-program/evidence/cc-18/source-cards/de-be-rahmenlehrplan-1-10.json": "sha256:bf784e2bd6160daf7942a5067b896b18393cf10af8e03e4e1845c9f854c7de52",
   "docs/aivo-model-program/evidence/cc-18/source-cards/de-bw-bildungsplaene-2016-portal.json": "sha256:a8311cd232c7df7f58dba6cc3b29d7c6c40e7de5a16b151cb6f45ae977a8e085",
-  "docs/aivo-model-program/evidence/cc-18/source-cards/de-by-lehrplanplus-grundschule-mathematik-4.json": "sha256:702d7f402e184c8a2ad92bd84b609d54f0f4ed73e237235cf58deee85a707c80",
+  "docs/aivo-model-program/evidence/cc-18/source-cards/de-by-lehrplanplus-grundschule-mathematik-4.json": "sha256:eccb11b22d2dd766d9671aa008125fef8ae15b25282772a27786bd19df955afe",
   "docs/aivo-model-program/evidence/cc-18/source-cards/de-by-lehrplanplus-portal.json": "sha256:10a35e1b23495f3af56b1b3386f45bdaf8fbe6ff5ca75c0ddf2ce9309bb08e8f",
   "docs/aivo-model-program/evidence/cc-18/source-cards/de-hb-lis-bildungsplaene.json": "sha256:5f219498d71bbd1aaf47c8c4120ff2366f073472d079d06eb2bc5b28e816eefe",
   "docs/aivo-model-program/evidence/cc-18/source-cards/de-he-kerncurricula.json": "sha256:21e5e8c270cb09015652ecd352bec57d6207dc08958becc89f86fcf52818ffed",
@@ -57,8 +57,8 @@
   "docs/aivo-model-program/evidence/cc-18/source-cards/fr-men-programmes-lycee-pro-2019.json": "sha256:e337c0036e669c25a8d13825a86673b4c399af87417790b07a2216a71cfbc94a",
   "docs/aivo-model-program/evidence/cc-18/source-cards/jp-mext-cos-2008-2009-en-provisional.json": "sha256:e22369498edb37a89da2a14c72c34f81b0f9d6754e837f694ed962ae4a700028",
   "docs/aivo-model-program/evidence/cc-18/source-cards/jp-mext-cos-2017-2018.json": "sha256:e98c06b0fe7a6b8393102b73c2e0259c0ad14396bb9012e965a40cd0c3c19cbf",
-  "docs/aivo-model-program/evidence/cc-18/source-cards/jp-mext-cos-2017-elementary-en-prov-general-provisions.json": "sha256:aae884c9bbd6ab7ca6d27e12ec498b2c587d7f6f5f29e4e8124f39b0004a05f7",
-  "docs/aivo-model-program/evidence/cc-18/source-cards/jp-mext-cos-2017-elementary-en-provisional.json": "sha256:2a94da8daf2fc4f381c44818c6467b22ecc4507090cd4a42324fcbae79a44cb7",
+  "docs/aivo-model-program/evidence/cc-18/source-cards/jp-mext-cos-2017-elementary-en-prov-general-provisions.json": "sha256:d97351a34422377c5909b704377269a9b5d7aaf1fe9c7c4ca28c4ab99c201317",
+  "docs/aivo-model-program/evidence/cc-18/source-cards/jp-mext-cos-2017-elementary-en-provisional.json": "sha256:57ca123b5805eb0decebb6be345781e17669f4e79c69d8c05e1cafa2dd99b4dd",
   "docs/aivo-model-program/evidence/cc-18/source-cards/jp-mext-cos-2017-kindergarten-ja.json": "sha256:9d5fbfd7a52886e5b45c7c2e7810b1033cb0ef8490a9393d14ea891cb15e0196",
   "docs/aivo-model-program/evidence/cc-18/source-cards/jp-mext-cos-2017-lower-secondary-en-prov-general-provisions.json": "sha256:fe8d4cace736d9603643725779b3e4ceed6afc9b8125658c9e4416363be73345",
   "docs/aivo-model-program/evidence/cc-18/source-cards/jp-mext-cos-2017-lower-secondary-en-provisional.json": "sha256:e735e0eac869bfc2e254affde0d8b242666d382d0ade347738ad88e255ca62e8",
@@ -71,7 +71,7 @@
   "docs/aivo-model-program/evidence/cc-18/source-cards/kr-moe-national-curriculum-2015-rev.json": "sha256:b779cde30de7a02341923b662c92f5c3fcafad7ac88fd4c24eadded910b99745",
   "docs/aivo-model-program/evidence/cc-18/source-cards/kr-moe-national-curriculum-2022-rev.json": "sha256:937286e9df3eb456228010abae3648dd0f68cb463f4115d85ecc2a8a2f27484a",
   "docs/aivo-model-program/evidence/cc-18/source-cards/kr-moleg-law-curriculum-general-rule.json": "sha256:eed4e279beeeead819e2208de797df0a8fee5df910e2135c0b4f0efb4b83c8b6",
-  "docs/aivo-model-program/evidence/cc-18/verification.md": "sha256:88af316a0fd67d8eaaf2e2de222d7e8debf06d9a6c0d719a5877095f441b581a"
+  "docs/aivo-model-program/evidence/cc-18/verification.md": "sha256:29dd2f55131145fcde576b167f2ba9e6bc522b3f313234ef59ee1588b84defde"
  },
  "retrievedContentDigests": {
   "de-bebb-impressum": "sha256:3e1e138e33b22424f13f82f1b2cb2e7eda6f4963708a5546b71f3e827ad055fb",
@@ -220,5 +220,6 @@
   "robots-www.schulportal-thueringen.de": "sha256:ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8",
   "robots-www.schulportal.sachsen.de": "sha256:d673be305ba4a48b645a75c0a9ffb88df88330873dd01098675df39a5b31f03b"
  },
- "notes": "fileDigests cover every committed CC-18 evidence file (computed with sha256 over the bytes; artifact-digests.json itself excluded). retrievedContentDigests are the sha256 of the fetched page/PDF bytes recorded in fetch-ledger.json — the bytes themselves are NOT committed (evidence store BLOCKED_REAL_ENV). Incomplete transfers (fetch-ledger partialTransfers) and HEAD-only probes have no digest and are absent here by design."
+ "notes": "fileDigests cover every committed CC-18 evidence file (computed with sha256 over the bytes; artifact-digests.json itself excluded). retrievedContentDigests are the sha256 of the fetched page/PDF bytes recorded in fetch-ledger.json — the bytes themselves are NOT committed (evidence store BLOCKED_REAL_ENV). Incomplete transfers (fetch-ledger partialTransfers) and HEAD-only probes have no digest and are absent here by design.",
+ "revision": 3
 }

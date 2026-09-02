@@ -3,12 +3,12 @@
   "sourceId": "de-by-lehrplanplus-grundschule-mathematik-4",
   "version": "lehrplanplus-current",
   "level": "document",
-  "title": "Bayern — LehrplanPLUS Grundschule, Fachlehrplan Mathematik Jahrgangsstufe 4 (ORIGINAL Lehrplan text; ISB states Lehrplan texts are not subject to copyright protection — independent root card because the portal wrapper is more restrictive)",
+  "title": "Bayern — LehrplanPLUS Grundschule, Fachlehrplan Mathematik Jahrgangsstufe 4 (ORIGINAL Lehrplan text; ISB Impressum states Lehrplan texts are not subject to copyright protection but the statement is undated, the site keeps 'alle Rechte vorbehalten' and § 5 / § 87a UrhG are unreviewed — carded as custom-terms, NOT public-domain; independent root card because the portal wrapper is more restrictive)",
   "authority": {
     "name": "Staatsinstitut für Schulqualität und Bildungsforschung (ISB) München — publishing LehrplanPLUS for the Bayerisches Staatsministerium für Unterricht und Kultus",
     "kind": "curriculum_agency"
   },
-  "rightsOwner": "Freistaat Bayern — Lehrplan text declared not copyright-protected by ISB ('Die Texte der Lehrpläne unterliegen nicht dem Urheberrechtsschutz')",
+  "rightsOwner": "Freistaat Bayern (ISB Impressum: 'alle Rechte vorbehalten' for the site; 'Die Texte der Lehrpläne unterliegen nicht dem Urheberrechtsschutz' for the Lehrplan texts — § 5 UrhG status not confirmed by counsel; identifier kept at custom-terms)",
   "jurisdictionPath": [
     "DE",
     "DE-BY"
@@ -29,7 +29,7 @@
     "mediaType": "text/html"
   },
   "licence": {
-    "identifier": "public-domain",
+    "identifier": "custom-terms",
     "name": "ISB Impressum (undated): 'Die Texte der Lehrpläne unterliegen nicht dem Urheberrechtsschutz'; commercial use 'nicht gestattet, ausgenommen sind die Originaltexte der Lehrpläne'; AI training not addressed; § 5 UrhG status unreviewed by counsel",
     "url": "https://www.lehrplanplus.bayern.de/seite/impressum",
     "snapshot": {
@@ -42,7 +42,7 @@
     },
     "commercialUse": "permitted",
     "modelTraining": "unclear",
-    "redistribution": "permitted",
+    "redistribution": "unclear",
     "attribution": "required",
     "attributionText": "Quelle: Staatsinstitut für Schulqualität und Bildungsforschung (ISB), LehrplanPLUS Grundschule Mathematik 4 (https://www.lehrplanplus.bayern.de/)",
     "shareAlike": "does_not_apply",
@@ -68,12 +68,14 @@
   ],
   "automation": {
     "extractor": "cc18-discovery-extractor/1.0",
-    "extractedAtUtc": "2026-09-02T00:14:46Z",
+    "extractedAtUtc": "2026-09-02T01:31:28Z",
     "discoveredBy": "CC-18",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [
       "licence.attribution_required",
+      "licence.identifier_unresolved",
       "licence.model_training_unclear",
+      "licence.redistribution_unclear",
       "terms.no_effective_from",
       "third_party.excluded"
     ]

@@ -81,7 +81,8 @@
    ],
    "licenceIdentifier": "custom-terms",
    "httpStatus": 200,
-   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative — translation review required before any use as reference; never authoritative"
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative — translation review required before any use as reference; never authoritative; provenance link to jp-mext-cos-2017-elementary-ja unresolved (gap row) until the operator fetch cards the Japanese source document",
+   "derivativeOf": "jp-mext-cos-2017-elementary-ja (gap row, not yet carded — asset over the fetch cap)"
   },
   "jp-mext-cos-2017-elementary-en-prov-general-provisions": {
    "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
@@ -97,7 +98,8 @@
    ],
    "licenceIdentifier": "custom-terms",
    "httpStatus": 200,
-   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative"
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative; provenance link to jp-mext-cos-2017-elementary-ja unresolved (gap row) until the operator fetch cards the Japanese source document",
+   "derivativeOf": "jp-mext-cos-2017-elementary-ja (gap row, not yet carded — asset over the fetch cap)"
   },
   "jp-mext-cos-2017-lower-secondary-en-provisional": {
    "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
@@ -477,20 +479,22 @@
    "recommendedHumanDisposition": "REJECTED as a bulk collection (non-commercial regime for non-Lehrplan content); see root document card for Lehrplan texts; PRIORITY Land (wave 1)"
   },
   "de-by-lehrplanplus-grundschule-mathematik-4": {
-   "blocker": "ISB: Lehrplan texts declared not copyright-protected, but AI training, § 87a UrhG database right on the LehrplanPLUS database and Crawl-delay 5 are unaddressed; all non-Lehrplan content non-commercial",
-   "exactGrantNeeded": "ISB written confirmation (1) that Original-Lehrplantexte may be extracted in bulk from LehrplanPLUS and used for commercial AI training, (2) that the § 87a UrhG database right is not asserted against that extraction, (3) attribution format; alternatively an export of the Lehrplan texts",
+   "blocker": "ISB Impressum (undated): Lehrplan texts declared not copyright-protected, but the same page keeps 'alle Rechte vorbehalten' and 'Diese Quelle ist stets zu nennen'; AI training, redistribution, § 5 UrhG status, § 87a UrhG database right on the LehrplanPLUS database and Crawl-delay 5 are unaddressed — carded as custom-terms (revision 3), NOT public-domain; all non-Lehrplan content non-commercial",
+   "exactGrantNeeded": "ISB written confirmation (1) that Original-Lehrplantexte are amtliche Werke (§ 5 UrhG) and may be extracted in bulk from LehrplanPLUS and used for commercial AI training, (2) that the § 87a UrhG database right is not asserted against that extraction, (3) that redistribution of the extracted texts (e.g. in a released dataset) is permitted, (4) attribution format; alternatively an export of the Lehrplan texts",
    "contactChannelType": "ISB LehrplanPLUS web contact (Impressum) / postal",
    "outreachPacket": "authority-outreach/de-by-isb.md",
    "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
    "automationIssues": [
     "licence.attribution_required",
+    "licence.identifier_unresolved",
     "licence.model_training_unclear",
+    "licence.redistribution_unclear",
     "terms.no_effective_from",
     "third_party.excluded"
    ],
-   "licenceIdentifier": "public-domain",
+   "licenceIdentifier": "custom-terms",
    "httpStatus": 200,
-   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR — strongest German training lead; needs legal confirmation of § 5 UrhG status + § 87a UrhG database-right position for bulk extraction + ISB written confirmation for AI training"
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR — strongest German training lead, but carded as custom-terms (not public-domain) until ISB/counsel confirm § 5 UrhG status, § 87a UrhG position, AI training and redistribution"
   },
   "de-be-rahmenlehrplan-1-10": {
    "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
@@ -1033,5 +1037,5 @@
    "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED) — Licence Ouverte lead; card after browser retrieval"
   }
  },
- "revisedAtUtc": "2026-09-02T00:14:46Z"
+ "revisedAtUtc": "2026-09-02T01:31:28Z"
 }

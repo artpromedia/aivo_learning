@@ -5,7 +5,7 @@
   "level": "document",
   "parentSourceId": "jp-mext-cos-2017-2018",
   "parentVersion": "2017-2018-kokuji",
-  "title": "【英訳（仮訳）】小学校学習指導要領 — MEXT PROVISIONAL English translation of the 2017 Course of Study for 小学校 (derivative of jp-mext-cos-2017-elementary-ja; NOT authoritative — source language is Japanese)",
+  "title": "【英訳（仮訳）】小学校学習指導要領 — MEXT PROVISIONAL English translation of the 2017 Course of Study for 小学校 (derivative of jp-mext-cos-2017-elementary-ja — a GAP ROW, not yet carded: the 小学校 PDF is over the per-page fetch cap, so the provenance link is unresolved until an operator fetch creates the ja-JP document card; NOT authoritative — source language is Japanese)",
   "authority": {
     "name": "文部科学省 (MEXT — Ministry of Education, Culture, Sports, Science and Technology)",
     "kind": "national_ministry"
@@ -66,7 +66,7 @@
   "thirdPartyExclusions": [],
   "automation": {
     "extractor": "cc18-discovery-extractor/1.0",
-    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "extractedAtUtc": "2026-09-02T01:31:28Z",
     "discoveredBy": "CC-18",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

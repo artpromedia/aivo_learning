@@ -5,7 +5,7 @@
   "level": "page_or_item",
   "parentSourceId": "jp-mext-cos-2017-elementary-en-provisional",
   "parentVersion": "2017-kokuji-en-provisional",
-  "title": "【英訳（仮訳）】小学校学習指導要領 総則 (General Provisions) — single provisional-translation PDF (item under jp-mext-cos-2017-elementary-en-provisional)",
+  "title": "【英訳（仮訳）】小学校学習指導要領 総則 (General Provisions) — single provisional-translation PDF (item under jp-mext-cos-2017-elementary-en-provisional; ultimately derived from jp-mext-cos-2017-elementary-ja — a GAP ROW, not yet carded: asset over the fetch cap; NOT authoritative)",
   "authority": {
     "name": "文部科学省 (MEXT — Ministry of Education, Culture, Sports, Science and Technology)",
     "kind": "national_ministry"
@@ -66,7 +66,7 @@
   "thirdPartyExclusions": [],
   "automation": {
     "extractor": "cc18-discovery-extractor/1.0",
-    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "extractedAtUtc": "2026-09-02T01:31:28Z",
     "discoveredBy": "CC-18",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [
