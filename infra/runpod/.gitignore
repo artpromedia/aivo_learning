@@ -1,0 +1,7 @@
+# Lifecycle receipts and raw control-plane records are PRIVATE Pod evidence
+# (deploy.py refuses to write them inside the repository; this is the belt
+# to that suspender). Only redacted bundles under docs/aivo-model-program/
+# evidence/ are committed.
+receipts/
+runpod-receipts/
+private-evidence/
