@@ -1,0 +1,80 @@
+{
+  "assetUrl": "https://www.actfl.org/uploads/files/general/WRSLL-summary.pdf",
+  "authority": {
+    "kind": "nonprofit_organization",
+    "name": "American Council on the Teaching of Foreign Languages"
+  },
+  "automation": {
+    "discoveredBy": "CC-13",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "extractor": "cc13-discovery-extractor/1",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ],
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "cardContractVersion": "1.0.0",
+  "decisions": [],
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "level": "document",
+  "licence": {
+    "attribution": "unclear",
+    "commercialUse": "unclear",
+    "identifier": "rights-not-established",
+    "modelTraining": "unclear",
+    "name": "Copyright © 2026 ACTFL — no licence",
+    "noDerivatives": "unclear",
+    "redistribution": "unclear",
+    "robotsOrApiTerms": {
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "snapshotSha256": "117c6f4d34b2d6b5133820d41977fdd4d4b44b29d37f285efdee3052db1f4a8e",
+      "status": "does_not_apply",
+      "url": "https://www.actfl.org/robots.txt"
+    },
+    "shareAlike": "unclear",
+    "snapshot": {
+      "evidenceObjectRef": {
+        "sha256": "9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041",
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041"
+      },
+      "retrievedAtUtc": "2026-09-01T22:27:20Z",
+      "sha256": "9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041"
+    },
+    "trademarkRestrictions": "unclear",
+    "url": "https://www.actfl.org/educator-resources/world-readiness-standards-for-learning-languages"
+  },
+  "parentSourceId": "actfl-world-readiness-standards",
+  "parentVersion": "site-snapshot-2026-09-01",
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "retrievalEvidence": {
+    "contentLength": 94721,
+    "contentSha256": "4c98531194de18f4df6f630e00934c143aca0e6567278b6f4ba60bf500c22c80",
+    "evidenceObjectRef": {
+      "sha256": "4c98531194de18f4df6f630e00934c143aca0e6567278b6f4ba60bf500c22c80",
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041"
+    },
+    "finalUrl": "https://www.actfl.org/uploads/files/general/WRSLL-summary.pdf",
+    "httpStatus": 200,
+    "mediaType": "text/html; charset=UTF-8",
+    "retrievedAtUtc": "2026-09-01T22:27:20Z"
+  },
+  "review": {},
+  "rightsOwner": "ACTFL",
+  "sourceId": "actfl-world-readiness-standards-summary-pdf",
+  "sourceUrl": "https://www.actfl.org/educator-resources/world-readiness-standards-for-learning-languages",
+  "thirdPartyExclusions": [],
+  "title": "World-Readiness Standards — summary PDF",
+  "version": "site-snapshot-2026-09-01"
+}

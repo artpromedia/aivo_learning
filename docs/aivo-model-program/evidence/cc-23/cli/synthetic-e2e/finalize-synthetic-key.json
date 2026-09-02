@@ -1,0 +1,20 @@
+{
+  "approvals": 4,
+  "command": "finalize",
+  "ignoredSlots": [],
+  "ledger": "out/source-decision-ledger.json",
+  "ledgerBound": true,
+  "ledgerDigest": "sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d",
+  "ledgerIssues": [],
+  "ledgerSource": "default: source-decision-ledger.json next to the plan",
+  "out": "out/final.json",
+  "pinnedDigest": "sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+  "requiredRoles": [
+    "legal-compliance",
+    "platform-admin",
+    "curriculum",
+    "ml-data"
+  ],
+  "requiredRolesSource": "union(envelope.requiredApprovalRoles, ledger.reviewerRoles.requiredForThisPlan)",
+  "verdict": "VERIFIED"
+}

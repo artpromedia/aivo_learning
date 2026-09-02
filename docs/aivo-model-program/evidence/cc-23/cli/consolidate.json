@@ -1,0 +1,233 @@
+{
+  "chainMode": "first-ledger",
+  "command": "consolidate",
+  "files": {
+    "docs/aivo-model-program/evidence/cc-23/approved-acquisition-plan.json": "sha256:4fe55c1cf53e230afe7e86eea62fd2e628faa4457d2bc0f5a96689342fe10a1d",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ae-telecommunications-and-digital-government-regula.md": "sha256:a116d549c19f4e4d8643f3ce2e88ba9852806babb7eaa185a66f06f57d890917",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ae-united-arab-emirates-ministry-of-education.md": "sha256:7da6a77c1395e31c2a61d6698a21ca939a5e7d3d92b21c4ee25cdd51d6f3f063",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/au-australian-curriculum-assessment-and-reporting-a.md": "sha256:c2817ac32bb5bfbececdf9e4e20b4a717b636cb3dbb5522165dce4c32eb110ea",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/au-office-of-tasmanian-assessment-standards-and-cer.md": "sha256:9ec92eccb60f95f4b038e809ef12572237cf74fc370a49ba1cf80622b9a75923",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/au-sace-board-of-south-australia.md": "sha256:8106f5beefbeb035bae3984e0580b61a994a2fa4787841f4df8e0fd911ba6661",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/au-victorian-curriculum-and-assessment-authority-vc.md": "sha256:0dbfe8e6ddfbd075cd4be91cc1d22fa5ad567762ad5207b6c70f26bc835df9d8",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/br-c-mara-dos-deputados-brazil-national-legislature.md": "sha256:c85ebe9b483587bf6c94e16773d39b7268f6d2898646085898402905a980ad66",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/br-mec.md": "sha256:c3a913803ad8df10b9410ede62537344989dff1443b09a2c98550a1c8d820eea",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/br-secretaria-da-educa-o-do-estado-de-s-o-paulo-sed.md": "sha256:5382bbd6118d612941ec55dc948433e8c28e02b6a5d113fb91080c2f3d097a17",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-alberta-education.md": "sha256:abbe9d5d49546c6a05d22b33d52d43900f935e1c182ce8d30be36c85ceccd57f",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-british-columbia-ministry-of-education-and-child.md": "sha256:e36dda62aecec55180cb839948bbf250bd89494b401625823999488b9cf0c69f",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-manitoba-education-and-early-childhood-learning.md": "sha256:05d1da1902d78a7827e62ffcf48b681a24385b2aa8287d6934522738e5140a36",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-minist-re-de-l-ducation-du-qu-bec.md": "sha256:761d4fd1a83911f7c9a56ee6805f9f940a685a3b1438aa491ad800a71f182e6d",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-new-brunswick-department-of-education-and-early-.md": "sha256:506531f79e35ed24575ca5ae442ea30cf0b9c1151f9a4b69b5f46a45a71b527b",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-northwest-territories-department-of-education-cu.md": "sha256:d248985fba083053c616a30fd2d6b56b8e8e42caa62a516a05abd4df723ade50",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-nova-scotia-department-of-education-and-early-ch.md": "sha256:574b4e624fad1e56367db904a220289d4b5dd3dbd6b62ec6ba24ffa1d86a8440",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-ontario-ministry-of-education.md": "sha256:bdef54e6a9bb4ac466db4eef9e833eaf6edc443def35f96378e39207e0520400",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-prince-edward-island-department-of-education-and.md": "sha256:87a35d09b28b46e931df705f00cfaf8155d68d20a2406294d549001a8ffac2d3",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/de-beh-rde-f-r-schule-familie-und-berufsbildung-ham.md": "sha256:c60f5dee1df3bf440918b89e00a2be63ac14618f08bafed23c0e4d30464e7d8d",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/de-kmk.md": "sha256:8408cf25e0d3234080ac82dbb58db2249e61978730cd30f95845459ae93e64eb",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/de-ministerium-f-r-schule-und-bildung-nordrhein-wes.md": "sha256:07303024bd08eb45d5a2b01a234c23b0585b81f819e124b5a8f2b6bd6211f312",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/de-staatsinstitut-f-r-schulqualit-t-und-bildungsfor.md": "sha256:f8daf419cb71aac4485345346d9a297881697fd34ba0d3c56a3bdd897d16e371",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/fr-men-eduscol.md": "sha256:b12ba69d70fe4454cc58b37ad36dec5e9bbfe55f85d360e2d65321e573ba7fdf",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-council-for-the-curriculum-examinations-and-asse.md": "sha256:ed88978c586700b29f345a8589408d5c138b752e8ae3ed330785bea8898341a2",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-department-for-education-england.md": "sha256:5a841000ef0d4b135b214f0428815d7065920f1c2f01aaa118f969f06317c85f",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-department-of-education-northern-ireland.md": "sha256:af3e77ec42c9a188f6ebfc75b486794dfaa58286f9f3fdf5f0adedb25ed267aa",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-education-scotland-scottish-government-executive.md": "sha256:08a8e14e96bb69d2675412ce34ff4942caf4a0fcb6914cc099d1ef39bfeb70e3",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-welsh-government-curriculum-for-wales.md": "sha256:908bd66ecdfa273019b68c5fb3321f8a0c3f4d669a3c413b9873b9fe0ea8d16e",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ie-department-of-education-ireland.md": "sha256:69dd27610210b9117bf401e3ac612f127db298b3358ccfa6bcc31f611936b3bb",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ie-national-council-for-curriculum-and-assessment-i.md": "sha256:e947b94c6a6418a44a52e64ac5808a56013161705c3f24e4f5e6e8a636bfe42e",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-board-of-secondary-education-rajasthan-rbse.md": "sha256:7ed2b6733172d303375c64f15961eac5537ecd418e9019d081e5510fa1caf27c",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-cbse.md": "sha256:1668d3587fa7848f85e983ad18bd15a02ef4cbccf7c9e7e3044b139cb311b8c5",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-council-for-the-indian-school-certificate-examin.md": "sha256:1421f74e806330390f4364314440ef3edeb1ee7099f4620b09acc751d959e4e9",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-gujarat-secondary-and-higher-secondary-education.md": "sha256:fde1ada9526bb6a44b14d17b1ad28592f0750e5a3f3837897c6af90e12907536",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-maharashtra-state-board-of-secondary-and-higher-.md": "sha256:aeb25595f0ed5d5598925ccd09e2af127ce34a488e6aae71d2d1490d334350d2",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-maharashtra-state-bureau-of-textbook-production-.md": "sha256:ed000688901f1160f0ed05e4aa755e524afe6da5b5f6a966f6230e4f090f4a6d",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-ncert.md": "sha256:0103111dd3c7833c42e2cb18753723805c9b4be2ef20438dfd29b43d222886e8",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-state-council-of-educational-research-and-traini.md": "sha256:a920d189840ee90ade44c9f3d408bdd5c7110f58994509bf96cbb16232b5618a",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-uttar-pradesh-madhyamik-shiksha-parishad-up-boar.md": "sha256:37f2f06f9929d18348f6ba4e24de5b1d74bcc6fb0a5f080c20e5316edfdcbd50",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/index.json": "sha256:20008bcd096e4c9154139b21c044ebd9618df43749908e32cc34a34edb67bb09",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/jp-mext.md": "sha256:ed995ee5820daf042fd341938054126f7cbd17d220ec9a432a8a29183745c93f",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ke-kicd.md": "sha256:54fe9fd8df00b610eb5e2061631876c6fab2b0f025d6bdf37b36f34f18da9082",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ke-ministry-of-education-kenya-proposed-authority-i.md": "sha256:e32e5b7044975f89fdbfb2a818de8d36fb38b310552e556df0137535cccae194",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/kr-ministry-of-education-republic-of-korea.md": "sha256:b6ca020b42b194b971d49c00bb53d5643cb60d393761d6418f7de41e26f8b5c9",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/kr-ministry-of-government-legislation-national-law-.md": "sha256:aeacb6c1f6d2ccbaacce24b85be8e1e1176ae0c2139892a8d6b5bc2b5f93fcec",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/mx-c-mara-de-diputados-del-h-congreso-de-la-uni-n-m.md": "sha256:742a21f4f2997880878f0ef0b2ea265ce76ce628e1f246b3329cb7205dd3d28f",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/mx-comisi-n-nacional-de-libros-de-texto-gratuitos-c.md": "sha256:380089284b9f85f549d17c09e35608c497a7a5d495be64f97cd315524fb05f24",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/mx-diario-oficial-de-la-federaci-n-secretar-a-de-go.md": "sha256:5434afcd45adcee3a36483324d433ddc9fa255fdb62fed87dc8000449a8120d5",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/mx-sep.md": "sha256:73d2cfe540463aa72a5c677f689d348e44c191cbc813ac45959ebf6dc8cc9856",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-federal-ministry-of-education-nigeria-proposed-a.md": "sha256:89c1cafaa1eb0c9510d00d6e79fe95e43be0d89afab6aab3d950aa9e2546b26c",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-national-examinations-council-nigeria-proposed-a.md": "sha256:49b9bf8e22cf399b1ac693ede027127658c6ddf1002be53d9d65d1f00bb90968",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-nerdc.md": "sha256:12027d7f4381c985dd129e9d8055ebf87199da7bf289e0562042f41af34b6976",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-universal-basic-education-commission-ubec-nigeri.md": "sha256:5a716a4cfcec7014e8bc29bed608671025e2d1b6936bf759f12b95fd71c62959",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-west-african-examinations-council-nigeria-nation.md": "sha256:3f0d7e6e35c96b453770e0a6afa3c632a06e168bc09c06b8c1797ed3d68670e1",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/nz-new-zealand-ministry-of-education.md": "sha256:8cc584f0e29a3091ba77d115848ad78234d771ff5f33d20b3a0176ca8ea78435",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/nz-new-zealand-qualifications-authority-nzqa.md": "sha256:a2f52c3a035f5fe75daac1bb0a4680b4221ba1e18fc7a1bcb5120c8ac0166ddc",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/ph-deped.md": "sha256:22ddf1f4fbf055dfe8fdd05693a69bf5c4dd063346a943a30dd855771d403c5b",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/qa-national-planning-council-state-of-qatar-open-da.md": "sha256:38cd932529bdf0b12a20f0b22bc2a6057b17ab4695024a3d50427b7ebb9bf001",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/sa-moe.md": "sha256:21dc6790c6d99f0223cf9689187e54e7ac26e2421e3c17de734840cbff3d3467",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/sg-government-of-singapore-open-government-products.md": "sha256:358888a652698d3c4a00d5d2d2e78328dae10d97377feb822a8b17d1f3235d08",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/sg-moe.md": "sha256:ec15136b848999347ad932694cb0edae88f0af60fd672493c0ce5f78546c3f26",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/sg-singapore-examinations-and-assessment-board-seab.md": "sha256:cfbe0caf45163d937a11074b646cdfa778e1eaf5c963f2ddb9d6410933b7b09e",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/us-ccss.md": "sha256:69e096a6c87800306721cfef46320d6701ceb4e818ba25a5a067cd291590434a",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/us-ngss.md": "sha256:c234cc81fe1fcab87a837b5c245a9955f3ab24ce5d19aaf6fe025fcff6408497",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/us-u-s-department-of-education.md": "sha256:5ce34257a7d885c24611e2edf107a7159b98be179556e8bb4e3e12dd0a88e98c",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/za-dbe.md": "sha256:a106386f8109f2da3abbc069c38b73aa86c5e1a5c1e088509bfb1862db6bbcac",
+    "docs/aivo-model-program/evidence/cc-23/authority-outreach/za-umalusi-council-for-quality-assurance-in-general.md": "sha256:be3b227c5aea1158e432b6f7f2ba20763d309b3bf6ece91e63e8b3fb92f63aba",
+    "docs/aivo-model-program/evidence/cc-23/coverage-budget.csv": "sha256:3fb34e2346bde5209a29f9d2df15b419d4b53415dfc44e571cde74c7cc35d380",
+    "docs/aivo-model-program/evidence/cc-23/review-signatures/README.md": "sha256:9639fb407d459af2bca13c48b52541aa29c9d50c7683bacbe94832182209d523",
+    "docs/aivo-model-program/evidence/cc-23/review-signatures/signed/.gitkeep": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.curriculum.json": "sha256:35d1311be547947dd0d7c7e98773e76de42e26e39ebb5b6c867c85400840d552",
+    "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.legal-compliance.json": "sha256:2267f1ab4d652da7d855537ebfbf7f5f3b209fd02aae8d4e74d950b88381e1c3",
+    "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.ml-data.json": "sha256:c3c9482870c5b147ec528cf480ffeeb61dd0d1580cebdc4dc632b3b6f54fe009",
+    "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.platform-admin.json": "sha256:68a17893f4027875dce0f1095500e73a31afb0caa35108dd43bbafc3b838ae95",
+    "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.privacy.json": "sha256:035cc13bc7784acd6b6bde16ee79c20d927545774d5e1e7550b9eb89fc377bca",
+    "docs/aivo-model-program/evidence/cc-23/source-card-registry.json": "sha256:476ae849b91303b104f9445413132b34e9d3696e2eec70044102c877c9f82df8",
+    "docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json": "sha256:7a6e9463bc320bee4803b934ac18a4c381fa71c9986f0a7e3edc6fc7d0a2c4cb"
+  },
+  "nowIso": "2026-09-02T04:00:00Z",
+  "out": "docs/aivo-model-program/evidence/cc-23",
+  "pinnedDigest": null,
+  "planPayloadDigest": "sha256:7eb97f8baa35c6e94be4e609afc632183dcb6115522a0901f0671aa614cc313a",
+  "planStatus": "NOT_APPROVED",
+  "previousLedger": null,
+  "registryDigest": "sha256:76a99c6ee797fdac0b6a0756c740fdc07a0837c8fe90dc791827b274d0e3cbda",
+  "requiredApprovalRoles": [
+    "legal-compliance",
+    "platform-admin",
+    "curriculum",
+    "privacy",
+    "ml-data"
+  ],
+  "sourceDecisionLedgerDigest": "sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197",
+  "summary": {
+    "approvedForAnyUse": 0,
+    "byAutomationSuggestion": {
+      "HOLD_RIGHTS_UNCLEAR": 383,
+      "REJECTED": 146,
+      "TRAINING_CANDIDATE": 59
+    },
+    "byDecisionStatus": {
+      "PENDING_HUMAN_REVIEW": 588
+    },
+    "byMission": {
+      "cc-13": 130,
+      "cc-14": 48,
+      "cc-15": 58,
+      "cc-16": 57,
+      "cc-17": 44,
+      "cc-18": 52,
+      "cc-19": 33,
+      "cc-20": 109,
+      "cc-21": 20,
+      "cc-22": 37
+    },
+    "byProposedClassification": {
+      "EVALUATION_ONLY": 5,
+      "HOLD_RIGHTS_UNCLEAR": 358,
+      "REJECTED": 172,
+      "TRAINING_CANDIDATE": 53
+    },
+    "byProposedOption": {
+      "evaluation_only": 5,
+      "generative_training": 53,
+      "hold": 358,
+      "rejection": 172
+    },
+    "byRiskTier": {
+      "critical": 172,
+      "high": 370,
+      "medium": 46
+    },
+    "cardsDuplicateOnImport": 0,
+    "cardsImported": 588,
+    "cardsRejected": 0,
+    "cardsSeen": 588,
+    "checkStatusCounts": {
+      "contamination": {
+        "FAIL": 37,
+        "PASS": 551
+      },
+      "coverage": {
+        "HOLD": 399,
+        "PASS": 189
+      },
+      "duplication": {
+        "HOLD": 26,
+        "PASS": 562
+      },
+      "language": {
+        "HOLD": 9,
+        "PASS": 579
+      },
+      "maintenance": {
+        "HOLD": 423,
+        "PASS": 165
+      },
+      "privacy": {
+        "FAIL": 38,
+        "HOLD": 66,
+        "PASS": 484
+      },
+      "quality": {
+        "HOLD": 495,
+        "PASS": 93
+      },
+      "rights": {
+        "FAIL": 146,
+        "HOLD": 383,
+        "PASS": 59
+      },
+      "thirdParty": {
+        "HOLD": 345,
+        "PASS": 243
+      },
+      "trademark": {
+        "HOLD": 348,
+        "PASS": 240
+      }
+    },
+    "conflictsByKind": {
+      "matrix-vs-evidence": 196,
+      "mission-vs-automation": 83,
+      "retry-of-held-source": 12,
+      "sibling-claims": 5,
+      "wrapper-vs-item": 31
+    },
+    "coverageDigest": "sha256:d7af27414e5fdbfea87c9618a24bbca6de834826039d7407fa507cec0d133e21",
+    "deferred": 551,
+    "deferredReasons": {
+      "collection-landing-page-not-corpus-bytes": 4,
+      "option-not-served-by-corpus-downloader": 535,
+      "retry-of-held-source": 12
+    },
+    "duplicateGroups": 8,
+    "entryGate": {
+      "blocked": 37,
+      "blockerKinds": {
+        "no-effective-classification": 37,
+        "raw-zone:ancestor": 38,
+        "raw-zone:self": 37,
+        "training-gate:ancestor": 38,
+        "training-gate:self": 37
+      },
+      "entries": 37,
+      "evaluatedAtUtc": "2026-09-02T04:00:00Z",
+      "fetchable": 0
+    },
+    "firstWaveEntries": 37,
+    "humanDecisionsRecorded": 0,
+    "requiredRoleCounts": {
+      "curriculum": 355,
+      "legal-compliance": 588,
+      "ml-data": 90,
+      "platform-admin": 53,
+      "privacy": 140
+    },
+    "retryIndexHeldSources": 530,
+    "retryLinks": {
+      "hard": 0,
+      "previousLedger": 0,
+      "rows": 12,
+      "soft": 12
+    },
+    "rows": 588,
+    "sharedAssetGroups": 4
+  }
+}

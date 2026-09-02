@@ -1,0 +1,10 @@
+# CC-23 lint / type gates — 2026-09-02T06:40:09Z — HEAD 61bb4bf
+$ ruff check ml
+All checks passed!
+exit 0
+$ ruff format --check ml/src/aivo_ml/corpus/decision_ledger ml/scripts/consolidate_source_decisions.py ml/tests/test_decision_ledger_*.py
+15 files already formatted
+exit 0
+$ cd ml && python -m mypy
+Success: no issues found in 116 source files
+exit 0

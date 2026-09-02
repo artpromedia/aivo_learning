@@ -1,0 +1,1 @@
+REFUSED: a ledger already exists at docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json; --first-ledger starts a NEW chain and cannot overwrite it. Pass --previous-ledger docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json (or move it away deliberately). Nothing was written.

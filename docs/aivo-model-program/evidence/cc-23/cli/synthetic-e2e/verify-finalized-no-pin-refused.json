@@ -1,0 +1,30 @@
+{
+  "command": "verify",
+  "computedDigest": "sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+  "envelopePinMatchesExpected": null,
+  "envelopePinnedDigest": "sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+  "envelopeStatus": "APPROVED",
+  "expectedDigest": null,
+  "issues": [
+    "pin:expected-digest-not-supplied (pass the pinned digest you were handed out of band via --expected-digest; the envelope's own pinnedDigest is never the expectation)",
+    "cc24:plan-digest-not-pinned: pass the digest CC-23 published"
+  ],
+  "keyringPresent": true,
+  "ledger": "out/source-decision-ledger.json",
+  "ledgerBound": true,
+  "ledgerDigest": "sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d",
+  "ledgerIssues": [],
+  "ledgerSource": "default: source-decision-ledger.json next to the plan",
+  "pinSource": "none",
+  "plan": "out/final.json",
+  "planId": "acq-plan-first-wave-2026-09-01",
+  "planLedgerDigest": "sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d",
+  "requiredRoles": [
+    "legal-compliance",
+    "platform-admin",
+    "curriculum",
+    "ml-data"
+  ],
+  "requiredRolesSource": "union(envelope.requiredApprovalRoles, ledger.reviewerRoles.requiredForThisPlan)",
+  "verdict": "REFUSED"
+}

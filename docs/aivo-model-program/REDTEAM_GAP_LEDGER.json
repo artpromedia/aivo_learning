@@ -607,7 +607,7 @@
         "Decisions are signed, append-only, two-person, self-approval refused, bound to the real session wire role (PLATFORM_ADMIN | SECURITY); card facts immutable in place; revocation edition-exact"
       ],
       "holds": [
-        "Raw-zone download half: raw_zone_download_blockers has no caller yet (CC-23/24); planted-defect test guards new fetchers",
+        "Raw-zone download half: called by the CC-24 downloader on every fetch (entry_card_blockers) and evaluated per plan entry by CC-23 consolidation (checks.rights.rawZoneBlockersToday; entryGate 37/37 blocked without decisions) — evidence/cc-23/verification.md",
         "Console BFF path needs a program.govern trust grant (BLOCKED_REAL_ENV)",
         "Licensed-corpus register not registrable until carded"
       ],

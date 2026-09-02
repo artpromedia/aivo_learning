@@ -1,0 +1,74 @@
+{
+  "authority": {
+    "kind": "nonprofit_organization",
+    "name": "American Council on the Teaching of Foreign Languages"
+  },
+  "automation": {
+    "discoveredBy": "CC-15",
+    "extractedAtUtc": "2026-09-02T00:41:55Z",
+    "extractor": "cc15-discovery-extractor/1.1",
+    "issues": [
+      "licence.attribution_required",
+      "third_party.excluded"
+    ],
+    "suggestedClassification": "TRAINING_CANDIDATE"
+  },
+  "cardContractVersion": "1.0.0",
+  "decisions": [],
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "level": "collection",
+  "licence": {
+    "attribution": "required",
+    "attributionText": "Government of Tasmania, Department for Education, Children and Young People [Date of access].",
+    "commercialUse": "permitted",
+    "identifier": "CC-BY-4.0",
+    "modelTraining": "permitted",
+    "name": "DECYP Copyright and Disclaimer: 'Copyright material available on this website is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence unless indicated otherwise (Excluded Material)'",
+    "noDerivatives": "does_not_apply",
+    "redistribution": "permitted",
+    "robotsOrApiTerms": {
+      "note": "decyp.tas.gov.au/robots.txt: Disallow /wp/wp-admin/ only; sitemap declared. | termsEffectiveFrom basis (review fix 2026-09-02): JSON-LD 'dateModified' 2026-07-13T00:18:57+00:00 ('datePublished' 2017-05-18T03:49:21+00:00) inside the retrieved Copyright and Disclaimer page (sha256 0c5d0dde898a…; no HTTP Last-Modified header) — an OBSERVED page-modification date, not an authority-stated effective date. The earlier value 2026-06-04 (the curriculum page's own 'Published' date; its JSON-LD carries datePublished 2017-06-20T03:03:19+00:00 / dateModified 2026-06-04T01:55:19+00:00) was an inference and has been withdrawn; two-person reviewers must confirm the effective date with DECYP before any decision.",
+      "snapshotSha256": "75f47089ae69b39c2c5292a91737eb2ac41f0a1e890a6aa54476194cc4a9173e",
+      "status": "does_not_apply",
+      "url": "https://www.decyp.tas.gov.au/robots.txt"
+    },
+    "shareAlike": "does_not_apply",
+    "snapshot": {
+      "evidenceObjectRef": {
+        "sha256": "9992fbb0cf803e4dc1799c974561f05d4748cb80fb1fc4eb409162584bd836b0",
+        "uri": "aivo-evidence://blocked-real-env/cc-15/tas-decyp-copyright2"
+      },
+      "retrievedAtUtc": "2026-09-01T23:12:09Z",
+      "sha256": "9992fbb0cf803e4dc1799c974561f05d4748cb80fb1fc4eb409162584bd836b0"
+    },
+    "termsEffectiveFrom": "2026-07-13",
+    "trademarkRestrictions": "does_not_apply",
+    "url": "https://www.decyp.tas.gov.au/about-us/using-this-website/copyright-and-disclaimer/"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "retrievalEvidence": {
+    "contentLength": 94721,
+    "contentSha256": "5fad4f65968797ced01c468bce87ecf10c2aa2de93afaad6503ed0e8d483f6ba",
+    "evidenceObjectRef": {
+      "sha256": "5fad4f65968797ced01c468bce87ecf10c2aa2de93afaad6503ed0e8d483f6ba",
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041"
+    },
+    "finalUrl": "https://mirror.actfl-standards.example.invalid/world-readiness/",
+    "httpStatus": 200,
+    "mediaType": "text/html; charset=UTF-8",
+    "retrievedAtUtc": "2026-09-01T22:27:20Z"
+  },
+  "review": {},
+  "rightsOwner": "ACTFL",
+  "sourceId": "actfl-standards-laundered-attempt",
+  "sourceUrl": "https://mirror.actfl-standards.example.invalid/world-readiness/",
+  "thirdPartyExclusions": [],
+  "title": "World-Readiness Standards for Learning Languages",
+  "version": "2026-09-02"
+}

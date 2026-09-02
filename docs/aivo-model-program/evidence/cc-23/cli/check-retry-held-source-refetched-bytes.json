@@ -1,0 +1,48 @@
+{
+  "cards": [
+    {
+      "file": "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-third-attempt-refetched.json",
+      "issues": [
+        "possible-retry-of-held-source:authority-version:actfl-world-readiness-standards@site-snapshot-2026-09-01:HOLD_RIGHTS_UNCLEAR",
+        "possible-retry-of-held-source:authority-title:actfl-world-readiness-standards@site-snapshot-2026-09-01:HOLD_RIGHTS_UNCLEAR"
+      ],
+      "matches": [
+        {
+          "classification": "HOLD_RIGHTS_UNCLEAR",
+          "fingerprintKind": "authority-version",
+          "holder": "actfl-world-readiness-standards@site-snapshot-2026-09-01",
+          "strength": "soft"
+        },
+        {
+          "classification": "HOLD_RIGHTS_UNCLEAR",
+          "fingerprintKind": "authority-title",
+          "holder": "actfl-world-readiness-standards@site-snapshot-2026-09-01",
+          "strength": "soft"
+        }
+      ],
+      "outcome": "refused",
+      "relativesExcluded": [],
+      "sourceId": "actfl-standards-third-attempt",
+      "version": "site-snapshot-2026-09-01"
+    }
+  ],
+  "command": "check-retry",
+  "fingerprintKinds": {
+    "hard": [
+      "evidence",
+      "content",
+      "asset"
+    ],
+    "soft": [
+      "authority-version",
+      "authority-title",
+      "host-title"
+    ]
+  },
+  "heldSources": 530,
+  "indexBasis": "fingerprints as recorded on the ledger rows (retryIdentity)",
+  "summary": {
+    "ok": 0,
+    "refused": 1
+  }
+}

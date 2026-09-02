@@ -1,0 +1,25 @@
+# CC-23 repository CI gates — 2026-09-02T06:40:26Z — HEAD 61bb4bf
+$ node scripts/check-no-placeholder-exports.mjs
+check-no-placeholder-exports — 4006 production source files scanned
+PASS: total=0 P0=0 P1=0 P2=0 P3=0
+exit 0
+$ node scripts/check-no-not-wired-exports.mjs
+check-no-not-wired-exports — permanent NOT_WIRED production exports
+PASS: total=0 P0=0 P1=0 P2=0 P3=0
+exit 0
+$ node scripts/check-prod-gaps.mjs
+[check-prod-gaps] scanning 2868 source files, 235 api routes, 103 nav entries
+
+PASS: 0 finding(s) — P0=0 P1=0 P2=0 P3=0. Written .sweep/findings-prod-gaps.json.
+exit 0
+$ node scripts/check-fabricated-reads.mjs
+check-fabricated-reads — 46 api files scanned
+PASS: total=0 P0=0 P1=0 P2=0 P3=0
+exit 0
+$ node scripts/ci/check-model-program-truth.mjs
+check-model-program-truth — self-test passed
+PASS: total=0
+exit 0
+$ node scripts/ci/check-no-large-weights.mjs --quiet
+exit 0
+largest bundle file: 4690556 docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json

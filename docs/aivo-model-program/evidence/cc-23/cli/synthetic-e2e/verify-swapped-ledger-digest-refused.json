@@ -1,0 +1,34 @@
+{
+  "command": "verify",
+  "computedDigest": "sha256:8e76bdfe6d3fb0a36a89dfaec54b9d178e3848cb704ced4423b94eb6e153442a",
+  "envelopePinMatchesExpected": true,
+  "envelopePinnedDigest": "sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+  "envelopeStatus": "APPROVED",
+  "expectedDigest": "sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+  "issues": [
+    "ledger:digest-mismatch:sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d!=sha256:2222222222222222222222222222222222222222222222222222222222222222",
+    "cc24:plan-digest-mismatch:sha256:8e76bdfe6d3fb0a36a89dfaec54b9d178e3848cb704ced4423b94eb6e153442a!=sha256:b6622f2b6824046c03661426b91b2cddc2598e779711f56dc28615d536c35db9",
+    "cc24:plan-signature:payload-digest-mismatch",
+    "cc24:plan-signature:signature-mismatch"
+  ],
+  "keyringPresent": true,
+  "ledger": "out/source-decision-ledger.json",
+  "ledgerBound": false,
+  "ledgerDigest": "sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d",
+  "ledgerIssues": [
+    "ledger:digest-mismatch:sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d!=sha256:2222222222222222222222222222222222222222222222222222222222222222"
+  ],
+  "ledgerSource": "default: source-decision-ledger.json next to the plan",
+  "pinSource": "out-of-band:--expected-digest",
+  "plan": "out/swapped-ledger-digest.json",
+  "planId": "acq-plan-first-wave-2026-09-01",
+  "planLedgerDigest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+  "requiredRoles": [
+    "legal-compliance",
+    "platform-admin",
+    "curriculum",
+    "ml-data"
+  ],
+  "requiredRolesSource": "union(envelope.requiredApprovalRoles, ledger.reviewerRoles.requiredForThisPlan)",
+  "verdict": "REFUSED"
+}

@@ -1,0 +1,41 @@
+{
+  "cards": [
+    {
+      "file": "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-respelled-authority-same-host.json",
+      "issues": [
+        "possible-retry-of-held-source:host-title:actfl-world-readiness-standards@site-snapshot-2026-09-01:HOLD_RIGHTS_UNCLEAR"
+      ],
+      "matches": [
+        {
+          "classification": "HOLD_RIGHTS_UNCLEAR",
+          "fingerprintKind": "host-title",
+          "holder": "actfl-world-readiness-standards@site-snapshot-2026-09-01",
+          "strength": "soft"
+        }
+      ],
+      "outcome": "refused",
+      "relativesExcluded": [],
+      "sourceId": "actfl-standards-respelled-attempt",
+      "version": "mirror-2026-09-02"
+    }
+  ],
+  "command": "check-retry",
+  "fingerprintKinds": {
+    "hard": [
+      "evidence",
+      "content",
+      "asset"
+    ],
+    "soft": [
+      "authority-version",
+      "authority-title",
+      "host-title"
+    ]
+  },
+  "heldSources": 530,
+  "indexBasis": "fingerprints as recorded on the ledger rows (retryIdentity)",
+  "summary": {
+    "ok": 0,
+    "refused": 1
+  }
+}

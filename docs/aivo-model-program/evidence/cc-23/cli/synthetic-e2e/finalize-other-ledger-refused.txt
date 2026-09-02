@@ -1,0 +1,1 @@
+REFUSED: the ledger at /home/user/AIVO-LEARNING-ENTERPRISE-READY/docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json is not the plan's: ledger:digest-mismatch:sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197!=sha256:87a922423084f1922f639efd528f064eedd17024d5a9824b99fb9e7a04d4635d. Nothing was written.

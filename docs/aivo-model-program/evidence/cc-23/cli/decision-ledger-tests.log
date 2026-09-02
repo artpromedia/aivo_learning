@@ -1,0 +1,4 @@
+# 2026-09-02T06:40:35Z cd ml && python -m pytest tests/test_decision_ledger_dedup.py tests/test_decision_ledger_conflicts.py tests/test_decision_ledger_routing.py tests/test_decision_ledger_consolidate.py tests/test_decision_ledger_plan.py tests/test_decision_ledger_evidence.py -q
+........................................................................ [100%]
+72 passed in 6.19s
+exit 0
