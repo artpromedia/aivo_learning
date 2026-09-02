@@ -3,12 +3,12 @@
   "flags": {
     "digit-substitutions": 2
   },
-  "meanScore": 0.9754,
+  "meanScore": 0.9764,
   "minScore": 0.4,
   "minTrainingQuality": 0.55,
   "scorer": {
     "name": "quality",
     "version": "1.0.0"
   },
-  "units": 46
+  "units": 48
 }

@@ -7,3 +7,9 @@ diff-self: 0
 run-unsigned-refused: 1
 run-object-refused: 1
 run-missing-registry: 2
+run-config-invalid-type: 2
+run-reuse-tampered-refused: 1
+verify-tampered-receipt: 1
+verify-record-invalid: 1
+verify-old-schema-refused: 1
+verify-old-schema-allowed: 0

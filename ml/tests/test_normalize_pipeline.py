@@ -81,6 +81,7 @@ from aivo_ml.corpus.normalize.pipeline import (  # noqa: E402
 from aivo_ml.corpus.normalize.provenance import (  # noqa: E402
     assemble_document_text,
     diff_runs,
+    file_sha256,
     verify_outputs,
 )
 from aivo_ml.corpus.normalize.schemas import ParserIdentity, record_issues  # noqa: E402
@@ -600,6 +601,81 @@ def test_idempotent_rerun_reuses_and_tampered_outputs_are_refused(e2e):
     assert verify_outputs(copy / e2e["run"].derived_version_id, e2e["run"].receipt) == [
         "training:digest-mismatch"
     ]
+
+
+def test_reuse_verifies_the_existing_receipt_not_only_its_output_digests(
+    e2e, tmp_path, monkeypatch
+):
+    """The reviewer's P1 probe: an edited output whose digest was ALSO
+    rewritten into the receipt used to be reused. Reuse now requires a
+    schema-valid receipt bound to this run's id, versions and input
+    digests, a signature that verifies (no keyring ⇒ unverifiable, never a
+    silent pass), or the same explicit unsigned posture — and only then the
+    output digests."""
+    dv = e2e["run"].derived_version_id
+
+    def fresh(name: str) -> tuple[Path, Path, dict]:
+        copy = tmp_path / name
+        shutil.copytree(e2e["out"], copy)
+        receipt_path = copy / dv / "run-receipt.json"
+        return copy, receipt_path, json.loads(receipt_path.read_text(encoding="utf-8"))
+
+    def write(receipt_path: Path, receipt: dict) -> None:
+        receipt_path.write_text(json.dumps(receipt, indent=2, sort_keys=True), encoding="utf-8")
+
+    def rerun(out: Path, **over):
+        args = {"now_iso": NOW, "keyring": KEYRING, **over}
+        return normalize_snapshot(FIX, e2e["manifest"], e2e["ledger"], out, **args)
+
+    # 1. output edited AND the receipt's outputs[].sha256 rewritten to match
+    out, receipt_path, receipt = fresh("tampered")
+    target = out / dv / "training" / "units.jsonl"
+    assert "half" in target.read_text(encoding="utf-8")
+    target.write_text(target.read_text(encoding="utf-8").replace("half", "HALF", 1), "utf-8")
+    for output in receipt["outputs"]:
+        if output["name"] == "training":
+            output["sha256"] = file_sha256(target)
+    write(receipt_path, receipt)
+    assert verify_outputs(out / dv, receipt) == [], "the digests alone would have passed"
+    with pytest.raises(NormalizationRefused, match="derived-version-exists-with-invalid-signature"):
+        rerun(out)
+    assert "HALF" in target.read_text(encoding="utf-8"), "refusal never rewrites the directory"
+    # 2. a receipt relabelled with another derived-version id
+    out, receipt_path, receipt = fresh("relabelled")
+    receipt["derivedVersionId"] = "dv-" + "0" * 32
+    write(receipt_path, receipt)
+    with pytest.raises(
+        NormalizationRefused, match="derived-version-exists-with-different-derivedVersionId"
+    ):
+        rerun(out)
+    # 3. a receipt that no longer validates against the receipt schema
+    out, receipt_path, receipt = fresh("invalid")
+    receipt.pop("counts")
+    write(receipt_path, receipt)
+    with pytest.raises(NormalizationRefused, match="derived-version-exists-with-invalid-receipt"):
+        rerun(out)
+    # 4. no keyring at all: the signature cannot be checked → unverifiable,
+    #    even for a run that would itself be allowed to write unsigned
+    out, _, _ = fresh("nokey")
+    monkeypatch.delenv("AIVO_TRAINING_RECEIPT_KEY_V1", raising=False)
+    with pytest.raises(NormalizationRefused, match="derived-version-exists-unverifiable"):
+        rerun(out, keyring=None)
+    with pytest.raises(NormalizationRefused, match="derived-version-exists-unverifiable"):
+        rerun(out, keyring=None, allow_unsigned=True)
+    # 5. an unsigned receipt is reused only under the same explicit posture
+    out, receipt_path, receipt = fresh("unsigned")
+    receipt["signature"] = None
+    receipt["unsignedAllowed"] = True
+    write(receipt_path, receipt)
+    with pytest.raises(NormalizationRefused, match="derived-version-exists-unsigned"):
+        rerun(out)
+    assert rerun(out, allow_unsigned=True).reused is True
+    receipt["unsignedAllowed"] = False
+    write(receipt_path, receipt)
+    with pytest.raises(NormalizationRefused, match="derived-version-exists-unsigned"):
+        rerun(out, allow_unsigned=True)
+    # 6. the untouched derived version is still reused
+    assert rerun(e2e["out"]).reused is True
 
 
 def test_parser_change_creates_a_new_derived_version_with_a_reproducible_diff(
@@ -1234,6 +1310,90 @@ def test_answer_keys_solutions_marking_schemes_and_late_teacher_markers_never_re
     )
 
 
+ABBREVIATED_ANSWERS_HTML = b"""<!DOCTYPE html><html lang="en"><body><main>
+<h1>Adding</h1>
+<p>Adding two numbers means putting two groups together and counting the whole group.</p>
+<h2>Practice</h2>
+<p>Q1. Three apples and one more apple. How many apples are there?</p>
+<p>Ans: four apples. Q2 Ans: the square.</p>
+<p>Key: 1 (b), 2 (a), 3 (d).</p>
+<p>Solution 1: count on from three to reach four.</p>
+<p>For teachers: pupils who still count from one each time need the ten frame.</p>
+<p>Teacher's answer: the square has four equal sides.</p>
+<p>Q3. Two pens and three pens. How many pens are there? Ans. five pens.</p>
+<p>Key vocabulary: sum, total, altogether.</p>
+</main></body></html>
+"""
+
+
+def test_abbreviated_answer_markers_and_teacher_prefixes_never_reach_training(tmp_path):
+    """The reviewer's P1 probe: ``Ans:`` / ``Q2 Ans:`` / ``Key:`` /
+    ``Teacher's answer:`` / ``For teachers:`` reached ``training/``. Each is
+    now an item-level exclusion with its locator; ``Key vocabulary:`` (no
+    colon after ``Key``) is ordinary lesson text and stays."""
+    ledger = load_fixture_ledger()
+    obj = synthetic_object(tmp_path, ledger, "fx-abbrev", ABBREVIATED_ANSWERS_HTML, "text/html")
+    grant(ledger, "fx-abbrev", "2026-01")
+    run = _run_one(tmp_path, ledger, obj)
+    assert run.receipt["objects"][0]["trainingEligible"] is True
+    training = [unit_text(r) for r in read_jsonl(run.run_dir, run.receipt, "training")]
+    reference = [unit_text(r) for r in read_jsonl(run.run_dir, run.receipt, "reference_text")]
+    for leaked in (
+        "Ans:",
+        "Ans.",
+        "four apples",
+        "the square",
+        "Key:",
+        "(b)",
+        "Solution 1",
+        "ten frame",
+        "For teachers",
+        "Teacher's answer",
+        "four equal sides",
+        "five pens",
+    ):
+        assert not any(leaked in t for t in training + reference), leaked
+    assert (
+        sorted(training)
+        == sorted(reference)
+        == sorted(
+            [
+                "Adding two numbers means putting two groups together and counting the whole group.",
+                "Q1. Three apples and one more apple. How many apples are there?",
+                "Q3. Two pens and three pens. How many pens are there?",
+                "Key vocabulary: sum, total, altogether.",
+            ]
+        )
+    )
+    excl = read_jsonl(run.run_dir, run.receipt, "exclusions")
+    answer_keys = [e for e in excl if e["kind"] == "assessment_or_answer_key"]
+    assert sorted((e["disposition"], e["reason"]) for e in answer_keys) == sorted(
+        [
+            ("quarantined", "answer-marker-in-text:Ans:"),
+            ("quarantined", "answer-marker-in-text:Key:"),
+            ("quarantined", "answer-marker-in-text:Solution:"),
+            ("dropped", "answer-key-part-of-exercise-dropped"),
+        ]
+    )
+    teacher = sorted(
+        (e["locator"]["itemPath"], e["reason"]) for e in excl if e["kind"] == "teacher_only"
+    )
+    assert teacher == [
+        ("html[1]/body[1]/main[1]/p[6]", "teacher-only-marker:For teachers:"),
+        ("html[1]/body[1]/main[1]/p[7]", "teacher-only-marker:Teacher's answer"),
+    ]
+    before = assemble_document_text(select_parser("text/html").parse(ABBREVIATED_ANSWERS_HTML, {}))
+    dropped = next(e for e in answer_keys if e["disposition"] == "dropped")
+    assert before[dropped["locator"]["charStart"] : dropped["locator"]["charEnd"]] == (
+        "Ans. five pens."
+    )
+    assert all(len(e["maskedExcerpt"]) <= 40 for e in answer_keys)
+    quarantine = read_jsonl(run.run_dir, run.receipt, "quarantine")
+    assert len(quarantine) == 5 and all(
+        r["envelope"]["channels"] == ["quarantine"] for r in quarantine
+    )
+
+
 SUFFIX_ASSETS_HTML = b"""<!DOCTYPE html><html lang="en"><body><main>
 <h1>Sharing bread</h1>
 <p>A loaf can be shared into two equal halves or four equal quarters.</p>
@@ -1747,6 +1907,197 @@ def test_card_scope_that_matches_content_locates_the_descendant_and_excludes_exa
     assert read_jsonl(run.run_dir, run.receipt, "review_queue") == []
     quarantine = read_jsonl(run.run_dir, run.receipt, "quarantine")
     assert [unit_text(r)[:17] for r in quarantine] == ["The baker's rhyme"]
+
+
+TWO_BORROWED_HTML = b"""<!DOCTYPE html><html lang="en"><body><main>
+<h1>Sharing bread</h1>
+<p>A loaf can be shared into two equal halves or four equal quarters.</p>
+<h2>Borrowed passage</h2>
+<p>The baker's rhyme: cut it once for two, cut it twice for four.</p>
+<h2>Second borrowed passage</h2>
+<p>The miller's song: grind it fine, grind it slow, half for you and half to go.</p>
+</main></body></html>
+"""
+
+
+def _two_borrowed_lesson(tmp_path, ledger, scopes: list[str]):
+    """A CC BY lesson with TWO rejected custom-terms text descendants and the
+    given card scopes (each carrying the descendants' licence identifier)."""
+    doc = synthetic_object(
+        tmp_path,
+        ledger,
+        "fx-two",
+        TWO_BORROWED_HTML,
+        "text/html",
+        third_party=[
+            {
+                "description": f"Borrowed component {i + 1}",
+                "scope": scope,
+                "licenceIdentifier": "custom-terms",
+                "status": "excluded",
+            }
+            for i, scope in enumerate(scopes)
+        ],
+    )
+    for sid in ("fx-two-rhyme", "fx-two-song"):
+        synthetic_object(
+            tmp_path,
+            ledger,
+            sid,
+            sid.encode(),
+            "text/plain",
+            licence_identifier="custom-terms",
+            parent=("fx-two", "2026-01"),
+            level="page_or_item",
+        )
+    grant(ledger, "fx-two", "2026-01")
+    narrow(ledger, "fx-two-rhyme", "2026-01", "REJECTED")
+    narrow(ledger, "fx-two-song", "2026-01", "REJECTED")
+    return doc
+
+
+@pytest.mark.parametrize(
+    "scopes",
+    [["section:Borrowed passage"], ["section:Borrowed passage", "section:Second borrowed passage"]],
+    ids=["one-scope", "two-scopes"],
+)
+def test_one_matched_scope_cannot_vouch_for_two_descendants_sharing_its_licence(tmp_path, scopes):
+    """The reviewer's P0 probe: two REJECTED ``custom-terms`` descendants and
+    a single matched ``section:Borrowed passage`` scope used to yield
+    ``excludedSourceIds == [both]``, ``trainingEligible == True`` and the
+    second borrowed passage in ``training/``. The scope link is one-to-one:
+    with two descendants under one licence identifier neither is vouched
+    for (even with two scopes — the pipeline never guesses which is which),
+    the object is withheld from training, and because the unlocated
+    descendants are TEXT (not embedded assets) nothing of the object leaves
+    quarantine at all."""
+    ledger = load_fixture_ledger()
+    doc = _two_borrowed_lesson(tmp_path, ledger, scopes)
+    run = _run_one(tmp_path, ledger, doc)
+    summary = run.receipt["objects"][0]
+    assert summary["classification"] == "TRAINING_CANDIDATE"
+    assert summary["trainingEligible"] is False and summary["excludedSourceIds"] == []
+    for sid in ("fx-two-rhyme", "fx-two-song"):
+        assert any(
+            i.startswith(
+                f"descendant-card-ineligible-and-unlocatable:{sid}@2026-01:"
+                f"ambiguous-licenceIdentifier-link:custom-terms:descendants:2:"
+                f"matched-scopes:{len(scopes)}"
+            )
+            for i in summary["issues"]
+        ), summary["issues"]
+    counts = run.receipt["counts"]
+    assert counts["training"] == 0 and counts["referenceText"] == 0
+    assert counts["referenceGraphNodes"] == 0 and counts["quarantine"] == 3
+    for name in ("training", "reference_text"):
+        assert read_jsonl(run.run_dir, run.receipt, name) == []
+    quarantine = read_jsonl(run.run_dir, run.receipt, "quarantine")
+    assert sorted(unit_text(r)[:16] for r in quarantine) == [
+        "A loaf can be sh",
+        "The baker's rhym",
+        "The miller's son",
+    ]
+    excl = read_jsonl(run.run_dir, run.receipt, "exclusions")
+    unlocatable = [e for e in excl if e["kind"] == "descendant_card_unlocatable"]
+    assert len(unlocatable) == 2 and all(
+        e["withheldChannels"] == ["training", "reference_text", "reference_graph"]
+        and e["disposition"] == "quarantined"
+        for e in unlocatable
+    )
+    scoped = sorted(
+        e["locator"]["itemPath"] for e in excl if e["kind"] == "card_third_party_exclusion"
+    )
+    assert scoped == [f"html[1]/body[1]/main[1]/p[{i + 2}]" for i in range(len(scopes))], (
+        "the matched scopes still exclude exactly what they name"
+    )
+    assert "card_exclusion_scope_unmatched" not in {e["kind"] for e in excl}
+    assert sorted(r["kind"] for r in read_jsonl(run.run_dir, run.receipt, "review_queue")) == [
+        "descendant_card_unlocatable",
+        "descendant_card_unlocatable",
+    ]
+    for path in (
+        "training/units.jsonl",
+        "reference/text/units.jsonl",
+        "reference/graph/nodes.jsonl",
+    ):
+        assert (run.run_dir / path).read_text(encoding="utf-8") == ""
+
+
+def test_planted_defect_widening_scope_linker_cannot_unblock_training(tmp_path, monkeypatch):
+    """If the linker ever regresses to the pre-1.3.0 behaviour — one matched
+    scope vouches for EVERY descendant sharing its licence identifier (the
+    reviewer's P0) — or vouches through a scope that matched nothing, or
+    for a card that never needed locating, the pipeline's own cross-check
+    (`_assert_one_to_one_scope_links`) refuses the whole run and nothing is
+    written. Rights can only narrow through this path, never widen."""
+
+    def widening(descendants, needing, asset_located, entries):
+        located = {}
+        for sid in needing:
+            card = next(d for d in descendants if str(d.get("sourceId")) == sid)
+            identifier = (card.get("licence") or {}).get("identifier")
+            for entry in entries:
+                if entry.matched and entry.licence_identifier == identifier:
+                    located[sid] = f"scope-link:licenceIdentifier:{entry.scope_text}"
+                    break
+        return located, {}
+
+    monkeypatch.setattr(exclusions_module, "link_descendants_to_scopes", widening)
+    ledger = load_fixture_ledger()
+    doc = _two_borrowed_lesson(tmp_path, ledger, ["section:Borrowed passage"])
+    with pytest.raises(
+        NormalizationRefused,
+        match=r"invariant-violation:scope-link-vouches-for-multiple-descendants:.*:"
+        r"section:Borrowed passage:fx-two-rhyme,fx-two-song",
+    ):
+        _run_one(tmp_path, ledger, doc)
+    assert not (tmp_path / "out").exists()
+
+    # a linker that vouches through a scope that matched NOTHING (page:7 on
+    # an unpaginated lesson) is refused as well
+    monkeypatch.setattr(
+        exclusions_module,
+        "link_descendants_to_scopes",
+        lambda *a: ({"fx-borrowed-rhyme": "scope-link:licenceIdentifier:page:7"}, {}),
+    )
+    unmatched_root = tmp_path / "unmatched"
+    ledger = load_fixture_ledger()
+    doc = _borrowed_lesson(unmatched_root, ledger, "page:7")
+    with pytest.raises(
+        NormalizationRefused, match="invariant-violation:scope-link-to-unmatched-scope"
+    ):
+        _run_one(unmatched_root, ledger, doc)
+    assert not (unmatched_root / "out").exists()
+
+    # … and one that "locates" a card nobody asked about, or answers with
+    # something that is not a scope link at all
+    for bogus, code in (
+        ({"fx-nobody": "scope-link:licenceIdentifier:section:Borrowed passage"}, "unknown"),
+        ({"fx-borrowed-rhyme": "assetUrl-match:html[1]/body[1]/main[1]/p[2]"}, "malformed"),
+    ):
+        monkeypatch.setattr(
+            exclusions_module, "link_descendants_to_scopes", lambda *a, b=bogus: (b, {})
+        )
+        root = tmp_path / code
+        ledger = load_fixture_ledger()
+        doc = _borrowed_lesson(root, ledger, "section:Borrowed passage")
+        expected = {
+            "unknown": "invariant-violation:scope-link-for-unknown-descendant",
+            "malformed": "invariant-violation:scope-link-malformed",
+        }[code]
+        with pytest.raises(NormalizationRefused, match=expected):
+            _run_one(root, ledger, doc)
+        assert not (root / "out").exists()
+
+    # the real linker still passes the same cross-check (1:1 link honoured)
+    monkeypatch.undo()
+    honest_root = tmp_path / "honest"
+    ledger = load_fixture_ledger()
+    doc = _borrowed_lesson(honest_root, ledger, "section:Borrowed passage")
+    run = _run_one(honest_root, ledger, doc)
+    summary = run.receipt["objects"][0]
+    assert summary["trainingEligible"] is True
+    assert summary["excludedSourceIds"] == ["fx-borrowed-rhyme"]
 
 
 def test_planted_defect_scope_hit_count_divergence_refuses_the_run(tmp_path, monkeypatch):

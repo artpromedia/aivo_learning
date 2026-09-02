@@ -15,8 +15,9 @@ does not carry quarantines the unit, "used with permission" quarantines.
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Any
 from urllib.parse import urljoin, urlsplit
 
 from .parsers.base import AssetRef, safe_reference
@@ -32,7 +33,14 @@ from .schemas import Detector
 #: node); table-header answer keys (``Question | Answer``); the recorded
 #: answer-marker reason is reduced to its letters so it can never carry an
 #: address or number from the matched text.
-EXCLUSIONS_VERSION = "1.2.0"
+#: 1.3.0 — the abbreviated answer markers ``Ans:`` / ``Ans.`` / ``Key:``
+#: (colon immediately, so "Key vocabulary:" is not one) and a marker right
+#: after a question label (``Q2 Ans:``); teacher-only markers ``For
+#: teachers:`` and ``teacher's answer / solution / key``; and the
+#: descendant-card scope link is a strict ONE-TO-ONE correspondence
+#: (``link_descendants_to_scopes``) — one matched scope can no longer vouch
+#: for every descendant that merely shares its licence identifier.
+EXCLUSIONS_VERSION = "1.3.0"
 DETECTOR = Detector("exclusions", EXCLUSIONS_VERSION)
 
 TEXT_CHANNELS: tuple[str, ...] = ("training", "reference_text")
@@ -174,25 +182,32 @@ ASSESSMENT_RE = re.compile(
     r"practice\s+test|mock\s+exam|checkpoint)\b",
     re.IGNORECASE,
 )
-#: An explicit answer marker at the start of a line or of a sentence:
-#: ``Answer:`` · ``Answers:`` · ``Answer key:`` · ``Solution:`` ·
+#: An explicit answer marker at the start of a line, of a sentence, or right
+#: after a question label (``Q2 Ans:``): ``Answer:`` · ``Answers:`` ·
+#: ``Answer key:`` · ``Ans:`` · ``Ans.`` · ``Key:`` · ``Solution:`` ·
 #: ``Correct answer:`` · ``Model answer:``. Sentence-start (after . ! ? ; :
 #: or a closing bracket) rather than after ANY whitespace, so "there are
-#: two solutions: fold or cut" in instructional prose is not an answer key.
+#: two solutions: fold or cut" in instructional prose is not an answer key;
+#: ``Key`` must carry its colon immediately, so "Key vocabulary:" is not one.
 ANSWER_LINE_RE = re.compile(
-    r"(?:^|(?<=\n)|(?<=[.!?;:)\]]\s))"
-    r"(?:answers?(?:\s*keys?)?|solutions?|(?:correct|model)\s+answers?)\s*[:：]\s*",  # noqa: RUF001
+    r"(?:^|(?<=\n)|(?<=[.!?;:)\]]\s)|(?<=\bQ\d\s)|(?<=\bQ\d\d\s))"
+    r"(?:(?:answers?(?:\s*keys?)?|ans|solutions?|(?:correct|model)\s+answers?|keys?)"
+    r"\s*[:：]\s*"  # noqa: RUF001
+    r"|ans\.\s*)",
     re.IGNORECASE,
 )
 #: A block that LEADS with an answer-key marker and reaches a colon within
-#: 80 characters: ``Answers: 1. …``, ``Solutions to the practice questions:
-#: …``, ``Marking scheme: …``, ``Mark scheme for section B: …``, ``Scoring
-#: guide: …``. Applied to the unit text itself so an answer list under a
-#: neutral "Practice" heading is still an answer key.
+#: 80 characters: ``Answers: 1. …``, ``Ans: …``, ``Solutions to the practice
+#: questions: …``, ``Marking scheme: …``, ``Mark scheme for section B: …``,
+#: ``Scoring guide: …`` — or leads with ``Ans.`` / ``Key:``. Applied to the
+#: unit text itself so an answer list under a neutral "Practice" heading is
+#: still an answer key.
 ANSWER_BLOCK_RE = re.compile(
-    r"^\s*(?:answers?(?:\s*keys?)?|solutions?|(?:marking|mark)\s*schemes?|"
+    r"^\s*(?:"
+    r"(?:answers?(?:\s*keys?)?|ans|solutions?|(?:marking|mark)\s*schemes?|"
     r"scoring\s*(?:guides?|keys?|rubrics?)|(?:correct|model)\s+answers?|worked\s+solutions?)"
-    r"\b[^\n:：]{0,80}[:：]",  # noqa: RUF001
+    r"\b[^\n:：]{0,80}[:：]"  # noqa: RUF001
+    r"|ans\.\s|keys?\s*[:：])",  # noqa: RUF001
     re.IGNORECASE,
 )
 #: The sentence-form answer key — "The answer is …", "Correct answer is …",
@@ -210,12 +225,26 @@ TABLE_ANSWER_HEADER_RE = re.compile(
     r"marks?|marking|mark\s*scheme|scoring|keys?|responses?)\s*[:：]?\s*$",  # noqa: RUF001
     re.IGNORECASE,
 )
+#: Teacher-only markers: ``teacher notes / guide / only / edition / copy /
+#: resources / version / answer / solution / key`` (with or without the
+#: possessive), ``for (the) teachers only``, ``For teachers:``,
+#: ``teacher-only``, educator / instructor / facilitator notes, "do not
+#: distribute to students", "not for student use". A bare ``Teacher:`` is
+#: NOT a marker — it is how a scripted classroom dialogue names its
+#: speaker, which is instructional text.
 TEACHER_ONLY_RE = re.compile(
-    r"\b(?:teacher(?:'s|s')?\s+(?:notes?|guide|only|edition|copy|resources?|version)|"
-    r"for\s+(?:the\s+)?teachers?\s+only|teacher[-\s]only|educators?'?\s+(?:notes?|guide)|"
-    r"instructor(?:'s)?\s+(?:notes?|guide|manual)|facilitator(?:'s)?\s+notes?|"
-    r"do\s+not\s+(?:distribute|share)\s+(?:to|with)\s+(?:students|learners|pupils)|"
-    r"not\s+for\s+(?:student|learner|pupil)\s+(?:use|distribution))\b",
+    r"\b(?:"
+    r"teacher(?:['’]s|s['’])?\s+"  # noqa: RUF001
+    r"(?:notes?|guide|only|edition|copy|resources?|version|answers?|solutions?|keys?)\b|"
+    r"for\s+(?:the\s+)?teachers?\s+only\b|"
+    r"for\s+(?:the\s+)?teachers?\s*[:：]|"  # noqa: RUF001
+    r"teacher[-\s]only\b|"
+    r"educators?['’]?\s+(?:notes?|guide)\b|"  # noqa: RUF001
+    r"instructor(?:['’]s)?\s+(?:notes?|guide|manual)\b|"  # noqa: RUF001
+    r"facilitator(?:['’]s)?\s+notes?\b|"  # noqa: RUF001
+    r"do\s+not\s+(?:distribute|share)\s+(?:to|with)\s+(?:students|learners|pupils)\b|"
+    r"not\s+for\s+(?:student|learner|pupil)\s+(?:use|distribution)\b"
+    r")",
     re.IGNORECASE,
 )
 EXTERNAL_PASSAGE_RE = re.compile(
@@ -290,10 +319,10 @@ def answer_marker_reason(marker: str) -> str:
     questions:``), cut at the first token that is not a plain word — so a
     marker such as ``Answers from someone@example.invalid:`` yields
     ``Answers from:`` and can never re-publish an address, a number or a
-    name-shaped token through the reason field."""
+    name-shaped token through the reason field. ``Ans.`` reads as ``Ans:``."""
     words: list[str] = []
     for token in marker.split():
-        word = token.rstrip(":：")  # noqa: RUF001
+        word = token.rstrip(":：.")  # noqa: RUF001
         if not word.isalpha():
             break
         words.append(word)
@@ -529,3 +558,93 @@ def asset_matches_card(asset: AssetRef, card: dict, base_url: str | None = None)
     its ``assetUrl`` equals the (resolved, normalized) asset reference."""
     url = str(card.get("assetUrl") or "")
     return bool(url) and same_reference(asset.reference, url, base_url)
+
+
+# ── Descendant ↔ scope links ─────────────────────────────────────────
+
+
+@dataclass(frozen=True)
+class ScopeEntry:
+    """One ``thirdPartyExclusions[]`` entry as the linker sees it: its index,
+    scope text, ``licenceIdentifier``, an explicit descendant ``sourceId``
+    when the card contract carries one (today it does not — CC-11's schema
+    is ``additionalProperties: false``; the field is honoured the moment it
+    exists), and whether the scope MATCHED at least one unit candidate or
+    asset of the object (an unmatched scope excluded nothing)."""
+
+    index: int
+    scope_text: str
+    licence_identifier: str | None
+    source_id: str | None
+    matched: bool
+
+
+def link_descendants_to_scopes(
+    descendants: Sequence[Mapping[str, Any]],
+    needing: Sequence[str],
+    asset_located: Collection[str],
+    entries: Sequence[ScopeEntry],
+) -> tuple[dict[str, str], dict[str, str]]:
+    """``(located, unlocatable)`` for the ineligible descendant cards in
+    ``needing`` that no ``assetUrl`` located: which of them a matched card
+    scope vouches for (id → how), and why each remaining one cannot be
+    located (id → detail). Deterministic and fail closed:
+
+    1. A matched entry that names a descendant explicitly (``sourceId``)
+       locates exactly that descendant.
+    2. Otherwise a link by ``licenceIdentifier`` is a strict ONE-TO-ONE
+       correspondence: exactly one descendant card — eligible or not —
+       that neither an ``assetUrl`` nor rule 1 located carries the
+       identifier, AND exactly one matched entry without an explicit
+       ``sourceId`` carries it. Two descendants under one identifier (or
+       two such entries) are ambiguous: one matched scope cannot vouch
+       for every card that merely shares its licence, so every such
+       descendant stays unlocatable and the object is withheld from
+       training until a human says where each borrowed component is.
+    3. An unmatched entry vouches for nothing.
+    """
+    located: dict[str, str] = {}
+    unlocatable: dict[str, str] = {}
+    ids = {str(d.get("sourceId")) for d in descendants}
+    explicit: dict[str, ScopeEntry] = {}
+    for entry in entries:
+        if entry.source_id and entry.source_id in ids and entry.source_id not in explicit:
+            explicit[entry.source_id] = entry
+    for sid in needing:
+        named = explicit.get(sid)
+        if named is not None:
+            if named.matched:
+                located[sid] = f"scope-link:sourceId:{named.scope_text}"
+            else:
+                unlocatable[sid] = f"scope-names-it-but-matched-nothing:{named.scope_text}"
+    by_licence: dict[str, list[str]] = {}
+    for d in descendants:
+        sid = str(d.get("sourceId"))
+        identifier = (d.get("licence") or {}).get("identifier")
+        if sid in asset_located or sid in explicit or not identifier:
+            continue
+        by_licence.setdefault(str(identifier), []).append(sid)
+    matched_by_licence: dict[str, list[ScopeEntry]] = {}
+    for entry in entries:
+        if entry.matched and entry.licence_identifier and not entry.source_id:
+            matched_by_licence.setdefault(entry.licence_identifier, []).append(entry)
+    for sid in needing:
+        if sid in located or sid in unlocatable:
+            continue
+        card = next(d for d in descendants if str(d.get("sourceId")) == sid)
+        identifier = (card.get("licence") or {}).get("identifier")
+        if not identifier:
+            unlocatable[sid] = "no-licence-identifier-to-link-by"
+            continue
+        siblings = by_licence.get(str(identifier), [])
+        candidates = matched_by_licence.get(str(identifier), [])
+        if len(siblings) == 1 and len(candidates) == 1:
+            located[sid] = f"scope-link:licenceIdentifier:{candidates[0].scope_text}"
+        elif not candidates:
+            unlocatable[sid] = f"no-matched-scope-carries-licenceIdentifier:{identifier}"
+        else:
+            unlocatable[sid] = (
+                f"ambiguous-licenceIdentifier-link:{identifier}:descendants:{len(siblings)}:"
+                f"matched-scopes:{len(candidates)}"
+            )
+    return located, unlocatable

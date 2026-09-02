@@ -44,11 +44,14 @@ WHY in the exclusions ledger:
      (quarantine only — rights are never widened, not even into the graph).
   8. **Near-dedup** across text units in canonical order.
   9. **Write** to a content-addressed derived-version directory
-     (atomic; an existing derived version with different bytes is refused,
-     an identical one is reused), validate every record against its
-     schema, sign the run receipt (fail closed without a key unless
-     ``allow_unsigned``), refuse the receipt if it carries credential
-     material.
+     (atomic; an existing derived version is REUSED only after its
+     receipt validates, binds to the same id, inputs and versions, carries
+     a signature that verifies against the keyring — or was written
+     unsigned under the same explicit ``allow_unsigned`` posture — and
+     every output re-hashes; anything else is refused), validate every
+     record against its schema, sign the run receipt (fail closed without
+     a key unless ``allow_unsigned``), refuse the receipt if it carries
+     credential material.
 """
 
 from __future__ import annotations
@@ -61,12 +64,13 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, get_type_hints
 
 from aivo_ml.acquisition.receipts import (
     SigningRequired,
     find_credential_material,
     sign_document,
+    verify_document_signature,
 )
 from aivo_ml.corpus.scanners import SECRET_PATTERNS, mask_excerpt
 from aivo_ml.corpus.source_cards import (
@@ -75,7 +79,7 @@ from aivo_ml.corpus.source_cards import (
     derived_state,
     effective_rights,
 )
-from aivo_ml.receipts import SigningKeyring
+from aivo_ml.receipts import SigningKeyring, keyring_from_env
 
 from . import (
     boilerplate,
@@ -120,6 +124,7 @@ from .schemas import (
     Vocabulary,
     canonical_json,
     digest_of,
+    record_issues,
     to_json,
     unit_schema_name,
     validate_record,
@@ -203,6 +208,54 @@ class NormalizationConfig:
 
     def digest(self) -> str:
         return digest_of(self.to_dict())
+
+    def validate(self) -> list[str]:
+        """Range issues (``config:invalid-value:…``); empty when sane."""
+        issues: list[str] = []
+        for key in ("max_object_bytes", "max_pdf_pages", "dedup_num_perm", "dedup_shingle_size"):
+            if getattr(self, key) < 1:
+                issues.append(f"config:invalid-value:{key}:must-be-at-least-1")
+        for key in (
+            "min_training_quality",
+            "min_ocr_confidence",
+            "dedup_threshold",
+            "language_min_confidence",
+        ):
+            if not 0.0 <= getattr(self, key) <= 1.0:
+                issues.append(f"config:invalid-value:{key}:must-be-within-0-and-1")
+        return issues
+
+    @classmethod
+    def from_mapping(cls, raw: Any) -> NormalizationConfig:
+        """Typed, range-checked overrides (the CLI's ``--config``). Refuses
+        (``ValueError`` ``config:…``) an unknown key, a value of the wrong
+        JSON type (``"0.8"`` for a float, ``true`` for an int) or an
+        out-of-range value — BEFORE the config digest is computed, so a
+        malformed override can neither mint a derived version nor fail
+        later inside the pipeline. Integral JSON numbers are accepted for
+        float fields and canonicalized (``1`` → ``1.0``)."""
+        if not isinstance(raw, Mapping):
+            raise ValueError("config:not-an-object")
+        hints = get_type_hints(cls)
+        unknown = sorted(str(k) for k in raw if k not in cls.__dataclass_fields__)
+        if unknown:
+            raise ValueError(f"config:unknown-keys:{unknown}")
+        values: dict[str, Any] = {}
+        for key, value in raw.items():
+            expected = hints[key]
+            if isinstance(value, bool) or not isinstance(
+                value, int if expected is int else (int, float)
+            ):
+                raise ValueError(
+                    f"config:invalid-type:{key}:expected:{expected.__name__}:"
+                    f"got:{type(value).__name__}"
+                )
+            values[key] = expected(value)
+        config = cls(**values)
+        issues = config.validate()
+        if issues:
+            raise ValueError(";".join(issues))
+        return config
 
 
 @dataclass(frozen=True)
@@ -370,6 +423,58 @@ def _final_channels(base: Sequence[str], withheld: set[str]) -> tuple[str, ...]:
     return kept or ("quarantine",)
 
 
+def _object_channels(ctx: _Context, base: Sequence[str]) -> tuple[str, ...]:
+    """The routed channels minus what the OBJECT withholds from every unit
+    (an unlocatable ineligible text descendant, §4 step)."""
+    return tuple(c for c in base if c not in ctx.object_withheld)
+
+
+SCOPE_LINK_PREFIXES: tuple[str, ...] = ("scope-link:sourceId:", "scope-link:licenceIdentifier:")
+
+
+def _assert_one_to_one_scope_links(
+    obj: RawObject,
+    linked: Mapping[str, str],
+    needing: Sequence[str],
+    entries: Sequence[exclusions.ScopeEntry],
+) -> None:
+    """Planted-defect guard, independent of the linker: every scope link it
+    returned must name an ineligible descendant that needed locating, point
+    at a card scope that actually MATCHED content of this object, and no
+    two descendants may share one link — one scope never vouches for two
+    cards. A regression in ``exclusions.link_descendants_to_scopes`` (the
+    pre-1.3.0 "every descendant sharing the licence identifier" behaviour)
+    therefore refuses the whole run instead of widening rights."""
+    matched = {e.scope_text for e in entries if e.matched}
+    vouched: dict[str, str] = {}
+    for sid, how in linked.items():
+        if sid not in needing:
+            raise NormalizationRefused(
+                [f"invariant-violation:scope-link-for-unknown-descendant:{obj.object_key}:{sid}"]
+            )
+        prefix = next((p for p in SCOPE_LINK_PREFIXES if how.startswith(p)), None)
+        if prefix is None:
+            raise NormalizationRefused(
+                [f"invariant-violation:scope-link-malformed:{obj.object_key}:{sid}:{how[:80]}"]
+            )
+        scope_text = how[len(prefix) :]
+        if scope_text not in matched:
+            raise NormalizationRefused(
+                [
+                    f"invariant-violation:scope-link-to-unmatched-scope:{obj.object_key}:{sid}:"
+                    f"{scope_text[:80]}"
+                ]
+            )
+        if scope_text in vouched:
+            raise NormalizationRefused(
+                [
+                    "invariant-violation:scope-link-vouches-for-multiple-descendants:"
+                    f"{obj.object_key}:{scope_text[:80]}:{vouched[scope_text]},{sid}"
+                ]
+            )
+        vouched[scope_text] = sid
+
+
 # ── Per-object processing ────────────────────────────────────────────
 
 
@@ -422,6 +527,11 @@ class _Context:
     #: Section headings that carried personal data → the masked text every
     #: unit publishes in its ``heading`` / ``sectionPath`` instead.
     heading_mask: dict[str, str] = field(default_factory=dict)
+    #: Channels withheld from EVERY unit of this object (over and above the
+    #: licence decision): an ineligible TEXT descendant card that could not
+    #: be located may sit in any paragraph, so the whole object stays in
+    #: quarantine until a human says where it is.
+    object_withheld: tuple[str, ...] = ()
 
 
 def _exclusion(
@@ -661,20 +771,23 @@ def process_object(
     descendants = ledger.descendants(obj.source_card_id, obj.source_card_version)
     ineligible = [d for d in descendants if not _descendant_eligible(d, now_iso)]
     eligible_ids = {d["sourceId"] for d in descendants if _descendant_eligible(d, now_iso)}
-    located: dict[str, str] = {}  # descendant id → how it was located
+    located: dict[str, str] = {}  # ineligible descendant id → how it was located
+    asset_located: set[str] = set()  # every descendant (eligible or not) an assetUrl located
     asset_status: dict[int, tuple[str, str | None]] = {}
     base_url = _document_url(card)
     for index, asset in enumerate(doc.asset_refs):
         for d in descendants:
             if exclusions.asset_matches_card(asset, d, base_url):
                 sid = str(d["sourceId"])
+                asset_located.add(sid)
                 if sid in eligible_ids:
                     asset_status[index] = ("card_approved", sid)
                 else:
                     asset_status[index] = ("card_ineligible", sid)
                     located[sid] = f"assetUrl-match:{asset.item_path}"
     scopes: list[tuple[exclusions.Scope, str]] = []
-    scope_links: list[tuple[str | None, str]] = []  # (licenceIdentifier, scope text) per scope
+    #: (licenceIdentifier, explicit sourceId, scope text) per parsed scope
+    scope_links: list[tuple[str | None, str | None, str]] = []
     training_blocked: list[str] = []
     for i, entry in enumerate(card.get("thirdPartyExclusions") or []):
         scope_text = entry.get("scope")
@@ -698,7 +811,13 @@ def process_object(
             result.review.append(_review(obj, dv, "card_exclusion_scope_unparseable", reason, None))
             continue
         scopes.append((scope, label))
-        scope_links.append((entry.get("licenceIdentifier") or None, str(scope_text)))
+        scope_links.append(
+            (
+                entry.get("licenceIdentifier") or None,
+                str(entry["sourceId"]) if entry.get("sourceId") else None,
+                str(scope_text),
+            )
+        )
     # Dry run: does each scope match at least one unit candidate or asset?
     # A scope that matches nothing cannot have excluded anything, so it
     # cannot vouch for a descendant and the object is withheld from training
@@ -708,7 +827,7 @@ def process_object(
         if hits:
             continue
         reason = (
-            f"{label}:scope-matches-nothing:{scope_links[index][1]}: no unit candidate or "
+            f"{label}:scope-matches-nothing:{scope_links[index][2]}: no unit candidate or "
             "asset of this object matches the scope, so the exclusion was not applied"
         )
         training_blocked.append(reason)
@@ -718,28 +837,48 @@ def process_object(
             )
         )
         result.review.append(_review(obj, dv, "card_exclusion_scope_unmatched", reason, None))
-    for d in ineligible:
-        sid = str(d["sourceId"])
-        if sid in located:
-            continue
-        descendant_licence = (d.get("licence") or {}).get("identifier")
-        for index, (marker, scope_text) in enumerate(scope_links):
-            if marker and marker == descendant_licence and expected_hits[index] > 0:
-                located[sid] = f"scope-link:{scope_text}"
-                break
+    # A matched card scope may vouch for an ineligible descendant that no
+    # assetUrl located — but only ONE-TO-ONE (an explicit sourceId, or a
+    # licence identifier carried by exactly one such descendant and exactly
+    # one matched scope). One scope never vouches for every card that
+    # merely shares its licence: the extra cards stay unlocatable, which
+    # withholds the whole object from training (fail closed).
+    entries = [
+        exclusions.ScopeEntry(index, scope_text, marker, explicit_id, expected_hits[index] > 0)
+        for index, (marker, explicit_id, scope_text) in enumerate(scope_links)
+    ]
+    needing = [str(d["sourceId"]) for d in ineligible if str(d["sourceId"]) not in located]
+    linked, unlinked = exclusions.link_descendants_to_scopes(
+        descendants, needing, asset_located, entries
+    )
+    _assert_one_to_one_scope_links(obj, linked, needing, entries)
+    located.update(linked)
+    object_withheld: set[str] = set()
     for d in ineligible:
         sid = str(d["sourceId"])
         if sid not in located:
+            # An unlocated EMBEDDED-ASSET card withholds training only: assets
+            # never reach a text channel, so the text channels are safe. An
+            # unlocated TEXT card (page_or_item / document / collection) may
+            # be any paragraph of this object — nothing leaves quarantine.
+            is_asset = d.get("level") == "embedded_asset"
+            withheld = ("training",) if is_asset else exclusions.ALL_CHANNELS
             reason = (
-                f"descendant-card-ineligible-and-unlocatable:{sid}@{d.get('version')}: "
-                "no assetUrl matches an asset reference and no thirdPartyExclusions scope that "
-                "matches content links to it by licenceIdentifier"
+                f"descendant-card-ineligible-and-unlocatable:{sid}@{d.get('version')}:"
+                f"{unlinked.get(sid, 'no-scope-link')}: no assetUrl matches an asset reference "
+                "and no matched thirdPartyExclusions scope names it (sourceId) or links to it "
+                "one-to-one by licenceIdentifier"
+                + (
+                    ""
+                    if is_asset
+                    else "; a text descendant may be any paragraph, so every "
+                    "channel is withheld for the whole object"
+                )
             )
             training_blocked.append(reason)
+            object_withheld.update(withheld)
             result.exclusions.append(
-                _exclusion(
-                    obj, dv, "descendant_card_unlocatable", reason, "quarantined", ("training",)
-                )
+                _exclusion(obj, dv, "descendant_card_unlocatable", reason, "quarantined", withheld)
             )
             result.review.append(_review(obj, dv, "descendant_card_unlocatable", reason, None))
 
@@ -768,6 +907,7 @@ def process_object(
         bp.kept_blocks,
         base_url,
         [0] * len(scopes),
+        object_withheld=tuple(c for c in CHANNELS if c in object_withheld),
     )
 
     # object-level channel verdicts, recorded once so the ledger explains the routing
@@ -1431,7 +1571,7 @@ def _build_units(ctx: _Context, doc: ParsedDocument, blocks: list[ParsedBlock]) 
         locator = provenance.block_locator(block)
         text = block.text
         score = quality.score_text(text)
-        base = route_channels("curriculum_standard", ctx.licence)
+        base = _object_channels(ctx, route_channels("curriculum_standard", ctx.licence))
         # label and notes are published on the graph node with the objective
         # text, so the detectors read all three
         scanned = "\n".join(part for part in (text, _nfc(record.label), _nfc(record.notes)) if part)
@@ -1538,7 +1678,7 @@ def _emit_common(
     extra: Sequence[exclusions.Finding] = (),
 ) -> tuple[Envelope, list[ExclusionRecord], list[ReviewQueueRecord], list[pii.PiiHit]]:
     score = quality.score_text(text)
-    base = route_channels(unit_kind, ctx.licence)
+    base = _object_channels(ctx, route_channels(unit_kind, ctx.licence))
     withheld, records, reviews, hits = _text_unit_findings(
         ctx, unit_kind, text, locator, heading, section_path, quoted, None, score, extra
     )
@@ -1766,6 +1906,7 @@ def _build_assets(
             ("reference_text",)
             if licence_status == "card_approved"
             and ctx.licence.classification in REFERENCE_TEXT_ADMITTED
+            and "reference_text" not in ctx.object_withheld
             and not alt_hits
             and not alt_secrets
             else ("quarantine",)
@@ -1930,12 +2071,17 @@ def normalize_snapshot(
     run_dir = out / dv
     receipt_path = run_dir / "run-receipt.json"
     if receipt_path.exists():
-        existing = json.loads(receipt_path.read_text(encoding="utf-8"))
-        mismatches = provenance.verify_outputs(run_dir, existing)
-        if mismatches:
+        try:
+            existing = json.loads(receipt_path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as exc:
             raise NormalizationRefused(
-                [f"derived-version-exists-with-different-bytes:{dv}", *mismatches]
-            )
+                [f"derived-version-exists-with-invalid-receipt:{dv}:invalid-json:{exc.msg}"]
+            ) from None
+        problems = verify_existing_run(
+            run_dir, existing, dv, manifest, ledger, cfg, keyring, allow_unsigned
+        )
+        if problems:
+            raise NormalizationRefused(problems)
         return NormalizationRun(run_dir, dv, existing, reused=True)
     if run_dir.exists():
         raise NormalizationRefused([f"derived-version-directory-exists-without-receipt:{dv}"])
@@ -2186,6 +2332,75 @@ def normalize_snapshot(
         if staging.exists():
             shutil.rmtree(staging, ignore_errors=True)
     return NormalizationRun(run_dir, dv, payload, reused=False)
+
+
+def verify_existing_run(
+    run_dir: Path,
+    existing: Any,
+    dv: str,
+    manifest: RawSnapshotManifest,
+    ledger: SourceCardLedger,
+    config: NormalizationConfig,
+    keyring: SigningKeyring | None,
+    allow_unsigned: bool,
+) -> list[str]:
+    """Why a derived version already on disk under ``dv`` may NOT be reused
+    (empty = reuse it). A receipt is trusted only after, in this order:
+    it validates against the receipt schema; its ``derivedVersionId``,
+    pipeline / schema versions and the three input digests equal what THIS
+    run computed; its signature verifies against the keyring (no keyring
+    ⇒ ``derived-version-exists-unverifiable``, never a silent pass; no
+    signature ⇒ accepted only when the receipt says ``unsignedAllowed``
+    AND this run is itself ``allow_unsigned``); and every output file
+    re-hashes to the signed ``outputs[]`` digest. Hand-editing the receipt
+    together with an output therefore breaks the signature, not the reuse.
+    """
+    if not isinstance(existing, dict):
+        return [f"derived-version-exists-with-invalid-receipt:{dv}:not-an-object"]
+    invalid = record_issues("NormalizationRunReceipt", existing)
+    if invalid:
+        return [f"derived-version-exists-with-invalid-receipt:{dv}:{i}" for i in invalid[:10]]
+    issues: list[str] = []
+    bindings: tuple[tuple[str, str], ...] = (
+        ("derivedVersionId", dv),
+        ("pipelineVersion", PIPELINE_VERSION),
+        ("schemaVersion", NORMALIZATION_SCHEMA_VERSION),
+        ("snapshotManifestDigest", manifest.digest()),
+        ("sourceCardLedgerDigest", ledger.digest()),
+        ("configDigest", config.digest()),
+    )
+    for key, expected in bindings:
+        if existing.get(key) != expected:
+            issues.append(f"derived-version-exists-with-different-{key}:{dv}")
+    if issues:
+        return issues
+    signature = existing.get("signature")
+    if signature is None:
+        if not (allow_unsigned and existing.get("unsignedAllowed") is True):
+            issues.append(
+                f"derived-version-exists-unsigned:{dv}: an unsigned derived version is reused "
+                "only by a run that is itself allow_unsigned and only when its receipt records "
+                "unsignedAllowed"
+            )
+    else:
+        ring = keyring if keyring is not None else keyring_from_env()
+        if ring is None:
+            issues.append(
+                f"derived-version-exists-unverifiable:{dv}: no AIVO_TRAINING_RECEIPT_KEY_V<N> "
+                "keyring to verify the existing receipt signature"
+            )
+        else:
+            payload = {k: v for k, v in existing.items() if k != "signature"}
+            issues.extend(
+                f"derived-version-exists-with-invalid-signature:{dv}:{i}"
+                for i in verify_document_signature(payload, signature, ring)
+            )
+    if issues:
+        return issues
+    mismatches = provenance.verify_outputs(run_dir, existing)
+    if mismatches:
+        return [f"derived-version-exists-with-different-bytes:{dv}", *mismatches]
+    return []
 
 
 REDACTING_EXCLUSION_KINDS: tuple[str, ...] = ("personal_data", "secret_material")

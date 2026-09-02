@@ -8,8 +8,8 @@
 - **Position in the chain:** CC-24 lands approved raw bytes in a content-addressed snapshot →
   **CC-25 turns ONE snapshot into ONE derived version** (this runbook) → CC-28 releases datasets
   from derived versions (`release_dataset()`), CC-26 builds crosswalks over the reference graph.
-- **Status:** implemented and proven on synthetic fixtures (148 tests; pipeline `1.2.0`, schema
-  `1.2.0`, exclusions detector `1.2.0`, PII detector `1.1.0`, HTML parser `1.1.0`, PDF parser
+- **Status:** implemented and proven on synthetic fixtures (166 tests; pipeline `1.3.0`, schema
+  `1.2.0`, exclusions detector `1.3.0`, PII detector `1.1.0`, HTML parser `1.1.0`, PDF parser
   `1.1.0`). No real snapshot has been normalized — there is no approved raw zone yet (`HOLD`, see §10).
 - **Test dependency:** the PDF parser needs `pypdf` (`pdf-pypdf@1.0.0+pypdf<version>`). The CI
   `ml-validate` job installs `ml/requirements-dev.txt` only, so `pypdf==6.16.2` must be pinned THERE
@@ -28,7 +28,7 @@ decided, unblocked `TRAINING_CANDIDATE` reaches a training shard.
 | **Raw objects** | the snapshot root | bytes are read only if `sha256(bytes) == manifest.sha256` **and** `== card.retrievalEvidence.contentSha256` — the card must describe THESE bytes (`raw_digest_mismatch`, `card_binding_mismatch`). Size above `max_object_bytes` (64 MiB default) is refused before reading. |
 | **Source-card registry** | `ml/scripts/source_cards.py import` (offline `registry.json`) or an export of migration 0250 | card current and unambiguous for `(sourceCardId, sourceCardVersion)`; ancestors and descendants resolved through the same ledger. |
 | **Signing key** | `AIVO_TRAINING_RECEIPT_KEY_V<N>` in the environment | the run receipt is HMAC-signed with the training-receipt keyring; no key ⇒ the run is **refused** unless `--allow-unsigned` (recorded on the receipt). |
-| **Config** | `NormalizationConfig` (JSON overrides via `--config`) | unknown keys refused; the config digest is part of the derived-version id. |
+| **Config** | `NormalizationConfig` (JSON overrides via `--config`) | typed and range-checked BEFORE a derived-version id is minted (`NormalizationConfig.from_mapping`): an unknown key, a string where a number belongs (`"0.8"`), a boolean for an integer, or an out-of-range value (`dedup_threshold: 1.5`, `dedup_num_perm: 0`) is a usage refusal (exit 2, nothing written); integral JSON numbers are canonicalized for float fields (`1` → `1.0`) so the same override always digests the same. The config digest is part of the derived-version id. |
 
 Snapshot manifest shape (what CC-24 must emit per object):
 
@@ -80,11 +80,27 @@ Snapshot manifest shape (what CC-24 must emit per object):
 - `derived-version-id = "dv-" + sha256(pipelineVersion, schemaVersion, parser identities,
   detector versions, config digest, snapshot-manifest digest, source-card-ledger digest)[:32]`
   (`provenance.derived_version_id`). Same inputs ⇒ same id ⇒ the existing directory is verified and
-  **reused**; different bytes under the same id ⇒ **refused** (`derived-version-exists-with-different-bytes`).
-  A parser bump, a pypdf upgrade (the PDF parser identity carries it), a config change or a new
-  signed card decision each mint a NEW derived version next to the old one.
+  **reused**; anything else under the same id ⇒ **refused**. A parser bump, a pypdf upgrade (the
+  PDF parser identity carries it), a config change or a new signed card decision each mint a NEW
+  derived version next to the old one.
+- **Reuse is earned, never assumed** (`pipeline.verify_existing_run`). An existing
+  `<out>/<dv>/run-receipt.json` is trusted only after, in this order: it validates against the
+  receipt schema (`derived-version-exists-with-invalid-receipt`); its `derivedVersionId`,
+  `pipelineVersion`, `schemaVersion`, `snapshotManifestDigest`, `sourceCardLedgerDigest` and
+  `configDigest` equal what THIS run computed (`derived-version-exists-with-different-<field>`);
+  its signature verifies against the keyring — no keyring ⇒
+  `derived-version-exists-unverifiable`, never a silent pass, and a receipt without a signature is
+  reused only by a run that is itself `--allow-unsigned` AND whose receipt records
+  `unsignedAllowed` (`derived-version-exists-unsigned`); and finally every output re-hashes to the
+  signed `outputs[].sha256` (`derived-version-exists-with-different-bytes`). Editing an output and
+  rewriting its digest into the receipt therefore breaks the signature, not the reuse
+  (`test_reuse_verifies_the_existing_receipt_not_only_its_output_digests`,
+  `test_verify_validates_every_record_and_run_refuses_a_tampered_derived_version`).
 - Every output file's sha256 is in the receipt (`outputs[]`); `normalize_snapshot.py verify`
-  re-hashes them and verifies the signature.
+  re-hashes them, validates the receipt AND every JSONL record against the CURRENT schemas
+  (`record:<output>[<row>]:<issue>`, `record:<output>:record-count-mismatch:…`), refuses a receipt
+  written under an older `schemaVersion` (`schema-version-mismatch`) unless `--allow-old-schema`
+  (then `recordsValidated: false` is reported), and verifies the signature.
 - Every record is validated against its generated JSON Schema before it is written; the run
   refuses on the first invalid record (no partial directory is ever renamed into place — outputs
   are staged, signed, then atomically moved).
@@ -123,7 +139,8 @@ as the source states it, `null` when absent: **no code is invented, no grade is 
 | Effective classification (card chain, narrowest wins) | `reference_graph` (standards) | `reference_text` (text units) | `training` |
 |---|---|---|---|
 | `TRAINING_CANDIDATE`, decided by two authorized reviewers, unrevoked, terms in window, **no `inclusion_blockers`** (descendants located and excluded by id) | yes | yes | **yes** |
-| `TRAINING_CANDIDATE` with blockers (unlocatable ineligible descendant, unparseable card scope, pending second approval …) | yes | yes | no |
+| `TRAINING_CANDIDATE` with blockers (unlocatable ineligible **asset** descendant, unparseable or unmatched card scope, pending second approval …) | yes | yes | no |
+| any classification with an unlocatable ineligible **text** descendant (§5 `descendant_card_unlocatable`, §6) | **no** | **no** | no — the borrowed text may be any paragraph; nothing leaves quarantine until a human locates it |
 | `REFERENCE_OR_RAG_ONLY` | yes | yes | no |
 | `KT_POLICY_RESEARCH_CANDIDATE` | yes | yes (reference) | no (not generative) |
 | `EVALUATION_ONLY` | **no** — standards belong to the evaluation registry (CC-22) (`licence_decision_forbids_reference_graph`) | no — text belongs to the evaluation registry (`evaluation_only_text_withheld`) | no |
@@ -163,7 +180,7 @@ to become a node (`test_planted_defect_text_only_withholding_on_a_standard_canno
 |---|---|---|---|
 | `embedded_image` / `embedded_video` / `embedded_audio` / `embedded_object` / `logo` | parser asset references (`img`, `video`, `audio`, `source`, `iframe`, `object`, `embed`, `svg`; PDF image XObjects); text mentions of media files are `noted` | quarantined (asset record) | all |
 | `descendant_card_ineligible` | a descendant embedded-asset card (not decided `TRAINING_CANDIDATE`) whose `assetUrl` names an asset reference | quarantined | all; the descendant id goes to `excludedSourceIds` |
-| `descendant_card_unlocatable` | an ineligible descendant with no `assetUrl` match and no `thirdPartyExclusions` scope linked by `licenceIdentifier` | quarantined (object) + review queue | **training for the whole object** (fail closed) |
+| `descendant_card_unlocatable` | an ineligible descendant with no `assetUrl` match and no `thirdPartyExclusions` scope linked to it ONE-TO-ONE (§6): no matched scope carries its licence identifier, or the identifier is ambiguous (two descendants under it, or two matched scopes) | quarantined (object) + review queue | **training for the whole object** when the descendant is an `embedded_asset` card (assets never reach a text channel); **every channel for the whole object** when it is a text-level card (`page_or_item` / `document` / `collection` — the borrowed text may be any paragraph) |
 | `card_third_party_exclusion` | the card's `thirdPartyExclusions[].scope` (§6) | quarantined | all |
 | `card_exclusion_scope_unparseable` | an exclusion entry without a scope or with a scope outside the grammar | quarantined (object) + review queue | training for the whole object |
 | `card_exclusion_scope_unmatched` | a parseable scope that matches **no unit candidate and no asset** of the object (dry run over exactly the candidates the emitters build, §6) — it excluded nothing, so it cannot vouch for a descendant either | quarantined (object) + review queue | training for the whole object |
@@ -185,6 +202,16 @@ The recorded reason of a text-level answer marker is its leading run of plain wo
 (`answer-marker-in-text:Answers from:`), so no address or number from the matched text reaches
 the reason field either.
 
+Answer-key markers at this revision (exclusions `1.3.0`) also include the abbreviated forms
+`Ans:` / `Ans.` / `Key:` and a marker right after a question label (`Q2 Ans:`); `Key` needs its
+colon immediately, so `Key vocabulary:` / `Key idea:` stay lesson text. Teacher-only markers also
+include `For teachers:` / `for the teacher:` and `teacher's answer / solution / key`; a bare
+`Teacher:` is the speaker of a scripted dialogue and stays. **Known limit, stated plainly:** an
+answer list with NO marker at all (`1. four apples 2. the square`) under a neutral heading is not
+distinguishable from an ordinary numbered list by the detectors; such material is excluded only
+through an assessment heading, a table header, or a card scope (§6) — which is why the reviewer
+queue and card scopes exist.
+
 ## 6. Card scope grammar (`thirdPartyExclusions[].scope`)
 
 `all` · `page:N` · `page:N/figure:M` (the M-th asset on page N, document order) · `url:<asset url>`
@@ -195,15 +222,35 @@ Anything else is unparseable and withholds the whole object from training (§5).
 scope against exactly the unit candidates and assets it is about to build (`_scope_hit_counts`
 over `_text_targets` / `_prose_candidates` — the same enumeration the emitters consume). A scope
 with zero hits is `card_exclusion_scope_unmatched`: it excluded nothing, so it withholds the whole
-object from training and opens a review row. A descendant card is linked to a scope entry only
-when the entry's `licenceIdentifier` equals the descendant's licence identifier **and** that scope
-matched at least one candidate; otherwise the descendant must be located by `assetUrl`, and an
-ineligible descendant located by neither is `descendant_card_unlocatable` (training withheld). So
-a mis-scoped card (`page:7` on an unpaginated lesson) can never "locate" the borrowed passage and
-unblock training (`test_card_scope_that_matches_nothing_blocks_training_and_locates_no_descendant`).
-During unit construction the live scope hits are counted again; a divergence from the dry run is a
-pipeline invariant violation that refuses the run
+object from training and opens a review row. So a mis-scoped card (`page:7` on an unpaginated
+lesson) can never "locate" the borrowed passage and unblock training
+(`test_card_scope_that_matches_nothing_blocks_training_and_locates_no_descendant`). During unit
+construction the live scope hits are counted again; a divergence from the dry run is a pipeline
+invariant violation that refuses the run
 (`test_planted_defect_scope_hit_count_divergence_refuses_the_run`).
+
+**A scope vouches for ONE descendant card, one-to-one** (`exclusions.link_descendants_to_scopes`).
+An ineligible descendant card that no `assetUrl` located can be "located" by a card scope only:
+(1) when a matched entry names it explicitly (`thirdPartyExclusions[].sourceId` — honoured the
+moment CC-11's card contract carries the field; today the schema is `additionalProperties: false`,
+so this path is inert and the request is in the CC-25 report); or (2) by `licenceIdentifier`, when
+exactly ONE descendant card — eligible or not — that neither an `assetUrl` nor rule (1) located
+carries that identifier AND exactly ONE matched entry without an explicit `sourceId` carries it.
+Two descendants under one identifier (or two such entries) are ambiguous: the pipeline never
+guesses which scope is which card, every such descendant stays `descendant_card_unlocatable`
+(`ambiguous-licenceIdentifier-link:<id>:descendants:N:matched-scopes:M` in the reason), and the
+object is withheld — from training for an asset card, from every channel for a text card (§5).
+This closes the reviewer's rights-widening probe, in which one matched `section:Borrowed passage`
+scope used to vouch for two REJECTED `custom-terms` text descendants and let the second borrowed
+passage into `training/`
+(`test_one_matched_scope_cannot_vouch_for_two_descendants_sharing_its_licence`,
+`test_descendant_scope_link_is_strictly_one_to_one`). The pipeline does not merely trust the linker:
+`process_object` re-validates every link it returns (`_assert_one_to_one_scope_links`) — the link
+must name an ineligible descendant that needed locating, point at a scope that matched content of
+THIS object, and no two descendants may share one link; any violation is a pipeline invariant
+violation that refuses the whole run before anything is written, so a regressed linker can only
+narrow rights, never widen them
+(`test_planted_defect_widening_scope_linker_cannot_unblock_training`).
 
 **URL matching is exact, never a suffix.** An asset reference and a card `assetUrl` (or a `url:`
 scope) match only when their normalized forms (`scheme://host/path`, query/fragment/userinfo
@@ -273,15 +320,18 @@ before/after digests and `removedSpansDigest` are unaffected by redaction.
 ```
 python ml/scripts/normalize_snapshot.py run --snapshot-root DIR --manifest snapshot.json \
     --registry registry.json --out DIR [--now RFC3339] [--config config.json] [--allow-unsigned] [--json]
-python ml/scripts/normalize_snapshot.py verify RUN_DIR [--skip-signature] [--json]
+python ml/scripts/normalize_snapshot.py verify RUN_DIR [--skip-signature] [--allow-old-schema] [--json]
 python ml/scripts/normalize_snapshot.py diff RUN_A RUN_B [--json]
 python ml/scripts/normalize_snapshot.py schemas [--out DIR] [--check]
 ```
 
 Exit codes: `0` completed / verified / identical / schemas in sync; `1` refused (any object
-refusal), verification failed, runs differ, schema drift; `2` usage, missing registry/receipt,
-unknown config keys, card schema unavailable. `verify` without a keyring reports
-`signature:unverifiable-no-keyring` and exits 1 (fail closed) unless `--skip-signature`.
+refusal, or an existing derived version under the same id that does not verify — §2), verification
+failed, runs differ, schema drift; `2` usage, missing registry/receipt, invalid config overrides
+(unknown key, wrong type, out of range, not JSON), card schema unavailable. `verify` without a
+keyring reports `signature:unverifiable-no-keyring` and exits 1 (fail closed) unless
+`--skip-signature`; it validates every JSONL record against the current schemas and refuses an
+older `schemaVersion` unless `--allow-old-schema` (§2).
 `diff` compares two derived versions by STABLE identity (raw digest + kind + item path + offsets)
 so a content change shows as `changed`, and lists parser-version changes.
 
@@ -297,9 +347,10 @@ path, row ordinal and `th` flag (§5 table-form answer keys).
   parser's `ParserIdentity.version` for extraction changes; `parser_identities()` refuses one
   parser name at two versions. Goldens under `ml/tests/fixtures/normalize/expected/` are regenerated
   ONLY after review with `python ml/tests/fixtures/normalize/build_fixtures.py` (`--check` in tests).
-- Versions at this revision: pipeline `1.2.0`, schema `1.2.0` (`RemovedSpan.redacted`,
-  `card_exclusion_scope_unmatched`), exclusions `1.2.0`, pii `1.1.0`, html `1.1.0`, pdf-pypdf `1.1.0`
-  — each bump mints a new derived version from the same inputs.
+- Versions at this revision: pipeline `1.3.0` (one-to-one scope links, verified reuse, typed
+  config), schema `1.2.0` (`RemovedSpan.redacted`, `card_exclusion_scope_unmatched`; unchanged by
+  1.3.0 — no record shape changed), exclusions `1.3.0`, pii `1.1.0`, html `1.1.0`, pdf-pypdf
+  `1.1.0` — each bump mints a new derived version from the same inputs.
 - **HOLD — no approved raw zone.** CC-24's downloader must emit the snapshot manifest of §1 (objects
   bound to card id/version and authority edition) before any real snapshot can be normalized; the
   raw-zone gate itself is CC-11's documented HOLD.

@@ -2,21 +2,22 @@
   "command": "run",
   "counts": {
     "exactDuplicates": 0,
-    "exclusions": 21,
+    "exclusions": 25,
     "nearDuplicates": 0,
     "objects": 6,
     "objectsRefused": 0,
     "ocrHooks": 1,
-    "quarantine": 14,
+    "quarantine": 16,
     "referenceGraphEdges": 10,
     "referenceGraphNodes": 12,
     "referenceText": 35,
-    "removedSpans": 24,
+    "removedSpans": 25,
     "reviewQueue": 1,
     "training": 28,
-    "units": 46
+    "units": 48
   },
-  "derivedVersionId": "dv-d103ccfd20731b62006784b3a7b17fcb",
+  "derivedVersionId": "dv-b717d556ed46de5e404ca1dd769392b2",
+  "exitCode": 0,
   "issues": [],
   "objects": [
     {
@@ -28,18 +29,6 @@
       "rawObjectKey": "raw/2580a02542ab568b19f3a4f5e1003e7c67510fcc8c35f90b9184ae65a6dfa424",
       "trainingEligible": false,
       "units": 7
-    },
-    {
-      "classification": "TRAINING_CANDIDATE",
-      "excludedSourceIds": [
-        "fx-oer-fractions-lesson-bakery-photo"
-      ],
-      "exclusions": 16,
-      "issues": [],
-      "outcome": "normalized",
-      "rawObjectKey": "raw/302e9fa71bf85d3b64d23c5cfcf44d838e25e0f4c7d7d719be174c9fc2014aae",
-      "trainingEligible": true,
-      "units": 23
     },
     {
       "classification": "TRAINING_CANDIDATE",
@@ -60,6 +49,18 @@
       "rawObjectKey": "raw/8cbbed3c59fb90e9f521b7ff33b60f53c9adf31892cda7449e73b81ad4348798",
       "trainingEligible": true,
       "units": 7
+    },
+    {
+      "classification": "TRAINING_CANDIDATE",
+      "excludedSourceIds": [
+        "fx-oer-fractions-lesson-bakery-photo"
+      ],
+      "exclusions": 20,
+      "issues": [],
+      "outcome": "normalized",
+      "rawObjectKey": "raw/a8221da245b3c8f7b60ab9c49c5b9dd9ed3ceee9de76fcbf8359e15b83975865",
+      "trainingEligible": true,
+      "units": 25
     },
     {
       "classification": "TRAINING_CANDIDATE",
@@ -84,6 +85,6 @@
   ],
   "outcome": "completed",
   "reused": true,
-  "runDir": "<scratch>/cli-out/dv-d103ccfd20731b62006784b3a7b17fcb",
+  "runDir": "<scratch>/cli-out/dv-b717d556ed46de5e404ca1dd769392b2",
   "signed": true
 }

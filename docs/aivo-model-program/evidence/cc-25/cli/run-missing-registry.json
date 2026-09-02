@@ -1,3 +1,4 @@
 {
+  "exitCode": 2,
   "stderr": "REFUSED: registry <scratch>/nope.json does not exist"
 }

@@ -3,7 +3,8 @@
     python ml/scripts/normalize_snapshot.py run --snapshot-root DIR --manifest snapshot.json \\
         --registry registry.json --out DIR [--now RFC3339] [--config config.json] \\
         [--allow-unsigned] [--json]
-    python ml/scripts/normalize_snapshot.py verify RUN_DIR [--skip-signature] [--json]
+    python ml/scripts/normalize_snapshot.py verify RUN_DIR [--skip-signature] \\
+        [--allow-old-schema] [--json]
     python ml/scripts/normalize_snapshot.py diff RUN_A RUN_B [--json]
     python ml/scripts/normalize_snapshot.py schemas [--out DIR] [--check]
 
@@ -11,15 +12,23 @@
 every object's source card in the OFFLINE registry produced by
 `ml/scripts/source_cards.py import`, and writes ONE derived version under
 `--out/<derived-version-id>/` (content-addressed; an identical re-run is
-reused, a different-bytes collision is refused). The run receipt is signed
-with `AIVO_TRAINING_RECEIPT_KEY_V<N>` from the environment; without a key
-the run is refused unless `--allow-unsigned` (a dev posture recorded on
-the receipt). Nothing here fetches from the network.
+reused ONLY after the existing receipt validates, binds to the same inputs
+and versions, its signature verifies and every output re-hashes — a
+tampered or unverifiable derived version is refused). The run receipt is
+signed with `AIVO_TRAINING_RECEIPT_KEY_V<N>` from the environment; without
+a key the run is refused unless `--allow-unsigned` (a dev posture recorded
+on the receipt). Nothing here fetches from the network.
+
+`verify` re-hashes every output against the receipt, validates the receipt
+AND every JSONL record against the CURRENT schemas (a receipt written under
+an older `schemaVersion` fails with `schema-version-mismatch` unless
+`--allow-old-schema`, which skips record validation and says so), checks
+the signature, and reports any refused object.
 
 Exit codes: 0 = completed / verified / identical / schemas in sync;
 1 = refused (any object refusal makes the run `refused`), verification
-failed, runs differ, or schema drift; 2 = usage, missing inputs, or the
-card schema / registry unavailable.
+failed, runs differ, or schema drift; 2 = usage, missing inputs, invalid
+config overrides, or the card schema / registry unavailable.
 """
 
 from __future__ import annotations
@@ -44,7 +53,11 @@ from aivo_ml.corpus.normalize.pipeline import (  # noqa: E402
     SnapshotManifestInvalid,
     normalize_snapshot,
 )
-from aivo_ml.corpus.normalize.provenance import diff_runs, verify_outputs  # noqa: E402
+from aivo_ml.corpus.normalize.provenance import (  # noqa: E402
+    diff_runs,
+    verify_output_records,
+    verify_outputs,
+)
 from aivo_ml.corpus.source_cards import (  # noqa: E402
     SchemaUnsupported,
     SourceCardLedger,
@@ -66,16 +79,16 @@ def _emit(payload: dict[str, Any], as_json: bool, lines: list[str]) -> None:
 
 
 def _load_config(path: str | None) -> NormalizationConfig:
+    """Typed and range-checked (``NormalizationConfig.from_mapping``): an
+    unknown key, a string where a number belongs or an out-of-range value
+    is a usage refusal (exit 2) before any derived-version id is minted."""
     if path is None:
         return NormalizationConfig()
-    raw = json.loads(Path(path).read_text(encoding="utf-8"))
-    if not isinstance(raw, dict):
-        raise ValueError("config must be a JSON object")
-    known = set(NormalizationConfig.__dataclass_fields__)
-    unknown = set(raw) - known
-    if unknown:
-        raise ValueError(f"config:unknown-keys:{sorted(unknown)}")
-    return NormalizationConfig(**raw)
+    try:
+        raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        raise ValueError(f"config:invalid-json:{exc.msg}") from None
+    return NormalizationConfig.from_mapping(raw)
 
 
 def cmd_run(args: argparse.Namespace) -> int:
@@ -165,9 +178,27 @@ def cmd_verify(args: argparse.Namespace) -> int:
     if not receipt_path.exists():
         print(f"REFUSED: {receipt_path} does not exist", file=sys.stderr)
         return 2
-    receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    try:
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        print(f"REFUSED: {receipt_path} is not valid JSON: {exc.msg}", file=sys.stderr)
+        return 2
+    if not isinstance(receipt, dict):
+        print(f"REFUSED: {receipt_path} is not a JSON object", file=sys.stderr)
+        return 2
     issues = [f"output:{i}" for i in verify_outputs(run_dir, receipt)]
     issues.extend(f"receipt:{i}" for i in schemas.record_issues("NormalizationRunReceipt", receipt))
+    receipt_schema = receipt.get("schemaVersion")
+    records_validated = receipt_schema == schemas.NORMALIZATION_SCHEMA_VERSION
+    if not records_validated and not args.allow_old_schema:
+        issues.append(
+            f"schema-version-mismatch:receipt:{receipt_schema}:current:"
+            f"{schemas.NORMALIZATION_SCHEMA_VERSION} (an older derived version; pass "
+            "--allow-old-schema to accept it without record validation, or re-run the "
+            "pipeline to mint a current one)"
+        )
+    if records_validated:
+        issues.extend(f"record:{i}" for i in verify_output_records(run_dir, receipt))
     signature = receipt.get("signature")
     if signature is None:
         if not receipt.get("unsignedAllowed"):
@@ -191,6 +222,8 @@ def cmd_verify(args: argparse.Namespace) -> int:
         "runDir": str(run_dir),
         "derivedVersionId": receipt.get("derivedVersionId"),
         "outcome": receipt.get("outcome"),
+        "schemaVersion": receipt_schema,
+        "recordsValidated": records_validated,
         "issues": issues,
         "verified": not issues,
     }
@@ -261,7 +294,11 @@ def main(argv: list[str] | None = None) -> int:
     r.add_argument("--registry", required=True, help="offline source-card registry JSON")
     r.add_argument("--out", required=True, help="derived-zone root")
     r.add_argument("--now", help="RFC3339 instant for date-sensitive rights checks")
-    r.add_argument("--config", help="NormalizationConfig overrides (JSON object)")
+    r.add_argument(
+        "--config",
+        help="NormalizationConfig overrides (JSON object; typed and range-checked, exit 2 "
+        "on an unknown key or a wrong type)",
+    )
     r.add_argument(
         "--allow-unsigned",
         action="store_true",
@@ -269,9 +306,19 @@ def main(argv: list[str] | None = None) -> int:
     )
     r.set_defaults(func=cmd_run)
 
-    v = sub.add_parser("verify", help="re-hash a derived version against its receipt")
+    v = sub.add_parser(
+        "verify",
+        help="re-hash a derived version against its receipt, validate every record, "
+        "verify the signature",
+    )
     v.add_argument("run_dir")
     v.add_argument("--skip-signature", action="store_true")
+    v.add_argument(
+        "--allow-old-schema",
+        action="store_true",
+        help="accept a receipt written under an older schemaVersion (record validation is "
+        "then skipped and reported as recordsValidated: false)",
+    )
     v.set_defaults(func=cmd_verify)
 
     d = sub.add_parser("diff", help="reproducible diff between two derived versions")

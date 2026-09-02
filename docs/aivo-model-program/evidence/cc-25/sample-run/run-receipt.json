@@ -4,22 +4,22 @@
   "configDigest": "sha256:eb4b7706c83d7efcd8bd39d6ea5f0b1bb9f0c690c267df1c68e502a399562498",
   "counts": {
     "exactDuplicates": 0,
-    "exclusions": 21,
+    "exclusions": 25,
     "nearDuplicates": 0,
     "objects": 6,
     "objectsRefused": 0,
     "ocrHooks": 1,
-    "quarantine": 14,
+    "quarantine": 16,
     "referenceGraphEdges": 10,
     "referenceGraphNodes": 12,
     "referenceText": 35,
-    "removedSpans": 24,
+    "removedSpans": 25,
     "reviewQueue": 1,
     "training": 28,
-    "units": 46
+    "units": 48
   },
   "dedupReportDigest": "sha256:105a07c85c39dcc1b7dc3a76846ef01e3cae64adfbdd25b99781445b70914898",
-  "derivedVersionId": "dv-d103ccfd20731b62006784b3a7b17fcb",
+  "derivedVersionId": "dv-b717d556ed46de5e404ca1dd769392b2",
   "detectorVersions": [
     {
       "name": "boilerplate",
@@ -27,11 +27,11 @@
     },
     {
       "name": "exclusions",
-      "version": "1.1.0"
+      "version": "1.3.0"
     },
     {
       "name": "pii",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "name": "near-dedup-minhash",
@@ -93,40 +93,6 @@
       "sourceCardVersion": "2025-01-01",
       "trainingEligible": false,
       "units": 7
-    },
-    {
-      "authorityId": "fx-oer-collective",
-      "authorityVersion": "2026-01",
-      "classification": "TRAINING_CANDIDATE",
-      "documentAfterSha256": "0d8a8918d68516e489e3b2e7b54ed2c5c159c84cc2174ccd483c733137d7911c",
-      "documentBeforeSha256": "1b186ed2c42fda6e0693c9569b93d90657f38eff62748a709919e12cee85459a",
-      "excludedSourceIds": [
-        "fx-oer-fractions-lesson-bakery-photo"
-      ],
-      "exclusions": 16,
-      "issues": [],
-      "language": {
-        "confidence": 0.4024,
-        "declared": "en",
-        "detected": "en",
-        "method": "unicode-script+stopword-tables/1.0.0",
-        "mismatch": false,
-        "script": "Latn"
-      },
-      "mediaType": "text/html",
-      "outcome": "normalized",
-      "parser": {
-        "name": "html",
-        "version": "1.0.0"
-      },
-      "rawObjectKey": "raw/302e9fa71bf85d3b64d23c5cfcf44d838e25e0f4c7d7d719be174c9fc2014aae",
-      "rawObjectSha256": "302e9fa71bf85d3b64d23c5cfcf44d838e25e0f4c7d7d719be174c9fc2014aae",
-      "registryState": "decided",
-      "removedSpans": 4,
-      "sourceCardId": "fx-oer-fractions-lesson",
-      "sourceCardVersion": "2026-01",
-      "trainingEligible": true,
-      "units": 23
     },
     {
       "authorityId": "fx-pd-archive",
@@ -194,6 +160,40 @@
     },
     {
       "authorityId": "fx-oer-collective",
+      "authorityVersion": "2026-01",
+      "classification": "TRAINING_CANDIDATE",
+      "documentAfterSha256": "812450c9c649be569cdd4515e098d3cd7fde839e1264ef75399523d7c2e6423c",
+      "documentBeforeSha256": "470d80e567b22e2c5cad7968a6839151b7979b510e0cbb2f92e415d9edb46b37",
+      "excludedSourceIds": [
+        "fx-oer-fractions-lesson-bakery-photo"
+      ],
+      "exclusions": 20,
+      "issues": [],
+      "language": {
+        "confidence": 0.3951,
+        "declared": "en",
+        "detected": "en",
+        "method": "unicode-script+stopword-tables/1.0.0",
+        "mismatch": false,
+        "script": "Latn"
+      },
+      "mediaType": "text/html",
+      "outcome": "normalized",
+      "parser": {
+        "name": "html",
+        "version": "1.1.0"
+      },
+      "rawObjectKey": "raw/a8221da245b3c8f7b60ab9c49c5b9dd9ed3ceee9de76fcbf8359e15b83975865",
+      "rawObjectSha256": "a8221da245b3c8f7b60ab9c49c5b9dd9ed3ceee9de76fcbf8359e15b83975865",
+      "registryState": "decided",
+      "removedSpans": 5,
+      "sourceCardId": "fx-oer-fractions-lesson",
+      "sourceCardVersion": "2026-01",
+      "trainingEligible": true,
+      "units": 25
+    },
+    {
+      "authorityId": "fx-oer-collective",
       "authorityVersion": "2024-09-01",
       "classification": "TRAINING_CANDIDATE",
       "documentAfterSha256": "2cf0c71da073a7a601e463a333b8e7584040dc4d4f741a6dc515bef624220de2",
@@ -245,7 +245,7 @@
       "outcome": "normalized",
       "parser": {
         "name": "pdf-pypdf",
-        "version": "1.0.0+pypdf6.16.2"
+        "version": "1.1.0+pypdf6.16.2"
       },
       "rawObjectKey": "raw/f8d0748e139782f07e69206a80d0270ca67f324e52fd10eaaab9f1683913914e",
       "rawObjectSha256": "f8d0748e139782f07e69206a80d0270ca67f324e52fd10eaaab9f1683913914e",
@@ -263,49 +263,49 @@
       "name": "training",
       "path": "training/units.jsonl",
       "records": 28,
-      "sha256": "d5b10698d8512e0a2b30e7e4c9ec075b1000aa5a2f1888788249299045e542f9"
+      "sha256": "3e107ef5a14de60dc04e83283ef7f0f9a43dedd3ba302518e12cf561ee46f9f1"
     },
     {
       "name": "reference_text",
       "path": "reference/text/units.jsonl",
       "records": 35,
-      "sha256": "e9e04c9ade348d658adc512dfea3cd7a715f5bb446220ea93fb3859dc1d449dc"
+      "sha256": "43d4688a9c179a32ea953aa88ec06eaee84a0426ca0d953cd05631f74394d921"
     },
     {
       "name": "reference_graph_nodes",
       "path": "reference/graph/nodes.jsonl",
       "records": 12,
-      "sha256": "22176ee5902800eac41c88e694211d8d054b9042d408be8e399239a95623c061"
+      "sha256": "f0dc4f8e63af181b4d7b5762cd69af9d336e9ced264c57515482b50801185347"
     },
     {
       "name": "reference_graph_edges",
       "path": "reference/graph/edges.jsonl",
       "records": 10,
-      "sha256": "a47555cdd7175098f2e39b1aedcbeaa8c56e76e2aff985240d838e59fe2a5571"
+      "sha256": "2f45ca64c3455c2726fafc8006b1962ab35a8aeda97df32ac5dc5cc7cd951c34"
     },
     {
       "name": "quarantine",
       "path": "quarantine/units.jsonl",
-      "records": 14,
-      "sha256": "ff6937c6d1f17089ca992304d00e8e5c0978a4123b28e1901c5f46fcb1f13d31"
+      "records": 16,
+      "sha256": "a5d72a7c4f38b4cd9f2f5df2bc170f114c4ff9b8b3629fc62dfdc5e3360dcfd1"
     },
     {
       "name": "exclusions",
       "path": "ledgers/exclusions.jsonl",
-      "records": 21,
-      "sha256": "aa9243302abdeb0e937fd22d0fda732a0249e1e0dd14bb1bdf15e924c30bc5a5"
+      "records": 25,
+      "sha256": "0134523c6772453930ec92ca2e672e42f9078b000012444138a11cbb6bc62f1e"
     },
     {
       "name": "removed_spans",
       "path": "ledgers/removed-spans.jsonl",
-      "records": 24,
-      "sha256": "12a23df9a0c8c3cec2bc4ee539fdfbb4fa650f8edceb6b5809f681f9e11cba5b"
+      "records": 25,
+      "sha256": "697dcf2ad8324e09bdd002bd28a20ef6d1776711855c323a36bac598e1cb25c8"
     },
     {
       "name": "review_queue",
       "path": "ledgers/review-queue.jsonl",
       "records": 1,
-      "sha256": "82e3b1209ce44a96667d37febe27f7b324fa00f5c5b999bd0ed72c470ee0265a"
+      "sha256": "b2c1f20dda8900bf7b9c6c368f64d6d02d4a7d82b273729a2e72ff6a16e11cbf"
     },
     {
       "name": "ocr_hooks",
@@ -317,7 +317,7 @@
       "name": "embedded_assets",
       "path": "ledgers/embedded-assets.jsonl",
       "records": 3,
-      "sha256": "16df558098b9a7f4d5b184778460bc84d3793dbf91655efe7f640a6ec5c5948e"
+      "sha256": "fe445553908c865b6232b9d3c6d18a3ce11430c394166f54583ebf98943c440f"
     },
     {
       "name": "dedup_report",
@@ -329,13 +329,13 @@
       "name": "pii_report",
       "path": "ledgers/pii-report.json",
       "records": 1,
-      "sha256": "1ca220f01dcd47be9ad32ce12b853e63a52601795cb6a08bdfe109228516fc37"
+      "sha256": "d0fa3499b3db6bc9d04905f5663b15c792c385f1aa9f40172a489dbb0eb3a8c9"
     },
     {
       "name": "quality_report",
       "path": "ledgers/quality-report.json",
       "records": 1,
-      "sha256": "504efc3f791c47dcebf1a0e152ae169b15dcfbadd1cdafd8b9230ea728a675f0"
+      "sha256": "34da9345df83ba7ea73a973ffe3e6a7af5309c5fdbbddf16027f483cdef75d32"
     }
   ],
   "parserVersions": [
@@ -345,7 +345,7 @@
     },
     {
       "name": "html",
-      "version": "1.0.0"
+      "version": "1.1.0"
     },
     {
       "name": "json-standards",
@@ -353,7 +353,7 @@
     },
     {
       "name": "pdf-pypdf",
-      "version": "1.0.0+pypdf6.16.2"
+      "version": "1.1.0+pypdf6.16.2"
     },
     {
       "name": "text",
@@ -364,20 +364,20 @@
       "version": "1.0.0"
     }
   ],
-  "pipelineVersion": "1.1.0",
+  "pipelineVersion": "1.3.0",
   "receiptVersion": "1.0.0",
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.2.0",
   "signature": {
     "alg": "hmac-sha256",
     "keyVersion": 1,
-    "payloadSha256": "sha256:24e682d62a36db7dd7cf0a45abbc6589cf894964b3ff73e5b9005809a53afea0",
-    "signature": "d92518d809939b6e709468c0ab0c22d9ffe3fff406401a13f0c6b593c1fef700",
+    "payloadSha256": "sha256:cbde19d04ae388d8f23b1fd89ffa26fb2fa9602fbd886077cddeae27e80be05c",
+    "signature": "7ae6fc44595649d30cafe9ce859efce10bab72eb062b66f5ba06785e95325596",
     "signedAt": "2026-09-01T00:00:00Z",
     "signer": "ml/scripts/normalize_snapshot.py"
   },
   "snapshotId": "snap-fixture-001",
-  "snapshotManifestDigest": "sha256:b5251a347ad11d64f58bfa7c842d240806290e314d22c6c734783fc89b95dd9a",
-  "sourceCardLedgerDigest": "sha256:90b2f9d0a6f326f676d78ef52865fa3b0897ffba63ea71e9324dfde6961d2909",
+  "snapshotManifestDigest": "sha256:71b167d417cc3ec7ee33130c22fc944c76cc9fcb7f77376aabc80fae4ffffc5b",
+  "sourceCardLedgerDigest": "sha256:0d898fc07f03ff86c3294e00a1f05131dcf91b2fd1e3ed19bdfcf2024950df3b",
   "startedAt": "2026-09-01T00:00:00Z",
   "unsignedAllowed": false
 }

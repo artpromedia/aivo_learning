@@ -52,7 +52,13 @@ NORMALIZATION_SCHEMA_VERSION = "1.2.0"
 #: standards (label and notes scanned too); a card scope that matches no
 #: unit or asset blocks training and locates no descendant; table-form
 #: answer keys; nested blockquote passages.
-PIPELINE_VERSION = "1.2.0"
+#: 1.3.0 — a descendant card is linked to a card scope only one-to-one
+#: (never "every descendant sharing the scope's licence identifier"); an
+#: existing derived version is reused only after its receipt validates,
+#: binds to the same inputs and versions, carries a verifiable signature
+#: (or was written unsigned under the same explicit posture) and its
+#: outputs re-hash; config overrides are typed and range-checked.
+PIPELINE_VERSION = "1.3.0"
 
 # ── Closed vocabularies ──────────────────────────────────────────────
 

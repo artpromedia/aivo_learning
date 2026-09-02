@@ -28,7 +28,15 @@ from pathlib import Path
 from typing import Any
 
 from .parsers.base import ParsedBlock, ParsedDocument
-from .schemas import Detector, Locator, ParserIdentity, canonical_json, digest_of
+from .schemas import (
+    Detector,
+    Locator,
+    ParserIdentity,
+    canonical_json,
+    digest_of,
+    record_issues,
+    unit_schema_name,
+)
 
 BLOCK_SEPARATOR = "\n\n"
 
@@ -138,6 +146,64 @@ def verify_outputs(run_dir: Path, receipt: dict[str, Any]) -> list[str]:
         actual = file_sha256(target)
         if actual != output["sha256"]:
             issues.append(f"{output['name']}:digest-mismatch")
+    return issues
+
+
+#: The record schema behind each non-unit JSONL output; unit channels
+#: (training, reference_text, quarantine, embedded_assets) carry an
+#: envelope and are validated per row through ``unit_schema_name``.
+OUTPUT_RECORD_SCHEMAS: dict[str, str] = {
+    "reference_graph_nodes": "ReferenceGraphNode",
+    "reference_graph_edges": "ReferenceGraphEdge",
+    "exclusions": "ExclusionRecord",
+    "removed_spans": "RemovedSpan",
+    "review_queue": "ReviewQueueRecord",
+    "ocr_hooks": "OcrHookRecord",
+}
+
+
+def verify_output_records(
+    run_dir: Path, receipt: dict[str, Any], max_issues_per_output: int = 20
+) -> list[str]:
+    """Every row of every JSONL output must parse, validate against the
+    CURRENT schema of its kind and add up to the receipt's record count —
+    so a stale or hand-edited derived version cannot pass ``verify`` on an
+    intact receipt alone. Issues are ``<output>[<row>]:<schema issue>``
+    (capped per output) or ``<output>:record-count-mismatch:…``."""
+    issues: list[str] = []
+    for output in receipt.get("outputs", []):
+        name, rel = str(output.get("name")), str(output.get("path", ""))
+        target = run_dir / rel
+        if not rel.endswith(".jsonl") or not target.exists():
+            continue  # reports are unschema'd; a missing file is verify_outputs' finding
+        found: list[str] = []
+        rows = 0
+        for line_no, line in enumerate(target.read_text(encoding="utf-8").splitlines()):
+            if not line.strip():
+                continue
+            rows += 1
+            try:
+                row = json.loads(line)
+            except json.JSONDecodeError as exc:
+                found.append(f"{name}[{line_no}]:invalid-json:{exc.msg}")
+                continue
+            if not isinstance(row, dict):
+                found.append(f"{name}[{line_no}]:not-an-object")
+                continue
+            schema = OUTPUT_RECORD_SCHEMAS.get(name)
+            if schema is None:
+                try:
+                    schema = unit_schema_name(row)
+                except ValueError as exc:
+                    found.append(f"{name}[{line_no}]:{exc}")
+                    continue
+            found.extend(f"{name}[{line_no}]:{i}" for i in record_issues(schema, row))
+        expected = output.get("records")
+        if isinstance(expected, int) and expected != rows:
+            found.append(f"{name}:record-count-mismatch:receipt:{expected}:actual:{rows}")
+        if len(found) > max_issues_per_output:
+            found = [*found[:max_issues_per_output], f"{name}:…{len(found)} issues in total"]
+        issues.extend(found)
     return issues
 
 

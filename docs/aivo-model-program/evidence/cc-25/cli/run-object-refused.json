@@ -16,9 +16,10 @@
     "training": 14,
     "units": 23
   },
-  "derivedVersionId": "dv-71cffb7c9f2322509e4dcc9f0491dd6a",
+  "derivedVersionId": "dv-905e4d87526cdf8a29511d05434aee44",
+  "exitCode": 1,
   "issues": [
-    "object-refused:raw/302e9fa71bf85d3b64d23c5cfcf44d838e25e0f4c7d7d719be174c9fc2014aae:raw-digest-mismatch:expected:1111111111111111…:actual:302e9fa71bf85d3b…"
+    "object-refused:raw/a8221da245b3c8f7b60ab9c49c5b9dd9ed3ceee9de76fcbf8359e15b83975865:raw-digest-mismatch:expected:1111111111111111…:actual:a8221da245b3c8f7…"
   ],
   "objects": [
     {
@@ -26,10 +27,10 @@
       "excludedSourceIds": [],
       "exclusions": 0,
       "issues": [
-        "raw-digest-mismatch:expected:1111111111111111…:actual:302e9fa71bf85d3b…"
+        "raw-digest-mismatch:expected:1111111111111111…:actual:a8221da245b3c8f7…"
       ],
       "outcome": "refused",
-      "rawObjectKey": "raw/302e9fa71bf85d3b64d23c5cfcf44d838e25e0f4c7d7d719be174c9fc2014aae",
+      "rawObjectKey": "raw/a8221da245b3c8f7b60ab9c49c5b9dd9ed3ceee9de76fcbf8359e15b83975865",
       "trainingEligible": false,
       "units": 0
     },
@@ -86,6 +87,6 @@
   ],
   "outcome": "refused",
   "reused": false,
-  "runDir": "<scratch>/refused-out/dv-71cffb7c9f2322509e4dcc9f0491dd6a",
+  "runDir": "<scratch>/refused-out/dv-905e4d87526cdf8a29511d05434aee44",
   "signed": true
 }

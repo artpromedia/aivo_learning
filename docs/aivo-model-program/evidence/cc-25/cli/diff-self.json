@@ -4,7 +4,7 @@
       "added": [],
       "changed": [],
       "removed": [],
-      "unchanged": 14
+      "unchanged": 16
     },
     "reference_graph_nodes": {
       "added": [],
@@ -26,54 +26,55 @@
     }
   },
   "command": "diff",
+  "exitCode": 0,
   "identical": true,
   "parserVersionChanges": [],
   "runA": {
     "counts": {
       "exactDuplicates": 0,
-      "exclusions": 21,
+      "exclusions": 25,
       "nearDuplicates": 0,
       "objects": 6,
       "objectsRefused": 0,
       "ocrHooks": 1,
-      "quarantine": 14,
+      "quarantine": 16,
       "referenceGraphEdges": 10,
       "referenceGraphNodes": 12,
       "referenceText": 35,
-      "removedSpans": 24,
+      "removedSpans": 25,
       "reviewQueue": 1,
       "training": 28,
-      "units": 46
+      "units": 48
     },
-    "derivedVersionId": "dv-d103ccfd20731b62006784b3a7b17fcb",
+    "derivedVersionId": "dv-b717d556ed46de5e404ca1dd769392b2",
     "outcome": "completed",
-    "pipelineVersion": "1.1.0",
-    "schemaVersion": "1.1.0",
-    "snapshotManifestDigest": "sha256:b5251a347ad11d64f58bfa7c842d240806290e314d22c6c734783fc89b95dd9a",
-    "sourceCardLedgerDigest": "sha256:90b2f9d0a6f326f676d78ef52865fa3b0897ffba63ea71e9324dfde6961d2909"
+    "pipelineVersion": "1.3.0",
+    "schemaVersion": "1.2.0",
+    "snapshotManifestDigest": "sha256:71b167d417cc3ec7ee33130c22fc944c76cc9fcb7f77376aabc80fae4ffffc5b",
+    "sourceCardLedgerDigest": "sha256:0d898fc07f03ff86c3294e00a1f05131dcf91b2fd1e3ed19bdfcf2024950df3b"
   },
   "runB": {
     "counts": {
       "exactDuplicates": 0,
-      "exclusions": 21,
+      "exclusions": 25,
       "nearDuplicates": 0,
       "objects": 6,
       "objectsRefused": 0,
       "ocrHooks": 1,
-      "quarantine": 14,
+      "quarantine": 16,
       "referenceGraphEdges": 10,
       "referenceGraphNodes": 12,
       "referenceText": 35,
-      "removedSpans": 24,
+      "removedSpans": 25,
       "reviewQueue": 1,
       "training": 28,
-      "units": 46
+      "units": 48
     },
-    "derivedVersionId": "dv-d103ccfd20731b62006784b3a7b17fcb",
+    "derivedVersionId": "dv-b717d556ed46de5e404ca1dd769392b2",
     "outcome": "completed",
-    "pipelineVersion": "1.1.0",
-    "schemaVersion": "1.1.0",
-    "snapshotManifestDigest": "sha256:b5251a347ad11d64f58bfa7c842d240806290e314d22c6c734783fc89b95dd9a",
-    "sourceCardLedgerDigest": "sha256:90b2f9d0a6f326f676d78ef52865fa3b0897ffba63ea71e9324dfde6961d2909"
+    "pipelineVersion": "1.3.0",
+    "schemaVersion": "1.2.0",
+    "snapshotManifestDigest": "sha256:71b167d417cc3ec7ee33130c22fc944c76cc9fcb7f77376aabc80fae4ffffc5b",
+    "sourceCardLedgerDigest": "sha256:0d898fc07f03ff86c3294e00a1f05131dcf91b2fd1e3ed19bdfcf2024950df3b"
   }
 }

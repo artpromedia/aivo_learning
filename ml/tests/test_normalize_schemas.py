@@ -190,4 +190,4 @@ def test_removed_span_carries_the_redaction_flag_and_new_kinds_are_registered():
     assert {"removedText", "removedSha256", "charStart", "charEnd", "itemPath"} <= set(props)
     assert "card_exclusion_scope_unmatched" in EXCLUSION_KINDS
     assert "card_exclusion_scope_unmatched" in schemas.REVIEW_KINDS
-    assert NORMALIZATION_SCHEMA_VERSION == "1.2.0" and schemas.PIPELINE_VERSION == "1.2.0"
+    assert NORMALIZATION_SCHEMA_VERSION == "1.2.0" and schemas.PIPELINE_VERSION == "1.3.0"

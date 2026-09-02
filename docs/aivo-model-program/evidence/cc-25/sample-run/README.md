@@ -6,11 +6,11 @@ test signing key from `ml/tests/fixtures/normalize/testkit.py` (NOT a production
 in `ledgers/exclusions.jsonl` are masked. The derived-version id differs per regeneration because the
 source-card ledger digest includes freshly signed decision events (uuid event ids).
 
-derivedVersionId: `dv-d103ccfd20731b62006784b3a7b17fcb` · pipeline 1.1.0 · schema 1.1.0 · outcome `completed`
+derivedVersionId: `dv-b717d556ed46de5e404ca1dd769392b2` · pipeline 1.3.0 · schema 1.2.0 · outcome `completed`
 
-Counts: exactDuplicates 0, exclusions 21, nearDuplicates 0, objects 6, objectsRefused 0, ocrHooks 1, quarantine 14, referenceGraphEdges 10, referenceGraphNodes 12, referenceText 35, removedSpans 24, reviewQueue 1, training 28, units 46
+Counts: exactDuplicates 0, exclusions 25, nearDuplicates 0, objects 6, objectsRefused 0, ocrHooks 1, quarantine 16, referenceGraphEdges 10, referenceGraphNodes 12, referenceText 35, removedSpans 25, reviewQueue 1, training 28, units 48
 
-Review-fix pass (this regeneration): answer lists / solutions / marking schemes / a late `Teacher only:` marker
-under neutral headings and the sentence-form answer of `Q3.` in `fractions-lesson.html` are now withheld
-(see `ledgers/exclusions.jsonl`, kind `assessment_or_answer_key` / `teacher_only`); HOLD/REJECTED/EVALUATION_ONLY
-sources reach no graph node (`licence_decision_forbids_reference_graph`).
+Regenerated from the FINAL code of the second review-fix pass (pipeline 1.3.0, exclusions 1.3.0): one-to-one
+descendant scope links, verified reuse of existing derived versions, typed config overrides, abbreviated
+answer-key markers (`Ans:` / `Ans.` / `Key:`) and `For teachers:` / `teacher's answer` markers. `normalize_snapshot.py verify`
+on this directory validates every record against the committed schemas (`cli/verify-signed.json`).

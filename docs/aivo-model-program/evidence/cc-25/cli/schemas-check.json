@@ -1,5 +1,6 @@
 {
   "check": true,
   "command": "schemas",
-  "drift": []
+  "drift": [],
+  "exitCode": 0
 }

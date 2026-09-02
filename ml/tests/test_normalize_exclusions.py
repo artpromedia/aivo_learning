@@ -8,9 +8,11 @@ import pytest
 from aivo_ml.corpus.normalize import exclusions, pii
 from aivo_ml.corpus.normalize.exclusions import (
     Scope,
+    ScopeEntry,
     asset_matches_card,
     licence_family,
     licence_markers,
+    link_descendants_to_scopes,
     marker_compatible,
     parse_scope,
     same_reference,
@@ -167,6 +169,13 @@ def test_answer_key_split():
     # an all-answer block yields an empty stem (the pipeline quarantines it whole)
     assert split_answer_key("Answers: 1. four 2. the square")[0] == ""
     assert split_answer_key("1. The answer is five.")[0] == "1."
+    # the abbreviated markers split too — after a sentence or a question label
+    text = "Q1. Three apples and one more apple. How many apples are there? Ans: four apples."
+    stem, answer, at = split_answer_key(text)
+    assert stem.endswith("are there?") and answer == "Ans: four apples." and text[at:] == answer
+    assert split_answer_key("Q2 Ans: the square") == ("Q2", "Ans: the square", 3)
+    assert split_answer_key("Q3. Which is longer? Key: (b)")[1] == "Key: (b)"
+    assert split_answer_key("Q4. Halve eight. Ans. four")[1] == "Ans. four"
 
 
 @pytest.mark.parametrize(
@@ -182,6 +191,12 @@ def test_answer_key_split():
         "Correct answers are (a) and (c); the others show unequal parts.",
         "Look at the strip again. Answer: one half of the strip is shaded.",
         "Model answer: the parts must be equal for the shaded part to be a half.",
+        # the reviewer's abbreviated shapes
+        "Ans: four apples. Q2 Ans: the square.",
+        "Key: 1 (b), 2 (a), 3 (d).",
+        "Ans. four apples, the square, five pens.",
+        "Q1. Three apples and one more apple. How many? Q2 Ans: the square.",
+        "Q12 Key: the square.",
     ],
 )
 def test_answer_keys_are_detected_in_the_text_not_only_in_headings(text: str):
@@ -198,6 +213,12 @@ def test_answer_keys_are_detected_in_the_text_not_only_in_headings(text: str):
         "Pupils may say the answer is two; ask them to check by folding the strip again.",
         "Answers to the practice questions are discussed together at the end of the lesson.",
         "Each solution of the equation names a fraction of the whole strip.",
+        # ``Key`` without its colon, sentence-internal colons, a scripted dialogue
+        "Key vocabulary: half, quarter, whole, equal parts.",
+        "The key idea: equal parts make a half, unequal parts do not.",
+        "Plans: fold the strip once, then cut it along the fold.",
+        "Teacher: What is half of four? Pupil: two. Teacher: Show me with the counters.",
+        "Il a dix ans. Elle a huit ans et demi.",
     ],
 )
 def test_answer_words_in_ordinary_prose_are_not_answer_keys(text: str):
@@ -231,6 +252,110 @@ def test_teacher_only_markers_are_found_anywhere_in_the_text():
     assert [f.kind for f in text_findings(tail, None, (), False, "CC-BY-4.0", "x")] == [
         "teacher_only"
     ]
+    # the reviewer's shapes: a ``For teachers:`` prefix and a teacher's answer / solution / key
+    for text, marker in (
+        (
+            "For teachers: pupils who still count from one each time need the ten frame.",
+            "For teachers:",
+        ),
+        ("Teacher's answer: the square has four equal sides.", "Teacher's answer"),
+        ("Teacher’s solution: count on from three to reach four.", "Teacher’s solution"),  # noqa: RUF001
+        ("Teachers' key is on the back page of this booklet.", "Teachers' key"),
+        ("for the teacher: allow ten minutes for the folding task.", "for the teacher:"),
+    ):
+        found = text_findings(text, None, ("Practice",), False, "CC-BY-4.0", "does_not_apply")
+        assert [(f.kind, f.reason) for f in found] == [
+            ("teacher_only", f"teacher-only-marker:{marker}")
+        ], text
+    # a bare ``Teacher:`` names the speaker of a scripted dialogue — instructional text
+    assert (
+        text_findings(
+            "Teacher: What is half of four? Pupil: two.",
+            None,
+            (),
+            False,
+            "CC-BY-4.0",
+            "does_not_apply",
+        )
+        == []
+    )
+
+
+def _descendant(sid: str, licence: str | None) -> dict:
+    card: dict = {"sourceId": sid, "version": "2026-01", "level": "page_or_item"}
+    if licence:
+        card["licence"] = {"identifier": licence}
+    return card
+
+
+def test_descendant_scope_link_is_strictly_one_to_one():
+    """One matched card scope vouches for ONE descendant card — never for
+    every card that merely shares its licence identifier (the reviewer's
+    rights-widening probe). Ambiguity is recorded, not resolved."""
+    rhyme, song = _descendant("fx-rhyme", "custom-terms"), _descendant("fx-song", "custom-terms")
+    one = ScopeEntry(0, "section:Borrowed passage", "custom-terms", None, True)
+    # 1:1 — exactly one descendant and one matched scope under the identifier
+    assert link_descendants_to_scopes([rhyme], ["fx-rhyme"], set(), [one]) == (
+        {"fx-rhyme": "scope-link:licenceIdentifier:section:Borrowed passage"},
+        {},
+    )
+    # two descendants share the identifier → neither is vouched for
+    assert link_descendants_to_scopes([rhyme, song], ["fx-rhyme", "fx-song"], set(), [one]) == (
+        {},
+        {
+            "fx-rhyme": "ambiguous-licenceIdentifier-link:custom-terms:descendants:2:matched-scopes:1",
+            "fx-song": "ambiguous-licenceIdentifier-link:custom-terms:descendants:2:matched-scopes:1",
+        },
+    )
+    # an ELIGIBLE sibling under the same identifier (not needing location,
+    # not located by assetUrl) still makes the link ambiguous — fail closed
+    located, unlocatable = link_descendants_to_scopes([rhyme, song], ["fx-rhyme"], set(), [one])
+    assert located == {} and unlocatable["fx-rhyme"].startswith("ambiguous-licenceIdentifier-link")
+    # … unless an assetUrl already located that sibling
+    assert link_descendants_to_scopes([rhyme, song], ["fx-rhyme"], {"fx-song"}, [one]) == (
+        {"fx-rhyme": "scope-link:licenceIdentifier:section:Borrowed passage"},
+        {},
+    )
+    # two matched scopes under one identifier for one descendant → ambiguous too
+    two = ScopeEntry(1, "section:Second borrowed passage", "custom-terms", None, True)
+    assert link_descendants_to_scopes([rhyme], ["fx-rhyme"], set(), [one, two]) == (
+        {},
+        {
+            "fx-rhyme": "ambiguous-licenceIdentifier-link:custom-terms:descendants:1:matched-scopes:2"
+        },
+    )
+    # an UNMATCHED scope vouches for nothing
+    unmatched = ScopeEntry(0, "page:7", "custom-terms", None, False)
+    assert link_descendants_to_scopes([rhyme], ["fx-rhyme"], set(), [unmatched]) == (
+        {},
+        {"fx-rhyme": "no-matched-scope-carries-licenceIdentifier:custom-terms"},
+    )
+    # a scope whose licence identifier differs links nothing
+    other = ScopeEntry(0, "section:Borrowed passage", "all-rights-reserved", None, True)
+    assert link_descendants_to_scopes([rhyme], ["fx-rhyme"], set(), [other])[0] == {}
+    # a descendant without a licence identifier cannot be linked by one
+    bare = _descendant("fx-bare", None)
+    assert link_descendants_to_scopes([bare], ["fx-bare"], set(), [one]) == (
+        {},
+        {"fx-bare": "no-licence-identifier-to-link-by"},
+    )
+    # an explicit sourceId (honoured the moment the card contract carries
+    # it) names ONE descendant; the other card under the same identifier
+    # stays unlocatable — and an unmatched explicit scope locates nothing
+    named = ScopeEntry(0, "section:Borrowed passage", "custom-terms", "fx-rhyme", True)
+    assert link_descendants_to_scopes([rhyme, song], ["fx-rhyme", "fx-song"], set(), [named]) == (
+        {"fx-rhyme": "scope-link:sourceId:section:Borrowed passage"},
+        {"fx-song": "no-matched-scope-carries-licenceIdentifier:custom-terms"},
+    )
+    named_unmatched = ScopeEntry(0, "page:7", "custom-terms", "fx-rhyme", False)
+    assert link_descendants_to_scopes([rhyme], ["fx-rhyme"], set(), [named_unmatched]) == (
+        {},
+        {"fx-rhyme": "scope-names-it-but-matched-nothing:page:7"},
+    )
+    # deterministic: the same inputs give the same answer
+    assert link_descendants_to_scopes(
+        [song, rhyme], ["fx-song", "fx-rhyme"], set(), [two, one]
+    ) == link_descendants_to_scopes([song, rhyme], ["fx-song", "fx-rhyme"], set(), [two, one])
 
 
 def test_scope_grammar_is_closed_and_unparseable_scopes_are_none():
@@ -338,7 +463,7 @@ def test_pii_scanner_reuses_house_patterns_but_not_bare_dates():
 
 
 def test_detector_identity_is_pinned():
-    assert exclusions.DETECTOR.name == "exclusions" and exclusions.DETECTOR.version == "1.2.0"
+    assert exclusions.DETECTOR.name == "exclusions" and exclusions.DETECTOR.version == "1.3.0"
     assert pii.DETECTOR.version == "1.1.0"
     assert pii.DETECTOR.name == "pii"
 
