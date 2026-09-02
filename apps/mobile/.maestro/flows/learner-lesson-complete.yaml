@@ -81,10 +81,10 @@ tags:
     direction: DOWN
     timeout: 20000
     centerElement: true
-# The card's semantic entitlement state, asserted BY ID: a locked manifest
-# tutor fails here with the state in the hierarchy — never a copy mismatch.
-- assertVisible:
-    id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}-unlocked"
+# The card's semantic entitlement state — platform-aware (iOS flattens the
+# accessible card, swallowing the child marker id; see the helper).
+- runFlow:
+    file: ../helpers/assert-lesson-tutor-unlocked.yaml
 - tapOn:
     id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
 # The preview proves it is for the manifest-selected tutor (per-tutor id on
