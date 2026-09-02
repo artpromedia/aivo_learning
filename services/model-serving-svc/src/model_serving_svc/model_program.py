@@ -506,6 +506,15 @@ def validate_report_submission(body: dict[str, Any]) -> list[str]:
     return issues
 
 
+#: CC-22 registry-binding policy for `aivo_ml.evals.qualification_blockers`
+#: (exact item-set / rubric / evaluator / runtime digests on the scorecard).
+#: ONE value, read by BOTH qualification paths — the campaign gate below and
+#: the binding authority (scorecard_authority.evaluate_registration) — so the
+#: two can never apply different qualification rules. Flip to True once every
+#: campaign scorecard is produced by the registry CLI's ``verify-scorecard``.
+SCORECARD_REGISTRY_BINDING_REQUIRED: bool = False
+
+
 def scorecard_qualification_blockers(
     scorecard_raw: dict[str, Any],
     campaign: dict[str, Any],
@@ -515,7 +524,8 @@ def scorecard_qualification_blockers(
 
     Two layers, both fail-closed: the scorecard against ITSELF and its
     frozen suite (aivo_ml.evals.qualification_blockers — every category
-    must have run and passed), then the BINDING cross-checks against the
+    must have run and passed; the binding authority calls the SAME function
+    with the SAME policy), then the BINDING cross-checks against the
     campaign row — a perfect scorecard for a different artifact, receipt,
     suite, code SHA or corpus qualifies nothing here.
     """
@@ -526,7 +536,9 @@ def scorecard_qualification_blockers(
         suite = get_suite(scorecard.eval_suite_version)
     except KeyError:
         return [f"unknown-eval-suite:{scorecard.eval_suite_version}"]
-    blockers = qualification_blockers(scorecard, suite)
+    blockers = qualification_blockers(
+        scorecard, suite, require_registry_binding=SCORECARD_REGISTRY_BINDING_REQUIRED
+    )
 
     checks: tuple[tuple[str, str, str | None], ...] = (
         ("modelId", scorecard.model_id, campaign.get("family_member")),

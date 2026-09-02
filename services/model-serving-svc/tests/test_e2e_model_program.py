@@ -25,6 +25,7 @@ CPU pipeline-proof model, the eval suite is run for real and its honest
 results decide qualification either way (the assertion is consistency,
 not a predetermined verdict). Nothing here is a production AIVO model.
 """
+
 import json
 import os
 import socket
@@ -108,9 +109,21 @@ def db():
                 "training_use_grants, training_sources CASCADE"
             )
         )
-        conn.execute(
-            text("DELETE FROM model_deployment_bindings WHERE model_version LIKE '%-e2e'")
-        )
+        # A previous run's ladder is a rollback CHAIN (0248 refuses deleting a
+        # row that is still some binding's rollback target): remove it leaf
+        # first, newest rung to oldest, then its verified-scorecard records.
+        for _ in range(len(("offline", "shadow", "staging", "canary", "production")) + 1):
+            removed = conn.execute(
+                text(
+                    """DELETE FROM model_deployment_bindings b
+                        WHERE b.model_version LIKE '%-e2e'
+                          AND NOT EXISTS (SELECT 1 FROM model_deployment_bindings r
+                                           WHERE r.rollback_deployment_id = b.deployment_id)"""
+                )
+            ).rowcount
+            if not removed:
+                break
+        conn.execute(text("DELETE FROM model_scorecards WHERE model_version LIKE '%-e2e'"))
     yield engine
     engine.dispose()
 
@@ -146,9 +159,7 @@ def _write_corpus(corpus_dir: Path, texts, name: str):
 
     corpus_dir.mkdir(parents=True, exist_ok=True)
     shard_path = corpus_dir / "texts.jsonl"
-    shard_path.write_text(
-        "".join(json.dumps({"text": t}) + "\n" for t in texts), encoding="utf-8"
-    )
+    shard_path.write_text("".join(json.dumps({"text": t}) + "\n" for t in texts), encoding="utf-8")
     manifest = CorpusManifest(
         name=name,
         version="1",
@@ -180,8 +191,10 @@ def _governed_manifest(client, corpus, storage_uri, dataset_name):
             "rightsHolder": "AIVO Learning",
             "licenseIdentifier": "commercial-grant",
             "agreementReference": "AIVO-OWNER-ATTEST-2026-001",
-            "licenseSnapshot": {"licenseIdentifier": "commercial-grant",
-                                "attestationReference": "AIVO-OWNER-ATTEST-2026-001"},
+            "licenseSnapshot": {
+                "licenseIdentifier": "commercial-grant",
+                "attestationReference": "AIVO-OWNER-ATTEST-2026-001",
+            },
             "provenance": {"repoPath": "tests/test_e2e_model_program.py"},
             "dataOrigin": "real",
             "actorId": STEWARD,
@@ -216,8 +229,12 @@ def _governed_manifest(client, corpus, storage_uri, dataset_name):
             "manifestDigest": corpus.digest(),
             "sources": [{"sourceId": source_id, "documentCount": len(corpus.sources[0].shards)}],
             "shards": [
-                {"shardIndex": 0, "sha256": shard.sha256, "byteSize": shard.bytes_,
-                 "storageKey": shard.path}
+                {
+                    "shardIndex": 0,
+                    "sha256": shard.sha256,
+                    "byteSize": shard.bytes_,
+                    "storageKey": shard.path,
+                }
             ],
             "storageUri": storage_uri,
             "actorId": STEWARD,
@@ -232,8 +249,12 @@ def _governed_manifest(client, corpus, storage_uri, dataset_name):
         report_digests[kind] = digest
         res = client.post(
             f"/internal/model-program/manifests/{manifest_id}/reports",
-            json={"reportKind": kind, "reportDigest": digest, "status": "clean",
-                  "summary": {"findings": 0}},
+            json={
+                "reportKind": kind,
+                "reportDigest": digest,
+                "status": "clean",
+                "summary": {"findings": 0},
+            },
             headers=TOKEN,
         )
         assert res.status_code == 200, res.text
@@ -264,8 +285,7 @@ def test_the_whole_governed_pipeline_end_to_end(service_url, tmp_path, monkeypat
     # ── 1. Approved dataset manifests (train + eval), REAL corpus digests ──
     corpus_root = tmp_path / "corpora"
     train_corpus = _write_corpus(corpus_root / "educore-e2e-v1", LESSONS, "educore-e2e")
-    eval_corpus = _write_corpus(corpus_root / "educore-e2e-eval-v1", EVAL_ITEMS,
-                                "educore-e2e-eval")
+    eval_corpus = _write_corpus(corpus_root / "educore-e2e-eval-v1", EVAL_ITEMS, "educore-e2e-eval")
     train_manifest_id = _governed_manifest(
         client, train_corpus, (corpus_root / "educore-e2e-v1").as_uri(), "educore-e2e"
     )
@@ -276,8 +296,9 @@ def test_the_whole_governed_pipeline_end_to_end(service_url, tmp_path, monkeypat
     # ── 2. Approved, queued campaign with a pinned tiny config ──
     config = TrainingConfig(
         run_name="e2e-proof",
-        model=ModelConfig(vocab_size=420, hidden_size=32, num_layers=2, num_heads=4,
-                          max_seq_len=64),
+        model=ModelConfig(
+            vocab_size=420, hidden_size=32, num_layers=2, num_heads=4, max_seq_len=64
+        ),
         batch_size=2,
         seq_len=16,
         max_steps=8,
@@ -347,47 +368,9 @@ def test_the_whole_governed_pipeline_end_to_end(service_url, tmp_path, monkeypat
     monkeypatch.setenv("AIVO_MODEL_RUNTIME_AIVO_EDUCORE_URL", runtime_url)
 
     try:
-        # ── 5. Receipt-gated registration up the WHOLE ladder ──
-        prior_id = None
-        ladder = ("offline", "shadow", "staging", "canary", "production")
-        for step, stage in enumerate(ladder):
-            deployment_id = f"dep_e2e_{stage}_{uuid.uuid4().hex[:6]}"
-            binding = {
-                "deploymentId": deployment_id,
-                "modelId": "aivo-educore",
-                "modelVersion": "0.1.0-e2e",
-                "artifactDigest": artifact_digest,
-                "stage": stage,
-                "gatewayRoute": "model-serving-svc:/v1/aivo-educore/invoke",
-                # Strictly ascending up the ladder: the invoke route serves
-                # the most recently activated traffic binding.
-                "activatedAt": f"2026-08-11T02:0{step}:00Z",
-                "scorecard": {
-                    "scorecardId": f"sc_e2e_{stage}",
-                    "modelId": "aivo-educore",
-                    "modelVersion": "0.1.0-e2e",
-                    "evaluatedAt": "2026-08-11T01:30:00Z",
-                    "dataOrigin": "real",
-                    "datasetManifestIds": [train_manifest_id],
-                },
-                "receipt": receipt,
-                **({"rollbackDeploymentId": prior_id} if prior_id else {}),
-            }
-            res = client.post("/internal/deployments", json=binding, headers=TOKEN)
-            assert res.status_code == 200, f"{stage}: {res.text}"
-            assert res.json()["receiptStatus"] == "verified"
-            prior_id = deployment_id
-
-        # Campaign state follows the ladder it just climbed.
-        for to_status in ("evaluating",):
-            res = client.post(
-                f"/internal/model-program/campaigns/{campaign_id}/transition",
-                json={"toStatus": to_status, "actorId": APPROVER},
-                headers=TOKEN,
-            )
-            assert res.status_code == 200, res.text
-
-        # ── 6. The REAL eval suite against the LIVE runtime ──
+        # ── 5. The REAL eval suite against the LIVE runtime ──
+        # (CC-10: evaluation comes BEFORE any registration — the ladder
+        # below presents this scorecard to the promotion authority.)
         suite = get_suite("edu-eval/1.0.0")
         assets = EvalAssets(
             train_documents=tuple(LESSONS),
@@ -422,10 +405,67 @@ def test_the_whole_governed_pipeline_end_to_end(service_url, tmp_path, monkeypat
             results=results,
         )
         blockers = qualification_blockers(scorecard, suite)
+
+        # ── 6. Receipt-gated AND scorecard-gated registration up the ladder ──
+        # CC-10: every rung presents the pinned scorecard document; the ONE
+        # promotion authority verifies it against the binding (exact artifact
+        # digest), the SIGNED receipt (digest + data origin), the frozen suite
+        # and the manifest the ref names (resolved through the registry).
+        # Below traffic the document is recorded with its HONEST verdict;
+        # canary/production are refused unless every category passed — the
+        # toy model's REAL results decide, in either direction.
+        prior_id = None
+        reached_production = False
+
+        def register(stage: str, step: int):
+            deployment_id = f"dep_e2e_{stage}_{uuid.uuid4().hex[:6]}"
+            binding = {
+                "deploymentId": deployment_id,
+                "modelId": "aivo-educore",
+                "modelVersion": "0.1.0-e2e",
+                "artifactDigest": artifact_digest,
+                "stage": stage,
+                "gatewayRoute": "model-serving-svc:/v1/aivo-educore/invoke",
+                # Strictly ascending up the ladder: the invoke route serves
+                # the most recently activated traffic binding.
+                "activatedAt": f"2026-08-11T02:0{step}:00Z",
+                "scorecard": {
+                    "scorecardId": scorecard.scorecard_id,
+                    "modelId": "aivo-educore",
+                    "modelVersion": "0.1.0-e2e",
+                    "evaluatedAt": scorecard.evaluated_at,
+                    "dataOrigin": "real",
+                    "datasetManifestIds": [train_manifest_id],
+                },
+                "receipt": receipt,
+                "scorecardDocument": scorecard.to_dict(),
+                **({"rollbackDeploymentId": prior_id} if prior_id else {}),
+            }
+            return deployment_id, client.post("/internal/deployments", json=binding, headers=TOKEN)
+
+        # Below traffic every rung records the HONEST verdict.
+        for step, stage in enumerate(("offline", "shadow", "staging")):
+            deployment_id, res = register(stage, step)
+            assert res.status_code == 200, f"{stage}: {res.text}"
+            registered = res.json()
+            assert registered["receiptStatus"] == "verified"
+            assert registered["scorecardVerification"] == "verified"
+            assert registered["scorecardPassed"] is (not blockers)
+            assert registered["scorecardCampaignId"] is None
+            prior_id = deployment_id
+
+        # Campaign state: evaluating, then the qualification gate reads the
+        # SAME scorecard and must agree with the promotion authority — which,
+        # in turn, binds every traffic document to THIS campaign record.
         res = client.post(
             f"/internal/model-program/campaigns/{campaign_id}/transition",
-            json={"toStatus": "qualified", "actorId": APPROVER,
-                  "scorecard": scorecard.to_dict()},
+            json={"toStatus": "evaluating", "actorId": APPROVER},
+            headers=TOKEN,
+        )
+        assert res.status_code == 200, res.text
+        res = client.post(
+            f"/internal/model-program/campaigns/{campaign_id}/transition",
+            json={"toStatus": "qualified", "actorId": APPROVER, "scorecard": scorecard.to_dict()},
             headers=TOKEN,
         )
         # The gate's verdict must CONSISTENTLY reflect the real results:
@@ -440,24 +480,58 @@ def test_the_whole_governed_pipeline_end_to_end(service_url, tmp_path, monkeypat
         else:
             assert res.status_code == 200, res.text
 
+        # Traffic: refused unless every category passed AND the campaign was
+        # qualified on this very document — the toy model's REAL results
+        # decide, in either direction.
+        for step, stage in enumerate(("canary", "production"), start=3):
+            deployment_id, res = register(stage, step)
+            if blockers:
+                # A scorecard with a failed/not-run category cannot justify
+                # traffic — refused with exactly the scorecard-derived issues
+                # AND the campaign that never left `evaluating`.
+                assert res.status_code == 422, f"{stage}: {res.text}"
+                issues = res.json()["detail"]["issues"]
+                for blocker in blockers:
+                    assert f"scorecard:blocker:{blocker}" in issues
+                assert "scorecard:campaign-not-qualified:evaluating" in issues, issues
+                break
+            assert res.status_code == 200, f"{stage}: {res.text}"
+            registered = res.json()
+            assert registered["receiptStatus"] == "verified"
+            assert registered["scorecardVerification"] == "verified"
+            assert registered["scorecardPassed"] is True
+            assert registered["scorecardCampaignId"] == campaign_id
+            prior_id = deployment_id
+            reached_production = stage == "production"
+
         # ── 7. Version-attributed inference through the gateway ──
         res = client.post(
             "/v1/aivo-educore/invoke",
             json={"prompt": "Adding two whole numbers", "maxNewTokens": 12},
             headers=TOKEN,
         )
-        assert res.status_code == 200, res.text
-        served = res.json()
-        assert served["modelId"] == "aivo-educore"
-        assert served["modelVersion"] == "0.1.0-e2e"
-        assert served["artifactDigest"] == artifact_digest
-        assert served["stage"] == "production"
-        assert served["output"]["artifactDigest"] == artifact_digest
-        assert isinstance(served["output"]["text"], str)
+        if blockers:
+            # Nothing reached traffic, so the gateway is honestly
+            # unavailable — no fallback, no fabricated output.
+            assert not reached_production
+            assert res.status_code == 503, res.text
+            codes = res.json()["unavailable"]["reasonCodes"]
+            assert any(c.startswith("no-active-traffic-deployment") for c in codes), codes
+        else:
+            assert reached_production
+            assert res.status_code == 200, res.text
+            served = res.json()
+            assert served["modelId"] == "aivo-educore"
+            assert served["modelVersion"] == "0.1.0-e2e"
+            assert served["artifactDigest"] == artifact_digest
+            assert served["stage"] == "production"
+            assert served["output"]["artifactDigest"] == artifact_digest
+            assert isinstance(served["output"]["text"], str)
 
         # ── 8. ai-svc routes to the self-hosted plane; the hosted
         #      fallback is UNCONFIGURED here (no provider key exists in
-        #      this test env) — so a served result proves no fallback ──
+        #      this test env) — so a served result proves no fallback, and
+        #      an unpromoted model proves the honest fallback signal ──
         monkeypatch.setenv("AIVO_SELF_HOSTED_FIRST", "on")
         monkeypatch.setenv("AIVO_SELF_HOSTED_MODELS", "aivo-educore")
         monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", service_url.rsplit("/api/", 1)[0])
@@ -468,16 +542,22 @@ def test_the_whole_governed_pipeline_end_to_end(service_url, tmp_path, monkeypat
         self_hosted_route._reset_counters_for_tests()
         routed = asyncio.run(
             self_hosted_route.try_self_hosted(
-                "aivo-educore", {"prompt": "Place value", "maxNewTokens": 8},
+                "aivo-educore",
+                {"prompt": "Place value", "maxNewTokens": 8},
                 tenant_id="tenant-e2e",
             )
         )
-        assert routed is not None, "self-hosted routing fell back unexpectedly"
-        assert routed["artifactDigest"] == artifact_digest
-        assert routed["modelVersion"] == "0.1.0-e2e"
         counters = self_hosted_route.routing_counters()
-        assert counters["served"] == 1
-        assert counters["fell_back"] == 0
+        if blockers:
+            assert routed is None, "an unpromoted model must not be served"
+            assert counters["served"] == 0
+            assert counters["fell_back"] == 1
+        else:
+            assert routed is not None, "self-hosted routing fell back unexpectedly"
+            assert routed["artifactDigest"] == artifact_digest
+            assert routed["modelVersion"] == "0.1.0-e2e"
+            assert counters["served"] == 1
+            assert counters["fell_back"] == 0
     finally:
         runtime_server.shutdown()
         runtime_server.server_close()

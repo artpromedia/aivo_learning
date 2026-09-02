@@ -16,6 +16,14 @@ the binding. Rows that predate the gate carry the explicit
 `unverified_legacy` status (migration 0215) — visible and barred from
 further promotion, never silently grandfathered.
 
+**The scorecard authority (CC-10).** A canary/production registration
+additionally carries `scorecardDocument`; `scorecard_authority.py` binds
+it to the binding, the signed receipt, the frozen suite (through the SAME
+`qualification_blockers` rule the campaign gate applies) and to the
+scorecard the artifact's campaign was QUALIFIED on (`training_campaigns`
+by artifact + receipt digest; digest-identical or refused). The verified
+record is written to `model_scorecards` in the same transaction.
+
 POST /internal/deployments/{id}/rollback — one-call rollback automation:
 deactivates the binding and re-activates its rollback target.
 
@@ -50,8 +58,9 @@ from typing import Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException
 from sqlalchemy import text
+from sqlalchemy.exc import IntegrityError, ProgrammingError
 
-from model_serving_svc import kill_switch
+from model_serving_svc import kill_switch, scorecard_authority
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY, TRAFFIC_STAGES
 from model_serving_svc.db import get_session
 from model_serving_svc.workload_identity import (
@@ -143,6 +152,10 @@ def register_deployment(
             },
         )
     receipt_raw = body.pop("receipt", None)
+    # CC-10: the full pinned scorecard document (aivo_ml.evals.ModelScorecard
+    # shape) — REQUIRED at canary/production, verified by the ONE promotion
+    # authority (scorecard_authority.py) against this binding and the receipt.
+    document_raw = body.pop("scorecardDocument", None)
     issues = validate_binding(body)
     if issues:
         raise HTTPException(
@@ -182,11 +195,61 @@ def register_deployment(
             status_code=422,
             detail={"error": "binding_rejected", "issues": gate_issues},
         )
+    from aivo_ml.receipts import payload_sha256
+
+    receipt_digest = "sha256:" + payload_sha256(receipt.payload())
 
     session = get_session()
     if session is None:
         raise _registry_unavailable()
     try:
+        # ── The scorecard authority (CC-10): fail closed, no exceptions. ──
+        # A traffic stage needs the pinned document; every pin must match the
+        # binding (exact artifact digest), the SIGNED receipt (digest + data
+        # origin), the frozen eval suite (the campaign gate's own
+        # qualification rule), the manifests the ref names AND the scorecard
+        # on which this artifact's campaign was QUALIFIED (digest-identical —
+        # the per-category results are bound to the evaluation the service
+        # already holds, never to the caller's say-so). Drift anywhere
+        # refuses the binding.
+        try:
+            verdict = scorecard_authority.evaluate_registration(
+                body,
+                document_raw,
+                receipt.to_dict(),
+                receipt_digest,
+                resolve_manifest_digest=scorecard_authority.manifest_digest_resolver(session),
+                resolve_campaign=scorecard_authority.campaign_resolver(session),
+            )
+        except (
+            scorecard_authority.ManifestRegistryUnavailable,
+            scorecard_authority.CampaignRegistryUnavailable,
+            scorecard_authority.ScorecardAuthorityUnavailable,
+        ) as exc:
+            reason = {
+                scorecard_authority.ManifestRegistryUnavailable: "manifest-registry-unavailable",
+                scorecard_authority.CampaignRegistryUnavailable: "campaign-registry-unavailable",
+            }.get(type(exc), "scorecard-authority-unavailable")
+            logger.error("scorecard authority cannot decide (%s): %s", reason, exc)
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "unavailable": {
+                        "state": "unavailable",
+                        "capabilityId": "model-serving.registry",
+                        "reasonCodes": [reason],
+                        "fallback": "none",
+                    }
+                },
+            ) from None
+        if verdict.issues:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "binding_rejected",
+                    "issues": [f"scorecard:{issue}" for issue in verdict.issues],
+                },
+            )
         # GL-A8-5: enforce the promotion ladder. This (modelId, modelVersion)
         # must already have been registered at the predecessor stage — a model
         # can never jump straight to a traffic stage.
@@ -230,9 +293,6 @@ def register_deployment(
                 ),
                 {"did": previous[0]},
             )
-        from aivo_ml.receipts import payload_sha256
-
-        receipt_digest = "sha256:" + payload_sha256(receipt.payload())
         session.execute(
             text(
                 """INSERT INTO model_deployment_bindings
@@ -257,7 +317,44 @@ def register_deployment(
                 "receipt_digest": receipt_digest,
             },
         )
-        session.commit()
+        # The verified scorecard record lands in the SAME transaction as the
+        # binding (model_scorecards, migration 0249) — the row the serve-time
+        # and rollback checks re-resolve. Same id + different content = tamper.
+        # The ledger INSERT executes immediately, so a unique-index race on
+        # (scorecard_id, stage) between two concurrent registrations surfaces
+        # HERE, not only at commit: both are the 409 conflict envelope.
+        ledger_outcome: str | None = None
+        try:
+            if verdict.ledger_row is not None:
+                ledger_outcome = scorecard_authority.record_verified_scorecard(
+                    session, verdict.ledger_row
+                )
+            session.commit()
+        except scorecard_authority.ScorecardTamper:
+            session.rollback()
+            raise HTTPException(
+                status_code=422,
+                detail={"error": "binding_rejected", "issues": ["scorecard:ledger-tamper"]},
+            ) from None
+        except scorecard_authority.ScorecardLedgerUnavailable:
+            session.rollback()
+            raise HTTPException(
+                status_code=503,
+                detail={
+                    "unavailable": {
+                        "state": "unavailable",
+                        "capabilityId": "model-serving.registry",
+                        "reasonCodes": ["scorecard-ledger-unavailable"],
+                        "fallback": "none",
+                    }
+                },
+            ) from None
+        except IntegrityError:
+            session.rollback()
+            raise HTTPException(
+                status_code=409,
+                detail={"error": "binding_rejected", "issues": ["scorecard:ledger-conflict"]},
+            ) from None
         logger.info(
             json.dumps(
                 {
@@ -266,6 +363,9 @@ def register_deployment(
                     "modelId": body["modelId"],
                     "stage": body["stage"],
                     "deactivatedPrevious": previous[0] if previous else None,
+                    "scorecardVerification": "verified" if verdict.ledger_row else None,
+                    "scorecardPassed": verdict.passed,
+                    "scorecardCampaignId": verdict.campaign_id,
                     "actor": principal.audit(),
                 }
             )
@@ -277,6 +377,10 @@ def register_deployment(
             "deactivatedPrevious": previous[0] if previous else None,
             "receiptDigest": receipt_digest,
             "receiptStatus": "verified",
+            "scorecardVerification": "verified" if verdict.ledger_row else None,
+            "scorecardPassed": verdict.passed,
+            "scorecardLedger": ledger_outcome,
+            "scorecardCampaignId": verdict.campaign_id,
         }
     finally:
         session.close()
@@ -339,6 +443,49 @@ def rollback_deployment(
                     ],
                 },
             )
+        if stage in TRAFFIC_STAGES:
+            # CC-10: re-activating a TRAFFIC binding is a promotion. The
+            # target's scorecard must resolve in the ledger as verified,
+            # real, passed and pin-for-pin identical — an unverified_legacy
+            # or drifted target cannot come back into traffic by rollback.
+            try:
+                target_row = (
+                    session.execute(
+                        text(
+                            scorecard_authority.TRAFFIC_BINDING_SQL
+                            + " WHERE b.deployment_id = :did"
+                        ),
+                        {"did": rollback_target},
+                    )
+                    .mappings()
+                    .first()
+                )
+            except ProgrammingError:
+                session.rollback()
+                raise HTTPException(
+                    status_code=503,
+                    detail={
+                        "unavailable": {
+                            "state": "unavailable",
+                            "capabilityId": "model-serving.registry",
+                            "reasonCodes": ["scorecard-ledger-unavailable"],
+                            "fallback": "none",
+                        }
+                    },
+                ) from None
+            target_issues = (
+                scorecard_authority.traffic_binding_issues(dict(target_row))
+                if target_row is not None
+                else ["rollback-target-missing"]
+            )
+            if target_issues:
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "error": "rollback_rejected",
+                        "issues": [f"rollback-target-scorecard:{i}" for i in target_issues],
+                    },
+                )
         session.execute(
             text(
                 """UPDATE model_deployment_bindings SET active = false

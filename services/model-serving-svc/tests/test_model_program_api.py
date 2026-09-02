@@ -6,6 +6,7 @@ reports → two-person approval → base-model registry → campaign draft →
 approval → runner claim/suspend/resume → SIGNED-receipt completion →
 qualification → the registered gate refusing without a deployment binding.
 """
+
 import json
 import os
 import uuid
@@ -633,21 +634,24 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
 
     # A structurally-empty scorecard cannot qualify anything.
     res = _transition(
-        client, campaign_id, "qualified", actor=APPROVER,
+        client,
+        campaign_id,
+        "qualified",
+        actor=APPROVER,
         scorecard={"scorecardId": "sc-1", "dataOrigin": "synthetic"},
     )
     assert res.status_code == 409
 
     # A perfect scorecard for a DIFFERENT artifact qualifies nothing here.
     wrong = _passing_scorecard(
-        artifact, receipt_digest, manifest_digest,
+        artifact,
+        receipt_digest,
+        manifest_digest,
         override_artifact_digest="sha256:" + "f" * 64,
     )
     res = _transition(client, campaign_id, "qualified", actor=APPROVER, scorecard=wrong)
     assert res.status_code == 409
-    assert any(
-        "binding-mismatch:artifactDigest" in i for i in res.json()["detail"]["issues"]
-    )
+    assert any("binding-mismatch:artifactDigest" in i for i in res.json()["detail"]["issues"])
 
     # A scorecard with an unpassed category is refused.
     unpassed = _passing_scorecard(
@@ -658,7 +662,10 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
     assert any("category-not-run" in i for i in res.json()["detail"]["issues"])
 
     res = _transition(
-        client, campaign_id, "qualified", actor=APPROVER,
+        client,
+        campaign_id,
+        "qualified",
+        actor=APPROVER,
         scorecard=_passing_scorecard(artifact, receipt_digest, manifest_digest),
     )
     assert res.status_code == 200, res.text
@@ -668,6 +675,16 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
     assert res.status_code == 409
     assert any("no-deployment-binding" in i for i in res.json()["detail"]["issues"])
 
+    # A well-formed (0248 scorecard_keys_ck) offline binding whose receipt
+    # evidence is missing — the honest `unverified_legacy` shape.
+    legacy_scorecard = {
+        "scorecardId": "sc-1",
+        "modelId": "aivo-educore",
+        "modelVersion": "0.1.0-mptest",
+        "evaluatedAt": "2026-07-01T00:00:00Z",
+        "dataOrigin": "real",
+        "datasetManifestIds": [manifest_digest],
+    }
     with db.begin() as conn:
         conn.execute(
             text(
@@ -679,7 +696,7 @@ def test_full_campaign_lifecycle_with_signed_receipt(client, db):
                            'model-serving-svc:/v1/aivo-educore/invoke', now(), false,
                            'unverified_legacy')"""
             ),
-            {"digest": artifact, "scorecard": json.dumps({"scorecardId": "sc-1"})},
+            {"digest": artifact, "scorecard": json.dumps(legacy_scorecard)},
         )
     assert _transition(client, campaign_id, "registered", actor=APPROVER).status_code == 200
 

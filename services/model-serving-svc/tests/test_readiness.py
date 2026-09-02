@@ -7,6 +7,7 @@ derived from active traffic bindings (never asserted), and the whole
 surface degrades to an unavailable envelope rather than fabricating an
 empty-but-healthy matrix.
 """
+
 import os
 import uuid
 
@@ -49,7 +50,12 @@ def client():
 
 
 def _binding(model_id, stage, version, rollback=None, activated_at="2026-08-01T00:00:00Z"):
-    from tests.test_gateway import signed_receipt_for
+    from tests.test_gateway import (
+        FIXTURE_MANIFEST_DIGEST,
+        TRAFFIC,
+        attach_traffic_scorecard,
+        signed_receipt_for,
+    )
 
     body = {
         "deploymentId": f"dep_{uuid.uuid4().hex[:12]}",
@@ -66,11 +72,16 @@ def _binding(model_id, stage, version, rollback=None, activated_at="2026-08-01T0
             "modelVersion": version,
             "evaluatedAt": "2026-07-01T00:00:00Z",
             "dataOrigin": "real",
-            "datasetManifestIds": ["dsm_1"],
+            "datasetManifestIds": [FIXTURE_MANIFEST_DIGEST],
         },
     }
     # ADR 0018: registration requires the signed receipt for the artifact.
     body["receipt"] = signed_receipt_for(body)
+    # CC-10: a traffic stage requires the pinned scorecard document bound
+    # to that receipt and to the artifact's QUALIFIED campaign record (the
+    # promotion authority verifies both).
+    if stage in TRAFFIC:
+        attach_traffic_scorecard(body)
     return body
 
 
@@ -81,11 +92,20 @@ def _climb_to_production(client, model_id, version):
     # increasing up the ladder — the serve posture (like the invoke route)
     # picks the most recently activated traffic binding, which in real
     # operation is the newest deployment.
+    from tests.test_gateway import seed_qualified_campaign
+
     for hour, stage in enumerate(("offline", "shadow", "staging", "canary", "production")):
         body = _binding(
-            model_id, stage, version, rollback=prior,
+            model_id,
+            stage,
+            version,
+            rollback=prior,
             activated_at=f"2027-01-01T{hour:02d}:00:00Z",
         )
+        if stage == "canary":
+            # Qualification precedes the first traffic rung (CC-10): the
+            # authority binds the traffic document to this campaign record.
+            seed_qualified_campaign(body)
         res = client.post("/api/model-serving/internal/deployments", json=body, headers=TOKEN)
         assert res.status_code == 200, res.text
         prior = body["deploymentId"]
@@ -152,6 +172,103 @@ def test_a_model_with_bindings_but_no_traffic_says_so(client):
         # this model. When it IS unservable the reason must be explicit.
         assert row["reasonCodes"] == ["no-active-traffic-deployment"]
         assert row["observed"]["activeTraffic"] is None
+
+
+def test_a_traffic_binding_the_authority_refuses_is_reported_unservable(client):
+    """Review of r2 (P2): the console reads the AUTHORITY's verdict, not the
+    binding's self-declared ref. A production row written by direct SQL
+    (valid for 0201/0215/0248 but with no ledger record) is `servable:
+    false` with the exact serve-time refusal the invoke route gives —
+    never a healthy row — and the row itself stays visible for what it is."""
+    import json
+
+    from sqlalchemy import create_engine, text
+
+    from tests.test_gateway import FIXTURE_MANIFEST_DIGEST, _seed_ladder, _sqlalchemy_url
+
+    model = "aivo-formative"  # no suite promotes this model to traffic
+    engine = create_engine(_sqlalchemy_url(os.environ["DATABASE_URL"]))
+    deployment_id = f"dep_ready_{uuid.uuid4().hex[:8]}"
+    try:
+        with engine.begin() as conn:  # leftovers of an interrupted earlier run
+            conn.execute(
+                text(
+                    "DELETE FROM model_deployment_bindings "
+                    "WHERE model_id = :mid AND deployment_id LIKE 'dep_ready_%'"
+                ),
+                {"mid": model},
+            )
+        version = f"7.0.0-{uuid.uuid4().hex[:8]}"
+        rollback = _seed_ladder(client, model, version, up_to="staging")
+        with engine.begin() as conn:
+            conn.execute(
+                text(
+                    """INSERT INTO model_deployment_bindings
+                         (deployment_id, model_id, model_version, artifact_digest, stage, scorecard,
+                          gateway_route, activated_at, rollback_deployment_id, active, receipt,
+                          receipt_digest, receipt_status)
+                       VALUES (:did, :mid, :mv, :digest, 'production',
+                               CAST(:scorecard AS jsonb), :route,
+                               now() + interval '100 years', :rollback, true, '{}', :rdigest,
+                               'verified')"""
+                ),
+                {
+                    "did": deployment_id,
+                    "mid": model,
+                    "mv": version,
+                    "digest": "sha256:" + "b" * 64,
+                    "scorecard": json.dumps(
+                        {
+                            "scorecardId": f"sc_ready_{uuid.uuid4().hex[:8]}",
+                            "modelId": model,
+                            "modelVersion": version,
+                            "evaluatedAt": "2026-07-01T00:00:00Z",
+                            "dataOrigin": "real",
+                            "datasetManifestIds": [FIXTURE_MANIFEST_DIGEST],
+                        }
+                    ),
+                    "route": f"model-serving-svc:/v1/{model}/invoke",
+                    "rollback": rollback,
+                    "rdigest": "sha256:" + "1" * 64,
+                },
+            )
+        row = next(
+            m
+            for m in client.get("/api/model-serving/readiness").json()["models"]
+            if m["modelId"] == model
+        )
+        assert row["servable"] is False
+        assert row["reasonCodes"] == ["scorecard-authority-refused:scorecard-not-in-ledger"]
+        traffic = row["observed"]["activeTraffic"]
+        assert traffic["deploymentId"] == deployment_id and traffic["stage"] == "production"
+        assert traffic["rollbackDeploymentId"] == rollback
+        assert traffic["scorecardAuthority"] == {
+            "verdict": "refuse",
+            "issues": ["scorecard-authority-refused:scorecard-not-in-ledger"],
+            "verificationState": None,
+        }
+        assert "production" in row["observed"]["stagesPresent"]
+        # The invoke route agrees — same join, same verdict.
+        served = client.post(
+            f"/api/model-serving/v1/{model}/invoke", json={"prompt": "x"}, headers=TOKEN
+        )
+        assert served.status_code == 503
+        codes = served.json()["unavailable"]["reasonCodes"]
+        assert "scorecard-authority-refused:scorecard-not-in-ledger" in codes
+    finally:
+        with engine.begin() as conn:  # leave the registry as found
+            conn.execute(
+                text("DELETE FROM model_deployment_bindings WHERE deployment_id = :did"),
+                {"did": deployment_id},
+            )
+        engine.dispose()
+    after = next(
+        m
+        for m in client.get("/api/model-serving/readiness").json()["models"]
+        if m["modelId"] == model
+    )
+    active = after["observed"]["activeTraffic"]
+    assert active is None or active["deploymentId"] != deployment_id
 
 
 def test_registry_outage_is_an_unavailable_envelope_not_an_empty_matrix(client, monkeypatch):
