@@ -429,7 +429,7 @@ def test_binding_goes_through_the_existing_ladder_and_never_reaches_a_traffic_st
         v1["artifact"], v1["manifest"], "offline", activated_at="2026-09-02T00:00:00Z"
     )
     assert payload["stage"] == "offline" and payload["modelId"] == "aivo-embed"
-    assert payload["gatewayRoute"] == "/v1/embeddings"
+    assert payload["gatewayRoute"] == "/v1/aivo-embed/vectors"
     assert payload["indexManifestDigest"] == v1["manifest"]["indexDigest"]
     assert payload["indexBuilderConfigDigest"] == v1["artifact"].index_builder_config_digest
     assert payload["receipt"]["signature"] and payload["scorecard"]["modelId"] == "aivo-embed"

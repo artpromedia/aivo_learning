@@ -62,7 +62,7 @@ BUNDLE_FILES: tuple[str, ...] = (
     INDEX_CONFIG_FILE,
     SNAPSHOT_FILE,
 )
-DEFAULT_GATEWAY_ROUTE = "/v1/embeddings"
+DEFAULT_GATEWAY_ROUTE = "/v1/aivo-embed/vectors"
 
 
 class ArtifactIntegrityError(RuntimeError):

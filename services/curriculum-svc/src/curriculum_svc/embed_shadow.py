@@ -298,7 +298,7 @@ def shadow_hook_status(record: Mapping[str, Any]) -> EmbeddingHookStatus:
         approved_models=APPROVED_EMBEDDING_MODELS,
         model_version=model_version,
         reason=(
-            "approved, but vectors are served by model-serving-svc (/v1/embeddings); "
+            "approved, but vectors are served by model-serving-svc (the aivo-embed vectors route); "
             "this service computes none in-process"
         ),
     )
