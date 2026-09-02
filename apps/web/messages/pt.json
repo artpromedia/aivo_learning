@@ -899,6 +899,10 @@
       "refCopied": "Referência copiada",
       "primary": "Tentar mais uma vez",
       "status": "Verificar o status do sistema"
+    },
+    "appPrompt": {
+      "title": "Prefere o app do AIVO?",
+      "subtitle": "Continue no iPhone, iPad ou Android."
     }
   },
   "onboarding": {
@@ -2325,7 +2329,7 @@
         "voiceCta": "Continuar tocando e digitando",
         "baselineSub": "Um aquecimento rapidinho mostra para {tutor} por onde começar. Sem notas — é só para te conhecer.",
         "entitlementTitle": "Este tutor está esperando por você",
-        "entitlementSub": "Peça a um adulto para desbloquear {tutor} no plano da sua família.",
+        "entitlementSub": "Peça a um adulto para desbloquear {tutor} no seu plano.",
         "weeklyLimitTitle": "Você aprendeu TUDO esta semana!",
         "weeklyLimitSub": "Seu cérebro também cresce enquanto você descansa.",
         "emptyCurriculumTitle": "Suas lições estão sendo planejadas",
@@ -7213,11 +7217,6 @@
       "cta": "Comece seu teste grátis de 14 dias",
       "subtext": "Comece grátis — sem cartão de crédito"
     },
-    "appDownload": {
-      "label": "Baixe o app móvel do AIVO",
-      "appStore": "Baixar na App Store",
-      "playStore": "Disponível no Google Play"
-    },
     "safeSpace": {
       "title": "Um espaço seguro para crescer",
       "sub": "As ferramentas de aprendizagem tradicionais podem ser demais. A AIVO foi criada do zero para necessidades neurodivergentes.",
@@ -7590,7 +7589,7 @@
     "pricing": {
       "meta": {
         "title": "Preços da AIVO — Planos Free, Pro, Premium e Enterprise",
-        "description": "Preços simples da AIVO: comece grátis com 2 tutores e 60 min/semana — sem cartão, nunca. O AIVO Pro custa $39.99/aluno/mês e o Premium $59.99/aluno/mês, ambos com teste grátis de 14 dias e sem necessidade de cartão. Planos Enterprise sob medida para escolas e redes de ensino.",
+        "description": "Preços simples da AIVO: comece grátis com {freeTutors} tutores e {minutes} min/semana — sem cartão, nunca. O AIVO Pro custa {proPrice}/aluno/mês e o Premium {premiumPrice}/aluno/mês, ambos com teste grátis de {days} dias e sem necessidade de cartão. Planos Enterprise sob medida para escolas e redes de ensino.",
         "keywords": "preços da AIVO, preços de software de educação especial, custo de app de aprendizagem, plano grátis, AIVO Pro, AIVO Premium, preços para escolas e redes de ensino"
       },
       "breadcrumb": "Preços",
@@ -7599,107 +7598,19 @@
       "hero": {
         "eyebrow": "Preços",
         "title": "Planos simples para famílias e escolas",
-        "sub": "Comece com o Free — sem cartão, nunca. Os planos pagos incluem um teste grátis de 14 dias, sem necessidade de cartão. Mude ou cancele quando quiser."
+        "sub": "Comece com o Free — sem cartão, nunca. Os planos pagos incluem um teste grátis de {days} dias, sem necessidade de cartão. Mude ou cancele quando quiser."
       },
       "answer": {
         "eyebrow": "Em resumo",
         "q": "Quanto custa a AIVO?",
-        "a": "O AIVO Free é $0 para sempre: 2 tutores — Sage (Leitura e Escrita) e Nova (Matemática) — e 60 minutos semanais compartilhados de aprendizagem, sem cartão de crédito nunca. O AIVO Pro custa $39.99 por aprendiz por mês com Leitura e Escrita + Matemática ilimitadas mais 2 matérias adicionais à sua escolha. O AIVO Premium custa $59.99 por aprendiz por mês com as 16 matérias e os 14 tutores de IA. Todo plano é por aprendiz: cada aprendiz tem sua própria assinatura, e você pode adicionar quantos aprendizes quiser. Pro e Premium começam com um teste grátis de 14 dias, sem necessidade de cartão; ao fim do teste, você decide se adiciona uma forma de pagamento para continuar. Escolas e distritos recebem preços Enterprise personalizados.",
+        "a": "O AIVO Free é {freePrice} para sempre: {freeTutors} tutores — Sage (Leitura e Escrita) e Nova (Matemática) — e {minutes} minutos semanais compartilhados de aprendizagem, sem cartão de crédito nunca. O AIVO Pro custa {proPrice} por aprendiz por mês com Leitura e Escrita + Matemática ilimitadas mais {proSelectable} matérias adicionais à sua escolha. O AIVO Premium custa {premiumPrice} por aprendiz por mês com as {subjects} matérias e os {tutors} tutores de IA. Todo plano é por aprendiz: cada aprendiz tem sua própria assinatura, e você pode adicionar quantos aprendizes quiser. Pro e Premium começam com um teste grátis de {days} dias, sem necessidade de cartão; ao fim do teste, você decide se adiciona uma forma de pagamento para continuar. Escolas e distritos recebem preços Enterprise personalizados.",
         "facts": [
-          "Free: 2 tutores (Sage e Nova), 60 min/semana — sem cartão, nunca",
-          "Pro: $39.99/aluno/mês — leitura, escrita e matemática ilimitadas, mais 2 matérias à sua escolha",
-          "Premium: $59.99/aluno/mês — as 16 matérias, os 14 tutores de IA",
-          "Teste grátis de 14 dias nos planos pagos — sem necessidade de cartão",
+          "Free: {freeTutors} tutores (Sage e Nova), {minutes} min/semana — sem cartão, nunca",
+          "Pro: {proPrice}/aluno/mês — leitura, escrita e matemática ilimitadas, mais {proSelectable} matérias à sua escolha",
+          "Premium: {premiumPrice}/aluno/mês — as {subjects} matérias, os {tutors} tutores de IA",
+          "Teste grátis de {days} dias nos planos pagos — sem necessidade de cartão",
           "Enterprise: preços sob medida para escolas e redes de ensino"
         ]
-      },
-      "popular": "Mais popular",
-      "tiers": [
-        {
-          "name": "AIVO Free",
-          "plan": "free",
-          "for": "Comece sem custo",
-          "price": "$0",
-          "per": "",
-          "features": [
-            "1 perfil de aluno",
-            "2 tutores: Sage (leitura e escrita) e Nova (matemática)",
-            "60 minutos de aprendizagem por semana (compartilhados)",
-            "Painel de progresso",
-            "Sem cartão de crédito — nunca"
-          ],
-          "cta": "Começar com o Free",
-          "featured": false
-        },
-        {
-          "name": "AIVO Pro",
-          "plan": "pro",
-          "for": "Para avançar com foco",
-          "price": "$39.99",
-          "per": "/aluno/mês",
-          "features": [
-            "Alunos ilimitados — cada um é cobrado por aluno",
-            "Leitura, escrita e matemática ilimitadas",
-            "2 matérias adicionais à sua escolha",
-            "Teste grátis de 14 dias — sem necessidade de cartão",
-            "Cancele quando quiser"
-          ],
-          "cta": "Iniciar teste grátis de 14 dias",
-          "featured": true
-        },
-        {
-          "name": "AIVO Premium",
-          "plan": "premium",
-          "for": "Tudo desbloqueado",
-          "price": "$59.99",
-          "per": "/aluno/mês",
-          "features": [
-            "Alunos ilimitados — cada um é cobrado por aluno",
-            "As 16 matérias — os 14 tutores de IA",
-            "Fonoaudiologia e aprendizagem socioemocional incluídas",
-            "Teste grátis de 14 dias — sem necessidade de cartão",
-            "Cancele quando quiser"
-          ],
-          "cta": "Iniciar teste grátis de 14 dias",
-          "featured": false
-        },
-        {
-          "name": "AIVO Enterprise",
-          "for": "Para escolas e redes de ensino",
-          "price": "Sob medida",
-          "per": "",
-          "features": [
-            "Vagas de alunos por contrato",
-            "Integração SIS e SSO",
-            "Administração de rede e escola",
-            "Conformidade e relatórios",
-            "Gerente de sucesso dedicado"
-          ],
-          "cta": "Falar com vendas",
-          "featured": false,
-          "contact": true
-        }
-      ],
-      "addon": {
-        "id": "focus",
-        "eyebrow": "Complemento opcional",
-        "name": "AIVO Focus",
-        "tagline": "Aprendizado AIVO sem distrações",
-        "description": "Um Modo Foco acolhedor que ajuda seu aluno a permanecer nas lições, tarefas e questionários do AIVO — honesto sobre o que cada dispositivo pode fazer, e nunca um castigo.",
-        "price": "$9.99",
-        "per": "/aluno/mês",
-        "statements": [
-          "Preço por aluno — o Focus de cada aluno é uma assinatura própria",
-          "Funciona com Free, Pro e Premium",
-          "Não muda nenhum conteúdo de aprendizado — nem tutores, nem matérias, nem minutos",
-          "Uma assinatura cobre os dispositivos pessoais vinculados do aluno",
-          "O AIVO Pad inclui o Focus no Pad — nada extra para comprar",
-          "Enterprise: incluído quando o contrato da sua escola ou distrito prevê",
-          "Sem teste grátis — o Focus começa na hora",
-          "Cancele quando quiser, independentemente do plano base"
-        ],
-        "cta": "Adicionar AIVO Focus",
-        "learnMore": "Saiba mais sobre o AIVO Focus"
       },
       "includes": {
         "title": "Todos os planos incluem",
@@ -7718,12 +7629,12 @@
         "sub": "Os detalhes práticos, desde já.",
         "items": [
           {
-            "q": "Como funciona o teste grátis de 14 dias?",
-            "a": "O AIVO Pro e o AIVO Premium incluem um teste grátis de 14 dias, sem necessidade de cartão. Ao fim do teste, você decide se adiciona uma forma de pagamento para continuar; nada vira assinatura paga sozinho. O plano Free nunca precisa de cartão."
+            "q": "Como funciona o teste grátis de {days} dias?",
+            "a": "O AIVO Pro e o AIVO Premium incluem um teste grátis de {days} dias, sem necessidade de cartão. Ao fim do teste, você decide se adiciona uma forma de pagamento para continuar; nada vira assinatura paga sozinho. O plano Free nunca precisa de cartão."
           },
           {
             "q": "Preciso de cartão de crédito?",
-            "a": "Para o Free, não — o AIVO Free não precisa de cartão, nunca. Os planos pagos incluem um teste grátis de 14 dias sem cartão; ao fim do teste, você decide se adiciona uma forma de pagamento para continuar, e pode cancelar quando quiser em Configurações → Cobrança."
+            "a": "Para o Free, não — o AIVO Free não precisa de cartão, nunca. Os planos pagos incluem um teste grátis de {days} dias sem cartão; ao fim do teste, você decide se adiciona uma forma de pagamento para continuar, e pode cancelar quando quiser em Configurações → Cobrança."
           },
           {
             "q": "Posso mudar ou cancelar meu plano?",
@@ -7743,10 +7654,10 @@
           }
         ]
       },
-      "disclaimer": "Teste grátis de 14 dias nos planos pagos — sem necessidade de cartão. O plano Free também não precisa de cartão.",
+      "disclaimer": "Teste grátis de {days} dias nos planos pagos — sem necessidade de cartão. O plano Free também não precisa de cartão.",
       "finalCta": {
         "title": "Encontre o plano certo para o seu aluno",
-        "body": "Comece com o Free em minutos — sem cartão — ou experimente o Pro ou o Premium grátis por 14 dias. Escolas e redes de ensino: fale com nossa equipe.",
+        "body": "Comece com o Free em minutos — sem cartão — ou experimente o Pro ou o Premium grátis por {days} dias. Escolas e redes de ensino: fale com nossa equipe.",
         "primary": "Começar grátis",
         "primaryHref": "/signup?plan=free",
         "secondary": "Falar com nossa equipe",
@@ -7763,7 +7674,7 @@
         "estimatorTitle": "Estime o total da sua família",
         "estimatorSub": "Escolha um plano por aluno — os descontos se aplicam automaticamente pela posição.",
         "monthly": "Mensal",
-        "annual": "Anual · 2 meses grátis",
+        "annual": "Anual",
         "learnerLabel": "Aluno {index}",
         "addLearner": "+ Adicionar outro aluno",
         "removeLearner": "Remover o aluno {index}",
@@ -7778,7 +7689,15 @@
         "perYear": "/ano",
         "totalAria": "Total da sua família ({interval}): {total}. Economia da família: {savings}.",
         "rowAria": "{label}, assinatura individual de aluno {plan}. Aluno pagante {position}. Preço de tabela {list}. Desconto por aluno adicional de {percent} por cento, menos {amount}. Líquido {net}.",
-        "previewNote": "Os preços do estimador são uma prévia. O preço exato de cada aluno é confirmado no checkout."
+        "previewNote": "Os preços do estimador são uma prévia. O preço exato de cada aluno é confirmado no checkout.",
+        "examplesTitle": "Exemplos de famílias",
+        "exampleTwoPro": "Dois aprendizes no {plan}",
+        "exampleMixed": "{planA} + {planB}",
+        "examplesNote": "Os totais de exemplo são calculados com o catálogo e a política ativos, na ordem de ativação paga. O preço exato de cada aprendiz é confirmado no checkout.",
+        "familyTotal": "Total da família",
+        "saves": "economiza {amount}",
+        "annualRule": "A cobrança anual inclui {months} meses grátis",
+        "intervalAria": "Período de cobrança"
       }
     },
     "tutorsPage": {
@@ -11053,7 +10972,6 @@
         "title": "Três rotas, com preços honestos",
         "families": {
           "label": "Famílias · por aluno",
-          "mostChosen": "A escolha da maioria das famílias",
           "degraded": "Os detalhes do plano estão carregando. Consulte a página de preços para ver os planos e termos atuais.",
           "trial": "Teste gratuito de {days} dias · sem cartão para começar · cancele quando quiser",
           "annualPending": "Preço mensal exibido. O preço anual aparecerá quando o checkout anual estiver disponível de ponta a ponta.",
@@ -11061,7 +10979,14 @@
             "free": "{tutors} tutores · {minutes} minutos ativos por semana · 1 conta de responsável",
             "pro": "Leitura + matemática, além de {selectable} matérias à sua escolha · tempo ilimitado · equipe de apoio de {seats}",
             "premium": "Todos os {tutors} tutores, todas as matérias, incl. fala e SEL · equipe de apoio maior"
-          }
+          },
+          "heading": "Um plano por aprendiz. Mais economia à medida que sua família cresce.",
+          "headingNoDiscount": "Um plano por aprendiz. Adicione quantos aprendizes quiser.",
+          "support": "Escolha Free, Pro ou Premium para cada aprendiz. Aprendizes pagos recebem automaticamente um desconto familiar maior conforme sua posição de aprendiz pago.",
+          "supportNoDiscount": "Escolha Free, Pro ou Premium para cada aprendiz. Cada aprendiz mantém sua própria assinatura, seus tutores e seu progresso.",
+          "listPriceTag": "tabela · /aluno/mês",
+          "ladderTitle": "Economia familiar, automática",
+          "ctaCompare": "Comparar planos familiares"
         },
         "institutions": {
           "label": "Instituições · evidência em primeiro lugar",
@@ -11684,7 +11609,7 @@
       "familyPricing": {
         "meta": {
           "title": "Preços para famílias | Aivo Learning",
-          "description": "Comece grátis, faça o upgrade quando valer a pena. Planos familiares da Aivo com termos honestos: os preços e os detalhes do período de teste vêm diretamente do catálogo de planos ativo."
+          "description": "Comece grátis, faça o upgrade quando valer a pena. Um plano por aprendiz com termos honestos: preços, detalhes do teste e economia familiar vêm diretamente do catálogo de planos ativo."
         },
         "breadcrumb": "Preços para famílias",
         "hero": {
@@ -11693,51 +11618,13 @@
           "lede": "Todas as famílias começam no plano gratuito e veem sessões reais antes de qualquer conversa sobre pagamento. Os preços abaixo vêm do catálogo de planos ativo, nunca de texto de marketing.",
           "note": "Planos mensais. Cancele quando quiser."
         },
-        "degraded": "Os detalhes do plano estão temporariamente indisponíveis. Não há nada de errado com a sua conta — o catálogo não pôde ser lido neste momento, e preferimos não mostrar nada a mostrar um número errado.",
-        "degradedCta": "Pergunte-nos sobre os planos",
-        "mostChosen": "Mais escolhido",
-        "tryFree": "Experimente o {name} grátis durante {days} dias",
-        "startOn": "Comece no {name}",
-        "cardRequired": "Cartão necessário para iniciar o período de teste. Cancele quando quiser.",
-        "noCardRequired": "Sem cartão necessário.",
-        "sibling": {
-          "title": "Desconto para irmãos",
-          "body": "Está disponível um desconto aprovado para irmãos no checkout. Os termos exatos são indicados no local onde subscreve, diretamente da fonte da promoção."
-        },
         "scholarship": {
           "title": "Acesso baseado em necessidade",
           "body": "Está aberto um programa de acesso financiado para candidaturas. As decisões seguem o calendário publicado, e a candidatura nunca afeta o seu plano gratuito."
         },
-        "catalogNote": "Os preços e as condições de avaliação são exibidos a partir da versão {version} do catálogo de planos. Se esta página e o checkout divergirem, o checkout está correto.",
         "close": {
           "title": "Comece por onde toda família começa",
           "body": "Gratuitamente, com um perfil de aprendiz real e sessões reais. Decida sobre o upgrade depois de ver funcionar."
-        },
-        "plans": {
-          "free": {
-            "points": [
-              "Sessões adaptativas com as matérias principais",
-              "O Perfil de Aprendizagem Adaptativa Aivo completo",
-              "Resumos de progresso em linguagem simples",
-              "Convites de equipe para os adultos que ajudam"
-            ]
-          },
-          "pro": {
-            "points": [
-              "Mais tempo de ensino semanal",
-              "Disciplinas adicionais à sua escolha",
-              "Prática e documentação de IEP alinhadas aos objetivos",
-              "Relatórios completos com exportação"
-            ]
-          },
-          "premium": {
-            "points": [
-              "Todo o tempo de instrução disponível da Aivo",
-              "Todas as matérias e todos os tutores",
-              "O conjunto completo de assentos de colaboração",
-              "Suporte prioritário"
-            ]
-          }
         },
         "sections": [
           {
@@ -12704,6 +12591,88 @@
         ],
         "sections": []
       }
+    },
+    "familyPricing": {
+      "plans": {
+        "free": {
+          "for": "Comece sem custo",
+          "points": [
+            "Sessões adaptativas com as matérias principais",
+            "O Perfil de Aprendizagem Adaptativa Aivo completo",
+            "Resumos de progresso em linguagem simples",
+            "Convites de equipe para os adultos que ajudam"
+          ]
+        },
+        "pro": {
+          "for": "Para avançar com foco",
+          "points": [
+            "Mais tempo de ensino semanal",
+            "Disciplinas adicionais à sua escolha",
+            "Prática e documentação de IEP alinhadas aos objetivos",
+            "Relatórios completos com exportação"
+          ]
+        },
+        "premium": {
+          "for": "Tudo desbloqueado",
+          "points": [
+            "Todo o tempo de instrução disponível da Aivo",
+            "Todas as matérias e todos os tutores",
+            "O conjunto completo de assentos de colaboração",
+            "Suporte prioritário"
+          ]
+        }
+      },
+      "tryFree": "Experimente o {name} grátis durante {days} dias",
+      "startOn": "Comece no {name}",
+      "cardRequired": "Cartão necessário para iniciar o período de teste. Cancele quando quiser.",
+      "noCardRequired": "Sem cartão necessário.",
+      "degraded": "Os detalhes do plano estão temporariamente indisponíveis. Não há nada de errado com a sua conta — o catálogo não pôde ser lido neste momento, e preferimos não mostrar nada a mostrar um número errado.",
+      "degradedCta": "Pergunte-nos sobre os planos",
+      "catalogNote": "Os preços e as condições de avaliação são exibidos a partir da versão {version} do catálogo de planos. Se esta página e o checkout divergirem, o checkout está correto.",
+      "focus": {
+        "eyebrow": "Complemento opcional",
+        "tagline": "Aprendizado AIVO sem distrações",
+        "description": "Um Modo Foco acolhedor que ajuda seu aluno a permanecer nas lições, tarefas e questionários do AIVO — honesto sobre o que cada dispositivo pode fazer, e nunca um castigo.",
+        "statements": [
+          "Preço por aluno — o Focus de cada aluno é uma assinatura própria",
+          "Funciona com Free, Pro e Premium",
+          "Não muda nenhum conteúdo de aprendizado — nem tutores, nem matérias, nem minutos",
+          "Uma assinatura cobre os dispositivos pessoais vinculados do aluno",
+          "O AIVO Pad inclui o Focus no Pad — nada extra para comprar",
+          "Enterprise: incluído quando o contrato da sua escola ou distrito prevê",
+          "Sem teste grátis — o Focus começa na hora",
+          "Cancele quando quiser, independentemente do plano base"
+        ],
+        "cta": "Adicionar AIVO Focus",
+        "learnMore": "Saiba mais sobre o AIVO Focus"
+      },
+      "enterprise": {
+        "for": "Para escolas e redes de ensino",
+        "priceLabel": "Sob medida",
+        "features": [
+          "Vagas de alunos por contrato",
+          "Integração SIS e SSO",
+          "Administração de rede e escola",
+          "Conformidade e relatórios",
+          "Gerente de sucesso dedicado"
+        ],
+        "cta": "Falar com vendas"
+      },
+      "degradedRetry": "Tentar novamente",
+      "perLearnerNote": "Cada plano cobre exatamente um aprendiz. Adicione quantos aprendizes quiser — cada um mantém seu próprio plano, seus tutores, seu progresso e sua personalização.",
+      "listNote": "Preço de tabela — a economia familiar é aplicada automaticamente",
+      "perUnitMonth": "/aluno/mês",
+      "perUnitYear": "/aluno/ano",
+      "annualPending": "Preços mensais exibidos. O preço anual aparecerá quando o pagamento anual estiver disponível."
+    },
+    "appDownload": {
+      "prompt": "Prefere o app? Continue no iOS ou Android.",
+      "appStoreShort": "App Store",
+      "playStoreShort": "Google Play",
+      "appStoreAria": "Baixar o AIVO Learning na App Store da Apple",
+      "playStoreAria": "Obter o AIVO Learning no Google Play",
+      "footerHeading": "Baixe o app",
+      "drawerHeading": "Baixe o app"
     }
   },
   "team": {

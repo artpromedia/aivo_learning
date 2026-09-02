@@ -40,6 +40,75 @@ export const APNS_TOPIC = IOS_BUNDLE_IDENTIFIER;
 /** Universal-links / App Links host (associatedDomains + intentFilters). */
 export const APP_LINKS_HOST = "app.aivolearning.com" as const;
 
+/* --------------------------- store listing URLs --------------------------- */
+
+/**
+ * Public store LISTING hosts — the ONLY origins a web store badge may link
+ * to. The listing URLs themselves are never declared here: the Apple URL
+ * needs the numeric app id App Store Connect assigns at submission and the
+ * Play URL is live only once the Play record is published, so both arrive as
+ * operator-provisioned runtime configuration (STORE_ENV_VARS.appStoreUrl /
+ * playStoreUrl) and are validated with `validateStoreListingUrl` everywhere
+ * they are read (web resolver, deploy pipeline, release smoke).
+ */
+export const APP_STORE_LISTING_HOST = "apps.apple.com" as const;
+export const PLAY_STORE_LISTING_HOST = "play.google.com" as const;
+/** Play listing path; its `id` query parameter must be ANDROID_PACKAGE_NAME. */
+export const PLAY_STORE_LISTING_PATH = "/store/apps/details" as const;
+
+export type StoreListingKind = "apple" | "google";
+
+/** Why a configured listing value is not usable. `absent` = not configured. */
+export type StoreListingRejection =
+  | "absent"
+  | "not_a_url"
+  | "not_https"
+  | "credentials"
+  | "wrong_host"
+  | "wrong_path"
+  | "wrong_app_id";
+
+// `/us/app/aivo-learning/id1234567890`, `/app/aivo-learning/id1234567890`,
+// or the short `/app/id1234567890` — the numeric id is mandatory because a
+// listing without it cannot be a real App Store Connect record.
+const APPLE_LISTING_PATH_RE = /^\/(?:[a-z]{2}\/)?app\/(?:[a-z0-9][a-z0-9-]*\/)?id\d{6,}\/?$/i;
+
+/**
+ * Validate one store listing URL. Fail closed: anything that is not an HTTPS
+ * link to the real store host, with the store's own listing shape and — for
+ * Play — exactly the canonical Android package, is rejected. Never throws;
+ * the normalized URL (fragment stripped) is returned on success.
+ */
+export function validateStoreListingUrl(
+  raw: string | null | undefined,
+  store: StoreListingKind,
+): { url: string; rejection: null } | { url: null; rejection: StoreListingRejection } {
+  const value = typeof raw === "string" ? raw.trim() : "";
+  if (!value) return { url: null, rejection: "absent" };
+  let url: URL;
+  try {
+    // Protocol-relative, bare-host, javascript: and data: values either fail
+    // to parse or fail the protocol check below.
+    url = new URL(value);
+  } catch {
+    return { url: null, rejection: "not_a_url" };
+  }
+  if (url.protocol !== "https:") return { url: null, rejection: "not_https" };
+  if (url.username || url.password) return { url: null, rejection: "credentials" };
+  if (url.port) return { url: null, rejection: "wrong_host" };
+  const host = url.hostname.toLowerCase();
+  if (store === "apple") {
+    if (host !== APP_STORE_LISTING_HOST) return { url: null, rejection: "wrong_host" };
+    if (!APPLE_LISTING_PATH_RE.test(url.pathname)) return { url: null, rejection: "wrong_path" };
+  } else {
+    if (host !== PLAY_STORE_LISTING_HOST) return { url: null, rejection: "wrong_host" };
+    if (url.pathname.replace(/\/+$/, "") !== PLAY_STORE_LISTING_PATH) return { url: null, rejection: "wrong_path" };
+    if (url.searchParams.get("id") !== ANDROID_PACKAGE_NAME) return { url: null, rejection: "wrong_app_id" };
+  }
+  url.hash = "";
+  return { url: url.toString(), rejection: null };
+}
+
 /* ------------------------------- products -------------------------------- */
 
 /** Self-serve paid plans that exist as store products. */
@@ -166,6 +235,10 @@ export const STORE_ENV_VARS = {
   apnsBundleId: "APNS_BUNDLE_ID",
   /** Comma-separated SHA-256 Play signing fingerprints (assetlinks route). */
   androidSigningFingerprints: "ANDROID_SIGNING_FINGERPRINTS",
+  /** Verified live App Store listing URL rendered by the web store badges (apps/web). */
+  appStoreUrl: "AIVO_APP_STORE_URL",
+  /** Verified live Google Play listing URL rendered by the web store badges (apps/web). */
+  playStoreUrl: "AIVO_PLAY_STORE_URL",
   /** Client build-channel flag replacing Platform.OS checkout gating. */
   distribution: "EXPO_PUBLIC_DISTRIBUTION",
 } as const;
@@ -321,6 +394,20 @@ export function validateStoreEnvOverrides(
           problem: "not a colon-separated SHA-256 certificate fingerprint",
         });
       }
+    }
+  }
+  // Store listing URLs: a present-but-malformed value is a misconfiguration
+  // (the web resolver would silently render no badge), so it fails closed here
+  // with the same rule the resolver and the release smoke apply.
+  for (const [name, store] of [
+    [STORE_ENV_VARS.appStoreUrl, "apple"],
+    [STORE_ENV_VARS.playStoreUrl, "google"],
+  ] as const) {
+    const raw = env[name];
+    if (raw === undefined || raw === "") continue;
+    const result = validateStoreListingUrl(raw, store);
+    if (result.rejection) {
+      issues.push({ field: name, value: raw, problem: `not a valid ${store} store listing URL (${result.rejection})` });
     }
   }
   const distribution = env[STORE_ENV_VARS.distribution];

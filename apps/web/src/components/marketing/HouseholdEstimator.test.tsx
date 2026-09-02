@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 /**
- * HouseholdSavingsSection — the pricing-page ladder explainer + interactive
- * estimator (design 01).
- *   • renders NOTHING until the served catalog+policy arrive (never invented
- *     percentages), and nothing at all when billing is unreachable;
- *   • ladder tiles and row discounts come from the SERVED policy tiers;
- *   • the dark total bar is a polite live region ("Your household monthly
- *     total" + "Household savings") whose numbers re-derive on add/remove —
- *     using the same half-up math the server prices with;
+ * HouseholdSavingsSection — the family-pricing ladder explainer + interactive
+ * estimator (design board 1b).
+ *   • props-driven from the shared FamilyPricingViewModel: it never fetches,
+ *     and renders NOTHING (no wrapper) when the served policy is absent or
+ *     grants no discount — never invented percentages;
+ *   • ladder tiles and row discounts come from the SERVED policy tiers, with
+ *     the open-ended tier rendered once ("5th+");
+ *   • the dark total bar is a polite live region whose numbers re-derive on
+ *     add/remove using the same half-up math the server prices with;
+ *   • the monthly/annual control exists ONLY when annual is available;
  *   • copy rules: "per learner" phrasing lives in the catalogs; the section
  *     never says "Family plan".
  */
@@ -28,6 +30,7 @@ vi.mock("next-intl", () => {
         enMessages as Record<string, unknown>,
       );
   return {
+    useLocale: () => "en",
     useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
       const full = ns ? `${ns}.${key}` : key;
       const raw = lookup(full);
@@ -39,25 +42,20 @@ vi.mock("next-intl", () => {
 
 import { HouseholdSavingsSection } from "./HouseholdEstimator";
 
-const CATALOG = {
-  plans: [
-    { id: "free", name: "AIVO Free", amountCents: 0, annualAmountCents: null, selfServeCheckout: false },
-    { id: "pro", name: "AIVO Pro", amountCents: 3999, annualAmountCents: 39990, selfServeCheckout: true },
-    { id: "premium", name: "AIVO Premium", amountCents: 5999, annualAmountCents: 59990, selfServeCheckout: true },
-    { id: "enterprise", name: "AIVO Enterprise", amountCents: null, annualAmountCents: null, selfServeCheckout: false },
+const POLICY = {
+  version: "household-graduated.v3",
+  tiers: [
+    { paidLearnerPositionFrom: 1, paidLearnerPositionTo: 1, percentageOff: 0 },
+    { paidLearnerPositionFrom: 2, paidLearnerPositionTo: 2, percentageOff: 15 },
+    { paidLearnerPositionFrom: 3, paidLearnerPositionTo: 3, percentageOff: 25 },
+    { paidLearnerPositionFrom: 4, paidLearnerPositionTo: 4, percentageOff: 35 },
+    { paidLearnerPositionFrom: 5, paidLearnerPositionTo: null, percentageOff: 40 },
   ],
-  addons: [],
-  householdDiscountPolicy: {
-    version: "household-graduated.v3",
-    tiers: [
-      { paidLearnerPositionFrom: 1, paidLearnerPositionTo: 1, percentageOff: 0 },
-      { paidLearnerPositionFrom: 2, paidLearnerPositionTo: 2, percentageOff: 15 },
-      { paidLearnerPositionFrom: 3, paidLearnerPositionTo: 3, percentageOff: 25 },
-      { paidLearnerPositionFrom: 4, paidLearnerPositionTo: 4, percentageOff: 35 },
-      { paidLearnerPositionFrom: 5, paidLearnerPositionTo: null, percentageOff: 40 },
-    ],
-  },
 };
+const PLANS = [
+  { id: "pro", name: "AIVO Pro", amountCents: 3999, annualAmountCents: 39990 },
+  { id: "premium", name: "AIVO Premium", amountCents: 5999, annualAmountCents: 59990 },
+];
 
 let container: HTMLDivElement | null = null;
 let root: Root | null = null;
@@ -69,41 +67,33 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function renderSection(catalogBody: unknown, status = 200) {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn(async () =>
-      ({ ok: status >= 200 && status < 300, status, json: async () => catalogBody }) as unknown as Response,
-    ),
-  );
+async function render(props: Partial<React.ComponentProps<typeof HouseholdSavingsSection>> = {}) {
   container = document.createElement("div");
   document.body.appendChild(container);
   root = createRoot(container);
   await act(async () => {
-    root!.render(<HouseholdSavingsSection />);
-  });
-  // Flush the useResult fetch → setState cycle.
-  await act(async () => {
-    await Promise.resolve();
+    root!.render(<HouseholdSavingsSection policy={POLICY} plans={PLANS} annualAvailable={false} {...props} />);
   });
 }
 
 const text = () => container!.textContent ?? "";
 
 describe("HouseholdSavingsSection", () => {
-  it("renders the served ladder (0/15/25/35/40) with example nets on the first paid plan", async () => {
-    await renderSection(CATALOG);
+  it("renders the served ladder (0/15/25/35/40, open tier once) with example nets on the first paid plan", async () => {
+    await render();
     expect(text()).toContain("Household savings");
     expect(text()).toContain("full list price");
     for (const pct of [15, 25, 35, 40]) expect(text()).toContain(`save ${pct}%`);
+    expect(text()).toContain("5th+ learner");
+    expect(container!.querySelectorAll('[data-testid="household-savings"] li').length).toBeGreaterThanOrEqual(5);
     // Example nets on Pro: 2nd $33.99 · 3rd $29.99 · 4th $25.99 · 5th+ $23.99.
     for (const net of ["$33.99", "$29.99", "$25.99", "$23.99"]) expect(text()).toContain(net);
-    // The retired flat plan never reappears.
+    expect(container!.querySelector('[data-testid="household-savings"]')?.getAttribute("data-policy-version")).toBe("household-graduated.v3");
     expect(text()).not.toContain("Family plan");
   });
 
   it("estimates two Pro learners by default and announces totals in a polite live region", async () => {
-    await renderSection(CATALOG);
+    await render();
     const region = container!.querySelector('[role="status"][aria-live="polite"]');
     expect(region).toBeTruthy();
     // 3999 + 3399 → $73.98 total, $6.00 household savings.
@@ -112,28 +102,66 @@ describe("HouseholdSavingsSection", () => {
     expect(text()).toContain("2nd paid learner");
   });
 
-  it("re-derives totals when a learner is added (3rd at 25%)", async () => {
-    await renderSection(CATALOG);
-    const add = [...container!.querySelectorAll("button")].find((b) =>
-      (b.textContent ?? "").includes("Add another learner"),
-    )!;
+  it("re-derives totals when a learner is added (3rd at 25%) and a plan is switched (each learner's OWN list)", async () => {
+    await render();
+    const add = [...container!.querySelectorAll("button")].find((b) => (b.textContent ?? "").includes("Add another learner"))!;
     await act(async () => {
       add.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
-    const region = container!.querySelector('[role="status"][aria-live="polite"]')!;
+    let region = container!.querySelector('[role="status"][aria-live="polite"]')!;
     // 3999 + 3399 + 2999 → $103.97, savings $16.00.
     expect(region.textContent).toContain("$103.97");
     expect(region.textContent).toContain("$16.00");
     expect(text()).toContain("3rd paid learner");
+
+    // Switch the 2nd learner to Premium: 15% of 5999 → 900 → net 5099; total 3999+5099+2999 = 12097.
+    const rows = container!.querySelectorAll('[data-testid="household-estimator"] li');
+    const premiumBtn = [...rows[1].querySelectorAll("button")].find((b) => (b.textContent ?? "").includes("AIVO Premium"))!;
+    await act(async () => {
+      premiumBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    region = container!.querySelector('[role="status"][aria-live="polite"]')!;
+    expect(region.textContent).toContain("$120.97");
+    expect(region.textContent).toContain("$19.00");
   });
 
-  it("renders nothing without a served policy — no invented percentages", async () => {
-    await renderSection({ plans: CATALOG.plans, addons: [] });
-    expect(text()).toBe("");
+  it("shows the monthly/annual control ONLY when annual is available", async () => {
+    await render({ annualAvailable: false });
+    expect(container!.querySelector('[aria-label="Billing interval"]')).toBeNull();
+    expect(text()).not.toContain("/yr");
+
+    await act(async () => {
+      root!.render(<HouseholdSavingsSection policy={POLICY} plans={PLANS} annualAvailable />);
+    });
+    const group = container!.querySelector('[aria-label="Billing interval"]');
+    expect(group).toBeTruthy();
+    const annualBtn = [...group!.querySelectorAll("button")].find((b) => b.textContent === "Annual")!;
+    expect(annualBtn.getAttribute("aria-pressed")).toBe("false");
+    await act(async () => {
+      annualBtn.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(annualBtn.getAttribute("aria-pressed")).toBe("true");
+    // Annual list ×10 with the same percentages and the same half-up rule:
+    // 15% of 39990 = 5998.5 → 5999 → net 33991; total 73981 → $739.81 /yr, savings $59.99.
+    const region = container!.querySelector('[role="status"][aria-live="polite"]')!;
+    expect(region.textContent).toContain("$739.81");
+    expect(region.textContent).toContain("$59.99");
+    expect(region.textContent).toContain("/yr");
   });
 
-  it("renders nothing when billing is unreachable", async () => {
-    await renderSection({ status: "error", error: { code: "SERVICE_UNCONFIGURED", message: "no url" } }, 503);
+  it("renders nothing without a served policy, and nothing for a flat (no-discount) policy", async () => {
+    await render({ policy: null });
     expect(text()).toBe("");
+    expect(container!.innerHTML).toBe("");
+    await act(async () => {
+      root!.render(
+        <HouseholdSavingsSection
+          policy={{ version: "household-flat-list.v1", tiers: [{ paidLearnerPositionFrom: 1, paidLearnerPositionTo: null, percentageOff: 0 }] }}
+          plans={PLANS}
+          annualAvailable={false}
+        />,
+      );
+    });
+    expect(container!.innerHTML).toBe("");
   });
 });

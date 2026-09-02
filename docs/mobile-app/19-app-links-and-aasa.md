@@ -61,9 +61,17 @@ fails the web build if they drift).
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_APPLE_TEAM_ID` | AASA route | The 10-character Apple Developer **Team ID** (developer.apple.com → Membership) | Serves the clearly-marked `APPLETEAMID` placeholder plus a top-level `warning` key and logs a server-side warning. Apple will not verify until the real value is deployed — fail-closed, never fabricated. |
 | `ANDROID_SIGNING_FINGERPRINTS` | assetlinks route | Comma-separated **SHA-256** cert fingerprints (colon-hex) of the *app signing* key: Play Console → Setup → App signing → "SHA-256 certificate fingerprint". Include the Play App Signing key; add the upload key only if you also distribute APKs signed with it. | Serves an **empty** `sha256_cert_fingerprints` list and logs a server-side warning. Never a fake fingerprint. |
+| `AIVO_APP_STORE_URL` | web store actions (`apps/web/src/lib/app-stores.ts`: homepage closing band, marketing footer, mobile nav drawer, auth pages) | The **live** App Store listing, `https://apps.apple.com/<cc>/app/<slug>/id<numeric app id>` — the numeric id is assigned when the App Store Connect record is created (store-submission checklist §1). | The Apple action does not render anywhere (no badge, no wrapper). A malformed / non-HTTPS / off-host value is rejected by the deploy step and, if it ever reached a pod, treated as unset with a server-side warning. |
+| `AIVO_PLAY_STORE_URL` | web store actions (same surfaces) | The **live** Play listing, `https://play.google.com/store/apps/details?id=com.aivo.mobile` (the canonical Android package from `@aivo/mobile-store-contract`; never the iOS bundle id). | The Google Play action does not render anywhere. Same fail-closed rejection of malformed values. |
 
 Both routes are `force-dynamic`, so values are read per-request from the
 container environment — rotation needs a web redeploy/restart, not a rebuild.
+The store listing URLs are likewise read per request (server-only resolver) and
+are validated with the same rule in three places — `reusable-deploy.yml` before
+the ConfigMap is written, the web resolver, and
+`scripts/smoke/smoke-store-listings.sh` after deploy — so a store action can
+never point anywhere but the configured live listing. One-store availability is
+allowed: leave the other variable empty and that action simply stays absent.
 
 ### How to provision (the ONE supported path)
 
@@ -75,15 +83,27 @@ Vault secrets:
    (repo-level, or per `staging`/`production` Environment): create
    `NEXT_PUBLIC_APPLE_TEAM_ID` and `ANDROID_SIGNING_FINGERPRINTS`.
    (Secrets under the same names also work — Variables are preferred since
-   the values are public and stay readable/auditable.)
+   the values are public and stay readable/auditable.) Once — and only once —
+   a store listing is **live**, add `AIVO_APP_STORE_URL` and/or
+   `AIVO_PLAY_STORE_URL` the same way (Variables only; they are never secrets).
 2. Run the deploy: the `deploy` job (reusable-deploy.yml → "Ensure app-links
    identity ConfigMap") validates the format fail-closed (10-char team ID,
-   colon-hex SHA-256 list), applies the `aivo-app-links-env` ConfigMap into
-   the target namespace, and restarts `web-learner` when the content changed.
-   `web-learner` `envFrom`s the ConfigMap (optional — absence never crashes
-   pods; the staging journey gate is the release blocker).
+   colon-hex SHA-256 list, real store host + listing shape for the two URLs),
+   applies the `aivo-app-links-env` ConfigMap into the target namespace, and
+   restarts `web-learner` when the content changed. `web-learner` `envFrom`s
+   the ConfigMap (optional — absence never crashes pods; the staging journey
+   gate is the release blocker for app-links, and an absent store URL simply
+   keeps that store action off every surface).
 3. Verify per the smoke section below; the staging `journey-evidence` job
-   re-runs `e2e/tests/staging/app-links.spec.ts` on every deploy.
+   re-runs `e2e/tests/staging/app-links.spec.ts` and
+   `e2e/tests/staging/store-listings.spec.ts` on every deploy, and the
+   post-deploy smoke runs `scripts/smoke/smoke-store-listings.sh` (probes each
+   configured listing for a 2xx on its store host; skips absent ones).
+4. After the production smoke passes with a live listing, record the evidence
+   on public claim `app-availability` (`packages/public-claims-registry`):
+   `evidenceRefs` + `verifiedAt` + the approved `publicText`. The claim stays
+   `evidence_pending` — and the store actions stay a governed, evidence-backed
+   surface — until an operator does this; code never flips it.
 
 ## Rotating Android signing fingerprints
 

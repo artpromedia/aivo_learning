@@ -988,7 +988,7 @@
         "en"
       ],
       "localizedText": {},
-      "disclosure": "Store badges render only when live store URLs are configured (NEXT_PUBLIC_APP_STORE_URL / NEXT_PUBLIC_PLAY_STORE_URL); the AppStoreBadges component returns null otherwise, and a unit test pins that.",
+      "disclosure": "Store actions (homepage closing band, marketing footer, mobile navigation drawer, and human-facing auth pages) render only for a verified-shape live listing URL supplied at runtime (AIVO_APP_STORE_URL / AIVO_PLAY_STORE_URL, resolved server-side by apps/web/src/lib/app-stores.ts through @aivo/mobile-store-contract validateStoreListingUrl). An unset, malformed, non-HTTPS, or off-store value renders nothing for that store — no badge, wrapper, or spacing — pinned by apps/web/src/lib/__tests__/app-store-links.test.ts and the app-download surface tests; the release smoke (scripts/smoke/smoke-store-listings.sh) probes each configured listing before this claim can be marked verified.",
       "reportAvailability": "none",
       "sourceSha": "3feaa4928fec75d38be25d75d99e91175a7c93a8"
     },

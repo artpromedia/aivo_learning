@@ -184,8 +184,9 @@ export function LearnerPlanManager({
                   </div>
                   {def.trialDays > 0 && (
                     <p className="mt-1 text-[12.5px] text-muted">
-                      {def.trialDays}-day free trial — card required, you won&apos;t be charged until the
-                      trial ends.
+                      {def.requiresPaymentMethodForTrial
+                        ? `${def.trialDays}-day free trial — card required, you won't be charged until the trial ends.`
+                        : `${def.trialDays}-day free trial — no card required to start.`}
                     </p>
                   )}
                   <label className="mt-2.5 flex items-start gap-2.5 text-[13px] font-semibold text-ink">
@@ -196,8 +197,11 @@ export function LearnerPlanManager({
                       className="mt-0.5 size-4 shrink-0 accent-[#7C5CD6]"
                     />
                     <span>
-                      I agree that my card will be charged {price}/learner/month when my {def.trialDays}-day
-                      trial ends unless I cancel.
+                      {def.trialDays > 0 && !def.requiresPaymentMethodForTrial
+                        ? `I agree to start a ${def.trialDays}-day free trial for this learner. No card is needed now; ${price}/learner/month applies only if I add a payment method and continue after the trial.`
+                        : def.trialDays > 0
+                          ? `I agree that my card will be charged ${price}/learner/month when my ${def.trialDays}-day trial ends unless I cancel.`
+                          : `I agree to be charged ${price}/learner/month for this learner until I cancel.`}
                     </span>
                   </label>
                   <div className="mt-3">

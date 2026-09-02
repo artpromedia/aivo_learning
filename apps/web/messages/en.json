@@ -933,6 +933,10 @@
       "refCopied": "Reference copied",
       "primary": "Try once more",
       "status": "Check system status"
+    },
+    "appPrompt": {
+      "title": "Prefer the AIVO app?",
+      "subtitle": "Continue on iPhone, iPad, or Android."
     }
   },
   "onboarding": {
@@ -5195,7 +5199,7 @@
         "baselineCta": "Start my warm-up",
         "baselineCta2": "Do it later",
         "entitlementTitle": "This tutor is waiting for you",
-        "entitlementSub": "Ask a grown-up to unlock {tutor} on your family plan.",
+        "entitlementSub": "Ask a grown-up to unlock {tutor} on your plan.",
         "entitlementCta": "Ask a grown-up",
         "entitlementCta2": "Back to my tutors",
         "variantPreparingTitle": "Your lesson is getting ready",
@@ -11301,11 +11305,6 @@
       "cta": "Start your free 14-day trial",
       "subtext": "Start free — no credit card"
     },
-    "appDownload": {
-      "label": "Get the AIVO mobile app",
-      "appStore": "Download on the App Store",
-      "playStore": "Get it on Google Play"
-    },
     "newsletter": {
       "badge": "The calm corner",
       "title": "Gentle ideas for big little minds",
@@ -13225,7 +13224,7 @@
     "pricing": {
       "meta": {
         "title": "AIVO Pricing — Free, Pro, Premium & Enterprise Plans",
-        "description": "Simple AIVO pricing: start free with 2 tutors and 60 min/week — no card, ever. AIVO Pro is $39.99/learner/mo and Premium is $59.99/learner/mo, each with a 14-day free trial and no card required. Custom Enterprise plans for schools and districts.",
+        "description": "Simple AIVO pricing: start free with {freeTutors} tutors and {minutes} min/week — no card, ever. AIVO Pro is {proPrice}/learner/mo and Premium is {premiumPrice}/learner/mo, each with a {days}-day free trial and no card required. Custom Enterprise plans for schools and districts.",
         "keywords": "AIVO pricing, special education software pricing, learning app cost, free plan, AIVO Pro, AIVO Premium, school district pricing"
       },
       "breadcrumb": "Pricing",
@@ -13234,107 +13233,19 @@
       "hero": {
         "eyebrow": "Pricing",
         "title": "Simple plans for families and schools",
-        "sub": "Start on Free — no card, ever. Paid plans include a 14-day free trial with no card required. Change or cancel anytime."
+        "sub": "Start on Free — no card, ever. Paid plans include a {days}-day free trial with no card required. Change or cancel anytime."
       },
       "answer": {
         "eyebrow": "In short",
         "q": "How much does AIVO cost?",
-        "a": "AIVO Free is $0 forever: 2 tutors — Sage (Reading & Writing) and Nova (Math) — and 60 pooled minutes of learning per week, with no credit card ever. AIVO Pro is $39.99 per learner per month with unlimited core Reading, Writing + Math plus 2 additional subjects you choose. AIVO Premium is $59.99 per learner per month with all 16 subjects and all 14 AI tutors. Every plan is per learner: each learner has their own subscription, and you can add as many learners as you like. Pro and Premium start with a 14-day free trial with no card required; at the end of the trial you choose whether to add a payment method and continue. Schools and districts get custom Enterprise pricing.",
+        "a": "AIVO Free is {freePrice} forever: {freeTutors} tutors — Sage (Reading & Writing) and Nova (Math) — and {minutes} pooled minutes of learning per week, with no credit card ever. AIVO Pro is {proPrice} per learner per month with unlimited core Reading, Writing + Math plus {proSelectable} additional subjects you choose. AIVO Premium is {premiumPrice} per learner per month with all {subjects} subjects and all {tutors} AI tutors. Every plan is per learner: each learner has their own subscription, and you can add as many learners as you like. Pro and Premium start with a {days}-day free trial with no card required; at the end of the trial you choose whether to add a payment method and continue. Schools and districts get custom Enterprise pricing.",
         "facts": [
-          "Free: 2 tutors (Sage & Nova), 60 min/week — no card, ever",
-          "Pro: $39.99/learner/mo — unlimited Reading, Writing + Math, plus 2 subjects you choose",
-          "Premium: $59.99/learner/mo — all 16 subjects, all 14 AI tutors",
-          "14-day free trial on paid plans — no card required",
+          "Free: {freeTutors} tutors (Sage & Nova), {minutes} min/week — no card, ever",
+          "Pro: {proPrice}/learner/mo — unlimited Reading, Writing + Math, plus {proSelectable} subjects you choose",
+          "Premium: {premiumPrice}/learner/mo — all {subjects} subjects, all {tutors} AI tutors",
+          "{days}-day free trial on paid plans — no card required",
           "Enterprise: custom pricing for schools and districts"
         ]
-      },
-      "popular": "Most popular",
-      "tiers": [
-        {
-          "name": "AIVO Free",
-          "plan": "free",
-          "for": "Start at no cost",
-          "price": "$0",
-          "per": "",
-          "features": [
-            "1 learner profile",
-            "2 tutors: Sage (Reading & Writing) and Nova (Math)",
-            "60 minutes of learning per week (pooled)",
-            "Progress dashboard",
-            "No credit card — ever"
-          ],
-          "cta": "Start on Free",
-          "featured": false
-        },
-        {
-          "name": "AIVO Pro",
-          "plan": "pro",
-          "for": "For focused growth",
-          "price": "$39.99",
-          "per": "/learner/mo",
-          "features": [
-            "Unlimited learners — each billed per learner",
-            "Unlimited Reading, Writing & Math",
-            "2 additional subjects you choose",
-            "14-day free trial — no card required",
-            "Cancel anytime"
-          ],
-          "cta": "Start 14-day free trial",
-          "featured": true
-        },
-        {
-          "name": "AIVO Premium",
-          "plan": "premium",
-          "for": "Everything unlocked",
-          "price": "$59.99",
-          "per": "/learner/mo",
-          "features": [
-            "Unlimited learners — each billed per learner",
-            "All 16 subjects — all 14 AI tutors",
-            "Speech & social-emotional learning included",
-            "14-day free trial — no card required",
-            "Cancel anytime"
-          ],
-          "cta": "Start 14-day free trial",
-          "featured": false
-        },
-        {
-          "name": "AIVO Enterprise",
-          "for": "For schools and districts",
-          "price": "Custom",
-          "per": "",
-          "features": [
-            "Contract-based learner seats",
-            "SIS rostering & SSO",
-            "District & school admin",
-            "Compliance & reporting",
-            "Dedicated success manager"
-          ],
-          "cta": "Contact sales",
-          "featured": false,
-          "contact": true
-        }
-      ],
-      "addon": {
-        "id": "focus",
-        "eyebrow": "Optional add-on",
-        "name": "AIVO Focus",
-        "tagline": "Distraction-free AIVO learning",
-        "description": "A supportive Focus Mode that helps your learner stay with their AIVO lessons, homework, and quizzes — honest about what each device can do, and never a punishment.",
-        "price": "$9.99",
-        "per": "/learner/mo",
-        "statements": [
-          "Priced per learner — each learner's Focus is their own subscription",
-          "Works with Free, Pro, and Premium",
-          "Changes no learning content — no new tutors, subjects, or minutes",
-          "One subscription covers the learner's linked personal devices",
-          "AIVO Pad includes Focus on the Pad — nothing extra to buy",
-          "Enterprise: included when your school or district's contract provides it",
-          "No free trial — Focus starts right away",
-          "Cancel anytime, independently of the base plan"
-        ],
-        "cta": "Add AIVO Focus",
-        "learnMore": "Learn more about AIVO Focus"
       },
       "includes": {
         "title": "Every plan includes",
@@ -13353,12 +13264,12 @@
         "sub": "The practical details, up front.",
         "items": [
           {
-            "q": "How does the 14-day free trial work?",
-            "a": "AIVO Pro and AIVO Premium include a 14-day free trial with no card required. At the end of the trial you choose whether to add a payment method and continue; nothing converts unless you cancel first. The Free plan never needs a card."
+            "q": "How does the {days}-day free trial work?",
+            "a": "AIVO Pro and AIVO Premium include a {days}-day free trial with no card required. At the end of the trial you choose whether to add a payment method and continue; nothing converts to a paid subscription on its own. The Free plan never needs a card."
           },
           {
             "q": "Do I need a credit card?",
-            "a": "Never. AIVO Free needs no card, ever, and paid-plan trials start without a card too. At the end of the 14-day trial you choose whether to add a payment method and continue — nothing is charged unless you do."
+            "a": "Never. AIVO Free needs no card, ever, and paid-plan trials start without a card too. At the end of the {days}-day trial you choose whether to add a payment method and continue — nothing is charged unless you do."
           },
           {
             "q": "Can I change or cancel my plan?",
@@ -13378,10 +13289,10 @@
           }
         ]
       },
-      "disclaimer": "14-day free trial on paid plans — no card required. Free plan needs no card either.",
+      "disclaimer": "{days}-day free trial on paid plans — no card required. Free plan needs no card either.",
       "finalCta": {
         "title": "Find the plan that fits your learner",
-        "body": "Start on Free in minutes — no card — or try Pro or Premium free for 14 days, also with no card. Schools and districts: talk to our team.",
+        "body": "Start on Free in minutes — no card — or try Pro or Premium free for {days} days, also with no card. Schools and districts: talk to our team.",
         "primary": "Start free",
         "primaryHref": "/signup?plan=free",
         "secondary": "Talk to our team",
@@ -13398,7 +13309,7 @@
         "estimatorTitle": "Estimate your household total",
         "estimatorSub": "Choose a plan per learner — discounts apply automatically by position.",
         "monthly": "Monthly",
-        "annual": "Annual · 2 months free",
+        "annual": "Annual",
         "learnerLabel": "Learner {index}",
         "addLearner": "+ Add another learner",
         "removeLearner": "Remove learner {index}",
@@ -13413,7 +13324,15 @@
         "perYear": "/yr",
         "totalAria": "Your household {interval} total {total}. Household savings {savings}.",
         "rowAria": "{label}, {plan} individual learner subscription. {position} paid learner. List {list}. Additional learner discount {percent} percent, minus {amount}. Net {net}.",
-        "previewNote": "Estimator prices are a preview. Each learner's exact price is confirmed at checkout."
+        "previewNote": "Estimator prices are a preview. Each learner's exact price is confirmed at checkout.",
+        "examplesTitle": "Sample households",
+        "exampleTwoPro": "Two learners on {plan}",
+        "exampleMixed": "{planA} + {planB}",
+        "examplesNote": "Sample totals are priced from the live catalog and policy, in paid-activation order. Each learner's exact price is confirmed at checkout.",
+        "familyTotal": "Household total",
+        "saves": "saves {amount}",
+        "annualRule": "Annual billing includes {months} months free",
+        "intervalAria": "Billing interval"
       }
     },
     "back": "Back to home",
@@ -15095,7 +15014,6 @@
         "title": "Three routes, priced honestly",
         "families": {
           "label": "Families · per learner",
-          "mostChosen": "Most families choose",
           "degraded": "Plan details are loading. See the pricing page for current plans and terms.",
           "trial": "{days}-day free trial · no card to start · cancel anytime",
           "annualPending": "Monthly pricing shown. Annual pricing appears when annual checkout ships end-to-end.",
@@ -15103,7 +15021,14 @@
             "free": "{tutors} tutors · {minutes} active minutes a week · 1 parent account",
             "pro": "Reading + math, plus {selectable} subjects you choose · unlimited time · care team of {seats}",
             "premium": "All {tutors} tutors, every subject incl. speech & SEL · larger care team"
-          }
+          },
+          "heading": "One plan per learner. More savings as your family grows.",
+          "headingNoDiscount": "One plan per learner. Add as many learners as you like.",
+          "support": "Choose Free, Pro, or Premium for each learner. Paid learners automatically receive a larger household discount based on their paid-learner position.",
+          "supportNoDiscount": "Choose Free, Pro, or Premium for each learner. Every learner keeps their own subscription, tutors, and progress.",
+          "listPriceTag": "list · /learner/mo",
+          "ladderTitle": "Household savings, automatic",
+          "ctaCompare": "Compare family plans"
         },
         "institutions": {
           "label": "Institutions · evidence first",
@@ -15726,7 +15651,7 @@
       "familyPricing": {
         "meta": {
           "title": "Family pricing | Aivo Learning",
-          "description": "Start free, upgrade when it earns it. Aivo family plans with honest terms: prices and trial details come straight from the live plan catalog."
+          "description": "Start free, upgrade when it earns it. One plan per learner with honest terms: prices, trial details, and household savings come straight from the live plan catalog."
         },
         "breadcrumb": "Family pricing",
         "hero": {
@@ -15735,47 +15660,9 @@
           "lede": "Every family starts on the free plan and sees real sessions before any payment conversation. Prices below come from the live plan catalog, never from marketing copy.",
           "note": "Monthly plans. Cancel anytime."
         },
-        "degraded": "Plan details are temporarily unavailable. Nothing is wrong with your account — the catalog could not be read just now, and we would rather show nothing than a wrong number.",
-        "degradedCta": "Ask us about plans",
-        "mostChosen": "Most chosen",
-        "tryFree": "Try {name} free for {days} days",
-        "startOn": "Start on {name}",
-        "cardRequired": "Card required to start the trial. Cancel anytime.",
-        "noCardRequired": "No card required.",
-        "sibling": {
-          "title": "Sibling discount",
-          "body": "An approved sibling discount is available at checkout. The exact terms are stated where you subscribe, from the promotion source directly."
-        },
         "scholarship": {
           "title": "Need-based access",
           "body": "A funded access program is open for applications. Decisions follow the published timeline, and the application never affects your free plan."
-        },
-        "catalogNote": "Prices and trial terms render from plan catalog version {version}. If this page and checkout ever disagree, checkout is correct.",
-        "plans": {
-          "free": {
-            "points": [
-              "Adaptive sessions with the core subjects",
-              "The full Aivo Adaptive Learner Profile",
-              "Plain-language progress summaries",
-              "Team invitations for the adults who help"
-            ]
-          },
-          "pro": {
-            "points": [
-              "More weekly instruction time",
-              "Additional subjects of your choice",
-              "Goal-aligned IEP practice and documentation",
-              "Full reporting with export"
-            ]
-          },
-          "premium": {
-            "points": [
-              "Aivo's full instruction time allowance",
-              "Every subject and every tutor",
-              "The complete collaboration seat set",
-              "Priority support"
-            ]
-          }
         },
         "sections": [
           {
@@ -16746,6 +16633,88 @@
           "body": "Outcomes pilots and research partnerships are how these rows move up honestly. Both start with a conversation."
         }
       }
+    },
+    "familyPricing": {
+      "plans": {
+        "free": {
+          "for": "Start at no cost",
+          "points": [
+            "Adaptive sessions with the core subjects",
+            "The full Aivo Adaptive Learner Profile",
+            "Plain-language progress summaries",
+            "Team invitations for the adults who help"
+          ]
+        },
+        "pro": {
+          "for": "For focused growth",
+          "points": [
+            "More weekly instruction time",
+            "Additional subjects of your choice",
+            "Goal-aligned IEP practice and documentation",
+            "Full reporting with export"
+          ]
+        },
+        "premium": {
+          "for": "Everything unlocked",
+          "points": [
+            "Aivo's full instruction time allowance",
+            "Every subject and every tutor",
+            "The complete collaboration seat set",
+            "Priority support"
+          ]
+        }
+      },
+      "tryFree": "Try {name} free for {days} days",
+      "startOn": "Start on {name}",
+      "cardRequired": "Card required to start the trial. Cancel anytime.",
+      "noCardRequired": "No card required.",
+      "degraded": "Plan details are temporarily unavailable. Nothing is wrong with your account — the catalog could not be read just now, and we would rather show nothing than a wrong number.",
+      "degradedCta": "Ask us about plans",
+      "catalogNote": "Prices and trial terms render from plan catalog version {version}. If this page and checkout ever disagree, checkout is correct.",
+      "focus": {
+        "eyebrow": "Optional add-on",
+        "tagline": "Distraction-free AIVO learning",
+        "description": "A supportive Focus Mode that helps your learner stay with their AIVO lessons, homework, and quizzes — honest about what each device can do, and never a punishment.",
+        "statements": [
+          "Priced per learner — each learner's Focus is their own subscription",
+          "Works with Free, Pro, and Premium",
+          "Changes no learning content — no new tutors, subjects, or minutes",
+          "One subscription covers the learner's linked personal devices",
+          "AIVO Pad includes Focus on the Pad — nothing extra to buy",
+          "Enterprise: included when your school or district's contract provides it",
+          "No free trial — Focus starts right away",
+          "Cancel anytime, independently of the base plan"
+        ],
+        "cta": "Add AIVO Focus",
+        "learnMore": "Learn more about AIVO Focus"
+      },
+      "enterprise": {
+        "for": "For schools and districts",
+        "priceLabel": "Custom",
+        "features": [
+          "Contract-based learner seats",
+          "SIS rostering & SSO",
+          "District & school admin",
+          "Compliance & reporting",
+          "Dedicated success manager"
+        ],
+        "cta": "Contact sales"
+      },
+      "degradedRetry": "Try again",
+      "perLearnerNote": "Every plan covers exactly one learner. Add as many learners as you like — each keeps their own plan, tutors, progress, and personalization.",
+      "listNote": "List price — household savings apply automatically",
+      "perUnitMonth": "/learner/mo",
+      "perUnitYear": "/learner/yr",
+      "annualPending": "Monthly pricing shown. Annual pricing appears when annual checkout is available."
+    },
+    "appDownload": {
+      "prompt": "Prefer the app? Continue on iOS or Android.",
+      "appStoreShort": "App Store",
+      "playStoreShort": "Google Play",
+      "appStoreAria": "Download AIVO Learning on the Apple App Store",
+      "playStoreAria": "Get AIVO Learning on Google Play",
+      "footerHeading": "Get the app",
+      "drawerHeading": "Get the app"
     }
   },
   "mobile": {

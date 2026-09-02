@@ -17,6 +17,8 @@ export type AudiencePath = "family" | "institution" | "partner";
 export type PlanSlug = "free" | "pro" | "premium" | "enterprise";
 export type PilotType = "readiness" | "outcomes" | "undecided";
 export type ReturnCohort = "a" | "b" | "c" | "d" | "e" | "f";
+/** Where a store action was activated. Closed set — never a free-form route. */
+export type AppDownloadSurface = "homepage_final_cta" | "marketing_footer" | "mobile_nav" | "auth";
 
 /** Opaque attribution ids. Set from URL params, never parsed for meaning here. */
 export interface Attribution {
@@ -61,7 +63,10 @@ export type MarketingEvent =
   | { name: "access_recovery_started" }
   | { name: "access_recovered" }
   | { name: "recovery_failed" }
-  | { name: "trial_extension_confirmed"; days: number };
+  | { name: "trial_extension_confirmed"; days: number }
+  // Mobile app discovery. `locale` is the UI locale code, never a user
+  // attribute; the store URL itself is deliberately NOT a property.
+  | { name: "app_download_click"; store: "apple" | "google"; surface: AppDownloadSurface; locale: string };
 
 export type ConsentState = "unknown" | "essential" | "analytics";
 

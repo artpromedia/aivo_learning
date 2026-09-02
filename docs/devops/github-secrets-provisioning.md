@@ -25,6 +25,8 @@
 |---|---|
 | `CLOUDFLARE_ACCOUNT_ID` | Terraform account target |
 | `EXPO_PUBLIC_API_URL` | mobile bundle API base (baked at build) |
+| `NEXT_PUBLIC_APPLE_TEAM_ID`, `ANDROID_SIGNING_FINGERPRINTS` | app-links identity (public; materialized into ConfigMap `aivo-app-links-env` by `reusable-deploy.yml`) |
+| `AIVO_APP_STORE_URL`, `AIVO_PLAY_STORE_URL` | verified LIVE store listing URLs for the web App Store / Google Play actions (public; same ConfigMap; set only once the listing is live — empty keeps the action absent). May also be set per `staging` / `production` Environment when the listings differ. |
 
 ### Environment: **staging** (no approval)
 | Secret / Variable | Type | Purpose |

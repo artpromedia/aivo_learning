@@ -899,6 +899,10 @@
       "refCopied": "Referenz kopiert",
       "primary": "Noch einmal versuchen",
       "status": "Systemstatus prüfen"
+    },
+    "appPrompt": {
+      "title": "Lieber die AIVO-App?",
+      "subtitle": "Weiter auf iPhone, iPad oder Android."
     }
   },
   "onboarding": {
@@ -2325,7 +2329,7 @@
         "voiceCta": "Mit Tippen weitermachen",
         "baselineSub": "Ein kurzes Aufwärmen zeigt {tutor}, wo es losgeht. Keine Noten — wir lernen dich nur kennen.",
         "entitlementTitle": "Dieser Tutor wartet auf dich",
-        "entitlementSub": "Bitte eine erwachsene Person, {tutor} in eurem Familientarif freizuschalten.",
+        "entitlementSub": "Bitte eine erwachsene Person, {tutor} in deinem Tarif freizuschalten.",
         "weeklyLimitTitle": "Du hast diese Woche ALLES gelernt!",
         "weeklyLimitSub": "Dein Gehirn wächst auch, während du dich ausruhst.",
         "emptyCurriculumTitle": "Deine Lektionen werden gerade geplant",
@@ -7213,11 +7217,6 @@
       "cta": "Starten Sie Ihre kostenlose 14-Tage-Testphase",
       "subtext": "Kostenlos starten — ohne Kreditkarte"
     },
-    "appDownload": {
-      "label": "Holen Sie sich die AIVO Mobile-App",
-      "appStore": "Laden im App Store",
-      "playStore": "Jetzt bei Google Play"
-    },
     "safeSpace": {
       "title": "Ein sicherer Raum zum Wachsen",
       "sub": "Herkömmliche Lernwerkzeuge können überfordern. AIVO ist von Grund auf für neurodivergente Bedürfnisse gebaut.",
@@ -7590,7 +7589,7 @@
     "pricing": {
       "meta": {
         "title": "AIVO-Preise — Free-, Pro-, Premium- und Enterprise-Tarife",
-        "description": "Einfache AIVO-Preise: Starten Sie kostenlos mit 2 Tutoren und 60 Min./Woche — ohne Karte, für immer. AIVO Pro kostet $39.99/Lernende:r/Monat, Premium $59.99/Lernende:r/Monat, jeweils mit 14-tägiger kostenloser Testphase — ganz ohne Karte. Individuelle Enterprise-Tarife für Schulen und Schulbezirke.",
+        "description": "Einfache AIVO-Preise: Starten Sie kostenlos mit {freeTutors} Tutoren und {minutes} Min./Woche — ohne Karte, für immer. AIVO Pro kostet {proPrice}/Lernende:r/Monat, Premium {premiumPrice}/Lernende:r/Monat, jeweils mit {days}-tägiger kostenloser Testphase — ganz ohne Karte. Individuelle Enterprise-Tarife für Schulen und Schulbezirke.",
         "keywords": "AIVO-Preise, Preise Sonderpädagogik-Software, Kosten Lern-App, kostenloser Tarif, AIVO Pro, AIVO Premium, Preise für Schulen und Schulbezirke"
       },
       "breadcrumb": "Preise",
@@ -7599,107 +7598,19 @@
       "hero": {
         "eyebrow": "Preise",
         "title": "Einfache Tarife für Familien und Schulen",
-        "sub": "Starten Sie mit Free — ohne Karte, für immer. Bezahltarife enthalten eine 14-tägige kostenlose Testphase — ganz ohne Karte. Jederzeit wechseln oder kündigen."
+        "sub": "Starten Sie mit Free — ohne Karte, für immer. Bezahltarife enthalten eine {days}-tägige kostenlose Testphase — ganz ohne Karte. Jederzeit wechseln oder kündigen."
       },
       "answer": {
         "eyebrow": "Kurz gesagt",
         "q": "Was kostet AIVO?",
-        "a": "AIVO Free kostet für immer 0 $: 2 Tutoren — Sage (Lesen & Schreiben) und Nova (Mathe) — und 60 gebündelte Lernminuten pro Woche, ganz ohne Kreditkarte. AIVO Pro kostet 39,99 $ pro Lernendem und Monat mit unbegrenztem Lesen & Schreiben + Mathe plus 2 zusätzlichen Fächern Ihrer Wahl. AIVO Premium kostet 59,99 $ pro Lernendem und Monat mit allen 16 Fächern und allen 14 KI-Tutoren. Jeder Plan gilt pro Lernendem: Jeder Lernende hat sein eigenes Abonnement, und Sie können beliebig viele Lernende hinzufügen. Pro und Premium starten mit einer 14-tägigen kostenlosen Testphase — ganz ohne Karte; am Ende der Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen. Schulen und Bezirke erhalten individuelle Enterprise-Preise.",
+        "a": "AIVO Free kostet für immer {freePrice}: {freeTutors} Tutoren — Sage (Lesen & Schreiben) und Nova (Mathe) — und {minutes} gebündelte Lernminuten pro Woche, ganz ohne Kreditkarte. AIVO Pro kostet {proPrice} pro Lernendem und Monat mit unbegrenztem Lesen & Schreiben + Mathe plus {proSelectable} zusätzlichen Fächern Ihrer Wahl. AIVO Premium kostet {premiumPrice} pro Lernendem und Monat mit allen {subjects} Fächern und allen {tutors} KI-Tutoren. Jeder Plan gilt pro Lernendem: Jeder Lernende hat sein eigenes Abonnement, und Sie können beliebig viele Lernende hinzufügen. Pro und Premium starten mit einer {days}-tägigen kostenlosen Testphase — ganz ohne Karte; am Ende der Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen. Schulen und Bezirke erhalten individuelle Enterprise-Preise.",
         "facts": [
-          "Free: 2 Tutoren (Sage & Nova), 60 Min./Woche — ohne Karte, für immer",
-          "Pro: $39.99/Lernende:r/Monat — Lesen, Schreiben und Mathe unbegrenzt, plus 2 Fächer Ihrer Wahl",
-          "Premium: $59.99/Lernende:r/Monat — alle 16 Fächer, alle 14 KI-Tutoren",
-          "14 Tage kostenlos testen bei Bezahltarifen — ohne Karte",
+          "Free: {freeTutors} Tutoren (Sage & Nova), {minutes} Min./Woche — ohne Karte, für immer",
+          "Pro: {proPrice}/Lernende:r/Monat — Lesen, Schreiben und Mathe unbegrenzt, plus {proSelectable} Fächer Ihrer Wahl",
+          "Premium: {premiumPrice}/Lernende:r/Monat — alle {subjects} Fächer, alle {tutors} KI-Tutoren",
+          "{days} Tage kostenlos testen bei Bezahltarifen — ohne Karte",
           "Enterprise: individuelle Preise für Schulen und Schulbezirke"
         ]
-      },
-      "popular": "Am beliebtesten",
-      "tiers": [
-        {
-          "name": "AIVO Free",
-          "plan": "free",
-          "for": "Kostenlos starten",
-          "price": "$0",
-          "per": "",
-          "features": [
-            "1 Lernenden-Profil",
-            "2 Tutoren: Sage (Lesen & Schreiben) und Nova (Mathe)",
-            "60 Lernminuten pro Woche (gemeinsames Kontingent)",
-            "Fortschritts-Dashboard",
-            "Keine Kreditkarte — niemals"
-          ],
-          "cta": "Mit Free starten",
-          "featured": false
-        },
-        {
-          "name": "AIVO Pro",
-          "plan": "pro",
-          "for": "Für gezielte Fortschritte",
-          "price": "$39.99",
-          "per": "/Lernende:r/Monat",
-          "features": [
-            "Unbegrenzt viele Lernende — Abrechnung pro Lernende:r",
-            "Lesen, Schreiben & Mathe unbegrenzt",
-            "2 zusätzliche Fächer Ihrer Wahl",
-            "14 Tage kostenlos testen — ohne Karte",
-            "Jederzeit kündbar"
-          ],
-          "cta": "14 Tage kostenlos testen",
-          "featured": true
-        },
-        {
-          "name": "AIVO Premium",
-          "plan": "premium",
-          "for": "Alles freigeschaltet",
-          "price": "$59.99",
-          "per": "/Lernende:r/Monat",
-          "features": [
-            "Unbegrenzt viele Lernende — Abrechnung pro Lernende:r",
-            "Alle 16 Fächer — alle 14 KI-Tutoren",
-            "Sprachtherapie & sozial-emotionales Lernen inklusive",
-            "14 Tage kostenlos testen — ohne Karte",
-            "Jederzeit kündbar"
-          ],
-          "cta": "14 Tage kostenlos testen",
-          "featured": false
-        },
-        {
-          "name": "AIVO Enterprise",
-          "for": "Für Schulen und Schulbezirke",
-          "price": "Individuell",
-          "per": "",
-          "features": [
-            "Lernenden-Plätze per Vertrag",
-            "SIS-Anbindung & SSO",
-            "Bezirks- und Schulverwaltung",
-            "Compliance & Berichte",
-            "Persönliche Erfolgsbetreuung"
-          ],
-          "cta": "Vertrieb kontaktieren",
-          "featured": false,
-          "contact": true
-        }
-      ],
-      "addon": {
-        "id": "focus",
-        "eyebrow": "Optionales Add-on",
-        "name": "AIVO Focus",
-        "tagline": "AIVO-Lernen ohne Ablenkung",
-        "description": "Ein unterstützender Fokusmodus, der Ihrem Kind hilft, bei seinen AIVO-Lektionen, Hausaufgaben und Quizzen zu bleiben — ehrlich dazu, was jedes Gerät kann, und nie eine Strafe.",
-        "price": "$9.99",
-        "per": "/Lernende:r/Monat",
-        "statements": [
-          "Preis pro Lernende:r — jede:r Lernende hat ein eigenes Focus-Abo",
-          "Funktioniert mit Free, Pro und Premium",
-          "Ändert keine Lerninhalte — keine neuen Tutoren, Fächer oder Minuten",
-          "Ein Abo deckt die verknüpften persönlichen Geräte der/des Lernenden ab",
-          "Das AIVO Pad enthält Focus auf dem Pad — nichts extra zu kaufen",
-          "Enterprise: enthalten, wenn der Vertrag Ihrer Schule oder Ihres Bezirks es vorsieht",
-          "Keine kostenlose Testphase — Focus startet sofort",
-          "Jederzeit kündbar, unabhängig vom Basistarif"
-        ],
-        "cta": "AIVO Focus hinzufügen",
-        "learnMore": "Mehr über AIVO Focus"
       },
       "includes": {
         "title": "In jedem Tarif enthalten",
@@ -7718,12 +7629,12 @@
         "sub": "Die praktischen Details, gleich vorweg.",
         "items": [
           {
-            "q": "Wie funktioniert die 14-tägige kostenlose Testphase?",
-            "a": "AIVO Pro und AIVO Premium enthalten eine 14-tägige kostenlose Testphase — ganz ohne Karte. Am Ende der Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen; nichts geht automatisch in ein Bezahlabo über. Der Free-Tarif braucht nie eine Karte."
+            "q": "Wie funktioniert die {days}-tägige kostenlose Testphase?",
+            "a": "AIVO Pro und AIVO Premium enthalten eine {days}-tägige kostenlose Testphase — ganz ohne Karte. Am Ende der Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen; nichts geht automatisch in ein Bezahlabo über. Der Free-Tarif braucht nie eine Karte."
           },
           {
             "q": "Brauche ich eine Kreditkarte?",
-            "a": "Für Free nicht — AIVO Free braucht nie eine Karte. Testphasen der Bezahltarife erfordern zwar von Anfang an eine Karte, abgebucht wird aber erst nach Ende der Testphase, und Sie können jederzeit vorher unter Einstellungen → Abrechnung kündigen."
+            "a": "Für Free nicht — AIVO Free braucht nie eine Karte. Auch die Testphasen der Bezahltarife starten ohne Karte. Am Ende der {days}-tägigen Testphase entscheiden Sie selbst, ob Sie eine Zahlungsmethode hinterlegen und weitermachen — abgebucht wird nur, wenn Sie das tun."
           },
           {
             "q": "Kann ich meinen Tarif wechseln oder kündigen?",
@@ -7743,10 +7654,10 @@
           }
         ]
       },
-      "disclaimer": "14 Tage kostenlos testen bei Bezahltarifen — ohne Karte. Auch der Free-Tarif braucht nie eine Karte.",
+      "disclaimer": "{days} Tage kostenlos testen bei Bezahltarifen — ohne Karte. Auch der Free-Tarif braucht nie eine Karte.",
       "finalCta": {
         "title": "Finden Sie den Tarif, der zu Ihrem Kind passt",
-        "body": "Starten Sie in wenigen Minuten mit Free — ohne Karte — oder testen Sie Pro oder Premium 14 Tage kostenlos. Schulen und Schulbezirke: Sprechen Sie mit unserem Team.",
+        "body": "Starten Sie in wenigen Minuten mit Free — ohne Karte — oder testen Sie Pro oder Premium {days} Tage kostenlos. Schulen und Schulbezirke: Sprechen Sie mit unserem Team.",
         "primary": "Kostenlos starten",
         "primaryHref": "/signup?plan=free",
         "secondary": "Mit unserem Team sprechen",
@@ -7763,7 +7674,7 @@
         "estimatorTitle": "Schätze deine Haushaltssumme",
         "estimatorSub": "Wähle je Lernende:r einen Tarif — Rabatte gelten automatisch nach Position.",
         "monthly": "Monatlich",
-        "annual": "Jährlich · 2 Monate geschenkt",
+        "annual": "Jährlich",
         "learnerLabel": "Lernende:r {index}",
         "addLearner": "+ Weitere:n Lernende:n hinzufügen",
         "removeLearner": "Lernende:n {index} entfernen",
@@ -7778,7 +7689,15 @@
         "perYear": "/Jahr",
         "totalAria": "Summe deines Haushalts ({interval}): {total}. Haushaltsersparnis: {savings}.",
         "rowAria": "{label}, individuelles Lernenden-Abo {plan}. Bezahlte:r Lernende:r {position}. Listenpreis {list}. Rabatt für weitere Lernende {percent} Prozent, minus {amount}. Netto {net}.",
-        "previewNote": "Die Preise im Rechner sind eine Vorschau. Der genaue Preis jedes Kindes wird beim Bezahlen bestätigt."
+        "previewNote": "Die Preise im Rechner sind eine Vorschau. Der genaue Preis jedes Kindes wird beim Bezahlen bestätigt.",
+        "examplesTitle": "Beispielfamilien",
+        "exampleTwoPro": "Zwei Lernende mit {plan}",
+        "exampleMixed": "{planA} + {planB}",
+        "examplesNote": "Beispielsummen werden aus dem aktuellen Katalog und der aktuellen Richtlinie berechnet, in der Reihenfolge der bezahlten Aktivierung. Der genaue Preis jedes Lernenden wird beim Bezahlen bestätigt.",
+        "familyTotal": "Familiensumme",
+        "saves": "spart {amount}",
+        "annualRule": "Die jährliche Abrechnung enthält {months} Monate geschenkt",
+        "intervalAria": "Abrechnungszeitraum"
       }
     },
     "tutorsPage": {
@@ -11053,7 +10972,6 @@
         "title": "Drei Wege, ehrlich bepreist",
         "families": {
           "label": "Familien · pro Lernendem",
-          "mostChosen": "Von den meisten Familien gewählt",
           "degraded": "Tarifdetails werden geladen. Aktuelle Tarife und Bedingungen finden Sie auf der Preisseite.",
           "trial": "{days} Tage kostenlos testen · keine Karte zum Start · jederzeit kündbar",
           "annualPending": "Es werden monatliche Preise angezeigt. Jahrespreise erscheinen, sobald der Jahres-Checkout vollständig verfügbar ist.",
@@ -11061,7 +10979,14 @@
             "free": "{tutors} Tutoren · {minutes} aktive Minuten pro Woche · 1 Elternkonto",
             "pro": "Lesen + Mathe, plus {selectable} Fächer nach Wahl · unbegrenzte Zeit · Betreuungsteam mit {seats} Plätzen",
             "premium": "Alle {tutors} Tutoren, jedes Fach inkl. Sprache & SEL · größeres Betreuungsteam"
-          }
+          },
+          "heading": "Ein Tarif pro Lernendem. Mehr Ersparnis, wenn Ihre Familie wächst.",
+          "headingNoDiscount": "Ein Tarif pro Lernendem. Fügen Sie so viele Lernende hinzu, wie Sie möchten.",
+          "support": "Wählen Sie Free, Pro oder Premium für jeden Lernenden. Bezahlte Lernende erhalten automatisch einen höheren Familienrabatt je nach ihrer Position als bezahlte Lernende.",
+          "supportNoDiscount": "Wählen Sie Free, Pro oder Premium für jeden Lernenden. Jeder Lernende behält sein eigenes Abonnement, seine Tutoren und seinen Fortschritt.",
+          "listPriceTag": "Listenpreis · /Lernende:r/Monat",
+          "ladderTitle": "Familienersparnis, automatisch",
+          "ctaCompare": "Familientarife vergleichen"
         },
         "institutions": {
           "label": "Institutionen · Belege zuerst",
@@ -11684,7 +11609,7 @@
       "familyPricing": {
         "meta": {
           "title": "Familienpreise | Aivo Learning",
-          "description": "Kostenlos starten, upgraden, wenn es sich lohnt. Aivo-Familientarife mit ehrlichen Bedingungen: Preise und Testdetails stammen direkt aus dem aktuellen Tarifkatalog."
+          "description": "Kostenlos starten, upgraden, wenn es sich lohnt. Ein Tarif pro Lernendem mit ehrlichen Bedingungen: Preise, Testdetails und Familienersparnis stammen direkt aus dem aktuellen Tarifkatalog."
         },
         "breadcrumb": "Familienpreise",
         "hero": {
@@ -11693,51 +11618,13 @@
           "lede": "Jede Familie beginnt mit dem kostenlosen Tarif und erlebt echte Sitzungen, bevor es überhaupt um Bezahlung geht. Die Preise unten stammen aus dem aktuellen Tarifkatalog, niemals aus Marketingtexten.",
           "note": "Monatliche Tarife. Jederzeit kündbar."
         },
-        "degraded": "Tarifdetails sind vorübergehend nicht verfügbar. Mit Ihrem Konto ist alles in Ordnung – der Katalog konnte gerade nicht ausgelesen werden, und wir zeigen lieber nichts als eine falsche Zahl.",
-        "degradedCta": "Fragen Sie uns zu den Tarifen",
-        "mostChosen": "Am häufigsten gewählt",
-        "tryFree": "{name} {days} Tage kostenlos testen",
-        "startOn": "Mit {name} starten",
-        "cardRequired": "Für den Start der Testphase ist eine Karte erforderlich. Jederzeit kündbar.",
-        "noCardRequired": "Keine Karte erforderlich.",
-        "sibling": {
-          "title": "Geschwisterrabatt",
-          "body": "Ein genehmigter Geschwisterrabatt steht an der Kasse zur Verfügung. Die genauen Bedingungen werden dort angezeigt, wo Sie abonnieren – direkt aus der Aktionsquelle."
-        },
         "scholarship": {
           "title": "Bedarfsorientierter Zugang",
           "body": "Ein gefördertes Zugangsprogramm ist für Bewerbungen geöffnet. Entscheidungen folgen dem veröffentlichten Zeitplan, und die Bewerbung wirkt sich niemals auf Ihren kostenlosen Tarif aus."
         },
-        "catalogNote": "Preise und Testbedingungen werden aus der Plankatalog-Version {version} generiert. Falls diese Seite und der Bezahlvorgang jemals voneinander abweichen, gilt der Bezahlvorgang.",
         "close": {
           "title": "Beginnen Sie dort, wo jede Familie beginnt",
           "body": "Kostenlos, mit einem echten Lernprofil und echten Sitzungen. Entscheiden Sie über ein Upgrade erst, wenn Sie gesehen haben, dass es funktioniert."
-        },
-        "plans": {
-          "free": {
-            "points": [
-              "Adaptive Lernsitzungen in den Kernfächern",
-              "Das vollständige Aivo Adaptive Learner Profile",
-              "Fortschrittsberichte in verständlicher Sprache",
-              "Teameinladungen für die unterstützenden Erwachsenen"
-            ]
-          },
-          "pro": {
-            "points": [
-              "Mehr wöchentliche Lernzeit",
-              "Zusätzliche Fächer nach Wahl",
-              "Zielorientierte IEP-Übungen und Dokumentation",
-              "Vollständige Berichte mit Exportfunktion"
-            ]
-          },
-          "premium": {
-            "points": [
-              "Aivos vollständiges Unterrichtszeit-Kontingent",
-              "Jedes Fach und jeder Tutor",
-              "Das komplette Set an Kollaborationsplätzen",
-              "Prioritäts-Support"
-            ]
-          }
         },
         "sections": [
           {
@@ -12704,6 +12591,88 @@
         ],
         "sections": []
       }
+    },
+    "familyPricing": {
+      "plans": {
+        "free": {
+          "for": "Kostenlos starten",
+          "points": [
+            "Adaptive Lernsitzungen in den Kernfächern",
+            "Das vollständige Aivo Adaptive Learner Profile",
+            "Fortschrittsberichte in verständlicher Sprache",
+            "Teameinladungen für die unterstützenden Erwachsenen"
+          ]
+        },
+        "pro": {
+          "for": "Für gezielte Fortschritte",
+          "points": [
+            "Mehr wöchentliche Lernzeit",
+            "Zusätzliche Fächer nach Wahl",
+            "Zielorientierte IEP-Übungen und Dokumentation",
+            "Vollständige Berichte mit Exportfunktion"
+          ]
+        },
+        "premium": {
+          "for": "Alles freigeschaltet",
+          "points": [
+            "Aivos vollständiges Unterrichtszeit-Kontingent",
+            "Jedes Fach und jeder Tutor",
+            "Das komplette Set an Kollaborationsplätzen",
+            "Prioritäts-Support"
+          ]
+        }
+      },
+      "tryFree": "{name} {days} Tage kostenlos testen",
+      "startOn": "Mit {name} starten",
+      "cardRequired": "Für den Start der Testphase ist eine Karte erforderlich. Jederzeit kündbar.",
+      "noCardRequired": "Keine Karte erforderlich.",
+      "degraded": "Tarifdetails sind vorübergehend nicht verfügbar. Mit Ihrem Konto ist alles in Ordnung – der Katalog konnte gerade nicht ausgelesen werden, und wir zeigen lieber nichts als eine falsche Zahl.",
+      "degradedCta": "Fragen Sie uns zu den Tarifen",
+      "catalogNote": "Preise und Testbedingungen werden aus der Plankatalog-Version {version} generiert. Falls diese Seite und der Bezahlvorgang jemals voneinander abweichen, gilt der Bezahlvorgang.",
+      "focus": {
+        "eyebrow": "Optionales Add-on",
+        "tagline": "AIVO-Lernen ohne Ablenkung",
+        "description": "Ein unterstützender Fokusmodus, der Ihrem Kind hilft, bei seinen AIVO-Lektionen, Hausaufgaben und Quizzen zu bleiben — ehrlich dazu, was jedes Gerät kann, und nie eine Strafe.",
+        "statements": [
+          "Preis pro Lernende:r — jede:r Lernende hat ein eigenes Focus-Abo",
+          "Funktioniert mit Free, Pro und Premium",
+          "Ändert keine Lerninhalte — keine neuen Tutoren, Fächer oder Minuten",
+          "Ein Abo deckt die verknüpften persönlichen Geräte der/des Lernenden ab",
+          "Das AIVO Pad enthält Focus auf dem Pad — nichts extra zu kaufen",
+          "Enterprise: enthalten, wenn der Vertrag Ihrer Schule oder Ihres Bezirks es vorsieht",
+          "Keine kostenlose Testphase — Focus startet sofort",
+          "Jederzeit kündbar, unabhängig vom Basistarif"
+        ],
+        "cta": "AIVO Focus hinzufügen",
+        "learnMore": "Mehr über AIVO Focus"
+      },
+      "enterprise": {
+        "for": "Für Schulen und Schulbezirke",
+        "priceLabel": "Individuell",
+        "features": [
+          "Lernenden-Plätze per Vertrag",
+          "SIS-Anbindung & SSO",
+          "Bezirks- und Schulverwaltung",
+          "Compliance & Berichte",
+          "Persönliche Erfolgsbetreuung"
+        ],
+        "cta": "Vertrieb kontaktieren"
+      },
+      "degradedRetry": "Erneut versuchen",
+      "perLearnerNote": "Jeder Tarif gilt für genau einen Lernenden. Fügen Sie beliebig viele Lernende hinzu — jeder behält seinen eigenen Tarif, seine Tutoren, seinen Fortschritt und seine Personalisierung.",
+      "listNote": "Listenpreis — die Familienersparnis wird automatisch angewendet",
+      "perUnitMonth": "/Lernende:r/Monat",
+      "perUnitYear": "/Lernende:r/Jahr",
+      "annualPending": "Monatspreise angezeigt. Jahrespreise erscheinen, sobald die jährliche Zahlung verfügbar ist."
+    },
+    "appDownload": {
+      "prompt": "Lieber die App? Weiter auf iOS oder Android.",
+      "appStoreShort": "App Store",
+      "playStoreShort": "Google Play",
+      "appStoreAria": "AIVO Learning im Apple App Store laden",
+      "playStoreAria": "AIVO Learning bei Google Play holen",
+      "footerHeading": "App holen",
+      "drawerHeading": "App holen"
     }
   },
   "team": {

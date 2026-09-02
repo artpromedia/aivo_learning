@@ -133,16 +133,36 @@ Other endpoints:
   `heldMonthlySavingsCents`, and per-row `providerOwnership`
   (`aivo:household` / `apple` / `google` / `sponsor:<source>`).
 
-## Web surfaces (design handoff, screens 01–05)
+## Web surfaces (design handoff, screens 01–05; landing pricing record)
 
-- **Public pricing page** (`apps/web/src/app/(marketing)/pricing`): the
-  "Household savings" ladder explainer + interactive household estimator
-  (`HouseholdSavingsSection`). Percentages, list prices, and the annual rule
-  render from the served catalog/policy; estimator math
+- **One public view model** (`apps/web/src/lib/marketing/family-pricing.ts`):
+  the homepage families column, `/families/pricing` and the family portion of
+  `/pricing` all render from `getFamilyPricingViewModel()`, which combines the
+  canonical `PLAN_CATALOG` with the SERVED catalog read server-side from
+  billing-svc (`GET /api/billing/plans`, zod-validated in
+  `src/server/services/billing/publicCatalog.ts`). The household policy is
+  taken ONLY from that served response — never re-derived from the flag in the
+  web app — so marketing can never advertise a ladder checkout will not grant.
+  A served ladder with no discounted position (`household-flat-list.v1`)
+  renders nothing numeric; an unreachable/malformed catalog renders nothing
+  numeric; a served price or trial term that disagrees with `PLAN_CATALOG`
+  degrades the whole surface to copy + safe CTAs.
+- **Family pricing experience** (`components/marketing/pricing/FamilyPricingExperience.tsx`,
+  shared by `/families/pricing` and `/pricing`): plan cards with plan-intent
+  CTAs, the "Household savings" ladder explainer + interactive estimator
+  (`HouseholdSavingsSection`, props-driven), mixed-plan sample households,
+  and the AIVO Focus add-on card. Percentages, list prices, and the annual
+  rule render from the served catalog/policy; estimator math
   (`src/lib/billing/householdEstimator.ts`) mirrors the server's half-up
   rounding and is preview-only. Totals announce via a polite live region.
-  The section renders nothing when billing is unreachable — never invented
-  numbers. No flat Family plan appears anywhere.
+  The annual control exists only when annual checkout is enabled AND served.
+  No flat Family plan and no sibling-coupon card appear anywhere; the
+  `pricing.sibling.state` marketing flag was retired for that reason.
+- **Homepage families column** (`components/marketing/pricing/FamilyCommercialSummary.tsx`):
+  "One plan per learner. More savings as your family grows." with list-price
+  tags and a compact ladder (`HouseholdSavingsCompact`) derived from the served
+  tiers — any tier count, one open-ended chip — plus "Start free" and
+  "Compare family plans" CTAs. The full estimator never lives on the homepage.
 - **First purchase** (`FirstPurchaseOrderSummary` in the onboarding
   `PlanStep`): the order summary always renders the "Additional learner
   discount" row — "— 1st paid learner" at position 1, the real server

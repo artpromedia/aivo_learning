@@ -17,6 +17,11 @@ import { appHostUrl } from "@/lib/marketing-links";
  * Client component because it reads the session-scoped audience selection.
  * The unselected copy is written to stand alone — most visitors never click an
  * audience card, so the default must be a real close, not a fallback.
+ *
+ * `appDownload` is a server-resolved slot (HomepageAppDownload): the verified
+ * App Store / Google Play actions sit BELOW the CTA pair inside the band,
+ * quieter than the conversion goal, and the slot is simply absent when no
+ * store is live — the band never reads env or store configuration itself.
  */
 
 type PathKey = "unselected" | "family" | "institution" | "partner";
@@ -50,7 +55,7 @@ const CTAS: Record<PathKey, { primaryKey: string; primaryHref: string; primaryEx
   },
 };
 
-export function FinalCtaSection() {
+export function FinalCtaSection({ appDownload }: { appDownload?: React.ReactNode }) {
   const t = useTranslations("marketing.home.finalCta");
   const tc = useTranslations("marketing.cta");
   const path = useAudiencePath() as PathKey;
@@ -87,6 +92,7 @@ export function FinalCtaSection() {
                 {tc(config.secondaryKey)}
               </Cta>
             </div>
+            {appDownload}
           </div>
         </div>
       </div>
