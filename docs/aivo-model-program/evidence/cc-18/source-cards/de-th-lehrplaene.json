@@ -29,7 +29,7 @@
   },
   "licence": {
     "identifier": "rights-not-established",
-    "name": "schulportal-thueringen.de — UNRETRIEVED (HTTP 403); no terms seen",
+    "name": "schulportal-thueringen.de — UNRETRIEVED (HTTP 403): snapshot sha256 is of a 239-byte 403 block page (byte-identical on re-fetch, but not licence text); a new evidence revision after browser retrieval replaces it; no terms seen",
     "url": "https://www.schulportal-thueringen.de/lehrplaene",
     "snapshot": {
       "sha256": "ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8",
@@ -60,7 +60,7 @@
   "thirdPartyExclusions": [],
   "automation": {
     "extractor": "cc18-discovery-extractor/1.0",
-    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "extractedAtUtc": "2026-09-02T04:30:12Z",
     "discoveredBy": "CC-18",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

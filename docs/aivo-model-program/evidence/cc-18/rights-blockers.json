@@ -1,5 +1,5 @@
 {
- "_note": "Every CARD is HOLD_RIGHTS_UNCLEAR or REJECTED by automation; none is a TRAINING_CANDIDATE. Keys are source ids. Entries with carded=false are coverage GAP ROWS (assets/pages that could not be retrieved and therefore have no card and no automation suggestion). contactChannelType names a channel class only — no addresses or personal contacts are recorded here.",
+ "_note": "Every CARD is HOLD_RIGHTS_UNCLEAR (35) or REJECTED (17) by automation; none is a TRAINING_CANDIDATE (revision 4). Keys are source ids. Entries with carded=false are coverage GAP ROWS (assets/pages that could not be retrieved and therefore have no card and no automation suggestion). contactChannelType names a channel class only — no addresses or personal contacts are recorded here.",
  "generatedAtUtc": "2026-09-01T22:57:47Z",
  "sources": {
   "jp-mext-cos-2017-2018": {
@@ -479,7 +479,7 @@
    "recommendedHumanDisposition": "REJECTED as a bulk collection (non-commercial regime for non-Lehrplan content); see root document card for Lehrplan texts; PRIORITY Land (wave 1)"
   },
   "de-by-lehrplanplus-grundschule-mathematik-4": {
-   "blocker": "ISB Impressum (undated): Lehrplan texts declared not copyright-protected, but the same page keeps 'alle Rechte vorbehalten' and 'Diese Quelle ist stets zu nennen'; AI training, redistribution, § 5 UrhG status, § 87a UrhG database right on the LehrplanPLUS database and Crawl-delay 5 are unaddressed — carded as custom-terms (revision 3), NOT public-domain; all non-Lehrplan content non-commercial",
+   "blocker": "ISB Impressum (undated): Lehrplan texts declared not copyright-protected, but the same page keeps 'alle Rechte vorbehalten' and 'Diese Quelle ist stets zu nennen'; AI-assisted use is addressed only for non-Lehrplan content (permitted solely for non-commercial school/scientific purposes) and the applicability of that KI clause to the Originaltexte der Lehrpläne is unresolved; redistribution, § 5 UrhG status, § 87a UrhG database right on the LehrplanPLUS database and Crawl-delay 5 are unaddressed — carded as custom-terms (revision 3), NOT public-domain; all non-Lehrplan content non-commercial",
    "exactGrantNeeded": "ISB written confirmation (1) that Original-Lehrplantexte are amtliche Werke (§ 5 UrhG) and may be extracted in bulk from LehrplanPLUS and used for commercial AI training, (2) that the § 87a UrhG database right is not asserted against that extraction, (3) that redistribution of the extracted texts (e.g. in a released dataset) is permitted, (4) attribution format; alternatively an export of the Lehrplan texts",
    "contactChannelType": "ISB LehrplanPLUS web contact (Impressum) / postal",
    "outreachPacket": "authority-outreach/de-by-isb.md",
@@ -704,7 +704,7 @@
    "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; outreach to PL RLP"
   },
   "de-sl-lehrplaene": {
-   "blocker": "Host answers HTTP 403 to this agent (robots.txt also 403) — nothing retrieved; rights not established",
+   "blocker": "Host answers HTTP 403 to this agent (robots.txt also 403) — nothing retrieved; rights not established; the recorded snapshot/content digest is of a per-request, non-reproducible 403 block page (re-fetch 2026-09-02 differs in the proof-of-work token and request id), not licence text",
    "exactGrantNeeded": "Operator retrieval of the Lehrplan portal and Impressum from a browser session, then written terms from the Land ministry/institute for commercial AI-training use",
    "contactChannelType": "Land ministry web contact / postal",
    "outreachPacket": "authority-outreach/de-laender-generic.md",
@@ -763,23 +763,22 @@
    "recommendedHumanDisposition": "REJECTED by automation for the Landesportal wrapper (consent-only); see root document card on bildung-lsa.de"
   },
   "de-st-bildungsserver-grundschule-grundsatzband-2026": {
-   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
-   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "blocker": "bildung-lsa.de per-medium licence record (Medium Nr. 21044, url = this PDF, Urheber LISA): CC BY-NC-ND 4.0 — non-commercial and no-derivatives are hard blockers; the Bildungsserver Impressum additionally forbids commercial use of its documents without prior written consent (revision 4 corrects the revision-3 'no terms located' reading)",
+   "exactGrantNeeded": "Separate written grant from the Ministerium für Bildung Sachsen-Anhalt / LISA for commercial AI-training use and redistribution of the Grundschule Lehrpläne in force 01.08.2026 (Grundsatzband + Fachlehrpläne), waiving the NC and ND conditions of the CC BY-NC-ND 4.0 marking; confirmation whether the Lehrpläne are amtliche Werke (§ 5 UrhG); attribution format",
    "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
    "outreachPacket": "authority-outreach/de-laender-generic.md",
-   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationSuggestion": "REJECTED",
    "automationIssues": [
-    "licence.ambiguous",
-    "licence.commercial_unclear",
-    "licence.model_training_unclear",
-    "licence.redistribution_unclear",
-    "licence.rights_not_established",
-    "licence.trademark_unclear",
+    "licence.attribution_required",
+    "licence.model_training_prohibited",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
     "terms.no_effective_from"
    ],
-   "licenceIdentifier": "rights-not-established",
+   "licenceIdentifier": "CC-BY-NC-ND-4.0",
    "httpStatus": 200,
-   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; outreach to MB Sachsen-Anhalt / LISA"
+   "recommendedHumanDisposition": "REJECTED by automation (CC BY-NC-ND 4.0 per the bildung-lsa.de medium record: non-commercial, no derivatives) — reference-only at most pending a separate written grant; outreach to MB Sachsen-Anhalt / LISA (revision 4 corrects the revision-3 'terms not located' reading)"
   },
   "de-sh-iqsh-fachanforderungen": {
    "blocker": "IQSH Fachportal: commercial use of documents prohibited without prior written permission",
@@ -800,7 +799,7 @@
    "recommendedHumanDisposition": "REJECTED by automation (commercial use prohibited); reference only; outreach to IQSH/BiMi"
   },
   "de-th-lehrplaene": {
-   "blocker": "Host answers HTTP 403 to this agent (robots.txt also 403) — nothing retrieved; rights not established",
+   "blocker": "Host answers HTTP 403 to this agent (robots.txt also 403) — nothing retrieved; rights not established; the recorded snapshot/content digest is of a 239-byte 403 block page (byte-identical on re-fetch 2026-09-02), not licence text",
    "exactGrantNeeded": "Operator retrieval of the Lehrplan portal and Impressum from a browser session, then written terms from the Land ministry/institute for commercial AI-training use",
    "contactChannelType": "Land ministry web contact / postal",
    "outreachPacket": "authority-outreach/de-laender-generic.md",
@@ -1037,5 +1036,5 @@
    "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED) — Licence Ouverte lead; card after browser retrieval"
   }
  },
- "revisedAtUtc": "2026-09-02T01:31:28Z"
+ "revisedAtUtc": "2026-09-02T04:30:12Z"
 }

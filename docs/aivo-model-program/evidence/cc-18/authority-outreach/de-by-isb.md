@@ -10,6 +10,7 @@
 2. That the ISB does not assert the sui-generis database right (§ 87a UrhG) of the LehrplanPLUS database against such extraction, or offers an export (JSON/XML) instead.
 3. The attribution wording („Quelle: ISB, LehrplanPLUS“) expected in model documentation.
 4. Confirmation that Servicematerialien (illustrierende Aufgaben, Erläuterungen, mebis links) are excluded and how they are technically separable from the Lehrplan text.
+5. Whether the Impressum's KI clause („Die Inhalte dürfen bearbeitet werden, soweit dies ausschließlich zu nicht kommerziellen schulischen oder wissenschaftlichen Zwecken erfolgt. Dabei ist die Verwendung von KI-gestützten Anwendungen zulässig, sofern die Nutzung ausschließlich den vorstehend genannten Zwecken dient“) is meant to reach the Originaltexte der Lehrpläne, or whether the Originaltexte exemption from the commercial-use prohibition also exempts them from that clause (the card records the clause's reach as unresolved).
 
 ## What AIVO will NOT do until a written answer is on file
 - No download of these documents into the governed raw zone (raw-zone gate, TRAINING_SOURCE_CARD.md §6).

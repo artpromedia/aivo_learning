@@ -1,5 +1,5 @@
 {
- "_note": "Raw evidence object store is BLOCKED_REAL_ENV in this environment: the URI scheme aivo-evidence-pending:// marks a reference that an operator must replace with the real object-store URI after uploading the bytes whose sha256 is recorded here. No bytes are committed. Every entry is a single-page fetch through the session proxy with curl -sSL --max-time 30 --max-filesize 5000000; bodies were hashed and discarded from the deliverable. Revision 2026-09-02 (reviewer fixes): entries under partialTransfers / keys jp-mext-sped-us-2019-pdf* are incomplete transfers whose bytes were discarded — no document digest is claimed for them; headOnlyProbes are HEAD-only (no bytes, no sha256) and are coverage gap rows, not cards. Cloudflare 403 block bodies on eduscol.education.gouv.fr vary per request (see fr-eduscol-mentions-refetch), so the FR cards' licence snapshot digests are placeholders until browser retrieval.",
+ "_note": "Raw evidence object store is BLOCKED_REAL_ENV in this environment: the URI scheme aivo-evidence-pending:// marks a reference that an operator must replace with the real object-store URI after uploading the bytes whose sha256 is recorded here. No bytes are committed. Every entry is a single-page fetch through the session proxy with curl -sSL --max-time 30 --max-filesize 5000000; bodies were hashed and discarded from the deliverable. Revision 2026-09-02 (reviewer fixes): entries under partialTransfers / keys jp-mext-sped-us-2019-pdf* are incomplete transfers whose bytes were discarded — no document digest is claimed for them; headOnlyProbes are HEAD-only (no bytes, no sha256) and are coverage gap rows, not cards. Cloudflare 403 block bodies on eduscol.education.gouv.fr vary per request (see fr-eduscol-mentions-refetch), so the FR cards' licence snapshot digests are placeholders until browser retrieval. Revision 4 (2026-09-02, third reviewer pass): four further single-page fetches (keys de-st-lsa-impressum, de-st-lsa-media-21044, de-sl-home-refetch, de-th-home-refetch). Pages known NOT to be byte-reproducible across requests: kmk.org Impressum (script nonces), ncic.re.kr policy page (CSRF token), ncic.re.kr home page (reported by the independent reviewer; not re-fetched here because NCIC robots is 'Disallow: /'), the Cloudflare 403 bodies on eduscol.education.fr / education.gouv.fr and the saarland.de 403 body; the schulportal-thueringen.de 403 body was byte-identical on re-fetch. Quoted terms are stable across those variations.",
  "generatedAtUtc": "2026-09-01T22:52:04Z",
  "fetches": {
   "de-bebb-impressum": {
@@ -981,8 +981,15 @@
    "curlError": null,
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "verbatimTermsQuotes": null,
-   "termsNote": "No licence/terms statement located on the retrieved page (rights not established)."
+   "verbatimTermsQuotes": [
+    "Lizenzangaben des Beitrags: CC BY-SA 4.0",
+    "Sie dürfen diesen Beitrag entsprechend oben angegebener Lizenz verwenden, wenn Sie folgende Quellenangabe benutzen: Redaktion bildung-lsa.de auf dem Bildungsserver Sachsen-Anhalt ( http://www.bildung-lsa.de/index.php?KAT_ID=16279#art44092 )",
+    "Lizenzangaben der eingebundenen Medien",
+    "Dokument von Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt /Lizenz: CC BY-NC-ND 4.0",
+    "Dokument von Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt /Lizenz: CC BY-NC-SA 4.0",
+    "Dokument von Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt /Lizenz: CC BY-NC 4.0"
+   ],
+   "termsNote": "REVISION 4 (reviewer P1): the retrieved page DOES carry licence statements — the Beitrag is CC BY-SA 4.0 with a required attribution, and the 'Lizenzangaben der eingebundenen Medien' block labels 18 embedded LISA documents CC BY-NC-ND 4.0 (10), CC BY-NC-SA 4.0 (5), CC BY-NC 4.0 (2) or CC BY-SA 4.0 (1); the page also links the Bildungsserver Impressum (index.php?KAT_ID=1278#art1597). The revision-3 note 'no licence/terms statement located' was a mis-read of this page. Which label attaches to the Grundsatzband PDF is bound by the per-medium record (key de-st-lsa-media-21044), not by this page alone."
   },
   "de-st-lsa-robots": {
    "requestedUrl": "https://www.bildung-lsa.de/robots.txt",
@@ -2363,6 +2370,87 @@
    "curlError": null,
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV"
+  },
+  "de-st-lsa-media-21044": {
+   "requestedUrl": "https://www.bildung-lsa.de/bildarchiv/canvas.php?action=showMedia&media_id=21044&KAT_ID=16279&INH_ID=44092",
+   "finalUrl": "https://www.bildung-lsa.de/bildarchiv/canvas.php?action=showMedia&media_id=21044&KAT_ID=16279&INH_ID=44092",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T04:20:08Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html; charset=UTF-8",
+   "contentSha256": "d30168650d823d17dd134e496973e16df1eee94121e25a2930830b94d3461132",
+   "contentLength": 3729,
+   "curlExit": 0,
+   "curlError": null,
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "verbatimTermsQuotes": [
+    "Beschreibungsdaten: Medium Nr. 21044",
+    "url: https://www.bildung-lsa.de//files/7c5f6ff122fa27b7eb9822ab54ee6396/GSB_GS_LT_01082026.pdf Nr: 21044",
+    "Urheber: Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt",
+    "Der Name des Autors/Rechteinhabers muss in der von ihm festgelegten Weise genannt werden. Das Werk darf nicht für kommerzielle Zwecke verwendet werden, womit nach EU-Recht auch der Verkauf zum Selbstkostenpreis verboten wird. Das Werk darf nicht verändert werden.",
+    "Im Bestand seit: 09.07.2026 Lizenz: CC BY-NC-ND 4.0",
+    "Sie dürfen dieses Medium entsprechend oben angegebener Lizenz verwenden, wenn Sie folgende Quellenangabe benutzen: Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt auf dem Bildungsserver Sachsen-Anhalt (http://www.bildung-lsa.de/index.php?KAT_ID=16279#art44092)"
+   ],
+   "termsNote": "Bildungsserver Sachsen-Anhalt per-medium licence record ('Beschreibungsdaten: Medium Nr. 21044') opened from the 'i' button of the Lehrplan page's embedded-media block: its url field is the Grundsatzband PDF GSB_GS_LT_01082026.pdf (site renders a double slash), Urheber LISA, Lizenz CC BY-NC-ND 4.0 (link to creativecommons.org/licenses/by-nc-nd/4.0), required attribution string quoted; 'Im Bestand seit: 09.07.2026' is an inventory date, not a licence effective date. Single page; no crawl."
+  },
+  "de-st-lsa-impressum": {
+   "requestedUrl": "https://www.bildung-lsa.de/index.php?KAT_ID=1278",
+   "finalUrl": "https://www.bildung-lsa.de/index.php?KAT_ID=1278",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T04:20:07Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html; charset=UTF-8",
+   "contentSha256": "e4bc40a768500ce3f99949b0da4d4e25d00d8ffc79be3cd8f6f2df3038a99160",
+   "contentLength": 301291,
+   "curlExit": 0,
+   "curlError": null,
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "verbatimTermsQuotes": [
+    "Soweit im Einzelfall nicht anders geregelt und soweit nicht fremde Rechte betroffen sind, ist die Verbreitung der Dokumente dieses Angebots als Ganzes oder in Teilen in elektronischer und gedruckter Form für Zwecke von Schule und Weiterbildung erwünscht, wenn die Quelle (Bildungsserver Sachsen-Anhalt) und URL (https://www.bildung-lsa.de/...) genannt werden.",
+    "Ohne vorherige schriftliche Genehmigung ist eine kommerzielle Verwendung der auf diesem Web-Angebot vorhandenen Dokumente ausdrücklich untersagt.",
+    "Materialien, die auf dem Bildungsserver Sachsen-Anhalt veröffentlicht wurden, unterliegen in der Regel einer CC BY-SA-Lizenz, d. h. Sie müssen den Namen der Autor:innen/Rechteinhaber:innen in der jeweils festgelegten Weise nennen und das Werk muss nach Veränderungen unter der gleichen Lizenz weitergegeben werden.",
+    "Jeder Beitrag auf dem Bildungsserver kann jedoch mit eigenen - möglicherweise anderen - Lizenzangaben versehen sein.",
+    "Stand vom: 11.04.2025"
+   ],
+   "termsNote": "Bildungsserver Sachsen-Anhalt Impressum/Datenschutz/Copyright page (linked from the Lehrplan page). The Copyright/CC-Lizenzen article ('Stand vom: 11.04.2025' precedes its text) forbids commercial use of the site's documents without prior written consent, states the CC BY-SA default and that each Beitrag may carry its own licence. The page also contains Impressum contact data (names, phone numbers, e-mail addresses) — deliberately NOT recorded here. No ETag/Last-Modified; Cache-Control: no-store."
+  },
+  "de-sl-home-refetch": {
+   "requestedUrl": "https://www.saarland.de/mbk/DE/portale/bildungsserver/themen/unterricht-und-bildungsthemen/lehrplaene_handreichungen/lehrplaene_handreichungen_node.html",
+   "finalUrl": "https://www.saarland.de/mbk/DE/portale/bildungsserver/themen/unterricht-und-bildungsthemen/lehrplaene_handreichungen/lehrplaene_handreichungen_node.html",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-02T04:24:21Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html",
+   "contentSha256": "68c88b377b8994762353134c9e39867062a97a8e46bf5e6e84d1d71a43dc83bf",
+   "contentLength": 2181,
+   "curlExit": 0,
+   "curlError": null,
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "verbatimTermsQuotes": null,
+   "termsNote": "Diagnostic re-fetch (reviewer P2): still HTTP 403; the 2,181-byte block body differs from the first fetch (key de-sl-home) in 2 lines — a proof-of-work token and a request id — so the digest on card de-sl-lehrplaene is a non-reproducible block-page placeholder. No request id is recorded here."
+  },
+  "de-th-home-refetch": {
+   "requestedUrl": "https://www.schulportal-thueringen.de/lehrplaene",
+   "finalUrl": "https://www.schulportal-thueringen.de/lehrplaene",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-02T04:24:22Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html; charset=iso-8859-1",
+   "contentSha256": "ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8",
+   "contentLength": 239,
+   "curlExit": 0,
+   "curlError": null,
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "verbatimTermsQuotes": null,
+   "termsNote": "Diagnostic re-fetch (reviewer P2): still HTTP 403; the 239-byte block body is byte-identical to the first fetch (key de-th-home) — reproducible, but not licence text."
   }
  },
  "headOnlyProbes": {
@@ -2419,5 +2507,5 @@
    "reason": "three bounded transfers timed out at 30 s (about 47 KB/s through the proxy); partial bytes discarded; no document digest; NOT carded (gap row)"
   }
  },
- "revisedAtUtc": "2026-09-02T00:14:46Z"
+ "revisedAtUtc": "2026-09-02T04:30:12Z"
 }

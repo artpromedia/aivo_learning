@@ -3,12 +3,12 @@
   "sourceId": "de-st-bildungsserver-grundschule-grundsatzband-2026",
   "version": "2026-08-01",
   "level": "document",
-  "title": "Sachsen-Anhalt — Lehrplan Grundschule, Grundsatzband (Fassung in Kraft ab 01.08.2026; file GSB_GS_LT_01082026.pdf on bildung-lsa.de) — independent root card (Bildungsserver terms not retrieved)",
+  "title": "Sachsen-Anhalt — Lehrplan Grundschule, Grundsatzband (Fassung in Kraft ab 01.08.2026; file GSB_GS_LT_01082026.pdf on bildung-lsa.de) — independent root card; the Bildungsserver per-medium licence record (Medium Nr. 21044, url = this PDF, Urheber LISA) states 'Lizenz: CC BY-NC-ND 4.0' → REJECTED by automation (non-commercial, no derivatives); revision 4 supersedes the revision-3 'terms not located' reading",
   "authority": {
     "name": "Ministerium für Bildung Sachsen-Anhalt / Landesinstitut für Schulqualität und Lehrerbildung (LISA) / Bildungsserver bildung-lsa.de",
     "kind": "state_education_agency"
   },
-  "rightsOwner": "Land Sachsen-Anhalt — Ministerium für Bildung (not established on the document host)",
+  "rightsOwner": "Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt (LISA) — named as Urheber in the Bildungsserver medium record Nr. 21044 (for the Ministerium für Bildung Sachsen-Anhalt)",
   "jurisdictionPath": [
     "DE",
     "DE-ST"
@@ -29,30 +29,31 @@
     "mediaType": "application/pdf"
   },
   "licence": {
-    "identifier": "rights-not-established",
-    "name": "bildung-lsa.de — no Impressum/terms page located from the Lehrplan page; rights not established",
-    "url": "https://www.bildung-lsa.de/informationsportal/unterricht/grundschule/schulformbezogene_informationen/lehrplan.htm",
+    "identifier": "CC-BY-NC-ND-4.0",
+    "name": "CC BY-NC-ND 4.0 per bildung-lsa.de medium record Nr. 21044 (url = this PDF; Urheber: LISA); hosting Beitrag is CC BY-SA 4.0; Bildungsserver Impressum (Copyright/CC-Lizenzen, Stand vom 11.04.2025) forbids commercial use of documents without written consent",
+    "url": "https://www.bildung-lsa.de/bildarchiv/canvas.php?action=showMedia&media_id=21044&KAT_ID=16279&INH_ID=44092",
     "snapshot": {
-      "sha256": "cf7279369eb5218a9cf9058ea7ab0135af03ddc67afcc5fc64f8c0b3f6282080",
-      "retrievedAtUtc": "2026-09-01T22:37:10Z",
+      "sha256": "d30168650d823d17dd134e496973e16df1eee94121e25a2930830b94d3461132",
+      "retrievedAtUtc": "2026-09-02T04:20:08Z",
       "evidenceObjectRef": {
-        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-st-lsa-gs-lehrplan",
-        "sha256": "cf7279369eb5218a9cf9058ea7ab0135af03ddc67afcc5fc64f8c0b3f6282080"
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-st-lsa-media-21044",
+        "sha256": "d30168650d823d17dd134e496973e16df1eee94121e25a2930830b94d3461132"
       }
     },
-    "commercialUse": "unclear",
-    "modelTraining": "unclear",
-    "redistribution": "unclear",
-    "attribution": "unclear",
-    "shareAlike": "unclear",
-    "noDerivatives": "unclear",
-    "trademarkRestrictions": "unclear",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
     "robotsOrApiTerms": {
       "status": "does_not_apply",
       "url": "https://www.bildung-lsa.de/robots.txt",
       "note": "robots.txt disallows /inc/, /cls/, emutube paths only.",
       "snapshotSha256": "d8eae22022cd397b61171fdca86a5f5d198c3f893a197da7c1faacc7196dadcf"
-    }
+    },
+    "attributionText": "Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt auf dem Bildungsserver Sachsen-Anhalt (http://www.bildung-lsa.de/index.php?KAT_ID=16279#art44092)"
   },
   "privacy": {
     "childData": "none",
@@ -61,16 +62,15 @@
   "thirdPartyExclusions": [],
   "automation": {
     "extractor": "cc18-discovery-extractor/1.0",
-    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "extractedAtUtc": "2026-09-02T04:30:12Z",
     "discoveredBy": "CC-18",
-    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "suggestedClassification": "REJECTED",
     "issues": [
-      "licence.ambiguous",
-      "licence.commercial_unclear",
-      "licence.model_training_unclear",
-      "licence.redistribution_unclear",
-      "licence.rights_not_established",
-      "licence.trademark_unclear",
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
       "terms.no_effective_from"
     ]
   },

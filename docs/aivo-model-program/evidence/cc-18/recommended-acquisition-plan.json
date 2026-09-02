@@ -192,10 +192,6 @@
      "currentState": "HOLD_RIGHTS_UNCLEAR"
     },
     {
-     "source_id": "de-st-bildungsserver-grundschule-grundsatzband-2026",
-     "currentState": "HOLD_RIGHTS_UNCLEAR"
-    },
-    {
      "source_id": "jp-mext-cos-2008-2009-en-provisional",
      "currentState": "HOLD_RIGHTS_UNCLEAR",
      "note": "superseded edition — evaluation routing only"
@@ -216,6 +212,7 @@
     "de-hb-lis-bildungsplaene (CC BY-NC-ND)",
     "de-he-kerncurricula (no-derivatives)",
     "de-st-lisa-lehrplaene (consent-only)",
+    "de-st-bildungsserver-grundschule-grundsatzband-2026 (CC BY-NC-ND 4.0 per the bildung-lsa.de medium record — REJECTED, reference-only pending a separate grant; revision 4)",
     "de-sh-iqsh-fachanforderungen (commercial prohibited)",
     "de-sl-lehrplaene (403)",
     "de-th-lehrplaene (403)",
@@ -236,6 +233,6 @@
   "rationale": "The four most populous Länder together carry roughly half of German pupils (prior knowledge, not measured here); their portals were retrievable and expose structured HTML (NW, BY, BW) or a document database (NI); Bayern additionally publishes the only explicit statement that Lehrplan texts are not copyright-protected. HE would rank fifth but its Impressum forbids changes (no-derivatives) and it is REJECTED by automation; BE/BB share one Rahmenlehrplan and are wave 2 with a single LISUM outreach.",
   "notSeeded": "No Land is seeded. Every Land card is HOLD_RIGHTS_UNCLEAR or REJECTED; SL and TH could not be retrieved at all."
  },
- "revisedAtUtc": "2026-09-02T00:14:46Z",
- "revisionNote": "2026-09-02 reviewer fixes: over-cap / timed-out MEXT PDFs are uncarded gap rows (uncardedAssets), not descendants; KR collection cards now evidence the revision on the NCIC home page and carry NCIC's robots posture."
+ "revisedAtUtc": "2026-09-02T04:30:12Z",
+ "revisionNote": "2026-09-02 reviewer fixes: over-cap / timed-out MEXT PDFs are uncarded gap rows (uncardedAssets), not descendants; KR collection cards now evidence the revision on the NCIC home page and carry NCIC's robots posture. 2026-09-02 third reviewer pass (revision 4): de-st-bildungsserver-grundschule-grundsatzband-2026 moved from wave 2 to 'excluded' — its per-medium licence record binds the PDF to CC BY-NC-ND 4.0 (non-commercial, no derivatives)."
 }

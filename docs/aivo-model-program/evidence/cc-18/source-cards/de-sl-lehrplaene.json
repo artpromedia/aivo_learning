@@ -29,7 +29,7 @@
   },
   "licence": {
     "identifier": "rights-not-established",
-    "name": "saarland.de — UNRETRIEVED (HTTP 403); no terms seen",
+    "name": "saarland.de — UNRETRIEVED (HTTP 403): snapshot sha256 is of a per-request, non-reproducible 403 block page (PoW token + request id differ on re-fetch), not licence text; replaced by a new evidence revision after browser retrieval; no terms seen",
     "url": "https://www.saarland.de/mbk/DE/portale/bildungsserver/themen/unterricht-und-bildungsthemen/lehrplaene_handreichungen/lehrplaene_handreichungen_node.html",
     "snapshot": {
       "sha256": "df999d6e8781491566c85dc28eda02a831e0649d8242a523a5c1eedabb492e6c",
@@ -60,7 +60,7 @@
   "thirdPartyExclusions": [],
   "automation": {
     "extractor": "cc18-discovery-extractor/1.0",
-    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "extractedAtUtc": "2026-09-02T04:30:12Z",
     "discoveredBy": "CC-18",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

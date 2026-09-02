@@ -30,7 +30,7 @@
   },
   "licence": {
     "identifier": "custom-terms",
-    "name": "ISB Impressum (undated): 'Die Texte der Lehrpläne unterliegen nicht dem Urheberrechtsschutz'; commercial use 'nicht gestattet, ausgenommen sind die Originaltexte der Lehrpläne'; AI training not addressed; § 5 UrhG status unreviewed by counsel",
+    "name": "ISB Impressum (undated): Lehrplan texts 'unterliegen nicht dem Urheberrechtsschutz'; commercial use barred except the Originaltexte; KI clause only for non-Lehrplan content (non-commercial school/scientific use), reach to the Originaltexte unresolved",
     "url": "https://www.lehrplanplus.bayern.de/seite/impressum",
     "snapshot": {
       "sha256": "2cff08ea91ae89730ab2b3216bbd95915b4efb8baf8b8d9040fe7ceae128e44d",
@@ -68,7 +68,7 @@
   ],
   "automation": {
     "extractor": "cc18-discovery-extractor/1.0",
-    "extractedAtUtc": "2026-09-02T01:31:28Z",
+    "extractedAtUtc": "2026-09-02T04:30:12Z",
     "discoveredBy": "CC-18",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

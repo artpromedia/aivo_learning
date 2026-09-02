@@ -10,7 +10,7 @@ One request per Land ministry / Landesinstitut; each is a separate authority rec
 - RP: de-rp-lehrplaene — HOLD (school use welcome with attribution; commercial distribution prohibited without written permission).
 - SL: de-sl-lehrplaene — HOLD/UNRETRIEVED (HTTP 403) — operator browser retrieval first.
 - SN: de-sn-lehrplan-datenbank — HOLD (no terms; downloads via getFile.php robots-disallowed; login wall for materials).
-- ST: de-st-lisa-lehrplaene (REJECTED, Landesportal consent-only), de-st-bildungsserver-grundschule-grundsatzband-2026 (HOLD, bildung-lsa.de terms not located).
+- ST: de-st-lisa-lehrplaene (REJECTED, Landesportal consent-only), de-st-bildungsserver-grundschule-grundsatzband-2026 (REJECTED — the bildung-lsa.de medium record binds the Grundsatzband PDF to CC BY-NC-ND 4.0 and the Bildungsserver Impressum forbids commercial use of its documents without written consent) — request a separate grant waiving NC/ND for the Grundschule Lehrpläne in force 01.08.2026.
 - SH: de-sh-iqsh-fachanforderungen — REJECTED (commercial use prohibited without written permission).
 - TH: de-th-lehrplaene — HOLD/UNRETRIEVED (HTTP 403).
 
