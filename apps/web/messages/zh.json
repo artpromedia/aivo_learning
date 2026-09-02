@@ -10981,6 +10981,7 @@
             "premium": "全部 {tutors} 位导师、每门学科（含言语与社会情感学习）· 更大规模关护团队"
           },
           "heading": "每位学习者一个方案，家庭越大，省得越多。",
+          "headingNoDiscount": "每位学习者一个方案，想添加多少位学习者都可以。",
           "support": "为每位学习者选择 Free、Pro 或 Premium。付费学习者会按其付费学习者的顺位自动获得更高的家庭折扣。",
           "supportNoDiscount": "为每位学习者选择 Free、Pro 或 Premium。每位学习者都保留自己的订阅、导师和学习进度。",
           "listPriceTag": "标价 · /学习者/月",

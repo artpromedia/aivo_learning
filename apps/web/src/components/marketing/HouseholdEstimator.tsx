@@ -231,14 +231,14 @@ function Estimator({
               </span>
               <span className="ms-auto text-end">
                 <span className="font-heading text-[18px] font-bold text-ink">{formatCents(computed.netAmountCents)}</span>
-                <span className="font-body text-[12px] text-muted-faint">{per}</span>
+                <span className="font-body text-[12px] text-muted">{per}</span>
               </span>
               {rows.length > 1 && (
                 <button
                   type="button"
                   onClick={() => removeRow(row.key)}
                   aria-label={t("removeLearner", { index: i + 1 })}
-                  className="hit-target grid place-items-center rounded-full border border-subtle bg-card font-body text-[14px] text-muted-faint transition hover:text-muted-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary motion-reduce:transition-none"
+                  className="hit-target grid place-items-center rounded-full border border-subtle bg-card font-body text-[14px] text-muted transition hover:text-muted-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary motion-reduce:transition-none"
                 >
                   ×
                 </button>
@@ -286,7 +286,7 @@ function Estimator({
           </div>
         </div>
       </div>
-      <p className="mt-3 font-body text-[11.5px] text-muted-faint">
+      <p className="mt-3 font-body text-[11.5px] text-muted">
         {t("previewNote")} <span className="font-mono">{policy.version}</span>
       </p>
     </div>

@@ -69,7 +69,7 @@ export async function MixedPlanExamples({ vm }: { vm: FamilyPricingViewModel }) 
           );
         })}
       </div>
-      <p className="mt-3 text-center font-body text-xs text-muted-faint">{t("examplesNote")}</p>
+      <p className="mt-3 text-center font-body text-xs text-muted">{t("examplesNote")}</p>
     </div>
   );
 }

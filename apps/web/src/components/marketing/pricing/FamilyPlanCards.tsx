@@ -93,7 +93,7 @@ export function FamilyPlanCards({
                 <span className="font-heading text-[40px] font-bold leading-none text-ink">{price}</span>
                 {plan.amountCents > 0 ? <span className="font-body text-[15px] font-semibold text-muted">{unit}</span> : null}
               </div>
-              <p className="mt-1 min-h-4 font-body text-[11.5px] font-bold text-muted-faint">
+              <p className="mt-1 min-h-4 font-body text-[11.5px] font-bold text-muted">
                 {plan.amountCents > 0 && discountLive ? t("listNote") : null}
               </p>
               <div className="my-4 h-px bg-subtle" />

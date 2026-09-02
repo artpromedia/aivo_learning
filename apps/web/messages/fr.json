@@ -10981,6 +10981,7 @@
             "premium": "Tous les {tutors} tuteurs, toutes les matières y compris l'orthophonie et l'ASE · équipe d'accompagnement plus large"
           },
           "heading": "Un forfait par apprenant. Plus d’économies à mesure que votre famille grandit.",
+          "headingNoDiscount": "Un forfait par apprenant. Ajoutez autant d’apprenants que vous le souhaitez.",
           "support": "Choisissez Free, Pro ou Premium pour chaque apprenant. Les apprenants payants reçoivent automatiquement une remise familiale plus importante selon leur position d’apprenant payant.",
           "supportNoDiscount": "Choisissez Free, Pro ou Premium pour chaque apprenant. Chaque apprenant conserve son propre abonnement, ses tuteurs et sa progression.",
           "listPriceTag": "tarif · /apprenant/mois",

@@ -10981,6 +10981,7 @@
             "premium": "모든 튜터 {tutors}명, 언어 및 SEL 포함 전 과목 · 더 큰 케어 팀"
           },
           "heading": "학습자마다 플랜 하나. 가족이 늘수록 더 절약됩니다.",
+          "headingNoDiscount": "학습자마다 플랜 하나. 학습자를 원하는 만큼 추가하세요.",
           "support": "학습자마다 Free, Pro 또는 Premium을 선택하세요. 유료 학습자는 유료 학습자 순위에 따라 더 큰 가족 할인을 자동으로 받습니다.",
           "supportNoDiscount": "학습자마다 Free, Pro 또는 Premium을 선택하세요. 모든 학습자는 자신만의 구독, 튜터, 학습 진행 상황을 유지합니다.",
           "listPriceTag": "정가 · /학습자/월",

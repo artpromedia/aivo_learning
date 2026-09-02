@@ -103,6 +103,7 @@ describe("public pricing copy carries no commercial figures (every locale)", () 
 describe("shared family-pricing copy is complete and ICU-consistent in every locale", () => {
   const REQUIRED = [
     "marketing.home.paths.families.heading",
+    "marketing.home.paths.families.headingNoDiscount",
     "marketing.home.paths.families.support",
     "marketing.home.paths.families.supportNoDiscount",
     "marketing.home.paths.families.listPriceTag",

@@ -88,7 +88,14 @@ export type ServedBillingCatalogRead =
  * and only the last tier may be open-ended. Anything else is a configuration
  * fault and must not be rendered.
  */
-export function ladderIsWellFormed(tiers: readonly ServedHouseholdTier[]): boolean {
+/** Structural tier shape: the served (zod) tier and the canonical catalog tier both satisfy it. */
+export type HouseholdTierShape = {
+  readonly paidLearnerPositionFrom: number;
+  readonly paidLearnerPositionTo: number | null;
+  readonly percentageOff: number;
+};
+
+export function ladderIsWellFormed(tiers: readonly HouseholdTierShape[]): boolean {
   let expectedFrom = 1;
   for (let i = 0; i < tiers.length; i += 1) {
     const t = tiers[i];

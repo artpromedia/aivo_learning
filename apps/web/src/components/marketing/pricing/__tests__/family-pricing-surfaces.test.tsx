@@ -142,6 +142,9 @@ describe("homepage families column (FamilyCommercialSummary)", () => {
       expect(out).not.toContain("household-savings-compact");
       expect(out).not.toMatch(/save \d+%/);
       expect(out).toContain("Every learner keeps their own subscription");
+      // No served discount → the heading may not promise savings either.
+      expect(out).toContain("One plan per learner. Add as many learners as you like.");
+      expect(out).not.toContain("More savings as your family grows");
       expect(out).toContain("$39.99");
     }
   });

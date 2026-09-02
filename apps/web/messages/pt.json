@@ -10981,6 +10981,7 @@
             "premium": "Todos os {tutors} tutores, todas as matérias, incl. fala e SEL · equipe de apoio maior"
           },
           "heading": "Um plano por aprendiz. Mais economia à medida que sua família cresce.",
+          "headingNoDiscount": "Um plano por aprendiz. Adicione quantos aprendizes quiser.",
           "support": "Escolha Free, Pro ou Premium para cada aprendiz. Aprendizes pagos recebem automaticamente um desconto familiar maior conforme sua posição de aprendiz pago.",
           "supportNoDiscount": "Escolha Free, Pro ou Premium para cada aprendiz. Cada aprendiz mantém sua própria assinatura, seus tutores e seu progresso.",
           "listPriceTag": "tabela · /aluno/mês",

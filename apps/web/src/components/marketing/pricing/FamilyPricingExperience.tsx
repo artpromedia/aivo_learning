@@ -59,7 +59,7 @@ export async function FamilyPricingExperience({ vm, retryHref }: { vm: FamilyPri
       <div className="mx-auto max-w-[1240px] px-6 pt-6">
         <FamilyPlanCards plans={vm.plans} annualAvailable={vm.annualAvailable} discountLive={savings} />
         <p className="mx-auto mt-5 max-w-[640px] text-center font-body text-[13.5px] leading-relaxed text-muted">{t("perLearnerNote")}</p>
-        {!vm.annualAvailable ? <p className="mt-1.5 text-center font-body text-xs text-muted-faint">{t("annualPending")}</p> : null}
+        {!vm.annualAvailable ? <p className="mt-1.5 text-center font-body text-xs text-muted">{t("annualPending")}</p> : null}
       </div>
 
       {savings ? (

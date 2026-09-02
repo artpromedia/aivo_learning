@@ -46,7 +46,7 @@ export async function FamilyCommercialSummary({ vm }: { vm: FamilyPricingViewMod
         </>
       ) : (
         <>
-          <p className="font-heading text-[19px] font-semibold leading-snug text-ink text-pretty">{t("heading")}</p>
+          <p className="font-heading text-[19px] font-semibold leading-snug text-ink text-pretty">{showLadder ? t("heading") : t("headingNoDiscount")}</p>
           <p className="mt-2 font-body text-[13px] leading-relaxed text-muted text-pretty">
             {showLadder ? t("support") : t("supportNoDiscount")}
           </p>
@@ -59,7 +59,7 @@ export async function FamilyCommercialSummary({ vm }: { vm: FamilyPricingViewMod
                   <span className="inline-flex flex-wrap items-baseline gap-1.5">
                     <span className="font-heading text-lg font-semibold text-ink">{plan.displayPrice}</span>
                     {plan.amountCents > 0 ? (
-                      <span className="font-body text-[10.5px] font-bold text-muted-faint">{t("listPriceTag")}</span>
+                      <span className="font-body text-[10.5px] font-bold text-muted">{t("listPriceTag")}</span>
                     ) : null}
                   </span>
                 </div>

@@ -10981,6 +10981,7 @@
             "premium": "Los {tutors} tutores, todas las materias incl. lenguaje y SEL · equipo de apoyo más grande"
           },
           "heading": "Un plan por estudiante. Más ahorro a medida que crece tu familia.",
+          "headingNoDiscount": "Un plan por estudiante. Añade tantos estudiantes como quieras.",
           "support": "Elige Free, Pro o Premium para cada estudiante. Los estudiantes de pago reciben automáticamente un descuento familiar mayor según su posición como estudiante de pago.",
           "supportNoDiscount": "Elige Free, Pro o Premium para cada estudiante. Cada estudiante conserva su propia suscripción, sus tutores y su progreso.",
           "listPriceTag": "lista · /estudiante/mes",

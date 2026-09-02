@@ -126,8 +126,13 @@ test.describe("store listing actions", () => {
       await expect(page.locator('[data-testid="auth-app-prompt"]')).toHaveCount(0);
     }
 
-    // Transient route: never a store prompt during a hand-off.
+    // Transient routes: never a store prompt during a hand-off. An anonymous /signout
+    // may bounce to /signin (legacy) — only a rendered sign-out screen is asserted;
+    // /verify-email renders under the same layout on every deployment.
     await page.goto(`${BASE}/signout`, { waitUntil: "domcontentloaded" });
+    if (!/\/signin(?:[/?#]|$)/.test(page.url())) await expect(page.locator('[data-testid="auth-app-prompt"]')).toHaveCount(0);
+    await page.goto(`${BASE}/verify-email`, { waitUntil: "domcontentloaded" });
+    await expect(page.locator('[data-testid="auth-language-control"]')).toHaveCount(1);
     await expect(page.locator('[data-testid="auth-app-prompt"]')).toHaveCount(0);
   });
 });
