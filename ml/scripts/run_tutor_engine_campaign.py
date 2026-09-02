@@ -302,6 +302,10 @@ def stage_sft() -> None:
         model_id=MODEL_ID,
         model_version=MODEL_VERSION,
         init_from=OUT_ROOT / "pretrain" / "model.pt",
+        # The pretrain receipt's artifactDigest binds the bytes SFT starts from.
+        init_from_digest=json.loads(
+            (OUT_ROOT / "pretrain" / "receipt.json").read_text(encoding="utf-8")
+        )["artifactDigest"],
     )
     receipt = result.receipt
     if receipt.run.status == "completed":
@@ -415,8 +419,7 @@ def load_eval_model(artifact: Path, expected_digest: str | None = None) -> tuple
     trained. The stored config must also match the campaign's model config
     (the state dict would otherwise be shaped for a different model).
     """
-    import torch
-
+    from aivo_ml.checkpoints import CheckpointRefused, load_payload
     from aivo_ml.training.model import build_model
 
     digest = artifact_digest(artifact)
@@ -424,7 +427,13 @@ def load_eval_model(artifact: Path, expected_digest: str | None = None) -> tuple
         raise SystemExit(
             f"artifact digest mismatch: {artifact} is {digest}, receipt says {expected_digest}"
         )
-    payload = torch.load(artifact, map_location="cpu", weights_only=True)
+    # The ONE hardened loader (aivo_ml.checkpoints): digest verified against
+    # the receipt (or the saver's sidecar / sibling receipt when no digest was
+    # handed in) BEFORE deserialization, then weights-only.
+    try:
+        payload = load_payload(artifact, expected_digest or digest)
+    except CheckpointRefused as exc:
+        raise SystemExit(f"artifact refused by the checkpoint loader: {exc}") from exc
     stored = dict(payload.get("config") or {})
     expected = dict(PRETRAIN_CONFIG.model.__dict__)
     if stored != expected:

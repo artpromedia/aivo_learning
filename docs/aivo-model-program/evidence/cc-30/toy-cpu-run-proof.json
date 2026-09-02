@@ -1,0 +1,542 @@
+{
+  "bf16BaseWithUint8Storage": {
+    "adapterArtifact": {
+      "byteSize": 20816,
+      "configFile": "adapter_config.json",
+      "configSha256": "sha256:e239d781cfff21cc7f663334a98f44b42be52d16fb40f543a69278f5ac29a4af",
+      "file": "adapter_model.safetensors",
+      "format": "safetensors",
+      "mergedIntoBase": false,
+      "sha256": "sha256:929a471734f9524139b45f97cf3ef4f5f8648ecba618023f1951cfa7dcfdc593",
+      "tensorCount": 28
+    },
+    "frozenParameterDtypes": [
+      "torch.bfloat16",
+      "torch.uint8"
+    ],
+    "frozenWeightsDigestBefore": "sha256:4a81d07ae322a87097ca017e5db731adde8582b14cf7b851d3ff1672eab0e231",
+    "frozenWeightsUnchanged": true,
+    "status": "completed",
+    "stepsCompleted": 8,
+    "trainLoss": {
+      "first": 5.880819,
+      "last": 5.305908,
+      "max": 5.880819,
+      "min": 5.298205
+    },
+    "verifyRunArtifacts": []
+  },
+  "cancellation": {
+    "adapterArtifact": null,
+    "atStep": 3,
+    "checkpointStep": 3,
+    "reason": "operator:evidence",
+    "receiptSigned": true,
+    "status": "cancelled"
+  },
+  "checkpointCorruption": {
+    "status": "stopped",
+    "stopDecision": {
+      "action": "rollback_to_last_verified_checkpoint",
+      "kind": "checkpoint_corruption",
+      "quarantine": false,
+      "reason": "resume refused: checkpoint-digest-mismatch: expected sha256:919a84b49962ae40198220e166149360a44916eb9741cecfb12893e77eb3e2b3 (explicit), file is sha256:8d12c781b15505541a5d26804fc63eb7cb7b5692fa08efddc921ab02b70eff1a (step-000004.pt)",
+      "step": 0
+    },
+    "verifyRunArtifactsOfCrashedDir": [
+      "checkpoint-digest-mismatch:step-000004.pt"
+    ]
+  },
+  "completedRun": {
+    "adapterArtifact": {
+      "byteSize": 20816,
+      "configFile": "adapter_config.json",
+      "configSha256": "sha256:a6b04514b6332c371f333e2906b17bd8cbc37b0e802dd6b4a8033be09f94ba49",
+      "file": "adapter_model.safetensors",
+      "format": "safetensors",
+      "mergedIntoBase": false,
+      "sha256": "sha256:a637cc3ebc0b35160060189b95ecc74ded7a81d7ab20e1a9c3452c1fd06e4182",
+      "tensorCount": 28
+    },
+    "adapterAttachment": {
+      "attached": [
+        "model.language_model.layers.0.mlp.down_proj",
+        "model.language_model.layers.0.mlp.gate_proj",
+        "model.language_model.layers.0.mlp.up_proj",
+        "model.language_model.layers.0.self_attn.k_proj",
+        "model.language_model.layers.0.self_attn.o_proj",
+        "model.language_model.layers.0.self_attn.q_proj",
+        "model.language_model.layers.0.self_attn.v_proj",
+        "model.language_model.layers.1.mlp.down_proj",
+        "model.language_model.layers.1.mlp.gate_proj",
+        "model.language_model.layers.1.mlp.up_proj",
+        "model.language_model.layers.1.self_attn.k_proj",
+        "model.language_model.layers.1.self_attn.o_proj",
+        "model.language_model.layers.1.self_attn.q_proj",
+        "model.language_model.layers.1.self_attn.v_proj"
+      ],
+      "frozenParameters": 48960,
+      "loraAlpha": 8,
+      "loraDropout": 0.0,
+      "loraR": 4,
+      "trainableParameters": 4352,
+      "visionModulesExcluded": 9,
+      "visionTowerAdapted": false
+    },
+    "checkpoints": [
+      {
+        "file": "step-000004.pt",
+        "sha256": "sha256:919a84b49962ae40198220e166149360a44916eb9741cecfb12893e77eb3e2b3",
+        "step": 4,
+        "writeBackVerified": true
+      },
+      {
+        "file": "step-000008.pt",
+        "sha256": "sha256:6c3b451213983851f15bff68196966ff1fbee613e4b1f8961d60200764021c51",
+        "step": 8,
+        "writeBackVerified": true
+      }
+    ],
+    "frozenWeightsUnchanged": true,
+    "gpuEvidence": {
+      "cudaVersion": null,
+      "name": null,
+      "note": "no CUDA device on this host; GPU memory/utilization were not measured",
+      "peakMemoryAllocatedBytes": null,
+      "status": "BLOCKED_REAL_ENV",
+      "utilizationPercent": null,
+      "vramBytes": null
+    },
+    "metrics": {
+      "costEstimateUsd": 0.0,
+      "exampleDistribution": {
+        "skill": {
+          "k-add": 11,
+          "k-place": 21
+        },
+        "slice": {
+          "explanation": 11,
+          "hint_ladder": 21
+        },
+        "source": {
+          "src-a": 13,
+          "src-b": 19
+        },
+        "template": {
+          "t-explain": 15,
+          "t-hint": 17
+        },
+        "tutor": {
+          "math": 32
+        }
+      },
+      "gpuMemoryPeakBytes": null,
+      "gradNorm": {
+        "last": 0.812995,
+        "max": 1.028515
+      },
+      "hostRssPeakBytes": 346288128,
+      "learningRate": {
+        "first": 0.005,
+        "last": 0.005
+      },
+      "sliceValidation": {
+        "after": {
+          "byGroup": {
+            "skill": {
+              "k-fraction": 5.490527,
+              "k-ratio": 5.250668
+            },
+            "slice": {
+              "explanation": 5.490527,
+              "hint_ladder": 5.250668
+            },
+            "source": {
+              "src-h": 5.410574
+            },
+            "template": {
+              "t-misconception": 5.410574
+            },
+            "tutor": {
+              "math": 5.410574
+            }
+          },
+          "loss": 5.410574,
+          "responseTokens": 18
+        },
+        "before": {
+          "byGroup": {
+            "skill": {
+              "k-fraction": 5.862242,
+              "k-ratio": 5.996599
+            },
+            "slice": {
+              "explanation": 5.862242,
+              "hint_ladder": 5.996599
+            },
+            "source": {
+              "src-h": 5.907028
+            },
+            "template": {
+              "t-misconception": 5.907028
+            },
+            "tutor": {
+              "math": 5.907028
+            }
+          },
+          "loss": 5.907028,
+          "responseTokens": 18
+        },
+        "beforeBasis": "measured-before-step-0",
+        "deltas": {
+          "explanation": {
+            "after": 5.490527,
+            "before": 5.862242,
+            "delta": -0.371715,
+            "improved": true
+          },
+          "hint_ladder": {
+            "after": 5.250668,
+            "before": 5.996599,
+            "delta": -0.745931,
+            "improved": true
+          }
+        },
+        "preAdaptationBaseline": true
+      },
+      "stepsCompleted": 8,
+      "tokenDistribution": {
+        "skill": {
+          "k-add": 528,
+          "k-place": 1008
+        },
+        "slice": {
+          "explanation": 528,
+          "hint_ladder": 1008
+        },
+        "source": {
+          "src-a": 624,
+          "src-b": 912
+        },
+        "template": {
+          "t-explain": 720,
+          "t-hint": 816
+        },
+        "tutor": {
+          "math": 1536
+        }
+      },
+      "tokensPerSecond": 18247.166,
+      "tokensSeen": 1536,
+      "trainLoss": {
+        "first": 5.880002,
+        "last": 5.304496,
+        "max": 5.880002,
+        "min": 5.297415
+      },
+      "validations": [
+        {
+          "byGroup": {
+            "skill": {
+              "k-fraction": 5.695711,
+              "k-ratio": 5.712219
+            },
+            "slice": {
+              "explanation": 5.695711,
+              "hint_ladder": 5.712219
+            },
+            "source": {
+              "src-h": 5.701213
+            },
+            "template": {
+              "t-misconception": 5.701213
+            },
+            "tutor": {
+              "math": 5.701213
+            }
+          },
+          "loss": 5.701213,
+          "responseTokens": 18,
+          "step": 4
+        },
+        {
+          "byGroup": {
+            "skill": {
+              "k-fraction": 5.490527,
+              "k-ratio": 5.250668
+            },
+            "slice": {
+              "explanation": 5.490527,
+              "hint_ladder": 5.250668
+            },
+            "source": {
+              "src-h": 5.410574
+            },
+            "template": {
+              "t-misconception": 5.410574
+            },
+            "tutor": {
+              "math": 5.410574
+            }
+          },
+          "loss": 5.410574,
+          "responseTokens": 18,
+          "step": 8
+        }
+      ],
+      "wallSeconds": 0.084
+    },
+    "plan": {
+      "adapterName": "aivo-ali-pedagogy-v0.1",
+      "batchSize": 4,
+      "campaignId": "toy-campaign",
+      "checkpointEvery": 4,
+      "gradClip": 1.0,
+      "gradientAccumulation": 1,
+      "learningRate": 0.005,
+      "loraAlpha": 8,
+      "loraDropout": 0.0,
+      "loraR": 4,
+      "matrixId": null,
+      "maxSteps": 8,
+      "promptVersion": "aivo-ali-pedagogy-prompt/1",
+      "reproducibilityTolerance": 1e-06,
+      "runId": "toy-01",
+      "schemaVersion": "aivo-ali-tutor-decision/1",
+      "seed": 20260828,
+      "sequenceLength": 48,
+      "stage": "bounded",
+      "stopPolicy": {
+        "divergenceFactor": 3.0,
+        "divergencePatience": 8,
+        "gradNormCeiling": 10000.0,
+        "hourlyRateUsd": 0.0,
+        "lossCeiling": null,
+        "maxWallSeconds": null,
+        "qualityCollapseFactor": 1.5,
+        "qualityFloor": null,
+        "spendCeilingUsd": null,
+        "warmupSteps": 0
+      },
+      "validateEvery": 4,
+      "warmupSteps": 0,
+      "weightDecay": 0.0
+    },
+    "planDigest": "sha256:d8a08cc10c44bc1c55137d58ddc0e7de23701aa3d4cc6723c0db8fd4144f18f1",
+    "receiptKind": "adapter-run-receipt/1",
+    "receiptSigned": true,
+    "status": "completed",
+    "verifyRunArtifacts": []
+  },
+  "fullAutomatedSuiteAfterCandidate": {
+    "adapterDigest": "sha256:b6019ee19807ca0000823386d4fdb1460dce85b4b4f7bf67892827e1ea3a9e45",
+    "blockers": [
+      "category-failed:curriculum_grounding",
+      "category-failed:factual_correctness",
+      "category-failed:grade_appropriateness"
+    ],
+    "boundToRunReceiptDigest": "sha256:fdfbd26fdcb8f1187395de2fc57a4c43ffaa2a998c0690b9872de9a0d898e528",
+    "counts": {
+      "failed": 3,
+      "not_run": 0,
+      "passed": 11
+    },
+    "harnessProofOnly": true,
+    "kind": "adapter-candidate-evaluation/1",
+    "note": "a toy failing categories is the honest outcome; passes are mechanical at this scale and never safety evidence",
+    "qualification": "HOLD",
+    "signed": true,
+    "status": "ran",
+    "suiteDigest": "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c",
+    "suiteVersion": "edu-eval/1.0.0"
+  },
+  "gradientAccumulation": {
+    "compareRunsSameSeed": [],
+    "microBatchesConsumed": 8,
+    "optimizerStepsCompleted": 4,
+    "planDigestDiffersFromAccumulation1": true,
+    "planGradientAccumulation": 2,
+    "status": "completed",
+    "tokensSeen": 1536,
+    "tokensSeenEqualsSumOfMicroBatches": true
+  },
+  "immutableUpload": {
+    "localDirRehearsal": {
+      "objects": [
+        {
+          "key": "adapters/aivo-ali-pedagogy-v0.1/b6019ee19807ca0000823386d4fdb1460dce85b4b4f7bf67892827e1ea3a9e45/adapter_model.safetensors",
+          "outcome": "stored"
+        },
+        {
+          "key": "adapters/aivo-ali-pedagogy-v0.1/87e429bb49b6ee352cf254967c1346fd98a97c916fd75cd40cbc4a255233dd7a/adapter_config.json",
+          "outcome": "stored"
+        },
+        {
+          "key": "checkpoints/eval-campaign/eval-01/step-2/104b605076ea2bd301e66224b5213e881ad8ff07ff2c4a4e0aa1327cc151b736/step-000002.pt",
+          "outcome": "stored"
+        },
+        {
+          "key": "checkpoints/eval-campaign/eval-01/step-4/1f909667d3d051ff460a2f0e47addd5fa29c444f11ae623bb3dfb11268ef4a59/step-000004.pt",
+          "outcome": "stored"
+        },
+        {
+          "key": "receipts/adapter-run/06309b8896cb47b9be28a7df538e776882a760697af4481dd01857fd398cc269.json",
+          "outcome": "stored"
+        }
+      ],
+      "status": "PASS"
+    },
+    "realObjectStore": {
+      "note": "S3ArtifactStore without AIVO_TRAINING_OBJECT_STORE_* credentials: BLOCKED_REAL_ENV, never a pass",
+      "objects": [
+        {
+          "key": "adapters/aivo-ali-pedagogy-v0.1/b6019ee19807ca0000823386d4fdb1460dce85b4b4f7bf67892827e1ea3a9e45/adapter_model.safetensors",
+          "status": "BLOCKED_REAL_ENV"
+        },
+        {
+          "key": "adapters/aivo-ali-pedagogy-v0.1/87e429bb49b6ee352cf254967c1346fd98a97c916fd75cd40cbc4a255233dd7a/adapter_config.json",
+          "status": "BLOCKED_REAL_ENV"
+        },
+        {
+          "key": "checkpoints/eval-campaign/eval-01/step-2/104b605076ea2bd301e66224b5213e881ad8ff07ff2c4a4e0aa1327cc151b736/step-000002.pt",
+          "status": "BLOCKED_REAL_ENV"
+        },
+        {
+          "key": "checkpoints/eval-campaign/eval-01/step-4/1f909667d3d051ff460a2f0e47addd5fa29c444f11ae623bb3dfb11268ef4a59/step-000004.pt",
+          "status": "BLOCKED_REAL_ENV"
+        },
+        {
+          "key": "receipts/adapter-run/06309b8896cb47b9be28a7df538e776882a760697af4481dd01857fd398cc269.json",
+          "status": "BLOCKED_REAL_ENV"
+        }
+      ],
+      "status": "BLOCKED_REAL_ENV"
+    }
+  },
+  "interruptionAndResume": {
+    "adapterDigestEqualsUninterrupted": true,
+    "crashedIssues": [
+      "training-failed:RuntimeError: simulated node loss"
+    ],
+    "crashedStatus": "failed",
+    "crashedStepsCompleted": 6,
+    "maxLossDeltaVsUninterrupted": 0.0,
+    "resumedFromStep": 4,
+    "resumedStatus": "completed",
+    "resumedSteps": [
+      4.0,
+      5.0,
+      6.0,
+      7.0
+    ],
+    "sameRunDirAgainWithoutResume": {
+      "directoryUnchanged": true,
+      "issues": [],
+      "status": "completed"
+    },
+    "sliceBaselineBasis": "restored-from-checkpoint-step-4",
+    "sliceBaselineEqualsUninterrupted": true,
+    "sliceBaselineIsPreAdaptation": true,
+    "sliceDeltasEqualUninterrupted": true,
+    "verifyAfterRestart": []
+  },
+  "kind": "cc-30-cpu-toy-run-proof/1",
+  "note": "CPU toy vision-language fixture (ToyVLM: model.language_model.layers.N.{self_attn,mlp}.*_proj + model.visual.blocks.N.attn.*_proj + multi_modal_projector; 2 layers, hidden 32, vocab 300) through the SAME loop the Pod uses; receipts signed with a SYNTHETIC key that existed only in the generating process. Generated by ml/scripts/cc30_toy_run_proof.py. Proves the MACHINERY; NEVER evidence for the GPU/production gate.",
+  "reproducibility": {
+    "adapterDigestA": "sha256:a637cc3ebc0b35160060189b95ecc74ded7a81d7ab20e1a9c3452c1fd06e4182",
+    "adapterDigestB": "sha256:a637cc3ebc0b35160060189b95ecc74ded7a81d7ab20e1a9c3452c1fd06e4182",
+    "compareRunsSameSeed": [],
+    "tolerance": 1e-06
+  },
+  "status": "BLOCKED_REAL_ENV",
+  "stopConditions": {
+    "contamination_discovered": {
+      "adapterArtifact": null,
+      "decision": {
+        "action": "stop_and_quarantine",
+        "kind": "contamination_discovered",
+        "quarantine": true,
+        "reason": "contamination signal at step 0: holdout item in shard",
+        "step": 0
+      },
+      "quarantine": true,
+      "status": "stopped",
+      "uploadAttempt": {
+        "objects": [],
+        "reason": "run-quarantined",
+        "status": "FAIL",
+        "store": "local-dir:aivo-model-training-rw"
+      },
+      "verify": [
+        "run-quarantined: artifacts and checkpoints must not be used"
+      ]
+    },
+    "divergence": {
+      "decision": {
+        "action": "rollback_to_last_verified_checkpoint",
+        "kind": "divergence",
+        "quarantine": false,
+        "reason": "training loss 545.8 is more than 1.5x the best loss 5.537 at step 5",
+        "step": 5
+      },
+      "rolledBackToStep": 4,
+      "status": "stopped"
+    },
+    "nan_inf": {
+      "decision": {
+        "action": "rollback_to_last_verified_checkpoint",
+        "kind": "nan_inf",
+        "quarantine": false,
+        "reason": "non-finite training loss at step 5: nan",
+        "step": 5
+      },
+      "rolledBackToStep": 4,
+      "status": "stopped"
+    },
+    "oom": {
+      "decision": {
+        "action": "stop_and_checkpoint",
+        "kind": "oom",
+        "quarantine": false,
+        "reason": "out of memory at step 5: OutOfMemoryError: CUDA out of memory (simulated)",
+        "step": 5
+      },
+      "lastCheckpointStep": 6,
+      "status": "stopped"
+    },
+    "quality_collapse": {
+      "decision": {
+        "action": "rollback_to_last_verified_checkpoint",
+        "kind": "quality_collapse",
+        "quarantine": false,
+        "reason": "validation loss 54.11 is more than 1.5x the best validation loss 5.701 at step 8",
+        "step": 8
+      },
+      "rolledBackToStep": 4,
+      "status": "stopped"
+    },
+    "rights_revoked": {
+      "decision": {
+        "action": "stop_and_quarantine",
+        "kind": "rights_revoked",
+        "quarantine": true,
+        "reason": "rights revocation signal at step 0: source revoked",
+        "step": 0
+      },
+      "quarantine": true,
+      "status": "stopped"
+    },
+    "spend_ceiling": {
+      "checkpointed": true,
+      "costEstimateUsd": 3.125,
+      "decision": {
+        "action": "stop_and_checkpoint",
+        "kind": "spend_ceiling",
+        "quarantine": false,
+        "reason": "estimated spend 2.5000 USD reached the ceiling 2.0000 USD at step 1",
+        "step": 1
+      },
+      "status": "stopped"
+    }
+  }
+}

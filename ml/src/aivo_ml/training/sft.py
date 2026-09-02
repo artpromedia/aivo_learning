@@ -6,6 +6,7 @@ was given. Every exit writes a receipt exactly like pretraining — a
 crashed SFT run records `failed`, and only a loop that finished its plan
 records `completed`.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -18,6 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from aivo_ml.checkpoints import load_payload, save_payload
 from aivo_ml.receipts import TrainingInputs, TrainingReceipt, TrainingRun
 from aivo_ml.tokenizer.bpe import BpeTokenizer
 from aivo_ml.training.config import TrainingConfig, learning_rate_at, require_valid
@@ -80,12 +82,16 @@ def sft(
     model_id: str = "aivo-educore",
     model_version: str = "0.0.0-dev",
     init_from: str | Path | None = None,
+    init_from_digest: str | None = None,
 ) -> SftResult:
     """Run supervised fine-tuning; never raises on a training failure.
 
     ``init_from`` loads a pretrained artifact (the usual case — SFT that
     starts from random weights is legal for pipeline proofs but is exactly
-    the kind of thing invariant 19 keeps out of production).
+    the kind of thing invariant 19 keeps out of production). The artifact
+    is loaded through the shared digest-verified, weights-only loader;
+    ``init_from_digest`` is the receipt's ``artifactDigest`` when the caller
+    holds it (else the saver's sidecar / sibling receipt is used).
     """
     require_valid(config)
     torch = _torch()
@@ -106,15 +112,13 @@ def sft(
 
     try:
         torch.manual_seed(config.seed)
-        encoded = [
-            e for e in (encode_example(tokenizer, x, config.seq_len) for x in examples) if e
-        ]
+        encoded = [e for e in (encode_example(tokenizer, x, config.seq_len) for x in examples) if e]
         if not encoded:
             raise ValueError("no SFT example fits seq_len — nothing to grade")
 
         model = build_model(config.model)
         if init_from is not None:
-            payload = torch.load(Path(init_from), map_location="cpu", weights_only=False)
+            payload = load_payload(Path(init_from), init_from_digest)
             model.load_state_dict(payload["model"])
         optimizer = torch.optim.AdamW(
             model.parameters(),
@@ -165,25 +169,29 @@ def sft(
             run.steps_completed = step + 1
             run.tokens_seen += int(input_ids.numel())
             if step % config.log_every == 0 or step == config.max_steps - 1:
-                logger.info(json.dumps({"event": "sft-step", "step": step,
-                                        "loss": round(loss_value, 6)}))
+                logger.info(
+                    json.dumps({"event": "sft-step", "step": step, "loss": round(loss_value, 6)})
+                )
 
         run.final_loss = loss_value
         result.final_loss = loss_value
-        save_checkpoint(out_dir / "checkpoint.pt", model, optimizer,
-                        run.steps_completed, 0, config)
+        save_checkpoint(out_dir / "checkpoint.pt", model, optimizer, run.steps_completed, 0, config)
         artifact = out_dir / "model.pt"
-        torch.save({"config": config.model.__dict__, "model": model.state_dict()}, artifact)
+        save_payload(artifact, {"config": config.model.__dict__, "model": model.state_dict()})
         receipt.artifact_digest = artifact_digest(artifact)
         result.artifact_path = artifact
         run.finished_at = _now()
         run.status = "completed"
-        logger.info(json.dumps({
-            "event": "sft-completed",
-            "steps": run.steps_completed,
-            "seconds": round(time.monotonic() - started, 3),
-            "finalLoss": loss_value,
-        }))
+        logger.info(
+            json.dumps(
+                {
+                    "event": "sft-completed",
+                    "steps": run.steps_completed,
+                    "seconds": round(time.monotonic() - started, 3),
+                    "finalLoss": loss_value,
+                }
+            )
+        )
     except KeyboardInterrupt:
         run.status = "aborted"
         run.failure_reason = "interrupted"

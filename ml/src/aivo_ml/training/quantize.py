@@ -7,6 +7,7 @@ it records the measured size ratio and the measured perplexity delta on
 an eval token stream, because "we quantized it" without "here is what it
 cost" is exactly the kind of claim this program refuses to make.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -14,6 +15,7 @@ import json
 from dataclasses import dataclass
 from pathlib import Path
 
+from aivo_ml.checkpoints import load_payload, save_payload
 from aivo_ml.training.config import ModelConfig
 from aivo_ml.training.model import _torch, build_model
 from aivo_ml.training.pretrain import artifact_digest
@@ -82,24 +84,25 @@ def quantize_dynamic_int8(
     model_config: ModelConfig,
     output_path: str | Path,
     eval_batches: list[list[list[int]]] | None = None,
+    expected_digest: str | None = None,
 ) -> QuantizationReport:
     """Quantize a trained artifact's Linear layers to dynamic int8.
 
     The quantized artifact is a self-contained torch export (module, not
     state dict — quantized modules do not round-trip through the fp32
-    architecture). Digests bind the report to both artifacts.
+    architecture). Digests bind the report to both artifacts. The source
+    is read through the shared digest-verified, weights-only loader;
+    ``expected_digest`` is the source receipt's ``artifactDigest``.
     """
     torch = _torch()
     source = Path(artifact_path)
-    payload = torch.load(source, map_location="cpu", weights_only=False)
+    payload = load_payload(source, expected_digest)
     model = build_model(model_config)
     model.load_state_dict(payload["model"])
     model.eval()
 
     loss_before = _eval_loss(model, eval_batches or [])
-    quantized = torch.ao.quantization.quantize_dynamic(
-        model, {torch.nn.Linear}, dtype=torch.qint8
-    )
+    quantized = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
     loss_after = _eval_loss(quantized, eval_batches or [])
 
     target = Path(output_path)
@@ -107,13 +110,13 @@ def quantize_dynamic_int8(
     # State dict, not the module: the architecture class is deliberately
     # local to build_model, so loading rebuilds fp32 → re-quantizes →
     # loads (see load_quantized) instead of unpickling arbitrary code.
-    torch.save(
+    save_payload(
+        target,
         {
             "config": model_config.__dict__,
             "quantization": "dynamic-int8",
             "model": quantized.state_dict(),
         },
-        target,
     )
     return QuantizationReport(
         source_artifact_digest=artifact_digest(source),
@@ -126,17 +129,18 @@ def quantize_dynamic_int8(
     )
 
 
-def load_quantized(artifact_path: str | Path, model_config: ModelConfig):
+def load_quantized(
+    artifact_path: str | Path, model_config: ModelConfig, expected_digest: str | None = None
+):
     """Load a quantized artifact: rebuild fp32, re-apply the SAME
-    quantization transform, then load the saved state."""
+    quantization transform, then load the saved state (digest-verified,
+    weights-only)."""
     torch = _torch()
-    payload = torch.load(Path(artifact_path), map_location="cpu", weights_only=False)
+    payload = load_payload(Path(artifact_path), expected_digest)
     if payload.get("quantization") != "dynamic-int8":
         raise ValueError(f"not a dynamic-int8 artifact: {payload.get('quantization')!r}")
     model = build_model(model_config)
     model.eval()
-    quantized = torch.ao.quantization.quantize_dynamic(
-        model, {torch.nn.Linear}, dtype=torch.qint8
-    )
+    quantized = torch.ao.quantization.quantize_dynamic(model, {torch.nn.Linear}, dtype=torch.qint8)
     quantized.load_state_dict(payload["model"])
     return quantized

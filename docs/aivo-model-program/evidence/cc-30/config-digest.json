@@ -1,0 +1,50 @@
+{
+  "$comment": "CC-30 config digests. qloraConfigDigest is QLoRAConfig.digest() as the dry run computed it from the SFT config with unresolved base/dataset fields empty (the value the release-authority document must bind once the pins are resolved will differ); since the fix round it is computed over QLoRAConfig.pinned_dict() \u2014 outputDir (a host location) is excluded, so the digest is the same from any output directory. planDigest = ExperimentPlan.digest() of boundedExperiment (now pinning gradientAccumulation). pinsDigest covers the pin VALUES (nulls included).",
+  "pinsDigest": "sha256:fd581c8f4662e5da155769d3b82467880bac2f26d1b5d1309cbd590b4f5f7129",
+  "planDigest": "sha256:b42f9871b768fa86ece0ac6ee05c9d33a52cf8f8997c2e266e8f17e5ca67782b",
+  "planGradientAccumulation": 8,
+  "planId": {
+    "campaignId": "aivo-ali-pedagogy-v0.1-c01",
+    "runId": "bounded-01",
+    "stage": "bounded"
+  },
+  "qloraConfigDigest": "sha256:abb513c7c85935a2fd9c02df5a59dde2e64a80ef97735bb541c398f066184cb4",
+  "qloraConfigDigestExcludes": [
+    "outputDir"
+  ],
+  "qloraConfigGradientAccumulation": 8,
+  "resolvedPins": {
+    "dependencies": {
+      "accelerate": "1.7.0",
+      "bitsandbytes": "0.45.5",
+      "datasets": "3.6.0",
+      "numpy": "2.2.6",
+      "peft": "0.15.2",
+      "safetensors": "0.5.3",
+      "transformers": "4.57.1"
+    },
+    "evalSuiteDigest": "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c",
+    "evalSuiteVersion": "edu-eval/1.0.0",
+    "promptVersion": "aivo-ali-pedagogy-prompt/1",
+    "schemaVersion": "aivo-ali-tutor-decision/1",
+    "seed": 20260828
+  },
+  "runConfigFile": "ml/configs/adapter-runs/aivo-ali-pedagogy-v0.1.run.json",
+  "runConfigFileSha256": "sha256:d8029624805f30063b47c8ded5e49cba683523059fc900e9601fd98deeebcbd0",
+  "sftConfigFile": "ml/configs/sft/aivo-ali-pedagogy-v0.1.json",
+  "sftConfigFileSha256": "sha256:0abfadd3c86db89c86483f84c57176a80a582181e49ca4d4759b47bf123c3c6e",
+  "status": "BLOCKED_REAL_ENV",
+  "unresolvedPins": [
+    "baseSnapshotDigest",
+    "baseModelRef",
+    "datasetReleaseId",
+    "datasetManifestDigest",
+    "tokenizerDigest",
+    "codeSha",
+    "containerDigest",
+    "cudaVersion",
+    "torchVersion",
+    "hyperparametersDigest",
+    "releaseAuthorityPrincipal"
+  ]
+}

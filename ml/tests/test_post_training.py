@@ -1,5 +1,6 @@
 """Phase 5 toolchain: SFT (masked supervision), DPO (preference), dynamic
 int8 quantization, and the tokenizer-manifest binding."""
+
 import json
 
 import pytest
@@ -36,8 +37,9 @@ def _tokenizer():
 def _config(vocab_size, steps=8):
     return TrainingConfig(
         run_name="post-training-test",
-        model=ModelConfig(vocab_size=vocab_size, hidden_size=32, num_layers=2,
-                          num_heads=4, max_seq_len=64),
+        model=ModelConfig(
+            vocab_size=vocab_size, hidden_size=32, num_layers=2, num_heads=4, max_seq_len=64
+        ),
         batch_size=2,
         seq_len=32,
         max_steps=steps,
@@ -78,8 +80,9 @@ def test_sft_completes_and_learns(tmp_path):
         SftExample(prompt="Q: sum of 2 and 3?", response="A: 5"),
         SftExample(prompt="Q: sum of 1 and 1?", response="A: 2"),
     ]
-    result = sft(config, tokenizer, examples, _inputs(config), tmp_path,
-                 model_version="0.0.1-sft-test")
+    result = sft(
+        config, tokenizer, examples, _inputs(config), tmp_path, model_version="0.0.1-sft-test"
+    )
     assert result.receipt.run.status == "completed"
     assert result.receipt.notes == "post-training:sft"
     assert result.artifact_path is not None and result.artifact_path.exists()
@@ -98,8 +101,7 @@ def test_sft_records_failure_instead_of_raising(tmp_path):
 def test_load_sft_examples_refuses_malformed_lines(tmp_path):
     path = tmp_path / "sft.jsonl"
     path.write_text(
-        json.dumps({"prompt": "p", "response": "r"}) + "\n"
-        + json.dumps({"prompt": "p"}) + "\n",
+        json.dumps({"prompt": "p", "response": "r"}) + "\n" + json.dumps({"prompt": "p"}) + "\n",
         encoding="utf-8",
     )
     with pytest.raises(ValueError, match="line 2"):
@@ -131,8 +133,9 @@ def test_dpo_completes_and_moves_the_margin(tmp_path):
             rejected="Whatever. Numbers are fake.",
         )
     ]
-    result = dpo(config, tokenizer, pairs, _inputs(config), tmp_path,
-                 model_version="0.0.1-dpo-test")
+    result = dpo(
+        config, tokenizer, pairs, _inputs(config), tmp_path, model_version="0.0.1-dpo-test"
+    )
     assert result.receipt.run.status == "completed"
     assert result.receipt.notes == "post-training:dpo"
     assert result.final_margin is not None and result.final_margin > 0
@@ -156,7 +159,12 @@ def test_quantization_reports_measured_size_and_loss(tmp_path):
 
     model = build_model(config.model)
     artifact = tmp_path / "model.pt"
-    torch.save({"config": config.model.__dict__, "model": model.state_dict()}, artifact)
+    # CC-30 (NEW-TORCH-LOAD-PICKLE): artifacts are written through the shared
+    # saver so the digest-verified, weights-only loader can read them back; a
+    # bare torch.save with no digest source is refused by quantize.
+    from aivo_ml.checkpoints import save_payload
+
+    save_payload(artifact, {"config": config.model.__dict__, "model": model.state_dict()})
 
     tokens = tokenizer.encode(" ".join(TEXTS))
     batch = [tokens[: config.seq_len + 1]]
@@ -184,9 +192,7 @@ def test_quantization_reports_measured_size_and_loss(tmp_path):
 
 def test_tokenizer_provenance_binds_to_the_manifest(tmp_path):
     shard_path = tmp_path / "texts.jsonl"
-    shard_path.write_text(
-        "".join(json.dumps({"text": t}) + "\n" for t in TEXTS), encoding="utf-8"
-    )
+    shard_path.write_text("".join(json.dumps({"text": t}) + "\n" for t in TEXTS), encoding="utf-8")
     manifest = CorpusManifest(
         name="tok-src",
         version="1",
