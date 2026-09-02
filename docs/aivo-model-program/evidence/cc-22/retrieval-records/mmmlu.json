@@ -1,0 +1,12 @@
+{
+  "contentLength": 3007,
+  "contentSha256": "6aa933306db7622f5cbbd9bffe5fcb65c3b4a39f6e75735fd33bc2181be189fc",
+  "etag": "\"55284a70c42706059ec8f0f18ba1085b76d80cb7\"",
+  "finalUrl": "https://huggingface.co/datasets/openai/MMMLU/raw/main/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:00Z",
+  "url": "https://huggingface.co/datasets/openai/MMMLU/raw/main/README.md"
+}

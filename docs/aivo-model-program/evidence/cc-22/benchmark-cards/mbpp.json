@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-mbpp",
+  "version": "google-research/google-research@master mbpp/ (974 problems; sanitized 427)",
+  "level": "collection",
+  "title": "MBPP — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Google Research",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Google Research",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "mul",
+  "sourceUrl": "https://github.com/google-research/google-research/tree/master/mbpp",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:55Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/google-research/google-research/master/mbpp/README.md",
+    "etag": "\"4b4821ba08600f81afe9162a9928a56de2b747be25c9bfab3c5c1f69b7374d51\"",
+    "contentSha256": "02d63a4ffdad806c3c87b5ea2aa91e946f6eec0c2869643b09831650883f41be",
+    "contentLength": 1422,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/mbpp.json",
+      "sha256": "d1d79a4bf66e5091f1cc4773583cb67120452dc36507f314fbe6b9055f9076cc"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "No licence statement in the dataset README (repository-level Apache-2.0 not captured for this path)",
+    "url": "https://raw.githubusercontent.com/google-research/google-research/master/mbpp/README.md",
+    "snapshot": {
+      "sha256": "02d63a4ffdad806c3c87b5ea2aa91e946f6eec0c2869643b09831650883f41be",
+      "retrievedAtUtc": "2026-09-01T23:11:55Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/licence-snapshots/mbpp.txt",
+        "sha256": "02d63a4ffdad806c3c87b5ea2aa91e946f6eec0c2869643b09831650883f41be"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/google-research/google-research/master/mbpp/README.md"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

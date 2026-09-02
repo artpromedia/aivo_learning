@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-boolq",
+  "version": "google-research-datasets/boolean-questions@master (15,942 examples)",
+  "level": "collection",
+  "title": "BoolQ — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Google Research",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Google Research",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://github.com/google-research-datasets/boolean-questions",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:01Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/google-research-datasets/boolean-questions/master/README.md",
+    "etag": "\"59f295f6c39996e92f58a78eb7aa1a15e29f1b963e08bca4beed8b8bfd0dc076\"",
+    "contentSha256": "0afe70d7cdbb644637592212f0cb15339389910bf00f35764ec3c545257aa663",
+    "contentLength": 2675,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/boolq.json",
+      "sha256": "383df0be7cc75fb65d72a51d37738fa4ea7bc4a0c7e67671f23a99fd2bdeb5cd"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-3.0",
+    "name": "Creative Commons Attribution-ShareAlike 3.0 (README licence section)",
+    "url": "https://raw.githubusercontent.com/google-research-datasets/boolean-questions/master/README.md",
+    "snapshot": {
+      "sha256": "0afe70d7cdbb644637592212f0cb15339389910bf00f35764ec3c545257aa663",
+      "retrievedAtUtc": "2026-09-01T23:12:01Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/licence-snapshots/boolq.txt",
+        "sha256": "0afe70d7cdbb644637592212f0cb15339389910bf00f35764ec3c545257aa663"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/google-research-datasets/boolean-questions/master/README.md"
+    },
+    "attributionText": "BoolQ — Clark et al. 2019, BoolQ (NAACL 2019); licensed under Creative Commons Attribution-ShareAlike 3.0 (README licence section)."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Passages are Wikipedia paragraphs (CC BY-SA 3.0)",
+      "scope": "passages",
+      "licenceIdentifier": "CC-BY-SA-3.0",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

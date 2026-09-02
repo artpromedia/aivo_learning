@@ -640,16 +640,31 @@ export const evaluationSuiteRefSchema = z
     itemSetDigest: sha256Digest,
     rubricDigest: sha256Digest,
     evaluatorDigest: sha256Digest,
+    evaluatorDigestMethod: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9.-]*\/[0-9]+$/, "must be <method>/<version>")
+      .optional(),
     itemBankKind: z.enum(EVALUATION_ITEM_BANK_KINDS),
     status: z.enum(EVALUATION_SUITE_STATUSES),
     signed: z.boolean(),
     suiteRecordDigest: sha256Digest.optional(),
+    supersedes: z.string().min(3).max(128).optional(),
   })
   .strict()
   /* A version names its suite: `<suiteId>/<semver>`. */
   .refine((s) => s.version.startsWith(`${s.suiteId}/`), {
     message: "version must be <suiteId>/<semver>",
-  });
+  })
+  /* A successor supersedes a version of the SAME suite, never itself. */
+  .refine(
+    (s) => s.supersedes === undefined || (s.supersedes.startsWith(`${s.suiteId}/`) && s.supersedes !== s.version),
+    { message: "supersedes must name another version of the same suite" },
+  );
+
+/** Id of the key a fingerprint index is keyed under — the env name, never the secret. */
+export const fingerprintKeyId = z
+  .string()
+  .regex(/^AIVO_EVALUATION_FINGERPRINT_KEY_V[0-9]+$/, "must be AIVO_EVALUATION_FINGERPRINT_KEY_V<N>");
 
 export const privateHoldoutRefSchema = z
   .object({
@@ -657,6 +672,7 @@ export const privateHoldoutRefSchema = z
     version: z.string().min(3).max(128),
     specDigest: sha256Digest,
     fingerprintIndexDigest: sha256Digest.optional(),
+    fingerprintKeyId: fingerprintKeyId.optional(),
     coverageStatus: z.enum(HOLDOUT_COVERAGE_STATUSES),
     releasedItems: z.number().int().min(0),
   })
@@ -667,6 +683,10 @@ export const privateHoldoutRefSchema = z
   /* PASS is a fact about released items: none released, nothing passes. */
   .refine((h) => h.coverageStatus !== "PASS" || (h.releasedItems > 0 && h.fingerprintIndexDigest !== undefined), {
     message: "PASS coverage requires released items and their fingerprint-index digest",
+  })
+  /* A registered index is KEYED: an index digest without its key id describes a brute-forceable index. */
+  .refine((h) => h.fingerprintIndexDigest === undefined || h.fingerprintKeyId !== undefined, {
+    message: "fingerprintIndexDigest requires fingerprintKeyId (indexes are keyed)",
   });
 
 /* ------------------------- Tutor capability pack ----------------------- */

@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-arc",
+  "version": "ARC v1 (2018): ARC-Easy 5,197 + ARC-Challenge 2,590 questions (HF allenai/ai2_arc)",
+  "level": "collection",
+  "title": "AI2 Reasoning Challenge (ARC) — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Allen Institute for AI",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Allen Institute for AI",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://allenai.org/data/arc",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:51Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/allenai/ai2_arc",
+    "etag": "W/\"9201e-L/cXunuiVrYPJJH2CaRchyijSBw\"",
+    "contentSha256": "da5035f97f026e019c3982a26dd42801ed46fa41d7366d94974760078f2f0f1e",
+    "contentLength": 598046,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/arc.json",
+      "sha256": "7bb2fb6a2b59cbc3a141eb3465117dee2465e1cc2dd4002849a8d60368781420"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "name": "Creative Commons Attribution-ShareAlike 4.0 International",
+    "url": "https://huggingface.co/datasets/allenai/ai2_arc",
+    "snapshot": {
+      "sha256": "da5035f97f026e019c3982a26dd42801ed46fa41d7366d94974760078f2f0f1e",
+      "retrievedAtUtc": "2026-09-01T23:11:51Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/arc.json",
+        "sha256": "7bb2fb6a2b59cbc3a141eb3465117dee2465e1cc2dd4002849a8d60368781420"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/datasets/allenai/ai2_arc"
+    },
+    "attributionText": "AI2 Reasoning Challenge (ARC) — Clark et al. 2018, Think you have Solved Question Answering? Try ARC (arXiv:1803.05457); licensed under Creative Commons Attribution-ShareAlike 4.0 International."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Questions drawn from US grade 3-9 science exams published by state and national bodies; AI2 publishes the collection under CC BY-SA 4.0",
+      "scope": "all items",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

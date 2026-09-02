@@ -1,0 +1,101 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "check-release",
+    "--index",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-index.json",
+    "--documents",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-docs.jsonl"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 1,
+  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV",
+  "stderr": "",
+  "stdout": {
+    "blockedDocuments": [
+      "leak"
+    ],
+    "command": "check-release",
+    "documentsScanned": 2,
+    "embeddingHook": null,
+    "fingerprintKeyIds": [
+      "AIVO_EVALUATION_FINGERPRINT_KEY_V1"
+    ],
+    "fingerprints": 2,
+    "hitCounts": {
+      "minhash": 1,
+      "ngram": 1,
+      "paraphrase": 1,
+      "skeleton": 1,
+      "template": 1
+    },
+    "hitFingerprintIds": [
+      "syn-1"
+    ],
+    "hits": [
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "minhash",
+        "score": 0.9531
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "ngram",
+        "score": 1.0
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "paraphrase",
+        "score": 1.0
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "skeleton",
+        "score": 1.0
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "template",
+        "score": 1.0
+      }
+    ],
+    "indexDigest": "sha256:2f2b4271752ca62fef74d406355df803354dd8d2afaf56528a433b8903192bc9",
+    "indexDigests": [
+      "sha256:2f2b4271752ca62fef74d406355df803354dd8d2afaf56528a433b8903192bc9"
+    ],
+    "method": "aivo-contamination-firewall/2",
+    "outcome": "blocked",
+    "reportDigest": "sha256:24f6f8c03ab5287c811e4083b075aa301008beb1d5beabdb757c1a9c95e240e3",
+    "sourceFamilies": [
+      "synthetic-fixture"
+    ],
+    "thresholds": {
+      "answerContainment": 0.6,
+      "answerSkeletonContainment": 0.5,
+      "answerSkeletonContainmentNamed": 0.25,
+      "embeddingCosine": 0.9,
+      "minSimilarityTokens": 6,
+      "minhashJaccard": 0.5,
+      "ngramContainment": 0.5,
+      "ngramWidth": 13,
+      "paraphraseContainment": 0.5,
+      "paraphraseContainmentShort": 0.75,
+      "paraphraseNgramWidth": 3,
+      "shortItemTokens": 12,
+      "skeletonContainment": 0.8,
+      "skeletonMinElements": 4,
+      "skeletonMinNames": 1,
+      "skeletonMinWithName": 3,
+      "templateContainment": 0.6,
+      "templateMinTokens": 10,
+      "templateNgramWidth": 5
+    },
+    "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
+  }
+}

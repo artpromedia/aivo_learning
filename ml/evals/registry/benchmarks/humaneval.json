@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "humaneval",
+  "displayName": "HumanEval",
+  "exactVersion": "openai/human-eval@master (164 problems)",
+  "publisher": "OpenAI",
+  "sourceCardId": "bench-humaneval",
+  "sourceCardVersion": "openai/human-eval@master (164 problems)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/humaneval.json",
+  "licenceIdentifier": "MIT",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Chen et al. 2021, Evaluating Large Language Models Trained on Code (arXiv:2107.03374)",
+  "categories": [
+    "coding"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en",
+    "python"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/humaneval/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Hand-written problems; MIT."
+}

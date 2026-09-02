@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "math-hendrycks",
+  "displayName": "MATH",
+  "exactVersion": "hendrycks/math@main (12,500 problems; MATH-500 subset via HF HuggingFaceH4/MATH-500)",
+  "publisher": "Dan Hendrycks et al.",
+  "sourceCardId": "bench-math-hendrycks",
+  "sourceCardVersion": "hendrycks/math@main (12,500 problems; MATH-500 subset via HF HuggingFaceH4/MATH-500)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/math-hendrycks.json",
+  "licenceIdentifier": "MIT",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Hendrycks et al. 2021, Measuring Mathematical Problem Solving With the MATH Dataset (arXiv:2103.03874)",
+  "categories": [
+    "math_reasoning"
+  ],
+  "gradeBands": [
+    "6-8",
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/math-hendrycks/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Item-level rights rest with competition organisers; evaluation-use posture requires legal review; never redistribute item text."
+}

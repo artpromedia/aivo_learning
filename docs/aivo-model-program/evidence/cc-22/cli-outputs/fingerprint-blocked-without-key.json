@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "fingerprint",
+    "--items",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-items.jsonl",
+    "--out",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/never-index.json"
+  ],
+  "environment": "no fingerprint / signing key in the environment",
+  "exitCode": 2,
+  "note": "BLOCKED_REAL_ENV: no AIVO_EVALUATION_FINGERPRINT_KEY_V<N> is provisioned in this environment; an unkeyed index is never written",
+  "stderr": "BLOCKED_REAL_ENV: no AIVO_EVALUATION_FINGERPRINT_KEY_V<N> configured; a fingerprint index is keyed (its short-content hashes would otherwise be brute-forceable) \u2014 export the evaluation fingerprint key (never commit it) and re-run",
+  "stdout": ""
+}

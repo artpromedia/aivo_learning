@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-agieval",
+  "version": "ruixiangcui/AGIEval@main (20 tasks; 8,062 questions)",
+  "level": "collection",
+  "title": "AGIEval — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Microsoft",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Microsoft",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "mul",
+  "sourceUrl": "https://github.com/ruixiangcui/AGIEval",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/main/LICENSE",
+    "etag": "\"83241f0584e6fc05fbee8b6c597138b3320d0420db9c2add3d78f14bf2c63354\"",
+    "contentSha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+    "contentLength": 1141,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/agieval.json",
+      "sha256": "cbce2887c7573221c08f69c51a8cfde8f709db078a2ffe84f5c8af43f16f3b6b"
+    }
+  },
+  "licence": {
+    "identifier": "MIT",
+    "name": "MIT License",
+    "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/main/LICENSE",
+    "snapshot": {
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "retrievedAtUtc": "2026-09-01T23:12:00Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/licence-snapshots/agieval.txt",
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/main/LICENSE"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Questions from human examinations (SAT, LSAT, GRE, GMAT, Gaokao, civil service, law); the MIT wrapper does not cover exam-board item text",
+      "scope": "all items",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

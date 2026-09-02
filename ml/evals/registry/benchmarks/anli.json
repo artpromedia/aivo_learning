@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "anli",
+  "displayName": "ANLI",
+  "exactVersion": "facebookresearch/anli@main (rounds 1-3; 162,865 examples)",
+  "publisher": "Meta AI (Facebook Research)",
+  "sourceCardId": "bench-anli",
+  "sourceCardVersion": "facebookresearch/anli@main (rounds 1-3; 162,865 examples)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/anli.json",
+  "licenceIdentifier": "CC-BY-NC-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "possible",
+    "citation": "required"
+  },
+  "citation": "Nie et al. 2020, Adversarial NLI (ACL 2020)",
+  "categories": [
+    "reasoning",
+    "robustness"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/anli/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "REJECTED",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "NonCommercial licence."
+}

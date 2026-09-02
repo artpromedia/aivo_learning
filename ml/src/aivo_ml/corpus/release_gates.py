@@ -32,12 +32,26 @@ from datetime import UTC, datetime
 from typing import Any
 
 from aivo_ml.acquisition.receipts import SigningRequired, sign_document
-from aivo_ml.corpus.contamination import scan_contamination
+from aivo_ml.corpus.contamination import absorb_firewall_hits, scan_contamination
 from aivo_ml.corpus.dedup import deduplicate
 from aivo_ml.corpus.manifest import CorpusManifest
 from aivo_ml.corpus.rights import TRAINING_PURPOSE, RightsLedger
 from aivo_ml.corpus.scanners import PII_PATTERNS, mask_excerpt
 from aivo_ml.corpus.source_cards import TRAINING_PURPOSES, SourceCardLedger
+from aivo_ml.evals.fingerprints import (
+    EmbeddingHook,
+    FingerprintIndex,
+    FingerprintKeyRequired,
+    fingerprint,
+)
+from aivo_ml.evals.firewall import (
+    DEFAULT_THRESHOLDS,
+    FirewallReport,
+    FirewallThresholds,
+    check_documents,
+    merge_firewall_reports,
+    source_family_blockers,
+)
 from aivo_ml.receipts import SigningKeyring
 
 #: Learner-specific identifier classes, beyond the base PII patterns.
@@ -243,8 +257,22 @@ def release_dataset(
     now: str | None = None,
     source_cards: SourceCardLedger | None = None,
     training_purpose: str = "generative_training",
+    evaluation_index: FingerprintIndex | None = None,
+    firewall_thresholds: FirewallThresholds = DEFAULT_THRESHOLDS,
+    embedding_hook: EmbeddingHook | None = None,
 ) -> dict[str, Any]:
     """Run every dataset-release gate; produce the release bundle.
+
+    Contamination firewall (CC-22): besides the 13-gram scan, every
+    release is screened by :mod:`aivo_ml.evals.firewall` against the
+    ``eval_items`` it was given PLUS ``evaluation_index`` — the registered
+    evaluation fingerprints (public benchmarks, private holdouts, canaries;
+    hashes only) — on exact, n-gram, MinHash, embedding (when a hook or
+    stored vectors exist), template-family, translation-invariant skeleton,
+    answer-only and canary signals, and on source-family overlap at the
+    manifest level. Any hit refuses the release; the firewall report is a
+    ninth bundle artifact and its hits are folded into the contamination
+    report the training receipt binds.
 
     Fail-closed: ANY blocking issue raises :class:`DatasetReleaseRefused`
     carrying the failure bundle (reports + issues, receipt outcome
@@ -350,6 +378,53 @@ def release_dataset(
             "overlap the held-out eval set (test-answer leakage)"
         )
 
+    # ── 4b. Contamination firewall (CC-22) — BEGIN contamination firewall ──
+    # Two screens over the same documents, one report: the eval items handed
+    # to this release (an in-memory index that is never serialised) and the
+    # registered evaluation index, which is KEYED — its fingerprint key
+    # comes from the environment; without it the release is refused
+    # (BLOCKED_REAL_ENV), never screened partially. Reports; the issues
+    # raised here refuse the release.
+    firewall_reports: list[FirewallReport] = []
+    adhoc_index = FingerprintIndex()
+    for eval_id, text in evals:
+        try:
+            adhoc_index.add(fingerprint(text, fingerprint_id=eval_id, kind="item"))
+        except ValueError as exc:
+            issues.append(f"evaluation-item-unfingerprintable:{eval_id}:{exc}")
+    if len(adhoc_index):
+        firewall_reports.append(
+            check_documents(adhoc_index, docs, firewall_thresholds, embedding_hook)
+        )
+    if evaluation_index is not None:
+        issues.extend(
+            source_family_blockers(
+                evaluation_index,
+                [*(s.id for s in manifest.sources), *(s.provenance for s in manifest.sources)],
+            )
+        )
+        try:
+            bound_index = evaluation_index.resolve_key()
+        except FingerprintKeyRequired:
+            issues.append(
+                f"evaluation-firewall:fingerprint-key-unavailable:{evaluation_index.key_id}:"
+                "BLOCKED_REAL_ENV (the registered evaluation index cannot be screened)"
+            )
+        else:
+            firewall_reports.append(
+                check_documents(bound_index, docs, firewall_thresholds, embedding_hook)
+            )
+    firewall_report = merge_firewall_reports(firewall_reports, firewall_thresholds)
+    issues.extend(firewall_report.issues())
+    absorb_firewall_hits(
+        contamination_report,
+        ((h.fingerprint_id, h.document_id, h.kind, h.score) for h in firewall_report.hits),
+        "aivo-contamination-firewall/2",
+        firewall_report.digest(),
+        eval_ids=[eval_id for eval_id, _ in evals],
+    )
+    # ── END contamination firewall ─────────────────────────────────────
+
     # ── 5. Memorization-risk (heuristic, honestly labeled) ────────────
     memorization_report = _memorization_risk(docs)
 
@@ -378,6 +453,8 @@ def release_dataset(
         "exclusionManifest": exclusion_manifest,
         "dedupReport": dedup_report.to_dict(),
         "contaminationReport": contamination_report.to_dict(),
+        # CC-22 contamination firewall report (ninth artifact; hashes/ids only).
+        "contaminationFirewallReport": firewall_report.to_dict(),
         "memorizationRiskReport": memorization_report,
         "sourceCardGateReport": source_card_report,
         "datasetManifest": dataset_manifest,

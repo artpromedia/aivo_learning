@@ -390,17 +390,18 @@ export const evaluationSuiteRefFixture: EvaluationSuiteRef = {
   itemSetDigest: "sha256:6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d",
   rubricDigest: "sha256:0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f6a5b4c3d2e1f0a9b",
   evaluatorDigest: "sha256:8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d8e7f",
+  evaluatorDigestMethod: "python-ast-dump/1",
   itemBankKind: "committed-probes",
   status: "registered",
   signed: false,
 };
 
 /* CC-22: the private-holdout SPEC is registered; no educator-authored items
-   exist yet, so coverage is HOLD and no fingerprint index is bound. */
+   exist yet, so coverage is HOLD and no (keyed) fingerprint index is bound. */
 export const privateHoldoutRefFixture: PrivateHoldoutRef = {
   holdoutSetId: "aivo-private-holdouts",
   version: "aivo-private-holdouts/1.0.0",
-  specDigest: "sha256:8e894ac8d14bf76e3d5a7692cc930bf51bed8e1c59023a90249aea4c2567b845",
+  specDigest: "sha256:80bf9c4a8bff54f8259d4473f11e692d5d14dd4e463b554caff9f5a476f71673",
   coverageStatus: "HOLD",
   releasedItems: 0,
 };

@@ -1,0 +1,12 @@
+{
+  "contentLength": 302,
+  "contentSha256": "d01ee5809039876a57f7f6532f0222de5f8694cc95eb9b308e0e80bd5a21f4b9",
+  "etag": null,
+  "finalUrl": "https://www.cs.cmu.edu/~glai1/data/race/",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/html",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:52Z",
+  "url": "https://www.cs.cmu.edu/~glai1/data/race/"
+}

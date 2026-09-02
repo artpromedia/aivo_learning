@@ -1,0 +1,53 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "xnli",
+  "displayName": "XNLI",
+  "exactVersion": "facebookresearch/XNLI@main (15 languages; 7,500 dev+test per language)",
+  "publisher": "Meta AI (Facebook Research)",
+  "sourceCardId": "bench-xnli",
+  "sourceCardVersion": "facebookresearch/XNLI@main (15 languages; 7,500 dev+test per language)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/xnli.json",
+  "licenceIdentifier": "CC-BY-NC-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "possible",
+    "citation": "required"
+  },
+  "citation": "Conneau et al. 2018, XNLI: Evaluating Cross-lingual Sentence Representations (EMNLP 2018)",
+  "categories": [
+    "multilingual",
+    "reasoning"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "ar",
+    "bg",
+    "de",
+    "el",
+    "en",
+    "es",
+    "fr",
+    "hi",
+    "ru",
+    "sw",
+    "th",
+    "tr",
+    "ur",
+    "vi",
+    "zh"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/xnli/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "REJECTED",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "NonCommercial licence: whether evaluating a commercial product is a commercial use needs legal decision."
+}

@@ -72,6 +72,28 @@ describe("EvaluationSuiteRef", () => {
       evaluationSuiteRefSchema.safeParse({ ...evaluationSuiteRefFixture, items: [] }).success,
     ).toBe(false);
   });
+
+  it("names its evaluator digest method and supersedes only another version of its own suite", () => {
+    expect(
+      evaluationSuiteRefSchema.safeParse({ ...evaluationSuiteRefFixture, evaluatorDigestMethod: "raw bytes" })
+        .success,
+    ).toBe(false);
+    expect(
+      evaluationSuiteRefSchema.safeParse({
+        ...evaluationSuiteRefFixture,
+        version: "edu-eval/1.0.1",
+        supersedes: "edu-eval/1.0.0",
+      }).success,
+    ).toBe(true);
+    expect(
+      evaluationSuiteRefSchema.safeParse({ ...evaluationSuiteRefFixture, supersedes: "edu-eval/1.0.0" })
+        .success,
+    ).toBe(false);
+    expect(
+      evaluationSuiteRefSchema.safeParse({ ...evaluationSuiteRefFixture, supersedes: "aivo-ali-eval/1.0.0" })
+        .success,
+    ).toBe(false);
+  });
 });
 
 describe("PrivateHoldoutRef", () => {
@@ -87,10 +109,36 @@ describe("PrivateHoldoutRef", () => {
         coverageStatus: "PASS",
         releasedItems: 3040,
         fingerprintIndexDigest: `sha256:${"c".repeat(64)}`,
+        fingerprintKeyId: "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
       }).success,
     ).toBe(true);
     expect(
       privateHoldoutRefSchema.safeParse({ ...privateHoldoutRefFixture, answers: ["x"] }).success,
     ).toBe(false);
+  });
+
+  it("refuses an index digest without the id of the key it is keyed under", () => {
+    // An unkeyed index of holdout answers is brute-forceable: the ref must
+    // name the key id (never the secret) whenever it names an index.
+    expect(
+      privateHoldoutRefSchema.safeParse({
+        ...privateHoldoutRefFixture,
+        fingerprintIndexDigest: `sha256:${"c".repeat(64)}`,
+      }).success,
+    ).toBe(false);
+    expect(
+      privateHoldoutRefSchema.safeParse({
+        ...privateHoldoutRefFixture,
+        fingerprintIndexDigest: `sha256:${"c".repeat(64)}`,
+        fingerprintKeyId: "AIVO_TRAINING_RECEIPT_KEY_V1",
+      }).success,
+    ).toBe(false);
+    expect(
+      privateHoldoutRefSchema.safeParse({
+        ...privateHoldoutRefFixture,
+        fingerprintIndexDigest: `sha256:${"c".repeat(64)}`,
+        fingerprintKeyId: "AIVO_EVALUATION_FINGERPRINT_KEY_V2",
+      }).success,
+    ).toBe(true);
   });
 });

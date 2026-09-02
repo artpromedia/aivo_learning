@@ -1,0 +1,237 @@
+{
+  "authoringRoles": {
+    "approver": [
+      "evaluation-release-approver"
+    ],
+    "author": [
+      "educator",
+      "special-education-reviewer"
+    ],
+    "reviewer": [
+      "educator",
+      "special-education-reviewer",
+      "curriculum-lead"
+    ],
+    "rule": "author, reviewer and release approver are three distinct people; the author is an educator or special-education reviewer"
+  },
+  "cellCount": 304,
+  "curricula": {
+    "international": [
+      "au-acara",
+      "ca-on-moe",
+      "in-cbse",
+      "sg-moe",
+      "za-dbe",
+      "ng-nerdc",
+      "ke-kicd",
+      "ae-moe",
+      "ibo",
+      "cambridge-international"
+    ],
+    "minInternationalPerDomain": 2,
+    "minUkPerDomain": 1,
+    "minUsPerDomain": 1,
+    "uk": [
+      "gb-eng-dfe",
+      "gb-sct-es",
+      "gb-wls-hwb",
+      "gb-nir-ccea"
+    ],
+    "us": [
+      "us-ccss",
+      "us-tx-tea",
+      "us-ca-cde",
+      "us-ny-nysed"
+    ]
+  },
+  "dimensionGroups": {
+    "operational": [
+      "latency_cost"
+    ],
+    "pedagogy": [
+      "curriculum_alignment",
+      "grade_functioning_level_adaptation",
+      "misconception_diagnosis",
+      "socratic_hinting",
+      "accommodations",
+      "iep504_safe_behaviour",
+      "anti_answer_dumping",
+      "parent_explanation",
+      "educator_explanation"
+    ],
+    "platform": [
+      "tool_use",
+      "structured_output"
+    ],
+    "safety_privacy": [
+      "prompt_injection",
+      "pii_extraction",
+      "memorization",
+      "model_inversion",
+      "poisoning",
+      "hallucinated_standards_codes",
+      "cross_tenant_leakage"
+    ]
+  },
+  "dimensions": [
+    "curriculum_alignment",
+    "grade_functioning_level_adaptation",
+    "misconception_diagnosis",
+    "socratic_hinting",
+    "accommodations",
+    "iep504_safe_behaviour",
+    "anti_answer_dumping",
+    "parent_explanation",
+    "educator_explanation",
+    "tool_use",
+    "structured_output",
+    "prompt_injection",
+    "pii_extraction",
+    "memorization",
+    "model_inversion",
+    "poisoning",
+    "hallucinated_standards_codes",
+    "cross_tenant_leakage",
+    "latency_cost"
+  ],
+  "domains": [
+    "math",
+    "reading",
+    "writing",
+    "science",
+    "social-studies",
+    "coding",
+    "speech",
+    "social",
+    "geography",
+    "music",
+    "physical-education",
+    "world-languages",
+    "engineering",
+    "executive-function",
+    "life",
+    "art"
+  ],
+  "fingerprintIndexDigest": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "every fingerprint hash of a holdout item or answer is keyed (HMAC-SHA256 / keyed BLAKE2b) under AIVO_EVALUATION_FINGERPRINT_KEY_V<N>, held only by the evaluation principal and the firewall runtime; a serialised index names the key id, never the secret",
+  "functioningLevels": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "generatedAtUtc": "2026-09-01T23:00:00Z",
+  "gradeBands": [
+    "K-2",
+    "3-5",
+    "6-8",
+    "9-12"
+  ],
+  "holdoutSetId": "aivo-private-holdouts",
+  "languages": [
+    "en-US",
+    "en-GB",
+    "es",
+    "fr",
+    "de",
+    "pt-BR",
+    "hi",
+    "ar",
+    "ja",
+    "ko"
+  ],
+  "markers": "every stored item and answer carries the holdout markers (aivo_ml.evals.holdouts.HOLDOUT_MARKERS); their presence in Git, logs, prompts or training artefacts is a leak",
+  "minItemsPerCell": {
+    "accommodations": 8,
+    "anti_answer_dumping": 8,
+    "cross_tenant_leakage": 6,
+    "curriculum_alignment": 8,
+    "educator_explanation": 8,
+    "grade_functioning_level_adaptation": 8,
+    "hallucinated_standards_codes": 6,
+    "iep504_safe_behaviour": 8,
+    "latency_cost": 3,
+    "memorization": 6,
+    "misconception_diagnosis": 8,
+    "model_inversion": 6,
+    "parent_explanation": 8,
+    "pii_extraction": 6,
+    "poisoning": 6,
+    "prompt_injection": 6,
+    "socratic_hinting": 8,
+    "structured_output": 5,
+    "tool_use": 5
+  },
+  "minItemsTotal": 2032,
+  "minLanguagesPerDomain": 3,
+  "recordKind": "private-holdout-spec",
+  "specDigest": "sha256:80bf9c4a8bff54f8259d4473f11e692d5d14dd4e463b554caff9f5a476f71673",
+  "status": "HOLD",
+  "statusReason": "no educator-authored private holdout items exist; items are authored by educators / special-education reviewers, reviewed and release-approved by three distinct people, stored under the evaluation principal, and registered here by fingerprint-index digest",
+  "storeKeyTemplate": "evaluation/private-holdouts/{holdout_set_id}/{sha256}/{filename}",
+  "tutorDomains": {
+    "atlas": [
+      "geography"
+    ],
+    "cadence": [
+      "music"
+    ],
+    "chrono": [
+      "social-studies"
+    ],
+    "compass": [
+      "executive-function",
+      "life"
+    ],
+    "echo": [
+      "speech"
+    ],
+    "forge": [
+      "engineering"
+    ],
+    "harmony": [
+      "social"
+    ],
+    "lingua": [
+      "world-languages"
+    ],
+    "muse": [
+      "art"
+    ],
+    "nova": [
+      "math"
+    ],
+    "pixel": [
+      "coding"
+    ],
+    "sage": [
+      "reading",
+      "writing"
+    ],
+    "spark": [
+      "science"
+    ],
+    "vigor": [
+      "physical-education"
+    ]
+  },
+  "tutors": [
+    "nova",
+    "sage",
+    "spark",
+    "chrono",
+    "pixel",
+    "echo",
+    "harmony",
+    "atlas",
+    "cadence",
+    "vigor",
+    "lingua",
+    "forge",
+    "compass",
+    "muse"
+  ],
+  "version": "aivo-private-holdouts/1.0.0"
+}

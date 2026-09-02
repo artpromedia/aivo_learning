@@ -378,13 +378,17 @@ export interface EvaluationSuiteRef {
   itemSetDigest: string;
   /** `sha256:<hex>` over the thresholds / rubrics alone. */
   rubricDigest: string;
-  /** `sha256:<hex>` over the evaluator code files. */
+  /** `sha256:<hex>` over the evaluator code files (AST-normalised source; see `evaluatorDigestMethod`). */
   evaluatorDigest: string;
+  /** How the evaluator files were digested, e.g. `python-ast-dump/1` (formatting-invariant). */
+  evaluatorDigestMethod?: string;
   itemBankKind: EvaluationItemBankKind;
   status: EvaluationSuiteStatus;
   signed: boolean;
   /** `sha256:<hex>` over the signed record payload, when known. */
   suiteRecordDigest?: string;
+  /** The registered version this one replaces, when it is a successor. */
+  supersedes?: string;
 }
 
 /** A private holdout SET as the registry exposes it — coverage state and digests, never items. */
@@ -396,6 +400,12 @@ export interface PrivateHoldoutRef {
   specDigest: string;
   /** `sha256:<hex>` over the released items' fingerprint index; absent until items are released. */
   fingerprintIndexDigest?: string;
+  /**
+   * Id (never the secret) of the key every hash in that index is keyed under
+   * (`AIVO_EVALUATION_FINGERPRINT_KEY_V<N>`); required whenever an index digest
+   * is present — an unkeyed index of holdout answers is brute-forceable.
+   */
+  fingerprintKeyId?: string;
   coverageStatus: HoldoutCoverageStatus;
   releasedItems: number;
 }

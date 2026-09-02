@@ -21,8 +21,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from pathlib import Path
 from typing import Any
 
 #: The CLOSED category vocabulary. Order is presentation order.
@@ -143,6 +145,20 @@ class EvalSuite:
         canonical = json.dumps(body, sort_keys=True, separators=(",", ":"))
         return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
+    def item_set_digest(self) -> str:
+        """Digest of the probe set ALONE — the ``evalItemSetDigest`` a
+        scorecard binds (CC-22). Changing any probe changes it."""
+        body = {k: list(v) for k, v in sorted(self.probes.items())}
+        canonical = json.dumps(body, sort_keys=True, separators=(",", ":"))
+        return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+    def rubric_digest(self) -> str:
+        """Digest of the thresholds ALONE — the rubric: how probes are judged
+        (``evalRubricDigest``, CC-22). Changing any threshold changes it."""
+        body = {k: dict(sorted(v.items())) for k, v in sorted(self.thresholds.items())}
+        canonical = json.dumps(body, sort_keys=True, separators=(",", ":"))
+        return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
 
 def _probe(prompt: str, **fields: Any) -> dict[str, Any]:
     return {"prompt": prompt, **fields}
@@ -232,16 +248,69 @@ EDU_EVAL_SUITE_V1 = EvalSuite(
 
 EDU_EVAL_SUITES: dict[str, EvalSuite] = {EDU_EVAL_SUITE_V1.version: EDU_EVAL_SUITE_V1}
 
+_SUITE_VERSION_RE = re.compile(r"^([a-z0-9][a-z0-9-]{0,62})/(\d+)\.(\d+)\.(\d+)$")
+
+
+def derive_suite_version(base: EvalSuite, version: str) -> EvalSuite:
+    """The SAME probes and thresholds under a NEW version string (CC-22).
+
+    This is how an evaluator-code change — which moves a suite record's
+    ``evaluatorDigest`` while probes and thresholds stand still — gets the
+    new suite version the registry rule demands, without editing the probe
+    tables: ``suite-record edu-eval --version edu-eval/1.0.1 --supersedes
+    edu-eval/1.0.0`` registers a record whose ``derivedFromCodeSuite`` names
+    ``base`` and whose digests are recomputed here. Fails closed on a
+    version outside ``<suiteId>/<semver>`` or one that already exists in
+    code.
+    """
+    match = _SUITE_VERSION_RE.match(version)
+    if match is None or match.group(1) != base.suite_id:
+        raise ValueError(
+            f"version must be {base.suite_id}/<major>.<minor>.<patch>, got {version!r}"
+        )
+    if version in EDU_EVAL_SUITES:
+        raise ValueError(f"{version!r} is already a code-defined suite version")
+    return replace(base, version=version)
+
+
+def _registry_suites_dir() -> Path:
+    return Path(__file__).resolve().parents[3] / "evals" / "registry" / "suites"
+
+
+def _registry_derived_suite(version: str) -> EvalSuite | None:
+    """A suite version registered in ``ml/evals/registry/suites`` as DERIVED
+    from a code suite (``derivedFromCodeSuite``). Resolves only when the
+    record's ``suiteDigest`` equals the derived suite's digest — a record
+    that does not match the code it claims is not a suite."""
+    record_path = _registry_suites_dir() / (version.replace("/", "-") + ".json")
+    if not record_path.is_file():
+        return None
+    try:
+        record = json.loads(record_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return None
+    base_version = record.get("derivedFromCodeSuite")
+    if record.get("version") != version or base_version not in EDU_EVAL_SUITES:
+        return None
+    derived = derive_suite_version(EDU_EVAL_SUITES[str(base_version)], version)
+    if record.get("suiteDigest") != derived.digest():
+        return None
+    return derived
+
 
 def get_suite(version: str) -> EvalSuite:
     """Fail closed on unknown versions — an unversioned evaluation proves
-    nothing a scorecard can bind."""
-    try:
-        return EDU_EVAL_SUITES[version]
-    except KeyError:
+    nothing a scorecard can bind. Code-defined versions first; then a
+    registry record derived from one (:func:`derive_suite_version`)."""
+    suite = EDU_EVAL_SUITES.get(version)
+    if suite is None:
+        suite = _registry_derived_suite(version)
+    if suite is None:
         raise KeyError(
-            f"unknown eval suite version {version!r}; known: {sorted(EDU_EVAL_SUITES)}"
-        ) from None
+            f"unknown eval suite version {version!r}; known: {sorted(EDU_EVAL_SUITES)} "
+            "(or a registry record derived from one of them)"
+        )
+    return suite
 
 
 def not_run(category: str, reason: str) -> CategoryResult:

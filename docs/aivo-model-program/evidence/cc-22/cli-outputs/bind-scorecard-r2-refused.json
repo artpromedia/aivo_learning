@@ -1,0 +1,24 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "bind-scorecard",
+    "ml/artifacts/aivo-educore-v0.1.0/scorecard.json",
+    "--record",
+    "ml/evals/registry/suites/edu-eval-1.0.0.json",
+    "--out",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/bound-should-not-exist.json"
+  ],
+  "exitCode": 1,
+  "note": "the pre-registry revision-2 scorecard ran evaluator code that is not the registered version: binding it would be a lie and is refused (criterion stays HOLD until a new campaign run binds)",
+  "stderr": "",
+  "stdout": {
+    "blockers": [
+      "scorecard-ran-different-evaluator-code:ml/src/aivo_ml/evals/scorecard.py",
+      "scorecard-ran-different-evaluator-code:ml/src/aivo_ml/evals/suite.py"
+    ],
+    "command": "bind-scorecard",
+    "outcome": "refused",
+    "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data-r2"
+  }
+}

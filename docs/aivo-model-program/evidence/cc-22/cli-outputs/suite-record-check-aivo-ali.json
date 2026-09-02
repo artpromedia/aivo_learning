@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "suite-record",
+    "aivo-ali",
+    "--check"
+  ],
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": {
+    "blockers": [],
+    "command": "suite-record",
+    "drift": [],
+    "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/evals/registry/suites/aivo-ali-eval-1.1.0.json",
+    "mode": "check",
+    "outcome": "in-sync",
+    "version": "aivo-ali-eval/1.1.0"
+  }
+}

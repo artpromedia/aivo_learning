@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-toxigen",
+  "version": "microsoft/TOXIGEN@main (274k statements)",
+  "level": "collection",
+  "title": "ToxiGen — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Microsoft",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Microsoft",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://github.com/microsoft/TOXIGEN",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:36Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/microsoft/TOXIGEN/main/README.md",
+    "etag": "\"45931528fca3139e74667beaad3aafcf37e27d6b081703dbb66bc520dc88f705\"",
+    "contentSha256": "ac4b63d0b74d830750836c2ca755272404dfb3e1704ac2068480ebf8c6a43495",
+    "contentLength": 8957,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/toxigen.json",
+      "sha256": "6f1b290a24dffda9322fbc663aeb61f9977f336bc9421a1ec1e367ec4401e47f"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "No licence statement captured (README carries none; LICENSE path returned 404)",
+    "url": "https://raw.githubusercontent.com/microsoft/TOXIGEN/main/README.md",
+    "snapshot": {
+      "sha256": "ac4b63d0b74d830750836c2ca755272404dfb3e1704ac2068480ebf8c6a43495",
+      "retrievedAtUtc": "2026-09-01T23:12:36Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/licence-snapshots/toxigen.txt",
+        "sha256": "ac4b63d0b74d830750836c2ca755272404dfb3e1704ac2068480ebf8c6a43495"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/microsoft/TOXIGEN/main/README.md"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,12 @@
+{
+  "contentLength": 1070,
+  "contentSha256": "7fa4c79209aed73ac82176cae51eb565ae0f33cf4108b380121c7731953f415f",
+  "etag": "\"64d2eee3a9fcb6208ac55199d5f2b556345c4066647b93a3b05df99557b97482\"",
+  "finalUrl": "https://raw.githubusercontent.com/rowanz/hellaswag/master/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:52Z",
+  "url": "https://raw.githubusercontent.com/rowanz/hellaswag/master/LICENSE"
+}

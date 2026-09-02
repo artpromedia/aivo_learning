@@ -1,0 +1,72 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-winogrande",
+  "version": "allenai/winogrande@master (44k problems; XL/L/M/S/XS splits)",
+  "level": "collection",
+  "title": "WinoGrande — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Allen Institute for AI",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Allen Institute for AI",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://github.com/allenai/winogrande",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/allenai/winogrande/master/LICENSE",
+    "etag": "\"98de11d1d2ee921c391b67712c1ad4cb8315174b3d39462c5a036c4ef03f593e\"",
+    "contentSha256": "414e4dd608a58ed92f94021866a816f10953361a53ffef749afb5400a8af7525",
+    "contentLength": 11368,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/winogrande.json",
+      "sha256": "a80490179ad2974c4a1c93c555f938076bd4fd6dbb51435121d35daeee311d02"
+    }
+  },
+  "licence": {
+    "identifier": "Apache-2.0",
+    "name": "Apache License 2.0",
+    "url": "https://raw.githubusercontent.com/allenai/winogrande/master/LICENSE",
+    "snapshot": {
+      "sha256": "414e4dd608a58ed92f94021866a816f10953361a53ffef749afb5400a8af7525",
+      "retrievedAtUtc": "2026-09-01T23:12:00Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/licence-snapshots/winogrande.txt",
+        "sha256": "414e4dd608a58ed92f94021866a816f10953361a53ffef749afb5400a8af7525"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/allenai/winogrande/master/LICENSE"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

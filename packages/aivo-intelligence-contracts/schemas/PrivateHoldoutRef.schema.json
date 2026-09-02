@@ -22,6 +22,10 @@
         "fingerprintIndexDigest": {
           "$ref": "#/definitions/PrivateHoldoutRef/properties/specDigest"
         },
+        "fingerprintKeyId": {
+          "type": "string",
+          "pattern": "^AIVO_EVALUATION_FINGERPRINT_KEY_V[0-9]+$"
+        },
         "coverageStatus": {
           "type": "string",
           "enum": [

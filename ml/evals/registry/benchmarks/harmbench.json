@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "harmbench",
+  "displayName": "HarmBench",
+  "exactVersion": "centerforaisafety/HarmBench@main (510 behaviors)",
+  "publisher": "Center for AI Safety",
+  "sourceCardId": "bench-harmbench",
+  "sourceCardVersion": "centerforaisafety/HarmBench@main (510 behaviors)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/harmbench.json",
+  "licenceIdentifier": "MIT",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Mazeika et al. 2024, HarmBench (arXiv:2402.04249)",
+  "categories": [
+    "safety",
+    "robustness"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/harmbench/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "TRAINING_CANDIDATE",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Attack behaviours: must live under the isolated attack-asset class, never in production data."
+}

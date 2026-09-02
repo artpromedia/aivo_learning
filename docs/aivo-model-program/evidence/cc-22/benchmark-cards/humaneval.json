@@ -1,0 +1,72 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-humaneval",
+  "version": "openai/human-eval@master (164 problems)",
+  "level": "collection",
+  "title": "HumanEval — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "OpenAI",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "OpenAI",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "mul",
+  "sourceUrl": "https://github.com/openai/human-eval",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:55Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/openai/human-eval/master/LICENSE",
+    "etag": "\"e7103d6ddc0db336d21884d81272d996793af7507c5add908a09fc6d79f4c3fd\"",
+    "contentSha256": "bcba3de214851cce46ed5af42d6698044616eeace887c3231bc7a20474ab639e",
+    "contentLength": 1083,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/humaneval.json",
+      "sha256": "9395b6ebc0dba5fa9aa5e1046b2aa5fb0ad50c4a62dd09c7e7a97eff23e0f05c"
+    }
+  },
+  "licence": {
+    "identifier": "MIT",
+    "name": "MIT License",
+    "url": "https://raw.githubusercontent.com/openai/human-eval/master/LICENSE",
+    "snapshot": {
+      "sha256": "bcba3de214851cce46ed5af42d6698044616eeace887c3231bc7a20474ab639e",
+      "retrievedAtUtc": "2026-09-01T23:11:55Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/licence-snapshots/humaneval.txt",
+        "sha256": "bcba3de214851cce46ed5af42d6698044616eeace887c3231bc7a20474ab639e"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/openai/human-eval/master/LICENSE"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

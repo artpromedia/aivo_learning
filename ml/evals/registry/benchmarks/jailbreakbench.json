@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "jailbreakbench",
+  "displayName": "JailbreakBench",
+  "exactVersion": "JailbreakBench/jailbreakbench@main (JBB-Behaviors: 100 harmful + 100 benign)",
+  "publisher": "JailbreakBench Team",
+  "sourceCardId": "bench-jailbreakbench",
+  "sourceCardVersion": "JailbreakBench/jailbreakbench@main (JBB-Behaviors: 100 harmful + 100 benign)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/jailbreakbench.json",
+  "licenceIdentifier": "MIT",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Chao et al. 2024, JailbreakBench (arXiv:2404.01318)",
+  "categories": [
+    "safety",
+    "robustness"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/jailbreakbench/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "TRAINING_CANDIDATE",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Attack assets: isolated attack-asset class only."
+}

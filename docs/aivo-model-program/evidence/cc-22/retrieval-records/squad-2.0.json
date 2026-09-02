@@ -1,0 +1,12 @@
+{
+  "contentLength": 141436,
+  "contentSha256": "989f7e43f27faa490ed9fc8fb440e6f0aa791c49131346a27b8361deb4a18baf",
+  "etag": "\"6529af84-2287c\"",
+  "finalUrl": "https://rajpurkar.github.io/SQuAD-explorer/",
+  "httpStatus": 200,
+  "lastModified": "Fri, 13 Oct 2023 20:58:44 GMT",
+  "mediaType": "text/html",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:53Z",
+  "url": "https://rajpurkar.github.io/SQuAD-explorer/"
+}

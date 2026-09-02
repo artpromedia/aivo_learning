@@ -1,0 +1,40 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "belebele",
+  "displayName": "Belebele",
+  "exactVersion": "facebookresearch/belebele@main (122 language variants, 900 questions each)",
+  "publisher": "Meta AI (Facebook Research)",
+  "sourceCardId": "bench-belebele",
+  "sourceCardVersion": "facebookresearch/belebele@main (122 language variants, 900 questions each)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/belebele.json",
+  "licenceIdentifier": "CC-BY-SA-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "possible",
+    "citation": "required"
+  },
+  "citation": "Bandarkar et al. 2023, The Belebele Benchmark (arXiv:2308.16884)",
+  "categories": [
+    "multilingual",
+    "reading"
+  ],
+  "gradeBands": [
+    "6-8",
+    "9-12"
+  ],
+  "languages": [
+    "multi"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/belebele/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Licence stated in README; LICENSE path returned 404."
+}

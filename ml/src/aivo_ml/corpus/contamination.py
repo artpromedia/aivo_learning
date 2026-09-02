@@ -27,6 +27,7 @@ Two deliberate choices:
 
 Like dedup, this module reports and does not delete.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -81,6 +82,10 @@ class ContaminationHit:
     eval_id: str
     document_id: str
     containment: float
+    #: Which signal found it: ``ngram`` (this module) or a firewall kind
+    #: (exact, normalized, paraphrase, minhash, embedding, template,
+    #: template_family, skeleton, answer_only, canary — CC-22).
+    kind: str = "ngram"
 
 
 @dataclass
@@ -94,6 +99,21 @@ class ContaminationReport:
     contaminated_eval_ids: list[str] = field(default_factory=list)
     threshold: float = DEFAULT_CONTAINMENT_THRESHOLD
     ngram: int = DEFAULT_NGRAM
+    #: Additional detection methods absorbed into this report (CC-22
+    #: firewall), each with the digest of the report it came from. Empty
+    #: for a plain n-gram scan, and then absent from the serialisation, so
+    #: pre-firewall report digests are unchanged.
+    methods: list[dict[str, str]] = field(default_factory=list)
+    #: Fingerprint ids the firewall matched that are NOT eval-set items
+    #: (registered benchmark items, holdout answers, canaries — CC-22).
+    #: They block the release but never enter ``contamination_rate``, whose
+    #: denominator is the eval set alone. Absent from the serialisation
+    #: when empty.
+    firewall_hit_fingerprint_ids: list[str] = field(default_factory=list)
+    #: The eval-set ids this report was scanned against (not serialised;
+    #: lets :func:`absorb_firewall_hits` tell an eval-set hit from a
+    #: registry hit without a second argument).
+    eval_ids: list[str] = field(default_factory=list, repr=False, compare=False)
 
     @property
     def is_clean(self) -> bool:
@@ -102,11 +122,24 @@ class ContaminationReport:
     @property
     def contamination_rate(self) -> float:
         """Share of the EVAL SET that leaked — the number that decides
-        whether a scorecard built on it can be trusted."""
-        return len(self.contaminated_eval_ids) / self.eval_items if self.eval_items else 0.0
+        whether a scorecard built on it can be trusted. Loud, not clamped:
+        more contaminated eval ids than eval items is a corrupt report."""
+        if not self.eval_items:
+            if self.contaminated_eval_ids:
+                raise ValueError(
+                    "contamination report is inconsistent: contaminated eval ids without eval items"
+                )
+            return 0.0
+        if len(self.contaminated_eval_ids) > self.eval_items:
+            raise ValueError(
+                "contamination report is inconsistent: "
+                f"{len(self.contaminated_eval_ids)} contaminated eval ids > {self.eval_items} "
+                "eval items (registry fingerprint hits belong in firewall_hit_fingerprint_ids)"
+            )
+        return len(self.contaminated_eval_ids) / self.eval_items
 
     def to_dict(self) -> dict:
-        return {
+        doc: dict = {
             "documentsScanned": self.documents_scanned,
             "evalItems": self.eval_items,
             "contaminatedDocuments": sorted(self.contaminated_document_ids),
@@ -118,10 +151,16 @@ class ContaminationReport:
                     "evalId": h.eval_id,
                     "documentId": h.document_id,
                     "containment": round(h.containment, 4),
+                    **({"kind": h.kind} if h.kind != "ngram" else {}),
                 }
-                for h in sorted(self.hits, key=lambda h: (h.eval_id, h.document_id))
+                for h in sorted(self.hits, key=lambda h: (h.eval_id, h.document_id, h.kind))
             ],
         }
+        if self.methods:
+            doc["methods"] = [dict(m) for m in self.methods]
+        if self.firewall_hit_fingerprint_ids:
+            doc["firewallHitFingerprintIds"] = sorted(self.firewall_hit_fingerprint_ids)
+        return doc
 
     def digest(self) -> str:
         canonical = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"))
@@ -153,6 +192,7 @@ def scan_contamination(
         for gram in grams:
             index.setdefault(gram, set()).add(eval_id)
     report.eval_items = len(eval_ngrams)
+    report.eval_ids = sorted(eval_ngrams)
 
     contaminated_docs: set[str] = set()
     contaminated_evals: set[str] = set()
@@ -193,3 +233,42 @@ def quarantine(
     for doc_id, text in documents:
         if doc_id not in blocked:
             yield doc_id, text
+
+
+def absorb_firewall_hits(
+    report: ContaminationReport,
+    hits: Iterable[tuple[str, str, str, float]],
+    method: str,
+    method_digest: str,
+    eval_ids: Iterable[str] | None = None,
+) -> ContaminationReport:
+    """Fold the contamination firewall's findings (CC-22) into an n-gram
+    report so ONE contamination report — the one a training receipt binds
+    by digest — names every signal that fired.
+
+    ``hits`` are ``(fingerprint_id, document_id, kind, score)`` tuples; the
+    module stays free of any evaluation-package import on purpose (the
+    firewall imports this package's dedup machinery, not the reverse).
+
+    A hit on an EVAL-SET id (``eval_ids``, or the ids the report was
+    scanned against) counts towards ``contamination_rate``; a hit on any
+    other fingerprint (a registered benchmark item, a holdout answer, a
+    canary) is recorded in ``firewall_hit_fingerprint_ids`` — it blocks the
+    release but does not distort the eval-set rate.
+    """
+    scope = set(eval_ids) if eval_ids is not None else set(report.eval_ids)
+    contaminated_docs = set(report.contaminated_document_ids)
+    contaminated_evals = set(report.contaminated_eval_ids)
+    firewall_ids = set(report.firewall_hit_fingerprint_ids)
+    for fingerprint_id, document_id, kind, score in hits:
+        report.hits.append(ContaminationHit(fingerprint_id, document_id, score, kind))
+        contaminated_docs.add(document_id)
+        if fingerprint_id in scope:
+            contaminated_evals.add(fingerprint_id)
+        else:
+            firewall_ids.add(fingerprint_id)
+    report.contaminated_document_ids = sorted(contaminated_docs)
+    report.contaminated_eval_ids = sorted(contaminated_evals)
+    report.firewall_hit_fingerprint_ids = sorted(firewall_ids)
+    report.methods.append({"method": method, "reportDigest": method_digest})
+    return report

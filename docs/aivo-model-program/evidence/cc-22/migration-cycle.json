@@ -1,0 +1,17 @@
+{
+  "database": "aivo_cc22_evalreg (throwaway; dropped at the end)",
+  "downRemovesExactlyWhatUpAdded": true,
+  "generatedAtUtc": "2026-09-02T00:43:15Z",
+  "journalAware": "the full drizzle journal (0253 included) is applied first; S0 is taken after 0253's DOWN file, so S0 is exactly the journaled schema minus 0253",
+  "outcome": "PASS",
+  "plantedDefects": "docs/aivo-model-program/evidence/cc-22/migration-planted-defects.sql",
+  "plantedDefectsRefused": 15,
+  "script": "docs/aivo-model-program/evidence/cc-22/migration-cycle.sh",
+  "snapshotDigests": {
+    "S0.sql": "4359060d4c674d2fd831d87e7eda77a82068d133a15b640b9b7955f5f3b52732",
+    "S1.sql": "c16692f6cda3df260e8a122eb1979c470ffd86b5145ca08de4512e6b20836de2",
+    "S2.sql": "4359060d4c674d2fd831d87e7eda77a82068d133a15b640b9b7955f5f3b52732",
+    "S3.sql": "c16692f6cda3df260e8a122eb1979c470ffd86b5145ca08de4512e6b20836de2"
+  },
+  "upAfterDownRepeats": true
+}

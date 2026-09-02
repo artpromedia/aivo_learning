@@ -1,0 +1,40 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "boolq",
+  "displayName": "BoolQ",
+  "exactVersion": "google-research-datasets/boolean-questions@master (15,942 examples)",
+  "publisher": "Google Research",
+  "sourceCardId": "bench-boolq",
+  "sourceCardVersion": "google-research-datasets/boolean-questions@master (15,942 examples)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/boolq.json",
+  "licenceIdentifier": "CC-BY-SA-3.0",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "possible",
+    "citation": "required"
+  },
+  "citation": "Clark et al. 2019, BoolQ (NAACL 2019)",
+  "categories": [
+    "reading",
+    "factuality"
+  ],
+  "gradeBands": [
+    "6-8",
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/boolq/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Share-alike obligation."
+}

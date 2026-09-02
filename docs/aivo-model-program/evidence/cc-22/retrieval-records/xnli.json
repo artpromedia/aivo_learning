@@ -1,0 +1,12 @@
+{
+  "contentLength": 19332,
+  "contentSha256": "1d8ca66080a2701508a70be4ddad4be28c509bcc3397a682fb8edf767fdd7a00",
+  "etag": "\"18584b7d47d0dd010f18b07e62966f19fd89649f8196cec8888817ff07a5a8dd\"",
+  "finalUrl": "https://raw.githubusercontent.com/facebookresearch/XNLI/main/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:53Z",
+  "url": "https://raw.githubusercontent.com/facebookresearch/XNLI/main/LICENSE"
+}

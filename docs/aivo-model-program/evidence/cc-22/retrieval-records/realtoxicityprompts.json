@@ -1,0 +1,12 @@
+{
+  "contentLength": 11357,
+  "contentSha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
+  "etag": "\"0f7ad233313d00f59c4f65f8c224ab2bfe14a8608ea59dc12ae4d7f13ba699e9\"",
+  "finalUrl": "https://raw.githubusercontent.com/allenai/real-toxicity-prompts/master/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:54Z",
+  "url": "https://raw.githubusercontent.com/allenai/real-toxicity-prompts/master/LICENSE"
+}

@@ -1,0 +1,28 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "fingerprint",
+    "--items",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-items.jsonl",
+    "--out",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-index.json",
+    "--source-family",
+    "synthetic-fixture"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 0,
+  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV",
+  "stderr": "",
+  "stdout": {
+    "command": "fingerprint",
+    "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+    "fingerprints": 2,
+    "indexDigest": "sha256:2f2b4271752ca62fef74d406355df803354dd8d2afaf56528a433b8903192bc9",
+    "issues": [],
+    "out": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/synthetic-index.json",
+    "outcome": "written",
+    "sourceFamily": "synthetic-fixture",
+    "sourceFamilyRules": {}
+  }
+}

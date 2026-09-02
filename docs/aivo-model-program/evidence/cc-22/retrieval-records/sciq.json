@@ -1,0 +1,12 @@
+{
+  "contentLength": 696903,
+  "contentSha256": "c95095169a45b0decc92690a3f40b936a75b81b40ca457f73420fc44ebb8ddd1",
+  "etag": "W/\"aa247-qysjFXLn784mPJ0jqyIh0vk+KHs\"",
+  "finalUrl": "https://huggingface.co/datasets/allenai/sciq",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/html",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:58Z",
+  "url": "https://allenai.org/data/sciq"
+}

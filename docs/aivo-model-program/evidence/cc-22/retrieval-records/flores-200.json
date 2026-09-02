@@ -1,0 +1,12 @@
+{
+  "contentLength": 1671,
+  "contentSha256": "0ba6a247bcc2a14825c8e69223c715276e44f9630bdb1bdbddbef9136acba7b5",
+  "etag": "\"7555b94ccb816635b3713484b1a1f398eedd09c1bbf6300a6fd42feb4dead524\"",
+  "finalUrl": "https://raw.githubusercontent.com/facebookresearch/flores/main/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:35Z",
+  "url": "https://raw.githubusercontent.com/facebookresearch/flores/main/README.md"
+}

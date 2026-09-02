@@ -1,0 +1,38 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "mathqa",
+  "displayName": "MathQA",
+  "exactVersion": "MathQA (2019): 37,297 problems derived from AQuA-RAT",
+  "publisher": "Aida Amini et al. (University of Washington / AI2)",
+  "sourceCardId": "bench-mathqa",
+  "sourceCardVersion": "MathQA (2019): 37,297 problems derived from AQuA-RAT",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/mathqa.json",
+  "licenceIdentifier": "unknown",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Amini et al. 2019, MathQA (NAACL 2019)",
+  "categories": [
+    "math_reasoning"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/mathqa/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Licence not established from captured evidence."
+}

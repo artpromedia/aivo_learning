@@ -1,0 +1,12 @@
+{
+  "contentLength": 2675,
+  "contentSha256": "0afe70d7cdbb644637592212f0cb15339389910bf00f35764ec3c545257aa663",
+  "etag": "\"59f295f6c39996e92f58a78eb7aa1a15e29f1b963e08bca4beed8b8bfd0dc076\"",
+  "finalUrl": "https://raw.githubusercontent.com/google-research-datasets/boolean-questions/master/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:01Z",
+  "url": "https://raw.githubusercontent.com/google-research-datasets/boolean-questions/master/README.md"
+}

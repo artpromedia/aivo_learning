@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-commonsenseqa",
+  "version": "jonathanherzig/commonsenseqa@master (12,247 questions)",
+  "level": "collection",
+  "title": "CommonsenseQA — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Alon Talmor, Jonathan Herzig et al. (Tel Aviv University / AI2)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Alon Talmor, Jonathan Herzig et al. (Tel Aviv University / AI2)",
+  "jurisdictionPath": [
+    "IL"
+  ],
+  "language": "en",
+  "sourceUrl": "https://github.com/jonathanherzig/commonsenseqa",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:12:37Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/jonathanherzig/commonsenseqa/master/README.md",
+    "etag": "\"6e4ea092e0b982791aba14a034e04f605eab1801a16b2c3145fa90f8a86424f1\"",
+    "contentSha256": "e2a0db1868c27e426d9b3db057399d93c7340e808ddef48ab8e6b1d7915fee90",
+    "contentLength": 3926,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/commonsenseqa.json",
+      "sha256": "342541d4a89d9434ecf1cd12398ca1a62e99d507f819a92a0ccc5c23d5a4d26e"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "No licence statement captured in the repository README",
+    "url": "https://raw.githubusercontent.com/jonathanherzig/commonsenseqa/master/README.md",
+    "snapshot": {
+      "sha256": "e2a0db1868c27e426d9b3db057399d93c7340e808ddef48ab8e6b1d7915fee90",
+      "retrievedAtUtc": "2026-09-01T23:12:37Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/licence-snapshots/commonsenseqa.txt",
+        "sha256": "e2a0db1868c27e426d9b3db057399d93c7340e808ddef48ab8e6b1d7915fee90"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/jonathanherzig/commonsenseqa/master/README.md"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Questions built from ConceptNet concepts (CC BY-SA 4.0)",
+      "scope": "concept sources",
+      "licenceIdentifier": "CC-BY-SA-4.0",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

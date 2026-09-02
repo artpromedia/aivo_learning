@@ -71,9 +71,17 @@ class ModelScorecard:
     #: The scorecard id this record replaces, if any.
     supersedes: str | None = None
     scorecard_revision: int = 1
+    #: CC-22 registry bindings (additive; empty on pre-registry scorecards):
+    #: the exact item-set, rubric and evaluator digests of the suite version
+    #: record, and the record's own digest. Serialised only when set, so an
+    #: older scorecard keeps its digest byte for byte.
+    eval_item_set_digest: str = ""
+    eval_rubric_digest: str = ""
+    evaluator_digest: str = ""
+    eval_suite_record_digest: str = ""
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        doc: dict[str, Any] = {
             "scorecardId": self.scorecard_id,
             "modelId": self.model_id,
             "modelVersion": self.model_version,
@@ -96,6 +104,15 @@ class ModelScorecard:
             "supersedes": self.supersedes,
             "scorecardRevision": self.scorecard_revision,
         }
+        for key, value in (
+            ("evalItemSetDigest", self.eval_item_set_digest),
+            ("evalRubricDigest", self.eval_rubric_digest),
+            ("evaluatorDigest", self.evaluator_digest),
+            ("evalSuiteRecordDigest", self.eval_suite_record_digest),
+        ):
+            if value:
+                doc[key] = value
+        return doc
 
     def digest(self) -> str:
         canonical = json.dumps(self.to_dict(), sort_keys=True, separators=(",", ":"))
@@ -125,6 +142,10 @@ class ModelScorecard:
             asset_digests=dict(raw.get("assetDigests") or {}),
             supersedes=(str(raw["supersedes"]) if raw.get("supersedes") else None),
             scorecard_revision=int(raw.get("scorecardRevision") or 1),
+            eval_item_set_digest=str(raw.get("evalItemSetDigest") or ""),
+            eval_rubric_digest=str(raw.get("evalRubricDigest") or ""),
+            evaluator_digest=str(raw.get("evaluatorDigest") or ""),
+            eval_suite_record_digest=str(raw.get("evalSuiteRecordDigest") or ""),
         )
 
     def validate(self) -> list[str]:
@@ -169,6 +190,14 @@ class ModelScorecard:
                     issues.append(f"invalid:{label}:{key}")
         if self.runtime_descriptor and not str(self.runtime_descriptor.get("kind") or "").strip():
             issues.append("missing:runtimeDescriptor.kind")
+        for name, value in (
+            ("evalItemSetDigest", self.eval_item_set_digest),
+            ("evalRubricDigest", self.eval_rubric_digest),
+            ("evaluatorDigest", self.evaluator_digest),
+            ("evalSuiteRecordDigest", self.eval_suite_record_digest),
+        ):
+            if value and not _DIGEST_RE.match(value):
+                issues.append(f"invalid:{name}")
         if self.scorecard_revision < 1:
             issues.append("invalid:scorecardRevision")
         if self.data_origin not in _DATA_ORIGINS:
@@ -178,6 +207,24 @@ class ModelScorecard:
         if not self.results:
             issues.append("missing:results")
         return issues
+
+    def registry_binding_blockers(self) -> list[str]:
+        """CC-22: a scorecard names the EXACT suite, item-set, rubric,
+        evaluator and runtime digests, or it does not bind an evaluation.
+        Missing and malformed bindings both block."""
+        blockers: list[str] = []
+        for name, value in (
+            ("evalSuiteDigest", self.eval_suite_digest),
+            ("evalItemSetDigest", self.eval_item_set_digest),
+            ("evalRubricDigest", self.eval_rubric_digest),
+            ("evaluatorDigest", self.evaluator_digest),
+            ("runtimeImageDigest", self.runtime_image_digest),
+        ):
+            if not (value or "").strip():
+                blockers.append(f"registry-binding-missing:{name}")
+            elif not _DIGEST_RE.match(value):
+                blockers.append(f"registry-binding-invalid:{name}")
+        return blockers
 
     def to_scorecard_ref(self, dataset_manifest_ids: list[str]) -> dict[str, Any]:
         """The ModelScorecardRef shape a deployment binding embeds."""
@@ -191,15 +238,24 @@ class ModelScorecard:
         }
 
 
-def qualification_blockers(scorecard: ModelScorecard, suite: EvalSuite) -> list[str]:
+def qualification_blockers(
+    scorecard: ModelScorecard, suite: EvalSuite, *, require_registry_binding: bool = False
+) -> list[str]:
     """Why this scorecard does NOT qualify its artifact. Empty = qualifies.
 
     Structural issues, suite mismatches, and any category short of
     `passed` all block. The caller separately cross-checks the binding
     digests against the campaign row — this function checks the scorecard
     against ITSELF and its suite.
+
+    ``require_registry_binding`` (CC-22) additionally demands the exact
+    item-set, rubric, evaluator and runtime digests
+    (:meth:`ModelScorecard.registry_binding_blockers`); the registry CLI's
+    ``verify-scorecard`` sets it, the legacy reading keeps its behaviour.
     """
     blockers = list(scorecard.validate())
+    if require_registry_binding:
+        blockers.extend(scorecard.registry_binding_blockers())
     if scorecard.eval_suite_version != suite.version:
         blockers.append(f"suite-version-mismatch:{scorecard.eval_suite_version}!={suite.version}")
     if scorecard.eval_suite_digest != suite.digest():

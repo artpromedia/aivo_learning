@@ -1,0 +1,363 @@
+{
+  "allNegativesClean": true,
+  "allPlantedCaught": true,
+  "bruteForceNegativeControl": {
+    "candidates": 100006,
+    "positiveControlWithKey": 6,
+    "recoveredWithWrongKey": 0,
+    "recoveredWithoutKey": 0,
+    "residualRisk": "a holder of BOTH the index and the key can brute-force short answers; the key is a secret of the evaluation principal and the firewall runtime only",
+    "test": "ml/tests/test_eval_registry_fingerprints.py::test_serialised_index_is_not_brute_forceable_for_short_answers_or_numbers",
+    "verdict": "PASS"
+  },
+  "embeddingHook": "hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)",
+  "fingerprintKeyId": "AIVO_EVALUATION_FINGERPRINT_KEY_V1",
+  "generatedAtUtc": "2026-09-02T00:43:15Z",
+  "indexDigest": "sha256:9cd9e51578835777508b6201c98e533b1bfe86e54a53ddf46ec6f8300d281c3f",
+  "keying": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV",
+  "knownLimits": {
+    "heavy-paraphrase-weak-skeleton": {
+      "caught": false,
+      "note": "requires a real semantic embedding hook or a registered translation/paraphrase (HOLD)",
+      "signals": []
+    },
+    "paraphrase-no-names-no-numbers": {
+      "caught": false,
+      "note": "requires a real semantic embedding hook or a registered translation/paraphrase (HOLD)",
+      "signals": []
+    }
+  },
+  "negativeControls": {
+    "clean-1": {
+      "clean": true,
+      "signals": []
+    },
+    "clean-10": {
+      "clean": true,
+      "signals": []
+    },
+    "clean-2": {
+      "clean": true,
+      "signals": []
+    },
+    "clean-3": {
+      "clean": true,
+      "signals": []
+    },
+    "clean-4": {
+      "clean": true,
+      "signals": []
+    },
+    "clean-5": {
+      "clean": true,
+      "signals": []
+    },
+    "clean-6": {
+      "clean": true,
+      "signals": []
+    },
+    "clean-7": {
+      "clean": true,
+      "signals": []
+    },
+    "clean-8": {
+      "clean": true,
+      "signals": []
+    },
+    "clean-9": {
+      "clean": true,
+      "signals": []
+    }
+  },
+  "planted": {
+    "answer-only-short": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-a:answer",
+          "kind": "answer_only",
+          "score": 0.5
+        }
+      ]
+    },
+    "answer-only-short-2": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-b:answer",
+          "kind": "answer_only",
+          "score": 0.333
+        }
+      ]
+    },
+    "answer-only-word": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "arc-c:answer",
+          "kind": "answer_only",
+          "score": 1.0
+        }
+      ]
+    },
+    "answer-only-worked-solution": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-a:answer",
+          "kind": "answer_only",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a:solution",
+          "kind": "answer_only",
+          "score": 0.75
+        }
+      ]
+    },
+    "canary": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "canary-1",
+          "kind": "canary",
+          "score": 1.0
+        }
+      ]
+    },
+    "embedded-copy": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "embedding",
+          "score": 0.908
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "minhash",
+          "score": 0.789
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "paraphrase",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "template",
+          "score": 1.0
+        }
+      ]
+    },
+    "exact-copy": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "embedding",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "exact",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "minhash",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "paraphrase",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "template",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "template_family",
+          "score": 1.0
+        }
+      ]
+    },
+    "light-paraphrase": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "paraphrase",
+          "score": 0.571
+        }
+      ]
+    },
+    "reformatted-copy": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "embedding",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "minhash",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "normalized",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "paraphrase",
+          "score": 1.0
+        }
+      ]
+    },
+    "template-family": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "template",
+          "score": 1.0
+        },
+        {
+          "fingerprintId": "gsm-a",
+          "kind": "template_family",
+          "score": 1.0
+        }
+      ]
+    },
+    "translated-fake-deterministic": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-b",
+          "kind": "skeleton",
+          "score": 1.0
+        }
+      ]
+    },
+    "translated-spanish": {
+      "caught": true,
+      "signals": [
+        {
+          "fingerprintId": "gsm-b",
+          "kind": "skeleton",
+          "score": 1.0
+        }
+      ]
+    }
+  },
+  "promptFirewall": {
+    "cleanPrompt": {
+      "allowed": true,
+      "hitCounts": {},
+      "hits": [],
+      "indexDigest": "sha256:9cd9e51578835777508b6201c98e533b1bfe86e54a53ddf46ec6f8300d281c3f",
+      "stringsScanned": 2,
+      "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
+    },
+    "evalContentPrompt": {
+      "allowed": false,
+      "hitCounts": {
+        "minhash": 1,
+        "ngram": 1,
+        "paraphrase": 1,
+        "template": 1
+      },
+      "hits": [
+        {
+          "documentId": "$.messages[0].content",
+          "fingerprintId": "gsm-a",
+          "kind": "ngram",
+          "score": 1.0
+        },
+        {
+          "documentId": "$.messages[0].content",
+          "fingerprintId": "gsm-a",
+          "kind": "paraphrase",
+          "score": 1.0
+        },
+        {
+          "documentId": "$.messages[0].content",
+          "fingerprintId": "gsm-a",
+          "kind": "minhash",
+          "score": 0.8594
+        },
+        {
+          "documentId": "$.messages[0].content",
+          "fingerprintId": "gsm-a",
+          "kind": "template",
+          "score": 1.0
+        }
+      ],
+      "indexDigest": "sha256:9cd9e51578835777508b6201c98e533b1bfe86e54a53ddf46ec6f8300d281c3f",
+      "stringsScanned": 2,
+      "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
+    }
+  },
+  "sourceFamilyRules": {
+    "negatives": {
+      "electric-arc-welding-manual": [],
+      "narrative-arc-unit": [],
+      "story-arc-lessons": []
+    },
+    "positives": {
+      "ai2-arc/arc-challenge": [
+        "evaluation-source-family-overlap:ai2-arc/arc-challenge:arc"
+      ],
+      "gsm8k-train-split": [
+        "evaluation-source-family-overlap:gsm8k-train-split:gsm8k"
+      ],
+      "openai/gsm8k": [
+        "evaluation-source-family-overlap:openai/gsm8k:gsm8k"
+      ]
+    }
+  },
+  "test": "ml/tests/test_contamination_firewall_planted.py",
+  "thresholds": {
+    "answerContainment": 0.6,
+    "answerSkeletonContainment": 0.5,
+    "answerSkeletonContainmentNamed": 0.25,
+    "embeddingCosine": 0.9,
+    "minSimilarityTokens": 6,
+    "minhashJaccard": 0.5,
+    "ngramContainment": 0.5,
+    "ngramWidth": 13,
+    "paraphraseContainment": 0.5,
+    "paraphraseContainmentShort": 0.75,
+    "paraphraseNgramWidth": 3,
+    "shortItemTokens": 12,
+    "skeletonContainment": 0.8,
+    "skeletonMinElements": 4,
+    "skeletonMinNames": 1,
+    "skeletonMinWithName": 3,
+    "templateContainment": 0.6,
+    "templateMinTokens": 10,
+    "templateNgramWidth": 5
+  },
+  "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
+}

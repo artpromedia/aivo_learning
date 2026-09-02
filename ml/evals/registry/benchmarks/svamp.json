@@ -1,0 +1,38 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "svamp",
+  "displayName": "SVAMP",
+  "exactVersion": "arkilpatel/SVAMP@main (1,000 problems)",
+  "publisher": "Arkil Patel et al. (Microsoft Research India)",
+  "sourceCardId": "bench-svamp",
+  "sourceCardVersion": "arkilpatel/SVAMP@main (1,000 problems)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/svamp.json",
+  "licenceIdentifier": "MIT",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Patel et al. 2021, Are NLP Models really able to Solve Simple Math Word Problems? (NAACL 2021)",
+  "categories": [
+    "math_reasoning"
+  ],
+  "gradeBands": [
+    "3-5"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/svamp/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Upstream noncommercial component."
+}
