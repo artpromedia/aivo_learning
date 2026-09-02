@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-rp-lehrplaene",
+  "version": "bildung-rlp-2026",
+  "level": "collection",
+  "title": "Rheinland-Pfalz — Lehrpläne, Lehrpläne BBS, Bildungsstandards/Orientierungsrahmen (bildung.rlp.de/lehrplaene, Pädagogisches Landesinstitut)",
+  "authority": {
+    "name": "Ministerium für Bildung Rheinland-Pfalz / Pädagogisches Landesinstitut (bildung.rlp.de)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Rheinland-Pfalz — Ministerium für Bildung / Pädagogisches Landesinstitut",
+  "jurisdictionPath": [
+    "DE",
+    "DE-RP"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://bildung.rlp.de/lehrplaene",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:02Z",
+    "httpStatus": 200,
+    "finalUrl": "https://bildung.rlp.de/lehrplaene",
+    "contentSha256": "3eaac894242f994ba49bd943fa8768f38af88538ecd5f24413ef3522d8f7b134",
+    "contentLength": 112569,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-rp-home",
+      "sha256": "3eaac894242f994ba49bd943fa8768f38af88538ecd5f24413ef3522d8f7b134"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Bildungsserver RLP Impressum: use for schools and further education with source + URL welcome; commercial distribution of documents on the server expressly prohibited without prior written permission",
+    "url": "https://bildung.rlp.de/ueber-bildungrlpde/impressum",
+    "snapshot": {
+      "sha256": "b6cea580daceb3019ef39f5dadc5ad6125bcb3ba88d89fa8ea16dba6ca575a95",
+      "retrievedAtUtc": "2026-09-01T22:33:09Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-rp-impressum",
+        "sha256": "b6cea580daceb3019ef39f5dadc5ad6125bcb3ba88d89fa8ea16dba6ca575a95"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://bildung.rlp.de/robots.txt",
+      "note": "robots.txt disallows TYPO3 system paths and helpdesk uploads only.",
+      "snapshotSha256": "fc94bde8a7ec071aa3d9eca62902c89683b8317e8337f366eedd9ddb12248332"
+    },
+    "attributionText": "Quelle: Bildungsserver Rheinland-Pfalz (http://bildung.rlp.de)"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_prohibited",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

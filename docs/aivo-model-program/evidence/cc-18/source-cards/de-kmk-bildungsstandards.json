@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-kmk-bildungsstandards",
+  "version": "beschluesse-2003-2024",
+  "level": "collection",
+  "title": "KMK Bildungsstandards — Beschlüsse der Kultusministerkonferenz (Primarbereich, ESA/MSA, Allgemeine Hochschulreife) — national coordination layer; each Land implements through its own Lehrplan",
+  "authority": {
+    "name": "Kultusministerkonferenz (KMK) — Sekretariat der Ständigen Konferenz der Kultusminister der Länder",
+    "kind": "standards_consortium"
+  },
+  "rightsOwner": "Sekretariat der Kultusministerkonferenz (KMK)",
+  "jurisdictionPath": [
+    "DE"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.kmk.org/bildungsministerkonferenz/bildungsthemen/bildungsstandards.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:35Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.kmk.org/bildungsministerkonferenz/bildungsthemen/bildungsstandards.html",
+    "contentSha256": "1e4491d35cbda7d923f4359ed7f404e6d175177891bd333518204a9b162c2b24",
+    "contentLength": 88125,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-kmk-bildungsstandards",
+      "sha256": "1e4491d35cbda7d923f4359ed7f404e6d175177891bd333518204a9b162c2b24"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "KMK Impressum – Nutzungsbedingungen (copies/downloads only for personal, private, non-commercial use; any other exploitation needs prior written consent)",
+    "url": "https://www.kmk.org/impressum.html",
+    "snapshot": {
+      "sha256": "4f50ae816f139e889778aae97cce3fb08084d7a44fa3139ee500a61869db07b4",
+      "retrievedAtUtc": "2026-09-01T22:26:37Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-kmk-impressum",
+        "sha256": "4f50ae816f139e889778aae97cce3fb08084d7a44fa3139ee500a61869db07b4"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.kmk.org/robots.txt",
+      "note": "robots.txt: Allow: / (sitemap published).",
+      "snapshotSha256": "f1ad0488331bab10da53a3daa74b3e2f81e35d619d93aa79907199bab515494e"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Illustrating tasks and media annexes (e.g. 2012 fortgeführte Fremdsprache media zip) may embed third-party texts/images.",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

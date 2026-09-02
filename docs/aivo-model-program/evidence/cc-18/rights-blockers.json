@@ -1,0 +1,1037 @@
+{
+ "_note": "Every CARD is HOLD_RIGHTS_UNCLEAR or REJECTED by automation; none is a TRAINING_CANDIDATE. Keys are source ids. Entries with carded=false are coverage GAP ROWS (assets/pages that could not be retrieved and therefore have no card and no automation suggestion). contactChannelType names a channel class only — no addresses or personal contacts are recorded here.",
+ "generatedAtUtc": "2026-09-01T22:57:47Z",
+ "sources": {
+  "jp-mext-cos-2017-2018": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted",
+    "third_party.excluded"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR → REFERENCE_OR_RAG_ONLY until MEXT confirms AI-training use under the Government Standard Terms (CC BY-compatible); trademark/logo carve-outs apply"
+  },
+  "jp-mext-cos-2017-kindergarten-ja": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (same terms as collection)"
+  },
+  "jp-mext-cos-2017-lower-secondary-ja": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "jp-mext-cos-2018-upper-secondary-ja": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "jp-mext-cos-2017-elementary-en-provisional": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative — translation review required before any use as reference; never authoritative"
+  },
+  "jp-mext-cos-2017-elementary-en-prov-general-provisions": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative"
+  },
+  "jp-mext-cos-2017-lower-secondary-en-provisional": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative — translation review required before any use as reference; never authoritative"
+  },
+  "jp-mext-cos-2017-lower-secondary-en-prov-general-provisions": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative"
+  },
+  "jp-mext-cos-2018-upper-secondary-en-provisional": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative — translation review required before any use as reference; never authoritative"
+  },
+  "jp-mext-cos-2018-upper-secondary-en-prov-foreign-languages": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; derivative"
+  },
+  "jp-mext-cos-2008-2009-en-provisional": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.trademark_restricted"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; superseded edition — EVALUATION_ONLY use for version-routing probes recommended"
+  },
+  "jp-nier-erid-cos-database": {
+   "blocker": "ERID 利用規程 第7条一 forbids commercial-purpose use; robots.txt forbids all automated retrieval",
+   "exactGrantNeeded": "Written licence from NIER permitting export of the 学習指導要領データベース records for commercial AI training and reference use by AIVO, or a pointer to a licensed bulk-export channel",
+   "contactChannelType": "published-inquiry-page (erid.nier.go.jp 問い合わせ) / postal letter to NIER",
+   "outreachPacket": "authority-outreach/jp-nier.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "robots.disallows",
+    "third_party.unresolved"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED for automated acquisition (robots + non-commercial terms); outreach to NIER for a licensed export"
+  },
+  "kr-moe-national-curriculum-2022-rev": {
+   "blocker": "MOE copyright policy applies KOGL per work (Types 0-4, AI유형); the KOGL type of each curriculum notice is not yet read from the documents; canonical document host (NCIC) not crawlable; canonical host NCIC robots.txt 'User-agent: * Disallow: /' → automation suggests REJECTED for automated retrieval (rights question itself remains open)",
+   "exactGrantNeeded": "Per-document KOGL type confirmation for the 2015/2022 개정 교육과정 총론/각론 (ideally 제1유형 or AI유형), or written permission from the MOE 공공저작물 실무담당자 for commercial AI training; authorized source for HWP/PDF originals",
+   "contactChannelType": "MOE 공공저작물 실무담당자 (phone/postal per policy page) / 국민신문고 web form",
+   "outreachPacket": "authority-outreach/kr-moe.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_possible",
+    "robots.disallows",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED for AUTOMATED retrieval (NCIC robots); rights HOLD — per-document KOGL type ('AI유형'/제1유형) + authorized export or law.go.kr Open API, then re-card from that channel"
+  },
+  "kr-moe-national-curriculum-2015-rev": {
+   "blocker": "MOE copyright policy applies KOGL per work (Types 0-4, AI유형); the KOGL type of each curriculum notice is not yet read from the documents; canonical document host (NCIC) not crawlable; canonical host NCIC robots.txt 'User-agent: * Disallow: /' → automation suggests REJECTED for automated retrieval (rights question itself remains open)",
+   "exactGrantNeeded": "Per-document KOGL type confirmation for the 2015/2022 개정 교육과정 총론/각론 (ideally 제1유형 or AI유형), or written permission from the MOE 공공저작물 실무담당자 for commercial AI training; authorized source for HWP/PDF originals",
+   "contactChannelType": "MOE 공공저작물 실무담당자 (phone/postal per policy page) / 국민신문고 web form",
+   "outreachPacket": "authority-outreach/kr-moe.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_possible",
+    "robots.disallows",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED for AUTOMATED retrieval (NCIC robots); rights HOLD — per-document KOGL type ('AI유형'/제1유형) + authorized export or law.go.kr Open API, then re-card from that channel"
+  },
+  "kr-moleg-law-curriculum-general-rule": {
+   "blocker": "law.go.kr record retrieved but body is JavaScript-rendered; no site licence located; Copyright Act Art. 7 (unprotected 고시) is an unreviewed legal lead",
+   "exactGrantNeeded": "Legal opinion (AIVO counsel) on Copyright Act Art. 7(2) status of 교육부 고시 texts + confirmation of law.go.kr Open API terms for bulk 행정규칙 retrieval",
+   "contactChannelType": "law.go.kr Open API registration portal (open.law.go.kr) / MOE copyright officer",
+   "outreachPacket": "authority-outreach/kr-moe.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; use law.go.kr Open API (open.law.go.kr) as the authorized machine route after legal review"
+  },
+  "kr-kice-ncic-portal": {
+   "blocker": "NCIC policy: KICE works released under KOGL 제2유형 (non-commercial); robots.txt disallows all generic agents; MOE-authored notices hosted there follow the MOE mark (unverified)",
+   "exactGrantNeeded": "Licensed bulk export (or API) of the 2015/2022 개정 교육과정 원문 and NCIC English translations with explicit KOGL 제1유형 or AI유형 marking, or a bespoke written licence covering commercial AI training",
+   "contactChannelType": "published copyright-officer channel on the NCIC 저작권 정책 page (phone/postal) / KICE web contact form",
+   "outreachPacket": "authority-outreach/kr-kice-ncic.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "privacy.personal_data_possible",
+    "robots.disallows",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED for automated acquisition (robots Disallow + non-commercial KOGL Type 2); outreach to KICE/NCIC for licensed export and authorized translations"
+  },
+  "de-kmk-bildungsstandards": {
+   "blocker": "KMK Nutzungsbedingungen: copies only for personal, private, non-commercial use; any other exploitation (Vervielfältigung, Bearbeitung, Einspeicherung in Datenbanken) requires prior written consent",
+   "exactGrantNeeded": "Written consent of the KMK Sekretariat for reproduction, storage and use of the named Bildungsstandards PDFs as training/reference data for AIVO's commercial self-hosted models",
+   "contactChannelType": "KMK Sekretariat postal address / web contact form (Impressum)",
+   "outreachPacket": "authority-outreach/de-kmk.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED for training by automation (non-commercial/consent-only terms); REFERENCE_OR_RAG_ONLY at most; outreach to KMK Sekretariat"
+  },
+  "de-kmk-bista-primarbereich-mathematik-2022": {
+   "blocker": "KMK Nutzungsbedingungen: copies only for personal, private, non-commercial use; any other exploitation (Vervielfältigung, Bearbeitung, Einspeicherung in Datenbanken) requires prior written consent",
+   "exactGrantNeeded": "Written consent of the KMK Sekretariat for reproduction, storage and use of the named Bildungsstandards PDFs as training/reference data for AIVO's commercial self-hosted models",
+   "contactChannelType": "KMK Sekretariat postal address / web contact form (Impressum)",
+   "outreachPacket": "authority-outreach/de-kmk.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED by automation (KMK terms); reference only pending KMK grant"
+  },
+  "de-kmk-bista-primarbereich-deutsch-2022": {
+   "blocker": "KMK Nutzungsbedingungen: copies only for personal, private, non-commercial use; any other exploitation (Vervielfältigung, Bearbeitung, Einspeicherung in Datenbanken) requires prior written consent",
+   "exactGrantNeeded": "Written consent of the KMK Sekretariat for reproduction, storage and use of the named Bildungsstandards PDFs as training/reference data for AIVO's commercial self-hosted models",
+   "contactChannelType": "KMK Sekretariat postal address / web contact form (Impressum)",
+   "outreachPacket": "authority-outreach/de-kmk.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED by automation (KMK terms); reference only pending KMK grant"
+  },
+  "de-kmk-bista-esa-msa-mathematik-2022": {
+   "blocker": "KMK Nutzungsbedingungen: copies only for personal, private, non-commercial use; any other exploitation (Vervielfältigung, Bearbeitung, Einspeicherung in Datenbanken) requires prior written consent",
+   "exactGrantNeeded": "Written consent of the KMK Sekretariat for reproduction, storage and use of the named Bildungsstandards PDFs as training/reference data for AIVO's commercial self-hosted models",
+   "contactChannelType": "KMK Sekretariat postal address / web contact form (Impressum)",
+   "outreachPacket": "authority-outreach/de-kmk.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED by automation (KMK terms); reference only pending KMK grant"
+  },
+  "de-kmk-bista-esa-msa-deutsch-2022": {
+   "blocker": "KMK Nutzungsbedingungen: copies only for personal, private, non-commercial use; any other exploitation (Vervielfältigung, Bearbeitung, Einspeicherung in Datenbanken) requires prior written consent",
+   "exactGrantNeeded": "Written consent of the KMK Sekretariat for reproduction, storage and use of the named Bildungsstandards PDFs as training/reference data for AIVO's commercial self-hosted models",
+   "contactChannelType": "KMK Sekretariat postal address / web contact form (Impressum)",
+   "outreachPacket": "authority-outreach/de-kmk.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED by automation (KMK terms); reference only pending KMK grant"
+  },
+  "de-kmk-bista-esa-msa-erste-fremdsprache-2023": {
+   "blocker": "KMK Nutzungsbedingungen: copies only for personal, private, non-commercial use; any other exploitation (Vervielfältigung, Bearbeitung, Einspeicherung in Datenbanken) requires prior written consent",
+   "exactGrantNeeded": "Written consent of the KMK Sekretariat for reproduction, storage and use of the named Bildungsstandards PDFs as training/reference data for AIVO's commercial self-hosted models",
+   "contactChannelType": "KMK Sekretariat postal address / web contact form (Impressum)",
+   "outreachPacket": "authority-outreach/de-kmk.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED by automation (KMK terms); reference only pending KMK grant"
+  },
+  "de-kmk-bista-ahr-mathematik-2012": {
+   "blocker": "KMK Nutzungsbedingungen: copies only for personal, private, non-commercial use; any other exploitation (Vervielfältigung, Bearbeitung, Einspeicherung in Datenbanken) requires prior written consent",
+   "exactGrantNeeded": "Written consent of the KMK Sekretariat for reproduction, storage and use of the named Bildungsstandards PDFs as training/reference data for AIVO's commercial self-hosted models",
+   "contactChannelType": "KMK Sekretariat postal address / web contact form (Impressum)",
+   "outreachPacket": "authority-outreach/de-kmk.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED by automation (KMK terms); reference only pending KMK grant"
+  },
+  "de-iqb-bildungsstandards-portal": {
+   "blocker": "No licence statement on IQB Impressum; assessment items (Bildungstrend/VERA) are answer-key-sensitive",
+   "exactGrantNeeded": "Written terms from IQB for the Bildungsstandards texts it hosts (KMK-owned) — assessment items excluded",
+   "contactChannelType": "IQB web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-kmk.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from",
+    "third_party.unresolved"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; assessment items must never enter training (answer-key hazard)"
+  },
+  "de-bw-bildungsplaene-2016-portal": {
+   "blocker": "No licence on bildungsplaene-bw.de Impressum; robots.txt disallows PDF/DOC assets and sets Crawl-Delay 2",
+   "exactGrantNeeded": "Written terms from ZSL/Kultusministerium BW for the Bildungsplan 2016 texts (commercial AI training + redistribution of derived artifacts) and permission or an export channel for the PDF assets",
+   "contactChannelType": "ZSL web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-bw-zsl.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; outreach to ZSL/KM for terms; PRIORITY Land (wave 1)"
+  },
+  "de-by-lehrplanplus-portal": {
+   "blocker": "ISB: Lehrplan texts declared not copyright-protected, but AI training, § 87a UrhG database right on the LehrplanPLUS database and Crawl-delay 5 are unaddressed; all non-Lehrplan content non-commercial",
+   "exactGrantNeeded": "ISB written confirmation (1) that Original-Lehrplantexte may be extracted in bulk from LehrplanPLUS and used for commercial AI training, (2) that the § 87a UrhG database right is not asserted against that extraction, (3) attribution format; alternatively an export of the Lehrplan texts",
+   "contactChannelType": "ISB LehrplanPLUS web contact (Impressum) / postal",
+   "outreachPacket": "authority-outreach/de-by-isb.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED as a bulk collection (non-commercial regime for non-Lehrplan content); see root document card for Lehrplan texts; PRIORITY Land (wave 1)"
+  },
+  "de-by-lehrplanplus-grundschule-mathematik-4": {
+   "blocker": "ISB: Lehrplan texts declared not copyright-protected, but AI training, § 87a UrhG database right on the LehrplanPLUS database and Crawl-delay 5 are unaddressed; all non-Lehrplan content non-commercial",
+   "exactGrantNeeded": "ISB written confirmation (1) that Original-Lehrplantexte may be extracted in bulk from LehrplanPLUS and used for commercial AI training, (2) that the § 87a UrhG database right is not asserted against that extraction, (3) attribution format; alternatively an export of the Lehrplan texts",
+   "contactChannelType": "ISB LehrplanPLUS web contact (Impressum) / postal",
+   "outreachPacket": "authority-outreach/de-by-isb.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.model_training_unclear",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "licenceIdentifier": "public-domain",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR — strongest German training lead; needs legal confirmation of § 5 UrhG status + § 87a UrhG database-right position for bulk extraction + ISB written confirmation for AI training"
+  },
+  "de-be-rahmenlehrplan-1-10": {
+   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
+   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; one outreach to LISUM covers both Länder; wave 2"
+  },
+  "de-bb-rahmenlehrplan-1-10": {
+   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
+   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; one outreach to LISUM covers both Länder; wave 2"
+  },
+  "de-hb-lis-bildungsplaene": {
+   "blocker": "CC BY-NC-ND 4.0 site licence (non-commercial, no derivatives)",
+   "exactGrantNeeded": "Separate written grant from the Senatorin für Kinder und Bildung / LIS for commercial AI-training use of the Bildungspläne",
+   "contactChannelType": "LIS / Senatorin web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.attribution_required",
+    "licence.model_training_prohibited",
+    "licence.no_derivatives",
+    "licence.noncommercial",
+    "licence.redistribution_prohibited",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "CC-BY-NC-ND-4.0",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED (NC + ND); reference only; outreach to Senatorin/LIS for a separate grant"
+  },
+  "de-hh-bildungsplaene": {
+   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
+   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; outreach to BSFB"
+  },
+  "de-hh-bildungsplan-gymnasium-seki-mathematik-2022": {
+   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
+   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "de-he-kerncurricula": {
+   "blocker": "kultus.hessen.de: changes not permitted (no-derivatives) and republication only with prior consent",
+   "exactGrantNeeded": "Written consent of the Hessisches Kultusministerium for reproduction, adaptation and AI-training use of the Kerncurricula",
+   "contactChannelType": "HKM web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.no_derivatives",
+    "licence.redistribution_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED by automation (no-derivatives clause); reference only; outreach to HKM"
+  },
+  "de-mv-rahmenplaene": {
+   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
+   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_prohibited",
+    "privacy.personal_data_possible",
+    "terms.no_effective_from",
+    "third_party.excluded"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; outreach to BM MV"
+  },
+  "de-ni-cuvo-kerncurricula": {
+   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
+   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; outreach to MK/NLQ; PRIORITY Land (wave 1)"
+  },
+  "de-nw-lehrplannavigator": {
+   "blocker": "QUA-LiS Impressum: use beyond UrhG limits (or beyond a per-work CC licence) needs written permission; per-document CC licences not enumerated",
+   "exactGrantNeeded": "Written permission from QUA-LiS NRW / MSB for bulk extraction and commercial AI-training use of the Lehrplannavigator Lehrpläne/Kernlehrpläne, or the list of documents carrying a CC licence and its version",
+   "contactChannelType": "QUA-LiS NRW web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-nw-qualis.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; some works may carry CC licences per Impressum — per-document check; PRIORITY Land (wave 1)"
+  },
+  "de-nw-lehrplan-primarstufe-mathematik": {
+   "blocker": "QUA-LiS Impressum: use beyond UrhG limits (or beyond a per-work CC licence) needs written permission; per-document CC licences not enumerated",
+   "exactGrantNeeded": "Written permission from QUA-LiS NRW / MSB for bulk extraction and commercial AI-training use of the Lehrplannavigator Lehrpläne/Kernlehrpläne, or the list of documents carrying a CC licence and its version",
+   "contactChannelType": "QUA-LiS NRW web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-nw-qualis.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR"
+  },
+  "de-rp-lehrplaene": {
+   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
+   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.redistribution_prohibited",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; outreach to PL RLP"
+  },
+  "de-sl-lehrplaene": {
+   "blocker": "Host answers HTTP 403 to this agent (robots.txt also 403) — nothing retrieved; rights not established",
+   "exactGrantNeeded": "Operator retrieval of the Lehrplan portal and Impressum from a browser session, then written terms from the Land ministry/institute for commercial AI-training use",
+   "contactChannelType": "Land ministry web contact / postal",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED); operator browser retrieval + outreach to MBK"
+  },
+  "de-sn-lehrplan-datenbank": {
+   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
+   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; outreach to LaSuB/SMK"
+  },
+  "de-st-lisa-lehrplaene": {
+   "blocker": "Landesportal Sachsen-Anhalt terms: public or commercial use requires prior consent of the Presse- und Informationsamt",
+   "exactGrantNeeded": "Written consent (Ministerium für Bildung / LISA) for commercial AI-training use of the Lehrpläne",
+   "contactChannelType": "LISA / Landesportal web contact / postal",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED by automation for the Landesportal wrapper (consent-only); see root document card on bildung-lsa.de"
+  },
+  "de-st-bildungsserver-grundschule-grundsatzband-2026": {
+   "blocker": "No licence statement located (rights not established) or consent-only/unclear Impressum terms",
+   "exactGrantNeeded": "Written terms from the Land ministry / Landesinstitut for commercial AI-training use, redistribution of derived artifacts and attribution format",
+   "contactChannelType": "Land ministry / Landesinstitut web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR; outreach to MB Sachsen-Anhalt / LISA"
+  },
+  "de-sh-iqsh-fachanforderungen": {
+   "blocker": "IQSH Fachportal: commercial use of documents prohibited without prior written permission",
+   "exactGrantNeeded": "Written permission from IQSH / Ministerium für Allgemeine und Berufliche Bildung SH for commercial AI-training use of the Fachanforderungen",
+   "contactChannelType": "IQSH web contact / postal (Impressum)",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "REJECTED",
+   "automationIssues": [
+    "licence.ambiguous",
+    "licence.identifier_unresolved",
+    "licence.model_training_unclear",
+    "licence.noncommercial",
+    "licence.redistribution_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "custom-terms",
+   "httpStatus": 200,
+   "recommendedHumanDisposition": "REJECTED by automation (commercial use prohibited); reference only; outreach to IQSH/BiMi"
+  },
+  "de-th-lehrplaene": {
+   "blocker": "Host answers HTTP 403 to this agent (robots.txt also 403) — nothing retrieved; rights not established",
+   "exactGrantNeeded": "Operator retrieval of the Lehrplan portal and Impressum from a browser session, then written terms from the Land ministry/institute for commercial AI-training use",
+   "contactChannelType": "Land ministry web contact / postal",
+   "outreachPacket": "authority-outreach/de-laender-generic.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "robots.unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED); operator browser retrieval + outreach to ThILLM"
+  },
+  "fr-men-eduscol-programmes": {
+   "blocker": "eduscol.education.fr, education.gouv.fr and legifrance.gouv.fr answer HTTP 403 (Cloudflare) — nothing retrieved; Licence Ouverte vs ministry copyright NOT verified per document",
+   "exactGrantNeeded": "Operator retrieval of the mentions légales and programme pages from a browser session; then written confirmation from the DGESCO / ministère that the named programmes are reusable under Licence Ouverte 2.0 (or equivalent grant) for commercial AI training; legal opinion on actes officiels status of arrêtés",
+   "contactChannelType": "ministère web contact form (education.gouv.fr 'nous contacter') / postal (DGESCO)",
+   "outreachPacket": "authority-outreach/fr-men.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED)"
+  },
+  "fr-men-bulletin-officiel": {
+   "blocker": "eduscol.education.fr, education.gouv.fr and legifrance.gouv.fr answer HTTP 403 (Cloudflare) — nothing retrieved; Licence Ouverte vs ministry copyright NOT verified per document",
+   "exactGrantNeeded": "Operator retrieval of the mentions légales and programme pages from a browser session; then written confirmation from the DGESCO / ministère that the named programmes are reusable under Licence Ouverte 2.0 (or equivalent grant) for commercial AI training; legal opinion on actes officiels status of arrêtés",
+   "contactChannelType": "ministère web contact form (education.gouv.fr 'nous contacter') / postal (DGESCO)",
+   "outreachPacket": "authority-outreach/fr-men.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED); legal lead: arrêtés are actes officiels (copyright exclusion doctrine) — human legal review"
+  },
+  "fr-men-programme-cycle-1-2021": {
+   "blocker": "eduscol.education.fr, education.gouv.fr and legifrance.gouv.fr answer HTTP 403 (Cloudflare) — nothing retrieved; Licence Ouverte vs ministry copyright NOT verified per document",
+   "exactGrantNeeded": "Operator retrieval of the mentions légales and programme pages from a browser session; then written confirmation from the DGESCO / ministère that the named programmes are reusable under Licence Ouverte 2.0 (or equivalent grant) for commercial AI training; legal opinion on actes officiels status of arrêtés",
+   "contactChannelType": "ministère web contact form (education.gouv.fr 'nous contacter') / postal (DGESCO)",
+   "outreachPacket": "authority-outreach/fr-men.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED)"
+  },
+  "fr-men-programmes-cycle-2-2020": {
+   "blocker": "eduscol.education.fr, education.gouv.fr and legifrance.gouv.fr answer HTTP 403 (Cloudflare) — nothing retrieved; Licence Ouverte vs ministry copyright NOT verified per document",
+   "exactGrantNeeded": "Operator retrieval of the mentions légales and programme pages from a browser session; then written confirmation from the DGESCO / ministère that the named programmes are reusable under Licence Ouverte 2.0 (or equivalent grant) for commercial AI training; legal opinion on actes officiels status of arrêtés",
+   "contactChannelType": "ministère web contact form (education.gouv.fr 'nous contacter') / postal (DGESCO)",
+   "outreachPacket": "authority-outreach/fr-men.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED)"
+  },
+  "fr-men-programmes-cycle-3-2020": {
+   "blocker": "eduscol.education.fr, education.gouv.fr and legifrance.gouv.fr answer HTTP 403 (Cloudflare) — nothing retrieved; Licence Ouverte vs ministry copyright NOT verified per document",
+   "exactGrantNeeded": "Operator retrieval of the mentions légales and programme pages from a browser session; then written confirmation from the DGESCO / ministère that the named programmes are reusable under Licence Ouverte 2.0 (or equivalent grant) for commercial AI training; legal opinion on actes officiels status of arrêtés",
+   "contactChannelType": "ministère web contact form (education.gouv.fr 'nous contacter') / postal (DGESCO)",
+   "outreachPacket": "authority-outreach/fr-men.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED)"
+  },
+  "fr-men-programmes-cycle-4-2020": {
+   "blocker": "eduscol.education.fr, education.gouv.fr and legifrance.gouv.fr answer HTTP 403 (Cloudflare) — nothing retrieved; Licence Ouverte vs ministry copyright NOT verified per document",
+   "exactGrantNeeded": "Operator retrieval of the mentions légales and programme pages from a browser session; then written confirmation from the DGESCO / ministère that the named programmes are reusable under Licence Ouverte 2.0 (or equivalent grant) for commercial AI training; legal opinion on actes officiels status of arrêtés",
+   "contactChannelType": "ministère web contact form (education.gouv.fr 'nous contacter') / postal (DGESCO)",
+   "outreachPacket": "authority-outreach/fr-men.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED)"
+  },
+  "fr-men-programmes-lycee-gt-2019": {
+   "blocker": "eduscol.education.fr, education.gouv.fr and legifrance.gouv.fr answer HTTP 403 (Cloudflare) — nothing retrieved; Licence Ouverte vs ministry copyright NOT verified per document",
+   "exactGrantNeeded": "Operator retrieval of the mentions légales and programme pages from a browser session; then written confirmation from the DGESCO / ministère that the named programmes are reusable under Licence Ouverte 2.0 (or equivalent grant) for commercial AI training; legal opinion on actes officiels status of arrêtés",
+   "contactChannelType": "ministère web contact form (education.gouv.fr 'nous contacter') / postal (DGESCO)",
+   "outreachPacket": "authority-outreach/fr-men.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED)"
+  },
+  "fr-men-programmes-lycee-pro-2019": {
+   "blocker": "eduscol.education.fr, education.gouv.fr and legifrance.gouv.fr answer HTTP 403 (Cloudflare) — nothing retrieved; Licence Ouverte vs ministry copyright NOT verified per document",
+   "exactGrantNeeded": "Operator retrieval of the mentions légales and programme pages from a browser session; then written confirmation from the DGESCO / ministère that the named programmes are reusable under Licence Ouverte 2.0 (or equivalent grant) for commercial AI training; legal opinion on actes officiels status of arrêtés",
+   "contactChannelType": "ministère web contact form (education.gouv.fr 'nous contacter') / postal (DGESCO)",
+   "outreachPacket": "authority-outreach/fr-men.md",
+   "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+   "automationIssues": [
+    "evidence.http_not_ok",
+    "licence.ambiguous",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.trademark_unclear",
+    "terms.no_effective_from"
+   ],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED)"
+  },
+  "jp-mext-cos-2017-elementary-ja": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "carded": false,
+   "cardFile": null,
+   "gapNote": "NOT CARDED — 小学校学習指導要領 PDF (5,838,238 B) exceeds the 5,000,000-byte per-page fetch cap; HEAD metadata only; no document digest",
+   "automationSuggestion": null,
+   "automationIssues": [],
+   "licenceIdentifier": "custom-terms (parent jp-mext-cos-2017-2018 terms; not carded)",
+   "httpStatus": "200 (HEAD)",
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED) — operator fetch + evidence-store upload, then card under jp-mext-cos-2017-2018"
+  },
+  "jp-mext-cos-2017-special-needs-kinder-elem-lower-ja": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "carded": false,
+   "cardFile": null,
+   "gapNote": "NOT CARDED — 特別支援学校幼稚部教育要領・小学部・中学部学習指導要領 PDF (9,882,328 B) exceeds the per-page fetch cap; HEAD metadata only; no document digest",
+   "automationSuggestion": null,
+   "automationIssues": [],
+   "licenceIdentifier": "custom-terms (parent jp-mext-cos-2017-2018 terms; not carded)",
+   "httpStatus": "200 (HEAD)",
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED) — operator fetch + evidence-store upload, then card under jp-mext-cos-2017-2018"
+  },
+  "jp-mext-cos-2019-special-needs-upper-secondary-ja": {
+   "blocker": "MEXT Website Terms of Use (CC BY 4.0-compatible) permit commercial reuse/adaptation with attribution but do not address AI/model training; trademark/logo carve-outs; third-party material caveat (§2); provisional translations are non-authoritative derivatives",
+   "exactGrantNeeded": "Written confirmation from MEXT (大臣官房政策課広報室) that use of the named 告示 texts and provisional translations as training data for AIVO's self-hosted models (commercial deployment) falls within the 利用規約 / CC BY compatibility, plus the required attribution format for model outputs",
+   "contactChannelType": "published-inquiry-form (mext.go.jp お問合せ) / postal letter",
+   "outreachPacket": "authority-outreach/jp-mext.md",
+   "carded": false,
+   "cardFile": null,
+   "gapNote": "NOT CARDED — 特別支援学校高等部学習指導要領 PDF (2,620,078 B): three bounded transfers timed out; partial bytes discarded; no document digest",
+   "automationSuggestion": null,
+   "automationIssues": [],
+   "licenceIdentifier": "custom-terms (parent jp-mext-cos-2017-2018 terms; not carded)",
+   "httpStatus": "200 (partial)",
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED) — operator fetch + evidence-store upload, then card under jp-mext-cos-2017-2018"
+  },
+  "fr-men-legifrance-jorf-arretes-programmes": {
+   "blocker": "legifrance.gouv.fr answers HTTP 403 (Cloudflare) to this agent, robots.txt included — nothing retrieved; Légifrance reuse conditions (Licence Ouverte 2.0 lead) NOT verified; actes officiels status is a legal lead",
+   "exactGrantNeeded": "Operator browser retrieval of the JORF arrêtés and of Légifrance's reuse conditions; then confirmation (DILA terms or DGESCO) that the arrêtés and their annexes are reusable under Licence Ouverte 2.0 for commercial AI training; counsel opinion on actes officiels",
+   "contactChannelType": "ministère web contact form (education.gouv.fr 'nous contacter') / postal (DGESCO)",
+   "outreachPacket": "authority-outreach/fr-men.md",
+   "carded": false,
+   "cardFile": null,
+   "gapNote": "NOT CARDED — UNRETRIEVED (HTTP 403); gap row in jp-kr-de-fr-coverage.csv; fetch-ledger key fr-legifrance-arrete-cycle2-2015",
+   "automationSuggestion": null,
+   "automationIssues": [],
+   "licenceIdentifier": "rights-not-established",
+   "httpStatus": 403,
+   "recommendedHumanDisposition": "HOLD_RIGHTS_UNCLEAR (UNRETRIEVED) — Licence Ouverte lead; card after browser retrieval"
+  }
+ },
+ "revisedAtUtc": "2026-09-02T00:14:46Z"
+}

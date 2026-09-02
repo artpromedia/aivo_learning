@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-bb-rahmenlehrplan-1-10",
+  "version": "rlp-1-10-2015",
+  "level": "collection",
+  "title": "Brandenburg — Rahmenlehrplan für die Jahrgangsstufen 1-10 der Länder Berlin und Brandenburg (RLP-Online, LISUM) — jointly issued; this card records the BB authority's use of the shared document",
+  "authority": {
+    "name": "Ministerium für Bildung, Jugend und Sport Brandenburg / LISUM (joint institute Berlin-Brandenburg)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Länder Berlin und Brandenburg / LISUM — rights terms not stated on Bildungsserver Impressum",
+  "jurisdictionPath": [
+    "DE",
+    "DE-BB"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://bildungsserver.berlin-brandenburg.de/rlp-online",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:50Z",
+    "httpStatus": 200,
+    "finalUrl": "https://bildungsserver.berlin-brandenburg.de/rlp-online",
+    "contentSha256": "fb2162fb7acddb65b65378b896d7ed3c56d28e0a629d95b2d3a1b128c6299daa",
+    "contentLength": 119529,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-bebb-rlp-home",
+      "sha256": "fb2162fb7acddb65b65378b896d7ed3c56d28e0a629d95b2d3a1b128c6299daa"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Bildungsserver Berlin-Brandenburg Impressum — no licence/usage terms located",
+    "url": "https://bildungsserver.berlin-brandenburg.de/index.php?id=366",
+    "snapshot": {
+      "sha256": "3e1e138e33b22424f13f82f1b2cb2e7eda6f4963708a5546b71f3e827ad055fb",
+      "retrievedAtUtc": "2026-09-01T22:33:01Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-bebb-impressum",
+        "sha256": "3e1e138e33b22424f13f82f1b2cb2e7eda6f4963708a5546b71f3e827ad055fb"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://bildungsserver.berlin-brandenburg.de/robots.txt",
+      "note": "robots.txt disallows /typo3/ and /typo3_src/ only.",
+      "snapshotSha256": "c2caadb7a66bd25dfda4317ace46990a008823ef984820bebc658d49a603354f"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

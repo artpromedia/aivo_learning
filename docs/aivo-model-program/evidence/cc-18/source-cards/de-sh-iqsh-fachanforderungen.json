@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-sh-iqsh-fachanforderungen",
+  "version": "fachportal-2026",
+  "level": "collection",
+  "title": "Schleswig-Holstein — Fachanforderungen und Leitfäden für die allgemeinbildenden Schulen (IQSH Fachportal.SH; former Lehrplanportal moved) — commercial use of documents prohibited without written permission",
+  "authority": {
+    "name": "Ministerium für Allgemeine und Berufliche Bildung Schleswig-Holstein / Institut für Qualitätsentwicklung an Schulen (IQSH, Fachportal.SH)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Schleswig-Holstein — IQSH",
+  "jurisdictionPath": [
+    "DE",
+    "DE-SH"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://fachportal.lernnetz.de/sh/fachanforderungen.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:26Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fachportal.lernnetz.de/sh/fachanforderungen.html",
+    "contentSha256": "0627e7a079a356e02d2ad38d9cea55feab6376d44b92a1addda002587b3b6c3b",
+    "contentLength": 57367,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-sh-fachportal",
+      "sha256": "0627e7a079a356e02d2ad38d9cea55feab6376d44b92a1addda002587b3b6c3b"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "IQSH Fachportal Impressum: commercial use of the documents on this offering expressly prohibited without prior written permission; layout and editorial contributions protected",
+    "url": "https://fachportal.lernnetz.de/sh/impressum.html",
+    "snapshot": {
+      "sha256": "f210328d9b94104fc12fdab11894e908f3533577ad4f23c993732397a17d551a",
+      "retrievedAtUtc": "2026-09-01T22:37:08Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-sh-fachportal-impressum",
+        "sha256": "f210328d9b94104fc12fdab11894e908f3533577ad4f23c993732397a17d551a"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fachportal.lernnetz.de/robots.txt",
+      "note": "fachportal.lernnetz.de robots.txt retrieved (101 B); fachanforderungen.lernnetz.de presents a self-signed certificate and was NOT fetched.",
+      "snapshotSha256": "16a78cbf570bee5bf792bf2b05a2d7147bca621930cef3a2bbec13c0cdf113f8"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

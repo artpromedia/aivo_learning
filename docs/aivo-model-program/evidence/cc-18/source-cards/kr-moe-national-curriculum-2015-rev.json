@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "kr-moe-national-curriculum-2015-rev",
+  "version": "2015-rev",
+  "level": "collection",
+  "title": "2015 개정 교육과정 — National Curriculum 2015 revision: 총론 + 각론 (collection). Revision name verified on the fetched NCIC home page navigation ('2015 개정 교육과정 자료'); 교육부 고시 제2015-74호 of 2015-09-23 and the grade-by-grade supersession 2024-2027 are PRIOR KNOWLEDGE — NOT verified by fetch; documents not retrieved (canonical host forbids automated retrieval)",
+  "authority": {
+    "name": "교육부 (Ministry of Education, Republic of Korea)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "교육부 (Ministry of Education, Republic of Korea)",
+  "jurisdictionPath": [
+    "KR"
+  ],
+  "language": "ko-KR",
+  "sourceUrl": "https://ncic.re.kr/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:30Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ncic.re.kr/",
+    "contentSha256": "980fa47647b5a3a1025b52c31fd4eee84b3484d95190e7a20b0ff227f7617c6b",
+    "contentLength": 89705,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/kr-ncic-home",
+      "sha256": "980fa47647b5a3a1025b52c31fd4eee84b3484d95190e7a20b0ff227f7617c6b"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "교육부 저작권정책 — KOGL/공공누리 per-work marking (Types 0–4 and AI유형); type of each curriculum notice must be read from the document itself",
+    "url": "https://www.moe.go.kr/sub/infoRenew.do?m=070105&page=070105&s=moe",
+    "snapshot": {
+      "sha256": "d4ecb4439bd81f3e13050365b7b8e60d43c1ab4274346aa754bc63020119e122",
+      "retrievedAtUtc": "2026-09-01T22:32:50Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/kr-moe-copyright",
+        "sha256": "d4ecb4439bd81f3e13050365b7b8e60d43c1ab4274346aa754bc63020119e122"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "attributionText": "본 저작물은 교육부에서 'OO년' 작성하여 공공누리 제[유형번호]유형으로 개방한 저작물명(작성자:OOO)을 이용하였으며, 해당 저작물은 교육부홈페이지(https://www.moe.go.kr)에서 무료로 내려받으실 수 있습니다.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://ncic.re.kr/robots.txt",
+      "note": "Canonical document host NCIC (ncic.re.kr, operated by KICE): robots.txt allows only Googlebot/Yeti/Daumoa/bingbot and sets 'User-agent: * Disallow: /'. Only the home page (this card's retrieval evidence) and the single copyright-policy page were fetched; no crawling. moe.go.kr itself (robots.txt disallows /search only) does not host the curriculum notices — an authorized channel (MOE export, law.go.kr Open API) is required for the documents.",
+      "snapshotSha256": "c421f1f056bc8445aacc632ddf59b74f0ac4201fde9845857d4553cc99526621"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "NCIC portal home page (notices, board posts, contact details) — the curriculum documents themselves carry no personal data."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Textbook excerpts, images and third-party materials in 각론 appendices (if any) are not covered by the MOE KOGL mark; per-document KOGL type (0/1/2/3/4/AI) must be read from each notice.",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-02T00:14:46Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "privacy.personal_data_possible",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-hh-bildungsplan-gymnasium-seki-mathematik-2022",
+  "version": "2022",
+  "level": "document",
+  "parentSourceId": "de-hh-bildungsplaene",
+  "parentVersion": "bsfb-portal-2026",
+  "title": "Hamburg — Bildungsplan Gymnasium Sekundarstufe I, Mathematik (2022) — PDF",
+  "authority": {
+    "name": "Behörde für Schule, Familie und Berufsbildung Hamburg (BSFB)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Freie und Hansestadt Hamburg — BSFB",
+  "jurisdictionPath": [
+    "DE",
+    "DE-HH"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.hamburg.de/politik-und-verwaltung/behoerden/bsfb/veroeffentlichungen/bildungsplaene/gym-seki-122942",
+  "assetUrl": "https://dokumente.hamburg.de/resource/blob/122944/62db046dc3abf1ed671370d8c8b36c65/mathematik-gym-seki-2022-data.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:38:37Z",
+    "httpStatus": 200,
+    "finalUrl": "https://dokumente.hamburg.de/resource/blob/122944/62db046dc3abf1ed671370d8c8b36c65/mathematik-gym-seki-2022-data.pdf",
+    "contentSha256": "cd58d4f764c6e7f30d617133b2c437a5b0b1edf7c8bc8599032cd67ff2fc9251",
+    "contentLength": 1410037,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-hh-gym-seki-mathe-2022-pdf",
+      "sha256": "cd58d4f764c6e7f30d617133b2c437a5b0b1edf7c8bc8599032cd67ff2fc9251"
+    },
+    "etag": "\"62db046dc3abf1ed671370d8c8b36c65\"",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "hamburg.de Impressum — no document licence located",
+    "url": "https://www.hamburg.de/impressum-240706",
+    "snapshot": {
+      "sha256": "009dcbf9e86970495bc4bd4a64174fdc2303be08523d5547168ce305543729d3",
+      "retrievedAtUtc": "2026-09-01T22:33:03Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-hh-impressum",
+        "sha256": "009dcbf9e86970495bc4bd4a64174fdc2303be08523d5547168ce305543729d3"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://dokumente.hamburg.de/robots.txt",
+      "note": "dokumente.hamburg.de robots.txt: sitemap only.",
+      "snapshotSha256": "bc7bc43b17a36320dfc23650bd9167a9f94a1fccfd8b328a25ff98c2b52e4b8f"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,84 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "jp-nier-erid-cos-database",
+  "version": "erid-terms-2012-01-20",
+  "level": "collection",
+  "title": "国立教育政策研究所 学習指導要領データベース (NIER ERID) — full-text database of every Course of Study since 1947 (machine-readable; crawling forbidden by robots; non-commercial-only terms)",
+  "authority": {
+    "name": "国立教育政策研究所 (NIER — National Institute for Educational Policy Research)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "国立教育政策研究所 (NIER)",
+  "jurisdictionPath": [
+    "JP"
+  ],
+  "language": "ja-JP",
+  "sourceUrl": "https://erid.nier.go.jp/guideline.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:51Z",
+    "httpStatus": 200,
+    "finalUrl": "https://erid.nier.go.jp/guideline.html",
+    "contentSha256": "5b6c2296b1d51ba6ab91eaa1410bccc66cf9efee5ab7c5bdfbcf432b902eb975",
+    "contentLength": 57993,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/jp-nier-guideline",
+      "sha256": "5b6c2296b1d51ba6ab91eaa1410bccc66cf9efee5ab7c5bdfbcf432b902eb975"
+    },
+    "lastModified": "Tue, 14 Jan 2025 14:28:09 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "国立教育政策研究所 教育研究情報データベース 利用規程 (ERID Terms of Use, 平成24年1月20日改正) — non-commercial purposes only (第7条一)",
+    "url": "https://erid.nier.go.jp/kitei.html",
+    "snapshot": {
+      "sha256": "f8ad6a367cecd7571390db0ebbf0f94442940e44ed8b7d042512529e5bb5d814",
+      "retrievedAtUtc": "2026-09-01T22:37:07Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/jp-nier-kitei",
+        "sha256": "f8ad6a367cecd7571390db0ebbf0f94442940e44ed8b7d042512529e5bb5d814"
+      }
+    },
+    "termsEffectiveFrom": "2012-01-20",
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://erid.nier.go.jp/robots.txt",
+      "note": "robots.txt: 'User-agent: * Disallow: /' — automated retrieval forbidden; only the single terms page was fetched.",
+      "snapshotSha256": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Underlying 告示 texts are MEXT works; the ERID 利用規程 governs database access only. MEXT terms list nier.go.jp but defer to separately published terms (利用規約 note).",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "robots.disallows",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

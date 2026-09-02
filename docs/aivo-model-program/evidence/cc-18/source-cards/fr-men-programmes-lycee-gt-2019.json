@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fr-men-programmes-lycee-gt-2019",
+  "version": "bo-2019-special-1-and-8",
+  "level": "document",
+  "parentSourceId": "fr-men-eduscol-programmes",
+  "parentVersion": "unretrieved-2026-09-01",
+  "title": "France — Programmes du lycée général et technologique (BO spécial n° 1 du 22-1-2019 for 2de/1re; BO spécial n° 8 du 25-7-2019 for Tle) — Éduscol hub page — UNRETRIEVED (HTTP 403)",
+  "authority": {
+    "name": "Ministère de l'Éducation nationale — DGESCO / Éduscol",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "État français — Ministère de l'Éducation nationale (per-document: ministry copyright vs Licence Ouverte/Etalab NOT verified — hosts blocked)",
+  "jurisdictionPath": [
+    "FR"
+  ],
+  "language": "fr-FR",
+  "sourceUrl": "https://eduscol.education.fr/93/j-enseigne-au-lycee-general-et-technologique",
+  "assetUrl": "https://eduscol.education.fr/93/j-enseigne-au-lycee-general-et-technologique",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:32:15Z",
+    "httpStatus": 403,
+    "finalUrl": "https://eduscol.education.gouv.fr/93/j-enseigne-au-lycee-general-et-technologique",
+    "contentSha256": "2570ac7acd1b3344ab1780607a383d1bab7575f9f9b505c8d119e6c8ce92a031",
+    "contentLength": 5499,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/fr-eduscol-lycee-gt",
+      "sha256": "2570ac7acd1b3344ab1780607a383d1bab7575f9f9b505c8d119e6c8ce92a031"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "eduscol.education.fr mentions légales — UNRETRIEVED (HTTP 403): snapshot sha256 is of a per-request, non-reproducible Cloudflare block page (not licence text); a new evidence revision after browser retrieval replaces it; LO 2.0 applicability NOT verified",
+    "url": "https://eduscol.education.fr/mentions-legales",
+    "snapshot": {
+      "sha256": "75b703e99862214c71af262e200cedfbcc7ac97f4f0cbb62eb7b3547c2d75cb9",
+      "retrievedAtUtc": "2026-09-01T22:26:41Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/fr-eduscol-mentions",
+        "sha256": "75b703e99862214c71af262e200cedfbcc7ac97f4f0cbb62eb7b3547c2d75cb9"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://eduscol.education.fr/robots.txt",
+      "note": "robots.txt (retrieved, 200) disallows search/admin paths only for '*'; the page fetches themselves were nonetheless blocked with HTTP 403 by Cloudflare.",
+      "snapshotSha256": "bdac2779a9d261826e60d0e1d3add6086acd0cec3c442b5606d660ae26251c0a"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-02T00:14:46Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

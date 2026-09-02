@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-st-bildungsserver-grundschule-grundsatzband-2026",
+  "version": "2026-08-01",
+  "level": "document",
+  "title": "Sachsen-Anhalt — Lehrplan Grundschule, Grundsatzband (Fassung in Kraft ab 01.08.2026; file GSB_GS_LT_01082026.pdf on bildung-lsa.de) — independent root card (Bildungsserver terms not retrieved)",
+  "authority": {
+    "name": "Ministerium für Bildung Sachsen-Anhalt / Landesinstitut für Schulqualität und Lehrerbildung (LISA) / Bildungsserver bildung-lsa.de",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Sachsen-Anhalt — Ministerium für Bildung (not established on the document host)",
+  "jurisdictionPath": [
+    "DE",
+    "DE-ST"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.bildung-lsa.de/informationsportal/unterricht/grundschule/schulformbezogene_informationen/lehrplan.htm",
+  "assetUrl": "https://www.bildung-lsa.de/files/7c5f6ff122fa27b7eb9822ab54ee6396/GSB_GS_LT_01082026.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:38:39Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.bildung-lsa.de/files/7c5f6ff122fa27b7eb9822ab54ee6396/GSB_GS_LT_01082026.pdf",
+    "contentSha256": "da6ac89aa5b20e6f583897cfb13cc3e8327e2b2709f898bf978fcf1e6245e698",
+    "contentLength": 467547,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-st-gs-grundsatzband-2026-pdf",
+      "sha256": "da6ac89aa5b20e6f583897cfb13cc3e8327e2b2709f898bf978fcf1e6245e698"
+    },
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "bildung-lsa.de — no Impressum/terms page located from the Lehrplan page; rights not established",
+    "url": "https://www.bildung-lsa.de/informationsportal/unterricht/grundschule/schulformbezogene_informationen/lehrplan.htm",
+    "snapshot": {
+      "sha256": "cf7279369eb5218a9cf9058ea7ab0135af03ddc67afcc5fc64f8c0b3f6282080",
+      "retrievedAtUtc": "2026-09-01T22:37:10Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-st-lsa-gs-lehrplan",
+        "sha256": "cf7279369eb5218a9cf9058ea7ab0135af03ddc67afcc5fc64f8c0b3f6282080"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.bildung-lsa.de/robots.txt",
+      "note": "robots.txt disallows /inc/, /cls/, emutube paths only.",
+      "snapshotSha256": "d8eae22022cd397b61171fdca86a5f5d198c3f893a197da7c1faacc7196dadcf"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}
