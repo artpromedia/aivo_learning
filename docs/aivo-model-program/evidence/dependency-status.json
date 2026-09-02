@@ -1,0 +1,358 @@
+{
+  "$comment": "Dependency status per prompt: satisfied when every dependency has a merged record with status PASS or an explicitly accepted HOLD/BLOCKED_REAL_ENV machinery record; downstream real-environment paths remain stopped while any dependency is HOLD/BLOCKED.",
+  "generatedAtUtc": "2026-09-02T06:38:35Z",
+  "prompts": {
+    "CC-01": {
+      "status": "PASS",
+      "dependencies": {},
+      "dependentPathOpen": true
+    },
+    "CC-02": {
+      "status": "BLOCKED_REAL_ENV",
+      "dependencies": {
+        "CC-01": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-03": {
+      "status": "BLOCKED_REAL_ENV",
+      "dependencies": {
+        "CC-02": "BLOCKED_REAL_ENV"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-04": {
+      "status": "PASS",
+      "dependencies": {
+        "CC-01": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-05": {
+      "status": "PASS",
+      "dependencies": {
+        "CC-01": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-06": {
+      "status": "PASS",
+      "dependencies": {
+        "CC-01": "PASS",
+        "CC-05": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-07": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-01": "PASS",
+        "CC-05": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-08": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-01": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-09": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-01": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-10": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-01": "PASS",
+        "CC-09": "HOLD"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-11": {
+      "status": "PASS",
+      "dependencies": {
+        "CC-01": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-12": {
+      "status": "PASS",
+      "dependencies": {
+        "CC-01": "PASS",
+        "CC-11": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-13": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS",
+        "CC-12": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-14": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS",
+        "CC-12": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-15": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS",
+        "CC-12": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-16": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS",
+        "CC-12": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-17": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS",
+        "CC-12": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-18": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS",
+        "CC-12": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-19": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS",
+        "CC-12": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-20": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS",
+        "CC-12": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-21": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-22": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-04": "PASS",
+        "CC-11": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-23": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-13": "HOLD",
+        "CC-14": "HOLD",
+        "CC-15": "HOLD",
+        "CC-16": "HOLD",
+        "CC-17": "HOLD",
+        "CC-18": "HOLD",
+        "CC-19": "HOLD",
+        "CC-20": "HOLD",
+        "CC-21": "HOLD",
+        "CC-22": "HOLD"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-24": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-23": "NOT_STARTED"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-25": {
+      "status": "PASS",
+      "dependencies": {
+        "CC-24": "HOLD"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-26": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-12": "PASS",
+        "CC-25": "PASS"
+      },
+      "dependentPathOpen": true
+    },
+    "CC-27": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-11": "PASS",
+        "CC-22": "HOLD",
+        "CC-23": "NOT_STARTED",
+        "CC-25": "PASS"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-28": {
+      "status": "HOLD",
+      "dependencies": {
+        "CC-23": "NOT_STARTED",
+        "CC-24": "HOLD",
+        "CC-25": "PASS",
+        "CC-26": "HOLD",
+        "CC-27": "HOLD"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-29": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-02": "BLOCKED_REAL_ENV",
+        "CC-03": "BLOCKED_REAL_ENV",
+        "CC-04": "PASS",
+        "CC-05": "PASS",
+        "CC-09": "HOLD",
+        "CC-10": "HOLD",
+        "CC-11": "PASS"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-30": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-02": "BLOCKED_REAL_ENV",
+        "CC-03": "BLOCKED_REAL_ENV",
+        "CC-04": "PASS",
+        "CC-28": "HOLD",
+        "CC-29": "NOT_STARTED"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-31": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-28": "HOLD",
+        "CC-29": "NOT_STARTED"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-32": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-08": "HOLD",
+        "CC-21": "HOLD",
+        "CC-28": "HOLD"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-33": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-08": "HOLD",
+        "CC-21": "HOLD",
+        "CC-28": "HOLD"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-34": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-22": "HOLD",
+        "CC-30": "NOT_STARTED",
+        "CC-31": "NOT_STARTED",
+        "CC-32": "NOT_STARTED",
+        "CC-33": "NOT_STARTED"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-35": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-05": "PASS",
+        "CC-06": "PASS",
+        "CC-07": "HOLD",
+        "CC-08": "HOLD",
+        "CC-09": "HOLD",
+        "CC-10": "HOLD",
+        "CC-34": "NOT_STARTED"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-36": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-02": "BLOCKED_REAL_ENV",
+        "CC-03": "BLOCKED_REAL_ENV",
+        "CC-05": "PASS",
+        "CC-09": "HOLD",
+        "CC-10": "HOLD",
+        "CC-35": "NOT_STARTED"
+      },
+      "dependentPathOpen": false
+    },
+    "CC-37": {
+      "status": "NOT_STARTED",
+      "dependencies": {
+        "CC-01": "PASS",
+        "CC-02": "BLOCKED_REAL_ENV",
+        "CC-03": "BLOCKED_REAL_ENV",
+        "CC-04": "PASS",
+        "CC-05": "PASS",
+        "CC-06": "PASS",
+        "CC-07": "HOLD",
+        "CC-08": "HOLD",
+        "CC-09": "HOLD",
+        "CC-10": "HOLD",
+        "CC-11": "PASS",
+        "CC-12": "PASS",
+        "CC-13": "HOLD",
+        "CC-14": "HOLD",
+        "CC-15": "HOLD",
+        "CC-16": "HOLD",
+        "CC-17": "HOLD",
+        "CC-18": "HOLD",
+        "CC-19": "HOLD",
+        "CC-20": "HOLD",
+        "CC-21": "HOLD",
+        "CC-22": "HOLD",
+        "CC-23": "NOT_STARTED",
+        "CC-24": "HOLD",
+        "CC-25": "PASS",
+        "CC-26": "HOLD",
+        "CC-27": "HOLD",
+        "CC-28": "HOLD",
+        "CC-29": "NOT_STARTED",
+        "CC-30": "NOT_STARTED",
+        "CC-31": "NOT_STARTED",
+        "CC-32": "NOT_STARTED",
+        "CC-33": "NOT_STARTED",
+        "CC-34": "NOT_STARTED",
+        "CC-35": "NOT_STARTED",
+        "CC-36": "NOT_STARTED"
+      },
+      "dependentPathOpen": false
+    }
+  }
+}

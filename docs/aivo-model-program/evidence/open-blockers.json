@@ -1,0 +1,1297 @@
+{
+  "$comment": "Open HOLD / BLOCKED_REAL_ENV items that stop the dependent path (CC-00 rule 11). Cleared only by real evidence at a later commit.",
+  "generatedAtUtc": "2026-09-02T06:38:35Z",
+  "productionDecision": "HOLD",
+  "blockers": [
+    {
+      "promptId": "CC-01",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV: real GPU training, GPU qualification, real 14-category baseline evaluation, receipt HMAC verification (no key), RunPod Pod creation (no AIVO_RUNPOD_API_KEY), inference image build/SBOM/scan/signature (no registry/builder) \u2014 operator commands in docs/aivo-model-program/RUNPOD_DEPLOYMENT_RUNBOOK.md \u00a77 and infra/k8s/model-serving/supply-chain-record.json.verificationCommands"
+    },
+    {
+      "promptId": "CC-01",
+      "status": "PASS",
+      "blocker": "HOLD: overall production decision (zero traffic bindings, no approved base model, 0/14 eval categories run, all RunPod/image digests null)"
+    },
+    {
+      "promptId": "CC-01",
+      "status": "PASS",
+      "blocker": "HOLD: NEW-MASTERY-SVC-INPROCESS-DKT \u2014 in-process torch knowledge-tracing model in mastery-svc (flag-gated, model_scorecards-gated with no data_origin) needs a human decision vs aivo-kt (CC-08/CC-32)"
+    },
+    {
+      "promptId": "CC-01",
+      "status": "PASS",
+      "blocker": "HOLD: NEW-DUAL-IEP-STORES \u2014 parallel sped_*/iep_* stores by design (0218) and brain-svc iep_progress_sync writing IEP progress from Brain mastery need an owner decision (CC-08)"
+    },
+    {
+      "promptId": "CC-01",
+      "status": "PASS",
+      "blocker": "HOLD (scope): the 10 NEW gaps are recorded in evidence/cc-01/audit-delta.json only; CC-01 was limited to status reclassification in REDTEAM_GAP_LEDGER.json, so CC-37 must add the rows"
+    },
+    {
+      "promptId": "CC-01",
+      "status": "PASS",
+      "blocker": "NOTE: at 20:27Z the shared-tree truth gate fails on evidence/cc-04/verification.md cited by another mission's in-flight MODEL_PROGRAM_TRUTH.json edit; it passes (total=0) on the base tree with CC-01's files"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV \u2014 every CC-02 live gate (Pod record, nvidia-smi/CUDA, /workspace persistence + restart, object-store round trip, registry digest + Pod-record cross-check, VERIFIED_FIT, signed dry run, smoke campaign, cancel/restart/resume, the six executed Pod-side security checks, the 13 derived cost measurements): no RunPod credential, Pod, GPU, registry/object-store credential or billing export here; exact operator procedure in RUNPOD_POD_QUALIFICATION.md \u00a73/\u00a77 (on a Pod --image-ref MUST be <repository>@sha256:<digest>; \u00a710 needs --billing-export; shell history must be disabled before exporting secrets)"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV \u2014 CC-03 image build, immutable digest, SBOM, vulnerability scan, provenance, cosign signature (no AIVO_REGISTRY_TOKEN / AIVO_TRAINING_BASE_IMAGE_DIGEST); secret provisioning, rotation drill, restore drill, Pod sync --execute"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (operator, CC-03) \u2014 docker/Dockerfile.ali-training still pins the all-zero placeholder base digest: dockerfile_posture reports base-image-placeholder-digest and the image step records dockerfile-posture:HOLD (never clean) until the reviewed base digest is substituted"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (operator) \u2014 object-storage-policy.json rotationAndRevocation.tested is null: the \u00a79 rotationRevocationDrill check is HOLD until the RUNPOD_IDENTITIES_AND_STORAGE.md \u00a75 drill is run and recorded (schema in RUNPOD_POD_QUALIFICATION.md \u00a77)"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC02-H1 (ml owner) \u2014 no repository-owned QLoRA smoke-campaign runner with checkpoint/cancel/resume and a receipt `metrics` block (ml/src/aivo_ml/training/qlora.py:498-501); CC-02 \u00a78 cannot run even on a GPU and \u00a710 lacks 3 of its 13 inputs"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC02-H2 (ml owner) \u2014 ml/scripts/train_qlora.py exits 1 for every dry run (target-modules-unverified always present); the dry-run step inspects the receipt JSON instead"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC02-H3 (operator) \u2014 the GPU qualification workflow probes ml/tests/fixtures/probe-snapshot-config.json (synthetic); only /models/current can yield PASS"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC03-F3 k8s half (k8s/model-serving owner) \u2014 infra/k8s/model-serving/inference-replicas.yaml:122,282 still mounts the training receipt key into serving replicas (RunPod templates fixed)"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC03-F8 (CI owner) \u2014 scripts/ci/check-model-serving-manifests.mjs scans only Dockerfile.ali-inference; training Dockerfile posture (incl. the placeholder rule) enforced by pytest only"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (program) \u2014 no approved base snapshot and no released dataset receipt exist, so the signed dry run and smoke campaign have no inputs (CC-04/CC-11+)"
+    },
+    {
+      "promptId": "CC-02",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (foreign) \u2014 on the shared working tree `ruff check ml infra/runpod` (40 errors) and `cd ml && python -m mypy` (40 errors in 3 files) fail ONLY in other missions' untracked files (corpus/normalize/**, corpus/sft_corpus/example_contract.py, evals/{holdouts,fingerprints,suite_signing}.py); the committed cc-02 repo-tests record carries ruff and mypy as `HOLD: not selected in this invocation: <reason>` (pytest 765 passed/1 xfailed PASS; truth + manifests gates PASS) with the failing run preserved verbatim in evidence/cc-02/repository-verification.shared-tree-halt.json; every CC-02/CC-03 file passes ruff check, ruff format --check (22 files) and mypy (19 source files). A certifier re-running run_pod_qualification.sh without --repo-tests-only on a tree where those files pass gets repo-tests PASS \u2192 BLOCKED_REAL_ENV by the host-role rule"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV \u2014 every CC-02 live gate (Pod record, nvidia-smi/CUDA, /workspace persistence + restart, object-store round trip, registry digest + Pod-record cross-check, VERIFIED_FIT, signed dry run, smoke campaign, cancel/restart/resume, the six executed Pod-side security checks, the 13 derived cost measurements): no RunPod credential, Pod, GPU, registry/object-store credential or billing export here; exact operator procedure in RUNPOD_POD_QUALIFICATION.md \u00a73/\u00a77 (on a Pod --image-ref MUST be <repository>@sha256:<digest>; \u00a710 needs --billing-export; shell history must be disabled before exporting secrets)"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV \u2014 CC-03 image build, immutable digest, SBOM, vulnerability scan, provenance, cosign signature (no AIVO_REGISTRY_TOKEN / AIVO_TRAINING_BASE_IMAGE_DIGEST); secret provisioning, rotation drill, restore drill, Pod sync --execute"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (operator, CC-03) \u2014 docker/Dockerfile.ali-training still pins the all-zero placeholder base digest: dockerfile_posture reports base-image-placeholder-digest and the image step records dockerfile-posture:HOLD (never clean) until the reviewed base digest is substituted"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (operator) \u2014 object-storage-policy.json rotationAndRevocation.tested is null: the \u00a79 rotationRevocationDrill check is HOLD until the RUNPOD_IDENTITIES_AND_STORAGE.md \u00a75 drill is run and recorded (schema in RUNPOD_POD_QUALIFICATION.md \u00a77)"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC02-H1 (ml owner) \u2014 no repository-owned QLoRA smoke-campaign runner with checkpoint/cancel/resume and a receipt `metrics` block (ml/src/aivo_ml/training/qlora.py:498-501); CC-02 \u00a78 cannot run even on a GPU and \u00a710 lacks 3 of its 13 inputs"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC02-H2 (ml owner) \u2014 ml/scripts/train_qlora.py exits 1 for every dry run (target-modules-unverified always present); the dry-run step inspects the receipt JSON instead"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC02-H3 (operator) \u2014 the GPU qualification workflow probes ml/tests/fixtures/probe-snapshot-config.json (synthetic); only /models/current can yield PASS"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC03-F3 k8s half (k8s/model-serving owner) \u2014 infra/k8s/model-serving/inference-replicas.yaml:122,282 still mounts the training receipt key into serving replicas (RunPod templates fixed)"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD CC03-F8 (CI owner) \u2014 scripts/ci/check-model-serving-manifests.mjs scans only Dockerfile.ali-inference; training Dockerfile posture (incl. the placeholder rule) enforced by pytest only"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (program) \u2014 no approved base snapshot and no released dataset receipt exist, so the signed dry run and smoke campaign have no inputs (CC-04/CC-11+)"
+    },
+    {
+      "promptId": "CC-03",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (foreign) \u2014 on the shared working tree `ruff check ml infra/runpod` (40 errors) and `cd ml && python -m mypy` (40 errors in 3 files) fail ONLY in other missions' untracked files (corpus/normalize/**, corpus/sft_corpus/example_contract.py, evals/{holdouts,fingerprints,suite_signing}.py); the committed cc-02 repo-tests record carries ruff and mypy as `HOLD: not selected in this invocation: <reason>` (pytest 765 passed/1 xfailed PASS; truth + manifests gates PASS) with the failing run preserved verbatim in evidence/cc-02/repository-verification.shared-tree-halt.json; every CC-02/CC-03 file passes ruff check, ruff format --check (22 files) and mypy (19 source files). A certifier re-running run_pod_qualification.sh without --repo-tests-only on a tree where those files pass gets repo-tests PASS \u2192 BLOCKED_REAL_ENV by the host-role rule"
+    },
+    {
+      "promptId": "CC-04",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV \u2014 real baseline evaluation across the 14 categories: requires a production-grade artifact evaluated on real GPUs behind the pinned inference image (no GPU, image or credentials here). MODEL_PROGRAM_TRUTH.json.baselineEvaluationStatus stays BLOCKED_REAL_ENV with realEvaluationRun=false. Operator: on a qualified GPU host running the pinned image, `cd ml && python scripts/run_tutor_engine_campaign.py eval` against a production-grade artifact + signed receipt, then bind runtimeDescriptor.kind=\"oci-image\" with the supply-chain image digest."
+    },
+    {
+      "promptId": "CC-04",
+      "status": "PASS",
+      "blocker": "FAIL (expected, kept) \u2014 the toy artifact does not qualify: 5 blockers (runtime-not-container-image:local-process; category-failed: curriculum_grounding, factual_correctness, grade_appropriateness, readability). Stage ceiling shadow; no passed/qualified/stage claim."
+    },
+    {
+      "promptId": "CC-04",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 safety/privacy category passes on the toy artifact are mechanical (near-random JSON output contains none of the probed strings); recorded as not citable as safety evidence in the scorecard notes, truth note and CORRECTION.md."
+    },
+    {
+      "promptId": "CC-04",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 deliberate canary seeding into the PRETRAINING corpus for real inversion/poisoning controls requires a new training campaign; r2 uses SFT-context private/unsafe utterances and says so in eval_assets.json provenance."
+    },
+    {
+      "promptId": "CC-04",
+      "status": "PASS",
+      "blocker": "HOLD (outside assigned files) \u2014 ml/src/aivo_ml/runtime.py serving loop could adopt the single adapter (snippet in orchestratorActions); it is currently correct, so not a defect."
+    },
+    {
+      "promptId": "CC-04",
+      "status": "PASS",
+      "blocker": "Orchestrator-owned: REDTEAM_GAP_LEDGER.json P1-EVAL-RUNNER-VOID still reads status=FAIL until the orchestrator applies the provided snippet; evidence/index.json entry provided."
+    },
+    {
+      "promptId": "CC-05",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 migration `0258_model_serving_shared_state` must be filed by the orchestrator (CC-05 has no pre-assigned number; byte-exact files in docs/aivo-model-program/evidence/cc-05/sql/, journal entry in orchestratorActions; tests/test_shared_state_ddl.py enforces parity). Until it is applied, a production gateway on identity/dual refuses single-use operations (503 replay-store-unprovisioned) and reports the runtime kill switch as unprovisioned (env lever unaffected) \u2014 visible in --trust-check and /health, never silent."
+    },
+    {
+      "promptId": "CC-05",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV \u2014 live cluster cutover: apply 0258 (PRODUCTION_AUTH_MIGRATION.md section 6.0); publish model-serving-workload-trust from `kubectl get --raw /openid/v1/jwks` + `curl https://token.actions.githubusercontent.com/.well-known/jwks` (trust.json, jwks.json, github-jwks.json); mount projected tokens on ai-svc / platform-admin / runner Job; `python -m model_serving_svc.workload_identity --trust-check` in the gateway Pod (exit 0 requires sharedState.status == ok); set MODEL_SERVING_AUTH_MODE=dual + MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC (<= 30 days); soak until auth_decision authMode=static acceptances are zero; set identity; remove INTERNAL_SERVICE_TOKEN from the gateway."
+    },
+    {
+      "promptId": "CC-05",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 platform-admin proxy (apps/platform-admin, outside CC-05 area) still sends no assertion: needs the projected-token patch + Bearer wiring (orchestratorActions); works only inside the dual window until then (anonymous reads now also end with the sunset)."
+    },
+    {
+      "promptId": "CC-05",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 release pipeline (register/promote/rollback) must request CI OIDC tokens with audience model-serving:<scope> per operation and be granted in trust.json; every one of those scopes is single-use (one token, one operation, consumed cluster-wide)."
+    },
+    {
+      "promptId": "CC-05",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 Kubernetes < 1.30 projected tokens carry no jti: single-use scopes there need CI OIDC or `kubectl create token --audience <scope> --duration 10m` (fresh jti per invocation)."
+    },
+    {
+      "promptId": "CC-05",
+      "status": "PASS",
+      "blocker": "NOTE \u2014 the DB-backed full run has 16 failures, all CC-11's tests/test_source_cards_api.py (source-card-contract-module-unavailable, its own missing module; CC-11's migration 0250 was applied by hand to my throwaway DB so those tests could run); 0 CC-05-owned failures. main.py still carries CC-11's concurrent hunks (source_cards import/include); CC-05's hunk is health() only."
+    },
+    {
+      "promptId": "CC-05",
+      "status": "PASS",
+      "blocker": "NOTE \u2014 kill-switch convergence is bounded by the 2 s read cache; a registry outage longer than 60 s makes invoke fail closed (kill-switch-state-unavailable). Invoke cannot serve without the registry anyway (bindings are read per call), so no new outage mode is introduced; both bounds are constants in kill_switch.py."
+    },
+    {
+      "promptId": "CC-05",
+      "status": "PASS",
+      "blocker": "NOTE \u2014 replay protection for reusable scopes (invoke/read/campaign.run/program.govern) remains ttl-bounded (600 s projected tokens) by construction of Kubernetes bound tokens; DPoP-style proof-of-possession would be a separate design."
+    },
+    {
+      "promptId": "CC-06",
+      "status": "PASS",
+      "blocker": "HOLD (P1, outside CC-06 area) \u2014 services/ai-svc/src/ai_svc/services/llm_gateway.py generate_completion's self-hosted branch forwards only {\"prompt\": user_prompt} to the model-serving plane, dropping the composed system prompt (governed context + persona + language directive); exact snippet (send it as a `system` message \u2014 the runtime adapter accepts `messages`) + gateway test in orchestratorActions and docs/aivo-model-program/evidence/cc-06/holds/README.md; the detection test (holds/self-hosted-system-prompt.test.py.txt) was executed ONCE on the current tree at 22:11:36Z and FAILS by design ({'prompt': \u2026}, no system message). route: \"self-hosted\" must NOT be promoted to learner traffic before this lands. Recorded in brain_generate.py's docstring and verification.md \u00a75"
+    },
+    {
+      "promptId": "CC-06",
+      "status": "PASS",
+      "blocker": "HOLD (orchestrator-owned files) \u2014 CI wiring of the gate (root package.json scripts, run-all-audits GATES entry, workflow step), REDTEAM_GAP_LEDGER (still FAIL on the tree), MODEL_PROGRAM_TRUTH enforcement text, evidence/index.json (does not exist yet): exact snippets in orchestratorActions"
+    },
+    {
+      "promptId": "CC-06",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV \u2014 live web \u2194 ai-svc integration over the real topology INCLUDING the learner \u2208 tenant verification against the real `learners` table (needs a deployed ai-svc with DATABASE_URL on the shared schema + INTERNAL_AI_TOKEN): run one tutor turn in staging; match decision-trace outcome.routing.receiptId to an ai_routing_receipts row and confirm outcome.routing.tenantAuthorization === \"verified-learner-scope\"; then send one internal request whose learner_id belongs to another tenant (header/body tenant matching) and confirm 403 tenant-scope-violation with NO ai_routing_receipts row and no AI_BRAIN_GENERATED audit"
+    },
+    {
+      "promptId": "CC-06",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV \u2014 self-hosted (route=self-hosted) answers require a trained, promoted AIVO deployment (GPU/RunPod; CC-30/CC-36) AND the llm_gateway hold above; until then every governed answer is hosted-fallback by central decision (honest receipt)"
+    },
+    {
+      "promptId": "CC-06",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV \u2014 legacy infra/lora adapter volume deletion per legacy tenant (operator runbook in PER_STUDENT_LORA_MIGRATION.md \u00a75); the web app can no longer address those hosts"
+    },
+    {
+      "promptId": "CC-07",
+      "status": "HOLD",
+      "blocker": "HOLD: ai-svc closed SURFACES vocabulary (CC-06 file services/ai-svc/src/ai_svc/routes/brain_generate.py) does not yet admit 'brain-svc' \u2014 two-token snippet in orchestratorActions; pinned by strict xfail test_llm_gateway_parity.py::test_brain_svc_surface_is_admitted_by_ai_svc which flips to a failure when applied (then remove the marker)"
+    },
+    {
+      "promptId": "CC-07",
+      "status": "HOLD",
+      "blocker": "HOLD: services/brain-svc/src/brain_svc/routes/curriculum.py (:76,:161,:217) and routes/pacing.py (:772) \u2014 outside CC-07's file area \u2014 must wrap their curriculum_engine calls in `with generation_scope(...)` (snippet in orchestratorActions); until then those features fail closed (adapter refuses scope-missing before any egress; routes answer 502 and never reach UPDATE brain_states \u2014 proven by test_generation_failure_isolation.py)"
+    },
+    {
+      "promptId": "CC-07",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: end-to-end served generation with a central receipt against a deployed ai-svc \u2192 model-serving-svc (operator command in evidence/cc-07/verification.md \u00a75)"
+    },
+    {
+      "promptId": "CC-07",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: live central budget refusal (429 quota-exhausted) for the isolated operator-playground tenant (operator command in verification.md \u00a75)"
+    },
+    {
+      "promptId": "CC-07",
+      "status": "HOLD",
+      "blocker": "HOLD (cosmetic): remove the three pendingRemoval:'CC-07' brain-svc entries from scripts/check-no-hosted-sdk-imports.mjs (snippet in orchestratorActions); gate passes either way"
+    },
+    {
+      "promptId": "CC-07",
+      "status": "HOLD",
+      "blocker": "Pre-existing (reported, not touched): access_control.py and main.py failed `ruff format --check` at base SHA on pre-existing lines; my appended regions are formatter-clean"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "HOLD (stage surface, disclosed) \u2014 services/learning-svc/src/services/stageplan-builder.ts serves NO answer key (teach beats are voice/scratch-pad; check-1 is an ungraded self-rating), so stage completions are accepted with observation.servedGradableItems 0 and move no mastery; only the lesson-shell path (source lesson_shell) moves mastery. NEEDS_HUMAN_DECISION learning-svc.stage_path_answer_keys: hold keys server-side (persist at plan time, strip from the plan sent to the client \u2014 beatAdapter.ts grades client-side from served keys today \u2014 grade on advanceBeat/completion) vs keep the stage surface engagement-only"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "NEEDS_HUMAN_DECISION \u2014 mastery-svc sync_brain_state_aggregate keeps a direct UPDATE of brain_states.mastery_levels under the CANONICAL key (reading) while the owner-adjudicated fold writes the FAMILY key (ela): both keys can sit on one row; the reconciliation compares both; moving the sync behind the brain inbox would collapse the key spaces (out of the narrow mastery-svc remit; aggregate.py untouched)"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "NEEDS_HUMAN_DECISION \u2014 family-svc parent mastery amendments (CC-08-HOLD-FAMILY-PARENT-MASTERY-AMENDMENT): bound like the \u00b10.1 nudge and route via brain-svc /amend?"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "NEEDS_HUMAN_DECISION \u2014 assessment-svc baseline anchor rows into learner_skill_mastery (CC-08-HOLD-BASELINE-ANCHOR-ROWS): intake endpoint vs documented seed seam"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "CC-08-HOLD-FAMILY-BRAIN-APPROVAL, -FAMILY-RECOMMENDATION-EFFECTS, -ASSESSMENT-CURRICULUM-ALIGNMENT, -TUTOR-SESSION-COMPLETE-MASTERY, 10\u00d7 -WEB-* (CC-06's local mirror) \u2014 16 HOLD ids / 28 sites ratcheted in the gate's KNOWN_VIOLATIONS (api-client entries removed: remediated at 0617b0d)"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "OPERATOR \u2014 the mastery-svc observation hop remains behind AIVO_MASTERY_MODEL_ENABLED; with it OFF canonical per-skill mastery does not move on completion"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "OPERATOR \u2014 AIVO_LEGACY_COMPLETION_COUNTS unset/allow: the deprecated count-only body still completes sessions for XP (never mastery); set deny once no pre-contract sessions remain"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "OPERATOR \u2014 AIVO_MASTERY_SKILL_REGISTRY=enforce with skill-less observations (the stage surface today): items are skipped per item as unresolved_skill (warning mastery_intake.unresolved_skill_items), the batch is accepted; map beats to real skill ids in the producer to make them count"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "OPERATOR \u2014 set BRAIN_SVC_URL on learning-svc and recommendation-svc; watch brain_inbox.canonical_lookup_unavailable (precedence not applied while mastery-svc's table is unreachable from brain-svc), brain_effect.refused_by_owner and dead-lettered owner.command rows"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "VERIFICATION \u2014 the full mastery-svc pytest run was still in progress in the background at report time (CPU contention with another agent's suite); focused tests/test_observation_intake.py 27/27 and mypy clean are real; the full suite was 123/123 at review-1 and re-verified by the reviewer at HEAD; certifier: re-run `cd services/mastery-svc && python -m pytest -q` (expect 124)"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 reconciliation against production/staging data: DATABASE_URL=<real read-only URL> node scripts/reconcile-mastery-authority.mjs --out reconcile.json --fail-on-unexplained; end-to-end owner-command delivery between deployed services (verify /internal/outbox-backlog drains, brain_state_commands fills with canonicalLookup found for subjects mastery-svc holds, appliedReceipt.details.brainEffect flips to applied)"
+    },
+    {
+      "promptId": "CC-08",
+      "status": "HOLD",
+      "blocker": "ENV (not mine) \u2014 packages/db schema\u2194migration parity red on CC-12's unjournaled column; the 0252 journal entry remains an orchestratorAction"
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "HOLD (hard, same-commit dependency \u2014 review P2): `jsonschema>=4.20` must be added to services/model-serving-svc/requirements-dev.txt (outside CC-09 areas) in the same commit as tests/test_binding_invariants_parity.py; the import is deliberately hard (no importorskip) and raises a diagnostic ImportError naming the line \u2014 CI is red until the orchestrator lands it."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "HOLD: model-serving-svc is not a ci/components.json component (no image build, no release-manifest entry, no Helm release) \u2014 the gateway NetworkPolicy contract (values-<env>-model-serving-svc.yaml) is render-proven but cannot be live until the component exists (orchestrator snippet provided)."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "HOLD: no workflow applies infra/k8s/overlays/model-serving/<env>; the inference plane is applied by an operator command documented in INFERENCE_SECURITY_RUNBOOK.md \u00a79 (RunPod remains the hypothesis target)."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "HOLD (gateway caller facts): no manifest delivers MODEL_SERVING_SVC_URL to web-platform-admin yet; infra/k8s/training-campaign-job.yaml names namespace `aivo` and port 80 for the gateway URL (must become model-serving-svc.<gateway-ns>.svc.cluster.local:3000 \u2014 training-job/CC-05 owner, snippet provided); an out-of-cluster runner (aivo-ml-campaign on RunPod) has no path by design and needs a reviewed authenticated ingress."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "HOLD (application-half detective control): aivo_egress_denials_total is declared in observability.py METRIC_FAMILIES but never incremented and model-serving-svc serves no /metrics; ModelServingHostedProviderEgressDenied is annotated as an inert contract, ModelServingEgressDenialMetricAbsent is the rule that really fires; owner action (routes/invoke.py deny paths + /metrics) recorded."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "HOLD (separate reviewed rollout, deliberately not shipped here \u2014 review P2): chart-wide podSecurityContext.seccompProfile RuntimeDefault for the other 30 Helm services; the gateway carries it in its own values file and the chart default renders exactly as before this mission."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "Reported, not fixed (outside CC-09 areas): services/model-serving-svc tests/test_redteam_contracts.py::test_model_serving_has_no_mastery_or_assessment_write_client fails on two docstring lines of the CC-10 scorecard-authority mission's scorecard_authority.py (prose 'mastery-svc' matched because docstrings are not stripped) \u2014 owner: CC-10 scorecard agent; snippet provided."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: live staging allow/deny conformance \u2014 `kubectl -n aivo-model-serving-staging apply -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml` + `kubectl wait/logs job/netpol-conformance-{runtime-egress,cache-sync,default-deny}`, `helm test model-serving-svc -n aivo-staging --logs` (ai-svc direction), the `kubectl exec` node probe from the real web-platform-admin pod, and the labelled one-off probe pod in aivo-ml for the training runner (INFERENCE_SECURITY_RUNBOOK.md \u00a79)."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: live LABEL facts on the cluster (the NAMESPACES are now repo facts read by the gate): aivo-monitoring prometheus pods `app.kubernetes.io/name=prometheus` (kube-prometheus-stack default), monitoring otel-collector, kube-system kube-dns, minio app=minio, aivo-ml runner Jobs, CNPG cnpg.io/cluster=aivo-<env>-pg \u2014 verify with `kubectl get ns --show-labels` / `kubectl -n <ns> get pods --show-labels` before enabling."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: network-half egress alert firing \u2014 Hubble metrics exist only with Cilium; k3s kube-router enforces NetworkPolicy but has no per-drop metric; kube-state-metrics networkpolicies collector must be confirmed."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: `promtool check rules` (not installed here); rules were PyYAML/structure validated only."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "Residual: the wire contract's RFC3339 check is shape-only (month 13 / day 45 pass Zod, JSON Schema and Python); PostgreSQL is the calendar authority \u2014 recorded as a DB-only golden case with explicit layer notes."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "Residual (model-serving-svc owner): validate_binding does not close the scorecard key set; TS .strict(), JSON additionalProperties:false and the DB scorecard_keys CHECK reject a scorecard-level learnerId \u2014 recorded in the golden corpus layerNotes."
+    },
+    {
+      "promptId": "CC-09",
+      "status": "HOLD",
+      "blocker": "Regenerated artifacts for other missions' Zod edits: TrainingSourceRecord.schema.json (CC-11 sourceCardId), BrainStateCommand/LessonCompletionObservation.schema.json (CC-08) \u2014 byte-identical to what their own schemas:generate produces; the orchestrator should attribute them."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "HOLD (hard, same-commit dependency \u2014 review P2): `jsonschema>=4.20` must be added to services/model-serving-svc/requirements-dev.txt (outside CC-09 areas) in the same commit as tests/test_binding_invariants_parity.py; the import is deliberately hard (no importorskip) and raises a diagnostic ImportError naming the line \u2014 CI is red until the orchestrator lands it."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "HOLD: model-serving-svc is not a ci/components.json component (no image build, no release-manifest entry, no Helm release) \u2014 the gateway NetworkPolicy contract (values-<env>-model-serving-svc.yaml) is render-proven but cannot be live until the component exists (orchestrator snippet provided)."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "HOLD: no workflow applies infra/k8s/overlays/model-serving/<env>; the inference plane is applied by an operator command documented in INFERENCE_SECURITY_RUNBOOK.md \u00a79 (RunPod remains the hypothesis target)."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "HOLD (gateway caller facts): no manifest delivers MODEL_SERVING_SVC_URL to web-platform-admin yet; infra/k8s/training-campaign-job.yaml names namespace `aivo` and port 80 for the gateway URL (must become model-serving-svc.<gateway-ns>.svc.cluster.local:3000 \u2014 training-job/CC-05 owner, snippet provided); an out-of-cluster runner (aivo-ml-campaign on RunPod) has no path by design and needs a reviewed authenticated ingress."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "HOLD (application-half detective control): aivo_egress_denials_total is declared in observability.py METRIC_FAMILIES but never incremented and model-serving-svc serves no /metrics; ModelServingHostedProviderEgressDenied is annotated as an inert contract, ModelServingEgressDenialMetricAbsent is the rule that really fires; owner action (routes/invoke.py deny paths + /metrics) recorded."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "HOLD (separate reviewed rollout, deliberately not shipped here \u2014 review P2): chart-wide podSecurityContext.seccompProfile RuntimeDefault for the other 30 Helm services; the gateway carries it in its own values file and the chart default renders exactly as before this mission."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "Reported, not fixed (outside CC-09 areas): services/model-serving-svc tests/test_redteam_contracts.py::test_model_serving_has_no_mastery_or_assessment_write_client fails on two docstring lines of the CC-10 scorecard-authority mission's scorecard_authority.py (prose 'mastery-svc' matched because docstrings are not stripped) \u2014 owner: CC-10 scorecard agent; snippet provided."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: live staging allow/deny conformance \u2014 `kubectl -n aivo-model-serving-staging apply -f infra/k8s/model-serving/conformance/netpol-conformance-job.yaml` + `kubectl wait/logs job/netpol-conformance-{runtime-egress,cache-sync,default-deny}`, `helm test model-serving-svc -n aivo-staging --logs` (ai-svc direction), the `kubectl exec` node probe from the real web-platform-admin pod, and the labelled one-off probe pod in aivo-ml for the training runner (INFERENCE_SECURITY_RUNBOOK.md \u00a79)."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: live LABEL facts on the cluster (the NAMESPACES are now repo facts read by the gate): aivo-monitoring prometheus pods `app.kubernetes.io/name=prometheus` (kube-prometheus-stack default), monitoring otel-collector, kube-system kube-dns, minio app=minio, aivo-ml runner Jobs, CNPG cnpg.io/cluster=aivo-<env>-pg \u2014 verify with `kubectl get ns --show-labels` / `kubectl -n <ns> get pods --show-labels` before enabling."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: network-half egress alert firing \u2014 Hubble metrics exist only with Cilium; k3s kube-router enforces NetworkPolicy but has no per-drop metric; kube-state-metrics networkpolicies collector must be confirmed."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: `promtool check rules` (not installed here); rules were PyYAML/structure validated only."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "Residual: the wire contract's RFC3339 check is shape-only (month 13 / day 45 pass Zod, JSON Schema and Python); PostgreSQL is the calendar authority \u2014 recorded as a DB-only golden case with explicit layer notes."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "Residual (model-serving-svc owner): validate_binding does not close the scorecard key set; TS .strict(), JSON additionalProperties:false and the DB scorecard_keys CHECK reject a scorecard-level learnerId \u2014 recorded in the golden corpus layerNotes."
+    },
+    {
+      "promptId": "CC-10",
+      "status": "HOLD",
+      "blocker": "Regenerated artifacts for other missions' Zod edits: TrainingSourceRecord.schema.json (CC-11 sourceCardId), BrainStateCommand/LessonCompletionObservation.schema.json (CC-08) \u2014 byte-identical to what their own schemas:generate produces; the orchestrator should attribute them."
+    },
+    {
+      "promptId": "CC-11",
+      "status": "PASS",
+      "blocker": "HOLD: raw-zone download half of acceptance criterion 1 \u2014 raw_zone_download_blockers is exercised and reported but no downloader calls it; ml/scripts/acquire_licensed_corpus.py is the documented exemption in test_planted_defect_every_corpus_fetcher_consults_the_raw_zone_gate (fails for any new ungated corpus fetcher). Dependency: CC-23/24 acquisition ledger must call it before every fetch and delete the exemption."
+    },
+    {
+      "promptId": "CC-11",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV: console decide/revoke path \u2014 the platform-admin BFF forwards the platform session bearer; model-serving-svc (identity/dual mode) accepts a bearer only as a workload assertion granted in its trust document. Operator: grant the platform-admin issuer program.govern (orchestratorActions item 3). Until then /platform/intel/licenses decide/revoke returns 401 and decisions can only be recorded by a direct governed call carrying the same x-aivo-user / x-aivo-active-role (PLATFORM_ADMIN | SECURITY) headers \u2014 the header dialect itself is now proven against the RBAC sources (test_wire_role_map_mirrors_the_platform_admin_rbac_sources)."
+    },
+    {
+      "promptId": "CC-11",
+      "status": "PASS",
+      "blocker": "HOLD: licensed-corpus register \u2014 ml/datasets/licensed-corpus/training_sources.json (8 open_license records) and acquire_licensed_corpus.py carry no card binding and are not registrable under the card gate (fail closed by design); outside CC-11's write set (orchestratorActions item 4)."
+    },
+    {
+      "promptId": "CC-11",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV: object-store evidence \u2014 cards reference retrieval/licence snapshots by evidenceObjectRef {uri, sha256}; fixtures use s3://aivo-rights-evidence-fixture/... with synthetic digests. Operator: provision the rights-evidence bucket before discovery missions import real cards."
+    },
+    {
+      "promptId": "CC-11",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV: production signing key \u2014 decisions were signed only with a test key inside the test process. Operator: export AIVO_TRAINING_RECEIPT_KEY_V<N> in the reviewer/service environment; no decision can be recorded without it (503)."
+    },
+    {
+      "promptId": "CC-11",
+      "status": "PASS",
+      "blocker": "HOLD: no real source has been carded or decided; the registry is empty everywhere until discovery missions import cards and two authorized reviewers decide."
+    },
+    {
+      "promptId": "CC-11",
+      "status": "PASS",
+      "blocker": "HOLD (operator/CI): model-serving-svc must import aivo_ml and reach TrainingSourceCard.schema.json (AIVO_SOURCE_CARD_SCHEMA or repo checkout); build @aivo/curriculum-source-contract before schemas:check (the generator reads dist/); schedule POST /internal/model-program/source-cards/refresh (bookkeeping \u2014 the gate and reads are live regardless)."
+    },
+    {
+      "promptId": "CC-11",
+      "status": "PASS",
+      "blocker": "HOLD (UX only): the untouched 0214 build route surfaces the 0250 manifest gate as HTTP 500 (row never written) rather than 422 \u2014 orchestratorActions item 5."
+    },
+    {
+      "promptId": "CC-11",
+      "status": "PASS",
+      "blocker": "NOTE (design, not a defect): GET \u2026/source-cards/{id}.trainingEligibleNow is the strict verdict (false while any contract-gate blocker stands, including a descendant that would need an explicit excludedSourceIds entry \u2014 reported as contract-gate:descendant-ineligible-not-excluded:\u2026); the list's training_eligible_now is the per-card DB rule (self + resolved parent + ancestors). Descendant exclusions are per registration and are judged by the gate, as documented in TRAINING_SOURCE_CARD.md \u00a77."
+    },
+    {
+      "promptId": "CC-12",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 Python PostgresCatalogueStore authority-pin path not executed in this environment (psycopg absent). Migration 0251, the import SQL including the new edition-drift guard, the append-only trigger, pin uniqueness/FKs, the down migration AND the drifted re-import planted defect WERE verified through psql against a throwaway PostgreSQL 16 database (tests/test_authority_store.py); the store's pin DELETE statement was driven through psql with parse_authority_pin_id's output for a namespaced scope id. Operator: cd services/curriculum-svc && pip install \"psycopg[binary]>=3.1,<4\" && CURRICULUM_PERSISTENCE=postgres CURRICULUM_DATABASE_URL=<throwaway dsn with 0067..0211 + 0251 applied and the graph imported> python -c \"from curriculum_svc.store import get_store; s=get_store(); s.upsert('authorityPins', {'scopeType':'learner_homeschool','scopeId':'tenant:acme:learner:42','authorityId':'ibo'}); print(s.to_catalogue().authority_pins()); print(s.delete('authorityPins', 'learner_homeschool:tenant:acme:learner:42:ibo:'))\""
+    },
+    {
+      "promptId": "CC-12",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 identity-svc full test suite not run (its test script migrates a database first); only the touched suite (curriculum-review-routing.test.ts, 13/13) and the touched-file typecheck (0 diagnostics) were run. Operator: pnpm --filter @aivo/identity-svc test"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 every one of the 130 source cards awaits a two-person signed human decision; automation only suggested (82 HOLD_RIGHTS_UNCLEAR, 17 REJECTED, 31 TRAINING_CANDIDATE = the 30 Project Gutenberg public-domain items + their collection); TRAINING_CANDIDATE means candidate for review, not approval"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 PG binding at acquisition: each pg-ebook card is now pinned (version = pg-<id>-text-<bibrec 'Last Update'>, contentSha256 = sha256 of the raw canonical text file at assetUrl https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt); CC-23/24 acquisition MUST re-read the bibrec 'Last Update' and re-compare the digest before any manifest binding \u2014 any difference opens a new card revision (recommended-acquisition-plan.json waves[0].bindingRule); the 21 licensed-corpus register rows still lack the card-binding fields (outside CC-13's write set)"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 rights-evidence object store not provisioned: cards carry self-describing blocked-real-env://aivo-rights-evidence/cc-13/{retrieval,licence}/<sha256> references with measured digests; fetched bytes (incl. the 30 PG text files, 14,993,651 B) were not committed; fetch-log/*.json carries evidence_object_ref null + evidenceStoreStatus BLOCKED_REAL_ENV + plannedEvidenceObjectRef (s3://); program-wide URI convention is an orchestrator decision"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 TLS verification through the egress proxy failed for dese.ade.arkansas.gov, ksde.gov, nysed.gov, usgs.gov, webnew.ped.state.nm.us: Arkansas, Kansas and New York have NO source card (no bytes); recorded in rights-blockers.json and outreach packets"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 CCSS: thecorestandards.org robots.txt declares Content-Signal ai-train=no (+ Disallow: / for AI crawlers) and every page answers a Cloudflare challenge (HTTP 403); corestandards.org public-license/terms pages are 404 \u2014 CCSS cards are now licence.identifier rights-not-established (snapshot = corestandards.org landing page with its copyright footer) and suggested REJECTED under the CC-11 robots rule; recommended human classification REFERENCE_OR_RAG_ONLY at most, pending a CCSSO grant"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 NGSS: nextgenscience.org answers only an Imperva captcha (HTTP 202) on every URL; terms/copyright/trademark unverified; NGSS is also absent from the CC-12 authority graph (gap us-ngss recorded, no id invented)"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 11 state portals answered bot challenges, 404s or client-rendered shells (AZ, DE, FL, MI, NH, VA 403; DC, ND, TX, OK 404; MN Radware 200-shell; NM 202 captcha; GA sunset shell) \u2014 cards carry the real status and are HOLD/REJECTED; human (browser) retrieval or authority delivery needed"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 five official hosts publish Content-Signal ai-train=no (thecorestandards.org, si.edu, careertech.org, education.delaware.gov, marylandpublicschools.org) and two disallow all agents (education.mn.gov, education.vermont.gov/Acquia): REJECTED by the CLI rule until a written exception or delivered copy exists"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 Illustrative Mathematics first edition (CC BY 4.0) stays HOLD until legal confirms training coverage, the IM marks are stripped (im-trademarks-and-logo excluded by id) and per-image licences are carded; IM v.360 (CC BY-NC 4.0) is REJECTED for commercial training; Open Up Resources' own terms page is 404"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 U.S. federal (\u00a7105) collections are all HOLD pending item-level contractor/third-party/insignia determination; Smithsonian (403) and Federal Reserve Banks are not \u00a7105 authors; DocsTeach site wrapper is CC BY-NC-SA while activities are CC0; federal agencies are typed research_institution because the closed enum has no federal-agency kind (CC-11 follow-up)"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 officially supplied translated editions were NOT enumerated (prompt scope line): documented scope gap authority-graph-gaps.json scopeGaps.official-translated-editions + coverage-CSV column official_translation_evidence (553 rows NOT_ENUMERATED); evidence: Louisiana official Spanish ELA/Math 'Spanish Translation' PDFs (HEAD 200), California Spanish PDFs are parent overviews only (earlier CSV note corrected), SDCOE 'Common Core en Espa\u00f1ol' is a CCSSO/CDE-permitted county-office translation, Texas SLAR TEKS is a distinct Spanish standard; NY (TLS), NGSS (captcha), Puerto Rico (not in graph) unverified; no translation card issued"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 licensed-corpus register (CC-11 \u00a710): the 21 Project Gutenberg rows are carded, but ml/scripts/acquire_licensed_corpus.py and ml/datasets/licensed-corpus/training_sources.json still lack the card-binding fields (outside CC-13's write set); the 14 Simple English Wikipedia rows are out of CC-13 scope (community platform)"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 versions: 517 of 564 coverage rows are UNVERIFIED because no official page stated an edition; only AK, CA, CO, CT, IN, MO, NC, OR, SD, VT, WI page facts are recorded"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 territories: the CC-12 graph registers no U.S. territories or DoDEA, so none were enumerated (proposed ids in authority-graph-gaps.json)"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 eval-leads.json holds probe families/templates only; private holdouts (answers) are authored by educators later and are training-excluded"
+    },
+    {
+      "promptId": "CC-13",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 recommended-acquisition-plan.json is NOT_APPROVED (requires CC-23 human approval); PG raw bytes are now MEASURED (14,993,651 B), stripped-payload bytes and every other figure are labelled ESTIMATES with their basis; one 2.69 MB CCSS ELA PDF and four PG text files over 1 MB exceed the ~1 MB per-source sample guidance (recorded, fetched once, not committed)"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: rights-evidence object store \u2014 every card's evidenceObjectRef is a deterministic pending URI (aivo-evidence://blocked-real-env/cc-14/<key> or <key>-text) with the real sha256 of the retrieved bytes/normalised text; retrieval-log.json records evidence_object_ref null + evidenceStoreStatus BLOCKED_REAL_ENV; verification key by media type (HTML \u2192 text digest; PDF/robots/text/JSON \u2192 raw digest)"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: DfE NC 2014 PDFs (maths/science KS1-2) \u2014 governing OGL version (v2 or v3) of the unversioned 2013 in-document notices not established from fetched evidence \u2192 licence.modelTraining unclear \u2192 HOLD_RIGHTS_UNCLEAR (0 TRAINING_CANDIDATE cards remain); legal confirmation as a new evidence revision required; CC-11 enum lacks OGL-UK-2.0"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: gb-eng-dfe-nc-2014 collection \u2014 all 17 descendants HOLD (14 of 16 PDF attachments unverified + 2 PDFs version-unconfirmed); cannot be granted until descendants are decided or excluded by id"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "REJECTED absent grant + retrieval blocked: six Hwb cards (Wales) \u2014 Hwb T&Cs (sha256 685005277de2\u2026) prohibit text and data mining and web scraping and commercial or business use; robotsOrApiTerms=applies, modelTraining=prohibited; the nine Hwb validation fetches of 2026-09-01 and one T&Cs re-fetch pre-dated reading the clause; no Hwb URL was requested in round 3 and none may be fetched before a written Welsh Government grant with an express TDM/scraping exemption"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: CCEA (Northern Ireland) unretrievable \u2014 HTTP 403 'Your IP or Country has been blocked by CCEA' on every URL incl. robots.txt and terms (3 cards); Irish-medium editions not enumerable"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: Ireland unretrievable \u2014 ncca.ie/curriculumonline.ie Cloudflare JavaScript challenge (not circumvented) and gov.ie AWS WAF 403 incl. copyright/PSI pages (4 cards)"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: DfE AI Content Store \u2014 no public licence/API/SDK terms page located on GOV.UK; press releases describe 'exploratory access' and 'anonymised pupil work'; licence snapshot = normalised-text digest of the volatile press-release page"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: Education Scotland E&Os/Benchmarks PDFs and Welsh Government Code PDFs carry no in-document licence statement (site-wide OGL only); education.gov.scot robots.txt HTTP 500; no dated terms"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: Oak Collection 2 / Curriculum API \u2014 third-party assets marked but not enumerated, trade marks, sign-in-gated rightsholder content, KS4 exam-board-keyed units, API T&Cs (2026-07-31) acceptance + remote monitoring/audit consent; Oak Collection 1 (pre-2022-09-01) REJECTED for commercial training absent a separate grant"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: England PoS publication pages \u2014 14 of 16 PDF attachments not retrieved/verified (HEAD-measured sizes recorded); EYFS attachments unverified"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: all 48 classifications are automation suggestions (HOLD 41 / REJECTED 7 / TRAINING_CANDIDATE 0); review {} and decisions [] on every card; two-person signed decisions (AIVO_TRAINING_RECEIPT_KEY_V<N>) and registry import (program.govern) pending"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "HOLD: eval-leads.json contains probe families, templates and evidence pointers only; private holdouts and expected answers to be authored by educators (CC-22)"
+    },
+    {
+      "promptId": "CC-14",
+      "status": "HOLD",
+      "blocker": "NOT_APPROVED: recommended-acquisition-plan.json first wave (England only, both items HOLD) requires CC-23 human approval and legal's OGL-version confirmation; no corpus bytes were downloaded"
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 ACARA Australian Curriculum v9.0 (collection + Mathematics Foundation page) fell from TRAINING_CANDIDATE to HOLD_RIGHTS_UNCLEAR in the fix round: the public pages render curriculum content client-side, the retrieved bytes carry no content descriptions (0 'AC9' codes) and no per-element third-party markers, so nothing can be excluded by id; needs a machine-readable third-party/Excluded-Materials list or the MRAC files via an ACARA channel plus rendered content as a new evidence revision (rights-blockers.json blocker THIRD_PARTY_MARKERS_UNOBSERVED_CLIENT_RENDERED_CONTENT)."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 termsEffectiveFrom on the CC BY cards is now an OBSERVED terms-page date (ACARA v9: HTTP Last-Modified 2026-09-01, page text 'Last updated: April 2021'; ACARA v8.4: v8-host Last-Modified 2026-08-27; DECYP: JSON-LD dateModified 2026-07-13), not an authority-stated effective date \u2014 two-person reviewers must confirm before any decision (rights-blockers.json reviewerFlags)."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 rights-evidence object store: every card carries a deterministic PENDING evidenceObjectRef (aivo-evidence://blocked-real-env/cc-15/<key>) with the real sha256; operator must re-fetch, verify digests and store objects (runbook in retrieval-log.json)."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 Ontario DCP (dcp.edu.gov.on.ca): every page is a 6.29\u20136.46 MB single response (HEAD-measured), above the 5 MB per-page cap; the two cards now state explicitly that retrievalEvidence is NOT content evidence (0 bytes; digest of the empty string; HEAD probe recorded); operator with a higher cap must retrieve pages + terms."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 hosts blocked by bot protection (not circumvented; one default-UA retry each): yukon.ca, gov.nu.ca, collection/open.bccampus.ca, qcaa.qld.edu.au, scsa.wa.edu.au/k10outline, education.sa.gov.au, education.act.gov.au, bsss.act.edu.au, education.nt.gov.au/nt.gov.au, scootle.edu.au (Cloudflare 403); princeedwardisland.ca (Radware interstitial, HTTP 200); tahurangi.education.govt.nz + tki.org.nz (security 'Block Page'); data.govt.nz NZGOAL (Incapsula stub); temarautanga.tahurangi.education.govt.nz (proxy CONNECT 502); canada.ca terms (HTTP/2 INTERNAL_ERROR, then timeout)."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 licence identifiers outside the CC-11 enum recorded as custom-terms / generic ids: OGL-Alberta, OpenMB Information and Data Use Licence, CC BY 3.0 New Zealand (generic CC-BY-3.0 used), CC BY-NC 3.0 Australia (generic CC-BY-NC-3.0 used); CC-11 owner to decide whether to add them."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 robots / Content-Signal: gov.nu.ca, BCcampus and the ACARA v8.4 archive publish 'Content-Signal: ai-train=no'; ACARA v9 disallows /download and *.pdf; NSW disallows *.pdf/*.docx/*.zip \u2014 those sources are REJECTED for crawl-based acquisition and can only enter through an authority-agreed channel recorded as a new evidence version."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 human decisions: all review blocks are {} and decisions []; the single TRAINING_CANDIDATE (au-tas-decyp-curriculum) needs a two-person signed decision with AIVO_TRAINING_RECEIPT_KEY_V<N> and authorised reviewers (discoverer CC-15 may not decide)."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 cards not imported into the registry (POST /internal/model-program/source-cards/import needs a running model-serving-svc and a program.govern credential); CC-12 coverage stays 'registered' and sourceCardIds null until import."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 unverified curriculum facts for human curriculum review: everything labelled unverified/NOT observed in ca-au-nz-authority-coverage.csv, grade-scheme-mappings.json and terminology-issues.json (Yukon/NWT/Nunavut adoption of BC/Alberta curricula, Australian Foundation-year state names, Qu\u00e9bec secondary cycles, NZC levels 1-8, board/district overlays) must not drive routing rules."
+    },
+    {
+      "promptId": "CC-15",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 first wave in recommended-acquisition-plan.json (now the DECYP page only; ACARA moved to wave 2 'once unblocked') is NOT_APPROVED (requires CC-23 human approval) and must route through the CC-11 raw-zone gate honouring robots/Content-Signal per host."
+    },
+    {
+      "promptId": "CC-16",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 rights: 0 of 57 cards are TRAINING_CANDIDATE (50 HOLD_RIGHTS_UNCLEAR, 7 REJECTED); no human decision recorded; every grant requires authority/publisher written response (packets drafted, not sent)."
+    },
+    {
+      "promptId": "CC-16",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 rights-evidence object store s3://aivo-rights-evidence/cc-16/ not provisioned; cards carry planned content-addressed URIs with measured digests; retrieved bytes exist only in the discovery scratchpad (fetch-log.json evidenceStoreStatus)."
+    },
+    {
+      "promptId": "CC-16",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 raw-zone download gate (raw_zone_download_blockers) not wired until CC-23/24; recommended-acquisition-plan.json is NOT_APPROVED."
+    },
+    {
+      "promptId": "CC-16",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 eval-leads.json contains probe families/templates only; private holdouts to be authored by educators (EVALUATION_ONLY, out of Git)."
+    },
+    {
+      "promptId": "CC-16",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 Siyavula unbranded CC BY editions need a new evidence version (text-only, mark-stripped, image-excluded; Afrikaans CC-BY ePUB fingerprint check because its ETag/size equals the English CC-BY-ND file) plus Siyavula written confirmation (rights-holder succession after Siyavula Education closed in 2023)."
+    },
+    {
+      "promptId": "CC-16",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 uncarded sources (no usable bytes): Thunderbolt Kids (TLS name mismatch), KICD OER portal (expired certificate), KNEC (TLS chain), StoryWeaver (403), Lagos State MoE (http placeholder), WCED ePortal (403), mstworkbooks (404), NERDC National Language Policy and Assessment Manual (> 5 MB cap), NERDC LMIS (403) / e-Curriculum (500)."
+    },
+    {
+      "promptId": "CC-16",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 CC-11 schema gap: CC-BY-ND-3.0 not in the licence enum (recorded as custom-terms); trademark_restricted rule blocks every CC BY source with a trademark carve-out until a mark-stripped evidence version exists."
+    },
+    {
+      "promptId": "CC-16",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 CC-12 graph: proposed editions/authorities/languages in authority-graph-gaps.json await the graph owner."
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "Rights-evidence object store \u2014 BLOCKED_REAL_ENV: every card's evidenceObjectRef is a pending aivo-evidence://blocked-real-env/cc-17/<key> reference whose sha256 is the real digest of the retrieved bytes; operator must re-fetch, verify and store (retrieval-log.json runbook)"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "Qatar MoEHE (P0) \u2014 no card: www.edu.gov.qa and edu.gov.qa fail TLS chain verification through the proxy (curl exit 60, verification not disabled); retry from a permitted network and send authority-outreach/qa-moehe.md"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "Saudi ETEC / iEN / open-data (P0) \u2014 no card: upstream connection reset / proxy CONNECT 502 on both attempts; send sa-moe.md and sa-etec.md"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "KHDA Dubai \u2014 no card: TLS chain verification failure on web.khda.gov.ae"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "India state hosts \u2014 no card: Tamil Nadu DGE (TLS chain), TN Textbook Corp / Karnataka KSEAB+KTBS / AP BSE+SCERT / Telangana BSE+SCERT / Gujarat GCERT / NCERT ePathshala (connection reset or proxy 502), West Bengal WBBSE/WBCHSE (server requires legacy TLS renegotiation); Madhya Pradesh not attempted (outside the prompt's priority list)"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "CISCE \u2014 REJECTED: geo-block HTTP 403 plus robots Content-Signal ai-train=no (express reservation); only a written CISCE instrument can change this (in-cisce.md)"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "DepEd \u2014 every deped.gov.ph page HTTP 403 (WAF); MATATAG version identifiers on the card are labelled UNVERIFIED and no DepEd Order number is asserted; DepEd Commons proxy 502; RA 8293 \u00a7176.1 quoted from the lawphil.net mirror because the official gazette is behind a Cloudflare challenge"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "JavaScript-rendered terms (TAMM/ADEK, DIKSHA, Maharashtra board, Samagra/KITE, Qatar open-data terms) \u2014 HTTP 200 without legible operative text; recorded as rights-not-established"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "Oversized documents not fetched (5 MB cap): NCF-SE 2023 (47,030,865 bytes) and CBSE Secondary Part-1 2026-27 (22,529,690 bytes) \u2014 HEAD-measured; in-document notices unverified"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "Human decisions \u2014 all 44 cards have review {} and decisions []; two-person signed decisions need AIVO_TRAINING_RECEIPT_KEY_V<N> and authorised reviewers; no card is TRAINING_CANDIDATE so nothing can be granted on current evidence"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "Registry import \u2014 BLOCKED_REAL_ENV: POST /internal/model-program/source-cards/import needs a running model-serving-svc with a program.govern credential; graph sourceCardIds stay empty and coverage stays registered"
+    },
+    {
+      "promptId": "CC-17",
+      "status": "HOLD",
+      "blocker": "Validation-sample overage: NCERT Class 10 Mathematics prelims en+hi total 4.4 MB (above the ~1 MB-per-source guidance; fetched to record both editions' ISBN/notice; no further NCERT bytes fetched) \u2014 recorded honestly in verification.md"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 all 52 cards are HOLD_RIGHTS_UNCLEAR (35) or REJECTED (17) by automation; 0 TRAINING_CANDIDATE; every human-decision field pending (review {}, decisions [] on every card)"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "REJECTED by automation (revision 4, reviewer P1) \u2014 Sachsen-Anhalt Grundsatzband document de-st-bildungsserver-grundschule-grundsatzband-2026: the bildung-lsa.de per-medium licence record Nr. 21044 (url = this PDF, Urheber LISA) states CC BY-NC-ND 4.0 and the Bildungsserver Impressum forbids commercial use of documents without written consent; reference-only at most pending a separate grant waiving NC/ND (de-laender-generic.md); moved from acquisition-plan wave 2 to 'excluded'"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "HOLD (UNRETRIEVED) \u2014 France: eduscol.education.fr / education.gouv.fr / legifrance.gouv.fr HTTP 403 (Cloudflare); 8 FR cards carry 403 evidence with block-page snapshot digests declared non-reproducible placeholders; L\u00e9gifrance/JORF arr\u00eat\u00e9s are an uncarded gap row; BO references labelled 'PRIOR KNOWLEDGE \u2014 NOT verified by fetch'"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "HOLD (UNRETRIEVED) \u2014 Saarland and Th\u00fcringen portals HTTP 403 (landing + robots.txt); re-fetched once in revision 4: saarland.de block body varies per request (proof-of-work token + request id), Th\u00fcringen 239-byte body byte-identical; both cards' licence.name now state that the snapshot digest is a 403 block page, not licence text"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "HOLD (UNRETRIEVED) \u2014 three MEXT PDFs are uncarded gap rows (\u5c0f\u5b66\u6821 5,838,238 B and \u7279\u5225\u652f\u63f4\u5b66\u6821 \u5e7c\u5c0f\u4e2d 9,882,328 B over the 5 MB per-page cap, HEAD metadata only; \u7279\u5225\u652f\u63f4\u5b66\u6821 \u9ad8\u7b49\u90e8 2,620,078 B three bounded transfers timed out, partial bytes discarded, no digest); the two \u5c0f\u5b66\u6821 English derivative cards carry an explicitly unresolved provenance link until an operator fetch cards the ja-JP document"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 rights-evidence object store: 52 cards use aivo-evidence-pending://blocked-real-env/cc-18/<key> refs (schema requires an object; null not valid) with measured sha256; fetch-ledger.json (153 fetches) records evidence_object_ref: null, evidenceStoreStatus BLOCKED_REAL_ENV"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 Korea: NCIC/KICE/NIER robots Disallow: / for '*' (kr-moe 2022/2015 collection cards evidence the revision on the fetched NCIC home page \u2014 itself not byte-reproducible per the reviewer, not re-fetched by CC-18 \u2014 and therefore carry NCIC's robots posture \u2192 automation REJECTED for automated retrieval, rights question open via kr-moe outreach); \uace0\uc2dc numbers/dates and 2024-2027 phasing labelled PRIOR KNOWLEDGE; law.go.kr record JS-rendered; NCIC English translations not located"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 Japan: MEXT terms CC BY 4.0-compatible and commercial-permitted but silent on AI training, with trademark/logo and third-party carve-outs (custom-terms, modelTraining unclear on all 12 JP cards)"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 Germany: no Land is seeded; priority L\u00e4nder NW/BY/BW/NI stated with rationale; strongest lead is Bayern (ISB: Lehrplan texts not copyright-protected) carded as custom-terms (NOT public-domain), commercialUse permitted per the verbatim Originaltexte exemption, redistribution unclear, modelTraining unclear \u2014 the ISB KI clause (AI-assisted use only for non-commercial school/scientific purposes) is recorded as covering non-Lehrplan content with its reach to the Originaltexte unresolved (revision 4 wording; ISB outreach item 5) \u2014 pending ISB/counsel confirmation of \u00a7 5 and \u00a7 87a UrhG"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "REJECTED by automation (reference-only at most, outreach only) \u2014 KMK Bildungsstandards (7 cards: non-commercial/consent-only), NIER ERID (robots + non-commercial), NCIC (robots + KOGL Type 2), kr-moe 2022/2015 collections (NCIC robots posture), Bremen LIS (CC BY-NC-ND 4.0), Sachsen-Anhalt LISA wrapper (consent-only) AND Sachsen-Anhalt Grundsatzband document (CC BY-NC-ND 4.0, revision 4), Hessen (no-derivatives), IQSH (consent-only commercial), Bayern portal wrapper (non-commercial for non-Lehrplan content)"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "Statutory copyright-exclusion leads (JP Art. 13, KR Art. 7, DE \u00a7 5 UrhG, FR actes officiels) recorded in outreach packets for counsel only \u2014 not applied by automation; no card uses the public-domain identifier"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "Authority graph gaps: 18 publishers/institutes missing (incl. fr-dila; needs 'institute' authorityType) and 11 dated editions proposed \u2014 CC-12 follow-up"
+    },
+    {
+      "promptId": "CC-18",
+      "status": "HOLD",
+      "blocker": "RESOLVED (no longer a hold) \u2014 the working-tree CC-11 CLI import cycle from uncommitted CC-24 files does not reproduce any more (lazy exports in acquisition/__init__.py); CC-18 validated with the working-tree CLI 52/52 in both modes; the CC-18-CLI-IMPORT-CYCLE blocker snippet is withdrawn"
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "All 33 source cards await two-person human rights decisions (decisions: [] / review: {}); no card is suggested TRAINING_CANDIDATE (27 HOLD_RIGHTS_UNCLEAR, 6 REJECTED)."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "C\u00e2mara statute cards (br-camara-lei-9610-1998, br-camara-lei-13415-2017) are HOLD_RIGHTS_UNCLEAR on robots.unclear: Portal da C\u00e2mara terms cl. 22 (curbing automated systems that imitate people) is unconfirmed as to identified, rate-limited retrieval and the terms are undated/changeable; only a new evidence revision (legal determination or written C\u00e2mara confirmation) followed by two-person review can reach TRAINING_CANDIDATE."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "Evidence object store BLOCKED_REAL_ENV: evidenceObjectRef URIs are planned content-addressed references (blocked-real-env://aivo-rights-evidence/cc-19/<kind>/<sha256>) with real digests; objects must be uploaded and cards re-issued as a new evidence revision."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "Official hosts UNRETRIEVED through the proxy (portal.mec.gov.br/CNE resolutions, planalto.gov.br LDB + Lei 14.945/2024, www.sep.gob.mx, SEP media superior/DGB, conaliteg.sep.gob.mx, planyprogramasdestudio.sep.gob.mx, seduc.ce.gov.br, datos.gob.mx Libre Uso MX, MG curr\u00edculo, Dom\u00ednio P\u00fablico, BNCC portal HTML) \u2014 operator retrieval from a non-proxied network required."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "DOF cards: edition facts (DOF date, c\u00f3digo, entry into force) were read from bytes obtained through a robots-disallowed GET (discovery script had no robots gate) \u2014 discovery provenance only; must be re-evidenced through a permitted channel before any grant. DOF Acuerdo 12/10/17 not retrieved (> 5 MB cap; robots disallow)."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "SEP-hosted 'Plan de Estudio 2025' / 'Programas sint\u00e9ticos 2025' PDFs (33-71 MB each): edition status UNVERIFIED (no DOF acuerdo located); HEAD-only."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "BNCC EI/EF (2017) and EM (2018) edition effective dates and the 2022 Computa\u00e7\u00e3o complement are leads with UNVERIFIED dates (official acts unretrieved)."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "Dom Casmurro card: termsEffectiveFrom 1979-01-01 is COMPUTED (Lei 9.610 Art. 41 + death year 1908 on the retrieved page), labelled as such; reviewer confirmation needed. Wikisource author-page wrappers (CC BY-SA 4.0) confer nothing; per-work root cards required."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "Legal questions open: Lei 9.610 Art. 8 IV status of the BNCC text; LFDA Art. 14 VIII status of the Plan/Programas anexos and of the C\u00e1mara compilations' editorial apparatus; CC BY-SA attachment of Wikisource transcription layers; Project Gutenberg trademark handling; Wikimedia ToU effective date."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "Card-contract vocabulary gaps reported (not patched): CC-BY-ND-3.0 absent from licence.identifier (gov.br); no authority.kind for legislatures/gazettes; evidenceObjectRef and licence.snapshot mandatory even when UNRETRIEVED/BLOCKED_REAL_ENV."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "Authority-outreach packets are DRAFT \u2014 NOT SENT; a rights reviewer decides whether/how to send."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "recommended-acquisition-plan.json is NOT_APPROVED \u2014 requires CC-23 human approval; every fetch must consult robots.txt and pass raw_zone_download_blockers and be ledgered."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "Private evaluation holdouts: HOLD \u2014 require educator authoring; eval-leads.json carries families/templates only, no answers."
+    },
+    {
+      "promptId": "CC-19",
+      "status": "HOLD",
+      "blocker": "Cross-mission (CC-24, not CC-19): the shared working tree's CC-11 CLI fails with a circular ImportError from uncommitted CC-24 files; CC-19 validation was re-run from the committed HEAD 407f9fb0 export. The certifier must use that recipe (or a clean checkout) until CC-24 breaks the cycle."
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD: every card carries decisions: [] / review: {} \u2014 two-person human decisions pending for all 109 cards (21 TRAINING_CANDIDATE suggestions, 61 HOLD_RIGHTS_UNCLEAR, 27 REJECTED)"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD: PD-class termsEffectiveFrom semantics \u2014 the 7 PG cards carry the evidenced bibrec Release Date (CC-13 convention); CC-11 must bless the convention or make the field optional for identifier public-domain, otherwise the 4 PG TRAINING_CANDIDATE cards fall to HOLD via terms.no_effective_from"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD: PG #21148 is a Sound (audiobook) edition with no text asset (never a text source); #7500 has an uncarded text duplicate (#7511); #18244 translator unnamed; PD status outside the USA per work"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD: Wikijunior shelves en/de/fr typed personalData possible \u2014 72 member books enumerated and pinned, 11 person-naming books listed for exclusion by id; per-book text review / PII scan and per-book cards required before any shelf enters a wave"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD: Common Pile \u2014 no origin-level deletion/opt-out route evidenced for any family; aggregator report route and Hugging Face ToS removal route only; documented removal protocol is an outreach ask; origin re-verification is the rights basis for the 4 wave-3 strata"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: rights-evidence object store \u2014 evidence_object_ref null on every card and fetch record; planned blocked-real-env:// URIs with real sha256 digests"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV / HOLD: 16 pages on 10 hosts unretrievable through the proxy (403; OpenLearn, StoryWeaver, Vikidia re-attempted 2026-09-02 and still 403) and 5 JavaScript-shell terms pages; the three 403-body licence snapshots are labelled as such on their cards"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD: legal review of CC BY-SA share-alike/attribution propagation to dataset cards, model cards, weights and outputs before any Wikimedia/Klexikon/Serlo/StackExchange grant; Wikisource mixed origin (per-work PD text + CC BY-SA contributor layer)"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD (by design): dump-pinned stratum/collection/book cards (pinned to the completed-dump manifests) must be re-issued with the downloaded pages-articles.xml.bz2 sha256, and the manifest re-fetched and compared, before any decision; PG item cards must be re-issued if the harvested pg<id>.txt sha256 differs from the card"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD: register remediation outside the CC-20 write area \u2014 acquire_licensed_corpus.py uses a robots-disallowed api.php route and emits no card binding for the 14 simple-wikipedia-* and 21 gutenberg-* records"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD: recommended-acquisition-plan.json is NOT_APPROVED \u2014 requires CC-23 human approval; every fetch must pass raw_zone_download_blockers (CC-24 wiring)"
+    },
+    {
+      "promptId": "CC-20",
+      "status": "HOLD",
+      "blocker": "HOLD: Siyavula branded-edition ND status, OGL-Canada/EU reuse coverage of model training, Natural Instructions per-task instance licences \u2014 open legal facts recorded, not inferred"
+    },
+    {
+      "promptId": "CC-21",
+      "status": "HOLD",
+      "blocker": "All 20 source cards await two-person human decisions (decisions: [], review: {}); nothing may enter the raw zone before then."
+    },
+    {
+      "promptId": "CC-21",
+      "status": "HOLD",
+      "blocker": "Rights-evidence object store BLOCKED_REAL_ENV: evidenceObjectRef URIs are planned content-addressed refs (blocked-real-env://aivo-rights-evidence/cc-21/<kind>/<sha256>) with measured digests; operator must upload/re-fetch and re-issue cards as a new evidence revision."
+    },
+    {
+      "promptId": "CC-21",
+      "status": "HOLD",
+      "blocker": "AIVO-owned extracts (SRC-050/SRC-051) HOLD on KT_POLICY_DATA_CONTRACT.md \u00a710 F1\u2013F8: no propensity column, session-level outcome join, unpinned policy_version fallback, raw 'barriers' count in ALLOWED_FEATURES, no KT extractor/PII profile/proxy auditor, no purpose grant or DPA/consent-purpose rollout (dpa_acceptances district-keyed), no production volume counts (BLOCKED_REAL_ENV)."
+    },
+    {
+      "promptId": "CC-21",
+      "status": "HOLD",
+      "blocker": "Unretrieved/unreadable terms recorded honestly: github.com (403 session policy), www.open.ac.uk terms (403), www.assistmentstestbed.org (connection reset), dataverse.harvard.edu HTML (202 empty; native API used), eedi.com project/terms (404), Kaggle pages (JS shells; robots 404), CodaLab rules (login), DataShop per-dataset metadata (JS/login)."
+    },
+    {
+      "promptId": "CC-21",
+      "status": "HOLD",
+      "blocker": "OULAD (only rights-clear set, CC BY 4.0) is HOLD on privacy review (gender/region/imd_band/age_band/disability quasi-identifiers; adult higher education; no opt-out) and on confirming the current download URL (legacy endpoint 301s to the home page); usable only as methods evidence, never K-12 validation."
+    },
+    {
+      "promptId": "CC-21",
+      "status": "HOLD",
+      "blocker": "Legal questions: WPI IRB terms vs commercial research use; OU CC BY 4.0 scope for commercial ML and minors in the 0-35 band; XES3G5M MIT-vs-data ambiguity; consent basis for minors on every external set."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 evaluation object store: no aivo-evaluation-registry-rw/ro credentials or bucket exist; infra/k8s/model-serving/object-storage-policy.json (CC-03 owner) must gain the six evaluation/\u2026 object classes and the two evaluation principals (ml/evals/registry/stores.json is the source of truth)."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 fingerprint key: no AIVO_EVALUATION_FINGERPRINT_KEY_V<N> is provisioned; tests and evidence use synthetic keys (values never recorded). Every DB hash row now names its key id (0253 CHECK); rotate by version and re-fingerprint."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 public benchmark acquisition: nothing downloaded (no bulk download permitted). After a signed EVALUATION_ONLY decision, acquire under the evaluation principal and run `python ml/scripts/eval_registry.py fingerprint --items <store path> --out <index.json> --source-family <benchmarkId> [--embedding-hook <module>:<callable> --vectors-store <evaluation store root> --index-id <benchmarkId>]`; set fingerprintIndexDigest/fingerprintKeyId/admissionState \u2014 from then on training releases must pass the index or are refused."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 suite record signing: no AIVO_EVALUATION_SUITE_KEY_V<N>; both committed records carry signature null / signingStatus unsigned:BLOCKED_REAL_ENV."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 model-serving-svc read route GET /model-program/evaluation-registry is not served (outside CC-22's area); the console renders EVALUATION_REGISTRY_ENDPOINT_NOT_SERVED honestly."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 real multilingual embedding encoder: the shipped hook is the lexical fallback and every report now says so in the readiness vocabulary (embeddingGateReadiness HOLD when it is the hook that ran; NOT_APPLICABLE when no gate ran; PASS only with a non-fallback encoder on every index); semantic paraphrase of name-free/number-poor items and cross-script translation of caseless-script items with fewer than four numbers stay uncaught until a real encoder is plugged in (knownLimits)."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 remaining tokenisation / signal limits, recorded not hidden (knownLimits): template signals not applicable outside English; names recognised only in cased scripts; a Korean WORD answer glued to a particle not recognised; Cyrillic/Greek homoglyph substitution not folded; an item fragmented into chunks shorter than 13 words cannot anchor the corpus-level ngram_corpus signal (2-way splits of items \u2265 ~26 words with both chunks \u2265 13 words ARE caught)."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 registered-index screen is NOT_APPLICABLE today because the committed registry registers no fingerprint index (0 admitted benchmarks, 0 released holdout sets); it becomes a hard refusal for training-purpose releases the moment the first index is registered \u2014 CC-27/CC-28 training-release callers must pass evaluation_index then."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 scorecard-binding criterion: bind_scorecard / verify-scorecard / registry_binding_blockers are proven, but no production path produces a bound scorecard (CC-04 campaign script and model-serving-svc SCORECARD_REGISTRY_BINDING_REQUIRED are outside CC-22's area); the committed revision-2 scorecard is refused, not back-filled."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 benchmark rights decisions: all 37 cards await a signed human decision (recommended: 17 EVALUATION_ONLY, 19 HOLD_RIGHTS_UNCLEAR, 1 REJECTED \u2014 RACE); DROP (HTTP 403) and WildJailbreak (gated 401) uncarded; wiring of evaluation_only_source_blockers into CC-11's decision_blockers requested from the CC-11 owner."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 private AIVO holdouts: none exist (SPEC aivo-private-holdouts/1.0.0: 304 cells, 2,032 minimum items, 10 languages, every SPEC language authorable through HoldoutStore); requires educator / special-education authors, distinct reviewers and an evaluation-release-approver."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "NOTE \u2014 migration 0253 was amended in place (pre-merge, journaled, applied to no long-lived environment); throwaway DBs that applied the old file must be re-created; if the orchestrator prefers a follow-up migration a number >= 0258 must be assigned (CC-22 owns only 0253)."
+    },
+    {
+      "promptId": "CC-22",
+      "status": "HOLD",
+      "blocker": "NOTE \u2014 apps/platform-admin tsc not re-run this pass (no console file changed); ml/src/aivo_ml/evals/aivo_ali.py 'would reformat' finding is CC-04's untouched file."
+    },
+    {
+      "promptId": "CC-24",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 no real acquisition has run: CC-23 has not emitted a signed plan and no real card is decided in a registry; every proof is on synthetic loopback fixtures."
+    },
+    {
+      "promptId": "CC-24",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 the pre-registry ungoverned fetch (Gutenberg / Simple English Wikipedia) still exists as `acquire_licensed_corpus.py legacy`, gated behind AIVO_ACQUISITION_ALLOW_LEGACY_UNGOVERNED=1; it remains the documented exemption in CC-11's test_planted_defect_every_corpus_fetcher_consults_the_raw_zone_gate (ml/tests/test_source_cards.py, outside this write set) until the eight licensed-corpus sources are carded and the subcommand is removed."
+    },
+    {
+      "promptId": "CC-24",
+      "status": "HOLD",
+      "blocker": "HOLD (orchestrator) \u2014 migration 0255 is not journaled: packages/db/drizzle/meta/_journal.json lists 0254 then 0256 and skips 0255, so schema-migration-parity fails on exactly the six CC-24 tables; the entry to insert (and its proof on a scratch copy) is in orchestratorActions / evidence/cc-24/journal-entry-proof.log. register-run scripts can only be applied to a database carrying 0255 (the proof script applies the file itself when the journal lacks it)."
+    },
+    {
+      "promptId": "CC-24",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 authoritative encrypted landing zone (`--landing s3`): needs AIVO_RAW_ZONE_BUCKET, AIVO_RAW_ZONE_KMS_KEY_ID, AIVO_RAW_ZONE_ACCESS_KEY, AIVO_RAW_ZONE_SECRET_KEY (+ optional AIVO_RAW_ZONE_ENDPOINT/REGION) and a bucket with versioning Enabled, Object Lock Enabled and default aws:kms encryption; the local store is a test double that honestly reports encryptionAtRest=none, is accepted only in recorded fixture mode, and fixture mode is refused in production-like environments. The streamed put_object(Body=<handle>) write and the read-back of a resumed API page (store.get) are proven against a fake client only. Operator: `python ml/scripts/acquire_licensed_corpus.py plan --plan PLAN.json --plan-digest sha256:<hex> --registry registry.json --landing s3 --out RUN_DIR`."
+    },
+    {
+      "promptId": "CC-24",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 production signing key AIVO_TRAINING_RECEIPT_KEY_V<N>; all signatures here used a test key inside the test process."
+    },
+    {
+      "promptId": "CC-24",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 registry database: `register-run` renders RUN_DIR/register-run.sql; applying it needs the registry PostgreSQL with 0255 journaled and applied (DATABASE_URL on the operator workstation). Proven here on a throwaway local database only (register-run-proof.sh: RESULT PASS)."
+    },
+    {
+      "promptId": "CC-24",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV (CI posture) \u2014 ed25519 upstream-signature verification needs `cryptography`; importable in this image (verified for real) but not in ml/requirements-dev.txt, where the tests prove the unavailable-verifier-is-a-blocker posture instead. The pinned-TLS test mints its certificate with the `openssl` CLI (present on ubuntu-latest) or `cryptography`, and fails loudly \u2014 never skips \u2014 when neither exists. No dependency was added."
+    },
+    {
+      "promptId": "CC-25",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 no approved raw zone exists: nothing real has been normalized. CC-24's downloader must emit the snapshot manifest defined in NORMALIZATION_RUNBOOK.md \u00a71 (per object: objectKey, path, sha256, mediaType, sourceCardId, sourceCardVersion, authorityId, authorityVersion, optional declaredLanguage/kindHint/parserHints/structurallyImportant; plus acquisitionPlanDigest/acquisitionReceiptDigest). Operator command once it exists: `AIVO_TRAINING_RECEIPT_KEY_V1=\u2026 python ml/scripts/normalize_snapshot.py run --snapshot-root <raw-zone> --manifest <snapshot.json> --registry <registry.json from ml/scripts/source_cards.py export or migration 0250> --out <derived-zone>`"
+    },
+    {
+      "promptId": "CC-25",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 CC-28 consumption: release_dataset() must read training/units.jsonl of a `completed` derived version only, carry objects[].excludedSourceIds into SourceRights.excluded_source_ids, and bind the run-receipt digest; reference/graph outputs feed CC-12/CC-26, never a training manifest."
+    },
+    {
+      "promptId": "CC-25",
+      "status": "PASS",
+      "blocker": "HOLD \u2014 OCR: the hook interface (OcrHookRecord: detector/detectorVersion/confidence/disposition/structurallyImportant/reason) is implemented and image-only pages go to the review queue with detector `none`; no OCR engine ships (out of scope, no fake engine)."
+    },
+    {
+      "promptId": "CC-25",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV \u2014 production signing key AIVO_TRAINING_RECEIPT_KEY_V<N>: the sample run in evidence/cc-25/sample-run is signed with the test key from ml/tests/fixtures/normalize/testkit.py."
+    },
+    {
+      "promptId": "CC-25",
+      "status": "PASS",
+      "blocker": "BLOCKED_REAL_ENV \u2014 derived-zone object store: derived versions are content-addressed directories today."
+    },
+    {
+      "promptId": "CC-25",
+      "status": "PASS",
+      "blocker": "Orchestrator action outside this write set: `pypdf==6.16.2` in ml/requirements-dev.txt (see orchestratorActions); until applied, CI's ml-validate job fails the e2e acceptance tests loudly (never skips) and skips only the 4 PDF-specific parser cases with a visible reason."
+    },
+    {
+      "promptId": "CC-25",
+      "status": "PASS",
+      "blocker": "Outside this mission (reported, not touched): 2 `ruff check ml` findings in ml/src/aivo_ml/evals/fingerprints.py:148 (RUF001, CC-22's file); uncommitted edits to ml/src/aivo_ml/corpus/{contamination,release_gates}.py in the shared tree belong to other missions and contain no normalize references."
+    },
+    {
+      "promptId": "CC-26",
+      "status": "HOLD",
+      "blocker": "HOLD (overall reason) \u2014 reviewer seat: identity-svc / @aivo/security issue no `curriculum_expert` role; the review route requires exactly that role on a user JWT, so no crosswalk can be reviewed or approved through the API \u2014 and therefore no learner-facing mapping can exist in production \u2014 until the seat exists (candidate generation works). All four acceptance criteria are proven at code level."
+    },
+    {
+      "promptId": "CC-26",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 embedding model: APPROVED_EMBEDDING_MODELS is empty; the hook is defined and disabled (any provider raises EmbeddingModelNotApprovedError; GET /crosswalks/embedding-hook reports enabled=false). Approving a model is a curriculum-expert + rights decision."
+    },
+    {
+      "promptId": "CC-26",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 CC-12 pin write-back: impact analyses enumerate affected authority pins / content packs (pinsMutated: false, downstreamPinOwner) and never mutate them; a needsRepin / invalidatedAt signal is a CC-12-owned interface (orchestratorActions)."
+    },
+    {
+      "promptId": "CC-26",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 coverage wiring: crosswalked_count_provider is implemented and tested against authority_coverage but routes/jurisdictions.py (CC-12 file) still uses the zero default; snippet in orchestratorActions."
+    },
+    {
+      "promptId": "CC-26",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 console: no platform-admin BFF route to the crosswalk endpoints; no review-queue console added (no fixtures shipped)."
+    },
+    {
+      "promptId": "CC-26",
+      "status": "HOLD",
+      "blocker": "CLEARED (verified at HEAD debeb0e this round): the 0254 journal entry and CC-09's schema-generator change are already committed; the shared registry files carry the CC-26 lines with no working-tree diff."
+    },
+    {
+      "promptId": "CC-26",
+      "status": "HOLD",
+      "blocker": "NOTE \u2014 Postgres driver path EXECUTED against real throwaway databases (642/0 full suite with DSN; 79/79 focused; 39-step migration cycle) using psycopg 3.3.5 installed into the session scratchpad only (pip --target; shared toolchain untouched). Without psycopg the driver test skips with an explicit reason; wherever CURRICULUM_DATABASE_URL / AIVO_TEST_PG_ADMIN_URL / AIVO_REQUIRE_POSTGRES_TESTS declares Postgres available it FAILS instead. No BLOCKED_REAL_ENV items."
+    },
+    {
+      "promptId": "CC-27",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 owner attestation: no signed human attestation row exists; rights basis is awaiting_human_attestation (non-waivable release blocker). Operator: cd ml && AIVO_TRAINING_RECEIPT_KEY_V1=<key> PYTHONPATH=src python3 scripts/build_sft_corpus.py attest --attested-by \"<name, role>\" --statement \"\u2026\""
+    },
+    {
+      "promptId": "CC-27",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 educator review: 1,874 verified items pending; 0 approved; manifest built-pending-review. Operator: scripts/review_queue.py sft-list, then sft-approve --example-id <id> \u2026 (named ids only, \u226425 per invocation) / sft-reject (may use --all-pending) with AIVO_TRAINING_RECEIPT_KEY_V<N>, then build_sft_corpus.py build"
+    },
+    {
+      "promptId": "CC-27",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 curricula gb-eng-dfe:nc-2014 (en-GB), ng-nerdc:unspecified (en-NG), ae-moe:unspecified (en-AE, ar-AE): 0 items \u2014 no crosswalked skill ids (CC-26) and no Arabic authored seeds; generating against CCSS/AIVO-coded catalogue skills would fabricate curriculum grounding"
+    },
+    {
+      "promptId": "CC-27",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 25 authoring-gap cells (9 deterministic_verification cells in verifiable domains with no verifiable scenario: spark k-2/3-5/6-8, pixel k-2/3-5/9-12, forge 3-5/6-8/9-12; 16 worked_example_fading cells with no scenario whose task and worked result both vary) \u2014 need authored seed scenarios; coverage:HOLD is a waivable blocker only with a named, reasoned waiver"
+    },
+    {
+      "promptId": "CC-27",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 pedagogical quality of template text is generic by design; educator/SME review is the quality gate and is not claimed; the 100 authored misconception entries and 125 distractor bindings are seed content awaiting the same SME review"
+    },
+    {
+      "promptId": "CC-27",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 teacher-model generation: no governed TeacherClient / credentials in this repository; path fails closed (pins, terms/legal basis, moderation, seed digests, CC-22 firewall); teacher output on deterministic shells is now recomputed by the same verifier; see SFT_CORPUS_RUNBOOK.md \u00a76 and evidence/cc-27/teacher-path.json"
+    },
+    {
+      "promptId": "CC-27",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 private evaluation content (acceptance criterion 4, second half): the n-gram scan ran against the 12-document FIXTURE only (manifest.reports.contamination.evalItemsSource.scope = fixture) and the CC-22 firewall pass did NOT run (firewallStatus = BLOCKED_REAL_ENV, blocker contamination-firewall:BLOCKED_REAL_ENV:no-fingerprint-index, never waivable). The mechanism is proven on every content surface with a fixture index (tests + the keyed-index CLI build). Operator: cd ml && AIVO_EVALUATION_FINGERPRINT_KEY_V<N>=<key> PYTHONPATH=src python3 scripts/build_sft_corpus.py build --fingerprint-index <CC-22 FingerprintIndex export>"
+    },
+    {
+      "promptId": "CC-27",
+      "status": "HOLD",
+      "blocker": "Shared-tree note \u2014 commit 85067c5 snapshotted this pass mid-edit (modules committed, tests/build-script hunk/runbook/evidence not); the orchestrator must commit the 15 remaining files together (see orchestratorActions)"
+    },
+    {
+      "promptId": "CC-28",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 no real dataset released: no approved, production-scale, licence-cleared corpus exists (truth file realCorpusAvailability: HOLD); the machinery is proven on a synthetic 6-record-per-family fixture only"
+    },
+    {
+      "promptId": "CC-28",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 authoritative object store: `release_dataset.py release --store <non-local spec>` needs the per-store credentials named in evidence/cc-28/family-registry.json (AIVO_TRAINING_/RETRIEVAL_/INTERACTION_/EVALUATION_OBJECT_STORE_ACCESS_KEY+SECRET_KEY) and the RunPod object-store endpoint; run from the operator workstation that holds them (a production release is wall-clock: never set AIVO_RELEASE_CLOCK_OVERRIDE there)"
+    },
+    {
+      "promptId": "CC-28",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 deployed model-serving-svc registry: `seed_canonical_stores.py \u2026 --canonical model-serving` needs AIVO_MODEL_SERVING_URL, AIVO_MODEL_SERVING_SERVICE_TOKEN, AIVO_RELEASE_ACTOR_ID and migration 0256 journaled+applied (proven here only against local throwaway DBs through the same routes); AIVO_DATASET_RELEASE_ALLOW_CLOCK_OVERRIDE stays unset in production"
+    },
+    {
+      "promptId": "CC-28",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 signing/verification key AIVO_TRAINING_RECEIPT_KEY_V<N>: without it `release`, `approve` and `seed` (even against the local ledger) refuse, and the service answers 503; tests and the CLI proof used a synthetic key set only in their own environment. Approvals are signed with this SHARED key (documented limitation; per-approver key versions are a follow-up)"
+    },
+    {
+      "promptId": "CC-28",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 registered-benchmark half of the contamination gate needs AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (CC-22); without it the gate is not_run and blocks (proven)"
+    },
+    {
+      "promptId": "CC-28",
+      "status": "HOLD",
+      "blocker": "Orchestrator \u2014 journal 0256 (_journal.json idx 254) and wire the CI/ledger/truth snippets in orchestratorActions"
+    },
+    {
+      "promptId": "CC-28",
+      "status": "HOLD",
+      "blocker": "CC-22 owner \u2014 add the interaction_research store identity to STORE_KINDS/STORE_IDENTITIES (recommendation)"
+    }
+  ]
+}
