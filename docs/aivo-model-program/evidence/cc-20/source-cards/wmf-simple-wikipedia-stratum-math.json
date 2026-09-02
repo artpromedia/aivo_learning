@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wmf-simple-wikipedia-stratum-math",
+  "version": "simplewiki-dump-20260901",
+  "level": "document",
+  "title": "Simple English Wikipedia — 'math' register stratum (sourceKey simple-wikipedia-math; 15 articles: Mathematics; Addition; Subtraction; Multiplication; Division (mathematics); Fraction (mathematics); Decimal; Geometry; Algebra; Triangle; Circle; Measurement; Number; Percentage; Graph (mathematics)); dump 20260901 pinned via sha1sums.txt (retrieval evidence); per-article revisions recorded at extraction; api.php route robots-disallowed; CC BY-SA 4.0 text, media excluded",
+  "authority": {
+    "name": "Wikimedia Foundation projects (community-authored)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Individual Wikimedia contributors (text dual-licensed CC BY-SA 4.0 / GFDL per Terms of Use §7); media rights holders vary",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://simple.wikipedia.org/wiki/Main_Page",
+  "assetUrl": "https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-pages-articles.xml.bz2",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:15:53Z",
+    "httpStatus": 200,
+    "finalUrl": "https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-sha1sums.txt",
+    "contentSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+      "sha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d"
+    },
+    "contentLength": 2560,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"6a973d70-a00\"",
+    "lastModified": "Tue, 01 Sep 2026 21:02:40 GMT"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAtUtc": "2026-09-01T23:09:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://dumps.wikimedia.org/robots.txt",
+      "note": "robots.txt HTTP 404 (RETRIEVED_NON_OK); robots.txt has no rule groups (empty or non-robots body); dumps.wikimedia.org has no robots.txt (HTTP 404); dumps are the sanctioned bulk route per legal.html. Project robots.txt disallows /w/ (incl. /w/api.php and /w/index.php) for User-agent * except listed Allow paths, so page-API extraction as in ml/scripts/acquire_licensed_corpus.py (api.php?action=query&prop=extracts) is NOT a sanctioned route; /wiki/ pages are allowed; the Wikimedia User-Agent policy requires a descriptive UA; sanctioned asset for the 'math' stratum (15 enumerated articles): https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-pages-articles.xml.bz2 (356,186,307 bytes per HEAD Content-Length at 2026-09-02T00:16:06Z, Last-Modified Tue, 01 Sep 2026 20:27:10 GMT; sha1 1bdd97642b5f511def336cce8afd34996db52d49 per simplewiki-20260901-sha1sums.txt, whose sha256 is the dated-manifest evidence on this card); this card MUST be re-issued with the downloaded dump file's sha256 as retrievalEvidence.contentSha256 (new evidence revision) before any decision is recorded; per-page revision ids are recorded at extraction"
+    },
+    "name": "CC BY-SA 4.0 (Wikimedia Terms of Use §7; dual GFDL)",
+    "termsEffectiveFrom": "2023-06-07",
+    "attributionText": "Text from Simple English Wikipedia contributors, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); contributor history at the page URL; share-alike applies to adaptations."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Embedded media (File: namespace, images, audio) carry their own licences — dumps.wikimedia.org/legal.html: 'many images are NOT released under this license'; text-only slices exclude every media file by id (only caption text remains)",
+      "status": "excluded",
+      "scope": "all embedded media / File: namespace"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "wmf-simple-wikipedia-register-strata",
+  "parentVersion": "simplewiki-dump-20260901"
+}

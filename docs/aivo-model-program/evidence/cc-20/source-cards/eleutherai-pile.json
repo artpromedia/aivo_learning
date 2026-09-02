@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "eleutherai-pile",
+  "version": "readme-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — The Pile (EleutherAI/pile): 800 GB mixture; HF card 'license: other' with per-subset licences (incl. copyrighted book and web subsets); the project page presents the Pile as a BENCHMARK (test-set BPB leaderboard) — contamination and copyright both block",
+  "authority": {
+    "name": "Hugging Face Hub dataset maintainers (eleutherai)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Web page authors/publishers (unknown per item); wrapper licensor holds database rights only",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://huggingface.co/datasets/EleutherAI/pile",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:10Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/EleutherAI/pile/raw/main/README.md",
+    "contentSha256": "c2bcc1690aa3462a54f78a352bc408ced9c282de428db8db2e8dccdb8c4df938",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/c2bcc1690aa3462a54f78a352bc408ced9c282de428db8db2e8dccdb8c4df938",
+      "sha256": "c2bcc1690aa3462a54f78a352bc408ced9c282de428db8db2e8dccdb8c4df938"
+    },
+    "contentLength": 14225,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"21967fd36f8476e9eb39da76651bdf69a776e85a\""
+  },
+  "licence": {
+    "identifier": "unknown",
+    "url": "https://huggingface.co/datasets/EleutherAI/pile/raw/main/README.md",
+    "snapshot": {
+      "sha256": "c2bcc1690aa3462a54f78a352bc408ced9c282de428db8db2e8dccdb8c4df938",
+      "retrievedAtUtc": "2026-09-01T23:09:10Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/c2bcc1690aa3462a54f78a352bc408ced9c282de428db8db2e8dccdb8c4df938",
+        "sha256": "c2bcc1690aa3462a54f78a352bc408ced9c282de428db8db2e8dccdb8c4df938"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/robots.txt",
+      "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved"
+    },
+    "name": "'license: other' (per-subset licences; copyrighted subsets)"
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "present",
+    "note": "web-scraped text: names, contact details, forum posts; FineWeb pipeline anonymises only e-mail and public IP addresses"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Copyrighted subsets (books, web, e-mail) and benchmark test splits",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "privacy.child_data_possible",
+      "privacy.personal_data_present",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

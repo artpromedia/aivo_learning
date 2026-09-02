@@ -1,0 +1,94 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "global-digital-library",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Global Digital Library (digitallibrary.io; Norad-supported) — early-grade reading books and math resources in many languages; licence page: 'The primary licenses for content on the GDL are CC BY and CC BY-SA' and 'All content will be marked with the correct license, authors and illustrators' — per-item licence split (CC BY vs CC BY-SA) required; robots.txt has no rule groups",
+  "authority": {
+    "name": "Global Digital Library (Norad / Global Book Alliance)",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Book authors/illustrators/publishers per item (CC BY or CC BY-SA); GDL as aggregator",
+  "jurisdictionPath": [
+    "GLOBAL"
+  ],
+  "language": "en",
+  "additionalLanguages": [
+    "sw",
+    "am",
+    "ne",
+    "bn",
+    "ar",
+    "fr",
+    "es",
+    "pt"
+  ],
+  "sourceUrl": "https://digitallibrary.io/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:58Z",
+    "httpStatus": 200,
+    "finalUrl": "https://digitallibrary.io/about/license/",
+    "contentSha256": "93fc59c4fa14e9e8dfc9b9da14d4dc53f7a23d27edbaf88f7f202c376d6507e5",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/93fc59c4fa14e9e8dfc9b9da14d4dc53f7a23d27edbaf88f7f202c376d6507e5",
+      "sha256": "93fc59c4fa14e9e8dfc9b9da14d4dc53f7a23d27edbaf88f7f202c376d6507e5"
+    },
+    "contentLength": 109422,
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "retrievedAtUtc": "2026-09-01T23:09:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+        "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://digitallibrary.io/robots.txt",
+      "snapshotSha256": "b4e6c80d272dac796e6937be2d076cf993aa52fa9df2274f4ea0085efcde75f9",
+      "note": "robots.txt has no rule groups (empty or non-robots body); digitallibrary.io robots.txt retrieved with no rule groups; a developer API is advertised (about/developer)"
+    },
+    "name": "CC BY and CC BY-SA per item (GDL licence page); collection card records the mixed posture",
+    "attributionText": "<title>, <author>, illustrated by <illustrator>, via the Global Digital Library, licence per item (CC BY / CC BY-SA)."
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "children's books; author names"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "CC BY-SA items carry share-alike; illustrations are separate works; per-item licence must be read from the item record via the API",
+      "status": "unresolved",
+      "scope": "per item"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

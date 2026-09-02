@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wmf-fr-wikibooks-wikijunior",
+  "version": "revision-696272",
+  "level": "document",
+  "title": "French Wikibooks (fr.wikibooks.org) book shelf 'Wikijunior' (Wikijunior — children's non-fiction books, K-6 fit; per-book review pending) — landing page pinned at revision 696272 (wgCurRevisionId in the retrieved page); footer licence sentence retrieved verbatim; sub-pages extracted from the 20260901 dump and pinned per page at acquisition; ROOT document card per TRAINING_SOURCE_CARD.md §3; CC BY-SA 4.0 text; media excluded",
+  "authority": {
+    "name": "Wikimedia Foundation projects (community-authored)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Individual Wikimedia contributors (text dual-licensed CC BY-SA 4.0 / GFDL per Terms of Use §7); media rights holders vary",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "fr",
+  "sourceUrl": "https://fr.wikibooks.org/wiki/Accueil",
+  "assetUrl": "https://fr.wikibooks.org/wiki/Wikijunior",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:16:03Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fr.wikibooks.org/wiki/Wikijunior",
+    "contentSha256": "57944007b37d2d7ae1910c05532a933c3542d69ccd390d92bb492834a5b72c4b",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/57944007b37d2d7ae1910c05532a933c3542d69ccd390d92bb492834a5b72c4b",
+      "sha256": "57944007b37d2d7ae1910c05532a933c3542d69ccd390d92bb492834a5b72c4b"
+    },
+    "contentLength": 70721,
+    "mediaType": "text/html; charset=UTF-8",
+    "lastModified": "Tue, 18 Aug 2026 15:52:43 GMT"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAtUtc": "2026-09-01T23:09:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fr.wikibooks.org/robots.txt",
+      "snapshotSha256": "1f64a0364dfd59f46b077c60fbe100326c1deae9afea741045a21cb1a11fd0e5",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; landing page fetched via the allowed /wiki/ path; bulk acquisition via the dump; sanctioned asset for book shelf 'Wikijunior' (sub-pages of the landing page only): https://dumps.wikimedia.org/frwikibooks/20260901/frwikibooks-20260901-pages-articles.xml.bz2 (40,594,470 bytes per HEAD Content-Length at 2026-09-02T00:16:09Z, Last-Modified Tue, 01 Sep 2026 18:35:13 GMT; sha1 493bf3a6454f9bae0355ad11d9313c090dc877bf per frwikibooks-20260901-sha1sums.txt, whose sha256 is the dated-manifest evidence on this card); this card MUST be re-issued with the downloaded dump file's sha256 as retrievalEvidence.contentSha256 (new evidence revision) before any decision is recorded; per-page revision ids are recorded at extraction"
+    },
+    "name": "CC BY-SA 4.0 (page footer: Les textes sont disponibles sous licence Creative Commons attribution partage à l’identique; Terms of Use §7)",
+    "termsEffectiveFrom": "2023-06-07",
+    "attributionText": "Text from French Wikibooks (fr.wikibooks.org) contributors, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); contributor history at the page URL; share-alike applies to adaptations."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Embedded media (File: namespace, images, audio) carry their own licences — dumps.wikimedia.org/legal.html: 'many images are NOT released under this license'; text-only slices exclude every media file by id (only caption text remains)",
+      "status": "excluded",
+      "scope": "all embedded media / File: namespace"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

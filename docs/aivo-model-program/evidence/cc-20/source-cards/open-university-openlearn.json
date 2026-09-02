@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "open-university-openlearn",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — OpenLearn (The Open University, open.edu/openlearn): every page requested (/openlearn/, about-openlearn, FAQ, robots.txt) answered HTTP 403 (Cloudflare) — licence statement UNRETRIEVED; prior knowledge (CC BY-NC-SA 4.0, higher-education/adult courses) is NOT evidence; stays blocked",
+  "authority": {
+    "name": "The Open University",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "The Open University (licence UNVERIFIED in this fetch)",
+  "jurisdictionPath": [
+    "GB"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.open.edu/openlearn/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:07Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.open.edu/openlearn/",
+    "contentSha256": "2ab82398056c8aa1b181b374d3d0127d7a31b201ad2dcb9bbee004d2e3e68d44",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2ab82398056c8aa1b181b374d3d0127d7a31b201ad2dcb9bbee004d2e3e68d44",
+      "sha256": "2ab82398056c8aa1b181b374d3d0127d7a31b201ad2dcb9bbee004d2e3e68d44"
+    },
+    "contentLength": 5497,
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "url": "https://www.open.edu/openlearn/",
+    "snapshot": {
+      "sha256": "2ab82398056c8aa1b181b374d3d0127d7a31b201ad2dcb9bbee004d2e3e68d44",
+      "retrievedAtUtc": "2026-09-01T23:09:07Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/2ab82398056c8aa1b181b374d3d0127d7a31b201ad2dcb9bbee004d2e3e68d44",
+        "sha256": "2ab82398056c8aa1b181b374d3d0127d7a31b201ad2dcb9bbee004d2e3e68d44"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.open.edu/robots.txt",
+      "note": "robots.txt HTTP 403 (RETRIEVED_NON_OK); robots.txt has no rule groups (empty or non-robots body); robots.txt itself answered 403"
+    },
+    "name": "NO LICENCE TEXT ON FILE — snapshot.sha256 is the digest of the HTTP 403 (Cloudflare) body returned for https://www.open.edu/openlearn/, the URL actually fetched; the licence/FAQ pages were also 403 (see fetch-log)"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

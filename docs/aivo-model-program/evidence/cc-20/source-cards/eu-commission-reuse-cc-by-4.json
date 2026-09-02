@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "eu-commission-reuse-cc-by-4",
+  "version": "legal-notice-2026-09-01",
+  "level": "collection",
+  "title": "European Commission web content — Legal notice: content owned by the EU is CC BY 4.0 'unless otherwise indicated', implementing the Commission Decision of 12 December 2011 on the reuse of Commission documents; additional rights clearance required for content depicting identifiable individuals or including third-party works; industrial property (marks, logos) excluded; K-12 fit low (civics/EU topics); 24 languages",
+  "authority": {
+    "name": "European Commission (Directorate-General for Communication)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "European Union (CC BY 4.0 for EU-owned content); third-party rights holders for excepted content",
+  "jurisdictionPath": [
+    "EU"
+  ],
+  "language": "en",
+  "sourceUrl": "https://commission.europa.eu/legal-notice_en",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:05Z",
+    "httpStatus": 200,
+    "finalUrl": "https://commission.europa.eu/legal-notice_en",
+    "contentSha256": "30e5be5f82475323b49e7d8450d171a2882fed4beb9d145ebf415b4ec535314b",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/30e5be5f82475323b49e7d8450d171a2882fed4beb9d145ebf415b4ec535314b",
+      "sha256": "30e5be5f82475323b49e7d8450d171a2882fed4beb9d145ebf415b4ec535314b"
+    },
+    "contentLength": 153519,
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "retrievedAtUtc": "2026-09-01T23:09:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+        "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://commission.europa.eu/robots.txt",
+      "snapshotSha256": "8dda4f6576cfdf418fb518674b6553cfb178c0232e666a1cbc628eddd1d2f823",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; commission.europa.eu robots.txt retrieved; no AI-crawler-specific rules"
+    },
+    "name": "CC BY 4.0 per Legal notice (Commission Decision 2011/833/EU of 12 December 2011)",
+    "termsEffectiveFrom": "2011-12-12",
+    "attributionText": "© European Union, reused under CC BY 4.0; changes indicated."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "content depicting identifiable private individuals requires additional clearance per the notice"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Content marked with individual copyright notices, third-party works, and content depicting identifiable individuals are excluded per the Legal notice",
+      "status": "unresolved",
+      "scope": "per page/asset"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "privacy.personal_data_possible",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

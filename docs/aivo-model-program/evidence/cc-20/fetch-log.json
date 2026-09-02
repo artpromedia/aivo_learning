@@ -1,0 +1,49 @@
+{
+ "mission": "CC-20",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "generatedAtUtc": "2026-09-02T00:34:11Z",
+ "fetchCommand": "curl -sSL --max-time 30 --max-filesize 5000000 -D <headers> -o <body> <url> (User-Agent: AIVO-rights-discovery/1.0 (CC-20 single-page terms fetch))",
+ "note": "Metadata only. No fetched bytes are committed; bodies stayed in the session scratchpad. Quotes are verbatim, machine-extracted from the fetched bytes and truncated to 400 characters. Entries are sharded under fetch-log/<shard>.json (each < 200 KB).",
+ "counts": {
+  "RETRIEVED": 222,
+  "RETRIEVED_NON_OK": 28
+ },
+ "fetchCount": 250,
+ "shards": {
+  "common-pile": {
+   "file": "fetch-log/common-pile.json",
+   "count": 50,
+   "sha256": "888cf62aa0ccd5d22f2a69bbb161946646dc108906b8e94866c22867edadf80f"
+  },
+  "gutenberg": {
+   "file": "fetch-log/gutenberg.json",
+   "count": 21,
+   "sha256": "cb4f9eb43255d23ed559906f75d6e47b3b3eb65d03ece3aedebb6e91d172d8e0"
+  },
+  "licence-texts-and-government": {
+   "file": "fetch-log/licence-texts-and-government.json",
+   "count": 19,
+   "sha256": "33bcba818bf06904cafa99c6a5c7d2dd560884aa02d6141e369fc2de21f2818e"
+  },
+  "negative-controls-and-datasets": {
+   "file": "fetch-log/negative-controls-and-datasets.json",
+   "count": 21,
+   "sha256": "b2e93fd2e9c9a62f7f7e070b770345f7911a415da8844beea669ed2655efcb0f"
+  },
+  "open-publishers": {
+   "file": "fetch-log/open-publishers.json",
+   "count": 55,
+   "sha256": "342520566fb0fb8df811b5f406717d9085fb115defa0a7bf3667d03c6b521426"
+  },
+  "robots": {
+   "file": "fetch-log/robots.json",
+   "count": 33,
+   "sha256": "f0880ec0ce091fa03bffb320d68c4cb9b5cae7e1511df69fb23cf3050a9f4701"
+  },
+  "wikimedia-and-wikis": {
+   "file": "fetch-log/wikimedia-and-wikis.json",
+   "count": 51,
+   "sha256": "fa7f6e95f23c62dbf78da6423b874498f91b65c8ff51f716a6ab6a7302d7b9dc"
+  }
+ }
+}

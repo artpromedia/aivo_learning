@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "siyavula-web-textbooks-za",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Siyavula open textbooks (siyavula.com/read/za) — CAPS-aligned Mathematics, Physical Sciences etc. for Grades 4-12; site footer: 'All Siyavula textbook content made available on this site is released under the terms of a Creative Commons Attribution License' (link: CC BY 3.0); 'Embedded videos, simulations and presentations from external sources are not necessarily covered by this license'; unbranded CC-BY EPUB downloads are linked (e.g. Gr10_Mathematics_Learner_Eng_CC-BY.epub); marks reserved to",
+  "authority": {
+    "name": "Siyavula Education (Pty) Ltd",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Siyavula Education (Pty) Ltd (CC BY 3.0 for textbook content); third-party embedded media owners",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "sourceUrl": "https://www.siyavula.com/read/za/mathematics/grade-10",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:06Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.siyavula.com/read/za/mathematics/grade-10",
+    "contentSha256": "0a8fb57a0123cf049b37b244766bfe8eac04726bb6c002c27ba10d158808fa73",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/0a8fb57a0123cf049b37b244766bfe8eac04726bb6c002c27ba10d158808fa73",
+      "sha256": "0a8fb57a0123cf049b37b244766bfe8eac04726bb6c002c27ba10d158808fa73"
+    },
+    "contentLength": 158393,
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+      "retrievedAtUtc": "2026-09-02T00:15:50Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+        "sha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.siyavula.com/robots.txt",
+      "snapshotSha256": "dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; siyavula.com robots.txt retrieved: no User-agent * disallow for /read/; T&C reserve trademark rights over the Siyavula / Everything Maths & Science marks; CAPS-aligned (South Africa)"
+    },
+    "name": "CC BY 3.0 Unported — verbatim legalcode.txt snapshot (site footer links creativecommons.org/licenses/by/3.0/; T&C: Creative Commons Attribution Only License for clearly marked material); licence text carries no effective date",
+    "attributionText": "From siyavula.com (Siyavula Education), CC BY 3.0; attribute the author per the Terms and Conditions ('From www.everythingmaths.co.za' or 'From siyavula.com')."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Embedded videos, simulations and presentations from external sources are not necessarily covered by the licence (site footer) — excluded by id; PhET simulations and YouTube embeds",
+      "status": "unresolved",
+      "scope": "embedded media per page"
+    },
+    {
+      "description": "Siyavula / Everything Maths & Science marks and branding (trademark rights reserved per T&C) — unbranded editions or mark-stripped text only",
+      "status": "excluded",
+      "scope": "marks/branding",
+      "licenceIdentifier": "custom-terms"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

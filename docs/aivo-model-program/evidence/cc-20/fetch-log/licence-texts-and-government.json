@@ -1,0 +1,416 @@
+{
+ "mission": "CC-20",
+ "shard": "licence-texts-and-government",
+ "count": 19,
+ "fetches": {
+  "apache-2": {
+   "requestedUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+   "finalUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": "\"2c5e-64706305a0bd1\"",
+   "lastModified": "Sun, 28 Dec 2025 17:09:26 GMT",
+   "contentType": "text/plain",
+   "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+   "byteLength": 11358,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+  },
+  "cc-by-3": {
+   "requestedUrl": "https://creativecommons.org/licenses/by/3.0/legalcode.txt",
+   "finalUrl": "https://creativecommons.org/licenses/by/3.0/legalcode.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T00:15:50Z",
+   "etag": "W/\"4c0b-6051c4db542f3-gzip\"",
+   "lastModified": "Mon, 11 Sep 2023 21:49:41 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+   "byteLength": 19467,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+   "operativeQuote": "Licensor hereby grants You a worldwide, royalty-free, non-exclusive, perpetual (for the duration of the applicable copyright) license to exercise the rights in the Work as stated below: a. to Reproduce the Work, to incorporate the Work into one or more Collections, and to Reproduce the Work as incorporat",
+   "additionalQuotes": [
+    "You must, unless a request has been made pursuant to Section 4(a), keep intact all copyright notices for the Work and provide, reasonable to the medium or means You are utilizing: (i) the name of the Original Author (or pseudonym, if applicable) if supplied, and/or if the Original Author and/or Licensor designate another party or parties"
+   ]
+  },
+  "cc-by-4": {
+   "requestedUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+   "finalUrl": "https://creativecommons.org/licenses/by/4.0/legalcode.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": "W/\"48e1-6051c4db66bd4-gzip\"",
+   "lastModified": "Mon, 11 Sep 2023 21:49:41 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+   "byteLength": 18657,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+  },
+  "cc-by-nc-4": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-nc/4.0/legalcode.txt",
+   "finalUrl": "https://creativecommons.org/licenses/by-nc/4.0/legalcode.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": "W/\"4b93-6051c4da3aeea-gzip\"",
+   "lastModified": "Mon, 11 Sep 2023 21:49:40 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+   "byteLength": 19347,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0"
+  },
+  "cc-by-nc-sa-3": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/legalcode",
+   "finalUrl": "https://creativecommons.org/licenses/by-nc-sa/3.0/legalcode",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": null,
+   "lastModified": "Tue, 09 Jun 2026 14:26:10 GMT",
+   "contentType": "text/html",
+   "sha256": "bb28d465e14eb35a3db774f0a9e40cba6ac4fa8f8b379eb3be92bc03a32f86c7",
+   "byteLength": 56255,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/bb28d465e14eb35a3db774f0a9e40cba6ac4fa8f8b379eb3be92bc03a32f86c7"
+  },
+  "cc-by-nc-sa-4": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt",
+   "finalUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": "W/\"5172-6051c4d9d4647-gzip\"",
+   "lastModified": "Mon, 11 Sep 2023 21:49:39 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+   "byteLength": 20850,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+  },
+  "cc-by-nd-4": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-nd/4.0/legalcode.txt",
+   "finalUrl": "https://creativecommons.org/licenses/by-nd/4.0/legalcode.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": "W/\"4806-6051c4daae2ae-gzip\"",
+   "lastModified": "Mon, 11 Sep 2023 21:49:40 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "9cc97638cf0185884ac800144b6246c7772f94ff2cc70686afa9574aaea4fa2b",
+   "byteLength": 18438,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9cc97638cf0185884ac800144b6246c7772f94ff2cc70686afa9574aaea4fa2b"
+  },
+  "cc-by-sa-3": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-sa/3.0/legalcode",
+   "finalUrl": "https://creativecommons.org/licenses/by-sa/3.0/legalcode",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": null,
+   "lastModified": "Tue, 09 Jun 2026 14:26:11 GMT",
+   "contentType": "text/html",
+   "sha256": "7e09ceffbcaa8dab3e66625f6264a7274912be272fc80e9cd94a29f94090b00c",
+   "byteLength": 54307,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/7e09ceffbcaa8dab3e66625f6264a7274912be272fc80e9cd94a29f94090b00c"
+  },
+  "cc-by-sa-4": {
+   "requestedUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+   "finalUrl": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:03Z",
+   "etag": "W/\"4eaa-6051c4db0ce51-gzip\"",
+   "lastModified": "Mon, 11 Sep 2023 21:49:40 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+   "byteLength": 20138,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "cc-pdm": {
+   "requestedUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "finalUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": null,
+   "lastModified": "Tue, 09 Jun 2026 14:26:12 GMT",
+   "contentType": "text/html",
+   "sha256": "64e79bb800e55cad713e4d7fc6f239de79ad4f37bfedc4aface80ddbc5d9f906",
+   "byteLength": 31605,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/64e79bb800e55cad713e4d7fc6f239de79ad4f37bfedc4aface80ddbc5d9f906"
+  },
+  "cc0": {
+   "requestedUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt",
+   "finalUrl": "https://creativecommons.org/publicdomain/zero/1.0/legalcode.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": "W/\"1b88-6051c4dbae076-gzip\"",
+   "lastModified": "Mon, 11 Sep 2023 21:49:41 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+   "byteLength": 7048,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+  },
+  "eu-legal-notice": {
+   "requestedUrl": "https://commission.europa.eu/legal-notice_en",
+   "finalUrl": "https://commission.europa.eu/legal-notice_en",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:05Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html; charset=UTF-8",
+   "sha256": "30e5be5f82475323b49e7d8450d171a2882fed4beb9d145ebf415b4ec535314b",
+   "byteLength": 153519,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:eu-commission-reuse-cc-by-4"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/30e5be5f82475323b49e7d8450d171a2882fed4beb9d145ebf415b4ec535314b",
+   "operativeQuote": "Unless otherwise indicated (e.g. in individual copyright notices), content owned by the EU on this website is licensed under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence. This means that reuse is allowed, provided appropriate credit is given and changes are indicated. You may be required to clear additional rights if a specific content depicts identifiable private ind"
+  },
+  "gfdl-1.3": {
+   "requestedUrl": "https://www.gnu.org/licenses/fdl-1.3.txt",
+   "finalUrl": "https://www.gnu.org/licenses/fdl-1.3.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:11:56Z",
+   "etag": "\"59ab-5d7a3e2a8209d\"",
+   "lastModified": "Thu, 10 Feb 2022 06:16:05 GMT",
+   "contentType": "text/plain",
+   "sha256": "110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4",
+   "byteLength": 22955,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/110535522396708cea37c72a802c5e7e81391139f5f7985631c93ef242b206a4"
+  },
+  "odc-by": {
+   "requestedUrl": "https://opendatacommons.org/licenses/by/1-0/",
+   "finalUrl": "https://opendatacommons.org/licenses/by/1-0/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": null,
+   "lastModified": "Tue, 04 Aug 2026 19:17:58 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d",
+   "byteLength": 45921,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d",
+   "operativeQuote": "The Open Data Commons Attribution License is a license agreement intended to allow users to freely share, modify, and use this Database subject only to the attribution requirements set out in Section 4. Databases can contain a wide variety of types of content (images, audiovisual material, and sounds all in the same databa"
+  },
+  "ogl-ca-2": {
+   "requestedUrl": "https://open.canada.ca/en/open-government-licence-canada",
+   "finalUrl": "https://open.canada.ca/en/open-government-licence-canada",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": "\"1787859065\"",
+   "lastModified": "Thu, 27 Aug 2026 19:31:05 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "d7648d6d694d66a0891502f85c3383f9263d5e541b47e14fbf33450974af158f",
+   "byteLength": 23079,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:ca-open-government-licence-2.0"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/d7648d6d694d66a0891502f85c3383f9263d5e541b47e14fbf33450974af158f",
+   "operativeQuote": "The Information Provider grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information, including for commercial purposes, subject to the terms below. You are free to: Copy, modify, publish, translate, adapt, distribute or otherwise use"
+  },
+  "ogl-uk-3": {
+   "requestedUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "finalUrl": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html",
+   "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+   "byteLength": 10450,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+   "operativeQuote": "The Licensor grants you a worldwide, royalty-free, perpetual, non-exclusive licence to use the Information subject to the conditions below. This licence does not affect your freedom under fair dealing or fair use or any other copyright or database"
+  },
+  "opl-uk": {
+   "requestedUrl": "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/",
+   "finalUrl": "https://www.parliament.uk/site-information/copyright-parliament/open-parliament-licence/",
+   "method": "GET",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T23:09:04Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html; charset=UTF-8",
+   "sha256": "6e813da7997b050b32915dcffafc3b22a08a3f2e95877aa924c3e59bf34fe417",
+   "byteLength": 5722,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED_NON_OK",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/6e813da7997b050b32915dcffafc3b22a08a3f2e95877aa924c3e59bf34fe417"
+  },
+  "us-17usc-chap1": {
+   "requestedUrl": "https://www.copyright.gov/title17/92chap1.html",
+   "finalUrl": "https://www.copyright.gov/title17/92chap1.html",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:05Z",
+   "etag": null,
+   "lastModified": "Thu, 18 Jun 2026 07:03:24 GMT",
+   "contentType": "text/html; charset=UTF-8",
+   "sha256": "97999d678e2877c8142da81a0dce819b210e9f92aa5a405d130bf2f2e50c7d75",
+   "byteLength": 675161,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/97999d678e2877c8142da81a0dce819b210e9f92aa5a405d130bf2f2e50c7d75",
+   "operativeQuote": "Copyright protection under this title is not available for any work of the United States Government, but the United States Government is not precluded from receiving and holding copyrights transferred to it by assignment, bequest, or otherwise."
+  },
+  "usa-gov-copyright": {
+   "requestedUrl": "https://www.usa.gov/government-copyright",
+   "finalUrl": "https://www.usa.gov/government-copyright",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:05Z",
+   "etag": "\"e6e1918f28489491e191fae59ea3473c\"",
+   "lastModified": "Tue, 01 Sep 2026 19:17:48 GMT",
+   "contentType": "text/html",
+   "sha256": "34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9",
+   "byteLength": 40675,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:us-government-works-17usc105"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9",
+   "operativeQuote": "The U.S. government work designation does not apply to works of state and local governments. Those works may be protected by copyright. Contact your state or local government for more information about their copy"
+  }
+ }
+}

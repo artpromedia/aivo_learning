@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "commoncrawl-corpus",
+  "version": "tou-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — Common Crawl web archive (commoncrawl.org): Terms of Use 'BY USING THE CRAWLED CONTENT, YOU AGREE TO RESPECT THE COPYRIGHTS AND OTHER APPLICABLE RIGHTS OF THIRD PARTIES IN AND TO THE MATERIAL CONTAINED THEREIN' — the crawl conveys no rights in page content; ambiguous scraped web text with personal data; parent of C4, FineWeb, Dolma-CC, cccc",
+  "authority": {
+    "name": "Common Crawl Foundation",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Web page authors/publishers (all rights reserved by default); Common Crawl holds no content rights",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://commoncrawl.org/terms-of-use",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:10Z",
+    "httpStatus": 200,
+    "finalUrl": "https://commoncrawl.org/terms-of-use",
+    "contentSha256": "1573585e36eb372855ddb8a80718a4b52b758a7132e6c92343a828ab37cc2c60",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/1573585e36eb372855ddb8a80718a4b52b758a7132e6c92343a828ab37cc2c60",
+      "sha256": "1573585e36eb372855ddb8a80718a4b52b758a7132e6c92343a828ab37cc2c60"
+    },
+    "contentLength": 47964,
+    "mediaType": "text/html; charset=utf-8",
+    "lastModified": "Tue, 01 Sep 2026 16:26:39 GMT"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "url": "https://commoncrawl.org/terms-of-use",
+    "snapshot": {
+      "sha256": "1573585e36eb372855ddb8a80718a4b52b758a7132e6c92343a828ab37cc2c60",
+      "retrievedAtUtc": "2026-09-01T23:09:10Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/1573585e36eb372855ddb8a80718a4b52b758a7132e6c92343a828ab37cc2c60",
+        "sha256": "1573585e36eb372855ddb8a80718a4b52b758a7132e6c92343a828ab37cc2c60"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://commoncrawl.org/robots.txt",
+      "snapshotSha256": "13ac8bbfcbc869e1eaa4b87e5a805cb83a9b7b6ff0a4471db382793e88263ebb",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; commoncrawl.org robots.txt retrieved; the corpus is served from AWS Open Data"
+    },
+    "name": "Common Crawl Terms of Use (retrieved 2026-09-01); no content licence"
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "present",
+    "note": "web crawl: names, contact details, forum posts, minors' content"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Every crawled page is a third-party work with unknown licence",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "privacy.child_data_possible",
+      "privacy.personal_data_present",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

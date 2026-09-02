@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wmf-en-wikisource",
+  "version": "enwikisource-dump-20260901",
+  "level": "collection",
+  "title": "English Wikisource (en.wikisource.org) — transcriptions of public-domain and freely licensed texts; user contributions (transcription/proofreading layer, translations) CC BY-SA 4.0 / GFDL; underlying works PD per work; dump 20260901 listed",
+  "authority": {
+    "name": "Wikimedia Foundation projects (community-authored)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Underlying works: public domain per work; transcription layer and original translations: Wikisource contributors (CC BY-SA 4.0)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://en.wikisource.org/wiki/Main_Page",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:02Z",
+    "httpStatus": 200,
+    "finalUrl": "https://dumps.wikimedia.org/enwikisource/",
+    "contentSha256": "f3cd4fa4f99a6126fd7a0112d15003cc1c94ddabe267a812c0fe07e817b47ad6",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/f3cd4fa4f99a6126fd7a0112d15003cc1c94ddabe267a812c0fe07e817b47ad6",
+      "sha256": "f3cd4fa4f99a6126fd7a0112d15003cc1c94ddabe267a812c0fe07e817b47ad6"
+    },
+    "contentLength": 1527,
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAtUtc": "2026-09-01T23:09:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://en.wikisource.org/robots.txt",
+      "snapshotSha256": "af33d44ccb055def10aa451a068d0c3ef62896a30c2eecbd784799d5ef8305a9",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; dumps.wikimedia.org has no robots.txt (HTTP 404); dumps are the sanctioned bulk route per legal.html. Project robots.txt disallows /w/ (incl. /w/api.php and /w/index.php) for User-agent * except listed Allow paths, so page-API extraction as in ml/scripts/acquire_licensed_corpus.py (api.php?action=query&prop=extracts) is NOT a sanctioned route; /wiki/ pages are allowed; the Wikimedia User-Agent policy requires a descriptive UA"
+    },
+    "name": "CC BY-SA 4.0 for contributions (Wikisource:Copyright policy); underlying texts PD per work — whether share-alike attaches to a faithful transcription of a PD text is an open legal question",
+    "termsEffectiveFrom": "2023-06-07",
+    "attributionText": "Text from English Wikisource contributors, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); contributor history at the page URL; share-alike applies to adaptations."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Embedded media (File: namespace, images, audio) carry their own licences — dumps.wikimedia.org/legal.html: 'many images are NOT released under this license'; text-only slices exclude every media file by id (only caption text remains)",
+      "status": "excluded",
+      "scope": "all embedded media / File: namespace"
+    },
+    {
+      "description": "Per-work public-domain status must be established (US and source-country); works hosted under fair-use or non-free tags are excluded",
+      "status": "unresolved",
+      "scope": "per work"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

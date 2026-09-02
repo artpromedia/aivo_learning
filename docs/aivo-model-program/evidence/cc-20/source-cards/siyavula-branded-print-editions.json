@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "siyavula-branded-print-editions",
+  "version": "unverified-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — Siyavula BRANDED print/PDF editions: the mission's prior knowledge says branded editions are CC BY-ND; this mission found no statement for the branded PDFs on the fetched pages (/read/za/ and /terms answered HTTP 404; the T&C page names only 'Creative Commons Attribution Only License' for clearly marked material) — ND status UNVERIFIED; rights not established for the branded files",
+  "authority": {
+    "name": "Siyavula Education (Pty) Ltd",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Siyavula Education (Pty) Ltd",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "sourceUrl": "https://www.siyavula.com/info/terms-and-conditions",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:06Z",
+    "httpStatus": 404,
+    "finalUrl": "https://www.siyavula.com/terms",
+    "contentSha256": "40a91dc6843cdfd16beace5c71fede88ce0359d7d92f4e301bbe96299c01c041",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/40a91dc6843cdfd16beace5c71fede88ce0359d7d92f4e301bbe96299c01c041",
+      "sha256": "40a91dc6843cdfd16beace5c71fede88ce0359d7d92f4e301bbe96299c01c041"
+    },
+    "contentLength": 77525,
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "url": "https://www.siyavula.com/info/terms-and-conditions",
+    "snapshot": {
+      "sha256": "3f84e28b18a9697da22e455ea7a0bcec9011b631d616ae1a53ec029e4cf5fa70",
+      "retrievedAtUtc": "2026-09-01T23:11:57Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/3f84e28b18a9697da22e455ea7a0bcec9011b631d616ae1a53ec029e4cf5fa70",
+        "sha256": "3f84e28b18a9697da22e455ea7a0bcec9011b631d616ae1a53ec029e4cf5fa70"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.siyavula.com/robots.txt",
+      "snapshotSha256": "dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; siyavula.com robots.txt retrieved: no User-agent * disallow for /read/; T&C reserve trademark rights over the Siyavula / Everything Maths & Science marks; CAPS-aligned (South Africa)"
+    },
+    "name": "No licence statement retrieved for branded print/PDF editions (siyavula.com/terms → 404; T&C page retrieved without an ND statement)"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Branded files carry Siyavula marks and possibly sponsor logos",
+      "status": "excluded",
+      "scope": "marks/logos",
+      "licenceIdentifier": "custom-terms"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

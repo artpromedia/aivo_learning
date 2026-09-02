@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "allenai-c4",
+  "version": "readme-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — C4 / mC4 (allenai/c4): cleaned Common Crawl text in 100+ languages; 'We are releasing this dataset under the terms of ODC-BY. By using this, you are also bound by the Common Crawl terms of use in respect of the content contained in the dataset'; item licences unknown; personal data present",
+  "authority": {
+    "name": "Hugging Face Hub dataset maintainers (allenai)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Web page authors/publishers (unknown per item); wrapper licensor holds database rights only",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://huggingface.co/datasets/allenai/c4",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:10Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/allenai/c4/raw/main/README.md",
+    "contentSha256": "bfa4b9d8af6f9d2955d39b7cb617d580763aad7fb9024e425be60738b69ea140",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/bfa4b9d8af6f9d2955d39b7cb617d580763aad7fb9024e425be60738b69ea140",
+      "sha256": "bfa4b9d8af6f9d2955d39b7cb617d580763aad7fb9024e425be60738b69ea140"
+    },
+    "contentLength": 41136,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"2a750bf152e98e6eb2a14a6c2bd58c940c3cf504\""
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "url": "https://opendatacommons.org/licenses/by/1-0/",
+    "snapshot": {
+      "sha256": "7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d",
+      "retrievedAtUtc": "2026-09-01T23:09:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d",
+        "sha256": "7d7e622bbb4b5f21b1c5cb2dd7ce8b1b747ee2c3ab9fc8309c19082e12d13b2d"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/robots.txt",
+      "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved"
+    },
+    "name": "ODC-By 1.0 wrapper + Common Crawl ToU; page content rights unknown"
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "present",
+    "note": "web-scraped text: names, contact details, forum posts; FineWeb pipeline anonymises only e-mail and public IP addresses"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Every page is a third-party work",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "privacy.child_data_possible",
+      "privacy.personal_data_present",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

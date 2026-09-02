@@ -1,0 +1,96 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "pratham-storyweaver",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "StoryWeaver (Pratham Books, storyweaver.org.in) — multilingual children's story platform; home and terms pages answered HTTP 403 (Cloudflare); robots.txt retrieved (no User-agent * disallow); licence (reported CC BY 4.0 per story) UNVERIFIED in this fetch",
+  "authority": {
+    "name": "Pratham Books (StoryWeaver)",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Story authors/illustrators and Pratham Books (per-story licences; UNVERIFIED)",
+  "jurisdictionPath": [
+    "IN"
+  ],
+  "language": "en",
+  "additionalLanguages": [
+    "hi",
+    "mr",
+    "ta",
+    "bn",
+    "kn"
+  ],
+  "sourceUrl": "https://storyweaver.org.in/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:07Z",
+    "httpStatus": 403,
+    "finalUrl": "https://storyweaver.org.in/",
+    "contentSha256": "60d599ee83ac0e3a1d7d9680107e7174334d45e2a2509bd2a2a312fd2d592cac",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/60d599ee83ac0e3a1d7d9680107e7174334d45e2a2509bd2a2a312fd2d592cac",
+      "sha256": "60d599ee83ac0e3a1d7d9680107e7174334d45e2a2509bd2a2a312fd2d592cac"
+    },
+    "contentLength": 5473,
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "url": "https://storyweaver.org.in/terms_and_conditions",
+    "snapshot": {
+      "sha256": "d7521006fd9a946f7b1ad00c5ca2d83174f65ff2e809a1f211a81522fee35b2c",
+      "retrievedAtUtc": "2026-09-01T23:09:07Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/d7521006fd9a946f7b1ad00c5ca2d83174f65ff2e809a1f211a81522fee35b2c",
+        "sha256": "d7521006fd9a946f7b1ad00c5ca2d83174f65ff2e809a1f211a81522fee35b2c"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://storyweaver.org.in/robots.txt",
+      "snapshotSha256": "d92a925a3d0133fb0e5fca12ba0c6ad5efc6e9649737a378b145462aa5be4d6b",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; robots.txt retrieved HTTP 200 while HTML pages are challenged (403)"
+    },
+    "name": "UNRETRIEVED (HTTP 403 on / and /terms_and_conditions)"
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "children's platform; community-authored stories may name minors"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-story licence and illustrator rights unknown until retrieved",
+      "status": "unresolved",
+      "scope": "per story"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

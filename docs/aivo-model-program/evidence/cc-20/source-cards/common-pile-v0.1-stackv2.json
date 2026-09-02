@@ -1,0 +1,95 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "common-pile-v0.1-stackv2",
+  "version": "v0.1-2025-06-06",
+  "level": "document",
+  "title": "Common Pile family stackv2 — 218,364,133 source files / 4,774.7 GB from Blue Oak-licensed repositories (The Stack v2 licence detection); CODE, not instructional text; out of scope for aivo-educore text; K-12 fit none",
+  "authority": {
+    "name": "Common Pile (r-three / EleutherAI and collaborators; Hugging Face organisation common-pile)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Original authors/publishers of each item (licence attributed per item by the Common Pile pipeline); the wrapper holds no rights of its own",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://huggingface.co/common-pile",
+  "assetUrl": "https://huggingface.co/datasets/common-pile/stackv2",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:54Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/common-pile/stackv2/raw/main/README.md",
+    "contentSha256": "b4cbb60f5d6fc331366814e7cc139e9a32fad915a629975ce9cb0a7a2be9ce9b",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b4cbb60f5d6fc331366814e7cc139e9a32fad915a629975ce9cb0a7a2be9ce9b",
+      "sha256": "b4cbb60f5d6fc331366814e7cc139e9a32fad915a629975ce9cb0a7a2be9ce9b"
+    },
+    "contentLength": 3937,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"76eaa34093d87e5a45b9a4cd161124280b68725b\""
+  },
+  "licence": {
+    "identifier": "unknown",
+    "url": "https://huggingface.co/datasets/common-pile/stackv2/raw/main/README.md",
+    "snapshot": {
+      "sha256": "b4cbb60f5d6fc331366814e7cc139e9a32fad915a629975ce9cb0a7a2be9ce9b",
+      "retrievedAtUtc": "2026-09-01T23:11:54Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/b4cbb60f5d6fc331366814e7cc139e9a32fad915a629975ce9cb0a7a2be9ce9b",
+        "sha256": "b4cbb60f5d6fc331366814e7cc139e9a32fad915a629975ce9cb0a7a2be9ce9b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/robots.txt",
+      "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy"
+    },
+    "name": "unknown attributed per item by the Common Pile pipeline (family README); README-stated volume: 218,364,133 documents, 4,774.7 UTF-8 GB"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "committer names/e-mails in files"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-item rights rest on aggregator metadata: README 'License Issues' section: license laundering and inaccurate metadata can cause us to erroneously assign the incorrect license to some documents. Original-source lineage must be re-established at origin (source URL / id in each record's metadata) before any item enters a manifest; the wrapper never overrides item licences",
+      "status": "unresolved",
+      "scope": "every item (aggregator-attributed licence)"
+    },
+    {
+      "description": "Per-repository licence detection (heuristic); many permissive licences require notice preservation",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "common-pile-v0.1",
+  "parentVersion": "v0.1-2025-06-06"
+}

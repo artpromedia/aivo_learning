@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "vikidia-fr",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Vikidia (fr.vikidia.org) — French children's encyclopaedia; landing pages answered HTTP 403 (Cloudflare) so no licence statement was retrieved; robots.txt carries Content-Signal 'search=yes,ai-train=no,use=reference' and disallows named AI crawlers — express reservation against AI training",
+  "authority": {
+    "name": "Vikidia (association)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Vikidia contributors (licence UNVERIFIED — landing page 403)",
+  "jurisdictionPath": [
+    "FR"
+  ],
+  "language": "fr",
+  "sourceUrl": "https://fr.vikidia.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:56Z",
+    "httpStatus": 403,
+    "finalUrl": "https://fr.vikidia.org/wiki/Vikidia:Accueil",
+    "contentSha256": "ad6ab158f281e43bd72b149989d8079c7d32d2950d6c4bd710ca9ca431afc5ea",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/ad6ab158f281e43bd72b149989d8079c7d32d2950d6c4bd710ca9ca431afc5ea",
+      "sha256": "ad6ab158f281e43bd72b149989d8079c7d32d2950d6c4bd710ca9ca431afc5ea"
+    },
+    "contentLength": 5550,
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "url": "https://fr.vikidia.org/wiki/Vikidia:Accueil",
+    "snapshot": {
+      "sha256": "ad6ab158f281e43bd72b149989d8079c7d32d2950d6c4bd710ca9ca431afc5ea",
+      "retrievedAtUtc": "2026-09-01T23:11:56Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/ad6ab158f281e43bd72b149989d8079c7d32d2950d6c4bd710ca9ca431afc5ea",
+        "sha256": "ad6ab158f281e43bd72b149989d8079c7d32d2950d6c4bd710ca9ca431afc5ea"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://fr.vikidia.org/robots.txt",
+      "snapshotSha256": "7d2258e83655f3b9c3347f1cdfca2b72beb1fec1523909ff1f45f24d5d5abe92",
+      "note": "Content-Signal: search=yes,ai-train=no,use=reference; ai-train=no content signal (express reservation); AI/LLM crawlers also disallowed by name: amazonbot, applebot-extended, bytespider, ccbot, claudebot, google-extended, gptbot, meta-externalagent; Content-Signal ai-train=no is treated as an express reservation against model training"
+    },
+    "name": "UNRETRIEVED (HTTP 403 on / and /wiki/Vikidia:Accueil); robots.txt content signal ai-train=no"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

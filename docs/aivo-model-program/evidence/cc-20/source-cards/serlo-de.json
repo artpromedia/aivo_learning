@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "serlo-de",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Serlo (de.serlo.org) — German open learning platform (Serlo Education e.V.): Mathematik, Biologie, Chemie, Informatik, Nachhaltigkeit; default content licence record 'Dieses Werk steht unter der freien Lizenz CC BY-SA 4.0'; a second licence variant with named attribution (123mathe.de) is declared in the page data",
+  "authority": {
+    "name": "Serlo Education e.V.",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Serlo contributors (CC BY-SA 4.0 by default; per-page licence records incl. third-party attribution variants)",
+  "jurisdictionPath": [
+    "DE"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://de.serlo.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:03Z",
+    "httpStatus": 200,
+    "finalUrl": "https://de.serlo.org/",
+    "contentSha256": "be0098d265706571e9dd610bbda0b46f322c5c03bcd22398392847be9bb8c16e",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/be0098d265706571e9dd610bbda0b46f322c5c03bcd22398392847be9bb8c16e",
+      "sha256": "be0098d265706571e9dd610bbda0b46f322c5c03bcd22398392847be9bb8c16e"
+    },
+    "contentLength": 161165,
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAtUtc": "2026-09-01T23:09:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://de.serlo.org/robots.txt",
+      "snapshotSha256": "92bae9e7fd9f00c9e80230bb2c9f9dfa9f4e0ee025dcbbf0c61896221e6eefd6",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; robots.txt retrieved; no User-agent * disallow for content paths; Serlo offers a public GraphQL API — terms to be confirmed with the operator"
+    },
+    "name": "CC BY-SA 4.0 (default licence record id 1 in de.serlo.org/legal page data); per-page licence ids vary",
+    "attributionText": "Content from Serlo (de.serlo.org) contributors, CC BY-SA 4.0; per-page attribution per the page licence record."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "contributor names appear in page histories"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-page licence variants (e.g. licence id 4: CC BY-SA 4.0 with named attribution of Rudolf Brinkmann / 123mathe.de) require per-page licence-id extraction; pages under non-default ids are excluded until reviewed",
+      "status": "unresolved",
+      "scope": "per page licence id != 1"
+    },
+    {
+      "description": "Embedded GeoGebra applets, images and videos carry their own licences",
+      "status": "excluded",
+      "scope": "all embedded media/applets"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

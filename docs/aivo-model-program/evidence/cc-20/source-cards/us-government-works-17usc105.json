@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-government-works-17usc105",
+  "version": "usa-gov-page-2026-09-01",
+  "level": "collection",
+  "title": "Works of the United States Government (17 U.S.C. §105: 'Copyright protection under this title is not available for any work of the United States Government') — statutory public-domain class; usa.gov guidance: contractor works, state/local works and third-party images are NOT covered; per-agency cards in CC-13 (NASA, NOAA, NPS, LoC, NARA, GovInfo, CDC, EPA, NIST, DOE)",
+  "authority": {
+    "name": "United States Government (usa.gov guidance; U.S. Copyright Office statute text)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "No copyright in the USA for US Government works (17 U.S.C. §105); third-party material excepted; foreign copyright may subsist",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.usa.gov/government-copyright",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:05Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.usa.gov/government-copyright",
+    "contentSha256": "34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9",
+      "sha256": "34bd58fff459ea7f4013cd5095b36eebb7fa6f95af8a3dff0ae72c8da557a3b9"
+    },
+    "contentLength": 40675,
+    "mediaType": "text/html",
+    "etag": "\"e6e1918f28489491e191fae59ea3473c\"",
+    "lastModified": "Tue, 01 Sep 2026 19:17:48 GMT"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "url": "https://www.copyright.gov/title17/92chap1.html",
+    "snapshot": {
+      "sha256": "97999d678e2877c8142da81a0dce819b210e9f92aa5a405d130bf2f2e50c7d75",
+      "retrievedAtUtc": "2026-09-01T23:09:05Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/97999d678e2877c8142da81a0dce819b210e9f92aa5a405d130bf2f2e50c7d75",
+        "sha256": "97999d678e2877c8142da81a0dce819b210e9f92aa5a405d130bf2f2e50c7d75"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.usa.gov/robots.txt",
+      "snapshotSha256": "57210da4611cc41b25fb10231cdadd60520cb5ef20ad92309cdd0df6fd12377a",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; usa.gov robots.txt retrieved; per-agency robots evaluated on the CC-13 cards"
+    },
+    "name": "17 U.S.C. §105 (statute text retrieved from copyright.gov; verbatim quote on file)"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "government publications may name individuals"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Works by contractors, state/local governments, and third-party images/text reproduced in federal publications are not §105 works — exclusion per item/asset",
+      "status": "unresolved",
+      "scope": "per publication"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}
