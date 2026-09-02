@@ -380,7 +380,14 @@ jobs:
   seed-preflight:
     needs: [plan]
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # 35 not 15: the converge's lease wait (below) must be able to ride out a
+    # concurrent run's full shard hold — run 33590922365 arrived mid-nightly,
+    # exhausted a 600s wait against a healthy ~20-25 min shard hold on
+    # parent.language-preferences, and failed a green-capable run on
+    # lease.exclusive. The wait IS the serialization the lease pool provides;
+    # it has to be sized to the peer's legitimate window, and the job timeout
+    # has to leave room for the converge's own work after the wait.
+    timeout-minutes: 35
     defaults:
       run:
         working-directory: .
@@ -749,7 +756,7 @@ jobs:
             --platform shared \
             --only "$ONLY" \
             --release-sha "$RELEASE_SHA" \
-            --lease-wait-seconds 600 \
+            --lease-wait-seconds 1800 \
             --manifest-out "$RUNNER_TEMP/journey-fixture-manifest.json" \
             --audit-log "$RUNNER_TEMP/journey-fixture-audit.jsonl" \
             --secrets-out "$RUNNER_TEMP/journey-fixture-secrets.env"
