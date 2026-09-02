@@ -32,9 +32,10 @@
       "kind": "statute_text",
       "sizeEstimateBytes": 172596,
       "estimateBasis": "MEASURED: byte lengths of the retrieved HTML pages (statute text container is a fraction of this)",
-      "method": "single GET per page via the permitted /legin path; extract statute container text only",
+      "method": "single GET per page via the permitted /legin path; extract statute container text only; the fetcher consults robots.txt (and compares it with the card's recorded robots digest) before every GET, through raw_zone_download_blockers",
       "rateLimit": "<= 1 request / 5 s; 2 pages total",
       "preconditions": [
+        "NEW evidence revision resolving robots.unclear (Portal da Câmara terms cl. 22) — both cards are HOLD_RIGHTS_UNCLEAR today (rev. 3), so this wave cannot start on the current evidence",
         "two-person TRAINING_CANDIDATE decision on both cards",
         "legal sign-off on Art. 8 IV scope + site-chrome exclusion",
         "raw-zone gate pass"
@@ -135,7 +136,10 @@
     "transferred bytes exceed 1.5x the wave estimate (where measured) → stop",
     "PII detector hit in extracted text → quarantine the item, continue only after review",
     "any human HOLD/REJECT decision on a card in the wave → stop the wave",
-    "raw_zone_download_blockers returns any blocker → the fetch does not happen"
+    "raw_zone_download_blockers returns any blocker → the fetch does not happen",
+    "robots.txt for the host has not been consulted in the current run before a GET, or the target path is robots-disallowed (e.g. dof.gob.mx/nota_detalle.php) → the fetch does not happen (raw_zone_download_blockers)"
   ],
-  "operatorNote": "CC-23 must record every fetch in the acquisition ledger with the card id/version, the digests observed, and the receipt; CC-19 evidence supplies only the planned targets and the observed digests."
+  "operatorNote": "CC-23 must record every fetch in the acquisition ledger with the card id/version, the digests observed, and the receipt; CC-19 evidence supplies only the planned targets and the observed digests.",
+  "revision": 3,
+  "revisionNote": "Revision 3: wave-1 Câmara preconditions now require a new evidence revision resolving robots.unclear (no card in this bundle is suggested TRAINING_CANDIDATE: 27 HOLD_RIGHTS_UNCLEAR, 6 REJECTED); a robots-consultation stop condition was added. Status unchanged: NOT_APPROVED — requires CC-23 human approval."
 }

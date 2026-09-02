@@ -1,8 +1,8 @@
 {
   "mission": "CC-19",
   "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-  "generatedAtUtc": "2026-09-02T00:05:58Z",
-  "note": "Metadata for every public-page fetch performed during discovery (curl -sSL --max-time 30 --max-filesize 5000000; HEAD requests where the asset exceeded the 5 MB cap). No fetched bytes are committed; the raw evidence object store is BLOCKED_REAL_ENV in this environment. 'verbatim_quotes' are <= 400-character operative statements copied from the retrieved body.",
+  "generatedAtUtc": "2026-09-02T01:34:30Z",
+  "note": "Metadata for every public-page fetch performed during discovery (curl -sSL --max-time 30 --max-filesize 5000000; HEAD requests where the asset exceeded the 5 MB cap). No fetched bytes are committed; the raw evidence object store is BLOCKED_REAL_ENV in this environment. 'verbatim_quotes' are <= 400-character operative statements copied from the retrieved body. Every request (GET and HEAD) sent the User-Agent 'AIVO-CC19-rights-discovery/1 (single-page licence/terms evidence fetch; contact via repository)' via curl -A — the exact templates are recorded in 'curlGetTemplate' / 'curlHeadTemplate' and the string in 'userAgent'.",
   "fetches": {
     "br-bncc-em-guess1-head": {
       "requested_url": "https://cdn.mec.gov.br/basenacionalcomum.mec.gov.br/images/historico/BNCC_EnsinoMedio_embaixa_site_110518.pdf",
@@ -2562,8 +2562,34 @@
       "evidence_object_ref": null,
       "evidenceStoreStatus": "BLOCKED_REAL_ENV",
       "verbatim_quotes": []
+    },
+    "br-camara-robots-rev3": {
+      "requested_url": "https://www2.camara.leg.br/robots.txt",
+      "final_url": "https://www2.camara.leg.br/robots.txt",
+      "mode": "get",
+      "retrieved_at_utc": "2026-09-02T01:29:16Z",
+      "http_status": 200,
+      "status": "RETRIEVED",
+      "curl_exit": 0,
+      "curl_error": null,
+      "etag": null,
+      "last_modified": null,
+      "content_type": "text/plain; charset=utf-8",
+      "content_length_header": null,
+      "sha256": "b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f",
+      "byte_length": 5809,
+      "evidence_object_ref": null,
+      "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+      "verbatim_quotes": [
+        "User-Agent: * Disallow: /*search_form$ Disallow: /*sendto_form$ Disallow: /*login_form Disallow: /*folder_factories$ Disallow: /*folder_contents$ Disallow: /agencia-app Disallow: /cota-parlametar$ Disallow: /missao-oficial$ Disallow: /internet/comissao/index/mista/orca/* [220 single-segment deputy vanity paths] Disallow: /participe/cursoprovedores"
+      ],
+      "note": "Revision 3 byte-exact re-verification of br-camara-robots (same sha256 and length); 230 Disallow entries under a single 'User-Agent: *' group; 0 occurrences of 'legin'."
     }
   },
-  "revision": 2,
-  "revisionNote": "Revision 2 (reviewer fixes): added the two single-page Câmara portal terms fetches (br-camara-termos-de-uso, br-camara-sobre-o-portal, 2026-09-01T23:55Z). Provenance clarification for dof.gob.mx: six GET requests to nota_detalle.php were issued during discovery — mx-dof-acuerdo-140822 (www host, TLS failure before any byte, 22:26:58Z, before robots.txt was read), mx-dof-nowww-acuerdo-140822 / -080823 [wrong código] / -121017 [wrong código] (22:30:00-05Z, two seconds after dof.gob.mx/robots.txt had been read at 22:29:58Z), mx-dof-acuerdo-121017-s2 (codigo 5500966, aborted at the 5 MB cap, 22:36:40Z) and mx-dof-acuerdo-080823 (22:36:44Z). These requests contravene the 'User-agent: * Disallow: /nota_detalle.php?' rule; they were not repeated and no acquisition may use this path (cards suggest REJECTED: robots.disallows)."
+  "revision": 3,
+  "revisionNote": "Revision 3 (second independent review): (a) the exact User-Agent string and the curl -A flag are now recorded (userAgent / curlGetTemplate / curlHeadTemplate) — the claim on the Câmara cards that the discovery fetch identified itself was true but unevidenced in the bundle; (b) one additional single-page fetch, br-camara-robots-rev3 (2026-09-02T01:29:16Z), re-verified www2.camara.leg.br/robots.txt byte-exact (sha256 b725bf41f0e29341…, 5809 B) so the Câmara cards' robots wording could be corrected from the measured file; (c) robotsGate records that the discovery script had no robots.txt gate. Revision 2 (reviewer fixes): added the two single-page Câmara portal terms fetches (br-camara-termos-de-uso, br-camara-sobre-o-portal, 2026-09-01T23:55Z). Provenance clarification for dof.gob.mx: six GET requests to nota_detalle.php were issued during discovery — mx-dof-acuerdo-140822 (www host, TLS failure before any byte, 22:26:58Z, before robots.txt was read), mx-dof-nowww-acuerdo-140822 / -080823 [wrong código] / -121017 [wrong código] (22:30:00-05Z, two seconds after dof.gob.mx/robots.txt had been read at 22:29:58Z), mx-dof-acuerdo-121017-s2 (codigo 5500966, aborted at the 5 MB cap, 22:36:40Z) and mx-dof-acuerdo-080823 (22:36:44Z). These requests contravene the 'User-agent: * Disallow: /nota_detalle.php?' rule; they were not repeated and no acquisition may use this path (cards suggest REJECTED: robots.disallows).",
+  "userAgent": "AIVO-CC19-rights-discovery/1 (single-page licence/terms evidence fetch; contact via repository)",
+  "curlGetTemplate": "curl -sSL --max-time 30 --max-filesize 5000000 -A '<userAgent>' -D <headers-file> -o <body-file> <url>   (--http1.1 added for a few hosts; -A = User-Agent)",
+  "curlHeadTemplate": "curl -sSIL --max-time 30 -A '<userAgent>' -D <headers-file> -o /dev/null <url>",
+  "robotsGate": "NONE in the discovery script (fetch.py issued GETs without consulting robots.txt first) — disclosed in verification.md §1a; the CC-23/24 fetcher must consult robots.txt before every GET (raw_zone_download_blockers)."
 }

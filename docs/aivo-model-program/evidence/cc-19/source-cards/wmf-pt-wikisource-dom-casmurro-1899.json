@@ -30,7 +30,7 @@
   },
   "licence": {
     "identifier": "public-domain",
-    "name": "Public domain in Brazil — Lei 9.610/1998 Art. 41 (70 years from 1 January following the author's death; author died 1908). Wikisource transcription layer is CC BY-SA 4.0 (share-alike attachment to the transcription is an open question).",
+    "name": "Public domain in Brazil — Lei 9.610/1998 Art. 41 (70 years from 1 Jan after death). termsEffectiveFrom 1979-01-01 is COMPUTED from the death year 1908 on the retrieved page (68bf1936…), not a retrieved date. Transcription layer CC BY-SA 4.0 (open).",
     "url": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-publicacaooriginal-1-pl.html",
     "snapshot": {
       "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
@@ -68,7 +68,7 @@
   ],
   "automation": {
     "extractor": "cc-19-discovery-curl/1",
-    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "extractedAtUtc": "2026-09-02T01:34:30Z",
     "discoveredBy": "CC-19",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

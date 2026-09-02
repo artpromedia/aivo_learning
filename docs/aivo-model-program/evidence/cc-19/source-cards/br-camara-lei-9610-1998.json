@@ -29,14 +29,14 @@
   },
   "licence": {
     "identifier": "public-domain",
-    "name": "Official act — not an object of copyright protection under Lei 9.610/1998 Art. 8 IV ('leis, decretos, regulamentos ... e demais atos oficiais')",
-    "url": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-publicacaooriginal-1-pl.html",
+    "name": "Official act — unprotected under Lei 9.610/1998 Art. 8 IV (statute page sha256 8c2e25e4a3d5abcc…); snapshot = Portal da Câmara 'Termo de uso' (cl. 29: domínio público, reproduction with source citation; cl. 22: automated systems — unconfirmed)",
+    "url": "https://www2.camara.leg.br/termo-de-uso-e-politica-de-privacidade",
     "snapshot": {
-      "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
-      "retrievedAtUtc": "2026-09-01T22:29:49Z",
+      "sha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+      "retrievedAtUtc": "2026-09-01T23:55:56Z",
       "evidenceObjectRef": {
-        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
-        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d"
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+        "sha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7"
       }
     },
     "termsEffectiveFrom": "1998-02-19",
@@ -49,10 +49,10 @@
     "noDerivatives": "does_not_apply",
     "trademarkRestrictions": "does_not_apply",
     "robotsOrApiTerms": {
-      "status": "does_not_apply",
-      "note": "www2.camara.leg.br robots.txt (retrieved 2026-09-01T22:29:48Z, sha256 b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f) disallows only form/search paths for User-Agent: *; /legin/ pages are not disallowed. Portal terms 'Termo de uso e política de privacidade' (https://www2.camara.leg.br/termo-de-uso-e-politica-de-privacidade, retrieved 2026-09-01T23:55:56Z, HTTP 200, sha256 7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7, 52660 bytes; fetch-log key br-camara-termos-de-uso): cl. 29 — all information published on the Portal is 'de domínio público, gratuitas e podem ser reproduzidas desde que citada a fonte \"Câmara dos Deputados\" e a autoria da informação, quando houver' (recorded as attribution: required — an obligation carried on the manifest, not a blocker); cl. 22 — the Câmara 'pode coibir a participação de sistemas automatizados ou robôs (scripts, bots, entre outros) que tentem imitar pessoas' (aimed at bots impersonating people; read as not reaching identified, rate-limited retrieval of public pages — a human reviewer must confirm; the discovery fetch identified itself with a descriptive User-Agent); the terms 'poderá ser alterado a qualquer momento' and carry no version date. 'Sobre o portal' (https://www2.camara.leg.br/sobre-o-portal, retrieved 2026-09-01T23:55:57Z, sha256 1097e2b04adad0e1a0c01414171d9e9d0bff53137e58cf9bd75490497bf58cb4) carries no reuse or licence statement. The statute text itself is not an object of copyright under Lei 9.610/1998 Art. 8 IV regardless of portal terms.",
-      "url": "https://www2.camara.leg.br/robots.txt",
-      "snapshotSha256": "b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f"
+      "status": "unclear",
+      "note": "UNCLEAR — automation encodes the self-declared unconfirmed terms clause as unclear (robots.unclear → HOLD_RIGHTS_UNCLEAR); only a new evidence revision may resolve it. Portal terms 'Termo de uso e política de privacidade' (url/snapshotSha256 above; retrieved 2026-09-01T23:55:56Z, HTTP 200, 52660 bytes; fetch-log key br-camara-termos-de-uso): cl. 22 — the Câmara 'pode coibir a participação de sistemas automatizados ou robôs (scripts, bots, entre outros) que tentem imitar pessoas' — whether this reaches identified, rate-limited retrieval of public statute pages is NOT established by the evidence; the terms carry no version date and 'poderá ser alterado a qualquer momento'. cl. 29 — portal-published information is 'de domínio público, gratuitas e podem ser reproduzidas desde que citada a fonte \"Câmara dos Deputados\"' (attribution: required). robots.txt (https://www2.camara.leg.br/robots.txt, retrieved 2026-09-01T22:29:48Z, sha256 b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f, 5809 bytes; re-fetched byte-exact 2026-09-02T01:29:16Z, fetch-log key br-camara-robots-rev3): one 'User-Agent: *' group with 230 Disallow entries, none covering /legin/ — form/search endpoints (/*search_form$, /*sendto_form$, /*login_form, /*folder_factories$, /*folder_contents$), site sections (/agencia-app, /cota-parlametar$, /missao-oficial$, /internet/comissao/index/mista/orca/*, /participe/cursoprovedores) and 220 deputy vanity paths. Every discovery request sent User-Agent 'AIVO-CC19-rights-discovery/1 (single-page licence/terms evidence fetch; contact via repository)' via curl -A (fetch-log.json userAgent). 'Sobre o portal' (sha256 1097e2b04adad0e1a0c01414171d9e9d0bff53137e58cf9bd75490497bf58cb4) carries no reuse statement. The statute text itself is unprotected under Lei 9.610/1998 Art. 8 IV regardless of portal terms.",
+      "url": "https://www2.camara.leg.br/termo-de-uso-e-politica-de-privacidade",
+      "snapshotSha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7"
     }
   },
   "privacy": {
@@ -68,11 +68,12 @@
   ],
   "automation": {
     "extractor": "cc-19-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:04:18Z",
+    "extractedAtUtc": "2026-09-02T01:34:30Z",
     "discoveredBy": "CC-19",
-    "suggestedClassification": "TRAINING_CANDIDATE",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [
       "licence.attribution_required",
+      "robots.unclear",
       "third_party.excluded"
     ]
   },

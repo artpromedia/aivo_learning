@@ -1,7 +1,7 @@
 {
   "mission": "CC-19",
   "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-  "generatedAtUtc": "2026-09-02T00:04:18Z",
+  "generatedAtUtc": "2026-09-02T01:34:30Z",
   "note": "Every entry is a blocker to TRAINING use on the evidence retrieved. 'exactGrantNeeded' is what a rights reviewer must obtain; 'contactChannelType' names a channel TYPE only (no addresses, no personal data). Nothing here is a decision.",
   "blockers": {
     "br-mec-bncc-2018-consolidada": {
@@ -81,44 +81,48 @@
       "cadenceEvidence": "br-govbr-mec-home served no Last-Modified/ETag"
     },
     "br-camara-lei-9610-1998": {
-      "suggestedClassification": "TRAINING_CANDIDATE",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
       "issues": [
         "licence.attribution_required",
+        "robots.unclear",
         "third_party.excluded"
       ],
-      "blocker": "None from copyright (official act, Art. 8 IV). Open: scope of the 'publicação original' page vs. site chrome; entry-into-force date confirmation. Portal terms (rev. 2, br-camara-termos-de-uso): cl. 29 requires citing the source 'Câmara dos Deputados' for reproduction of portal-published information (recorded as attribution: required — an obligation carried on the manifest, not a blocker); cl. 22 reserves curbing automated systems that imitate people (reviewer to confirm it does not reach identified, rate-limited retrieval).",
-      "exactGrantNeeded": "No grant needed for the statute text; legal sign-off that Art. 8 IV applies and that the extraction excludes Câmara site material.",
-      "contactChannelType": "none required (legal review only)",
+      "blocker": "robots/API terms UNCLEAR (rev. 3): Portal da Câmara terms cl. 22 ('pode coibir a participação de sistemas automatizados ou robôs … que tentem imitar pessoas') is unconfirmed as to identified, rate-limited retrieval of public statute pages, and the terms are undated and 'poderá ser alterado a qualquer momento' — automation encodes this as unclear → HOLD_RIGHTS_UNCLEAR; it does not pre-resolve the ambiguity. Copyright: none (official act, Lei 9.610 Art. 8 IV). cl. 29 source-citation condition recorded as attribution: required (obligation, not a blocker). Still open: scope of the 'publicação original' page vs. site chrome; entry-into-force date confirmation.",
+      "exactGrantNeeded": "No grant needed for the statute text. Needed before any TRAINING_CANDIDATE decision: (1) a rights-reviewer/legal determination — recorded as a NEW evidence revision of the card — that cl. 22 does not reach identified, rate-limited retrieval of public statute pages (or written confirmation from the Câmara); (2) legal sign-off that Art. 8 IV applies and that extraction excludes Câmara site material.",
+      "contactChannelType": "legal review; Câmara institutional channel (portal contact/ouvidoria type) only if the reviewer wants written confirmation of cl. 22",
       "evidenceFetchKeys": [
         "br-camara-l9610",
         "br-camara-robots",
+        "br-camara-robots-rev3",
         "br-camara-sobre-o-portal",
         "br-camara-termos-de-uso"
       ],
-      "resolutionPath": "Two-person review may classify TRAINING_CANDIDATE on this evidence; text-only extraction scoped to the statute container.",
+      "resolutionPath": "New evidence revision resolving robots.unclear (cl. 22) → two-person review may then classify TRAINING_CANDIDATE; text-only extraction scoped to the statute container; fetcher consults robots.txt before the GET (raw_zone_download_blockers).",
       "humanDecisionStatus": "pending",
-      "accessMethod": "HTTPS GET, 200, robots-permitted (/legin/ not disallowed); portal terms cl. 29 (source citation) and cl. 22 (bots imitating people) retrieved 2026-09-01T23:55:56Z",
+      "accessMethod": "HTTPS GET, 200, robots-permitted (/legin/ not disallowed); portal terms cl. 29 (source citation) and cl. 22 (bots imitating people) retrieved 2026-09-01T23:55:56Z; rev. 3: robots.txt re-verified byte-exact 2026-09-02T01:29:16Z (230 Disallow entries for User-Agent: *, none on /legin/); discovery UA recorded in fetch-log.json",
       "updateCadence": "static — 'publicação original' page reproduces the act as published on 1998-02-19; amendments are separate acts (consolidated texts on planalto.gov.br UNRETRIEVED)",
       "cadenceEvidence": "page type 'publicacaooriginal' in URL and heading (measured); no Last-Modified/ETag served"
     },
     "br-camara-lei-13415-2017": {
-      "suggestedClassification": "TRAINING_CANDIDATE",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
       "issues": [
         "licence.attribution_required",
+        "robots.unclear",
         "third_party.excluded"
       ],
-      "blocker": "None from copyright (official act). Same scope question as above. Portal terms (rev. 2, br-camara-termos-de-uso): cl. 29 requires citing the source 'Câmara dos Deputados' for reproduction of portal-published information (recorded as attribution: required — an obligation carried on the manifest, not a blocker); cl. 22 reserves curbing automated systems that imitate people (reviewer to confirm it does not reach identified, rate-limited retrieval).",
-      "exactGrantNeeded": "No grant needed; legal sign-off on Art. 8 IV scope.",
-      "contactChannelType": "none required (legal review only)",
+      "blocker": "robots/API terms UNCLEAR (rev. 3): Portal da Câmara terms cl. 22 ('pode coibir a participação de sistemas automatizados ou robôs … que tentem imitar pessoas') is unconfirmed as to identified, rate-limited retrieval of public statute pages, and the terms are undated and 'poderá ser alterado a qualquer momento' — automation encodes this as unclear → HOLD_RIGHTS_UNCLEAR; it does not pre-resolve the ambiguity. Copyright: none (official act, Lei 9.610 Art. 8 IV). cl. 29 source-citation condition recorded as attribution: required (obligation, not a blocker). Still open: scope of the 'publicação original' page vs. site chrome.",
+      "exactGrantNeeded": "No grant needed for the statute text. Needed before any TRAINING_CANDIDATE decision: (1) a rights-reviewer/legal determination — recorded as a NEW evidence revision of the card — that cl. 22 does not reach identified, rate-limited retrieval of public statute pages (or written confirmation from the Câmara); (2) legal sign-off that Art. 8 IV applies and that extraction excludes Câmara site material.",
+      "contactChannelType": "legal review; Câmara institutional channel (portal contact/ouvidoria type) only if the reviewer wants written confirmation of cl. 22",
       "evidenceFetchKeys": [
         "br-camara-l13415-guess",
         "br-camara-robots",
+        "br-camara-robots-rev3",
         "br-camara-sobre-o-portal",
         "br-camara-termos-de-uso"
       ],
-      "resolutionPath": "As above.",
+      "resolutionPath": "New evidence revision resolving robots.unclear (cl. 22) → two-person review may then classify TRAINING_CANDIDATE; text-only extraction scoped to the statute container; fetcher consults robots.txt before the GET (raw_zone_download_blockers).",
       "humanDecisionStatus": "pending",
-      "accessMethod": "HTTPS GET, 200, robots-permitted (/legin/ not disallowed); portal terms cl. 29 and cl. 22 retrieved 2026-09-01T23:55:56Z",
+      "accessMethod": "HTTPS GET, 200, robots-permitted (/legin/ not disallowed); portal terms cl. 29 and cl. 22 retrieved 2026-09-01T23:55:56Z; rev. 3: robots.txt re-verified byte-exact 2026-09-02T01:29:16Z (230 Disallow entries for User-Agent: *, none on /legin/); discovery UA recorded in fetch-log.json",
       "updateCadence": "static — 'publicação original' page reproduces the act as published on 2017-02-16; later amended by Lei 14.945/2024 (separate act, UNRETRIEVED)",
       "cadenceEvidence": "page type 'publicacaooriginal' in URL and heading (measured); no Last-Modified/ETag served"
     },
@@ -271,7 +275,7 @@
         "licence.ambiguous",
         "third_party.unresolved"
       ],
-      "blocker": "Text is public domain in Brazil (author d. 1908); unresolved: whether the CC BY-SA transcription layer (editorial notes, formatting) attaches share-alike to the extracted text.",
+      "blocker": "Text is public domain in Brazil (author d. 1908); unresolved: whether the CC BY-SA transcription layer (editorial notes, formatting) attaches share-alike to the extracted text. termsEffectiveFrom 1979-01-01 is COMPUTED (Art. 41 + the death year 1908 shown on the retrieved page) and is labelled as such on the card (rev. 3) — a reviewer must confirm the computation.",
       "exactGrantNeeded": "Legal determination that the extracted plain text (without contributor annotations) is the PD work; no grant needed for the PD text.",
       "contactChannelType": "none (legal review)",
       "evidenceFetchKeys": [
@@ -443,7 +447,7 @@
         "mx-dof-nowww-acuerdo-140822",
         "mx-dof-nowww-robots"
       ],
-      "resolutionPath": "Fetch the anexo PDF through the permitted path under CC-23 (75 MB), card it as a new document with its own digest, obtain the legal determination, then human decision.",
+      "resolutionPath": "Fetch the anexo PDF through the permitted path under CC-23 (75 MB), card it as a new document with its own digest, obtain the legal determination, then human decision. Rev. 3: the edition facts on the card (DOF date, codigo, entry-into-force/transitional articles) were read from the robots-disallowed GET and must be re-evidenced through the permitted channel in the same new evidence revision before any grant; the CC-23/24 fetcher must consult robots.txt before every GET.",
       "humanDecisionStatus": "pending",
       "accessMethod": "HTTPS GET of nota_detalle.php — path DISALLOWED by dof.gob.mx robots.txt (User-agent: *); one discovery GET issued after robots.txt was read, not repeated, not usable for acquisition; anexo PDF path /2022/SEP/ robots-permitted (HEAD only, 75,192,464 B)",
       "updateCadence": "static — gazette publication of 19/08/2022 is immutable; curriculum changes arrive as new Acuerdos",
@@ -463,7 +467,7 @@
         "mx-dof-anexo-080823-head",
         "mx-dof-nowww-robots"
       ],
-      "resolutionPath": "As above (anexo 44 MB).",
+      "resolutionPath": "As above (anexo 44 MB). Rev. 3: the edition facts on the card (DOF date, codigo, entry-into-force/transitional articles) were read from the robots-disallowed GET and must be re-evidenced through the permitted channel in the same new evidence revision before any grant; the CC-23/24 fetcher must consult robots.txt before every GET.",
       "humanDecisionStatus": "pending",
       "accessMethod": "HTTPS GET of nota_detalle.php — path DISALLOWED by dof.gob.mx robots.txt (User-agent: *); one discovery GET issued after robots.txt was read, not repeated, not usable for acquisition; anexo PDF path /2023/SEP/ robots-permitted (HEAD only, 44,145,427 B)",
       "updateCadence": "static — gazette publication of 15/08/2023 is immutable; curriculum changes arrive as new Acuerdos",
@@ -804,6 +808,6 @@
       "cadenceEvidence": "DOF index page text (measured); nota bytes discarded at the cap (no digest)"
     }
   },
-  "revision": 2,
-  "revisionNote": "Revision 2: every entry carries accessMethod / updateCadence / cadenceEvidence (mirrored from br-mx-coverage.csv; 'UNKNOWN — not evidenced' where nothing was observed); Wikisource author-page wrappers relabelled CC BY-SA 4.0; Câmara portal terms added; DOF provenance wording corrected."
+  "revision": 3,
+  "revisionNote": "Revision 3: the two Câmara statute cards are HOLD_RIGHTS_UNCLEAR (robots.unclear — portal terms cl. 22 encoded as unclear instead of does_not_apply; licence snapshot moved to the portal terms page 7482653f…); DOF entries state that edition facts from the robots-disallowed GET must be re-evidenced; Dom Casmurro computed date labelled. Revision 2: every entry carries accessMethod / updateCadence / cadenceEvidence (mirrored from br-mx-coverage.csv; 'UNKNOWN — not evidenced' where nothing was observed); Wikisource author-page wrappers relabelled CC BY-SA 4.0; Câmara portal terms added; DOF provenance wording corrected."
 }

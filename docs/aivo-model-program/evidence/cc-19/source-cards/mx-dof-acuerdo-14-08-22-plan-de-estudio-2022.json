@@ -49,7 +49,7 @@
     "trademarkRestrictions": "does_not_apply",
     "robotsOrApiTerms": {
       "status": "applies",
-      "note": "dof.gob.mx robots.txt (retrieved 2026-09-01T22:29:58Z, sha256 f102f6ef43b17aa159b990b0ebeb55bd96f9fe1aa221b013dc47b28af036b998) contains 'User-agent: *' + 'Disallow: /nota_detalle.php?' — automated retrieval of nota_detalle pages is disallowed. The evidence fetch for this card was a single curl GET issued in the discovery batch after robots.txt had been read; it contravenes that User-agent: * Disallow, was not repeated, and no acquisition may use this path. In total six GET requests to nota_detalle.php were issued during discovery (fetch-log keys: mx-dof-acuerdo-140822 [www host, TLS failure before any byte, 22:26:58Z], mx-dof-nowww-acuerdo-140822 [22:30:00Z], mx-dof-nowww-acuerdo-080823 [22:30:02Z, wrong código, not the Acuerdo], mx-dof-nowww-acuerdo-121017 [22:30:05Z, wrong código, unrelated nota], mx-dof-acuerdo-121017-s2 [22:36:40Z, codigo 5500966, aborted at the 5 MB cap], mx-dof-acuerdo-080823 [22:36:44Z]). The acquisition path must use a robots-permitted official channel (the /20YY/SEP/*.pdf anexo paths are not disallowed) or DOF's official services. Verbatim: User-agent: * # Disallow: /nota_to_doc.php? Disallow: /copias_cert.php? Disallow: /nota_detalle.php?",
+      "note": "dof.gob.mx robots.txt (retrieved 2026-09-01T22:29:58Z, sha256 f102f6ef43b17aa159b990b0ebeb55bd96f9fe1aa221b013dc47b28af036b998) contains 'User-agent: *' + 'Disallow: /nota_detalle.php?' — automated retrieval of nota_detalle pages is disallowed. The evidence fetch for this card was a single curl GET issued in the discovery batch after robots.txt had been read; it contravenes that User-agent: * Disallow, was not repeated, and no acquisition may use this path. In total six GET requests to nota_detalle.php were issued during discovery (fetch-log keys: mx-dof-acuerdo-140822 [www host, TLS failure before any byte, 22:26:58Z], mx-dof-nowww-acuerdo-140822 [22:30:00Z], mx-dof-nowww-acuerdo-080823 [22:30:02Z, wrong código, not the Acuerdo], mx-dof-nowww-acuerdo-121017 [22:30:05Z, wrong código, unrelated nota], mx-dof-acuerdo-121017-s2 [22:36:40Z, codigo 5500966, aborted at the 5 MB cap], mx-dof-acuerdo-080823 [22:36:44Z]). The acquisition path must use a robots-permitted official channel (the /20YY/SEP/*.pdf anexo paths are not disallowed) or DOF's official services. Verbatim: User-agent: * # Disallow: /nota_to_doc.php? Disallow: /copias_cert.php? Disallow: /nota_detalle.php? Edition facts on this card (DOF publication date, codigo, entry-into-force and transitional articles) were read from bytes obtained through that robots-disallowed GET: they are discovery provenance only and MUST be re-evidenced through a permitted channel (DOF official services or the robots-permitted anexo path) as a new evidence revision before any grant.",
       "url": "https://dof.gob.mx/robots.txt",
       "snapshotSha256": "f102f6ef43b17aa159b990b0ebeb55bd96f9fe1aa221b013dc47b28af036b998"
     }
@@ -67,7 +67,7 @@
   ],
   "automation": {
     "extractor": "cc-19-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:04:18Z",
+    "extractedAtUtc": "2026-09-02T01:34:30Z",
     "discoveredBy": "CC-19",
     "suggestedClassification": "REJECTED",
     "issues": [

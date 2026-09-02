@@ -1,30 +1,30 @@
 {
   "mission": "CC-19",
   "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-  "generatedAtUtc": "2026-09-02T00:05:58Z",
+  "generatedAtUtc": "2026-09-02T01:37:43Z",
   "programStartUtc": "2026-09-01T19:55:22Z",
   "firstFetchUtc": "2026-09-01T22:26:55Z",
-  "lastFetchUtc": "2026-09-01T23:55:57Z",
+  "lastFetchUtc": "2026-09-02T01:29:16Z",
   "cardCount": 33,
   "suggestedClassificationCounts": {
-    "HOLD_RIGHTS_UNCLEAR": 25,
+    "HOLD_RIGHTS_UNCLEAR": 27,
     "REJECTED": 6,
-    "TRAINING_CANDIDATE": 2
+    "TRAINING_CANDIDATE": 0
   },
-  "fetchCount": 133,
+  "fetchCount": 134,
   "fetchStatusCounts": {
     "RETRIEVED_NON_OK": 23,
-    "RETRIEVED": 87,
+    "RETRIEVED": 88,
     "UNRETRIEVED": 23
   },
   "gates": {
-    "source_cards_validate": "33 ok, 0 failed (exit 0) — re-run after revision 2",
-    "source_cards_validate_strict": "33 ok, 0 failed (exit 0) — re-run after revision 2",
-    "check_no_large_weights": "PASS total=0 (exit 0) — re-run after revision 2",
+    "source_cards_validate": "33 ok, 0 failed (exit 0) — re-run after revision 3",
+    "source_cards_validate_strict": "33 ok, 0 failed (exit 0) — re-run after revision 3",
+    "check_no_large_weights": "PASS total=0 (exit 0) — re-run after revision 3",
     "max_file_bytes_under_200k": true,
-    "largest_file_bytes": 115525,
+    "largest_file_bytes": 118283,
     "no_fetched_bytes_committed": true,
-    "secrets_scan": "0 e-mails, 0 IPs, 0 secret hits — re-run after revision 2"
+    "secrets_scan": "0 e-mails, 0 IPs, 0 secret hits — re-run after revision 3"
   },
   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
   "contentDigests": {
@@ -41,7 +41,8 @@
     "ccBySa40LegalcodeSha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
     "camaraTermoDeUsoSha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
     "camaraSobreOPortalSha256": "1097e2b04adad0e1a0c01414171d9e9d0bff53137e58cf9bd75490497bf58cb4",
-    "wmfTermsOfUseSha256": "aa51578678e56e7f0eaa3fa7841c01c9def22fc1b4864e48d642c76fe553fd09"
+    "wmfTermsOfUseSha256": "aa51578678e56e7f0eaa3fa7841c01c9def22fc1b4864e48d642c76fe553fd09",
+    "camaraRobotsSha256": "b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f"
   },
   "fileDigests": {
     "docs/aivo-model-program/evidence/cc-19/authority-graph-gaps.json": "sha256:af6d16f61285e5415ba3eff0c973a834310efa365b3c97e06091b3d6dbba87e7",
@@ -49,15 +50,15 @@
     "docs/aivo-model-program/evidence/cc-19/authority-outreach/br-sp-seduc.md": "sha256:20f3e1d65ea42965f4bafb1267c0e5563db5740db17ef6f3bde6a9b7b29e1692",
     "docs/aivo-model-program/evidence/cc-19/authority-outreach/mx-conaliteg.md": "sha256:83ec0c8be04e86c91c66e9719f2ac14ab4bc735bf44d7f90ecaa1d5e6e8bb062",
     "docs/aivo-model-program/evidence/cc-19/authority-outreach/mx-sep.md": "sha256:fb413624c436e666755dd84ee3e872a4897da89c866344acc6e45401e0c69741",
-    "docs/aivo-model-program/evidence/cc-19/br-mx-coverage.csv": "sha256:6077b875677d009d58a5d2a721edd8207bf8539fb8bee55bd5496795d9d987c8",
+    "docs/aivo-model-program/evidence/cc-19/br-mx-coverage.csv": "sha256:372f23aec1a16d56108584d4a8035ee8204686cae7877116fcbf120dccfa857c",
     "docs/aivo-model-program/evidence/cc-19/crosswalk-questions.json": "sha256:a4121083817bde213fd666de4211da7440248c2f968f6e2371d3de0ab4cd565c",
     "docs/aivo-model-program/evidence/cc-19/eval-leads.json": "sha256:1c61ab38e1aa9cfd9c88725b5b8530098fc5b2992872ca4ae4c000bfcaf52617",
-    "docs/aivo-model-program/evidence/cc-19/evidence-store-status.json": "sha256:dc36b1fc583ffc21d7b2c4c590780dcea38ebdf00eca767afcf58996fe732e3f",
-    "docs/aivo-model-program/evidence/cc-19/fetch-log.json": "sha256:1fc4a8f829ee6a0e3975808bab508a779056c6c5699575ea8e89cb86bb7fc5bf",
-    "docs/aivo-model-program/evidence/cc-19/recommended-acquisition-plan.json": "sha256:2ecd24edc5483630c0f7e6f515b6a6f3a9187053730a001abb73ea1a1e3ad054",
-    "docs/aivo-model-program/evidence/cc-19/rights-blockers.json": "sha256:189c865ec56073d9c2356b979ed61b52fb69c3a08d23a2123861883938cc5576",
-    "docs/aivo-model-program/evidence/cc-19/source-cards/br-camara-lei-13415-2017.json": "sha256:60889140d0596c1304e42875f9794c9dd9e7304d0c7efca6fb67ec88ea2b5b6e",
-    "docs/aivo-model-program/evidence/cc-19/source-cards/br-camara-lei-9610-1998.json": "sha256:623babdedfebb86c00e538c2aefec0b06208af7bea041f132fecdc6838422f91",
+    "docs/aivo-model-program/evidence/cc-19/evidence-store-status.json": "sha256:1ebf3973c931c025dc85100d3150365105015e465704a96796ead4adafc65ff0",
+    "docs/aivo-model-program/evidence/cc-19/fetch-log.json": "sha256:24d8ee3a99f24698c978699ad6a37c14e34e431b4f8aacbe8678ea3d00e88ee6",
+    "docs/aivo-model-program/evidence/cc-19/recommended-acquisition-plan.json": "sha256:5323baa6a435a29f264b5e701cd3442d116daa5d130e7087bbab6e82997ad77f",
+    "docs/aivo-model-program/evidence/cc-19/rights-blockers.json": "sha256:15642ec5004b42cd5cba86921290af8c6f8ad27032939b51774a0c35e7ccd718",
+    "docs/aivo-model-program/evidence/cc-19/source-cards/br-camara-lei-13415-2017.json": "sha256:8a4582e33398451462dc1598adae85aa081afc1b0b5be7e5a4a79089611263a6",
+    "docs/aivo-model-program/evidence/cc-19/source-cards/br-camara-lei-9610-1998.json": "sha256:7b0ce819e26efdc701f498b0a6432ff0fe660846436f95049e267fda9fed9300",
     "docs/aivo-model-program/evidence/cc-19/source-cards/br-mec-bncc-2018-consolidada.json": "sha256:a9b2eba4274047cbfc366797f88ff878fb3995b06db43e6e496f11832da11adc",
     "docs/aivo-model-program/evidence/cc-19/source-cards/br-mec-bncc-portal.json": "sha256:9c0c7e8b98b2d8c8bc54d7953622d17c4f3df55c7cb4444c050ce9c650f3755d",
     "docs/aivo-model-program/evidence/cc-19/source-cards/br-mec-dominio-publico.json": "sha256:66168e0bb4416b904988180e8960629bc2487235bbc887d47d5599ca7e173288",
@@ -70,8 +71,8 @@
     "docs/aivo-model-program/evidence/cc-19/source-cards/mx-conaliteg-primaria-ciclo-2026-2027.json": "sha256:16f10f3e635bb0326dff7ea2c52048b9e122b19ee6ebdd5cd10aa7bca77b9721",
     "docs/aivo-model-program/evidence/cc-19/source-cards/mx-diputados-lfda-texto-vigente.json": "sha256:2f7ad130a43826b98a6d01be52d9f07beacecad5166e5c3245119cc73ec51798",
     "docs/aivo-model-program/evidence/cc-19/source-cards/mx-diputados-lge-texto-vigente.json": "sha256:44b4bd364ca6513034d9cf70d13814864f91dcce5952974f8cb03ae31e0a4a9a",
-    "docs/aivo-model-program/evidence/cc-19/source-cards/mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6.json": "sha256:845a8e0dba0d23162a84d23938f684ece2c874d6d6b7dc63503104c4fbfe712b",
-    "docs/aivo-model-program/evidence/cc-19/source-cards/mx-dof-acuerdo-14-08-22-plan-de-estudio-2022.json": "sha256:4f6ba0ae337c652d27a71541183b62cf9b4352d8e36f7fb84226c9b268404e14",
+    "docs/aivo-model-program/evidence/cc-19/source-cards/mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6.json": "sha256:753483b612a735aba62e6d6d977330ba56e9e477398ed0ab3cad91f64a01a02d",
+    "docs/aivo-model-program/evidence/cc-19/source-cards/mx-dof-acuerdo-14-08-22-plan-de-estudio-2022.json": "sha256:1e621469e2a94fce5216cede106425dce8bb49561877eba7c5b2ab8e5b92a0ee",
     "docs/aivo-model-program/evidence/cc-19/source-cards/mx-sep-dgb-site.json": "sha256:9e31e18e358cb3fcd04e29ebd63955890bae8c3475b30ebe0d6bfafd83ec2e52",
     "docs/aivo-model-program/evidence/cc-19/source-cards/mx-sep-educacion-basica-site.json": "sha256:5fbdf6d4a4620ac16e02a5a89f141a7162b1a1d91c7deb561d4b2739d902af68",
     "docs/aivo-model-program/evidence/cc-19/source-cards/mx-sep-gobmx-site.json": "sha256:5ea8a5a21e5fac75deb10823fcb1f67f306ed65e13bbe52d0b30a5903974553b",
@@ -88,18 +89,33 @@
     "docs/aivo-model-program/evidence/cc-19/source-cards/wmf-es-wikisource-manuel-gutierrez-najera.json": "sha256:8e85a5458f82c7f09a9e8628062ea446b6da937f7df05995cef629fe07681732",
     "docs/aivo-model-program/evidence/cc-19/source-cards/wmf-pt-wikibooks-matematica-elementar.json": "sha256:1f8902ac052bf5ba3f563fb319c9c24e4b49dbdebeec841e16de0bd242ed5814",
     "docs/aivo-model-program/evidence/cc-19/source-cards/wmf-pt-wikibooks.json": "sha256:2e76d3bb31b150c5ab9a0c25519143306153312e5129a3daa9b60a7c18a3f2b2",
-    "docs/aivo-model-program/evidence/cc-19/source-cards/wmf-pt-wikisource-dom-casmurro-1899.json": "sha256:0299e017eb8764b231e40bd33d4043068b4731b53b75ecf8d221a8eb1c97b368",
-    "docs/aivo-model-program/evidence/cc-19/verification.md": "sha256:d3127b3c82897acf6e52381fc5036d762ee410e3bb045d3e7cd6d2f5e2559108"
+    "docs/aivo-model-program/evidence/cc-19/source-cards/wmf-pt-wikisource-dom-casmurro-1899.json": "sha256:aff4968ab749a900e4e0fcc4889da5de4be3a9965f31d97b2640639aa96ee2b8",
+    "docs/aivo-model-program/evidence/cc-19/verification.md": "sha256:a15c3716f37e73209f81aa1a360260f756841277d6af5df7880839f8bef393ea"
   },
-  "revision": 2,
-  "revisionNote": "Revision 2 (reviewer fixes): access_method/update_cadence/cadence_evidence_basis columns in br-mx-coverage.csv mirrored into rights-blockers.json; DOF provenance wording corrected; Wikisource author-page wrappers relabelled CC-BY-SA-4.0; Câmara portal terms fetched; host count corrected to 42; six cards changed (new cardDigests, no decisions existed). All file digests recomputed with sha256 over the final bytes.",
+  "revision": 3,
+  "revisionNote": "Revision 3 (second independent review): Câmara portal-terms cl. 22 encoded as robotsOrApiTerms unclear → both statute cards HOLD_RIGHTS_UNCLEAR (no TRAINING_CANDIDATE suggestion remains: 27 HOLD / 6 REJECTED); licence and robots snapshots of the Câmara cards moved to the portal terms page (new evidenceDigests); User-Agent string and curl -A recorded; Câmara robots.txt re-verified byte-exact and its Disallow list described from the measured file; coverage CSV effective_from blanked on the two es.wikisource wrapper rows; Dom Casmurro computed date labelled; DOF edition facts flagged for re-evidencing; robots gate added to the runbook and the acquisition plan. Five cards changed (new cardDigests; no decisions existed). All file digests recomputed with sha256 over the final bytes. Revision 2 (reviewer fixes): access_method/update_cadence/cadence_evidence_basis columns in br-mx-coverage.csv mirrored into rights-blockers.json; DOF provenance wording corrected; Wikisource author-page wrappers relabelled CC-BY-SA-4.0; Câmara portal terms fetched; host count corrected to 42; six cards changed (new cardDigests, no decisions existed). All file digests recomputed with sha256 over the final bytes.",
   "distinctHosts": 42,
-  "revisedCardDigests": {
+  "revision2CardDigests": {
     "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022": "sha256:4ef17d4e453826d768e969c95ed0f78005fa2fa0bfce578f96ce0c8eb0265133",
     "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6": "sha256:4b9df475aba91716e24eb1501f6f25706afc3ae4787b897ffccb6e288bb9a2d1",
     "br-camara-lei-9610-1998": "sha256:3d72c4b465fdf4d341def80df28d3f81259ce21912191de5abf3e7533a24f5a8",
     "br-camara-lei-13415-2017": "sha256:fc7b67b2f60c6c79a09fd9d4ccd64bfebf527437d926cc58e38c8f7e06d93c64",
     "wmf-es-wikisource-amado-nervo": "sha256:5584dd0fc014cf8eddca581ebbb48600685a7c2aa417a4080e8f375762343ab0",
     "wmf-es-wikisource-manuel-gutierrez-najera": "sha256:a9d6e9d095cbb8b7e1aa786d381d8b7176055025a1a0ab478b13063477789694"
-  }
+  },
+  "revisedCardDigests": {
+    "br-camara-lei-9610-1998": "sha256:de7f99c1232d50e041f7de1e9adfa0ac13b5707ef2902138f843e9959673f6ac",
+    "br-camara-lei-13415-2017": "sha256:205aa5c68f60a448cfa002091458646b2c55878dbe12e31225cc2cb1186f1044",
+    "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022": "sha256:2d969c857c061cfdb34eb2aeeb2ac007a0e13f0745bbae747e4cb66f168bba2b",
+    "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6": "sha256:1c6532f697693e231e6f8e02ddea943060762543beb29be2c66458390e518334",
+    "wmf-pt-wikisource-dom-casmurro-1899": "sha256:ec98986e181990095f94c7827725916fb63b02798ad9b3950827babca34faf40"
+  },
+  "revisedEvidenceDigests": {
+    "br-camara-lei-9610-1998": "sha256:3ea45cfe7ff30938e75593cf712b62579b58fc85040f94895adee0d3e4cec34f",
+    "br-camara-lei-13415-2017": "sha256:169144bc07b5212c3419f7ddd99b52f91dcbec23a552ee2f318a9da053c26238",
+    "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022": "sha256:46928960e866a59e3c2d2e0c5a10cff99ec5b84c73998d883d0e48cfb3154890",
+    "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6": "sha256:64ba38f6bc866909018f784a5efab49275c6191db046aa0c78c9c79fc36d3047",
+    "wmf-pt-wikisource-dom-casmurro-1899": "sha256:b6054db1df6d243bad43d6c05cd0af6a64a5dfcfdd30122b333e7b9cc86b6ac2"
+  },
+  "userAgent": "AIVO-CC19-rights-discovery/1 (single-page licence/terms evidence fetch; contact via repository)"
 }

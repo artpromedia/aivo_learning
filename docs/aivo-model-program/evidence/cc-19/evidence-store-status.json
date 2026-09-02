@@ -1,7 +1,7 @@
 {
   "mission": "CC-19",
   "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-  "generatedAtUtc": "2026-09-02T00:04:18Z",
+  "generatedAtUtc": "2026-09-02T01:34:30Z",
   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
   "explanation": "The card contract requires retrievalEvidence.evidenceObjectRef and licence.snapshot.evidenceObjectRef (URI + sha256). No rights-evidence object store or credentials exist in this environment, so every card carries a content-addressed PLANNED reference under the scheme 'blocked-real-env://aivo-rights-evidence/cc-19/<kind>/<sha256>'. The sha256 values are real digests of bytes measured in this session; the objects themselves have NOT been stored. Operator action: upload the scratch bodies (or re-fetch and verify the digests) into the governed evidence store and re-issue the cards with the real URIs as a new evidence revision.",
   "cards": {
@@ -92,17 +92,25 @@
       "licenceSnapshot": {
         "evidence_object_ref": null,
         "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
-        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+        "sha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
         "isLicenceText": true,
-        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+        "note": "digest of the Portal da Câmara 'Termo de uso e política de privacidade' page bytes (cl. 22 / cl. 29 — the operative reuse and automated-access terms; fetch key br-camara-termos-de-uso); the Lei 9.610 Art. 8 IV statute page (sha256 8c2e25e4a3d5abcc…, fetch key br-camara-l9610) is the statutory basis and, for br-camara-lei-9610-1998, the retrieval evidence"
       },
       "supportingFetchKeys": [
         "br-camara-l9610",
         "br-camara-robots",
+        "br-camara-robots-rev3",
         "br-camara-sobre-o-portal",
         "br-camara-termos-de-uso"
-      ]
+      ],
+      "robotsSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/robots/b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f",
+        "sha256": "b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f",
+        "note": "www2.camara.leg.br/robots.txt (fetch keys br-camara-robots, br-camara-robots-rev3 — byte-exact); referenced from robotsOrApiTerms.note because robotsOrApiTerms.url/snapshotSha256 point at the portal terms page whose cl. 22 is the unclear fact"
+      }
     },
     "br-camara-lei-13415-2017": {
       "retrieval": {
@@ -117,18 +125,26 @@
       "licenceSnapshot": {
         "evidence_object_ref": null,
         "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
-        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+        "sha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
         "isLicenceText": true,
-        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+        "note": "digest of the Portal da Câmara 'Termo de uso e política de privacidade' page bytes (cl. 22 / cl. 29 — the operative reuse and automated-access terms; fetch key br-camara-termos-de-uso); the Lei 9.610 Art. 8 IV statute page (sha256 8c2e25e4a3d5abcc…, fetch key br-camara-l9610) is the statutory basis and, for br-camara-lei-9610-1998, the retrieval evidence"
       },
       "supportingFetchKeys": [
         "br-camara-l13415-guess",
         "br-camara-l9610",
         "br-camara-robots",
+        "br-camara-robots-rev3",
         "br-camara-sobre-o-portal",
         "br-camara-termos-de-uso"
-      ]
+      ],
+      "robotsSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/robots/b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f",
+        "sha256": "b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f",
+        "note": "www2.camara.leg.br/robots.txt (fetch keys br-camara-robots, br-camara-robots-rev3 — byte-exact); referenced from robotsOrApiTerms.note because robotsOrApiTerms.url/snapshotSha256 point at the portal terms page whose cl. 22 is the unclear fact"
+      }
     },
     "br-mec-dominio-publico": {
       "retrieval": {
@@ -803,5 +819,5 @@
       ]
     }
   },
-  "revision": 2
+  "revision": 3
 }
