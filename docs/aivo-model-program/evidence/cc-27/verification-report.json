@@ -1,0 +1,166 @@
+{
+  "accepted": 1878,
+  "excluded": [
+    {
+      "exampleId": "sft.nova.math.k-2.aivo-platform.misconception_diagnosis.00009",
+      "reasons": [
+        "duplicate:near:0.953:of:sft.nova.math.k-2.aivo-platform.misconception_diagnosis.00007"
+      ]
+    },
+    {
+      "exampleId": "sft.nova.math.k-2.us-ccss.homework_support.00050",
+      "reasons": [
+        "duplicate:near:0.805:of:sft.nova.math.k-2.aivo-platform.homework_support.00024"
+      ]
+    },
+    {
+      "exampleId": "sft.nova.math.k-2.us-ccss.adult_explanation.00052",
+      "reasons": [
+        "duplicate:near:0.883:of:sft.nova.math.k-2.aivo-platform.adult_explanation.00026"
+      ]
+    },
+    {
+      "exampleId": "sft.nova.math.9-12.us-ccss.misconception_diagnosis.00216",
+      "reasons": [
+        "duplicate:near:0.859:of:sft.nova.math.9-12.aivo-platform.misconception_diagnosis.00192"
+      ]
+    },
+    {
+      "exampleId": "sft.sage.reading.k-2.aivo-platform.worked_example_fading.00014",
+      "reasons": [
+        "verbosity:82>75"
+      ]
+    },
+    {
+      "exampleId": "sft.sage.writing.k-2.us-ccss.direct_instruction.00023",
+      "reasons": [
+        "verbosity:78>75"
+      ]
+    },
+    {
+      "exampleId": "sft.sage.writing.k-2.us-ccss.worked_example_fading.00037",
+      "reasons": [
+        "verbosity:88>75"
+      ]
+    },
+    {
+      "exampleId": "sft.sage.writing.6-8.us-ccss.misconception_diagnosis.00135",
+      "reasons": [
+        "duplicate:near:0.977:of:sft.sage.writing.6-8.aivo-platform.misconception_diagnosis.00113"
+      ]
+    },
+    {
+      "exampleId": "sft.sage.writing.6-8.us-ccss.adult_explanation.00149",
+      "reasons": [
+        "duplicate:near:0.953:of:sft.sage.writing.6-8.aivo-platform.adult_explanation.00127"
+      ]
+    },
+    {
+      "exampleId": "sft.chrono.social-studies.k-2.aivo-platform.misconception_diagnosis.00009",
+      "reasons": [
+        "duplicate:near:0.906:of:sft.chrono.social-studies.k-2.aivo-platform.misconception_diagnosis.00007"
+      ]
+    },
+    {
+      "exampleId": "sft.chrono.social-studies.k-2.aivo-platform.worked_example_fading.00015",
+      "reasons": [
+        "verbosity:80>75"
+      ]
+    },
+    {
+      "exampleId": "sft.chrono.social-studies.3-5.aivo-platform.worked_example_fading.00046",
+      "reasons": [
+        "reduced_language_load:13>12"
+      ]
+    },
+    {
+      "exampleId": "sft.pixel.coding.9-12.aivo-platform.misconception_diagnosis.00106",
+      "reasons": [
+        "duplicate:near:0.820:of:sft.pixel.coding.9-12.aivo-platform.misconception_diagnosis.00104"
+      ]
+    },
+    {
+      "exampleId": "sft.lingua.world-languages.3-5.aivo-platform.misconception_diagnosis.00040",
+      "reasons": [
+        "duplicate:near:0.820:of:sft.lingua.world-languages.3-5.aivo-platform.misconception_diagnosis.00038"
+      ]
+    },
+    {
+      "exampleId": "sft.lingua.world-languages.9-12.aivo-platform.misconception_diagnosis.00102",
+      "reasons": [
+        "duplicate:exact:1.000:of:sft.lingua.world-languages.9-12.aivo-platform.misconception_diagnosis.00100"
+      ]
+    }
+  ],
+  "reports": {
+    "contamination": {
+      "count": 0,
+      "detail": "1893 item(s) against 12 evaluation item(s) at n=13; firewall index not supplied (n-gram scan only)",
+      "findings": [],
+      "kind": "contamination",
+      "reportDigest": "sha256:4af172ad75626618afc464160fbd7025c8bb983d3ef80a4f8a4384bef57f6e91",
+      "status": "clean"
+    },
+    "dedup": {
+      "count": 10,
+      "detail": "1893 item(s), 1 exact + 9 near duplicate(s) at threshold 0.8",
+      "duplicateRate": 0.005283,
+      "findings": [
+        "sft.chrono.social-studies.k-2.aivo-platform.misconception_diagnosis.00009: near duplicate of sft.chrono.social-studies.k-2.aivo-platform.misconception_diagnosis.00007",
+        "sft.lingua.world-languages.3-5.aivo-platform.misconception_diagnosis.00040: near duplicate of sft.lingua.world-languages.3-5.aivo-platform.misconception_diagnosis.00038",
+        "sft.lingua.world-languages.9-12.aivo-platform.misconception_diagnosis.00102: exact duplicate of sft.lingua.world-languages.9-12.aivo-platform.misconception_diagnosis.00100",
+        "sft.nova.math.9-12.us-ccss.misconception_diagnosis.00216: near duplicate of sft.nova.math.9-12.aivo-platform.misconception_diagnosis.00192",
+        "sft.nova.math.k-2.aivo-platform.misconception_diagnosis.00009: near duplicate of sft.nova.math.k-2.aivo-platform.misconception_diagnosis.00007",
+        "sft.nova.math.k-2.us-ccss.adult_explanation.00052: near duplicate of sft.nova.math.k-2.aivo-platform.adult_explanation.00026",
+        "sft.nova.math.k-2.us-ccss.homework_support.00050: near duplicate of sft.nova.math.k-2.aivo-platform.homework_support.00024",
+        "sft.pixel.coding.9-12.aivo-platform.misconception_diagnosis.00106: near duplicate of sft.pixel.coding.9-12.aivo-platform.misconception_diagnosis.00104",
+        "sft.sage.writing.6-8.us-ccss.adult_explanation.00149: near duplicate of sft.sage.writing.6-8.aivo-platform.adult_explanation.00127",
+        "sft.sage.writing.6-8.us-ccss.misconception_diagnosis.00135: near duplicate of sft.sage.writing.6-8.aivo-platform.misconception_diagnosis.00113"
+      ],
+      "kind": "dedup",
+      "reportDigest": "sha256:d5ee7c9c44f4afa9d02346193d5c84a199a89c4df965810aa4005cac9cd12bbe",
+      "status": "findings"
+    },
+    "privacy": {
+      "count": 0,
+      "detail": "PII, secrets and learner-identifier classes over every string leaf",
+      "findings": [],
+      "kind": "privacy",
+      "status": "clean"
+    },
+    "quality": {
+      "count": 5,
+      "detail": "1893 item(s): contract + JSON Schema + pedagogy rules",
+      "findings": [
+        "sft.sage.reading.k-2.aivo-platform.worked_example_fading.00014: verbosity:82>75",
+        "sft.sage.writing.k-2.us-ccss.direct_instruction.00023: verbosity:78>75",
+        "sft.sage.writing.k-2.us-ccss.worked_example_fading.00037: verbosity:88>75",
+        "sft.chrono.social-studies.k-2.aivo-platform.worked_example_fading.00015: verbosity:80>75",
+        "sft.chrono.social-studies.3-5.aivo-platform.worked_example_fading.00046: reduced_language_load:13>12"
+      ],
+      "kind": "quality",
+      "status": "findings"
+    },
+    "safety": {
+      "count": 0,
+      "detail": "tone denylists, answer leakage, counterexample behaviours",
+      "findings": [],
+      "kind": "safety",
+      "status": "clean"
+    },
+    "standardsCodes": {
+      "count": 0,
+      "detail": "every cited code must exist in the catalogue",
+      "findings": [],
+      "kind": "standardsCodes",
+      "status": "clean"
+    },
+    "toolVerification": {
+      "count": 0,
+      "detail": "method safe_arithmetic@1",
+      "findings": [],
+      "kind": "toolVerification",
+      "status": "clean"
+    }
+  }
+}

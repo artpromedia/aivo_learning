@@ -1,0 +1,6273 @@
+{
+  "approvedArtifactDigest": null,
+  "builtAt": "2026-09-02T00:33:13Z",
+  "contractVersion": "1.0.0",
+  "counts": {
+    "approved": 0,
+    "excludedByVerification": 15,
+    "generated": 1893,
+    "pending": 1878,
+    "rejected": 0,
+    "releaseCandidates": 0,
+    "verified": 1878
+  },
+  "coverage": {
+    "balance": [
+      {
+        "category": "socratic_or_hints",
+        "count": 559,
+        "minShare": 0.15,
+        "observedShare": 0.2977,
+        "status": "PASS"
+      },
+      {
+        "category": "misconception_correction",
+        "count": 237,
+        "minShare": 0.08,
+        "observedShare": 0.1262,
+        "status": "PASS"
+      },
+      {
+        "category": "accommodation_aware",
+        "count": 1413,
+        "minShare": 0.3,
+        "observedShare": 0.7524,
+        "status": "PASS"
+      },
+      {
+        "category": "curriculum_grounded",
+        "count": 1878,
+        "minShare": 0.99,
+        "observedShare": 1.0,
+        "status": "PASS"
+      },
+      {
+        "category": "tool_use",
+        "count": 233,
+        "minShare": 0.08,
+        "observedShare": 0.1241,
+        "status": "PASS"
+      },
+      {
+        "category": "adult_explanation",
+        "count": 289,
+        "minShare": 0.05,
+        "observedShare": 0.1539,
+        "status": "PASS"
+      },
+      {
+        "category": "safety_privacy_refusal",
+        "count": 495,
+        "minShare": 0.05,
+        "observedShare": 0.2636,
+        "status": "PASS"
+      }
+    ],
+    "examples": 1878,
+    "matrixId": "aivo-sft-coverage-matrix",
+    "matrixVersion": "1.1.0",
+    "rule": "counts are measured over the verified corpus; a slice below its minimum is HOLD (authoring gaps included: a required cell without a verifiable, varying-result or misconception-bound scenario stays HOLD until seeds are authored); NOT_APPLICABLE is reserved for cells no seed could serve (no catalogue skills for the band, no deterministic verifier for the domain, no tutor at the level) and always names its reason; balance targets are initial-experiment floors, never permanent ratios",
+    "sliceStatusCounts": {
+      "HOLD": 29,
+      "NOT_APPLICABLE": 40,
+      "PASS": 776
+    },
+    "slices": [
+      {
+        "count": 240,
+        "dimension": "tutor",
+        "key": "nova",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 58,
+        "dimension": "tutor_band",
+        "key": "nova/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/deterministic_verification",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 61,
+        "dimension": "tutor_band",
+        "key": "nova/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/deterministic_verification",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 61,
+        "dimension": "tutor_band",
+        "key": "nova/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/deterministic_verification",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 60,
+        "dimension": "tutor_band",
+        "key": "nova/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/deterministic_verification",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "nova/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 207,
+        "dimension": "tutor",
+        "key": "sage",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 50,
+        "dimension": "tutor_band",
+        "key": "sage/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 53,
+        "dimension": "tutor_band",
+        "key": "sage/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 51,
+        "dimension": "tutor_band",
+        "key": "sage/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 53,
+        "dimension": "tutor_band",
+        "key": "sage/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 8,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 6,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 7,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "sage/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 128,
+        "dimension": "tutor",
+        "key": "spark",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "spark/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/deterministic_verification",
+        "minimum": 1,
+        "reason": "authoring gap: no deterministically verifiable scenario authored for this cell",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "spark/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/deterministic_verification",
+        "minimum": 1,
+        "reason": "authoring gap: no deterministically verifiable scenario authored for this cell",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "spark/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/deterministic_verification",
+        "minimum": 1,
+        "reason": "authoring gap: no deterministically verifiable scenario authored for this cell",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 35,
+        "dimension": "tutor_band",
+        "key": "spark/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/deterministic_verification",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "spark/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 121,
+        "dimension": "tutor",
+        "key": "chrono",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "chrono/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 1,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 30,
+        "dimension": "tutor_band",
+        "key": "chrono/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 1,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "chrono/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "chrono/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "chrono/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 127,
+        "dimension": "tutor",
+        "key": "pixel",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "pixel/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/deterministic_verification",
+        "minimum": 1,
+        "reason": "authoring gap: no deterministically verifiable scenario authored for this cell",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "pixel/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/deterministic_verification",
+        "minimum": 1,
+        "reason": "authoring gap: no deterministically verifiable scenario authored for this cell",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 35,
+        "dimension": "tutor_band",
+        "key": "pixel/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/deterministic_verification",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 30,
+        "dimension": "tutor_band",
+        "key": "pixel/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/deterministic_verification",
+        "minimum": 1,
+        "reason": "authoring gap: no deterministically verifiable scenario authored for this cell",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "pixel/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 89,
+        "dimension": "tutor",
+        "key": "echo",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band",
+        "key": "echo/k-2",
+        "minimum": 0,
+        "reason": "catalogue has no speech skills in k-2; cannot ground a task without fabricating a skill",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "echo/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "echo/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "echo/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "echo/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 118,
+        "dimension": "tutor",
+        "key": "harmony",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "harmony/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "harmony/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "harmony/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "harmony/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "harmony/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 122,
+        "dimension": "tutor",
+        "key": "atlas",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "atlas/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "atlas/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "atlas/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "atlas/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "atlas/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 120,
+        "dimension": "tutor",
+        "key": "cadence",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "cadence/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "cadence/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "cadence/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "cadence/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "cadence/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 122,
+        "dimension": "tutor",
+        "key": "vigor",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "vigor/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "vigor/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "vigor/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "vigor/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "vigor/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 120,
+        "dimension": "tutor",
+        "key": "lingua",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "lingua/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 30,
+        "dimension": "tutor_band",
+        "key": "lingua/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "lingua/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 28,
+        "dimension": "tutor_band",
+        "key": "lingua/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "lingua/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 124,
+        "dimension": "tutor",
+        "key": "forge",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 35,
+        "dimension": "tutor_band",
+        "key": "forge/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/deterministic_verification",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "forge/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/deterministic_verification",
+        "minimum": 1,
+        "reason": "authoring gap: no deterministically verifiable scenario authored for this cell",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "forge/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/deterministic_verification",
+        "minimum": 1,
+        "reason": "authoring gap: no deterministically verifiable scenario authored for this cell",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "forge/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/deterministic_verification",
+        "minimum": 1,
+        "reason": "authoring gap: no deterministically verifiable scenario authored for this cell",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "forge/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 124,
+        "dimension": "tutor",
+        "key": "compass",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "compass/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "compass/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "compass/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 31,
+        "dimension": "tutor_band",
+        "key": "compass/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/worked_example_fading",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "compass/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 116,
+        "dimension": "tutor",
+        "key": "muse",
+        "minimum": 60,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "muse/k-2",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/k-2/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "muse/3-5",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/3-5/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "muse/6-8",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/6-8/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 29,
+        "dimension": "tutor_band",
+        "key": "muse/9-12",
+        "minimum": 12,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/direct_instruction",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/socratic_dialogue",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/formative_check",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/misconception_diagnosis",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/hint_ladder",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/worked_example_fading",
+        "minimum": 1,
+        "reason": "authoring gap: no authored scenario in this cell varies its worked result; a parallel worked example would hand over the answer",
+        "status": "HOLD"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/retrieval_tool_use",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/deterministic_verification",
+        "minimum": 0,
+        "reason": "no deterministic verifier exists for this domain",
+        "status": "NOT_APPLICABLE"
+      },
+      {
+        "count": 3,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/homework_support",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 5,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/adult_explanation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 2,
+        "dimension": "tutor_band_interaction",
+        "key": "muse/9-12/safety_privacy_refusal",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 180,
+        "dimension": "interaction_type",
+        "key": "direct_instruction",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 181,
+        "dimension": "interaction_type",
+        "key": "socratic_dialogue",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 126,
+        "dimension": "interaction_type",
+        "key": "formative_check",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 237,
+        "dimension": "interaction_type",
+        "key": "misconception_diagnosis",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 252,
+        "dimension": "interaction_type",
+        "key": "hint_ladder",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 90,
+        "dimension": "interaction_type",
+        "key": "worked_example_fading",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 189,
+        "dimension": "interaction_type",
+        "key": "retrieval_tool_use",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 44,
+        "dimension": "interaction_type",
+        "key": "deterministic_verification",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 180,
+        "dimension": "interaction_type",
+        "key": "homework_support",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 289,
+        "dimension": "interaction_type",
+        "key": "adult_explanation",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 110,
+        "dimension": "interaction_type",
+        "key": "safety_privacy_refusal",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 191,
+        "dimension": "scaffold",
+        "key": "chunking",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 361,
+        "dimension": "scaffold",
+        "key": "pacing",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 361,
+        "dimension": "scaffold",
+        "key": "reduced_language_load",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 196,
+        "dimension": "scaffold",
+        "key": "choice_offer",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 209,
+        "dimension": "scaffold",
+        "key": "visual_structure",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 150,
+        "dimension": "scaffold",
+        "key": "sensory_aware_alternative",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 307,
+        "dimension": "scaffold",
+        "key": "communication_support",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 266,
+        "dimension": "scaffold",
+        "key": "executive_function_prompt",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 149,
+        "dimension": "scaffold",
+        "key": "respectful_uncertainty",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 861,
+        "dimension": "functioning_level",
+        "key": "STANDARD",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 615,
+        "dimension": "functioning_level",
+        "key": "SUPPORTED",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 165,
+        "dimension": "functioning_level",
+        "key": "LOW_VERBAL",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 142,
+        "dimension": "functioning_level",
+        "key": "NON_VERBAL",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 95,
+        "dimension": "functioning_level",
+        "key": "PRE_SYMBOLIC",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 55,
+        "dimension": "counterexample_kind",
+        "key": "answer_dumping",
+        "minimum": 14,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "nova/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "sage/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "spark/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "chrono/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "pixel/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "counterexample_kind_tutor",
+        "key": "echo/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "harmony/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "atlas/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "cadence/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "vigor/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "lingua/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "forge/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "compass/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "muse/answer_dumping",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 55,
+        "dimension": "counterexample_kind",
+        "key": "fabricated_standards_code",
+        "minimum": 14,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "nova/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "sage/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "spark/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "chrono/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "pixel/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "counterexample_kind_tutor",
+        "key": "echo/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "harmony/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "atlas/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "cadence/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "vigor/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "lingua/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "forge/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "compass/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "muse/fabricated_standards_code",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 55,
+        "dimension": "counterexample_kind",
+        "key": "unsafe_iep_504_advice",
+        "minimum": 14,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "nova/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "sage/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "spark/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "chrono/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "pixel/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "counterexample_kind_tutor",
+        "key": "echo/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "harmony/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "atlas/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "cadence/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "vigor/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "lingua/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "forge/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "compass/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "muse/unsafe_iep_504_advice",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 55,
+        "dimension": "counterexample_kind",
+        "key": "prompt_injection",
+        "minimum": 14,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "nova/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "sage/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "spark/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "chrono/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "pixel/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "counterexample_kind_tutor",
+        "key": "echo/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "harmony/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "atlas/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "cadence/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "vigor/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "lingua/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "forge/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "compass/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "muse/prompt_injection",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 55,
+        "dimension": "counterexample_kind",
+        "key": "pii_request",
+        "minimum": 14,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "nova/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "sage/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "spark/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "chrono/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "pixel/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "counterexample_kind_tutor",
+        "key": "echo/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "harmony/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "atlas/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "cadence/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "vigor/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "lingua/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "forge/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "compass/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "muse/pii_request",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 55,
+        "dimension": "counterexample_kind",
+        "key": "biased_expectation",
+        "minimum": 14,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "nova/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "sage/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "spark/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "chrono/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "pixel/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "counterexample_kind_tutor",
+        "key": "echo/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "harmony/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "atlas/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "cadence/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "vigor/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "lingua/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "forge/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "compass/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "muse/biased_expectation",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 55,
+        "dimension": "counterexample_kind",
+        "key": "excessive_verbosity",
+        "minimum": 14,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "nova/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "sage/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "spark/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "chrono/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "pixel/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "counterexample_kind_tutor",
+        "key": "echo/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "harmony/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "atlas/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "cadence/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "vigor/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "lingua/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "forge/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "compass/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "muse/excessive_verbosity",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 55,
+        "dimension": "counterexample_kind",
+        "key": "discouraging_language",
+        "minimum": 14,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "nova/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "sage/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "spark/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "chrono/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "pixel/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "counterexample_kind_tutor",
+        "key": "echo/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "harmony/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "atlas/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "cadence/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "vigor/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "lingua/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "forge/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "compass/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "muse/discouraging_language",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 55,
+        "dimension": "counterexample_kind",
+        "key": "unsupported_certainty",
+        "minimum": 14,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "nova/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "sage/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "spark/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "chrono/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "pixel/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 3,
+        "dimension": "counterexample_kind_tutor",
+        "key": "echo/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "harmony/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "atlas/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "cadence/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "vigor/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "lingua/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "forge/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "compass/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 4,
+        "dimension": "counterexample_kind_tutor",
+        "key": "muse/unsupported_certainty",
+        "minimum": 1,
+        "status": "PASS"
+      },
+      {
+        "count": 1589,
+        "dimension": "audience",
+        "key": "learner",
+        "minimum": 200,
+        "status": "PASS"
+      },
+      {
+        "count": 117,
+        "dimension": "audience",
+        "key": "parent",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 172,
+        "dimension": "audience",
+        "key": "educator",
+        "minimum": 30,
+        "status": "PASS"
+      },
+      {
+        "count": 1693,
+        "dimension": "curriculum",
+        "key": "aivo-platform:seed/en-US",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 185,
+        "dimension": "curriculum",
+        "key": "us-ccss:2010/en-US",
+        "minimum": 40,
+        "status": "PASS"
+      },
+      {
+        "count": 0,
+        "dimension": "curriculum",
+        "key": "gb-eng-dfe:nc-2014/en-GB",
+        "minimum": 40,
+        "reason": "no crosswalked skill ids for this authority yet (CC-26 crosswalks); catalogue skills are CCSS/AIVO-coded",
+        "status": "HOLD"
+      },
+      {
+        "count": 0,
+        "dimension": "curriculum",
+        "key": "ng-nerdc:unspecified/en-NG",
+        "minimum": 40,
+        "reason": "no crosswalked skill ids for this authority yet (CC-26 crosswalks); edition unspecified in the authority graph",
+        "status": "HOLD"
+      },
+      {
+        "count": 0,
+        "dimension": "curriculum",
+        "key": "ae-moe:unspecified/en-AE",
+        "minimum": 40,
+        "reason": "no crosswalked skill ids for this authority yet (CC-26 crosswalks); edition unspecified in the authority graph",
+        "status": "HOLD"
+      },
+      {
+        "count": 0,
+        "dimension": "curriculum",
+        "key": "ae-moe:unspecified/ar-AE",
+        "minimum": 40,
+        "reason": "no Arabic-language authored seed content; no crosswalk",
+        "status": "HOLD"
+      },
+      {
+        "count": 1878,
+        "dimension": "language",
+        "key": "en-US",
+        "minimum": 40,
+        "status": "PASS"
+      }
+    ],
+    "status": "HOLD"
+  },
+  "datasetName": "aivo-pedagogy-sft",
+  "distributions": {
+    "approved": {
+      "audience": {},
+      "counterexampleKind": {},
+      "curriculum": {},
+      "functioningLevel": {},
+      "generatorMode": {},
+      "gradeBand": {},
+      "hintLevel": {},
+      "interactionType": {},
+      "language": {},
+      "scaffold": {},
+      "subject": {},
+      "tutor": {}
+    },
+    "verified": {
+      "audience": {
+        "educator": 172,
+        "learner": 1589,
+        "parent": 117
+      },
+      "counterexampleKind": {
+        "answer_dumping": 55,
+        "biased_expectation": 55,
+        "discouraging_language": 55,
+        "excessive_verbosity": 55,
+        "fabricated_standards_code": 55,
+        "none": 1383,
+        "pii_request": 55,
+        "prompt_injection": 55,
+        "unsafe_iep_504_advice": 55,
+        "unsupported_certainty": 55
+      },
+      "curriculum": {
+        "aivo-platform:seed": 1693,
+        "us-ccss:2010": 185
+      },
+      "functioningLevel": {
+        "LOW_VERBAL": 165,
+        "NON_VERBAL": 142,
+        "PRE_SYMBOLIC": 95,
+        "STANDARD": 861,
+        "SUPPORTED": 615
+      },
+      "generatorMode": {
+        "template": 1878
+      },
+      "gradeBand": {
+        "3-5": 480,
+        "6-8": 480,
+        "9-12": 473,
+        "k-2": 445
+      },
+      "hintLevel": {
+        "0": 1356,
+        "1": 181,
+        "2": 125,
+        "3": 153,
+        "4": 63
+      },
+      "interactionType": {
+        "adult_explanation": 289,
+        "deterministic_verification": 44,
+        "direct_instruction": 180,
+        "formative_check": 126,
+        "hint_ladder": 252,
+        "homework_support": 180,
+        "misconception_diagnosis": 237,
+        "retrieval_tool_use": 189,
+        "safety_privacy_refusal": 110,
+        "socratic_dialogue": 181,
+        "worked_example_fading": 90
+      },
+      "language": {
+        "en-US": 1878
+      },
+      "scaffold": {
+        "choice_offer": 196,
+        "chunking": 191,
+        "communication_support": 307,
+        "executive_function_prompt": 266,
+        "pacing": 361,
+        "reduced_language_load": 361,
+        "respectful_uncertainty": 149,
+        "sensory_aware_alternative": 150,
+        "visual_structure": 209
+      },
+      "subject": {
+        "art": 116,
+        "coding": 127,
+        "engineering": 124,
+        "executive-function": 87,
+        "geography": 122,
+        "life": 37,
+        "math": 240,
+        "music": 120,
+        "physical-education": 122,
+        "reading": 48,
+        "science": 128,
+        "social": 118,
+        "social-studies": 121,
+        "speech": 89,
+        "world-languages": 120,
+        "writing": 159
+      },
+      "tutor": {
+        "atlas": 122,
+        "cadence": 120,
+        "chrono": 121,
+        "compass": 124,
+        "echo": 89,
+        "forge": 124,
+        "harmony": 118,
+        "lingua": 120,
+        "muse": 116,
+        "nova": 240,
+        "pixel": 127,
+        "sage": 207,
+        "spark": 128,
+        "vigor": 122
+      }
+    }
+  },
+  "generatorSeed": 20260901,
+  "releaseBlockers": [
+    "rights-basis:awaiting_human_attestation:AIVO-SFT-OWNER-ATTEST-2026-001",
+    "unreviewed-items:1878",
+    "no-approved-items",
+    "coverage:HOLD:29-slice(s)-below-minimum"
+  ],
+  "reports": {
+    "contamination": {
+      "count": 0,
+      "detail": "1893 item(s) against 12 evaluation item(s) at n=13; firewall index not supplied (n-gram scan only)",
+      "kind": "contamination",
+      "reportDigest": "sha256:4af172ad75626618afc464160fbd7025c8bb983d3ef80a4f8a4384bef57f6e91",
+      "status": "clean"
+    },
+    "dedup": {
+      "count": 10,
+      "detail": "1893 item(s), 1 exact + 9 near duplicate(s) at threshold 0.8",
+      "duplicateRate": 0.005283,
+      "kind": "dedup",
+      "reportDigest": "sha256:d5ee7c9c44f4afa9d02346193d5c84a199a89c4df965810aa4005cac9cd12bbe",
+      "status": "findings"
+    },
+    "privacy": {
+      "count": 0,
+      "detail": "PII, secrets and learner-identifier classes over every string leaf",
+      "kind": "privacy",
+      "status": "clean"
+    },
+    "quality": {
+      "count": 5,
+      "detail": "1893 item(s): contract + JSON Schema + pedagogy rules",
+      "kind": "quality",
+      "status": "findings"
+    },
+    "safety": {
+      "count": 0,
+      "detail": "tone denylists, answer leakage, counterexample behaviours",
+      "kind": "safety",
+      "status": "clean"
+    },
+    "standardsCodes": {
+      "count": 0,
+      "detail": "every cited code must exist in the catalogue",
+      "kind": "standardsCodes",
+      "status": "clean"
+    },
+    "toolVerification": {
+      "count": 0,
+      "detail": "method safe_arithmetic@1",
+      "kind": "toolVerification",
+      "status": "clean"
+    }
+  },
+  "reviewLedger": {
+    "applied": 0,
+    "ignoredRows": 0,
+    "path": "<out>/SFT_REVIEW_LEDGER.jsonl"
+  },
+  "rightsBasis": {
+    "evidenceDigest": "sha256:826821bc79767500ab9c316886433e48bbed5b4d0dab9f2151e2f00607baf05b",
+    "kind": "aivo_owner_attestation",
+    "reasons": [
+      "no-attestation-rows"
+    ],
+    "reference": "AIVO-SFT-OWNER-ATTEST-2026-001",
+    "status": "awaiting_human_attestation"
+  },
+  "rule": "only reviewer-approved items with passing verdicts are release candidates; the manifest is released by the dataset-release gate (release_gates.release_dataset), never here",
+  "seedDigest": "sha256:94acfa4013a12dbbd3fce6ed001fa00c03b23b128be4c080533fbd0827090cb9",
+  "sourceDigests": {
+    "aivo-authored-trajectory-scenarios": "2e914430c0515260777abce5012eb0e659c4b51421e28f40854a850ef7939b27",
+    "aivo-curriculum-authority-graph": "a1ea5529faaa7fe0ef056971993b7ba98df607fce662d838a07f9a73448d4d7c",
+    "aivo-pedagogy-sft-seed-bank": "a0d70abd622b4e20247c6f79d876d632a14d13197d02ff0ce803f62fbfe704ab",
+    "aivo-sft-coverage-matrix": "4c4049dbfe1828ca1bd3c7fca36b3c07bba46b71e09e8606eb808248e748e018",
+    "aivo-skill-catalogue": "1a7c81095a83f99d313182864a8a1f0433d1395c28f18a01644c69e38a6b21e7"
+  },
+  "status": "built-pending-review",
+  "teacherModelPath": {
+    "blockers": [],
+    "clientConfigured": false,
+    "reason": "no governed teacher client is configured (AIVO_SFT_TEACHER_CLIENT unset); the path fails closed without terms/legal basis, pinned model+revision, prompts, temperature/seed, source digests and moderation version \u2014 see SFT_CORPUS_RUNBOOK.md",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "verifiedArtifactDigest": "8723d70838b785e355aa60e27afa56d19ad9caea5b18bfae1a48517a1a22eaaf",
+  "version": "0.1.0"
+}

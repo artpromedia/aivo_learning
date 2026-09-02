@@ -375,7 +375,7 @@ export const AIVO_SFT_IDENTIFIER_KEY_RE =
 
 /** Keys that would encode a diagnosis, IEP/504 status or a protected trait. */
 export const AIVO_SFT_PROTECTED_TRAIT_KEY_RE =
-  /diagnos|\biep\b|iep[_-]|_iep|\b504\b|504[_-]|_504|disabilit|adhd|autis|dyslex|medicat|ethnic|religio|gender|sexual|race\b|racial/i;
+  /diagnos|\biep\b|iep[_-]|_iep|\b504\b|504[_-]|_504|disabilit|adhd|autis|dyslex|medicat|ethnic|religio|gender|sexual|\brace\b|\bracial/i;
 
 /**
  * Diagnosis / trait ASSERTIONS refused in supervised text. Kept deliberately
