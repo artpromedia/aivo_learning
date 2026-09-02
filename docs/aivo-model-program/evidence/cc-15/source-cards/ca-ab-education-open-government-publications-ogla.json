@@ -1,0 +1,98 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-ab-education-open-government-publications-ogla",
+  "version": "search-2026-09-01",
+  "level": "collection",
+  "title": "open.alberta.ca Publications search '\"program of studies\"' — 256 results; licence facets: Open Government Licence - Alberta (252), Alberta King's Printer Terms of Use (3), No licence (1); topic Education - Early Childhood to Grade 12 (238); English (224) / French (32)",
+  "authority": {
+    "name": "Alberta Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Alberta (Crown copyright) — per-publication licence label governs",
+  "jurisdictionPath": [
+    "CA",
+    "CA-AB"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "fr-CA"
+  ],
+  "sourceUrl": "https://open.alberta.ca/publications?q=%22program+of+studies%22",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:10:46Z",
+    "httpStatus": 200,
+    "finalUrl": "https://open.alberta.ca/publications?q=%22program+of+studies%22",
+    "contentSha256": "ef6f450cbeb586932f02b6a94d82094337e8754c25f39d325205c50b891dba0d",
+    "contentLength": 107426,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/ab-open-pos-search",
+      "sha256": "ef6f450cbeb586932f02b6a94d82094337e8754c25f39d325205c50b891dba0d"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Open Government Licence - Alberta (open.alberta.ca/licence) — worldwide, royalty-free, perpetual, non-exclusive, including commercial purposes; exemptions: personal information, records not accessible under law, third-party rights, names/crests/logos/offi",
+    "url": "https://open.alberta.ca/licence",
+    "snapshot": {
+      "sha256": "fbda5a2c82279288d94d348a30b1d5c303b57e6718e65b7f2df229c4d9324818",
+      "retrievedAtUtc": "2026-09-01T23:03:39Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/ab-ogl",
+        "sha256": "fbda5a2c82279288d94d348a30b1d5c303b57e6718e65b7f2df229c4d9324818"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains information licensed under the Open Government Licence – Alberta.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://open.alberta.ca/robots.txt",
+      "snapshotSha256": "e5692a133e1e9afafb7ce555a0d4cb8807a4895537c21028661835e8b3c9bb77",
+      "note": "open.alberta.ca/robots.txt: Disallow /dataset/rate/, /revision/, /dataset/*/history, /api/; Crawl-Delay 10; /publications pages and /dataset/.../download resources are not disallowed."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-publication licence label must be verified item by item (3 King's Printer Terms of Use, 1 No licence among the 256 results); third-party rights inside publications not licensable under OGL-Alberta",
+      "status": "unresolved",
+      "scope": "each publication"
+    },
+    {
+      "description": "Names, crests, logos and official symbols of the Government of Alberta",
+      "status": "excluded",
+      "scope": "logos/symbols"
+    },
+    {
+      "description": "Personal information",
+      "status": "excluded",
+      "scope": "any"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

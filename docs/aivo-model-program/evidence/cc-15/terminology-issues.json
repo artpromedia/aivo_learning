@@ -1,0 +1,98 @@
+{
+  "mission": "CC-15",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:41:15Z",
+  "status": "HOLD — for human curriculum review (bilingual/Indigenous-language reviewers required); nothing here is resolved.",
+  "issues": [
+    {
+      "id": "T01",
+      "jurisdiction": "CA (all)",
+      "issue": "'Canadian curriculum' is invalidly coarse; every routing/attribution must name a province/territory authority id."
+    },
+    {
+      "id": "T02",
+      "jurisdiction": "CA-QC",
+      "issue": "PFEQ (fr-CA) is the original; the Québec Education Program (en-CA) is the Ministère's English edition — treat as distinct language records, never as machine translations of each other; terms: 'domaine d'apprentissage', 'compétence transversale', 'domaine général de formation', 'programme-cycle', 'échelle des niveaux de compétence', 'cycle', 'Secondaire I-V'."
+    },
+    {
+      "id": "T03",
+      "jurisdiction": "CA-ON",
+      "issue": "Ontario French-language curriculum ('Curriculum de l'Ontario') is a distinct edition for French-language schools, not a translation for immersion; 'attentes' / 'contenus d'apprentissage' vs 'overall/specific expectations' — unverified (site not retrievable)."
+    },
+    {
+      "id": "T04",
+      "jurisdiction": "CA-BC",
+      "issue": "'Big Ideas / Curricular Competencies / Content' (en) vs 'Grandes idées / Compétences disciplinaires / Contenu' (fr) — the French site is an official edition; Français langue première vs Français langue seconde-immersion are separate programs (observed subject list)."
+    },
+    {
+      "id": "T05",
+      "jurisdiction": "CA-AB",
+      "issue": "New curriculum uses 'Organizing idea / Guiding question / Learning outcome / Knowledge / Understanding / Skills & procedures' (unverified — SPA); French first language and literature vs French immersion language arts and literature are distinct programs (observed)."
+    },
+    {
+      "id": "T06",
+      "jurisdiction": "CA-MB",
+      "issue": "'Français' program vs 'French Immersion' vs 'French (English Program)' are three distinct language programs (observed mb-cur-home); 'Framework for Learning' vs subject 'curriculum frameworks'."
+    },
+    {
+      "id": "T07",
+      "jurisdiction": "CA-NS",
+      "issue": "'Programmes d'études' (fr) vs 'curriculum'; CSAP French first language vs French second language (observed)."
+    },
+    {
+      "id": "T08",
+      "jurisdiction": "CA-NB",
+      "issue": "Two sectors publish separately (anglophone curriculum portal vs secteur francophone); documents are not translations of each other."
+    },
+    {
+      "id": "T09",
+      "jurisdiction": "CA-NT",
+      "issue": "Dene Kede and Inuuqatigiit are Indigenous-language/culture curricula (observed names); language codes for Dene languages (e.g. chp, dgr, scs, gwi) and Inuit languages (iu, ikt) are NOT evidenced; Indigenous cultural and intellectual property considerations."
+    },
+    {
+      "id": "T10",
+      "jurisdiction": "CA-NU",
+      "issue": "Inuktut (Inuktitut 'iu' / Inuinnaqtun 'ikt') curricula — unverified (site blocked); graph lists 'iu'."
+    },
+    {
+      "id": "T11",
+      "jurisdiction": "CA-SK",
+      "issue": "'First Nations and Métis Language Framework 1-9 (2026 PRELIMINARY)' and 'Aboriginal Languages K-12' (observed) — preliminary/draft status must be preserved in any record."
+    },
+    {
+      "id": "T12",
+      "jurisdiction": "AU",
+      "issue": "Foundation-year naming differs by state (Kindergarten/Prep/Pre-primary/Reception/Transition — mostly unverified); 'content descriptions', 'achievement standards', 'elaborations' (ACARA) vs NSW 'outcomes' and 'syllabus' (NESA writes its own); v8.4 vs v9.0 element identifiers."
+    },
+    {
+      "id": "T13",
+      "jurisdiction": "AU-VIC",
+      "issue": "'Levels' (A-D, Foundation, 1-10) are progression levels, not year labels; Victorian Curriculum is derived from but not identical to the Australian Curriculum."
+    },
+    {
+      "id": "T14",
+      "jurisdiction": "AU",
+      "issue": "Aboriginal and Torres Strait Islander histories and cultures cross-curriculum priority; Indigenous Cultural and Intellectual Property (ICIP) rights referenced by ACARA's terms — content in this priority may carry ICIP restrictions not captured by CC BY."
+    },
+    {
+      "id": "T15",
+      "jurisdiction": "NZ",
+      "issue": "'Te Mātaiaho' (refreshed NZC), 'Te Marautanga o Aotearoa' (Māori-medium curriculum — NOT a translation), 'wāhanga ako', 'whanaketanga', 'taumata', 'Kauwhata Reo', 'Tāhūrangi' — require native-speaker (te reo Māori) curriculum review; macrons must be preserved in all records."
+    },
+    {
+      "id": "T16",
+      "jurisdiction": "NZ",
+      "issue": "NZC 'levels 1-8' vs school 'Years 1-13' vs NCEA 'Levels 1-3' — three different level systems."
+    },
+    {
+      "id": "T17",
+      "jurisdiction": "AU/NZ",
+      "issue": "'Year N' in Australia and New Zealand are age-offset differently from England's Year N and from Canadian 'Grade N' (CC-12 AU-YEARS note); never map by label."
+    },
+    {
+      "id": "T18",
+      "jurisdiction": "CA/AU/NZ",
+      "issue": "Licence-term translation: 'droits d'auteur de la Couronne' = Crown copyright; 'Imprimeur du Roi' = King's Printer; 'Tous droits réservés' = All rights reserved — French terms pages were carded as distinct evidence (on-copyright-fr, ns-copyright-fr, mb-copyright-fr, nb-decharge-fr)."
+    }
+  ]
+}

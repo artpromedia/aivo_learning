@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-ab-education-programs-of-study-albertaca",
+  "version": "page-2026-09-01",
+  "level": "collection",
+  "title": "Alberta 'Curriculum and programs of study' (alberta.ca) — legacy K-12 programs of study hub; Alberta.ca disclaimer: non-commercial copying without modification, commercial reproduction only with Government of Alberta permission",
+  "authority": {
+    "name": "Alberta Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Alberta (Crown copyright)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-AB"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "fr-CA"
+  ],
+  "sourceUrl": "https://www.alberta.ca/programs-of-study",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:39Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.alberta.ca/curriculum-and-programs-of-study",
+    "contentSha256": "0ddaf8237447249efde015474882006df1efff39e91ed0c17512dbce5fe2ff24",
+    "contentLength": 44182,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/ab-pos",
+      "sha256": "0ddaf8237447249efde015474882006df1efff39e91ed0c17512dbce5fe2ff24"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:41:39 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Alberta.ca Disclaimer and copyright: 'may be copied and distributed for non-commercial use ... the materials not be modified ... may not be copied and/or distributed for commercial purposes without' permission",
+    "url": "https://www.alberta.ca/disclaimer",
+    "snapshot": {
+      "sha256": "ebb170084efb7d5313eabc1ac6719ee36f5ea6887c989b074284743ccd074bba",
+      "retrievedAtUtc": "2026-09-01T23:03:39Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/ab-disclaimer",
+        "sha256": "ebb170084efb7d5313eabc1ac6719ee36f5ea6887c989b074284743ccd074bba"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "alberta.ca robots not fetched; alberta.ca/curriculum-and-programs-of-study is a public page reached with HTTP 200."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Trademarks and official marks of the Government of Alberta",
+      "status": "excluded",
+      "scope": "logos/marks"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

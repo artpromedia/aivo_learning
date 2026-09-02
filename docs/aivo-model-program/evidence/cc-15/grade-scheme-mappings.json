@@ -1,0 +1,114 @@
+{
+  "mission": "CC-15",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:41:15Z",
+  "rule": "Age-anchored mappings. 'observed' = seen on a fetched page (retrieval-log key cited); 'unverified' = general knowledge that a human curriculum reviewer must confirm before any routing rule uses it.",
+  "schemes": {
+    "CAN-GRADES": {
+      "status": "mapped in CC-12 (grade_band_schemes.json)",
+      "entries": "Kindergarten (age 5) → Grade 12 (age 17)",
+      "provinceNotes": {
+        "CA-ON": "K (JK/SK), Grades 1-8 elementary, 9-12 secondary — unverified (DCP not retrievable)",
+        "CA-BC": "K-12 — observed subject pages (bc-curriculum-math-k)",
+        "CA-AB": "K-12; new curriculum K-6 implemented, 7-9 in phases from 2026/27 — observed (ab-curriculum-page)",
+        "CA-SK": "PreK-12 — observed (sk-curriculum-home)",
+        "CA-MB": "K-12 (Early Years K-4, Middle Years 5-8, Senior Years 9-12 — unverified naming)",
+        "CA-NS": "P-12 (Primary = Kindergarten) — unverified naming",
+        "CA-NB": "K-12 — unverified",
+        "CA-PE": "K-12 — unverified",
+        "CA-NL": "K-12 — observed ('Completely Kindergarten' guide, nl-curriculum)",
+        "CA-YT": "K-12 (BC scheme if BC curriculum is used — unverified)",
+        "CA-NT": "JK-12 — observed (nt-jk12-curriculum)",
+        "CA-NU": "K-12 — unverified"
+      }
+    },
+    "CA-QC-LEVELS": {
+      "status": "declared-but-unmapped in CC-12 — PROPOSAL",
+      "proposedEntries": [
+        {
+          "label": "Éducation préscolaire (4 ans / 5 ans)",
+          "entryAge": 4,
+          "exitAge": 5,
+          "bands": [
+            "K"
+          ],
+          "basis": "unverified (Programme-cycle de l'éducation préscolaire named on qc-pfeq-fr2; ages not observed)"
+        },
+        {
+          "label": "Primaire — 1er cycle (1re et 2e année)",
+          "entryAge": 6,
+          "exitAge": 7,
+          "bands": [
+            "1",
+            "2"
+          ],
+          "basis": "observed: échelles 1er cycle PDF (qc-pfeq-primaire); year-to-cycle grouping unverified"
+        },
+        {
+          "label": "Primaire — 2e cycle (3e et 4e année)",
+          "entryAge": 8,
+          "exitAge": 9,
+          "bands": [
+            "3",
+            "4"
+          ],
+          "basis": "observed: échelles 2e cycle PDF; grouping unverified"
+        },
+        {
+          "label": "Primaire — 3e cycle (5e et 6e année)",
+          "entryAge": 10,
+          "exitAge": 11,
+          "bands": [
+            "5",
+            "6"
+          ],
+          "basis": "observed: échelles 3e cycle PDF; grouping unverified"
+        },
+        {
+          "label": "Secondaire — 1er cycle (Secondaire I-II)",
+          "entryAge": 12,
+          "exitAge": 13,
+          "bands": [
+            "7",
+            "8"
+          ],
+          "basis": "unverified (secondaire page not fetched)"
+        },
+        {
+          "label": "Secondaire — 2e cycle (Secondaire III-V)",
+          "entryAge": 14,
+          "exitAge": 16,
+          "bands": [
+            "9",
+            "10",
+            "11"
+          ],
+          "basis": "unverified — note Québec secondary ends at Secondaire V (age 16-17), followed by CEGEP; there is no Grade 12 equivalent"
+        }
+      ],
+      "humanReview": "Confirm cycle boundaries, preschool ages, and the Secondaire V → post-secondary transition before mapping to CAN-GRADES bands 11/12."
+    },
+    "AU-YEARS": {
+      "status": "mapped in CC-12 (Foundation age 5 → Year 12 age 17; Australian Year N is one year ahead of England Year N)",
+      "foundationAliasesByState": {
+        "AU-NSW": "Kindergarten (unverified)",
+        "AU-VIC": "Prep / Foundation (observed 'Foundation level' on vic-v1-home; 'Prep' unverified)",
+        "AU-QLD": "Prep (unverified — site blocked)",
+        "AU-WA": "Pre-primary (unverified — site blocked)",
+        "AU-SA": "Reception (unverified — site blocked)",
+        "AU-TAS": "Prep (observed: 'Foundation (Prep)' on tas-decyp-curriculum2)",
+        "AU-ACT": "Kindergarten (unverified — site blocked)",
+        "AU-NT": "Transition (unverified — site blocked)"
+      },
+      "victorianLevels": "Levels A-D (Towards Foundation), Foundation, Levels 1-10 (observed vic-v1-home) — levels are learning-progression levels, not year labels"
+    },
+    "NZ-LEVELS": {
+      "status": "mapped in CC-12 (Year 1 age 5 → Year 13 age 17)",
+      "missingAxis": {
+        "name": "NZC curriculum levels 1-8",
+        "note": "The NZC expresses achievement objectives by curriculum LEVEL (1-8) spanning roughly two school years each; the graph's NZ-LEVELS maps school YEARS only. Unverified here (TKI/Tāhūrangi blocked). Te Marautanga o Aotearoa uses taumata (levels) with its own wāhanga ako — distinct axis; unverified."
+      },
+      "ncea": "NCEA Levels 1-3 ≈ Years 11-13 (unverified; NZQA page not enumerated)"
+    }
+  }
+}

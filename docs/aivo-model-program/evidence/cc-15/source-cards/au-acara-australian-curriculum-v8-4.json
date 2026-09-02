@@ -1,0 +1,104 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-acara-australian-curriculum-v8-4",
+  "version": "8.4-2018-10-26",
+  "level": "collection",
+  "title": "The Australian Curriculum, Version 8.4 (v8.australiancurriculum.edu.au; 26 October 2018) — archived edition; CC BY 4.0 terms identical to v9.0 BUT the v8 host's robots.txt publishes 'Content-Signal: search=yes,ai-train=no,use=reference' (Cloudflare managed) and blocks named AI crawlers",
+  "authority": {
+    "name": "Australian Curriculum, Assessment and Reporting Authority (ACARA)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "ACARA",
+  "jurisdictionPath": [
+    "AU"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://v8.australiancurriculum.edu.au/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:10:47Z",
+    "httpStatus": 200,
+    "finalUrl": "https://v8.australiancurriculum.edu.au/",
+    "contentSha256": "0c77819c87082ea182fec4701d07482a21cadb1e502bc3eabf4f45dcc642c5aa",
+    "contentLength": 64066,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/acara-v8-home",
+      "sha256": "0c77819c87082ea182fec4701d07482a21cadb1e502bc3eabf4f45dcc642c5aa"
+    },
+    "lastModified": "Sat, 29 Aug 2026 05:54:13 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "ACARA Copyright and terms of use (v8.4 site): CC BY 4.0 with the same section-3 exclusions; termsEffectiveFrom = observed HTTP Last-Modified of the v8.4 terms page, not an authority-stated effective date",
+    "url": "https://v8.australiancurriculum.edu.au/copyright-and-terms-of-use/",
+    "snapshot": {
+      "sha256": "465d7823e309853d1105dc2ec2b6cd611c1c27f3bbc8ca7769dc65ad3725da5c",
+      "retrievedAtUtc": "2026-09-01T23:10:47Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/acara-v8-copyright",
+        "sha256": "465d7823e309853d1105dc2ec2b6cd611c1c27f3bbc8ca7769dc65ad3725da5c"
+      }
+    },
+    "termsEffectiveFrom": "2026-08-27",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "© Australian Curriculum, Assessment and Reporting Authority (ACARA) 2010 to present, unless otherwise indicated. This material was downloaded from the Australian Curriculum website (www.australiancurriculum.edu.au) (accessed [insert date]) and [was][was not] modified.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://v8.australiancurriculum.edu.au/robots.txt",
+      "snapshotSha256": "6a177b11002bd395851e622cdc84f02c4426d2eedfd09b411210b6896ca986da",
+      "note": "v8.australiancurriculum.edu.au/robots.txt: 'User-agent: *  Content-Signal: search=yes,ai-train=no,use=reference  Allow: /' + Disallow: / for Amazonbot, Applebot-Extended, Bytespider, CCBot, ClaudeBot, ... — collecting v8.4 content for AI training by crawling is expressly not permitted; the same CC BY content would have to be obtained through ACARA's downloads/MRAC channel under a recorded agreement. | termsEffectiveFrom basis (review fix 2026-09-02): HTTP Last-Modified 'Thu, 27 Aug 2026 21:37:51 GMT' of the retrieved v8-host copyright page (https://v8.australiancurriculum.edu.au/copyright-and-terms-of-use/; sha256 465d7823e309… = licence.snapshot.sha256), an OBSERVED date; the page text states 'Last updated: April 2021' (day not stated). The earlier value 2018-10-26 (Version 8.4 date) was an inference and has been withdrawn."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Logos (ACARA, Australian Curriculum, Australian Government, ESA), other trade-mark protected material and the website design — 'must not be used for any purpose'",
+      "status": "excluded",
+      "scope": "logos/marks/design"
+    },
+    {
+      "description": "Material owned by third parties reproduced with their permission — the terms say such material is 'indicated' inline per element, but the markers are NOT observable in the retrieved bytes: the server responses are client-rendered shells (home page 82,485 bytes; Mathematics Foundation page 52,480 bytes with 0 'AC9' content-description codes and ~2.8 KB of navigation/footer text after stripping markup); an item-level list (MRAC RDF/JSON-LD files or rendered curriculum content obtained through an ACARA channel) is required before any element can be excluded by id (review fix 2026-09-02)",
+      "status": "unresolved",
+      "scope": "elements indicated as third-party — unobserved; item-level list required from MRAC/rendered content"
+    },
+    {
+      "description": "National Literacy Learning Progressions — CC BY-NC 4.0",
+      "status": "excluded",
+      "scope": "NLLP",
+      "licenceIdentifier": "CC-BY-NC-4.0"
+    },
+    {
+      "description": "Excluded Materials: all photographs on the website; videos hosted on the website; photographs in reports/documents; all resources used to support teachers implementing the Australian Curriculum — personal/organisational non-commercial educational use only, unaltered",
+      "status": "excluded",
+      "scope": "photographs; videos; reports' photographs; teacher-support resources"
+    },
+    {
+      "description": "Australian Curriculum videos hosted on YouTube — governed by that platform's terms",
+      "status": "excluded",
+      "scope": "YouTube-hosted videos"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:41:55Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "robots.disallows",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

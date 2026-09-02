@@ -1,0 +1,95 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "nz-moe-kauwhata-reo",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Kauwhata Reo (kauwhatareo.govt.nz) — Ministry of Education Māori-medium resource repository (Whata Marau: Te Marautanga o Aotearoa, Te Whakahou i Te Marautanga o Aotearoa, Aromatawai, New Zealand Curriculum, Te Whāriki; Kauwhata Atua; Whata Pātoro); Māori/English interface; CC BY 3.0 NZ",
+  "authority": {
+    "name": "New Zealand Ministry of Education",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "New Zealand Ministry of Education (Crown copyright); third parties where identified",
+  "jurisdictionPath": [
+    "NZ"
+  ],
+  "language": "mi",
+  "additionalLanguages": [
+    "en-NZ"
+  ],
+  "sourceUrl": "https://kauwhatareo.govt.nz/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:51Z",
+    "httpStatus": 200,
+    "finalUrl": "https://kauwhatareo.govt.nz/",
+    "contentSha256": "3208ca69222baacfb304cfc3f487753ca1ca9a24b9456cf3a32c592d8cb8d679",
+    "contentLength": 619326,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nz-kauwhatareo",
+      "sha256": "3208ca69222baacfb304cfc3f487753ca1ca9a24b9456cf3a32c592d8cb8d679"
+    },
+    "etag": "\"272d6abc7f80da918b0bf4c9a74711cc\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-3.0",
+    "name": "Kauwhata Reo Copyright: 'Material on this website is licensed for re-use under the Creative Commons Attribution 3.0 New Zealand licence, unless otherwise indicated for specific items' — CC BY 3.0 NZ (not the 4.0 allowlist entry); no effective date stated",
+    "url": "https://kauwhatareo.govt.nz/mi/copyright/",
+    "snapshot": {
+      "sha256": "aebb2aed8fc3b55a8c21b436841a3c0acc7e5e0b48aa9d34d6c2c9c1313dae0d",
+      "retrievedAtUtc": "2026-09-01T23:12:11Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nz-kauwhatareo-copyright",
+        "sha256": "aebb2aed8fc3b55a8c21b436841a3c0acc7e5e0b48aa9d34d6c2c9c1313dae0d"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "© New Zealand Ministry of Education — Creative Commons Attribution 3.0 New Zealand",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://kauwhatareo.govt.nz/robots.txt",
+      "snapshotSha256": "d193ff183d2d5ab1d883fb8bc15f7f0dc048f4ff16041eca1bfc663706007b01",
+      "note": "kauwhatareo.govt.nz/robots.txt: Disallow /*/allchanges, /*/changes only."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Logos, emblems and trademarks; website design elements; photography and imagery",
+      "status": "excluded",
+      "scope": "logos/design/images"
+    },
+    {
+      "description": "Material identified as copyright to a third party",
+      "status": "excluded",
+      "scope": "third-party elements"
+    },
+    {
+      "description": "Individual rauemi (resources) may carry their own author/iwi attributions — item-level verification required",
+      "status": "unresolved",
+      "scope": "each resource"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

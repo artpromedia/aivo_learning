@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-qc-meq-pfeq-fr",
+  "version": "quebec.ca-2026-02-24",
+  "level": "collection",
+  "title": "Programme de formation de l'école québécoise (PFEQ) — Québec.ca hub (éducation préscolaire, enseignement primaire, enseignement secondaire; PDFs on cdn-contenu.quebec.ca; page 'Dernière mise à jour : 24 février 2026')",
+  "authority": {
+    "name": "Ministère de l'Éducation du Québec",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Gouvernement du Québec",
+  "jurisdictionPath": [
+    "CA",
+    "CA-QC"
+  ],
+  "language": "fr-CA",
+  "sourceUrl": "https://www.quebec.ca/education/prescolaire-primaire-et-secondaire/programmes-formations-evaluation/programme-formation-ecole-quebecoise",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:07:04Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.quebec.ca/education/prescolaire-primaire-et-secondaire/programmes-formations-evaluation/programme-formation-ecole-quebecoise",
+    "contentSha256": "e0b7d728384abe20ef8706ed621ebe4186b3f68e6070b17ac999f43a9481643e",
+    "contentLength": 32932,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/qc-pfeq-fr2",
+      "sha256": "e0b7d728384abe20ef8706ed621ebe4186b3f68e6070b17ac999f43a9481643e"
+    },
+    "etag": "\"b06d9c923ddb921f4f38cd890c56fab9\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Droit d'auteur — Gouvernement du Québec: interdiction de reproduire, télécharger, stocker, traduire, adapter, publier sans autorisation préalable (page mise à jour 2025-02-10)",
+    "url": "https://www.quebec.ca/droit-auteur",
+    "snapshot": {
+      "sha256": "3a35537c7e9917b22194381a6167d7cc17018ec427a6994f8d0da26e4b462476",
+      "retrievedAtUtc": "2026-09-01T23:03:36Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/qc-droit-auteur",
+        "sha256": "3a35537c7e9917b22194381a6167d7cc17018ec427a6994f8d0da26e4b462476"
+      }
+    },
+    "termsEffectiveFrom": "2025-02-10",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.quebec.ca/robots.txt",
+      "snapshotSha256": "23749905f0853aad4c22263011e0778aedee685b262dc7b0ad8fd762197b68d2",
+      "note": "quebec.ca/robots.txt disallows only parameterised/typo3 paths; the PFEQ pages and cdn-contenu PDFs are not disallowed. The copyright policy itself (not robots) prohibits download/storage without prior authorisation."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Photographies de couverture et conception graphique créditées à des tiers dans les PDF du PFEQ (ex. PFEQ-presentation-primaire.pdf: photographies Alain Désilets)",
+      "status": "excluded",
+      "scope": "PDF cover/graphic credits"
+    },
+    {
+      "description": "Item-level rights of each cdn-contenu PDF (programmes d'études, échelles, tableaux synthèse) not individually carded",
+      "status": "unresolved",
+      "scope": "all PDFs except the carded sample"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

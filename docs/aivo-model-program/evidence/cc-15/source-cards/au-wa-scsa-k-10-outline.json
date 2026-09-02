@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-wa-scsa-k-10-outline",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "School Curriculum and Standards Authority (WA) — Western Australian Curriculum and Assessment Outline K-10 (k10outline.scsa.wa.edu.au) — NOT retrieved (HTTP 403 Cloudflare challenge on the outline, /home/copyright, scsa.wa.edu.au/copyright and robots.txt)",
+  "authority": {
+    "name": "School Curriculum and Standards Authority (Western Australia)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Western Australia (SCSA) — terms not retrieved",
+  "jurisdictionPath": [
+    "AU",
+    "AU-WA"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://k10outline.scsa.wa.edu.au/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:39Z",
+    "httpStatus": 403,
+    "finalUrl": "https://k10outline.scsa.wa.edu.au/",
+    "contentSha256": "e791c0f15278a2f63eacfd0ff50765bb736f7c851f9be106b4b143be15100b7c",
+    "contentLength": 5437,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/wa-scsa-k10",
+      "sha256": "e791c0f15278a2f63eacfd0ff50765bb736f7c851f9be106b4b143be15100b7c"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms retrieved: every URL on the host answered HTTP 403 'Just a moment...' (Cloudflare challenge) with the mission User-Agent and with curl's default User-Agent; not circumvented",
+    "url": "https://k10outline.scsa.wa.edu.au/",
+    "snapshot": {
+      "sha256": "e791c0f15278a2f63eacfd0ff50765bb736f7c851f9be106b4b143be15100b7c",
+      "retrievedAtUtc": "2026-09-01T23:08:39Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/wa-scsa-k10",
+        "sha256": "e791c0f15278a2f63eacfd0ff50765bb736f7c851f9be106b4b143be15100b7c"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://k10outline.scsa.wa.edu.au/robots.txt",
+      "snapshotSha256": "407130a50253a129d8bf876621cbb1539d422f2712aab78375aec28b825144b2",
+      "note": "robots.txt itself answered HTTP 403 (Cloudflare challenge)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Page not retrieved; curriculum documents and third-party material unverified",
+      "status": "unresolved",
+      "scope": "all"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,250 @@
+{
+  "mission": "CC-15",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:41:15Z",
+  "graphVersionRead": "cag-f75e67554498d8f4",
+  "rule": "Nothing here edits the CC-12 artifact; these are proposals for the graph owner, each backed by fetched evidence in retrieval-log.json (keys cited).",
+  "proposedAuthorities": [
+    {
+      "proposedId": "au-sa-sace-board",
+      "displayName": "SACE Board of South Australia",
+      "authorityType": "board",
+      "jurisdictionPath": [
+        "AU",
+        "AU-SA"
+      ],
+      "parentAuthorityId": "au-sa-education",
+      "frameworkFamilyId": "au-sa-sace",
+      "languages": [
+        "en-AU"
+      ],
+      "version": "sace-2026",
+      "reason": "Senior secondary (SACE) curriculum/certification authority with its own copyright and royalty policy; distinct from the Department for Education (blocked).",
+      "evidence": [
+        "sace-copyright",
+        "sace-terms"
+      ]
+    },
+    {
+      "proposedId": "au-tas-tasc",
+      "displayName": "Office of Tasmanian Assessment, Standards and Certification (TASC)",
+      "authorityType": "board",
+      "jurisdictionPath": [
+        "AU",
+        "AU-TAS"
+      ],
+      "parentAuthorityId": "au-tas-education",
+      "frameworkFamilyId": "au-tas-senior-secondary",
+      "languages": [
+        "en-AU"
+      ],
+      "version": "tasc-2026",
+      "reason": "Senior secondary accredited courses and certification (Years 11-12); CC BY 4.0 with exam-paper exclusions.",
+      "evidence": [
+        "tasc-copyright",
+        "tas-decyp-curriculum2"
+      ]
+    },
+    {
+      "proposedId": "au-act-bsss",
+      "displayName": "ACT Board of Senior Secondary Studies",
+      "authorityType": "board",
+      "jurisdictionPath": [
+        "AU",
+        "AU-ACT"
+      ],
+      "parentAuthorityId": "au-act-education",
+      "frameworkFamilyId": "au-act-senior-secondary",
+      "languages": [
+        "en-AU"
+      ],
+      "version": "unspecified",
+      "reason": "Senior secondary authority in the ACT; site answered HTTP 403 (bsss.act.edu.au).",
+      "evidence": [
+        "act-bsss"
+      ]
+    },
+    {
+      "proposedId": "nz-nzqa",
+      "displayName": "New Zealand Qualifications Authority (NZQA)",
+      "authorityType": "board",
+      "jurisdictionPath": [
+        "NZ"
+      ],
+      "parentAuthorityId": "nz-moe",
+      "frameworkFamilyId": "nz-ncea",
+      "languages": [
+        "en-NZ",
+        "mi"
+      ],
+      "version": "unspecified",
+      "reason": "Owns NCEA achievement/unit standards and examination materials with their own licence (CC BY 4.0 with restricted circumstances; commercial use by application).",
+      "evidence": [
+        "nz-nzqa-copyright2",
+        "nz-nzqa-home"
+      ]
+    }
+  ],
+  "proposedFrameworkFamilies": [
+    {
+      "familyId": "nz-tmoa",
+      "displayName": "Te Marautanga o Aotearoa (Māori-medium national curriculum)",
+      "ownerAuthorityId": "nz-moe",
+      "reason": "The graph folds TMoA into nz-nzc ('The New Zealand Curriculum / Te Marautanga o Aotearoa'); TMoA is a distinct Māori-medium curriculum, not a translation, and needs its own family, language (mi) and editions.",
+      "evidence": [
+        "nz-tmoa-tki",
+        "nz-kauwhatareo-tmoa"
+      ]
+    }
+  ],
+  "proposedEditions": [
+    {
+      "authorityId": "au-acara",
+      "versionId": "au-acara:9.0",
+      "effectiveFrom": "2022-05-10",
+      "effectiveTo": null,
+      "supersedesVersionId": "au-acara:8.4",
+      "languages": [
+        "en-AU"
+      ],
+      "evidence": "source card au-acara-australian-curriculum-v9-0 (version history: 'Version 9.0 – 10 May 2022'; Languages 10 May 2022 – 30 April 2024)"
+    },
+    {
+      "authorityId": "au-acara",
+      "versionId": "au-acara:8.4",
+      "effectiveFrom": "2018-10-26",
+      "effectiveTo": null,
+      "supersedesVersionId": null,
+      "languages": [
+        "en-AU"
+      ],
+      "evidence": "source card au-acara-australian-curriculum-v8-4 ('Version 8.4 – 26 October 2018')"
+    },
+    {
+      "authorityId": "au-vic-vcaa",
+      "versionId": "au-vic-vcaa:f10-2.0",
+      "effectiveFrom": "2024-06-01",
+      "effectiveTo": null,
+      "supersedesVersionId": "au-vic-vcaa:f10-1.0",
+      "languages": [
+        "en-AU"
+      ],
+      "evidence": "vic-f10-version-history (Mathematics Jul 2023, English Dec 2023, republished June 2024) — month-level date; day is a placeholder to be confirmed"
+    },
+    {
+      "authorityId": "au-vic-vcaa",
+      "versionId": "au-vic-vcaa:f10-1.0",
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "supersedesVersionId": null,
+      "languages": [
+        "en-AU"
+      ],
+      "evidence": "vic-v1-home"
+    },
+    {
+      "authorityId": "ca-ab-education",
+      "versionId": "ca-ab-education:k-6-new-curriculum",
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "supersedesVersionId": null,
+      "languages": [
+        "en-CA",
+        "fr-CA"
+      ],
+      "evidence": "ab-curriculum-page (K-6 implemented; 7-9 phased from 2026/27) — per-subject dates NOT observed; keep registered_only until a dated document is carded"
+    },
+    {
+      "authorityId": "ca-qc-meq",
+      "versionId": "ca-qc-meq:pfeq",
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "supersedesVersionId": null,
+      "languages": [
+        "fr-CA",
+        "en-CA"
+      ],
+      "evidence": "qc-pfeq-fr2 / qc-pfeq-en2 (hub last updated 2026-02-24; sample PDF 2006) — programme dates per level not observed"
+    },
+    {
+      "authorityId": "nz-moe",
+      "versionId": "nz-moe:nzc-2007",
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "supersedesVersionId": null,
+      "languages": [
+        "en-NZ"
+      ],
+      "evidence": "BLOCKED — nz-tki-nzc (HTTP 403); edition date unverified"
+    },
+    {
+      "authorityId": "nz-moe",
+      "versionId": "nz-moe:te-mataiaho",
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "supersedesVersionId": "nz-moe:nzc-2007",
+      "languages": [
+        "en-NZ"
+      ],
+      "evidence": "BLOCKED — nz-te-mataiaho (HTTP 403)"
+    },
+    {
+      "authorityId": "nz-moe",
+      "versionId": "nz-moe:tmoa",
+      "effectiveFrom": null,
+      "effectiveTo": null,
+      "supersedesVersionId": null,
+      "languages": [
+        "mi"
+      ],
+      "evidence": "BLOCKED — nz-tmoa-tki (HTTP 403) / temarautanga host 502"
+    }
+  ],
+  "gradeSchemeEvidence": [
+    {
+      "gradeSchemeId": "CA-QC-LEVELS",
+      "status": "declared-but-unmapped in CC-12",
+      "observed": "PFEQ primaire page: 'programmes d'études pour les élèves de la première à la sixième année'; échelles PDFs per 1er/2e/3e cycle (qc-pfeq-primaire)",
+      "proposal": "see grade-scheme-mappings.json (secondary cycles and Secondaire I-V NOT observed — human confirmation)"
+    },
+    {
+      "gradeSchemeId": "AU-YEARS",
+      "status": "mapped",
+      "observed": "Tasmania DECYP page uses 'Foundation (Prep)' (tas-decyp-curriculum2); VIC uses Levels A-D/Foundation/Levels 1-10 (vic-v1-home)",
+      "proposal": "add state Foundation-year aliases (Prep, Kindergarten, Pre-primary, Reception, Transition) as UNVERIFIED aliases pending state pages (blocked)"
+    },
+    {
+      "gradeSchemeId": "NZ-LEVELS",
+      "status": "mapped (years only)",
+      "observed": "nothing (TKI/Tāhūrangi blocked)",
+      "proposal": "NZC curriculum levels 1-8 are a separate axis from Years 1-13 and are not representable in NZ-LEVELS — proposal in grade-scheme-mappings.json, UNVERIFIED"
+    }
+  ],
+  "publisherRecordsNotAuthorities": [
+    {
+      "proposedId": "ca-bccampus",
+      "displayName": "BCcampus (open textbook aggregator)",
+      "note": "Not a curriculum authority; cards use authority.kind=open_educational_publisher. Host publishes Content-Signal ai-train=no."
+    },
+    {
+      "proposedId": "ca-ecampusontario",
+      "displayName": "eCampusOntario (post-secondary OER aggregator)",
+      "note": "nonprofit_organization; item licences vary (Ontario Commons License)."
+    },
+    {
+      "proposedId": "ca-tvo",
+      "displayName": "TVO (Ontario Educational Communications Authority)",
+      "note": "nonprofit_organization; personal non-commercial terms."
+    },
+    {
+      "proposedId": "ca-openschoolbc",
+      "displayName": "Open School BC (Province of BC publisher)",
+      "note": "commercial_publisher under gov.bc.ca all-rights-reserved terms."
+    },
+    {
+      "proposedId": "au-esa",
+      "displayName": "Education Services Australia (Scootle, Mathematics Hub, MRAC file host)",
+      "note": "nonprofit_organization owned by education ministers; Scootle blocked; Mathematics Hub CC BY 4.0 (Commonwealth)."
+    }
+  ]
+}

@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-sa-education-curriculum-early-years-to-year-12",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "South Australia Department for Education — curriculum early years to year 12 (education.sa.gov.au) — NOT retrieved (HTTP 403 Cloudflare challenge on the curriculum page, /copyright and robots.txt)",
+  "authority": {
+    "name": "South Australia Department for Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of South Australia — terms not retrieved",
+  "jurisdictionPath": [
+    "AU",
+    "AU-SA"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://www.education.sa.gov.au/schools-and-educators/curriculum-and-teaching/curriculum-early-years-to-year-12",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:40Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.education.sa.gov.au/schools-and-educators/curriculum-and-teaching/curriculum-early-years-to-year-12",
+    "contentSha256": "f493d0bfc0dd0c3dc6467cd8d5e54bdd7a1c26937a76f7683706b87adddb7635",
+    "contentLength": 5800,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/sa-education-curriculum",
+      "sha256": "f493d0bfc0dd0c3dc6467cd8d5e54bdd7a1c26937a76f7683706b87adddb7635"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms retrieved: every URL on the host answered HTTP 403 'Just a moment...' (Cloudflare challenge) with the mission User-Agent and with curl's default User-Agent; not circumvented",
+    "url": "https://www.education.sa.gov.au/schools-and-educators/curriculum-and-teaching/curriculum-early-years-to-year-12",
+    "snapshot": {
+      "sha256": "f493d0bfc0dd0c3dc6467cd8d5e54bdd7a1c26937a76f7683706b87adddb7635",
+      "retrievedAtUtc": "2026-09-01T23:08:40Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/sa-education-curriculum",
+        "sha256": "f493d0bfc0dd0c3dc6467cd8d5e54bdd7a1c26937a76f7683706b87adddb7635"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.education.sa.gov.au/robots.txt",
+      "snapshotSha256": "bd2f3350dd2d49f8a3558932d7b00608d1252359ee2cc63b2961868589893ccc",
+      "note": "robots.txt itself answered HTTP 403 (Cloudflare challenge)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Page not retrieved; curriculum documents and third-party material unverified",
+      "status": "unresolved",
+      "scope": "all"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

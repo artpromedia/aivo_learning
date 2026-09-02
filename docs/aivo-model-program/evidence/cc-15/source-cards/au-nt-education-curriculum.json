@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-nt-education-curriculum",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "Northern Territory Department of Education — Curriculum (education.nt.gov.au/support-for-teachers/curriculum) — NOT retrieved (HTTP 403 Cloudflare challenge on the page, nt.gov.au copyright-disclaimer-and-privacy and robots.txt)",
+  "authority": {
+    "name": "Northern Territory Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Northern Territory Government — terms not retrieved",
+  "jurisdictionPath": [
+    "AU",
+    "AU-NT"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://education.nt.gov.au/support-for-teachers/curriculum",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:43Z",
+    "httpStatus": 403,
+    "finalUrl": "https://education.nt.gov.au/support-for-teachers/curriculum",
+    "contentSha256": "a0336a7c56c14a6683e021900c7f4bbdc6a1a3ce55588bcbc34cedfc6273f289",
+    "contentLength": 5545,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nt-education-curriculum",
+      "sha256": "a0336a7c56c14a6683e021900c7f4bbdc6a1a3ce55588bcbc34cedfc6273f289"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms retrieved: every URL on the host answered HTTP 403 'Just a moment...' (Cloudflare challenge) with the mission User-Agent and with curl's default User-Agent; not circumvented",
+    "url": "https://education.nt.gov.au/support-for-teachers/curriculum",
+    "snapshot": {
+      "sha256": "a0336a7c56c14a6683e021900c7f4bbdc6a1a3ce55588bcbc34cedfc6273f289",
+      "retrievedAtUtc": "2026-09-01T23:08:43Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nt-education-curriculum",
+        "sha256": "a0336a7c56c14a6683e021900c7f4bbdc6a1a3ce55588bcbc34cedfc6273f289"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://education.nt.gov.au/robots.txt",
+      "snapshotSha256": "1357ba4e6ed41fcf5d3b4bfca1d3b41fba0a34abfb8cf309a6ea7cf4482f0ad6",
+      "note": "robots.txt itself answered HTTP 403 (Cloudflare challenge)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Page not retrieved; curriculum documents and third-party material unverified",
+      "status": "unresolved",
+      "scope": "all"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

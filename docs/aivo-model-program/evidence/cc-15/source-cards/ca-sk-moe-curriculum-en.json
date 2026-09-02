@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-sk-moe-curriculum-en",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Saskatchewan Curriculum (curriculum.gov.sk.ca, English; 'Switch to French' available) — PreK-12 by grade and subject (Arts Education, Core French, ELA incl. 2026 draft scope-and-sequence, First Nations and Métis Language Framework 1-9 (2026 PRELIMINARY), Health, Mathematics, PE, Science, Social Studies, Aboriginal Languages, Core Ukrainian, Treaty Education); no copyright notice on the curriculum site",
+  "authority": {
+    "name": "Saskatchewan Ministry of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Saskatchewan (Crown copyright) — curriculum-site-specific terms unverified",
+  "jurisdictionPath": [
+    "CA",
+    "CA-SK"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "fr-CA"
+  ],
+  "sourceUrl": "https://curriculum.gov.sk.ca/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:39Z",
+    "httpStatus": 200,
+    "finalUrl": "https://curriculum.gov.sk.ca/",
+    "contentSha256": "71024bfe8e51d29ae02d907960f0df852ff2027dc73ecb89b325bef171f08f1a",
+    "contentLength": 103000,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/sk-curriculum-home",
+      "sha256": "71024bfe8e51d29ae02d907960f0df852ff2027dc73ecb89b325bef171f08f1a"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "No copyright notice on curriculum.gov.sk.ca. Nearest published terms: saskatchewan.ca Copyright — non-commercial reproduction; 'Reproduction of any materials for commercial purposes requires the advance written permission of the Government of Saskatchewan",
+    "url": "https://www.saskatchewan.ca/copyright",
+    "snapshot": {
+      "sha256": "18201904b7b743fdf8101685b44de4bc611557e9fb8f18250c287b60215f2276",
+      "retrievedAtUtc": "2026-09-01T23:03:39Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/sk-copyright",
+        "sha256": "18201904b7b743fdf8101685b44de4bc611557e9fb8f18250c287b60215f2276"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "curriculum.gov.sk.ca/robots.txt answered HTTP 404 (no robots file; no crawl restrictions declared)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Site-specific terms not located; draft/preliminary documents (2026) and third-party content inside curricula unverified",
+      "status": "unresolved",
+      "scope": "all"
+    },
+    {
+      "description": "Government logos, Coat of Arms and stylized wheat sheaf (Brand Management permission required)",
+      "status": "excluded",
+      "scope": "logos"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

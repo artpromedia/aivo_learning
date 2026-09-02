@@ -1,0 +1,92 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "nz-moe-education-govt-nz",
+  "version": "copyright-published-2024-05-15",
+  "level": "collection",
+  "title": "New Zealand Ministry of Education website (education.govt.nz) — ministry pages (curriculum links point to Tāhūrangi); Copyright page (Date published 15 May 2024): Crown copyright licensed under Creative Commons Attribution-Non Commercial 4.0 unless otherwise indicated",
+  "authority": {
+    "name": "New Zealand Ministry of Education",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "New Zealand Ministry of Education (Crown copyright); third parties where identified",
+  "jurisdictionPath": [
+    "NZ"
+  ],
+  "language": "en-NZ",
+  "additionalLanguages": [
+    "mi"
+  ],
+  "sourceUrl": "https://www.education.govt.nz/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:50Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education.govt.nz/",
+    "contentSha256": "7014a35bbf6b546b9be16c0ddf7be5bf0e90dab2383a94230c0b13676aefef47",
+    "contentLength": 269319,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nz-moe-home",
+      "sha256": "7014a35bbf6b546b9be16c0ddf7be5bf0e90dab2383a94230c0b13676aefef47"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-4.0",
+    "name": "education.govt.nz Copyright: 'Material on this website is licensed for re-use under the Creative Commons Attribution -Non Commercial 4.0 New Zealand licence, unless otherwise indicated for specific items'; excludes logos, emblems, trademarks, design eleme",
+    "url": "https://www.education.govt.nz/copyright",
+    "snapshot": {
+      "sha256": "6f1a4d30cc928689a5f1b174e5559230d69093207ed2e5817ac1ad88987eb395",
+      "retrievedAtUtc": "2026-09-01T23:08:50Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nz-moe-copyright",
+        "sha256": "6f1a4d30cc928689a5f1b174e5559230d69093207ed2e5817ac1ad88987eb395"
+      }
+    },
+    "termsEffectiveFrom": "2024-05-15",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "attributionText": "© Crown copyright, New Zealand Ministry of Education — CC BY-NC 4.0",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education.govt.nz/robots.txt",
+      "snapshotSha256": "ed5db97e1eda1f7d3f1dbb0310e8aff3fc2e6f1099fd3245ee4e0b72ee9131bc",
+      "note": "education.govt.nz/robots.txt: Disallow /preview/ only; Allow: /."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Logos, emblems and trademarks; website design elements; photography and imagery",
+      "status": "excluded",
+      "scope": "logos/design/images"
+    },
+    {
+      "description": "Material identified as copyright to a third party",
+      "status": "excluded",
+      "scope": "third-party elements"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-yt-education-school-curriculum",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "Yukon — School curriculum (yukon.ca/en/school-curriculum) — NOT retrieved: HTTP 403 Cloudflare challenge ('Just a moment...') on the curriculum page, /en/copyright and /robots.txt, with the mission User-Agent and with curl's default; the widely reported adoption of BC's curriculum by Yukon is UNVERIFIED here",
+  "authority": {
+    "name": "Yukon Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Yukon (Crown copyright) — terms not retrieved",
+  "jurisdictionPath": [
+    "CA",
+    "CA-YT"
+  ],
+  "language": "en-CA",
+  "additionalLanguages": [
+    "fr-CA"
+  ],
+  "sourceUrl": "https://yukon.ca/en/school-curriculum",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:42Z",
+    "httpStatus": 403,
+    "finalUrl": "https://yukon.ca/en/school-curriculum",
+    "contentSha256": "4c4f01451100acf7a7de50ece852b749690f6cab1f73b78929f865dea2d4c224",
+    "contentLength": 5437,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/yt-curriculum",
+      "sha256": "4c4f01451100acf7a7de50ece852b749690f6cab1f73b78929f865dea2d4c224"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms retrieved (HTTP 403 challenge on every yukon.ca URL)",
+    "url": "https://yukon.ca/en/copyright",
+    "snapshot": {
+      "sha256": "64af93f530b382af9d520cd7aaa529b8322ab127334e4976f2cb26f1f6caaabd",
+      "retrievedAtUtc": "2026-09-01T23:03:42Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/yt-copyright",
+        "sha256": "64af93f530b382af9d520cd7aaa529b8322ab127334e4976f2cb26f1f6caaabd"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://yukon.ca/robots.txt",
+      "snapshotSha256": "d4ff2618a8b812c93f0f8ab24ca4a2ab034652de199abbbed110a5fd948d3e38",
+      "note": "yukon.ca/robots.txt itself answered HTTP 403 (Cloudflare challenge)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Page not retrieved; curriculum framework and any BC-curriculum adoption terms unverified",
+      "status": "unresolved",
+      "scope": "all"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}
