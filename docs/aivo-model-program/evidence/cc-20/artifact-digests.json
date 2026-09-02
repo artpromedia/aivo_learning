@@ -1,7 +1,7 @@
 {
  "mission": "CC-20",
  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
- "generatedAtUtc": "2026-09-02T02:32:24Z",
+ "generatedAtUtc": "2026-09-02T04:06:09Z",
  "programStartUtc": "2026-09-01T19:55:22Z",
  "firstFetchUtc": "2026-09-01T23:09:01Z",
  "lastFetchUtc": "2026-09-02T02:16:55Z",
@@ -25,6 +25,11 @@
   "no_fetched_bytes_committed": true
  },
  "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+ "committedRevisionVerified": {
+  "commit": "67434d7f08adbd81db75791969e5cfb9b8fc22ac",
+  "revision": "R4",
+  "note": "R5 changed only verification.md and artifact-digests.json relative to this commit; every other file digest below equals the committed byte content"
+ },
  "contentDigests": {
   "openstaxCmsBooksPage1Sha256": "d54de70e75290e9c5a93968782aa3f31118bba88c67867aff018602782b3dc6d",
   "openstaxCmsBooksPage2Sha256": "7ac73b400fdff785f835818331397689be9bca38e05e210f6ce1918d74faa616",
@@ -77,7 +82,7 @@
   "trainingCandidateNotStructurallyGrantable": {},
   "cardsWithUnresolvedParent": []
  },
- "reviewFixRevision": "R4 review-fix-2026-09-02 (third round: PG termsEffectiveFrom = bibrec Release Date (CC-13 convention) instead of an HTTP Last-Modified header; PG item cards bound to the plain-text assets pg<id>.txt (single validation-sample fetch, sha256 on the card) — #21148 identified as a Sound/audiobook edition with no text asset; Wikimedia stratum/collection/whole-project cards re-pinned to the completed-dump sha1sums.txt manifests and index pages with the mid-run capture disclosed; 403-body licence snapshots labelled on every such card with the R4 re-attempts logged; verification.md rollback corrected to git commands; proprietary test banks mapped as a documented negative-control class row) on top of R3 review-fix-2026-09-02 (second round: Wikijunior shelves enumerated per book and typed personalData=possible → HOLD, book-level exclusions in the plan; Common Pile family cards carry evidenced deletion/revocation posture, README/paper/HF volumes and language evidence; Wikisource typed as mixed origin rights-not-established; report re-issued from the committed bundle) on top of R2 review-fix-2026-09-02 (P1: PG items re-homed under public-domain ROOT collections; Simple Wikipedia strata re-homed under a bounded ROOT collection pinned to the 20260901 dump manifest; Siyavula licence snapshot = CC BY 3.0 legalcode; P2: OpenLearn snapshot labelled; whole-project Wikibooks cards HOLD with ROOT book cards; PG termsEffectiveFrom = licence page Last-Modified)",
+ "reviewFixRevision": "R5 re-issue-2026-09-02 (fourth pass, no card fact changed: the orchestrator replayed the second-review defects D8-D11 in a fresh context; each was verified fixed on the committed R4 bundle (commit 67434d7) by re-running validate/--strict, the R3 acceptance checks, the hierarchy check and every bundle gate; only verification.md and artifact-digests.json were regenerated) on top of R4 review-fix-2026-09-02 (third round: PG termsEffectiveFrom = bibrec Release Date (CC-13 convention) instead of an HTTP Last-Modified header; PG item cards bound to the plain-text assets pg<id>.txt (single validation-sample fetch, sha256 on the card) — #21148 identified as a Sound/audiobook edition with no text asset; Wikimedia stratum/collection/whole-project cards re-pinned to the completed-dump sha1sums.txt manifests and index pages with the mid-run capture disclosed; 403-body licence snapshots labelled on every such card with the R4 re-attempts logged; verification.md rollback corrected to git commands; proprietary test banks mapped as a documented negative-control class row) on top of R3 review-fix-2026-09-02 (second round: Wikijunior shelves enumerated per book and typed personalData=possible → HOLD, book-level exclusions in the plan; Common Pile family cards carry evidenced deletion/revocation posture, README/paper/HF volumes and language evidence; Wikisource typed as mixed origin rights-not-established; report re-issued from the committed bundle) on top of R2 review-fix-2026-09-02 (P1: PG items re-homed under public-domain ROOT collections; Simple Wikipedia strata re-homed under a bounded ROOT collection pinned to the 20260901 dump manifest; Siyavula licence snapshot = CC BY 3.0 legalcode; P2: OpenLearn snapshot labelled; whole-project Wikibooks cards HOLD with ROOT book cards; PG termsEffectiveFrom = licence page Last-Modified)",
  "wikijuniorEnumeration": {
   "file": "docs/aivo-model-program/evidence/cc-20/wikijunior-book-enumeration.json",
   "shelves": {
@@ -233,7 +238,7 @@
   "docs/aivo-model-program/evidence/cc-20/source-cards/wmf-simple-wikipedia-stratum-world-languages.json": "sha256:6466246369ee57640fb3391511c4411d569abe29dfdadf72d4e46ec0265b8edb",
   "docs/aivo-model-program/evidence/cc-20/source-cards/wmf-simple-wikipedia.json": "sha256:009ce2871535f7c745f20140ecf53be570fb52e32ae583dd33cccda4297968a8",
   "docs/aivo-model-program/evidence/cc-20/source-cards/zum-klexikon-de.json": "sha256:cbfea5f518d467ca259ba5e7944b56b60c95a0b92a0fa44d42dcf8f242f944a5",
-  "docs/aivo-model-program/evidence/cc-20/verification.md": "sha256:243e693cec55b79356cf4770aa559582c2b1b68d811db5a1444093ccbf643e56",
+  "docs/aivo-model-program/evidence/cc-20/verification.md": "sha256:fc9eb9e840d1562fcf663cd59ddaa942ca3fc439e17dd2ed6de432e8ce732081",
   "docs/aivo-model-program/evidence/cc-20/wikijunior-book-enumeration.json": "sha256:f682c1f92e297740a7db92d76d222e812ea2118e68b5c790bcc44825a1262d50"
  }
 }
