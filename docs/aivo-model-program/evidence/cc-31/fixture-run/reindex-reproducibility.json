@@ -1,0 +1,14 @@
+{
+  "byteIdentical": true,
+  "filesA": {
+    "entries.json": "sha256:3284e0654ea9ad78acfe6291c7b1e41b5f5ac6bffccf7d2e17821993b8ff379c",
+    "vectors.bin": "sha256:18580a45c0fa4f4f884943d2b14856f50407d9535d65b1079ff7398c3462d41d"
+  },
+  "filesB": {
+    "entries.json": "sha256:3284e0654ea9ad78acfe6291c7b1e41b5f5ac6bffccf7d2e17821993b8ff379c",
+    "vectors.bin": "sha256:18580a45c0fa4f4f884943d2b14856f50407d9535d65b1079ff7398c3462d41d"
+  },
+  "indexDigestA": "sha256:1e29b8d1591c3ab18bffbc802e195f91fbcf4d2289867adacdd9c952c8069272",
+  "indexDigestB": "sha256:1e29b8d1591c3ab18bffbc802e195f91fbcf4d2289867adacdd9c952c8069272",
+  "issues": []
+}

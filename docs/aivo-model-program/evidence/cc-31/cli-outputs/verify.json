@@ -1,0 +1,10 @@
+{
+  "artifactDigest": "sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3",
+  "bundleDigest": "sha256:c81de7c0d6443e00c98a5d4acd7c99a5e4822ffcade495ef62199883f71ca7ec",
+  "cli": "train_embed/1.0.0",
+  "indexDigest": "sha256:1e29b8d1591c3ab18bffbc802e195f91fbcf4d2289867adacdd9c952c8069272",
+  "modelId": "aivo-embed",
+  "modelVersion": "0.1.0-fixture",
+  "pinnedIssues": [],
+  "status": "verified"
+}

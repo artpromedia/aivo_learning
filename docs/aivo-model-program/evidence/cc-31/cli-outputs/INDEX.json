@@ -1,0 +1,278 @@
+{
+  "codeSha": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+  "note": "each command run on the SYNTHETIC fixture release; key posture and exit codes as documented in EMBED_RUNBOOK.md §2",
+  "runs": [
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py preflight --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "preflight"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py preflight --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store",
+      "exitCode": 2,
+      "expectedExitCode": 2,
+      "keyPosture": "no signing key",
+      "name": "preflight-no-key-blocked"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py preflight --release <work-dir>/unapproved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/unapproved/store",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "preflight-unapproved-hold"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py preflight --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --base-model open-encoder-x",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "preflight-base-model-hold"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py preflight --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --target gpu",
+      "exitCode": 2,
+      "expectedExitCode": 2,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "preflight-gpu-blocked"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py preflight --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store s3://aivo-model-training/released-shards",
+      "exitCode": 2,
+      "expectedExitCode": 2,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "preflight-real-store-blocked"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes.json --out <work-dir>/run-v1 --data-origin synthetic --epochs 8 --buckets 4096 --hidden 64 --dim 32",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-dry-run"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes.json --out <work-dir>/run-v1 --data-origin synthetic --epochs 8 --buckets 4096 --hidden 64 --dim 32 --execute --eval-items <work-dir>/eval-items.json",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-execute"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes.json --out <work-dir>/run-v1 --data-origin synthetic --epochs 8 --buckets 4096 --hidden 64 --dim 32 --execute",
+      "exitCode": 2,
+      "expectedExitCode": 2,
+      "keyPosture": "no signing key",
+      "name": "train-no-key-blocked"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes.json --out <work-dir>/run-v1 --data-origin synthetic --epochs 8 --buckets 4096 --hidden 64 --dim 32 --execute --base-model open-encoder-x",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-base-model-hold"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes.json --out <work-dir>/run-v1 --data-origin synthetic --epochs 8 --buckets 4096 --hidden 64 --dim 32 --execute --eval-items <work-dir>/eval-items-leaked.json --out <work-dir>/leak",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-leaked-eval-item-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes.json --out <work-dir>/run-v1 --data-origin synthetic --epochs 8 --buckets 4096 --hidden 64 --dim 32 --execute --eval-items <work-dir>/eval-items-negative.json --out <work-dir>/leak-neg",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-leaked-eval-item-in-negative-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes.json --out <work-dir>/run-v1 --data-origin synthetic --epochs 8 --buckets 4096 --hidden 64 --dim 32 --nodes <work-dir>/nodes-forged-card.json --out <work-dir>/forged-card-plan",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-dry-run-forged-card-node-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/unapproved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/unapproved/store --nodes <work-dir>/nodes.json --out <work-dir>/un-train",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-unapproved-release-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes.json --out <work-dir>/widen --data-origin real --execute --epochs 8 --buckets 4096 --hidden 64 --dim 32",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-data-origin-widen-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes-reference-only.json --out <work-dir>/ref-only-plan --data-origin synthetic --epochs 8 --buckets 4096 --hidden 64 --dim 32",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-dry-run-reference-only-nodes-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py evaluate --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --reference-release <work-dir>/approved/releases/curriculum_reference_graph/fx-embed-distractor-reference/1.0.0 --queries <work-dir>/queries.json --canaries <work-dir>/canaries.json --data-origin synthetic --code-sha 1cb9a9d46736fddfb28c9c889bdfe48837b5c3af --run <work-dir>/run-v1 --out <work-dir>/eval-v1",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "evaluate"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py evaluate --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --reference-release <work-dir>/approved/releases/curriculum_reference_graph/fx-embed-distractor-reference/1.0.0 --queries <work-dir>/queries.json --canaries <work-dir>/canaries.json --data-origin synthetic --code-sha 1cb9a9d46736fddfb28c9c889bdfe48837b5c3af --run <work-dir>/run-v1 --out <work-dir>/eval-rq --require-qualified",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "evaluate-require-qualified-hold"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py evaluate --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --reference-release <work-dir>/approved/releases/curriculum_reference_graph/fx-embed-distractor-reference/1.0.0 --queries <work-dir>/queries-mislabelled.json --canaries <work-dir>/canaries.json --data-origin synthetic --code-sha 1cb9a9d46736fddfb28c9c889bdfe48837b5c3af --run <work-dir>/run-v1 --out <work-dir>/eval-mislabelled",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "evaluate-mislabelled-heldout-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py package --run <work-dir>/run-v1 --evaluation <work-dir>/eval-v1 --out <work-dir>/bundle-v1",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "package"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py package --run <work-dir>/run-v1 --evaluation <work-dir>/eval-v1 --out <work-dir>/bundle-nokey",
+      "exitCode": 2,
+      "expectedExitCode": 2,
+      "keyPosture": "no signing key",
+      "name": "package-no-key-blocked"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py verify --artifact <work-dir>/bundle-v1 --index <work-dir>/eval-v1/index",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "verify"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py binding --artifact <work-dir>/bundle-v1 --index <work-dir>/eval-v1/index --stage offline --out <work-dir>/binding.json",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "binding-offline"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py binding --artifact <work-dir>/bundle-v1 --index <work-dir>/eval-v1/index --stage canary",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "binding-canary-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py binding --artifact <work-dir>/bundle-v1 --index <work-dir>/eval-v1/index --stage shadow",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "binding-shadow-without-gates-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py train --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --nodes <work-dir>/nodes.json --out <work-dir>/run-v2 --data-origin synthetic --execute --seed 2 --model-version 0.1.2-fixture --epochs 8 --buckets 4096 --hidden 64 --dim 32",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "train-v2-execute"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py evaluate --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --reference-release <work-dir>/approved/releases/curriculum_reference_graph/fx-embed-distractor-reference/1.0.0 --queries <work-dir>/queries.json --canaries <work-dir>/canaries.json --data-origin synthetic --code-sha 1cb9a9d46736fddfb28c9c889bdfe48837b5c3af --run <work-dir>/run-v2 --out <work-dir>/eval-v2",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "evaluate-v2"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py package --run <work-dir>/run-v2 --evaluation <work-dir>/eval-v2 --out <work-dir>/bundle-v2",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "package-v2"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py verify --artifact <work-dir>/bundle-v1 --index <work-dir>/eval-v2/index",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "verify-index-of-other-model-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py rollback-plan --current-artifact <work-dir>/bundle-v2 --current-index <work-dir>/eval-v2/index --previous-artifact <work-dir>/bundle-v1 --previous-index <work-dir>/eval-v1/index --out <work-dir>/rollback.json",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "rollback-plan"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py rollback-plan --current-artifact <work-dir>/bundle-v2 --current-index <work-dir>/eval-v2/index --previous-artifact <work-dir>/bundle-v1 --previous-index <work-dir>/eval-v2/index",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "rollback-plan-unpinned-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py evaluate --release <work-dir>/approved/releases/aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0 --store local:<work-dir>/approved/store --reference-release <work-dir>/approved/releases/curriculum_reference_graph/fx-embed-distractor-reference/1.0.0 --queries <work-dir>/queries.json --canaries <work-dir>/canaries.json --data-origin synthetic --code-sha 1cb9a9d46736fddfb28c9c889bdfe48837b5c3af --run <work-dir>/run-v1 --out <work-dir>/eval-v1-again",
+      "exitCode": 0,
+      "expectedExitCode": 0,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "evaluate-again-reindex"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py verify --artifact <work-dir>/bundle-v1 --index <work-dir>/index-corrupt",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "verify-corrupted-index-refused"
+    },
+    {
+      "asExpected": true,
+      "command": "python ml/scripts/train_embed.py verify --artifact <work-dir>/bundle-tampered",
+      "exitCode": 1,
+      "expectedExitCode": 1,
+      "keyPosture": "AIVO_TRAINING_RECEIPT_KEY_V1 set (synthetic test key)",
+      "name": "verify-tampered-scorecard-refused"
+    }
+  ]
+}

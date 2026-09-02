@@ -1,0 +1,6 @@
+{
+  "cli": "train_embed/1.0.0",
+  "modelId": "aivo-embed",
+  "reason": "no AIVO_TRAINING_RECEIPT_KEY_V<N>: a bundle cannot be signed",
+  "status": "BLOCKED_REAL_ENV"
+}

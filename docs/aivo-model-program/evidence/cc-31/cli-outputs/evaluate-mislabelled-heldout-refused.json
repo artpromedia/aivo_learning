@@ -1,0 +1,10 @@
+{
+  "cli": "train_embed/1.0.0",
+  "issues": [
+    "heldout-label:query:q-area-rect:authority-not-held-out:auth-A",
+    "heldout-label:query:q-area-rect:relevant-entry-authority-not-held-out:auth-A@2024#S.area-rect:auth-A",
+    "heldout-label:query:q-area-rect:relevant-entry-is-a-train-split-node:auth-A@2024#S.area-rect"
+  ],
+  "modelId": "aivo-embed",
+  "status": "REFUSED"
+}

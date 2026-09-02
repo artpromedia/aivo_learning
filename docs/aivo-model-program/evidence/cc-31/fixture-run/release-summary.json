@@ -1,0 +1,92 @@
+{
+  "approvals": [
+    "educational_data.json",
+    "legal_rights.json"
+  ],
+  "clockSource": "override",
+  "datasetManifestDigest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+  "family": "aivo_embed_pairs",
+  "gateSummary": {
+    "answer_leakage": "pass",
+    "benchmark_holdout_contamination": "pass",
+    "child_data_policy": "pass",
+    "exact_near_dedup": "pass",
+    "grade_distribution": "pass",
+    "item_level_rights": "pass",
+    "jurisdiction_distribution": "pass",
+    "language_distribution": "pass",
+    "licence_effective_dates": "pass",
+    "memorization_risk": "pass",
+    "ocr_quality": "pass",
+    "pii_identifiers": "pass",
+    "provenance_digests": "pass",
+    "revocation_state": "pass",
+    "source_dominance": "pass",
+    "subject_distribution": "pass",
+    "third_party_exclusion": "pass",
+    "toxic_unsafe_content": "pass",
+    "train_eval_leakage": "pass"
+  },
+  "indexes": [
+    {
+      "digest": "sha256:e32e4e7a9bc746c3a1683b51517295de890fcf7845f7d07b122279e3fd4a8424",
+      "indexKind": "record_index",
+      "status": "built"
+    },
+    {
+      "digest": null,
+      "indexKind": "vector_index",
+      "status": "not_built"
+    }
+  ],
+  "manifestKind": "aivo.release.aivo-embed-pairs/1",
+  "note": "SYNTHETIC fixture release through CC-28 release_family (local store, fixture key); ids, digests and counts only",
+  "recordCount": 110,
+  "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+  "releasePurpose": "model_training",
+  "sourceRefs": [
+    {
+      "cardDigest": "sha256:3a10176715ae09d96171e696b5f6085b551245225bef649640f07407b951c5c2",
+      "classification": "TRAINING_CANDIDATE",
+      "recordCount": 64,
+      "rightsRecordDigest": "sha256:aaff01573d581fee1449c2963adc6d0484a0f129c6db2191cfa4121e9ed8811f",
+      "rightsSourceId": "fx.oer.a",
+      "sourceCardId": "fx-rel-oer-lessons-a",
+      "sourceCardVersion": "2026-01"
+    },
+    {
+      "cardDigest": "sha256:387a807083f3d421da2ea95f3a10d08f789673352209959e295302ff388fb8f1",
+      "classification": "TRAINING_CANDIDATE",
+      "recordCount": 31,
+      "rightsRecordDigest": "sha256:4542672cc7aa179fadd7f324e6f7c946f7a59fbda9b8845688b31750cb4a5f63",
+      "rightsSourceId": "fx.oer.b",
+      "sourceCardId": "fx-rel-oer-lessons-b",
+      "sourceCardVersion": "2026-01"
+    },
+    {
+      "cardDigest": "sha256:7eaa58a6b7eca9b3fed57f04899d905717c4691fd1dd3dbd732292426f5d640b",
+      "classification": "TRAINING_CANDIDATE",
+      "recordCount": 15,
+      "rightsRecordDigest": "sha256:38be9ad960131cba744042d72100ef6420d04083df6830488c3674c021d97ca4",
+      "rightsSourceId": "fx.standards.b",
+      "sourceCardId": "fx-rel-standards-b",
+      "sourceCardVersion": "2026-01"
+    }
+  ],
+  "splits": {
+    "components": 2,
+    "counts": {
+      "train": 15,
+      "validation": 95
+    },
+    "evalComponents": 1,
+    "groupFields": [
+      "sourceDocumentId",
+      "templateFamily",
+      "skillFamily",
+      "learnerSurrogate",
+      "tenantSurrogate"
+    ],
+    "scheme": "grouped"
+  }
+}

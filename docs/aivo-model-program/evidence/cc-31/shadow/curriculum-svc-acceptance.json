@@ -1,0 +1,33 @@
+{
+  "acceptedRecords": 7,
+  "hookStatus": {
+    "approvedModels": [],
+    "enabled": false,
+    "modelVersion": "aivo-embed/sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3",
+    "reason": "no embedding model is approved for crosswalk candidate generation (HOLD); the shadow comparison records are evidence for that decision, not a bypass of it"
+  },
+  "summary": {
+    "byOutcome": {
+      "abstained": 1,
+      "compared": 6
+    },
+    "byReasonCode": {
+      "abstained_no_hash_key": 1,
+      "agree_top1": 3,
+      "disagree_top1": 3,
+      "low_overlap": 6
+    },
+    "records": 7,
+    "servedBy": "baseline",
+    "top1AgreementRate": 0.5
+  },
+  "validationIssuesPerRecord": [
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    []
+  ]
+}

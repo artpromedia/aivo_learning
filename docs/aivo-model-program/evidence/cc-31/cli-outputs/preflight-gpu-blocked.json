@@ -1,0 +1,57 @@
+{
+  "checks": [
+    {
+      "check": "signing-key",
+      "detail": "AIVO_TRAINING_RECEIPT_KEY_V<N> present",
+      "status": "PASS"
+    },
+    {
+      "check": "release-store",
+      "detail": "local store opened",
+      "status": "PASS"
+    },
+    {
+      "check": "release-family",
+      "detail": "family=aivo_embed_pairs",
+      "status": "PASS"
+    },
+    {
+      "check": "release-purpose",
+      "detail": "purpose=model_training",
+      "status": "PASS"
+    },
+    {
+      "check": "release-verified",
+      "detail": "receipt signature, shards, indexes and artifacts verified",
+      "status": "PASS"
+    },
+    {
+      "check": "release-approved",
+      "detail": "legal_rights + educational_data approvals verified",
+      "status": "PASS"
+    },
+    {
+      "check": "vector-index-not-prebuilt",
+      "detail": "the release carries no prebuilt vector index (built by this campaign from the artifact)",
+      "status": "PASS"
+    },
+    {
+      "check": "base-model",
+      "detail": "no base encoder requested (track-b from-scratch tiny encoder)",
+      "status": "PASS"
+    },
+    {
+      "check": "accelerator",
+      "detail": "no GPU in this environment",
+      "status": "BLOCKED_REAL_ENV"
+    }
+  ],
+  "cli": "train_embed/1.0.0",
+  "modelId": "aivo-embed",
+  "note": "READY means the machinery can run here; a CPU run is never a PASS for a GPU/production gate",
+  "recordCount": 110,
+  "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+  "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+  "status": "BLOCKED_REAL_ENV",
+  "target": "gpu"
+}

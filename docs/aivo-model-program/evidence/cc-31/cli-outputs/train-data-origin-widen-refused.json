@@ -1,0 +1,8 @@
+{
+  "cli": "train_embed/1.0.0",
+  "issues": [
+    "data-origin-cannot-widen:synthetic->real"
+  ],
+  "modelId": "aivo-embed",
+  "status": "REFUSED"
+}

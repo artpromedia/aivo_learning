@@ -1,0 +1,12 @@
+{
+  "corpus_release_id": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+  "corpus_release_manifest_digest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+  "corpus_snapshot_digest": "sha256:7d3e2d08108e1d02c44d0f0baaccf0404ea1ebba68bb6984c5c3d7598a575792",
+  "dim": 32,
+  "metric": "cosine",
+  "model_artifact_digest": "sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3",
+  "model_config_digest": "sha256:bb842421a645ff8368c003ea15b4f44a71ef4c46ce6594c705b6c52b11ba56ee",
+  "normalize": true,
+  "tokenizer_digest": "sha256:939cb1e944b506f6c31ffed01fe3aafe035b6341eacf05edee15f6a3a2765dce",
+  "version": "1.1.0"
+}

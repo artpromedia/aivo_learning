@@ -1,0 +1,145 @@
+{
+  "batchConstruction": {
+    "batchSize": 8,
+    "hardNegativeBudget": "every mined negative that passes the held-out and rights checks enters the loss; per_pair caps each KIND at mining time",
+    "hardNegativeKinds": [
+      "nearby_grade",
+      "same_label_different_depth",
+      "wrong_authority",
+      "wrong_version",
+      "prerequisite_vs_target",
+      "multilingual_false_friend"
+    ],
+    "hardNegativeKindsUsed": [
+      "multilingual_false_friend",
+      "nearby_grade",
+      "prerequisite_vs_target",
+      "same_label_different_depth",
+      "wrong_authority",
+      "wrong_version"
+    ],
+    "hardNegativeOccurrencesNote": "hardNegativesUsed counts loss-time occurrences (epoch-multiplied); hardNegativesUsedDistinct / ByKind count distinct (pair, node) negatives",
+    "hardNegativeTextSource": "verified-release-records (aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0): every negative's card row, node, authority, edition, language and text were checked against the release",
+    "hardNegativesDroppedHeldOut": {
+      "authority": 38,
+      "skill_family": 38,
+      "source_card": 38,
+      "template_family": 38
+    },
+    "hardNegativesDroppedHeldOutDistinct": 38,
+    "hardNegativesDroppedNotInTrainSplit": 66,
+    "hardNegativesOffered": 1048,
+    "hardNegativesPerPairPerKind": 4,
+    "hardNegativesReleaseBound": true,
+    "hardNegativesUsed": 7552,
+    "hardNegativesUsedByKind": {
+      "multilingual_false_friend": 131,
+      "nearby_grade": 380,
+      "prerequisite_vs_target": 45,
+      "same_label_different_depth": 127,
+      "wrong_authority": 161,
+      "wrong_version": 100
+    },
+    "hardNegativesUsedDistinct": 944,
+    "inBatchNegatives": true,
+    "shuffle": "seeded-random/20260901"
+  },
+  "cost": {
+    "basis": "unavailable: no hourly rate supplied (RunPod Pod pricing is BLOCKED_REAL_ENV here)",
+    "usd": null,
+    "wallSeconds": 5.322
+  },
+  "dataOrigin": "synthetic",
+  "device": "cpu",
+  "embeddingDim": 32,
+  "environment": "cpu-fixture (a CPU run over a tiny fixture is never a PASS for a GPU/production gate)",
+  "epochLosses": [
+    5.852436,
+    1.959946,
+    1.121388,
+    0.776558,
+    0.604991,
+    0.435517,
+    0.306663,
+    0.214888
+  ],
+  "failureReason": null,
+  "featuresSeen": 4011304,
+  "finalTrainLoss": 0.214888,
+  "hardNegativePolicyDigest": "sha256:6eed47ea0931537d77fe2465ccbf7e17a4a4c5f689fdf4414c3c8a38516bc9b8",
+  "modelId": "aivo-embed",
+  "modelVersion": "0.1.0-fixture",
+  "normalized": true,
+  "objective": "symmetric-infonce/1",
+  "pairSetDigest": "sha256:88c2a0b071914ff4e291df0261b165e39e6407a41affc0a0fb28425654c9b0aa",
+  "peakRssMb": 344.1,
+  "privateEvaluationItems": {
+    "hits": 0,
+    "itemsChecked": 2,
+    "scope": "anchors + positives + hard negatives the loss sees (folded exact overlap)",
+    "trainingTextsChecked": 1164
+  },
+  "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+  "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+  "seed": 20260901,
+  "split": {
+    "components": 2,
+    "disjoint": {
+      "authority": true,
+      "skill_family": true,
+      "source_card": true,
+      "template_family": true
+    },
+    "groupFields": [
+      "source_card",
+      "authority",
+      "skill_family",
+      "template_family"
+    ],
+    "hardNegativesDisjoint": true,
+    "heldOut": {
+      "authority": [
+        "auth-C"
+      ],
+      "skill_family": [
+        "ecology-fr",
+        "geometry-fr",
+        "measurement-fr",
+        "physics-fr",
+        "probability"
+      ],
+      "source_card": [
+        "fx-rel-standards-b"
+      ],
+      "template_family": [
+        "skill_graph_node@auth-C@2022",
+        "standard_objective@auth-C@2022"
+      ]
+    },
+    "releasedSplit": {
+      "counts": {
+        "train": 15,
+        "validation": 95
+      },
+      "note": "the release's record-index split is governance metadata; the trainer re-splits on group disjointness so held-out groups never share a source card, authority, skill family or template family with training",
+      "releasedValidationRowsInTraining": 95,
+      "scheme": "cc-28-record-index",
+      "supersededBy": "group-disjoint/1"
+    },
+    "scheme": "group-disjoint/1",
+    "train": 95,
+    "validation": 15,
+    "validationComponents": 1
+  },
+  "status": "completed",
+  "stepsCompleted": 96,
+  "stepsPlanned": 96,
+  "temperature": 0.05,
+  "threads": 1,
+  "throughputPairsPerSecond": 144.31,
+  "torchVersion": "2.14.0+cpu",
+  "track": "track-b",
+  "trainerVersion": "1.2.0",
+  "validationLoss": 7.02882,
+  "wallSeconds": 5.322
+}

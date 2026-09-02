@@ -1,0 +1,8 @@
+{
+  "cli": "train_embed/1.0.0",
+  "issues": [
+    "stage-not-registrable:canary"
+  ],
+  "modelId": "aivo-embed",
+  "status": "REFUSED"
+}
