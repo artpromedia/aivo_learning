@@ -11,3 +11,7 @@ safetensors>=0.5
 numpy>=1.26
 # infra/runpod deploy-wiring tests parse Helm/kustomize YAML (ml/tests/test_startup_gate_deploy_wiring.py).
 PyYAML>=6.0
+# CC-25: the PDF parser (pdf-pypdf@1.1.0+pypdf<version>) needs pypdf; the normalize acceptance
+# tests refuse to skip without it (ml-validate installs only this file). Exact pin: the parser
+# identity records the version, so a bump is a deliberate derived-version change.
+pypdf==6.16.2
