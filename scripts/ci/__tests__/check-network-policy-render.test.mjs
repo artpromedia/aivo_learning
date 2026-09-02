@@ -284,7 +284,9 @@ test("GATEWAY_CALLERS is a closed set anchored to the code that reads a gateway 
   }
   // The runner's Job template really carries the label + namespace the peer admits.
   const runner = GATEWAY_CALLERS.find((c) => c.name === "training-campaign-runner");
-  const [job] = parseYamlDocuments(fs.readFileSync(path.join(ROOT, runner.render.file), "utf8"));
+  // The file carries the runner ServiceAccount (CC-05) before the Job: select by kind.
+  const job = parseYamlDocuments(fs.readFileSync(path.join(ROOT, runner.render.file), "utf8")).find((d) => d?.kind === "Job");
+  assert.ok(job, `${runner.render.file} must carry a Job document`);
   assert.equal(job.metadata.namespace, runner.namespace);
   assert.equal(job.spec.template.metadata.labels["app.kubernetes.io/name"], runner.name);
   // callerOfPeer: name label + namespace shape must both agree.

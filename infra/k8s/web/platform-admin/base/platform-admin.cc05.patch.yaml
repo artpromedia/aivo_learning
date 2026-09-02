@@ -41,7 +41,7 @@ spec:
       volumes:
         - name: aivo-workload-identity
           projected:
-            defaultMode: 0440
+            defaultMode: 288
             sources:
               - serviceAccountToken:
                   audience: model-serving:read

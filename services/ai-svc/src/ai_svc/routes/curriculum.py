@@ -14,6 +14,7 @@ from typing import Any
 from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
+from ..log_redaction import content_digest
 from ..services.llm_gateway import generate_completion
 from ..vision.ocr_processor import process_ocr
 
@@ -136,7 +137,7 @@ async def parse_curriculum(
             if not raw_text and doc.problems:
                 raw_text = "\n".join(p.problem_text for p in doc.problems if p.problem_text)
         except Exception as e:
-            logger.error(f"Curriculum OCR failed: {e}")
+            logger.error("Curriculum OCR failed: %s", e)
             raise HTTPException(status_code=502, detail="Failed to extract text from uploaded image") from e
 
     raw_text = raw_text[:16000]
@@ -165,13 +166,19 @@ async def parse_curriculum(
             temperature=0.2,
         )
     except Exception as e:
-        logger.error(f"Curriculum parse LLM error: {e}")
+        logger.error("Curriculum parse LLM error: %s", e)
         raise HTTPException(status_code=503, detail="AI service unavailable for curriculum parsing") from e
 
     try:
         parsed = json.loads(_strip_fences(result["content"]))
     except json.JSONDecodeError as err:
-        logger.error(f"Curriculum parse JSON error: {result['content'][:300]}")
+        logger.error(
+            "Curriculum parse JSON error",
+            extra={
+                "raw_sha256": content_digest(result["content"]),
+                "raw_bytes": len(result["content"]),
+            },
+        )
         raise HTTPException(status_code=502, detail="AI returned invalid JSON for curriculum parse") from err
 
     subject = (parsed.get("subject") or req.hinted_subject or "other").lower().strip()

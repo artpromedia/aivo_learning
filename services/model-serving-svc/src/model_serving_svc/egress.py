@@ -18,7 +18,9 @@ impossible:
     are in-cluster) but the denylist still wins.
 
 This is the code half of the no-egress enforcement; the NetworkPolicy
-manifest (infra/k8s/base/model-serving-networkpolicy.yaml) is the network
+manifests (infra/k8s/model-serving/networkpolicy.yaml applied via
+infra/k8s/overlays/model-serving/<env>, and the Helm-rendered policy from
+infra/helm/aivo-service/values-<env>-model-serving-svc.yaml) are the network
 half. Both fail closed.
 """
 from __future__ import annotations

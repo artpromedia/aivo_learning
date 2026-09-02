@@ -390,7 +390,7 @@ async def generate_completion(
                 "receipt_id": receipt_id,
             }
         except Exception as e:
-            logger.warning(f"Model {model} failed: {e}")
+            logger.warning("Model %s failed: %s", model, e)
             route.append({"model": model, "outcome": "error", "error": type(e).__name__})
             last_error = e
             continue
@@ -555,7 +555,7 @@ async def generate_chat_completion(
                     "receipt_id": receipt_id,
                 }, model
         except Exception as e:
-            logger.warning(f"Model {model} failed: {e}")
+            logger.warning("Model %s failed: %s", model, e)
             route.append({"model": model, "outcome": "error", "error": type(e).__name__})
             last_error = e
             continue

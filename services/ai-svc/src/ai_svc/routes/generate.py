@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 
 from ..audit import emit_ai_audit
+from ..log_redaction import content_digest
 from ..prompts.versions import prompt_version
 from ..services.baseline_generator import build_baseline_generation_prompt
 from ..services.baseline_schemas import (
@@ -566,7 +567,7 @@ async def generate_baseline(req: BaselineRequest):
             if parsed is not None:
                 baseline_payload, errors = validate_baseline_payload(parsed)
         except Exception as e:
-            logger.warning(f"baseline repair retry failed: {e}")
+            logger.warning("baseline repair retry failed: %s", e)
 
     # Sprint 2 — partial-success salvage. If full validation still
     # fails, accept every individually-valid question rather than 502-ing
@@ -718,7 +719,10 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
         parsed = json.loads(raw)
         activities = parsed.get("activities", {})
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse discovery chapter JSON: {raw[:300]}")
+        logger.error(
+            "Failed to parse discovery chapter JSON",
+            extra={"raw_sha256": content_digest(raw), "raw_bytes": len(raw)},
+        )
         raise HTTPException(
             status_code=502, detail="AI returned invalid JSON for discovery chapter"
         ) from err
@@ -818,7 +822,7 @@ Return ONLY valid JSON, no markdown formatting."""
             max_tokens=2000,
         )
     except Exception as e:
-        logger.error(f"IEP parse LLM error: {e}")
+        logger.error("IEP parse LLM error: %s", e)
         raise HTTPException(status_code=502, detail="AI service unavailable for IEP parsing") from e
 
     raw = result["content"].strip()
@@ -830,7 +834,10 @@ Return ONLY valid JSON, no markdown formatting."""
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse IEP JSON: {raw[:200]}")
+        logger.error(
+            "Failed to parse IEP JSON",
+            extra={"raw_sha256": content_digest(raw), "raw_bytes": len(raw)},
+        )
         raise HTTPException(
             status_code=502, detail="AI returned invalid JSON for IEP parsing"
         ) from err
@@ -983,7 +990,7 @@ Parent input:
             max_tokens=1100,
         )
     except Exception as e:
-        logger.error(f"Evaluation evidence summary LLM error: {e}")
+        logger.error("Evaluation evidence summary LLM error: %s", e)
         raise HTTPException(
             status_code=502, detail="AI service unavailable for evaluation evidence summary"
         ) from e
@@ -997,7 +1004,10 @@ Parent input:
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse evidence-summary JSON: {raw[:200]}")
+        logger.error(
+            "Failed to parse evidence-summary JSON",
+            extra={"raw_sha256": content_digest(raw), "raw_bytes": len(raw)},
+        )
         raise HTTPException(
             status_code=502, detail="AI returned invalid JSON for evaluation evidence summary"
         ) from err
@@ -1100,7 +1110,7 @@ Rules:
             max_tokens=600,
         )
     except Exception as e:
-        logger.error(f"Goal drafter LLM error: {e}")
+        logger.error("Goal drafter LLM error: %s", e)
         raise HTTPException(
             status_code=502, detail="AI service unavailable for goal drafting"
         ) from e
@@ -1114,7 +1124,10 @@ Rules:
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse goal JSON: {raw[:200]}")
+        logger.error(
+            "Failed to parse goal JSON",
+            extra={"raw_sha256": content_digest(raw), "raw_bytes": len(raw)},
+        )
         raise HTTPException(
             status_code=502, detail="AI returned invalid JSON for goal drafting"
         ) from err

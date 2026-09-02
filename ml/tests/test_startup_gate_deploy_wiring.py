@@ -15,10 +15,11 @@ This module is the planted-defect proof for that wiring:
 * the wired fixture is the exact delta recorded for the infra owner in
   INFERENCE_SECURITY_RUNBOOK.md §11 and it passes;
 * every single-defect mutation of it is caught;
-* the checked-in manifest is asserted as a strict tripwire: while the
-  delta has not landed the test is an explicit, reasoned ``xfail`` (HOLD),
-  and the moment it lands the strict marker turns the XPASS into a failure
-  that forces the marker's removal — the HOLD cannot be forgotten.
+* the checked-in manifest is asserted directly: the §11.1 delta landed in
+  the CC-09/CC-10 infra follow-up (both replicas wired, ``manifestDigest``
+  bound, approval document mounted read-only outside the mirror), so a
+  regression of the wiring is a hard failure here and
+  ``STARTUP-GATE-UNWIRED`` in scripts/ci/check-model-serving-manifests.mjs.
 """
 
 from __future__ import annotations
@@ -310,15 +311,5 @@ def test_checked_in_manifest_is_the_one_the_gate_runs_from():
         assert len(_startup_validation_containers(pod_spec)) == 1, deployment["metadata"]["name"]
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason=(
-        "HOLD (CC-10): infra/k8s/model-serving/inference-replicas.yaml (owner CC-09/infra) "
-        "does not yet pass --manifest-digest/--snapshot-document/--required-approval-state "
-        "nor mount the signed snapshot document; until the delta in "
-        "INFERENCE_SECURITY_RUNBOOK.md §11 lands, step 6 fails on every Pod. When it lands "
-        "this test XPASSes strictly — delete this marker in the same change."
-    ),
-)
 def test_checked_in_inference_manifest_wires_the_gate():
     assert gate_wiring_issues(INFERENCE_MANIFEST.read_text()) == []

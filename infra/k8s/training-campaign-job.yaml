@@ -1,3 +1,17 @@
+# CC-05 — dedicated runner identity. The Job's projected token (below) is
+# minted for THIS service account, so the trust document's grant
+# `system:serviceaccount:aivo-ml:training-campaign-runner -> campaign.run`
+# names a real, narrow subject rather than the namespace's `default` SA.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: training-campaign-runner
+  namespace: aivo-ml
+  labels:
+    app.kubernetes.io/name: training-campaign-runner
+    app.kubernetes.io/part-of: aivo-model-program
+automountServiceAccountToken: false
+---
 # AIVO training-campaign runner Job template (Phase 4).
 #
 # Training NEVER executes inside an API service process. This Job runs the
@@ -10,7 +24,8 @@
 #
 # Secrets this needs (never inline):
 #   aivo-training-runner:
-#     AIVO_TRAINING_RUNNER_TOKEN  — the runner protocol credential
+#     AIVO_TRAINING_RUNNER_TOKEN  — legacy runner credential (static/dual modes only;
+#                                   CC-05: the projected workload token below replaces it)
 #     AIVO_TRAINING_RECEIPT_KEY_V1 (V<N>…) — the receipt signing keyring
 #
 # Storage:
@@ -37,8 +52,11 @@ spec:
         app.kubernetes.io/name: training-campaign-runner
     spec:
       restartPolicy: Never
-      # No service account API access: the runner talks ONLY to the
-      # campaign service over its narrow token.
+      # CC-05: a dedicated identity whose PROJECTED token (audience
+      # model-serving:campaign.run, 10 min) is the runner's credential. The
+      # legacy API-server token is still not mounted (automount false); the
+      # projected volume is explicit and audience-bound.
+      serviceAccountName: training-campaign-runner
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
@@ -59,11 +77,22 @@ spec:
             - --work-dir=/work
           env:
             - name: AIVO_MODEL_PROGRAM_URL
-              value: http://model-serving-svc.aivo.svc.cluster.local/api/model-serving
+              # CC-09: the gateway is the model-serving-svc Helm release in the
+              # ENVIRONMENT namespace (ci/components.json environments.<env>
+              # .namespace — aivo-staging / aivo-prod; there is no namespace
+              # `aivo`) and its Service listens on :3000 (chart service.port),
+              # never :80. The runner lives in aivo-ml, so the FQDN form is
+              # required; its ingress is admitted by the gateway NetworkPolicy
+              # (values-<env>-model-serving-svc.yaml) on this label + namespace.
+              # Staging shown; use aivo-prod in production.
+              value: http://model-serving-svc.aivo-staging.svc.cluster.local:3000/api/model-serving
             - name: AIVO_TRAINING_RUNNER_ID
               valueFrom:
                 fieldRef:
                   fieldPath: metadata.name
+            # CC-05: workload assertion for the campaign service (campaign.run scope).
+            - name: AIVO_WORKLOAD_TOKEN_FILE
+              value: /var/run/secrets/aivo/workload-identity/model-serving-campaign-run
           envFrom:
             - secretRef:
                 name: aivo-training-runner
@@ -88,6 +117,9 @@ spec:
               mountPath: /work
             - name: tmp
               mountPath: /tmp
+            - name: aivo-workload-identity
+              mountPath: /var/run/secrets/aivo/workload-identity
+              readOnly: true
       volumes:
         - name: corpus-store
           persistentVolumeClaim:
@@ -98,3 +130,11 @@ spec:
             claimName: aivo-training-work
         - name: tmp
           emptyDir: {}
+        - name: aivo-workload-identity
+          projected:
+            defaultMode: 288 # 0o440 — decimal so every YAML parser (1.1 and 1.2) agrees
+            sources:
+              - serviceAccountToken:
+                  audience: model-serving:campaign.run
+                  expirationSeconds: 600
+                  path: model-serving-campaign-run

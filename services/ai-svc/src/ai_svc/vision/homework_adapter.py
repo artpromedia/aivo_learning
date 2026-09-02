@@ -15,6 +15,7 @@ import logging
 from dataclasses import dataclass, field
 from typing import Any
 
+from ..log_redaction import content_digest
 from ..services.llm_gateway import generate_completion
 
 logger = logging.getLogger(__name__)
@@ -274,7 +275,10 @@ async def adapt_homework(
 
         passed, issues = _validate_adaptation_quality(adapted, extracted_problems, functioning_level)
         if not passed:
-            logger.warning(f"Adaptation quality gate failed: {issues}")
+            logger.warning(
+                "Adaptation quality gate failed",
+                extra={"issues_sha256": content_digest(issues), "issue_count": len(issues)},
+            )
             return AdaptedAssignment(
                 original_summary="Quality gate failed — using original problems",
                 adapted_problems=[
@@ -289,7 +293,10 @@ async def adapt_homework(
                 model=adapted.model,
             )
         if issues:
-            logger.info(f"Adaptation quality warnings: {issues}")
+            logger.info(
+                "Adaptation quality warnings",
+                extra={"issues_sha256": content_digest(issues), "issue_count": len(issues)},
+            )
 
         # Sprint 06: hand off to homework-svc (flag-gated, fire-and-forget).
         await _forward_to_homework_svc(
@@ -302,7 +309,7 @@ async def adapt_homework(
         return adapted
 
     except Exception as e:
-        logger.error(f"Homework adaptation failed: {e}")
+        logger.error("Homework adaptation failed: %s", e)
         return AdaptedAssignment(
             original_summary="Adaptation failed",
             adapted_problems=[

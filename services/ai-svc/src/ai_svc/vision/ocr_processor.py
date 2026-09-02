@@ -142,7 +142,7 @@ async def process_ocr(
         return doc
 
     except Exception as e:
-        logger.error(f"OCR processing failed: {e}")
+        logger.error("OCR processing failed: %s", e)
         return ExtractedDocument(raw_text=f"OCR processing failed: {e!s}")
 
 
@@ -198,7 +198,7 @@ async def _process_pdf(pdf_base64: str) -> ExtractedDocument:
         return doc
 
     except Exception as e:
-        logger.error(f"PDF processing failed: {e}")
+        logger.error("PDF processing failed: %s", e)
         return ExtractedDocument(raw_text=f"PDF processing failed: {e!s}")
 
 

@@ -22,6 +22,8 @@ from collections.abc import Iterable
 
 import httpx
 
+from ..log_redaction import content_digest
+
 logger = logging.getLogger("ai-svc.curriculum_client")
 
 
@@ -255,10 +257,12 @@ async def _resolve_location(
             logger.warning("curriculum-svc district resolve transport error: %s", exc)
             return None, None
         if dr.status_code != 200:
+            # The ZIP is a coarse learner location: a 5-digit number survives the
+            # redaction hook's number rule, so only its digest leaves the process.
             logger.info(
-                "curriculum-svc district resolve non-200 zip=%s status=%s",
-                zip_code,
+                "curriculum-svc district resolve non-200 status=%s",
                 dr.status_code,
+                extra={"zip_sha256": content_digest(zip_code)},
             )
             return None, None
         try:

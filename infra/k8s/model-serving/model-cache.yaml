@@ -145,6 +145,12 @@ data:
 # Binding configmaps: the digest-pinned identity each replica serves.
 # Values are PLACEHOLDERS until a real acquired snapshot and built image
 # exist; the runtime refuses to become ready on a mismatch.
+#   modelSnapshotDigest = the snapshot document's weightsDigest
+#   manifestDigest      = the snapshot document's fileManifestDigest (CC-10:
+#                         --manifest-digest of the startup gate; the all-zero
+#                         digest is the repo's UNRESOLVED marker and fails the
+#                         gate with manifest-digest-mismatch — BLOCKED, never
+#                         served — until a real acquired snapshot is bound)
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -154,6 +160,7 @@ data:
   deploymentId: "dep-aivo-educore-PLACEHOLDER-shadow"
   imageDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
   modelSnapshotDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  manifestDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
   snapshotPath: "snapshots/aivo-educore/PLACEHOLDER"
   region: "us"
 ---
@@ -166,5 +173,6 @@ data:
   deploymentId: "dep-aivo-educore-PLACEHOLDER-shadow"
   imageDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
   modelSnapshotDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+  manifestDigest: "sha256:0000000000000000000000000000000000000000000000000000000000000000"
   snapshotPath: "snapshots/aivo-educore/PLACEHOLDER"
   region: "us"

@@ -77,6 +77,47 @@ env:
   # hosts are reachable runtime targets. The hosted-provider denylist in
   # egress.py still wins over this list.
   AIVO_MODEL_EGRESS_ALLOWLIST: "aivo-ali-inference-a.aivo-model-serving.svc.cluster.local:9090,aivo-ali-inference-b.aivo-model-serving.svc.cluster.local:9090"
+  # CC-05 — production authentication posture (workload_identity.py,
+  # config_validator.py PROD-AUTH-*). Phase 2 shown: `dual` accepts the legacy
+  # static token ONLY until the sunset, then refuses it (static-token-sunset);
+  # Phase 3 sets `identity` and drops the sunset. The validator refuses boot when
+  # the sunset is unparseable, timezone-naive or MORE THAN 30 DAYS OUT
+  # (PROD-AUTH-DUAL-SUNSET), so the date below is a PLACEHOLDER the operator
+  # replaces AT CUTOVER (PRODUCTION_AUTH_MIGRATION.md §2/§5) — an unreviewed
+  # stale value cannot silently extend the window, and once it has passed the
+  # gateway fails closed for static callers rather than open.
+  MODEL_SERVING_AUTH_MODE: "dual"
+  MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC: "2026-10-01T00:00:00Z"
+  # Trust document (issuers + JWKS + grants) mounted from the OPERATOR-GENERATED
+  # ConfigMap `model-serving-workload-trust` (trust.json, jwks.json,
+  # github-jwks.json — never committed; shape in
+  # docs/aivo-model-program/evidence/cc-05/k8s/model-serving-workload-trust.configmap.example.yaml).
+  # Both issuers are jwksFile because the NetworkPolicy below leaves the gateway
+  # no internet egress. DATABASE_URL (aivo-common-env) is mandatory in dual/
+  # identity (PROD-AUTH-SHARED-STATE: replay + kill-switch state in migration 0258).
+  MODEL_SERVING_WORKLOAD_TRUST_FILE: /var/run/aivo/workload-trust/trust.json
+
+# CC-05 — trust-document mount. Helm replaces lists: the chart's tmp/cache
+# entries are repeated. The ConfigMap is created by the operator from
+# `kubectl get --raw /openid/v1/jwks` + the mirrored GitHub OIDC JWKS
+# (PRODUCTION_AUTH_MIGRATION.md §3); the pod refuses to start until it exists
+# and the gateway refuses to boot on an empty/invalid JWKS (PROD-AUTH-TRUST-INVALID).
+volumeMounts:
+  - name: tmp
+    mountPath: /tmp
+  - name: cache
+    mountPath: /home/nodejs/.cache
+  - name: workload-trust
+    mountPath: /var/run/aivo/workload-trust
+    readOnly: true
+volumes:
+  - name: tmp
+    emptyDir: {}
+  - name: cache
+    emptyDir: {}
+  - name: workload-trust
+    configMap:
+      name: model-serving-workload-trust   # operator-generated; contents never in Git
 
 # The gateway's health route is namespaced (main.py: /api/model-serving/health).
 livenessProbe:

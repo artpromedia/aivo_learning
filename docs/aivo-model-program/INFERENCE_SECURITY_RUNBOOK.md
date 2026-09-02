@@ -364,23 +364,28 @@ ConfigMap/secret file), because the mirror refuses unmanifested files. The
 document is produced by `aivo_ml.acquisition.apply_approval` from signed
 `ApprovalRecord`s; the runtime never advances state.
 
-### 11.1 Deploy wiring — **HOLD** (owner: CC-09 / infra)
+### 11.1 Deploy wiring — **landed** (CC-09/CC-10 infra follow-up, 2026-09-02)
 
 The gate is only as good as its inputs, and it fails closed: an invocation
 that omits `--snapshot-document` fails step 6 (`approval-missing`) on
 **every** Pod, approved or not. The only production invocation is the
 `startup-validation` init container in
-`infra/k8s/model-serving/inference-replicas.yaml` (replicas a and b), which
-today passes the pre-CC-10 argument set. Until the delta below lands, no
-replica can reach READY from the checked-in manifests — by design, and
-recorded here so it is a known HOLD rather than a surprise.
+`infra/k8s/model-serving/inference-replicas.yaml` (replicas a and b). The
+delta below is now checked in for BOTH replicas (`manifestDigest` bound in
+`aivo-ali-binding-a/-b`, the approval document mounted read-only at
+`/etc/aivo` from `aivo-ali-snapshot-approval-a/-b`);
 `ml/tests/test_startup_gate_deploy_wiring.py` asserts the checked-in
-manifest as a strict tripwire (an explicit, reasoned `xfail` while the HOLD
-stands; it turns into a hard failure the moment the delta lands, so the
-marker must be deleted in the same change) and proves every single-defect
-mutation of the wired shape is caught.
+manifest directly (the former strict `xfail` marker was deleted in the same
+change) and proves every single-defect mutation of the wired shape is
+caught; `scripts/ci/check-model-serving-manifests.mjs` fails closed with
+`STARTUP-GATE-UNWIRED` (self-tested, planted-defect proven on the real file)
+if any startup-validation init container loses one of the three inputs, the
+read-only ConfigMap/Secret mount, or the `approved_for_adaptation` state.
+Evidence: `evidence/cc-09/followup-infra.md`. Live proof stays
+BLOCKED_REAL_ENV until the placeholder digests are real and the approval
+ConfigMaps exist on the cluster.
 
-Exact delta, per replica (`a` shown; `b` is identical with `-b`):
+The delta as landed, per replica (`a` shown; `b` is identical with `-b`):
 
 ```yaml
 # initContainers[startup-validation].args — add three flags:
@@ -588,18 +593,22 @@ that point on (`Failed to parse IEP JSON: {…}` →
 `Failed to parse IEP JSON: redacted:sha256:…`), a 40+ character tail with
 whitespace, or (digested whole) a message longer than 160 characters. Short
 prefix-less free text (`f"learner {name} joined"`) is NOT recognisable at
-the record level — which is why the producer rule is the contract and the
-log-leak criterion stays **HOLD** until the 21 remaining f-string producers
-are converted to `extra={"raw_sha256": content_digest(raw), "raw_bytes":
-len(raw)}` / `%`-args (`routes/generate.py:544,689,785,797,946,958,1059,1071`,
-`routes/curriculum.py:139,168,174`, `routes/homework.py:123,140,271`,
-`services/llm_gateway.py:393,558`, `vision/homework_adapter.py:277,292,305`,
-`vision/ocr_processor.py:145,201`, plus the `zip=%s` producer in
-`services/curriculum_client.py:190` — owners CC-05/CC-06) and ruff `G004`
-(`logging-f-string`) is enabled for `services/ai-svc` so the shape cannot
-return. Every one of those shapes is planted in
+the record level — which is why the producer rule is the contract. The 21
+f-string producers (8 in `routes/generate.py`, 3 in `routes/curriculum.py`,
+3 in `routes/homework.py`, 2 in `services/llm_gateway.py`, 3 in
+`vision/homework_adapter.py`, 2 in `vision/ocr_processor.py`) and the
+`zip=%s` producer in `services/curriculum_client.py` were converted in the
+CC-10 log-producer follow-up (2026-09-02, `evidence/cc-10/followup-log-producers.md`):
+LLM/learner content is passed as `extra={"raw_sha256": content_digest(raw),
+"raw_bytes": len(raw)}` (quality-gate issue lists as `issues_sha256` /
+`issue_count`, the ZIP as `zip_sha256`), exceptions as a `%s` argument (the
+hook keeps the type and applies `redact_exception_message`), and the model id
+as a `%s` argument (an operational token). `ruff check --select G004
+services/ai-svc/src` reports zero producers; enabling `G004` in the root
+`pyproject.toml` (lint owner) is the remaining step so the shape cannot
+return. Every one of the former shapes stays planted in
 `test_log_redaction.py::test_preformatted_producer_shapes_are_digested` and
-proven digested by the backstop today.
+proven digested by the backstop.
 
 Tests: `services/ai-svc/tests/test_tenant_media_authorization.py`,
 `test_media_cache_scoping.py`, `test_log_redaction.py`. The relationship

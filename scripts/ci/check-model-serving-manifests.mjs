@@ -31,6 +31,17 @@
  *                               SA token, no NodePort/LoadBalancer/Ingress.
  *   MANIFEST-UNPARSEABLE        a manifest outside the YAML subset the gate
  *                               can prove (fail closed — never skip).
+ *   STARTUP-GATE-UNWIRED        (CC-10) every `startup_validation` init
+ *                               container must feed the startup gate its
+ *                               approval inputs: --manifest-digest=$(ENV)
+ *                               (env defined) or sha256:…, --snapshot-document=
+ *                               an absolute path OUTSIDE /models covered by a
+ *                               readOnly volumeMount backed by a configMap/
+ *                               secret volume, and --required-approval-state=
+ *                               approved_for_adaptation. Mirrors the closed
+ *                               issue codes of gate_wiring_issues in
+ *                               ml/tests/test_startup_gate_deploy_wiring.py;
+ *                               without them step 6 fails on every Pod.
  *   RUNPOD-POSTURE              (CC-10) infra/runpod/deployments/*.json: no
  *                               exposed ports, SECURE_CLOUD only, inference
  *                               replicas read-only cache + runtime egress
@@ -194,6 +205,106 @@ export function scanManifestSecurity(rel, text) {
   );
 }
 
+// ---------------------------------------------------------------------------
+// CC-10: startup-gate wiring (mirrors ml/tests/test_startup_gate_deploy_wiring.py).
+// ---------------------------------------------------------------------------
+const STARTUP_GATE_FLAGS = Object.freeze(["--manifest-digest", "--snapshot-document", "--required-approval-state"]);
+const STARTUP_GATE_REQUIRED_STATE = "approved_for_adaptation";
+const STARTUP_GATE_READ_ONLY_MIRROR = "/models";
+
+function flagValue(args, flag) {
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = String(args[i]);
+    if (arg === flag) return i + 1 < args.length ? String(args[i + 1]) : "";
+    if (arg.startsWith(`${flag}=`)) return arg.slice(flag.length + 1);
+  }
+  return null;
+}
+
+function asList(v) {
+  return Array.isArray(v) ? v : [];
+}
+
+/** Closed issue codes for every Deployment's startup-validation init container
+ * in parsed documents; `[]` means the gate is wired. Pure: no I/O. */
+export function startupGateWiringIssues(docs) {
+  const issues = [];
+  for (const doc of docs) {
+    if (!doc || doc.kind !== "Deployment") continue;
+    const name = String(doc.metadata?.name ?? "?");
+    const podSpec = doc.spec?.template?.spec ?? {};
+    const inits = asList(podSpec.initContainers).filter((c) =>
+      [...asList(c?.command), ...asList(c?.args)].some((w) => String(w).includes("startup_validation")),
+    );
+    for (const container of inits) {
+      const args = asList(container.args).map(String);
+      const envNames = new Set(asList(container.env).map((e) => String(e?.name)));
+      for (const flag of STARTUP_GATE_FLAGS) {
+        if (flagValue(args, flag) === null) issues.push(`${name}:missing-flag:${flag}`);
+      }
+      const digest = flagValue(args, "--manifest-digest");
+      if (digest !== null) {
+        if (digest.startsWith("$(") && digest.endsWith(")")) {
+          if (!envNames.has(digest.slice(2, -1))) issues.push(`${name}:manifest-digest-env-undefined`);
+        } else if (!digest.startsWith("sha256:")) {
+          issues.push(`${name}:manifest-digest-not-pinned`);
+        }
+      }
+      const state = flagValue(args, "--required-approval-state");
+      if (state !== null && state !== STARTUP_GATE_REQUIRED_STATE) {
+        issues.push(`${name}:required-approval-state:${state || "<empty>"}`);
+      }
+      const docPath = flagValue(args, "--snapshot-document");
+      if (docPath === null) continue;
+      if (!docPath.startsWith("/")) {
+        issues.push(`${name}:snapshot-document-not-absolute`);
+        continue;
+      }
+      if (docPath === STARTUP_GATE_READ_ONLY_MIRROR || docPath.startsWith(`${STARTUP_GATE_READ_ONLY_MIRROR}/`)) {
+        issues.push(`${name}:snapshot-document-inside-read-only-mirror`);
+      }
+      const volumes = new Map(asList(podSpec.volumes).map((v) => [String(v?.name), v]));
+      const covering = asList(container.volumeMounts).filter((m) => {
+        const mp = String(m?.mountPath ?? "");
+        return docPath === mp || docPath.startsWith(`${mp.replace(/\/+$/, "")}/`);
+      });
+      if (!covering.length) {
+        issues.push(`${name}:snapshot-document-not-mounted`);
+        continue;
+      }
+      for (const mount of covering) {
+        const volume = volumes.get(String(mount.name));
+        if (!volume) {
+          issues.push(`${name}:snapshot-document-volume-undefined`);
+          continue;
+        }
+        if (!("configMap" in volume || "secret" in volume)) {
+          issues.push(`${name}:snapshot-document-volume-not-configmap-or-secret`);
+        }
+        if (mount.readOnly !== true) issues.push(`${name}:snapshot-document-mount-not-read-only`);
+      }
+    }
+  }
+  return issues;
+}
+
+/** STARTUP-GATE-UNWIRED findings for one manifest file (anchors resolved).
+ * An unparseable file is already reported by scanManifestSecurity. */
+export function scanStartupGateWiring(rel, text) {
+  let docs;
+  try {
+    docs = parseYamlDocuments(text);
+  } catch {
+    return [];
+  }
+  return startupGateWiringIssues(docs).map((issue) => ({
+    severity: "P0",
+    file: rel,
+    rule: "STARTUP-GATE-UNWIRED",
+    message: `startup gate input missing/unsafe (${issue}) — step 6 fails on every Pod without it`,
+  }));
+}
+
 // Value shapes that are credentials, never config (mirrors infra/runpod/aivo_runpod/config.py).
 const RUNPOD_SECRET_VALUE_RE =
   /(?:^|[^A-Za-z0-9])(?:rpa_[A-Za-z0-9]{16,}|AKIA[0-9A-Z]{16}|hf_[A-Za-z0-9]{16,}|sk-[A-Za-z0-9]{16,}|-----BEGIN[A-Z ]*PRIVATE KEY-----)/i;
@@ -320,6 +431,48 @@ function runSelfTest() {
   );
   expect("sec-unparseable", scanManifestSecurity("x.yaml", "a: &x\n  b: 1\nc:\n  <<: *x\n"), "MANIFEST-UNPARSEABLE");
 
+  // CC-10: startup-gate wiring — planted defects vs the wired control (the
+  // runbook §11.1 delta, replica a).
+  const wiredGate = (mutate = (s) => s) =>
+    mutate(
+      "apiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: aivo-ali-inference-a\nspec:\n  template:\n    spec:\n      initContainers:\n        - name: startup-validation\n          command: [python3, -m, startup_validation]\n          args:\n            - --snapshot-dir=/models/current\n            - --weights-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)\n            - --manifest-digest=$(AIVO_MODEL_MANIFEST_DIGEST)\n            - --snapshot-document=/etc/aivo/snapshot.approved.json\n            - --required-approval-state=approved_for_adaptation\n          env:\n            - name: AIVO_MODEL_MANIFEST_DIGEST\n              valueFrom: { configMapKeyRef: { name: aivo-ali-binding-a, key: manifestDigest } }\n          volumeMounts:\n            - { name: model-cache, mountPath: /models, readOnly: true }\n            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }\n      volumes:\n        - name: snapshot-approval\n          configMap:\n            name: aivo-ali-snapshot-approval-a\n            items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]\n",
+    );
+  expect("startup-gate-wired-control", scanStartupGateWiring("x.yaml", wiredGate()), null);
+  // The recommended planted case: an init container that passes only the pre-CC-10 argument set.
+  expect(
+    "startup-gate-unwired",
+    scanStartupGateWiring(
+      "x.yaml",
+      "kind: Deployment\nmetadata:\n  name: x\nspec:\n  template:\n    spec:\n      initContainers:\n        - name: startup-validation\n          command: [python3, -m, startup_validation]\n          args: [--snapshot-dir=/models/current, --weights-digest=$(X)]\n",
+    ),
+    "STARTUP-GATE-UNWIRED",
+  );
+  expect(
+    "startup-gate-wrong-state",
+    scanStartupGateWiring("x.yaml", wiredGate((s) => s.replace("=approved_for_adaptation", "=acquired"))),
+    "STARTUP-GATE-UNWIRED",
+  );
+  expect(
+    "startup-gate-doc-inside-mirror",
+    scanStartupGateWiring("x.yaml", wiredGate((s) => s.replace("/etc/aivo/snapshot.approved.json", "/models/current/snapshot.approved.json"))),
+    "STARTUP-GATE-UNWIRED",
+  );
+  expect(
+    "startup-gate-mount-writable",
+    scanStartupGateWiring("x.yaml", wiredGate((s) => s.replace("mountPath: /etc/aivo, readOnly: true", "mountPath: /etc/aivo"))),
+    "STARTUP-GATE-UNWIRED",
+  );
+  expect(
+    "startup-gate-volume-emptydir",
+    scanStartupGateWiring("x.yaml", wiredGate((s) => s.replace("          configMap:\n            name: aivo-ali-snapshot-approval-a\n            items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]\n", "          emptyDir: {}\n"))),
+    "STARTUP-GATE-UNWIRED",
+  );
+  expect(
+    "startup-gate-digest-env-undefined",
+    scanStartupGateWiring("x.yaml", wiredGate((s) => s.replace("$(AIVO_MODEL_MANIFEST_DIGEST)", "$(UNDEFINED_ENV)"))),
+    "STARTUP-GATE-UNWIRED",
+  );
+
   // RunPod posture.
   const runpod = (over = {}) => ({
     name: "aivo-ali-inference-a",
@@ -396,6 +549,8 @@ function main() {
     }
     // CC-10: structural security fields on the parsed documents (aliases resolved).
     findings.push(...scanManifestSecurity(`infra/k8s/model-serving/${name}`, text));
+    // CC-10: the startup gate's approval inputs on every startup-validation init container.
+    findings.push(...scanStartupGateWiring(`infra/k8s/model-serving/${name}`, text));
   }
   if (fs.existsSync(RUNPOD_DIR)) {
     for (const name of fs.readdirSync(RUNPOD_DIR).filter((f) => f.endsWith(".json")).sort()) {

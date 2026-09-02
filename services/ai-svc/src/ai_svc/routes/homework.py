@@ -120,7 +120,7 @@ async def homework_ocr(body: OCRRequest):
         )
         return result.to_dict()
     except Exception as e:
-        logger.error(f"OCR failed: {e}")
+        logger.error("OCR failed: %s", e)
         raise HTTPException(status_code=500, detail=f"OCR processing failed: {e!s}") from e
 
 
@@ -137,7 +137,7 @@ async def adapt_homework_route(body: AdaptRequest):
         )
         return result.to_dict()
     except Exception as e:
-        logger.error(f"Adaptation failed: {e}")
+        logger.error("Adaptation failed: %s", e)
         raise HTTPException(status_code=500, detail=f"Homework adaptation failed: {e!s}") from e
 
 
@@ -268,5 +268,5 @@ async def homework_chat(body: HomeworkChatRequest):
             "gated": gated,
         }
     except Exception as e:
-        logger.error(f"Homework chat failed: {e}")
+        logger.error("Homework chat failed: %s", e)
         raise HTTPException(status_code=503, detail=f"Homework chat failed: {e!s}") from e

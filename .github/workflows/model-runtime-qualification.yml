@@ -142,7 +142,8 @@ jobs:
           from pathlib import Path
           import yaml
           total = 0
-          for path in sorted(Path("infra/k8s/model-serving").glob("*.yaml")):
+          # CC-09: recursive — conformance/*.yaml must parse too (the node gate scans recursively).
+          for path in sorted(Path("infra/k8s/model-serving").rglob("*.yaml")):
               docs = [d for d in yaml.safe_load_all(path.read_text()) if d]
               total += len(docs)
               print(f"{path.name}: {len(docs)} document(s)")
