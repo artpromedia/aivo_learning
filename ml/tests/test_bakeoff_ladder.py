@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -603,6 +604,19 @@ def test_cli_acquire_refuses_an_unregistered_candidate(tmp_path):
     assert proc.returncode == 1 and "candidate-not-in-registry" in proc.stdout
 
 
+def _remove_immutable_tree(root: Path) -> None:
+    """Delete a raw-zone cache that the acquisition service left immutable.
+
+    The landing zone chmods every snapshot file 0o444 and directory 0o555; as
+    root ``shutil.rmtree`` ignores that, as an unprivileged CI user it raises
+    PermissionError on the first file. Restore owner write bits first."""
+    for dirpath, _dirnames, filenames in os.walk(root):
+        os.chmod(dirpath, 0o755)
+        for name in filenames:
+            os.chmod(os.path.join(dirpath, name), 0o644)
+    shutil.rmtree(root)
+
+
 def test_cli_acquire_refuses_a_prior_signed_rejection_in_the_approvals_tree(tmp_path):
     """The registry record still says metadata_unverified, but
     ml/approvals/<slug>/00-snapshot.json carries a signed rejection rung:
@@ -618,9 +632,7 @@ def test_cli_acquire_refuses_a_prior_signed_rejection_in_the_approvals_tree(tmp_
     registry = tmp_path / "registry"
     registry.mkdir()
     (registry / "tiny.json").write_text(json.dumps(registry_record()))
-    import shutil
-
-    shutil.rmtree(tmp_path / "cache")
+    _remove_immutable_tree(tmp_path / "cache")
     proc = _acquire_cli(
         tmp_path,
         {"candidateSlug": "tiny", "provider": "huggingface", "modelRef": "hf:Acme/Tiny"},
