@@ -15,7 +15,7 @@
   "language": "fr",
   "sourceUrl": "https://fr.wikibooks.org/wiki/Accueil",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-02T00:15:59Z",
+    "retrievedAtUtc": "2026-09-02T02:16:03Z",
     "httpStatus": 200,
     "finalUrl": "https://dumps.wikimedia.org/frwikibooks/20260901/",
     "contentSha256": "6f854b10d8b86155788405c49b717dda36f7d2b667075e5c065e41b9b88557aa",
@@ -70,7 +70,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

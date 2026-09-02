@@ -3,7 +3,7 @@
   "sourceId": "pglaf-ebook-7512",
   "version": "pg-ebook-7512-release-2005-02-01",
   "level": "page_or_item",
-  "title": "Project Gutenberg eBook #7512: Heidi kann brauchen, was es gelernt hat — Spyri, Johanna, 1827-1901 (bibliographic record: 'Public domain in the USA.'; language German; Reading ease score: 76.2 (7th grade); subject: Orphans -- Fiction)",
+  "title": "Project Gutenberg eBook #7512: Heidi kann brauchen, was es gelernt hat — Spyri, Johanna, 1827-1901 (bibliographic record: 'Public domain in the USA.'; Category Text; language German; Reading ease score: 76.2 (7th grade); subject: Orphans -- Fiction)",
   "authority": {
     "name": "Project Gutenberg Literary Archive Foundation",
     "kind": "nonprofit_organization"
@@ -14,18 +14,19 @@
   ],
   "language": "de",
   "sourceUrl": "https://www.gutenberg.org/help/copyright.html",
-  "assetUrl": "https://www.gutenberg.org/ebooks/7512",
+  "assetUrl": "https://www.gutenberg.org/cache/epub/7512/pg7512.txt",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-01T23:12:00Z",
+    "retrievedAtUtc": "2026-09-02T02:16:50Z",
     "httpStatus": 200,
-    "finalUrl": "https://www.gutenberg.org/ebooks/7512",
-    "contentSha256": "9eca05cca247f68f8c36e87185c12e6d010fde5ed63efec79a9215d4cd718d95",
+    "finalUrl": "https://www.gutenberg.org/cache/epub/7512/pg7512.txt",
+    "contentSha256": "b009131aa1bad567c4475bc93d878e868ae5caf5d84451f6c9de4f7b762c79c8",
     "evidenceObjectRef": {
-      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9eca05cca247f68f8c36e87185c12e6d010fde5ed63efec79a9215d4cd718d95",
-      "sha256": "9eca05cca247f68f8c36e87185c12e6d010fde5ed63efec79a9215d4cd718d95"
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b009131aa1bad567c4475bc93d878e868ae5caf5d84451f6c9de4f7b762c79c8",
+      "sha256": "b009131aa1bad567c4475bc93d878e868ae5caf5d84451f6c9de4f7b762c79c8"
     },
-    "contentLength": 24066,
-    "mediaType": "text/html;charset=utf-8"
+    "contentLength": 250517,
+    "mediaType": "text/plain; charset=utf-8",
+    "lastModified": "Mon, 03 Aug 2026 16:27:53 GMT"
   },
   "licence": {
     "identifier": "public-domain",
@@ -49,10 +50,10 @@
       "status": "does_not_apply",
       "url": "https://www.gutenberg.org/robots.txt",
       "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973",
-      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies"
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies; R4 asset binding: retrievalEvidence + assetUrl = the plain-text asset pg7512.txt fetched once as a bounded validation sample (250,517 bytes raw incl. PG boilerplate, stripped at acquisition) — the digest the CC-11 manifest gate binds (provenance.contentSha256); bibliographic record (fetch key pg-ebook-7512, sha256 9eca05cca247f68f…) on file: Category Text, Release Date Feb 1, 2005, 'Public domain in the USA.'; the text header repeats 'Release date: …'; termsEffectiveFrom basis = that Release Date, the date PG began offering the item under the PG License with the recorded PD status (CC-13 convention; the licence page is undated); if the harvested file's sha256 differs at acquisition the card is re-issued before any decision"
     },
-    "name": "PD per bibliographic record ('Public domain in the USA.'; author d. 1901); PG boilerplate/trademark excluded; snapshot = PG License page; termsEffectiveFrom = licence page Last-Modified as served (no effective date stated)",
-    "termsEffectiveFrom": "2026-08-18",
+    "name": "PD per bibliographic record ('Public domain in the USA.'; author d. 1901); PG boilerplate/trademark excluded; snapshot = PG License page; termsEffectiveFrom = bibrec Release Date (CC-13 convention; licence page undated)",
+    "termsEffectiveFrom": "2005-02-01",
     "attributionText": "Spyri, Johanna, 1827-1901. Heidi kann brauchen, was es gelernt hat. Project Gutenberg eBook #7512 (public domain in the USA). PG boilerplate removed from the payload."
   },
   "privacy": {
@@ -69,7 +70,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:28:08Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "TRAINING_CANDIDATE",
     "issues": [

@@ -3,7 +3,7 @@
   "sourceId": "common-pile-v0.1-oercommons",
   "version": "v0.1-2025-06-06",
   "level": "document",
-  "title": "Common Pile family oercommons — OER Commons items released as PD / CC BY / CC BY-SA (search-query filtered); lesson plans, worksheets, syllabi; K-12 fit HIGH; oercommons.org answered HTTP 403 to this mission so direct verification is pending",
+  "title": "Common Pile family oercommons — OER Commons items released as PD / CC BY / CC BY-SA (search-query filtered); lesson plans, worksheets, syllabi; K-12 fit HIGH; oercommons.org answered HTTP 403 to this mission so direct verification is pending | language evidence: README front matter en, HF tag en; README states an English-language filter/selection",
   "authority": {
     "name": "Common Pile (r-three / EleutherAI and collaborators; Hugging Face organisation common-pile)",
     "kind": "research_institution"
@@ -50,9 +50,9 @@
       "status": "does_not_apply",
       "url": "https://huggingface.co/robots.txt",
       "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
-      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy"
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy; DELETION/REVOCATION POSTURE (evidenced): (1) aggregator route — family README License Issues: \"If you believe you have found an instance of incorrect licensing in this dataset, please start a discussion on this repository\" (GitHub r-three/common-pile discussions; cp-readme-oercommons) — a reporting route with NO stated removal commitment, SLA or propagation to the *_filtered / Comma datasets; (2) host route — Hugging Face Terms of Service (cp-hf-tos): \"We comply with the Digital Millennium Copyright Act Policy\" (complaints to the HF DMCA contact; address withheld from evidence) and \"We may remove your Content at any time, at our sole discretion\" — a rights-holder takedown route, not a data-subject route; (3) origin-level opt-out/takedown — origin oercommons.org answered HTTP 403 (oercommons-terms) — UNEVIDENCED; (4) licence layer: CC-BY-4.0 legalcode §2(a)(1) grants an 'irrevocable' licence (a licensor cannot revoke a validly granted licence, but a laundered/misattributed item was never licensed); (5) personal data — paper §4.1 (cp-arxiv-html): regex PII redaction of e-mail addresses, phone numbers and IP addresses only; no per-person removal route is stated; (6) AIVO-side capability — the family README states a per-document licence field in record metadata, so items can be identified and deleted from the raw zone individually; a card revoke propagates per TRAINING_SOURCE_CARD.md §6; origin re-derivation, never the HF mirror, is the rights basis"
     },
-    "name": "CC-BY-4.0 attributed per item by the Common Pile pipeline (family README); README-stated volume: n/a (README) documents, n/a (README) UTF-8 GB"
+    "name": "CC-BY-4.0 attributed per item by the Common Pile pipeline (family README); volume: README 9,339 docs / 0.1 GB raw; paper Table 4 raw 9,339 / 0.1 GB, filtered 5,249 / 0.05 GB; HF size_categories:1K<n<10K"
   },
   "privacy": {
     "childData": "none",
@@ -73,7 +73,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "extractedAtUtc": "2026-09-02T01:54:04Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

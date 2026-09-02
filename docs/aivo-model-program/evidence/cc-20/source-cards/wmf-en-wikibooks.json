@@ -15,7 +15,7 @@
   "language": "en",
   "sourceUrl": "https://en.wikibooks.org/wiki/Main_Page",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-02T00:15:54Z",
+    "retrievedAtUtc": "2026-09-02T02:15:58Z",
     "httpStatus": 200,
     "finalUrl": "https://dumps.wikimedia.org/enwikibooks/20260901/",
     "contentSha256": "d9ec3ce8b1e2b0f8d4d45fe72e24eb05b9237d0604b1e31b143837b8e71719d1",
@@ -70,7 +70,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

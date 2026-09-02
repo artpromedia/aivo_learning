@@ -2,7 +2,7 @@
 
 - Mission: CC-20 (discovery + rights classification only)
 - Base SHA: `1118c73a3d206b7e4e6f977187fa5679efc1ab5e`
-- Generated: 2026-09-02T00:34:12Z
+- Generated: 2026-09-02T02:30:22Z
 - Publisher / authority: The Open University — OpenLearn
 - Status: **DRAFT — NOT SENT**. A human rights reviewer decides whether and how to send; no contact addresses are recorded here (channel type only: university licensing / OpenLearn channel).
 

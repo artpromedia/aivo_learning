@@ -1,7 +1,7 @@
 {
  "mission": "CC-20",
  "shard": "wikimedia-and-wikis",
- "count": 51,
+ "count": 60,
  "fetches": {
   "klexikon-main": {
    "requestedUrl": "https://klexikon.zum.de/",
@@ -110,6 +110,28 @@
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
    "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/ad6ab158f281e43bd72b149989d8079c7d32d2950d6c4bd710ca9ca431afc5ea"
   },
+  "vikidia-accueil-r4": {
+   "requestedUrl": "https://fr.vikidia.org/wiki/Vikidia:Accueil",
+   "finalUrl": "https://fr.vikidia.org/wiki/Vikidia:Accueil",
+   "method": "GET",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-02T02:16:12Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html; charset=UTF-8",
+   "sha256": "57ad16b2161e49e00692ae3b0498df9a182a80478dee10366c2b2ec3c7be139c",
+   "byteLength": 5550,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED_NON_OK",
+   "roles": [
+    "refetch-attempt-2026-09-02-http-403-not-used-as-snapshot"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/57ad16b2161e49e00692ae3b0498df9a182a80478dee10366c2b2ec3c7be139c",
+   "contentLengthHeader": 5550
+  },
   "vikidia-main": {
    "requestedUrl": "https://fr.vikidia.org/",
    "finalUrl": "https://fr.vikidia.org/",
@@ -214,10 +236,7 @@
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b5d3bbccd87ce582b742ea8e9f18a59dadd136666105b6c49e35d2a0d6b4bb21",
-   "additionalQuotes": [
-    "Articles, templates, media/file descriptions, and primary meta-pages."
-   ]
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b5d3bbccd87ce582b742ea8e9f18a59dadd136666105b6c49e35d2a0d6b4bb21"
   },
   "wmf-dumps-dewikibooks-20260901": {
    "requestedUrl": "https://dumps.wikimedia.org/dewikibooks/20260901/",
@@ -234,8 +253,7 @@
    "curlError": null,
    "outcome": "RETRIEVED",
    "roles": [
-    "dated-dump-index",
-    "retrieval:wmf-de-wikibooks"
+    "dated-dump-index-first-capture"
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
@@ -269,6 +287,33 @@
    "contentLengthHeader": 109769413,
    "note": "HEAD probe: no body transferred (curl exit 63 = --max-filesize guard on the declared size); sha256/byteLength are of the response HEADERS; contentLengthHeader is the server-declared file size"
   },
+  "wmf-dumps-dewikibooks-20260901-r4": {
+   "requestedUrl": "https://dumps.wikimedia.org/dewikibooks/20260901/",
+   "finalUrl": "https://dumps.wikimedia.org/dewikibooks/20260901/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:16:00Z",
+   "etag": "\"6a96b3ab-3f14\"",
+   "lastModified": "Tue, 01 Sep 2026 11:14:51 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "aa4f3347dcd3da654cae337f1d695fddb49c9b8f65632f4904e9785f8c69e9b0",
+   "byteLength": 16148,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "dated-dump-index-completed-dump",
+    "retrieval:wmf-de-wikibooks"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/aa4f3347dcd3da654cae337f1d695fddb49c9b8f65632f4904e9785f8c69e9b0",
+   "contentLengthHeader": 16148,
+   "operativeQuote": "Dump complete",
+   "additionalQuotes": [
+    "dewikibooks-20260901-pages-articles.xml.bz2 104.7 MB"
+   ]
+  },
   "wmf-dumps-dewikibooks-20260901-sha1sums": {
    "requestedUrl": "https://dumps.wikimedia.org/dewikibooks/20260901/dewikibooks-20260901-sha1sums.txt",
    "finalUrl": "https://dumps.wikimedia.org/dewikibooks/20260901/dewikibooks-20260901-sha1sums.txt",
@@ -284,7 +329,30 @@
    "curlError": null,
    "outcome": "RETRIEVED",
    "roles": [
-    "dump-checksum-manifest"
+    "dump-checksum-manifest-first-capture"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/8fab8d66cf0e1498b2b26123e6af6f36d1499158d1ef47e76cc62da01af70a46",
+   "contentLengthHeader": 3200,
+   "operativeQuote": "a06afc79c914f015742bd52bd4fe6b9e07943d11 dewikibooks-20260901-pages-articles.xml.bz2"
+  },
+  "wmf-dumps-dewikibooks-20260901-sha1sums-r4": {
+   "requestedUrl": "https://dumps.wikimedia.org/dewikibooks/20260901/dewikibooks-20260901-sha1sums.txt",
+   "finalUrl": "https://dumps.wikimedia.org/dewikibooks/20260901/dewikibooks-20260901-sha1sums.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:16:02Z",
+   "etag": "\"6a96b3ab-c80\"",
+   "lastModified": "Tue, 01 Sep 2026 11:14:51 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "8fab8d66cf0e1498b2b26123e6af6f36d1499158d1ef47e76cc62da01af70a46",
+   "byteLength": 3200,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "dump-checksum-manifest-completed-dump-retrieval-evidence"
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
@@ -332,10 +400,7 @@
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9d1ea4b97b69f0fe984c97f4eb01ace1b6f5ef148b85c153435e622168c4dd55",
-   "additionalQuotes": [
-    "Articles, templates, media/file descriptions, and primary meta-pages."
-   ]
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9d1ea4b97b69f0fe984c97f4eb01ace1b6f5ef148b85c153435e622168c4dd55"
   },
   "wmf-dumps-enwikibooks-20260901": {
    "requestedUrl": "https://dumps.wikimedia.org/enwikibooks/20260901/",
@@ -352,8 +417,7 @@
    "curlError": null,
    "outcome": "RETRIEVED",
    "roles": [
-    "dated-dump-index",
-    "retrieval:wmf-en-wikibooks"
+    "dated-dump-index-first-capture"
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
@@ -387,6 +451,33 @@
    "contentLengthHeader": 203255444,
    "note": "HEAD probe: no body transferred (curl exit 63 = --max-filesize guard on the declared size); sha256/byteLength are of the response HEADERS; contentLengthHeader is the server-declared file size"
   },
+  "wmf-dumps-enwikibooks-20260901-r4": {
+   "requestedUrl": "https://dumps.wikimedia.org/enwikibooks/20260901/",
+   "finalUrl": "https://dumps.wikimedia.org/enwikibooks/20260901/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:15:58Z",
+   "etag": "\"6a96f7e6-4732\"",
+   "lastModified": "Tue, 01 Sep 2026 16:05:58 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "d9ec3ce8b1e2b0f8d4d45fe72e24eb05b9237d0604b1e31b143837b8e71719d1",
+   "byteLength": 18226,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "dated-dump-index-completed-dump",
+    "retrieval:wmf-en-wikibooks"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/d9ec3ce8b1e2b0f8d4d45fe72e24eb05b9237d0604b1e31b143837b8e71719d1",
+   "contentLengthHeader": 18226,
+   "operativeQuote": "Dump complete",
+   "additionalQuotes": [
+    "enwikibooks-20260901-pages-articles.xml.bz2 193.8 MB"
+   ]
+  },
   "wmf-dumps-enwikibooks-20260901-sha1sums": {
    "requestedUrl": "https://dumps.wikimedia.org/enwikibooks/20260901/enwikibooks-20260901-sha1sums.txt",
    "finalUrl": "https://dumps.wikimedia.org/enwikibooks/20260901/enwikibooks-20260901-sha1sums.txt",
@@ -402,7 +493,30 @@
    "curlError": null,
    "outcome": "RETRIEVED",
    "roles": [
-    "dump-checksum-manifest"
+    "dump-checksum-manifest-first-capture"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/cc8be07070c3c121456bb8041cb44c53ca6f0b3a5a4ccbfa6971402914fb5a4d",
+   "contentLengthHeader": 3637,
+   "operativeQuote": "68c95a78346e36ff9ee0b7c687a9af4873390d1b enwikibooks-20260901-pages-articles.xml.bz2"
+  },
+  "wmf-dumps-enwikibooks-20260901-sha1sums-r4": {
+   "requestedUrl": "https://dumps.wikimedia.org/enwikibooks/20260901/enwikibooks-20260901-sha1sums.txt",
+   "finalUrl": "https://dumps.wikimedia.org/enwikibooks/20260901/enwikibooks-20260901-sha1sums.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:15:59Z",
+   "etag": "\"6a96f7e6-e35\"",
+   "lastModified": "Tue, 01 Sep 2026 16:05:58 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "cc8be07070c3c121456bb8041cb44c53ca6f0b3a5a4ccbfa6971402914fb5a4d",
+   "byteLength": 3637,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "dump-checksum-manifest-completed-dump-retrieval-evidence"
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
@@ -471,10 +585,7 @@
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/3aa7c942e2ee38da39e4079a843462f068196e81aeffcb13760e305bc64b7d02",
-   "additionalQuotes": [
-    "Articles, templates, media/file descriptions, and primary meta-pages."
-   ]
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/3aa7c942e2ee38da39e4079a843462f068196e81aeffcb13760e305bc64b7d02"
   },
   "wmf-dumps-frwikibooks-20260901": {
    "requestedUrl": "https://dumps.wikimedia.org/frwikibooks/20260901/",
@@ -491,8 +602,7 @@
    "curlError": null,
    "outcome": "RETRIEVED",
    "roles": [
-    "dated-dump-index",
-    "retrieval:wmf-fr-wikibooks"
+    "dated-dump-index-first-capture"
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
@@ -526,6 +636,33 @@
    "contentLengthHeader": 40594470,
    "note": "HEAD probe: no body transferred (curl exit 63 = --max-filesize guard on the declared size); sha256/byteLength are of the response HEADERS; contentLengthHeader is the server-declared file size"
   },
+  "wmf-dumps-frwikibooks-20260901-r4": {
+   "requestedUrl": "https://dumps.wikimedia.org/frwikibooks/20260901/",
+   "finalUrl": "https://dumps.wikimedia.org/frwikibooks/20260901/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:16:03Z",
+   "etag": "\"6a974562-3f0e\"",
+   "lastModified": "Tue, 01 Sep 2026 21:36:34 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "6f854b10d8b86155788405c49b717dda36f7d2b667075e5c065e41b9b88557aa",
+   "byteLength": 16142,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "dated-dump-index-completed-dump",
+    "retrieval:wmf-fr-wikibooks"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/6f854b10d8b86155788405c49b717dda36f7d2b667075e5c065e41b9b88557aa",
+   "contentLengthHeader": 16142,
+   "operativeQuote": "Dump complete",
+   "additionalQuotes": [
+    "frwikibooks-20260901-pages-articles.xml.bz2 38.7 MB"
+   ]
+  },
   "wmf-dumps-frwikibooks-20260901-sha1sums": {
    "requestedUrl": "https://dumps.wikimedia.org/frwikibooks/20260901/frwikibooks-20260901-sha1sums.txt",
    "finalUrl": "https://dumps.wikimedia.org/frwikibooks/20260901/frwikibooks-20260901-sha1sums.txt",
@@ -541,7 +678,30 @@
    "curlError": null,
    "outcome": "RETRIEVED",
    "roles": [
-    "dump-checksum-manifest"
+    "dump-checksum-manifest-first-capture"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/fddf1928c07ba1142568338114ee67f446c72b9f9248a93d2d403b22be0603f6",
+   "contentLengthHeader": 3200,
+   "operativeQuote": "493bf3a6454f9bae0355ad11d9313c090dc877bf frwikibooks-20260901-pages-articles.xml.bz2"
+  },
+  "wmf-dumps-frwikibooks-20260901-sha1sums-r4": {
+   "requestedUrl": "https://dumps.wikimedia.org/frwikibooks/20260901/frwikibooks-20260901-sha1sums.txt",
+   "finalUrl": "https://dumps.wikimedia.org/frwikibooks/20260901/frwikibooks-20260901-sha1sums.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:16:04Z",
+   "etag": "\"6a974562-c80\"",
+   "lastModified": "Tue, 01 Sep 2026 21:36:34 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "fddf1928c07ba1142568338114ee67f446c72b9f9248a93d2d403b22be0603f6",
+   "byteLength": 3200,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "dump-checksum-manifest-completed-dump-retrieval-evidence"
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
@@ -593,10 +753,7 @@
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/58d555c4ce29a0a7ff926add9b2ea617a7a47101205d49df696c4d03eb27ae93",
-   "additionalQuotes": [
-    "Articles, templates, media/file descriptions, and primary meta-pages."
-   ]
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/58d555c4ce29a0a7ff926add9b2ea617a7a47101205d49df696c4d03eb27ae93"
   },
   "wmf-dumps-simplewiki-20260901": {
    "requestedUrl": "https://dumps.wikimedia.org/simplewiki/20260901/",
@@ -613,8 +770,7 @@
    "curlError": null,
    "outcome": "RETRIEVED",
    "roles": [
-    "dated-dump-index",
-    "retrieval:wmf-simple-wikipedia"
+    "dated-dump-index-first-capture-MID-RUN"
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
@@ -648,6 +804,33 @@
    "contentLengthHeader": 356186307,
    "note": "HEAD probe: no body transferred (curl exit 63 = --max-filesize guard on the declared size); sha256/byteLength are of the response HEADERS; contentLengthHeader is the server-declared file size"
   },
+  "wmf-dumps-simplewiki-20260901-r4": {
+   "requestedUrl": "https://dumps.wikimedia.org/simplewiki/20260901/",
+   "finalUrl": "https://dumps.wikimedia.org/simplewiki/20260901/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:15:55Z",
+   "etag": "\"6a9781ac-3ea1\"",
+   "lastModified": "Wed, 02 Sep 2026 01:53:48 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "fe1b829e8791b6e6c4883ae217407a52ecf1913bdbf0ec6976b3cc23c456e843",
+   "byteLength": 16033,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "dated-dump-index-completed-dump",
+    "retrieval:wmf-simple-wikipedia"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/fe1b829e8791b6e6c4883ae217407a52ecf1913bdbf0ec6976b3cc23c456e843",
+   "contentLengthHeader": 16033,
+   "operativeQuote": "Dump complete",
+   "additionalQuotes": [
+    "simplewiki-20260901-pages-articles.xml.bz2 339.7 MB"
+   ]
+  },
   "wmf-dumps-simplewiki-20260901-sha1sums": {
    "requestedUrl": "https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-sha1sums.txt",
    "finalUrl": "https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-sha1sums.txt",
@@ -663,7 +846,30 @@
    "curlError": null,
    "outcome": "RETRIEVED",
    "roles": [
-    "dump-checksum-manifest",
+    "dump-checksum-manifest-first-capture-MID-RUN-moving-file"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "contentLengthHeader": 2560,
+   "operativeQuote": "1bdd97642b5f511def336cce8afd34996db52d49 simplewiki-20260901-pages-articles.xml.bz2"
+  },
+  "wmf-dumps-simplewiki-20260901-sha1sums-r4": {
+   "requestedUrl": "https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-sha1sums.txt",
+   "finalUrl": "https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-sha1sums.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:15:57Z",
+   "etag": "\"6a9781ac-c5a\"",
+   "lastModified": "Wed, 02 Sep 2026 01:53:48 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
+   "byteLength": 3162,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "dump-checksum-manifest-completed-dump-retrieval-evidence",
     "retrieval:wmf-simple-wikipedia-register-strata",
     "retrieval:wmf-simple-wikipedia-stratum-coding",
     "retrieval:wmf-simple-wikipedia-stratum-creative-arts",
@@ -682,8 +888,8 @@
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
-   "contentLengthHeader": 2560,
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
+   "contentLengthHeader": 3162,
    "operativeQuote": "1bdd97642b5f511def336cce8afd34996db52d49 simplewiki-20260901-pages-articles.xml.bz2"
   },
   "wmf-enwiki-copyrights": {
@@ -871,12 +1077,15 @@
    "curlError": null,
    "outcome": "RETRIEVED",
    "roles": [
-    "attempt-not-used-on-a-card"
+    "licence-snapshot"
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
    "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/317c75d690328931d3ac65e518216619f901b5859b684a85494f0e6acc268374",
-   "operativeQuote": "Unless otherwise noted, all user contributions to Wikisource are released under the Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) and the GNU Free Documentation License, unversioned, with no invariant sections, front-cover texts, or back-cover texts. The copyright laws applicable to Wiki"
+   "operativeQuote": "Unless otherwise noted, all user contributions to Wikisource are released under the Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0) and the GNU Free Documentation License, unversioned, with no invariant sections, front-cover texts, or back-cover texts. The copyright laws applicable to Wiki",
+   "additionalQuotes": [
+    "The copyright laws applicable to Wikisource are primarily those of the United States of America, where the physical Wikimedia servers are located. The United States extends copyright protection to foreign works through international treaties, and virtually all countries have copyrights that last for the author's life plus some number o"
+   ]
   },
   "wmf-enwikisource-main": {
    "requestedUrl": "https://en.wikisource.org/wiki/Main_Page",

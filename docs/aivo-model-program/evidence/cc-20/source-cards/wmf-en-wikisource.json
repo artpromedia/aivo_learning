@@ -27,21 +27,21 @@
     "mediaType": "text/html; charset=utf-8"
   },
   "licence": {
-    "identifier": "CC-BY-SA-4.0",
-    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "identifier": "rights-not-established",
+    "url": "https://en.wikisource.org/wiki/Wikisource:Copyright_policy",
     "snapshot": {
-      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "sha256": "317c75d690328931d3ac65e518216619f901b5859b684a85494f0e6acc268374",
       "retrievedAtUtc": "2026-09-01T23:09:03Z",
       "evidenceObjectRef": {
-        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
-        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/317c75d690328931d3ac65e518216619f901b5859b684a85494f0e6acc268374",
+        "sha256": "317c75d690328931d3ac65e518216619f901b5859b684a85494f0e6acc268374"
       }
     },
-    "commercialUse": "permitted",
-    "modelTraining": "permitted",
-    "redistribution": "permitted",
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
     "attribution": "required",
-    "shareAlike": "unclear",
+    "shareAlike": "applies",
     "noDerivatives": "does_not_apply",
     "trademarkRestrictions": "does_not_apply",
     "robotsOrApiTerms": {
@@ -50,9 +50,9 @@
       "snapshotSha256": "af33d44ccb055def10aa451a068d0c3ef62896a30c2eecbd784799d5ef8305a9",
       "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; dumps.wikimedia.org has no robots.txt (HTTP 404); dumps are the sanctioned bulk route per legal.html. Project robots.txt disallows /w/ (incl. /w/api.php and /w/index.php) for User-agent * except listed Allow paths, so page-API extraction as in ml/scripts/acquire_licensed_corpus.py (api.php?action=query&prop=extracts) is NOT a sanctioned route; /wiki/ pages are allowed; the Wikimedia User-Agent policy requires a descriptive UA"
     },
-    "name": "CC BY-SA 4.0 for contributions (Wikisource:Copyright policy); underlying texts PD per work — whether share-alike attaches to a faithful transcription of a PD text is an open legal question",
+    "name": "MIXED ORIGIN: item texts public domain PER WORK (rights not established per item); contributor layer (transcription/annotation/translation) CC BY-SA 4.0 / GFDL per Wikisource:Copyright policy (page snapshot); share-alike applies to that layer only",
     "termsEffectiveFrom": "2023-06-07",
-    "attributionText": "Text from English Wikisource contributors, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); contributor history at the page URL; share-alike applies to adaptations."
+    "attributionText": "Text from English Wikisource contributors, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); contributor history at the page URL; share-alike applies to adaptations. Public-domain source texts carry no licence obligation; the CC BY-SA 4.0 attribution/share-alike obligation attaches to contributor-authored content only."
   },
   "privacy": {
     "childData": "none",
@@ -65,19 +65,28 @@
       "scope": "all embedded media / File: namespace"
     },
     {
-      "description": "Per-work public-domain status must be established (US and source-country); works hosted under fair-use or non-free tags are excluded",
+      "description": "Per-work public-domain status must be established (US and source-country) for every hosted text before any item card is issued; works hosted under fair-use or non-free tags are excluded",
       "status": "unresolved",
-      "scope": "per work"
+      "scope": "per work (item texts)"
+    },
+    {
+      "description": "Contributor-authored layer (transcription/proofreading edits, annotations, original translations) is CC BY-SA 4.0 / GFDL: attribution and share-alike apply to that layer; a faithful transcription of a PD text may carry no new copyright — legal question",
+      "status": "unresolved",
+      "scope": "contributor layer per page"
     }
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "extractedAtUtc": "2026-09-02T01:57:07Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [
-      "licence.ambiguous",
       "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.share_alike",
       "third_party.excluded",
       "third_party.unresolved"
     ]

@@ -1,18 +1,15 @@
 {
  "mission": "CC-20",
  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
- "generatedAtUtc": "2026-09-02T00:34:12Z",
+ "generatedAtUtc": "2026-09-02T02:30:22Z",
  "note": "Every entry blocks TRAINING use on the evidence retrieved. 'exactGrantNeeded' is what a rights reviewer must obtain; 'contactChannelType' names a channel TYPE only (no addresses). TRAINING_CANDIDATE cards are absent here but still require two-person human decision (they are candidates for review, not approvals). Nothing here is a decision.",
  "trainingCandidateCardsAwaitingHumanDecision": [
   "pglaf-ebook-17161",
   "pglaf-ebook-7512",
   "pglaf-public-domain-k12-items-de",
   "pglaf-public-domain-k12-items-fr",
-  "wmf-de-wikibooks-wikijunior",
   "wmf-en-wikibooks-high-school-mathematics-extensions",
   "wmf-en-wikibooks-primary-mathematics",
-  "wmf-en-wikibooks-wikijunior",
-  "wmf-fr-wikibooks-wikijunior",
   "wmf-simple-wikipedia-fraction",
   "wmf-simple-wikipedia-mathematics",
   "wmf-simple-wikipedia-photosynthesis",
@@ -161,7 +158,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-hf-comma-training",
@@ -175,7 +172,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-arxiv_abstracts",
@@ -191,7 +188,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-arxiv_papers",
@@ -204,7 +201,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-biodiversity_heritage_library",
@@ -218,7 +215,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-caselaw_access_project",
@@ -238,7 +235,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-cccc",
@@ -258,7 +255,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-data_provenance_initiative",
@@ -273,7 +270,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-doab",
@@ -288,7 +285,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-foodista",
@@ -308,7 +305,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-github_archive",
@@ -321,7 +318,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-library_of_congress",
@@ -336,7 +333,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-libretexts",
@@ -352,7 +349,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-news",
@@ -368,7 +365,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-oercommons",
@@ -384,7 +381,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-peS2o",
@@ -397,7 +394,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-pre_1929_books",
@@ -412,7 +409,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-pressbooks",
@@ -425,7 +422,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-project_gutenberg",
@@ -440,7 +437,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-public_domain_review",
@@ -456,7 +453,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; licence.ambiguous; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-pubmed",
@@ -470,7 +467,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-python_enhancement_proposals",
@@ -484,7 +481,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-regulations",
@@ -500,7 +497,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-stackexchange",
@@ -520,7 +517,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-stackv2",
@@ -534,7 +531,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-ubuntu_irc",
@@ -554,7 +551,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-uk_hansard",
@@ -568,7 +565,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-usgpo",
@@ -582,7 +579,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-uspto",
@@ -598,7 +595,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-wikimedia",
@@ -614,7 +611,7 @@
     "third_party.unresolved"
    ],
    "blocker": "unresolved third-party material / per-item lineage; no licence effective date evidenced; privacy.personal_data_possible",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-wikiteam",
@@ -629,7 +626,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; no licence effective date evidenced",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-readme-youtube",
@@ -649,7 +646,7 @@
     "third_party.unresolved"
    ],
    "blocker": "personal data present; unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; no licence effective date evidenced; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear; licence.ambiguous",
-   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (source URL/id in record metadata) re-verified at origin; per-family origin cards; deletion/revocation capability = re-derive from origin, not from the HF mirror",
+   "exactGrantNeeded": "None from the aggregator suffices: original-source lineage per item (per-document licence/source fields in record metadata, stated by 12 of 30 family READMEs) re-verified at origin; per-family origin cards; deletion/revocation capability: the only evidenced routes are the README GitHub-discussion report route (no removal commitment) and the Hugging Face ToS DMCA/removal route — a documented removal protocol with propagation to the *_filtered and Comma datasets is needed; origin-level opt-out is UNEVIDENCED per family",
    "contactChannelType": "research consortium (GitHub issues / HF discussions) for provenance questions only",
    "negativeControl": false,
    "evidenceFetchKey": "cp-hf-org",
@@ -1068,7 +1065,7 @@
    "exactGrantNeeded": "Per-work public-domain determination for the target jurisdictions (US per PG record; life+70 countries per author death year on the bibliographic record; translator death year for translations) and confirmation that stripping the PG licence/trademark boilerplate satisfies the PG License; no grant from PG is needed for the text itself",
    "contactChannelType": "nonprofit foundation contact form / help pages (Project Gutenberg Literary Archive Foundation)",
    "negativeControl": false,
-   "evidenceFetchKey": "pg-ebook-18244",
+   "evidenceFetchKey": "pg-text-18244",
    "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
   },
   "pglaf-ebook-21148": {
@@ -1094,7 +1091,7 @@
    "exactGrantNeeded": "Per-work public-domain determination for the target jurisdictions (US per PG record; life+70 countries per author death year on the bibliographic record; translator death year for translations) and confirmation that stripping the PG licence/trademark boilerplate satisfies the PG License; no grant from PG is needed for the text itself",
    "contactChannelType": "nonprofit foundation contact form / help pages (Project Gutenberg Literary Archive Foundation)",
    "negativeControl": false,
-   "evidenceFetchKey": "pg-ebook-7500",
+   "evidenceFetchKey": "pg-text-7500",
    "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
   },
   "pglaf-french-language-collection": {
@@ -1287,6 +1284,21 @@
    "evidenceFetchKey": "vikidia-accueil",
    "licenceSnapshotSha256": "ad6ab158f281e43bd72b149989d8079c7d32d2950d6c4bd710ca9ca431afc5ea"
   },
+  "wmf-de-wikibooks-wikijunior": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-dewikibooks-wikijunior",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
   "wmf-de-wikibooks": {
    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
    "issues": [
@@ -1299,7 +1311,22 @@
    "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
    "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
    "negativeControl": false,
-   "evidenceFetchKey": "wmf-dumps-dewikibooks-20260901",
+   "evidenceFetchKey": "wmf-dumps-dewikibooks-20260901-r4",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-en-wikibooks-wikijunior": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-enwikibooks-wikijunior",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-en-wikibooks": {
@@ -1314,7 +1341,7 @@
    "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
    "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
    "negativeControl": false,
-   "evidenceFetchKey": "wmf-dumps-enwikibooks-20260901",
+   "evidenceFetchKey": "wmf-dumps-enwikibooks-20260901-r4",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-en-wikipedia": {
@@ -1335,17 +1362,21 @@
   "wmf-en-wikisource": {
    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
    "issues": [
-    "licence.ambiguous",
     "licence.attribution_required",
+    "licence.commercial_unclear",
+    "licence.model_training_unclear",
+    "licence.redistribution_unclear",
+    "licence.rights_not_established",
+    "licence.share_alike",
     "third_party.excluded",
     "third_party.unresolved"
    ],
-   "blocker": "unresolved third-party material / per-item lineage; licence.ambiguous",
+   "blocker": "unresolved third-party material / per-item lineage; licence identifier unresolved or rights not established; licence.model_training_unclear; licence.commercial_unclear; licence.redistribution_unclear",
    "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
    "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
    "negativeControl": false,
    "evidenceFetchKey": "wmf-dumps-enwikisource",
-   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+   "licenceSnapshotSha256": "317c75d690328931d3ac65e518216619f901b5859b684a85494f0e6acc268374"
   },
   "wmf-en-wikiversity": {
    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
@@ -1363,6 +1394,21 @@
    "evidenceFetchKey": "wmf-dumps-enwikiversity",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
+  "wmf-fr-wikibooks-wikijunior": {
+   "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+   "issues": [
+    "licence.attribution_required",
+    "licence.share_alike",
+    "privacy.personal_data_possible",
+    "third_party.excluded"
+   ],
+   "blocker": "privacy.personal_data_possible",
+   "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
+   "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
+   "negativeControl": false,
+   "evidenceFetchKey": "wmf-frwikibooks-wikijunior",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
   "wmf-fr-wikibooks": {
    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
    "issues": [
@@ -1375,7 +1421,7 @@
    "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
    "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
    "negativeControl": false,
-   "evidenceFetchKey": "wmf-dumps-frwikibooks-20260901",
+   "evidenceFetchKey": "wmf-dumps-frwikibooks-20260901-r4",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-creative-arts": {
@@ -1390,7 +1436,7 @@
    "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
    "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
    "negativeControl": false,
-   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-sha1sums",
+   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-sha1sums-r4",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-history": {
@@ -1405,7 +1451,7 @@
    "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
    "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
    "negativeControl": false,
-   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-sha1sums",
+   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-sha1sums-r4",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-music": {
@@ -1420,7 +1466,7 @@
    "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
    "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
    "negativeControl": false,
-   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-sha1sums",
+   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-sha1sums-r4",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia": {
@@ -1435,7 +1481,7 @@
    "exactGrantNeeded": "Legal opinion that (a) CC BY-SA 4.0 permits use of text as training data, (b) how attribution (contributor history URL) and share-alike propagate to dataset cards, model cards and released weights/outputs, (c) that the dumps route satisfies the Terms of Use; optionally a Wikimedia Enterprise agreement for stable snapshot delivery",
    "contactChannelType": "Wikimedia Foundation legal / Wikimedia Enterprise commercial channel",
    "negativeControl": false,
-   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901",
+   "evidenceFetchKey": "wmf-dumps-simplewiki-20260901-r4",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "zum-klexikon-de": {

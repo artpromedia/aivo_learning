@@ -3,7 +3,7 @@
   "sourceId": "pglaf-ebook-21148",
   "version": "pg-ebook-21148-release-2007-04-24",
   "level": "page_or_item",
-  "title": "Project Gutenberg eBook #21148: Max und Moritz — Busch, Wilhelm, 1832-1908 (bibliographic record: 'Public domain in the USA.'; language German; reading level not stated on the bibrec page; subject: Wit and humor); DUPLICATE of #17161 at work level",
+  "title": "Project Gutenberg eBook #21148: Max und Moritz — Busch, Wilhelm, 1832-1908 (bibliographic record: 'Public domain in the USA.'; Category Sound; language German; reading level not stated on the bibrec page; subject: Wit and humor); Category Sound — AUDIOBOOK edition of the work whose text is pglaf-ebook-17161; out of scope for text training (no text asset)",
   "authority": {
     "name": "Project Gutenberg Literary Archive Foundation",
     "kind": "nonprofit_organization"
@@ -49,10 +49,10 @@
       "status": "does_not_apply",
       "url": "https://www.gutenberg.org/robots.txt",
       "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973",
-      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies"
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies; NO plain-text asset: bibrec Category Sound; pg21148.txt answered HTTP 404 (fetch key pg-text-21148); retrievalEvidence = the bibliographic record (Release Date Apr 24, 2007 = termsEffectiveFrom basis, 'Public domain in the USA.'); not bindable as a text source"
     },
-    "name": "PD per bibliographic record ('Public domain in the USA.'; author d. 1908); PG boilerplate/trademark excluded; snapshot = PG License page; termsEffectiveFrom = licence page Last-Modified as served (no effective date stated)",
-    "termsEffectiveFrom": "2026-08-18",
+    "name": "PD per bibliographic record ('Public domain in the USA.'; author d. 1908); PG boilerplate/trademark excluded; snapshot = PG License page; termsEffectiveFrom = bibrec Release Date (CC-13 convention; licence page undated)",
+    "termsEffectiveFrom": "2007-04-24",
     "attributionText": "Busch, Wilhelm, 1832-1908. Max und Moritz. Project Gutenberg eBook #21148 (public domain in the USA). PG boilerplate removed from the payload."
   },
   "privacy": {
@@ -67,14 +67,14 @@
       "licenceIdentifier": "custom-terms"
     },
     {
-      "description": "Duplicate mirror risk: eBooks #21148 and #21149 (same title, same release date 2007-04-24) and #17161 are three PG editions of the same work; only one edition may enter a manifest (dedup by work id) — the 2007 editions may carry illustrations whose digitisation provenance is unstated",
+      "description": "Sound recording (human-read AUDIOBOOK) of the work, not a text edition: the bibrec lists Category Sound and only Ogg/MP3/M4B/Speex audio files plus an HTML index; no plain-text asset exists (pg21148.txt answered HTTP 404); the PD statement covers the record as published by PG, but reader/producer credits and any recording-layer rights are not on the retrieved record; #21149 is likewise Category Sound (same title/date); the TEXT of the work is carded as pglaf-ebook-17161",
       "status": "unresolved",
-      "scope": "work-level duplicate of pglaf-ebook-17161"
+      "scope": "audio recording / no text asset"
     }
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:28:08Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

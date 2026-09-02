@@ -68,7 +68,10 @@
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+   "additionalQuotes": [
+    "the Licensor hereby grants You a worldwide, royalty-free, non-sublicensable, non-exclusive, irrevocable license to exercise the Licensed Rights"
+   ]
   },
   "cc-by-nc-4": {
    "requestedUrl": "https://creativecommons.org/licenses/by-nc/4.0/legalcode.txt",
@@ -194,7 +197,10 @@
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+   "additionalQuotes": [
+    "the Licensor hereby grants You a worldwide, royalty-free, non-sublicensable, non-exclusive, irrevocable license to exercise the Licensed Rights"
+   ]
   },
   "cc-pdm": {
    "requestedUrl": "https://creativecommons.org/publicdomain/mark/1.0/",
@@ -236,7 +242,10 @@
    ],
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499",
+   "additionalQuotes": [
+    "Affirmer hereby overtly, fully, permanently, irrevocably and unconditionally waives, abandons, and surrenders all of Affirmer's Copyright and Related Rights and associated claims and causes of action, wh"
+   ]
   },
   "eu-legal-notice": {
    "requestedUrl": "https://commission.europa.eu/legal-notice_en",

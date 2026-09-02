@@ -2,7 +2,7 @@
 
 - Mission: CC-20 (discovery + rights classification only)
 - Base SHA: `1118c73a3d206b7e4e6f977187fa5679efc1ab5e`
-- Generated: 2026-09-02T00:34:12Z
+- Generated: 2026-09-02T02:30:22Z
 - Publisher / authority: Common Pile maintainers (r-three / EleutherAI / Hugging Face org common-pile)
 - Status: **DRAFT — NOT SENT**. A human rights reviewer decides whether and how to send; no contact addresses are recorded here (channel type only: research consortium (GitHub issues / HF discussions) — provenance questions only).
 
@@ -26,17 +26,18 @@
 
 ## Summary
 
-Every family README warns that license laundering and inaccurate metadata may assign incorrect licences; the wrapper holds no rights. AIVO would re-verify selected education-relevant strata at their origin and needs stable per-record origin identifiers and a deletion/takedown protocol.
+Every family README warns that license laundering and inaccurate metadata may assign incorrect licences; the wrapper holds no rights. Evidenced deletion/revocation routes are limited to the README "start a discussion" report route (no removal commitment, SLA or propagation statement) and the Hugging Face Terms of Service DMCA/removal route; 12 of 30 family READMEs state a per-document licence field in record metadata; origin-level opt-out is unevidenced. Volumes are on file from the README statistics tables and paper Table 4 (raw/filtered). AIVO would re-verify selected education-relevant strata at their origin and needs stable per-record origin identifiers and a documented deletion/takedown protocol.
 
 ## What we would ask the publisher to confirm or grant (exact)
 
-1. Confirmation that every record carries a resolvable origin URL/id and the licence string as observed at collection time.
-2. The takedown/removal protocol and how removals propagate to the filtered and Comma datasets.
+1. Confirmation that every record carries a resolvable origin URL/id and the licence string as observed at collection time (and which families lack a per-document licence field).
+2. A documented takedown/removal protocol (who acts, on what evidence, in what time) and how removals propagate to the *_filtered datasets and the Comma training dataset.
 3. Per-family collection dates (snapshot pinning) and dedup/contamination reports (PG19 overlap).
 
 ## Questions for the publisher
 
 - Which families were fully manually audited vs LLM-assisted (cccc)?
+- Is there any data-subject (personal data) removal route beyond the regex PII redaction described in the paper?
 
 ## What AIVO will NOT do until a grant/decision exists
 

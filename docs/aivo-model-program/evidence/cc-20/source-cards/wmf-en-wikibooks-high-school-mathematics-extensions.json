@@ -50,7 +50,7 @@
       "status": "does_not_apply",
       "url": "https://en.wikibooks.org/robots.txt",
       "snapshotSha256": "c789cd732c854a21226b293bdcac2b1deba35a7cfb7cb38e13e059dcbc454361",
-      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; landing page fetched via the allowed /wiki/ path; bulk acquisition via the dump; sanctioned asset for book 'High School Mathematics Extensions' (sub-pages of the landing page only): https://dumps.wikimedia.org/enwikibooks/20260901/enwikibooks-20260901-pages-articles.xml.bz2 (203,255,444 bytes per HEAD Content-Length at 2026-09-02T00:16:07Z, Last-Modified Tue, 01 Sep 2026 11:03:32 GMT; sha1 68c95a78346e36ff9ee0b7c687a9af4873390d1b per enwikibooks-20260901-sha1sums.txt, whose sha256 is the dated-manifest evidence on this card); this card MUST be re-issued with the downloaded dump file's sha256 as retrievalEvidence.contentSha256 (new evidence revision) before any decision is recorded; per-page revision ids are recorded at extraction"
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; landing page fetched via the allowed /wiki/ path; bulk acquisition via the dump; sanctioned asset for book 'High School Mathematics Extensions' (sub-pages of the landing page only): https://dumps.wikimedia.org/enwikibooks/20260901/enwikibooks-20260901-pages-articles.xml.bz2 (203,255,444 bytes per HEAD Content-Length at 2026-09-02T00:16:07Z, Last-Modified Tue, 01 Sep 2026 11:03:32 GMT; sha1 68c95a78346e36ff9ee0b7c687a9af4873390d1b per enwikibooks-20260901-sha1sums.txt); sha1sums.txt manifest first captured 2026-09-02T00:15:55Z (3,637 bytes, sha256 cc8be07070c3c121…, Last-Modified Tue, 01 Sep 2026 16:05:58 GMT) while the index page already reported Dump complete; re-fetched 2026-09-02T02:15:59Z after the index page reported 'Dump complete' (3,637 bytes, sha256 cc8be07070c3c121…, Last-Modified Tue, 01 Sep 2026 16:05:58 GMT; byte-identical to the first capture) = retrievalEvidence.contentSha256 on this card; the pages-articles sha1 line is identical in both captures and is the operative pin; at acquisition the manifest MUST be re-fetched and compared with this card, and the card re-issued with the downloaded dump file's sha256 as retrievalEvidence.contentSha256 (new evidence revision) before any decision is recorded; per-page revision ids are recorded at extraction"
     },
     "name": "CC BY-SA 4.0 (Wikibooks:Copyrights; dual GFDL)",
     "termsEffectiveFrom": "2023-06-07",
@@ -69,7 +69,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "TRAINING_CANDIDATE",
     "issues": [

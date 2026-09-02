@@ -1,7 +1,7 @@
 {
  "mission": "CC-20",
  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
- "generatedAtUtc": "2026-09-02T00:34:12Z",
+ "generatedAtUtc": "2026-09-02T02:30:22Z",
  "classification": "EVALUATION_ONLY (human purpose decision pending); nothing here may enter a training manifest",
  "answerPolicy": "No reference answers, keys or scoring targets are recorded here. Private holdouts require educator authoring and are HOLD.",
  "families": [

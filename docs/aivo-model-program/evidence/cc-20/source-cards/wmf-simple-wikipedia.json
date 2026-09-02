@@ -15,18 +15,18 @@
   "language": "en",
   "sourceUrl": "https://simple.wikipedia.org/wiki/Main_Page",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-02T00:15:51Z",
+    "retrievedAtUtc": "2026-09-02T02:15:55Z",
     "httpStatus": 200,
     "finalUrl": "https://dumps.wikimedia.org/simplewiki/20260901/",
-    "contentSha256": "0561f9225869f6857f11a1a8d3bb867cbcd28649270f2ac33336fa5f90fce6a3",
+    "contentSha256": "fe1b829e8791b6e6c4883ae217407a52ecf1913bdbf0ec6976b3cc23c456e843",
     "evidenceObjectRef": {
-      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/0561f9225869f6857f11a1a8d3bb867cbcd28649270f2ac33336fa5f90fce6a3",
-      "sha256": "0561f9225869f6857f11a1a8d3bb867cbcd28649270f2ac33336fa5f90fce6a3"
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/fe1b829e8791b6e6c4883ae217407a52ecf1913bdbf0ec6976b3cc23c456e843",
+      "sha256": "fe1b829e8791b6e6c4883ae217407a52ecf1913bdbf0ec6976b3cc23c456e843"
     },
-    "contentLength": 15291,
+    "contentLength": 16033,
     "mediaType": "text/html; charset=utf-8",
-    "etag": "\"6a973d70-3bbb\"",
-    "lastModified": "Tue, 01 Sep 2026 21:02:40 GMT"
+    "etag": "\"6a9781ac-3ea1\"",
+    "lastModified": "Wed, 02 Sep 2026 01:53:48 GMT"
   },
   "licence": {
     "identifier": "CC-BY-SA-4.0",
@@ -69,7 +69,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

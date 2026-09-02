@@ -1,7 +1,7 @@
 {
  "mission": "CC-20",
- "generatedAtUtc": "2026-09-02T00:34:12Z",
- "now": "2026-09-02T00:34:12Z",
+ "generatedAtUtc": "2026-09-02T02:30:22Z",
+ "now": "2026-09-02T02:30:22Z",
  "ruleEngine": "aivo_ml.corpus.source_cards (decision_blockers / training_inclusion_blockers / effective_rights)",
  "note": "structurallyGrantable = decision_blockers(card, TRAINING_CANDIDATE, <non-discoverer legal-compliance reviewer>, ancestors) is empty, i.e. nothing in the evidence or the effective hierarchy would refuse a two-person grant. manifestBlockers are what training_inclusion_blockers reports today — for every card this is at least self:no-decision (and ancestor:<id>:no-decision), because no human decision exists; the check proves that ONLY the missing decisions stand in the way for the structurally grantable cards. Descendant exclusions needed for collection-level binding are listed per collection.",
  "cards": {
@@ -3159,16 +3159,21 @@
   },
   "wmf-de-wikibooks-wikijunior": {
    "level": "document",
-   "suggested": "TRAINING_CANDIDATE",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
    "parent": null,
    "ancestorChain": [],
    "unresolvedParent": [],
-   "grantBlockers": [],
-   "structurallyGrantable": true,
-   "manifestBlockers": [
-    "self:no-decision"
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
    ],
-   "manifestBlockersOtherThanMissingDecisions": [],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
    "descendantsNeedingExclusionOrGrant": []
   },
   "wmf-de-wikibooks": {
@@ -3220,16 +3225,21 @@
   },
   "wmf-en-wikibooks-wikijunior": {
    "level": "document",
-   "suggested": "TRAINING_CANDIDATE",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
    "parent": null,
    "ancestorChain": [],
    "unresolvedParent": [],
-   "grantBlockers": [],
-   "structurallyGrantable": true,
-   "manifestBlockers": [
-    "self:no-decision"
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
    ],
-   "manifestBlockersOtherThanMissingDecisions": [],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
    "descendantsNeedingExclusionOrGrant": []
   },
   "wmf-en-wikibooks": {
@@ -3277,17 +3287,28 @@
    "ancestorChain": [],
    "unresolvedParent": [],
    "grantBlockers": [
-    "decision-contradicts-evidence:licence.ambiguous",
-    "decision-contradicts-evidence:third_party.unresolved"
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear"
    ],
    "structurallyGrantable": false,
    "manifestBlockers": [
     "self:no-decision",
+    "self:licence.rights_not_established",
     "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
     "effective:third-party-unresolved:wmf-en-wikisource"
    ],
    "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.rights_not_established",
     "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
     "effective:third-party-unresolved:wmf-en-wikisource"
    ],
    "descendantsNeedingExclusionOrGrant": []
@@ -3318,16 +3339,21 @@
   },
   "wmf-fr-wikibooks-wikijunior": {
    "level": "document",
-   "suggested": "TRAINING_CANDIDATE",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
    "parent": null,
    "ancestorChain": [],
    "unresolvedParent": [],
-   "grantBlockers": [],
-   "structurallyGrantable": true,
-   "manifestBlockers": [
-    "self:no-decision"
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
    ],
-   "manifestBlockersOtherThanMissingDecisions": [],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
    "descendantsNeedingExclusionOrGrant": []
   },
   "wmf-fr-wikibooks": {
@@ -3748,17 +3774,14 @@
  },
  "summary": {
   "cards": 109,
-  "trainingCandidateSuggestions": 24,
+  "trainingCandidateSuggestions": 21,
   "trainingCandidateStructurallyGrantable": [
    "pglaf-ebook-17161",
    "pglaf-ebook-7512",
    "pglaf-public-domain-k12-items-de",
    "pglaf-public-domain-k12-items-fr",
-   "wmf-de-wikibooks-wikijunior",
    "wmf-en-wikibooks-high-school-mathematics-extensions",
    "wmf-en-wikibooks-primary-mathematics",
-   "wmf-en-wikibooks-wikijunior",
-   "wmf-fr-wikibooks-wikijunior",
    "wmf-simple-wikipedia-fraction",
    "wmf-simple-wikipedia-mathematics",
    "wmf-simple-wikipedia-photosynthesis",

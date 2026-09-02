@@ -57,7 +57,7 @@
       "snapshotSha256": "d92a925a3d0133fb0e5fca12ba0c6ad5efc6e9649737a378b145462aa5be4d6b",
       "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; robots.txt retrieved HTTP 200 while HTML pages are challenged (403)"
     },
-    "name": "UNRETRIEVED (HTTP 403 on / and /terms_and_conditions)"
+    "name": "NO LICENCE TEXT ON FILE — snapshot.sha256 = digest of the HTTP 403 (Cloudflare challenge) body of /terms_and_conditions (fetch key storyweaver-terms; / also 403); re-attempted 2026-09-02 → HTTP 403 again (storyweaver-terms-r4)"
   },
   "privacy": {
     "childData": "possible",
@@ -73,7 +73,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

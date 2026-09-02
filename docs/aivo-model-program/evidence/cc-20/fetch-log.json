@@ -1,29 +1,29 @@
 {
  "mission": "CC-20",
  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
- "generatedAtUtc": "2026-09-02T00:34:11Z",
+ "generatedAtUtc": "2026-09-02T02:30:03Z",
  "fetchCommand": "curl -sSL --max-time 30 --max-filesize 5000000 -D <headers> -o <body> <url> (User-Agent: AIVO-rights-discovery/1.0 (CC-20 single-page terms fetch))",
  "note": "Metadata only. No fetched bytes are committed; bodies stayed in the session scratchpad. Quotes are verbatim, machine-extracted from the fetched bytes and truncated to 400 characters. Entries are sharded under fetch-log/<shard>.json (each < 200 KB).",
  "counts": {
-  "RETRIEVED": 222,
-  "RETRIEVED_NON_OK": 28
+  "RETRIEVED": 306,
+  "RETRIEVED_NON_OK": 32
  },
- "fetchCount": 250,
+ "fetchCount": 338,
  "shards": {
   "common-pile": {
    "file": "fetch-log/common-pile.json",
    "count": 50,
-   "sha256": "888cf62aa0ccd5d22f2a69bbb161946646dc108906b8e94866c22867edadf80f"
+   "sha256": "13a700c76771c72bc12499ad303087c7428cae53604aab91b047f4e6d77dbd40"
   },
   "gutenberg": {
    "file": "fetch-log/gutenberg.json",
-   "count": 21,
-   "sha256": "cb4f9eb43255d23ed559906f75d6e47b3b3eb65d03ece3aedebb6e91d172d8e0"
+   "count": 26,
+   "sha256": "fa7ab178ca05e5433ea916dc30dc676e726549887e3286cfa5bf7524a0f49505"
   },
   "licence-texts-and-government": {
    "file": "fetch-log/licence-texts-and-government.json",
    "count": 19,
-   "sha256": "33bcba818bf06904cafa99c6a5c7d2dd560884aa02d6141e369fc2de21f2818e"
+   "sha256": "5db726020064928607b560ee4753675d95f625a8df93d31dbbd6cf44b05685a3"
   },
   "negative-controls-and-datasets": {
    "file": "fetch-log/negative-controls-and-datasets.json",
@@ -32,18 +32,23 @@
   },
   "open-publishers": {
    "file": "fetch-log/open-publishers.json",
-   "count": 55,
-   "sha256": "342520566fb0fb8df811b5f406717d9085fb115defa0a7bf3667d03c6b521426"
+   "count": 57,
+   "sha256": "e5471381a4a86ac0f3c297166ae92d4be3d3f1b6d98b8c5c90d70e2f3cb2ba81"
   },
   "robots": {
    "file": "fetch-log/robots.json",
    "count": 33,
    "sha256": "f0880ec0ce091fa03bffb320d68c4cb9b5cae7e1511df69fb23cf3050a9f4701"
   },
+  "wikijunior-books": {
+   "file": "fetch-log/wikijunior-books.json",
+   "count": 72,
+   "sha256": "f4079d3f61e102787268aeafd0cb3e0dab5755e9dd4c133d7994564981dcd4fe"
+  },
   "wikimedia-and-wikis": {
    "file": "fetch-log/wikimedia-and-wikis.json",
-   "count": 51,
-   "sha256": "fa7f6e95f23c62dbf78da6423b874498f91b65c8ff51f716a6ab6a7302d7b9dc"
+   "count": 60,
+   "sha256": "f95bda07e5d0f5cb16ed73f47e4287a81afe36a65411e3861928077664fbddda"
   }
  }
 }

@@ -3,7 +3,7 @@
   "sourceId": "wmf-simple-wikipedia-stratum-engineering",
   "version": "simplewiki-dump-20260901",
   "level": "document",
-  "title": "Simple English Wikipedia — 'engineering' register stratum (sourceKey simple-wikipedia-engineering; 9 articles: Engineering; Bridge; Machine; Lever; Wheel; Pulley; Robot; Invention; Simple machine); dump 20260901 pinned via sha1sums.txt (retrieval evidence); per-article revisions recorded at extraction; api.php route robots-disallowed; CC BY-SA 4.0 text, media excluded",
+  "title": "Simple English Wikipedia — 'engineering' register stratum (sourceKey simple-wikipedia-engineering; 9 articles: Engineering; Bridge; Machine; Lever; Wheel; Pulley; Robot; Invention; Simple machine); dump 20260901 pinned via the completed-dump sha1sums.txt (retrieval evidence); per-article revisions recorded at extraction; api.php route robots-disallowed; CC BY-SA 4.0 text, media excluded",
   "authority": {
     "name": "Wikimedia Foundation projects (community-authored)",
     "kind": "community_platform"
@@ -16,18 +16,18 @@
   "sourceUrl": "https://simple.wikipedia.org/wiki/Main_Page",
   "assetUrl": "https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-pages-articles.xml.bz2",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-02T00:15:53Z",
+    "retrievedAtUtc": "2026-09-02T02:15:57Z",
     "httpStatus": 200,
     "finalUrl": "https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-sha1sums.txt",
-    "contentSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+    "contentSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
     "evidenceObjectRef": {
-      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
-      "sha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d"
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
+      "sha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0"
     },
-    "contentLength": 2560,
+    "contentLength": 3162,
     "mediaType": "text/plain; charset=utf-8",
-    "etag": "\"6a973d70-a00\"",
-    "lastModified": "Tue, 01 Sep 2026 21:02:40 GMT"
+    "etag": "\"6a9781ac-c5a\"",
+    "lastModified": "Wed, 02 Sep 2026 01:53:48 GMT"
   },
   "licence": {
     "identifier": "CC-BY-SA-4.0",
@@ -50,7 +50,7 @@
     "robotsOrApiTerms": {
       "status": "does_not_apply",
       "url": "https://dumps.wikimedia.org/robots.txt",
-      "note": "robots.txt HTTP 404 (RETRIEVED_NON_OK); robots.txt has no rule groups (empty or non-robots body); dumps.wikimedia.org has no robots.txt (HTTP 404); dumps are the sanctioned bulk route per legal.html. Project robots.txt disallows /w/ (incl. /w/api.php and /w/index.php) for User-agent * except listed Allow paths, so page-API extraction as in ml/scripts/acquire_licensed_corpus.py (api.php?action=query&prop=extracts) is NOT a sanctioned route; /wiki/ pages are allowed; the Wikimedia User-Agent policy requires a descriptive UA; sanctioned asset for the 'engineering' stratum (9 enumerated articles): https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-pages-articles.xml.bz2 (356,186,307 bytes per HEAD Content-Length at 2026-09-02T00:16:06Z, Last-Modified Tue, 01 Sep 2026 20:27:10 GMT; sha1 1bdd97642b5f511def336cce8afd34996db52d49 per simplewiki-20260901-sha1sums.txt, whose sha256 is the dated-manifest evidence on this card); this card MUST be re-issued with the downloaded dump file's sha256 as retrievalEvidence.contentSha256 (new evidence revision) before any decision is recorded; per-page revision ids are recorded at extraction"
+      "note": "robots.txt HTTP 404 (RETRIEVED_NON_OK); robots.txt has no rule groups (empty or non-robots body); dumps.wikimedia.org has no robots.txt (HTTP 404); dumps are the sanctioned bulk route per legal.html. Project robots.txt disallows /w/ (incl. /w/api.php and /w/index.php) for User-agent * except listed Allow paths, so page-API extraction as in ml/scripts/acquire_licensed_corpus.py (api.php?action=query&prop=extracts) is NOT a sanctioned route; /wiki/ pages are allowed; the Wikimedia User-Agent policy requires a descriptive UA; sanctioned asset for the 'engineering' stratum (9 enumerated articles): https://dumps.wikimedia.org/simplewiki/20260901/simplewiki-20260901-pages-articles.xml.bz2 (356,186,307 bytes per HEAD Content-Length at 2026-09-02T00:16:06Z, Last-Modified Tue, 01 Sep 2026 20:27:10 GMT; sha1 1bdd97642b5f511def336cce8afd34996db52d49 per simplewiki-20260901-sha1sums.txt); sha1sums.txt manifest first captured 2026-09-02T00:15:53Z (2,560 bytes, sha256 2e4889a1e00c6e59…, Last-Modified Tue, 01 Sep 2026 21:02:40 GMT) while the index page did NOT yet report Dump complete (dump run in progress: the manifest was a moving file); re-fetched 2026-09-02T02:15:57Z after the index page reported 'Dump complete' (3,162 bytes, sha256 9309bb16a2301a67…, Last-Modified Wed, 02 Sep 2026 01:53:48 GMT; bytes CHANGED vs the first capture) = retrievalEvidence.contentSha256 on this card; the pages-articles sha1 line is identical in both captures and is the operative pin; at acquisition the manifest MUST be re-fetched and compared with this card, and the card re-issued with the downloaded dump file's sha256 as retrievalEvidence.contentSha256 (new evidence revision) before any decision is recorded; per-page revision ids are recorded at extraction"
     },
     "name": "CC BY-SA 4.0 (Wikimedia Terms of Use §7; dual GFDL)",
     "termsEffectiveFrom": "2023-06-07",
@@ -69,7 +69,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "TRAINING_CANDIDATE",
     "issues": [

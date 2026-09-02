@@ -1,7 +1,7 @@
 {
  "mission": "CC-20",
  "shard": "open-publishers",
- "count": 55,
+ "count": 57,
  "fetches": {
   "asb-home": {
    "requestedUrl": "https://www.africanstorybook.org/",
@@ -687,6 +687,28 @@
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
    "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2ab82398056c8aa1b181b374d3d0127d7a31b201ad2dcb9bbee004d2e3e68d44"
   },
+  "openlearn-home-r4": {
+   "requestedUrl": "https://www.open.edu/openlearn/",
+   "finalUrl": "https://www.open.edu/openlearn/",
+   "method": "GET",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-02T02:16:09Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html; charset=UTF-8",
+   "sha256": "c550faeb9116b88ead064422d45518b41eb6b41793e80bba657e13119d2a7bd0",
+   "byteLength": 5497,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED_NON_OK",
+   "roles": [
+    "refetch-attempt-2026-09-02-http-403-not-used-as-snapshot"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/c550faeb9116b88ead064422d45518b41eb6b41793e80bba657e13119d2a7bd0",
+   "contentLengthHeader": 5497
+  },
   "openlearn-robots": {
    "requestedUrl": "https://www.open.edu/robots.txt",
    "finalUrl": "https://www.open.edu/robots.txt",
@@ -1182,6 +1204,28 @@
    "evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
    "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/d7521006fd9a946f7b1ad00c5ca2d83174f65ff2e809a1f211a81522fee35b2c"
+  },
+  "storyweaver-terms-r4": {
+   "requestedUrl": "https://storyweaver.org.in/terms_and_conditions",
+   "finalUrl": "https://storyweaver.org.in/terms_and_conditions",
+   "method": "GET",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-02T02:16:10Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html; charset=UTF-8",
+   "sha256": "a39a74a36bc956195ce880d22d101fd5874d8987b269ffb5447cf33a483ef772",
+   "byteLength": 5554,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED_NON_OK",
+   "roles": [
+    "refetch-attempt-2026-09-02-http-403-not-used-as-snapshot"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/a39a74a36bc956195ce880d22d101fd5874d8987b269ffb5447cf33a483ef772",
+   "contentLengthHeader": 5554
   }
  }
 }

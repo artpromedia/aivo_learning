@@ -50,7 +50,7 @@
       "snapshotSha256": "7d2258e83655f3b9c3347f1cdfca2b72beb1fec1523909ff1f45f24d5d5abe92",
       "note": "Content-Signal: search=yes,ai-train=no,use=reference; ai-train=no content signal (express reservation); AI/LLM crawlers also disallowed by name: amazonbot, applebot-extended, bytespider, ccbot, claudebot, google-extended, gptbot, meta-externalagent; Content-Signal ai-train=no is treated as an express reservation against model training"
     },
-    "name": "UNRETRIEVED (HTTP 403 on / and /wiki/Vikidia:Accueil); robots.txt content signal ai-train=no"
+    "name": "NO LICENCE TEXT ON FILE — snapshot.sha256 = digest of the HTTP 403 (Cloudflare) body of /wiki/Vikidia:Accueil (fetch key vikidia-accueil; / also 403); re-attempted 2026-09-02 → HTTP 403 (vikidia-accueil-r4); robots.txt Content-Signal ai-train=no"
   },
   "privacy": {
     "childData": "none",
@@ -59,7 +59,7 @@
   "thirdPartyExclusions": [],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "REJECTED",
     "issues": [

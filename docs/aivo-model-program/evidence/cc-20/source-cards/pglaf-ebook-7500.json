@@ -3,7 +3,7 @@
   "sourceId": "pglaf-ebook-7500",
   "version": "pg-ebook-7500-release-2005-02-01",
   "level": "page_or_item",
-  "title": "Project Gutenberg eBook #7500: Heidis Lehr- und Wanderjahre — Spyri, Johanna, 1827-1901 (bibliographic record: 'Public domain in the USA.'; language German; Reading ease score: 73.0 (7th grade); subject: Orphans -- Fiction)",
+  "title": "Project Gutenberg eBook #7500: Heidis Lehr- und Wanderjahre — Spyri, Johanna, 1827-1901 (bibliographic record: 'Public domain in the USA.'; Category Text; language German; Reading ease score: 73.0 (7th grade); subject: Orphans -- Fiction)",
   "authority": {
     "name": "Project Gutenberg Literary Archive Foundation",
     "kind": "nonprofit_organization"
@@ -14,18 +14,19 @@
   ],
   "language": "de",
   "sourceUrl": "https://www.gutenberg.org/help/copyright.html",
-  "assetUrl": "https://www.gutenberg.org/ebooks/7500",
+  "assetUrl": "https://www.gutenberg.org/cache/epub/7500/pg7500.txt",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-01T23:12:00Z",
+    "retrievedAtUtc": "2026-09-02T02:16:48Z",
     "httpStatus": 200,
-    "finalUrl": "https://www.gutenberg.org/ebooks/7500",
-    "contentSha256": "884cc0fa98f2980716c99034590f7823b4b07d24b0c8361e12912b2e28bc0990",
+    "finalUrl": "https://www.gutenberg.org/cache/epub/7500/pg7500.txt",
+    "contentSha256": "0776d696a8f0108f830906d9d9ffdb5c943d8a08f0b161f284e7311107db13e5",
     "evidenceObjectRef": {
-      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/884cc0fa98f2980716c99034590f7823b4b07d24b0c8361e12912b2e28bc0990",
-      "sha256": "884cc0fa98f2980716c99034590f7823b4b07d24b0c8361e12912b2e28bc0990"
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/0776d696a8f0108f830906d9d9ffdb5c943d8a08f0b161f284e7311107db13e5",
+      "sha256": "0776d696a8f0108f830906d9d9ffdb5c943d8a08f0b161f284e7311107db13e5"
     },
-    "contentLength": 23094,
-    "mediaType": "text/html;charset=utf-8"
+    "contentLength": 339739,
+    "mediaType": "text/plain; charset=utf-8",
+    "lastModified": "Mon, 03 Aug 2026 16:25:54 GMT"
   },
   "licence": {
     "identifier": "public-domain",
@@ -49,10 +50,10 @@
       "status": "does_not_apply",
       "url": "https://www.gutenberg.org/robots.txt",
       "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973",
-      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies"
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies; R4 asset binding: retrievalEvidence + assetUrl = the plain-text asset pg7500.txt fetched once as a bounded validation sample (339,739 bytes raw incl. PG boilerplate, stripped at acquisition) — the digest the CC-11 manifest gate binds (provenance.contentSha256); bibliographic record (fetch key pg-ebook-7500, sha256 884cc0fa98f29807…) on file: Category Text, Release Date Feb 1, 2005, 'Public domain in the USA.'; the text header repeats 'Release date: …'; termsEffectiveFrom basis = that Release Date, the date PG began offering the item under the PG License with the recorded PD status (CC-13 convention; the licence page is undated); if the harvested file's sha256 differs at acquisition the card is re-issued before any decision"
     },
-    "name": "PD per bibliographic record ('Public domain in the USA.'; author d. 1901); PG boilerplate/trademark excluded; snapshot = PG License page; termsEffectiveFrom = licence page Last-Modified as served (no effective date stated)",
-    "termsEffectiveFrom": "2026-08-18",
+    "name": "PD per bibliographic record ('Public domain in the USA.'; author d. 1901); PG boilerplate/trademark excluded; snapshot = PG License page; termsEffectiveFrom = bibrec Release Date (CC-13 convention; licence page undated)",
+    "termsEffectiveFrom": "2005-02-01",
     "attributionText": "Spyri, Johanna, 1827-1901. Heidis Lehr- und Wanderjahre. Project Gutenberg eBook #7500 (public domain in the USA). PG boilerplate removed from the payload."
   },
   "privacy": {
@@ -67,14 +68,14 @@
       "licenceIdentifier": "custom-terms"
     },
     {
-      "description": "Duplicate mirror risk: eBook #7511 carries the same title and release date (2005-02-01) — dedup by work before manifest entry",
+      "description": "Duplicate mirror risk: eBook #7511 carries the same title and release date (2005-02-01; its bibrec was retrieved: Category Text, 'Public domain in the USA.') — a second TEXT edition of the same work; dedup by work before manifest entry",
       "status": "unresolved",
       "scope": "work-level duplicate with pglaf-ebook-7511 (not carded)"
     }
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:28:08Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

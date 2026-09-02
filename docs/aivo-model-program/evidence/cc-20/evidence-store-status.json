@@ -1,7 +1,7 @@
 {
  "mission": "CC-20",
  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
- "generatedAtUtc": "2026-09-02T00:34:11Z",
+ "generatedAtUtc": "2026-09-02T02:30:03Z",
  "evidenceStoreStatus": "BLOCKED_REAL_ENV",
  "note": "No rights-evidence object store or credentials exist in this environment. Cards carry planned content-addressed URIs (blocked-real-env://aivo-rights-evidence/cc-20/<kind>/<sha256>) with REAL digests of the measured bytes; an operator must upload/re-fetch and re-issue the cards as a new evidence revision.",
  "cards": {
@@ -42,7 +42,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "b35646fe6a51166b7580f2961f49c8064cd68ac4e14f9199fd0dfc463f5034f1",
+   "retrievalSha256": "3a529dd732f8063aa009d900b76ceeb82697860a742c7483d313ed3c10c89a4d",
    "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
   },
   "pglaf-ebook-21148": {
@@ -58,7 +58,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "884cc0fa98f2980716c99034590f7823b4b07d24b0c8361e12912b2e28bc0990",
+   "retrievalSha256": "0776d696a8f0108f830906d9d9ffdb5c943d8a08f0b161f284e7311107db13e5",
    "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
   },
   "pglaf-ebook-7512": {
@@ -66,7 +66,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "9eca05cca247f68f8c36e87185c12e6d010fde5ed63efec79a9215d4cd718d95",
+   "retrievalSha256": "b009131aa1bad567c4475bc93d878e868ae5caf5d84451f6c9de4f7b762c79c8",
    "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
   },
   "pglaf-ebook-18244": {
@@ -74,7 +74,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "be5eb6e86e956d977a83d90c735988b5548b533318567b585a299718bba24dae",
+   "retrievalSha256": "2266d0ed02014086750b7ea7097d20a7d955e37397b20a3ea6a6e7324abe1427",
    "licenceSnapshotSha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
   },
   "wmf-simple-wikipedia": {
@@ -82,7 +82,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "0561f9225869f6857f11a1a8d3bb867cbcd28649270f2ac33336fa5f90fce6a3",
+   "retrievalSha256": "fe1b829e8791b6e6c4883ae217407a52ecf1913bdbf0ec6976b3cc23c456e843",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-register-strata": {
@@ -90,7 +90,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-math": {
@@ -98,7 +98,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-science": {
@@ -106,7 +106,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-history": {
@@ -114,7 +114,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-geography": {
@@ -122,7 +122,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-coding": {
@@ -130,7 +130,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-speech": {
@@ -138,7 +138,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-sel": {
@@ -146,7 +146,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-music": {
@@ -154,7 +154,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-pe-health": {
@@ -162,7 +162,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-world-languages": {
@@ -170,7 +170,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-engineering": {
@@ -178,7 +178,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-life-skills": {
@@ -186,7 +186,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-creative-arts": {
@@ -194,7 +194,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-stratum-reading": {
@@ -202,7 +202,7 @@
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "2e4889a1e00c6e595dcb9ac73f0ac41335276cc6f3ff1d2c1a681a5f612d295d",
+   "retrievalSha256": "9309bb16a2301a674602bc4b3b9862242c47dfe0338e379c3ae1df7e603704d0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-simple-wikipedia-mathematics": {
@@ -235,14 +235,6 @@
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
    "retrievalSha256": "d9ec3ce8b1e2b0f8d4d45fe72e24eb05b9237d0604b1e31b143837b8e71719d1",
-   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
-  },
-  "wmf-en-wikibooks-wikijunior": {
-   "version": "revision-4661095",
-   "retrieval_evidence_object_ref": null,
-   "licence_snapshot_evidence_object_ref": null,
-   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "e6da81dd3ef0baa45a816cdf83c74c6642d8e6dc56935a49db367c932e2ac46a",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-en-wikibooks-high-school-mathematics-extensions": {
@@ -283,7 +275,7 @@
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
    "retrievalSha256": "f3cd4fa4f99a6126fd7a0112d15003cc1c94ddabe267a812c0fe07e817b47ad6",
-   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+   "licenceSnapshotSha256": "317c75d690328931d3ac65e518216619f901b5859b684a85494f0e6acc268374"
   },
   "wmf-de-wikibooks": {
    "version": "dewikibooks-dump-20260901",
@@ -293,20 +285,28 @@
    "retrievalSha256": "aa4f3347dcd3da654cae337f1d695fddb49c9b8f65632f4904e9785f8c69e9b0",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
-  "wmf-de-wikibooks-wikijunior": {
-   "version": "revision-1060171",
-   "retrieval_evidence_object_ref": null,
-   "licence_snapshot_evidence_object_ref": null,
-   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
-   "retrievalSha256": "ec4e8a9916baba6e0ba09f3b276bbc2d9220eb7177740b9139401a59fc1ffa38",
-   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
-  },
   "wmf-fr-wikibooks": {
    "version": "frwikibooks-dump-20260901",
    "retrieval_evidence_object_ref": null,
    "licence_snapshot_evidence_object_ref": null,
    "evidenceStoreStatus": "BLOCKED_REAL_ENV",
    "retrievalSha256": "6f854b10d8b86155788405c49b717dda36f7d2b667075e5c065e41b9b88557aa",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-en-wikibooks-wikijunior": {
+   "version": "revision-4661095",
+   "retrieval_evidence_object_ref": null,
+   "licence_snapshot_evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "retrievalSha256": "e6da81dd3ef0baa45a816cdf83c74c6642d8e6dc56935a49db367c932e2ac46a",
+   "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+  },
+  "wmf-de-wikibooks-wikijunior": {
+   "version": "revision-1060171",
+   "retrieval_evidence_object_ref": null,
+   "licence_snapshot_evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "retrievalSha256": "ec4e8a9916baba6e0ba09f3b276bbc2d9220eb7177740b9139401a59fc1ffa38",
    "licenceSnapshotSha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
   },
   "wmf-fr-wikibooks-wikijunior": {

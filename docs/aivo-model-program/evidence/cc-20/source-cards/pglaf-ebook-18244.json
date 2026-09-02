@@ -3,7 +3,7 @@
   "sourceId": "pglaf-ebook-18244",
   "version": "pg-ebook-18244-release-2006-04-24",
   "level": "page_or_item",
-  "title": "Project Gutenberg eBook #18244: Contes merveilleux, Tome I — Andersen, H. C. (Hans Christian), 1805-1875 (bibliographic record: 'Public domain in the USA.'; language French; Reading ease score: 79.4 (7th grade); subject: Fairy tales); translator unstated on the bibrec page",
+  "title": "Project Gutenberg eBook #18244: Contes merveilleux, Tome I — Andersen, H. C. (Hans Christian), 1805-1875 (bibliographic record: 'Public domain in the USA.'; Category Text; language French; Reading ease score: 79.4 (7th grade); subject: Fairy tales); translator unstated on the bibrec page",
   "authority": {
     "name": "Project Gutenberg Literary Archive Foundation",
     "kind": "nonprofit_organization"
@@ -14,18 +14,19 @@
   ],
   "language": "fr",
   "sourceUrl": "https://www.gutenberg.org/help/copyright.html",
-  "assetUrl": "https://www.gutenberg.org/ebooks/18244",
+  "assetUrl": "https://www.gutenberg.org/cache/epub/18244/pg18244.txt",
   "retrievalEvidence": {
-    "retrievedAtUtc": "2026-09-01T23:12:00Z",
+    "retrievedAtUtc": "2026-09-02T02:16:53Z",
     "httpStatus": 200,
-    "finalUrl": "https://www.gutenberg.org/ebooks/18244",
-    "contentSha256": "be5eb6e86e956d977a83d90c735988b5548b533318567b585a299718bba24dae",
+    "finalUrl": "https://www.gutenberg.org/cache/epub/18244/pg18244.txt",
+    "contentSha256": "2266d0ed02014086750b7ea7097d20a7d955e37397b20a3ea6a6e7324abe1427",
     "evidenceObjectRef": {
-      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/be5eb6e86e956d977a83d90c735988b5548b533318567b585a299718bba24dae",
-      "sha256": "be5eb6e86e956d977a83d90c735988b5548b533318567b585a299718bba24dae"
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2266d0ed02014086750b7ea7097d20a7d955e37397b20a3ea6a6e7324abe1427",
+      "sha256": "2266d0ed02014086750b7ea7097d20a7d955e37397b20a3ea6a6e7324abe1427"
     },
-    "contentLength": 23842,
-    "mediaType": "text/html;charset=utf-8"
+    "contentLength": 427190,
+    "mediaType": "text/plain; charset=utf-8",
+    "lastModified": "Sat, 08 Aug 2026 07:39:52 GMT"
   },
   "licence": {
     "identifier": "public-domain",
@@ -49,10 +50,10 @@
       "status": "does_not_apply",
       "url": "https://www.gutenberg.org/robots.txt",
       "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973",
-      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies"
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies; R4 asset binding: retrievalEvidence + assetUrl = the plain-text asset pg18244.txt fetched once as a bounded validation sample (427,190 bytes raw incl. PG boilerplate, stripped at acquisition) — the digest the CC-11 manifest gate binds (provenance.contentSha256); bibliographic record (fetch key pg-ebook-18244, sha256 be5eb6e86e956d97…) on file: Category Text, Release Date Apr 24, 2006, 'Public domain in the USA.'; the text header repeats 'Release date: …'; termsEffectiveFrom basis = that Release Date, the date PG began offering the item under the PG License with the recorded PD status (CC-13 convention; the licence page is undated); if the harvested file's sha256 differs at acquisition the card is re-issued before any decision"
     },
-    "name": "PD per bibliographic record ('Public domain in the USA.'; author d. 1875); PG boilerplate/trademark excluded; snapshot = PG License page; termsEffectiveFrom = licence page Last-Modified as served (no effective date stated)",
-    "termsEffectiveFrom": "2026-08-18",
+    "name": "PD per bibliographic record ('Public domain in the USA.'; author d. 1875); PG boilerplate/trademark excluded; snapshot = PG License page; termsEffectiveFrom = bibrec Release Date (CC-13 convention; licence page undated)",
+    "termsEffectiveFrom": "2006-04-24",
     "attributionText": "Andersen, H. C. (Hans Christian), 1805-1875. Contes merveilleux, Tome I. Project Gutenberg eBook #18244 (public domain in the USA). PG boilerplate removed from the payload."
   },
   "privacy": {
@@ -74,7 +75,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:28:08Z",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

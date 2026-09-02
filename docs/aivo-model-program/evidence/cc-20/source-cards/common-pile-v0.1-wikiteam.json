@@ -3,7 +3,7 @@
   "sourceId": "common-pile-v0.1-wikiteam",
   "version": "v0.1-2025-06-06",
   "level": "document",
-  "title": "Common Pile family wikiteam — 219,139,368 pages / 437.5 GB from non-WMF MediaWiki dumps archived by WikiTeam whose IA metadata says CC BY / CC BY-SA / PD; wiki-level licence declared by uploaders; licence-laundering risk acknowledged by README; quality highly variable",
+  "title": "Common Pile family wikiteam — 219,139,368 pages / 437.5 GB from non-WMF MediaWiki dumps archived by WikiTeam whose IA metadata says CC BY / CC BY-SA / PD; wiki-level licence declared by uploaders; licence-laundering risk acknowledged by README; quality highly variable | language evidence: README front matter en, HF tag en; README carries no language statement — non-English content possible (UNEVIDENCED either way)",
   "authority": {
     "name": "Common Pile (r-three / EleutherAI and collaborators; Hugging Face organisation common-pile)",
     "kind": "research_institution"
@@ -50,9 +50,9 @@
       "status": "does_not_apply",
       "url": "https://huggingface.co/robots.txt",
       "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
-      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy"
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy; DELETION/REVOCATION POSTURE (evidenced): (1) aggregator route — family README License Issues: \"If you believe you have found an instance of incorrect licensing in this dataset, please start a discussion on this repository\" (GitHub r-three/common-pile discussions; cp-readme-wikiteam) — a reporting route with NO stated removal commitment, SLA or propagation to the *_filtered / Comma datasets; (2) host route — Hugging Face Terms of Service (cp-hf-tos): \"We comply with the Digital Millennium Copyright Act Policy\" (complaints to the HF DMCA contact; address withheld from evidence) and \"We may remove your Content at any time, at our sole discretion\" — a rights-holder takedown route, not a data-subject route; (3) origin-level opt-out/takedown — origin terms not fetched by this mission — UNEVIDENCED; (4) licence layer: CC-BY-SA-4.0 legalcode §2(a)(1) grants an 'irrevocable' licence (a licensor cannot revoke a validly granted licence, but a laundered/misattributed item was never licensed); (5) personal data — paper §4.1 (cp-arxiv-html): regex PII redaction of e-mail addresses, phone numbers and IP addresses only; no per-person removal route is stated; (6) AIVO-side capability — the family README states a per-document licence field in record metadata, so items can be identified and deleted from the raw zone individually; a card revoke propagates per TRAINING_SOURCE_CARD.md §6; origin re-derivation, never the HF mirror, is the rights basis"
     },
-    "name": "CC-BY-SA-4.0 attributed per item by the Common Pile pipeline (family README); README-stated volume: 219,139,368 documents, 437.5 UTF-8 GB"
+    "name": "CC-BY-SA-4.0 attributed per item by the Common Pile pipeline (family README); volume: README 219,139,368 docs / 437.5 GB raw; paper Table 4 raw 219,139,368 / 437.5 GB, filtered 26,931,807 / 13.7 GB; HF size_categories:100M<n<1B"
   },
   "privacy": {
     "childData": "none",
@@ -73,7 +73,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "extractedAtUtc": "2026-09-02T01:54:04Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
     "issues": [

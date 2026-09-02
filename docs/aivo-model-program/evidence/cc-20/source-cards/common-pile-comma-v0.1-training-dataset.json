@@ -50,9 +50,9 @@
       "status": "does_not_apply",
       "url": "https://huggingface.co/robots.txt",
       "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
-      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy"
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy; DELETION/REVOCATION POSTURE (evidenced): (1) aggregator route — family README License Issues: \"If you believe you have found an instance of incorrect licensing in this dataset, please start a discussion on this repository\" (GitHub r-three/common-pile discussions; cp-readme-<family>) — a reporting route with NO stated removal commitment, SLA or propagation to the *_filtered / Comma datasets; (2) host route — Hugging Face Terms of Service (cp-hf-tos): \"We comply with the Digital Millennium Copyright Act Policy\" (complaints to the HF DMCA contact; address withheld from evidence) and \"We may remove your Content at any time, at our sole discretion\" — a rights-holder takedown route, not a data-subject route; (3) origin-level opt-out/takedown — per family — see the family cards (UNEVIDENCED unless a family card names a retrieved origin page); (4) licence layer: identifier unresolved — no revocation semantics can be stated; (5) personal data — paper §4.1 (cp-arxiv-html): regex PII redaction of e-mail addresses, phone numbers and IP addresses only; no per-person removal route is stated; (6) AIVO-side capability — per-document licence field in metadata is stated by 12 of the 30 family READMEs (the others state none) — item identification must come from record metadata at acquisition; a card revoke propagates per TRAINING_SOURCE_CARD.md §6; origin re-derivation, never the HF mirror, is the rights basis"
     },
-    "name": "Mixture of per-family licences; no dataset-level licence stated in the README front matter"
+    "name": "Mixture of per-family licences; no dataset-level licence stated in the README front matter; volume: paper Table 4 filtered total 233,817,169 docs / 1838.3 GB (before mixing weights); HF size_categories:100M<n<1B"
   },
   "privacy": {
     "childData": "none",
@@ -68,7 +68,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "extractedAtUtc": "2026-09-02T01:54:04Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "REJECTED",
     "issues": [

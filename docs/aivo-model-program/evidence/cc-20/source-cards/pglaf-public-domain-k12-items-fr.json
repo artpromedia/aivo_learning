@@ -3,7 +3,7 @@
   "sourceId": "pglaf-public-domain-k12-items-fr",
   "version": "items-2026-09-01",
   "level": "collection",
-  "title": "Project Gutenberg — bounded French-language K-12 item list (1 eBooks carded individually: #18244 Contes merveilleux, Tome I) whose bibliographic record states 'Public domain in the USA.'; ROOT collection per TRAINING_SOURCE_CARD.md §3 (the custom-terms 'Browse by language' wrapper card has no children); PG boilerplate stripped, attribution retained",
+  "title": "Project Gutenberg — bounded French-language K-12 item list (1 eBooks carded: #18244 Contes merveilleux, Tome I); each bibrec states 'Public domain in the USA.'; ROOT collection per TRAINING_SOURCE_CARD.md §3 (custom-terms 'Browse by language' wrapper has no children); PG boilerplate stripped, attribution retained",
   "authority": {
     "name": "Project Gutenberg Literary Archive Foundation",
     "kind": "nonprofit_organization"
@@ -49,10 +49,10 @@
       "status": "does_not_apply",
       "url": "https://www.gutenberg.org/robots.txt",
       "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973",
-      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies"
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies; termsEffectiveFrom basis: the latest 'Release Date' among the 1 enumerated member bibliographic records (#18244 2006-04-24) = the date from which every listed item has been offered by PG under the PG License; CC-13 uses the same Release-Date convention (its broader collection carries PG #1's 1971-12-01)"
     },
-    "name": "PG License page snapshot; PD basis = bibrec 'Public domain in the USA.' + PG Copyright How-To Rule 1 (published before 95 years ago and before 1978); termsEffectiveFrom = licence page Last-Modified as served (no effective date stated)",
-    "termsEffectiveFrom": "2026-08-18",
+    "name": "PG License page snapshot; PD basis = bibrec 'Public domain in the USA.' + PG Copyright How-To Rule 1; termsEffectiveFrom = latest member Release Date (2006-04-24, derived from the member bibrecs; licence page undated)",
+    "termsEffectiveFrom": "2006-04-24",
     "attributionText": "Text from Project Gutenberg eBook #<id> (French; public domain in the USA); Project Gutenberg name and licence removed from the payload as required by the PG License; attribution evidence retained in the acquisition ledger"
   },
   "privacy": {
@@ -79,7 +79,7 @@
   ],
   "automation": {
     "extractor": "cc-20-discovery-curl/1",
-    "extractedAtUtc": "2026-09-02T00:30:04Z",
+    "extractedAtUtc": "2026-09-02T02:30:03Z",
     "discoveredBy": "CC-20",
     "suggestedClassification": "TRAINING_CANDIDATE",
     "issues": [
