@@ -15,6 +15,14 @@
 #
 # Invoked via runFlow after the card is scrolled into view; reads
 # MAESTRO_LESSON_TUTOR_SLUG from the environment.
+#
+# The config section below is REQUIRED at runtime: maestro check-syntax
+# accepts a headerless subflow, but a runFlow include parses it as
+# "Config Section Required" and kills the calling flow in seconds
+# (run 33647870627 shard 1, both attempts, 3s). Every helper carries it;
+# the iOS lanes rewrite the appId line to the iOS bundle id in CI.
+appId: com.aivo.mobile
+---
 - runFlow:
     when:
       platform: Android
