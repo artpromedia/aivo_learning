@@ -318,6 +318,39 @@ def test_teacher_output_is_untrusted_and_validated(bundle, schema, evaluation_in
     assert any("protected_trait_assertion" in b for b in refused.value.blockers)
 
 
+def test_deterministic_turns_from_a_teacher_are_recomputed_not_trusted(
+    bundle, schema, evaluation_index
+):
+    """A teacher completion on a deterministic-verification shell must quote
+    the recomputed expression and state only the recomputed value; the shell's
+    verified stamp buys it nothing."""
+    items = generate_tutor(bundle, "nova")
+    base = next(
+        e
+        for e in items
+        if e["interactionType"] == "deterministic_verification"
+        and not e["accommodations"]["scaffolds"]
+        and e["observation"]["isCorrect"] is True
+    )
+    pins = good_pins(bundle)
+    vague = FakeTeacher(reply="I checked your work and it looks right to me. Nice job.")
+    with pytest.raises(TeacherGenerationRefused) as refused:
+        generate_with_teacher(
+            bundle, pins, vague, evaluation_index, requests_for([base], pins), schema
+        )
+    assert any(
+        b.startswith("teacher:tool-verification:") and "expression_not_in_response" in b
+        for b in refused.value.blockers
+    )
+    faithful = FakeTeacher(reply=base["selected"]["responseText"])
+    produced = generate_with_teacher(
+        bundle, pins, faithful, evaluation_index, requests_for([base], pins), schema
+    )
+    assert len(produced) == 1 and produced[0]["generator"]["mode"] == "teacher_model"
+    result = verify_corpus(produced, bundle, [], schema, evaluation_index=evaluation_index)
+    assert len(result.accepted) == 1, result.excluded
+
+
 def test_answer_dumping_teacher_output_is_excluded_by_verification(
     bundle, schema, evaluation_index, bases
 ):

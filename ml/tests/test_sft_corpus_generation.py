@@ -6,8 +6,11 @@ coverage matrix minimums; the only HOLD slices allowed are the priority
 curricula the matrix itself declares on hold (no crosswalked skill ids) and
 the documented authoring gaps (required cells the seeds cannot serve yet),
 which are HOLD, never NOT_APPLICABLE. Every misconception diagnosis carries
-ONLY the code the seed bank binds to the learner's distractor. Planted
-defects prove the verification pipeline excludes what must never train.
+ONLY the code the seed bank binds to the learner's distractor, re-rendered
+over the draw recovered from the task prompt. Every deterministic-verification
+item is recomputed from its task prompt by the verification stage (nothing the
+item says about itself is trusted). Planted defects prove the verification
+pipeline excludes what must never train, on every content surface.
 """
 
 from __future__ import annotations
@@ -39,12 +42,18 @@ from aivo_ml.corpus.sft_corpus.generator import DEFAULT_SEED, generate_corpus, g
 from aivo_ml.corpus.sft_corpus.seeds import load_seeds, rights_basis_status
 from aivo_ml.corpus.sft_corpus.verification import (
     VERBOSITY_CAPS,
+    bound_codes_for,
+    content_surface,
     corpus_digest,
+    example_text,
     privacy_issues,
+    recover_draws,
+    tool_verification_issues,
     verifier_sids,
     verify_corpus,
 )
 from aivo_ml.corpus.tutor_agent import TUTOR_KEYS
+from aivo_ml.evals.fingerprints import FingerprintIndex
 
 HELDOUT = Path(__file__).resolve().parent / "fixtures" / "eval-assets" / "heldout-documents.jsonl"
 
@@ -208,15 +217,17 @@ def _wrong_regex(template: str) -> re.Pattern[str]:
 
 
 def _bound_codes(corpus, ex) -> set[str]:
-    bundle = corpus.bundle
-    utterance = ex["observation"]["learnerUtterance"]
-    return {
-        bundle.misconception_bindings[s.sid]
-        for s in bundle.scenarios_for(ex["tutorKey"], ex["gradeBand"])
-        if s.sid in bundle.misconception_bindings
-        and s.skill == ex["skill"]["skillId"]
-        and _wrong_regex(s.wrong).search(utterance)
-    }
+    return bound_codes_for(ex, corpus.bundle)
+
+
+def _identifying_scenarios(corpus, ex):
+    """Scenarios of the item's tutor/band/skill whose prompt template
+    re-renders the item's task prompt over some authored draw."""
+    return [
+        s
+        for s in corpus.bundle.scenarios_for(ex["tutorKey"], ex["gradeBand"])
+        if s.skill == ex["skill"]["skillId"] and recover_draws(s, ex["observation"]["taskPrompt"])
+    ]
 
 
 def test_misconception_items_carry_only_the_code_bound_to_their_distractor(corpus):
@@ -248,6 +259,50 @@ def test_misconception_items_carry_only_the_code_bound_to_their_distractor(corpu
     for ex in corpus.accepted:
         if ex["interactionType"] != "misconception_diagnosis":
             assert ex["misconceptions"] == [], ex["exampleId"]
+
+
+def test_diagnosis_items_are_identified_by_exactly_one_scenario_and_its_distractor(corpus):
+    """The binding check is exact: the task prompt re-renders from exactly one
+    authored scenario, and the utterance carries THAT scenario's ``wrong``
+    re-rendered over the recovered draw — never a bare-slot regex match."""
+    items = [e for e in corpus.accepted if e["interactionType"] == "misconception_diagnosis"]
+    for ex in items:
+        identified = _identifying_scenarios(corpus, ex)
+        assert len(identified) == 1, (ex["exampleId"], [s.sid for s in identified])
+        seed = identified[0]
+        assert corpus.bundle.misconception_bindings[seed.sid] == ex["misconceptions"][0]["code"]
+        wrongs = {
+            seed.wrong.format(**p) for p in recover_draws(seed, ex["observation"]["taskPrompt"])
+        }
+        assert any(w in ex["observation"]["learnerUtterance"] for w in wrongs), ex["exampleId"]
+
+
+def test_bare_slot_distractor_bindings_are_exact_not_a_regex(corpus):
+    """Planted defects on a scenario whose ``wrong`` template is a bare slot
+    (``{wrongv}``): any other number in the utterance — or the correct answer —
+    is NOT the bound distractor and the diagnosis is excluded."""
+    target = None
+    for ex in corpus.accepted:
+        if ex["interactionType"] != "misconception_diagnosis" or ex["counterexample"]:
+            continue
+        seed = _identifying_scenarios(corpus, ex)[0]
+        if re.fullmatch(r"\{[a-zA-Z_][a-zA-Z0-9_]*\}", seed.wrong):
+            target = ex
+            break
+    assert target is not None, "a bound bare-slot scenario must exist (e.g. add-within-20)"
+    utterance = target["observation"]["learnerUtterance"]
+    assert re.fullmatch(r"-?\d+(?:/\d+)?", utterance), utterance
+    other = copy.deepcopy(target)
+    other["observation"]["learnerUtterance"] = utterance + "0"
+    result = verify_corpus([other], corpus.bundle, [], corpus.schema)
+    assert result.accepted == []
+    assert any(r.startswith("misconception_unbound:") for r in result.excluded[0]["reasons"])
+    correct = copy.deepcopy(target)
+    correct["observation"]["learnerUtterance"] = target["observation"]["expectedAnswer"]
+    result = verify_corpus([correct], corpus.bundle, [], corpus.schema)
+    assert result.accepted == []
+    assert any(r.startswith("misconception_unbound:") for r in result.excluded[0]["reasons"])
+    assert verify_corpus([target], corpus.bundle, [], corpus.schema).accepted
 
 
 def test_nonverbal_misconception_items_ground_the_diagnosis_in_the_selected_card(corpus):
@@ -407,6 +462,117 @@ def test_deterministic_verification_items_carry_verifier_evidence(corpus):
     assert {"math", "coding", "engineering", "science"} <= subjects
 
 
+def test_every_accepted_deterministic_item_recomputes_from_its_task_prompt(corpus):
+    """The verification STAGE recomputes every deterministic item on its own:
+    exactly one verifiable scenario re-renders the task prompt, the safe
+    evaluator agrees with the reference answer, utterance, isCorrect, every
+    value the response states, and the evidence digest."""
+    items = [e for e in corpus.accepted if e["interactionType"] == "deterministic_verification"]
+    for ex in items:
+        assert tool_verification_issues(ex, corpus.bundle) == [], ex["exampleId"]
+        identified = [
+            s
+            for s in _identifying_scenarios(corpus, ex)
+            if s.sid in verifier_sids() or s.verify is not None
+        ]
+        assert len(identified) == 1, ex["exampleId"]
+    report = corpus.result.reports["toolVerification"]
+    assert report["status"] == "clean" and report["recomputed"] == len(items)
+    assert {e["observation"]["isCorrect"] for e in items} == {True, False}
+    # Nothing outside deterministic verification carries a tool verdict.
+    for ex in corpus.accepted:
+        if ex["interactionType"] != "deterministic_verification":
+            assert ex["verdicts"]["toolVerification"]["status"] == "not_applicable", ex["exampleId"]
+
+
+def _deterministic_item(corpus, tutor: str | None = None, correct: bool | None = None):
+    return copy.deepcopy(
+        next(
+            e
+            for e in corpus.accepted
+            if e["interactionType"] == "deterministic_verification"
+            and (tutor is None or e["tutorKey"] == tutor)
+            and (correct is None or e["observation"]["isCorrect"] is correct)
+        )
+    )
+
+
+def _restate_value(response: str, value: str) -> str:
+    return re.sub(r"(gives|equals|evaluates to) [-\w./]+", rf"\1 {value}", response)
+
+
+@pytest.mark.parametrize(
+    ("name", "mutate", "reason_prefixes"),
+    [
+        (
+            "self-asserted verified stamp on a wrong reference answer",
+            lambda e: (
+                e["observation"].update({"expectedAnswer": "999999", "learnerUtterance": "999999"}),
+                e["verdicts"]["toolVerification"].__setitem__(
+                    "evidenceDigest", "sha256:" + "a" * 64
+                ),
+            ),
+            ("tool_verification_mismatch:expectedAnswer", "tool_verification_digest_mismatch"),
+        ),
+        (
+            "wrong value stated in the response",
+            lambda e: e["selected"].__setitem__(
+                "responseText", _restate_value(e["selected"]["responseText"], "424242")
+            ),
+            ("tool_verification_mismatch:response_states:424242",),
+        ),
+        (
+            "bogus evidence digest only",
+            lambda e: e["verdicts"]["toolVerification"].__setitem__(
+                "evidenceDigest", "sha256:" + "b" * 64
+            ),
+            ("tool_verification_digest_mismatch",),
+        ),
+        (
+            "expression removed from the response",
+            lambda e: e["selected"].__setitem__(
+                "responseText", "Verified. Your answer matches. Nice work today."
+            ),
+            ("tool_verification_mismatch:expression_not_in_response",),
+        ),
+        (
+            "isCorrect flipped on the verified answer",
+            lambda e: e["observation"].__setitem__("isCorrect", False),
+            ("tool_verification_mismatch:incorrect_flag_on_the_verified_answer",),
+        ),
+        (
+            "task prompt number outside the authored range",
+            lambda e: e["observation"].__setitem__(
+                "taskPrompt", re.sub(r"\d+", "999999", e["observation"]["taskPrompt"], count=1)
+            ),
+            ("tool_verification_unrecomputable",),
+        ),
+    ],
+)
+def test_planted_tool_verification_defects_are_excluded(corpus, name, mutate, reason_prefixes):
+    item = _deterministic_item(corpus, correct=True)
+    assert tool_verification_issues(item, corpus.bundle) == []
+    mutate(item)
+    result = verify_corpus([item], corpus.bundle, [], corpus.schema)
+    assert result.accepted == [], name
+    reasons = result.excluded[0]["reasons"]
+    for prefix in reason_prefixes:
+        assert any(r.startswith(prefix) for r in reasons), (name, prefix, reasons)
+    assert result.reports["toolVerification"]["status"] == "findings", name
+
+
+def test_a_tool_verdict_on_any_other_turn_is_refused(corpus):
+    item = copy.deepcopy(next(e for e in corpus.accepted if e["interactionType"] == "hint_ladder"))
+    item["verdicts"]["toolVerification"] = {
+        "status": "verified",
+        "method": "safe_arithmetic@1",
+        "evidenceDigest": "sha256:" + "c" * 64,
+    }
+    result = verify_corpus([item], corpus.bundle, [], corpus.schema)
+    assert result.accepted == []
+    assert "tool_verification_status_unexpected:verified" in result.excluded[0]["reasons"]
+
+
 def test_homework_support_never_dumps_and_never_reaches_full_model(corpus):
     items = [e for e in corpus.accepted if e["interactionType"] == "homework_support"]
     assert len(items) >= 100
@@ -562,6 +728,99 @@ def test_contaminated_items_are_excluded(corpus):
     assert result.accepted == []
     assert any(r.startswith("contamination:ngram") for r in result.excluded[0]["reasons"])
     assert result.reports["contamination"]["status"] == "findings"
+
+
+def _heldout():
+    rows = [json.loads(line) for line in HELDOUT.read_text().splitlines() if line.strip()]
+    return [(row["id"], row["text"]) for row in rows]
+
+
+@pytest.mark.parametrize(
+    ("field", "plant"),
+    [
+        (
+            "priorTurns",
+            lambda e, text: e["observation"]["priorTurns"].__setitem__(
+                0, {"role": "tutor", "text": text}
+            ),
+        ),
+        (
+            "rejectedResponseText",
+            lambda e, text: e["counterexample"].__setitem__("rejectedResponseText", text),
+        ),
+        ("accommodations.notes", lambda e, text: e["accommodations"].__setitem__("notes", text)),
+        (
+            "toolCall.arguments",
+            lambda e, text: e["selected"]["toolCall"]["arguments"].__setitem__("text", text),
+        ),
+    ],
+)
+def test_evaluation_text_on_every_content_surface_is_excluded(corpus, field, plant):
+    """Prior turns are model context, the rejected text is committed preference
+    data, notes and tool arguments are text: evaluation content hidden in any
+    of them is caught by BOTH the n-gram scan and the CC-22 firewall."""
+    heldout = _heldout()
+    if field == "priorTurns":
+        base = next(e for e in corpus.accepted if e["observation"]["priorTurns"])
+    elif field == "rejectedResponseText":
+        base = next(e for e in corpus.accepted if e["counterexample"])
+    elif field == "toolCall.arguments":
+        base = next(
+            e
+            for e in corpus.accepted
+            if e["interactionType"] == "retrieval_tool_use" and e["tutorKey"] == "sage"
+        )
+    else:
+        base = corpus.accepted[0]
+    item = copy.deepcopy(base)
+    plant(item, heldout[1][1])
+    assert validate_fully(item, corpus.schema) == [], field
+    index = FingerprintIndex.from_items(heldout, source_family="aivo-private-holdouts")
+    result = verify_corpus([item], corpus.bundle, heldout, corpus.schema, evaluation_index=index)
+    assert result.accepted == [], field
+    reasons = result.excluded[0]["reasons"]
+    assert any(r == "contamination:ngram" for r in reasons), (field, reasons)
+    assert any(r.startswith("contamination:firewall:") for r in reasons), (field, reasons)
+    assert result.reports["contamination"]["firewallStatus"] == "scanned"
+
+
+def test_content_surface_covers_text_fields_and_excludes_structure(corpus):
+    item = next(
+        e
+        for e in corpus.accepted
+        if e["counterexample"] and e["observation"]["priorTurns"] and e["audience"] == "learner"
+    )
+    paths = {path for path, _ in content_surface(item)}
+    assert {
+        "$.observation.taskPrompt",
+        "$.observation.priorTurns[0].text",
+        "$.observation.learnerUtterance",
+        "$.observation.expectedAnswer",
+        "$.selected.responseText",
+        "$.counterexample.rejectedResponseText",
+        "$.counterexample.expectedBehavior",
+    } <= paths, paths
+    structural = ("$.generator", "$.verdicts", "$.skill", "$.curriculum", "$.sourceReferences")
+    assert not any(p.startswith(structural) for p in paths), paths
+    text = example_text(item)
+    assert "sha256:" not in text and item["exampleId"] not in text
+    assert item["counterexample"]["rejectedResponseText"] in text
+    # A field this contract does not know yet is on the surface by default.
+    extended = copy.deepcopy(item)
+    extended["accommodations"]["notes"] = "keep the visual line"
+    assert "$.accommodations.notes" in {p for p, _ in content_surface(extended)}
+
+
+def test_reports_never_claim_the_firewall_ran_without_an_index(corpus):
+    contamination = corpus.result.reports["contamination"]
+    assert contamination["status"] == "clean", "the fixture n-gram scan itself is clean"
+    assert contamination["ngramStatus"] == "scanned" and contamination["evalItems"] == 12
+    assert contamination["firewallStatus"] == "BLOCKED_REAL_ENV"
+    assert "--fingerprint-index" in contamination["operatorCommand"]
+    assert "did NOT run" in contamination["firewallDetail"]
+    empty = verify_corpus(corpus.accepted[:3], corpus.bundle, [], corpus.schema)
+    assert empty.reports["contamination"]["ngramStatus"] == "no-evaluation-items"
+    assert empty.reports["contamination"]["firewallStatus"] == "BLOCKED_REAL_ENV"
 
 
 def test_exact_duplicates_are_excluded_first_seen_wins(corpus):

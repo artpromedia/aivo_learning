@@ -6,14 +6,18 @@ never trusted without the verified ledger row behind it (a pre-stamped or
 forged approval is reset and refused), the rights basis is derived from a
 signed owner attestation, and the dataset-release gate
 (release_gates.release_dataset — CC-22/CC-28) refuses a manifest whose rights
-basis is not attested. Every keyring, reviewer handle and attestation here is
-a test fixture.
+basis is not attested, and the build manifest's own release blockers are
+binding on the projection (waivable only by a named person with a reason, and
+never for the rights basis, safety / privacy findings or an unrun
+contamination pass). No library call ever picks up an ambient signing key.
+Every keyring, reviewer handle and attestation here is a test fixture.
 """
 
 from __future__ import annotations
 
 import copy
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -28,8 +32,10 @@ from aivo_ml.corpus.sft_corpus.example_contract import (
 )
 from aivo_ml.corpus.sft_corpus.generator import generate_tutor
 from aivo_ml.corpus.sft_corpus.review import (
+    NON_WAIVABLE_BLOCKER_PREFIXES,
     ReviewRefused,
     apply_reviews,
+    apply_waivers,
     build_release_candidate_manifest,
     corpus_manifest_for_release,
     load_ledger,
@@ -45,11 +51,23 @@ from aivo_ml.corpus.sft_corpus.seeds import (
     rights_basis_status,
 )
 from aivo_ml.corpus.sft_corpus.verification import verifier_sids, verify_corpus
+from aivo_ml.evals.fingerprints import FingerprintIndex
 from aivo_ml.receipts import SigningKeyring
 
 KEYRING = SigningKeyring(keys={1: "test-sft-review-key"}, active_version=1)
 OTHER_KEYRING = SigningKeyring(keys={1: "some-other-key"}, active_version=1)
 NOW = "2026-09-01T21:00:00Z"
+HELDOUT = Path(__file__).resolve().parent / "fixtures" / "eval-assets" / "heldout-documents.jsonl"
+WAIVED_BY = "release-manager: test fixture"
+
+
+@pytest.fixture(autouse=True)
+def _no_ambient_signing_keys(monkeypatch):
+    """These suites prove keyring handling; an operator's or CI's ambient
+    AIVO_TRAINING_RECEIPT_KEY_V<N> must never leak into them."""
+    for name in list(os.environ):
+        if name.startswith("AIVO_TRAINING_RECEIPT_KEY_V"):
+            monkeypatch.delenv(name, raising=False)
 
 
 @pytest.fixture(scope="module")
@@ -67,6 +85,32 @@ def verified(bundle, schema):
     result = verify_corpus(generate_tutor(bundle, "nova"), bundle, [], schema)
     assert len(result.accepted) >= 50
     return result
+
+
+@pytest.fixture(scope="module")
+def heldout():
+    rows = [json.loads(line) for line in HELDOUT.read_text().splitlines() if line.strip()]
+    return [(row["id"], row["text"]) for row in rows]
+
+
+@pytest.fixture(scope="module")
+def verified_with_firewall(bundle, schema, heldout):
+    """The same nova sample verified with evaluation items AND a fingerprint
+    index (a FIXTURE index: enough to exercise the release path, never a claim
+    about the real private evaluations)."""
+    index = FingerprintIndex.from_items(heldout, source_family="aivo-private-holdouts")
+    result = verify_corpus(
+        generate_tutor(bundle, "nova"), bundle, heldout, schema, evaluation_index=index
+    )
+    assert result.reports["contamination"]["firewallStatus"] == "scanned"
+    return result
+
+
+def _waivers(blockers):
+    return [
+        {"blocker": b, "reason": "initial experiment: partial release", "waivedBy": WAIVED_BY}
+        for b in blockers
+    ]
 
 
 def _write_attestation(path: Path, bundle, keyring=KEYRING, tamper: str | None = None) -> None:
@@ -112,11 +156,15 @@ def test_tampered_or_foreign_attestations_do_not_count(bundle, tmp_path, tamper,
     assert any(reason in r for r in status["reasons"]), status["reasons"]
 
 
-def test_attestation_without_a_keyring_is_unverifiable(bundle, tmp_path):
+def test_attestation_without_a_keyring_is_unverifiable(bundle, tmp_path, monkeypatch):
     path = tmp_path / "sig.jsonl"
     _write_attestation(path, bundle)
     status = rights_basis_status(bundle, None, path)
     assert status["status"] == "awaiting_human_attestation"
+    assert any("signature-unverifiable" in r for r in status["reasons"])
+    # An ambient key matching the signature changes nothing: keyring=None means None.
+    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "test-sft-review-key")
+    assert rights_basis_status(bundle, None, path)["status"] == "awaiting_human_attestation"
 
 
 # ── Recording decisions ──────────────────────────────────────────────
@@ -140,6 +188,27 @@ def test_record_decision_refuses_bad_roles_refs_and_unverified_items(verified, t
         record_decision(ledger, unverified, "approved", "educator", "r-1", keyring=KEYRING)
     assert any("cannot-approve-unverified-item" in i for i in notpass.value.issues)
     assert not ledger.exists()
+
+
+def test_library_calls_never_sign_or_verify_with_an_ambient_key(verified, tmp_path, monkeypatch):
+    """A set AIVO_TRAINING_RECEIPT_KEY_V1 (same value as the fixture keyring)
+    must not turn keyring=None into a signature or a verification."""
+    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "test-sft-review-key")
+    ledger = tmp_path / "ledger.jsonl"
+    item = verified.accepted[0]
+    with pytest.raises(ReviewRefused) as refused:
+        record_decision(ledger, item, "approved", "educator", "r-1", keyring=None)
+    assert any("signing-unavailable" in i for i in refused.value.issues)
+    assert not ledger.exists()
+    record_decision(ledger, item, "approved", "educator", "r-1", keyring=KEYRING, now=NOW)
+    rows = load_ledger(ledger)
+    stamped, report = apply_reviews([item], rows, None)
+    assert stamped[0]["reviewer"]["state"] == "pending"
+    assert any("signature-unverifiable" in r for i in report["ignored"] for r in i["reasons"])
+    assert "no-verified-ledger-row" in release_candidate_issues(item, rows, None)
+    assert release_candidates(stamped, rows, None) == []
+    stamped, _ = apply_reviews([item], rows, KEYRING)
+    assert stamped[0]["reviewer"]["state"] == "approved", "the explicit keyring verifies"
 
 
 def test_decisions_are_signed_digest_bound_and_latest_wins(verified, tmp_path):
@@ -230,26 +299,123 @@ def test_manifest_is_honest_about_every_blocker(verified, bundle, tmp_path):
     assert any(b.startswith("unreviewed-items:") for b in blockers)
     assert "no-approved-items" in blockers
     assert any(b.startswith("coverage:HOLD") for b in blockers)
+    assert "contamination-firewall:BLOCKED_REAL_ENV:no-fingerprint-index" in blockers
+    assert "contamination-ngram:no-evaluation-items" in blockers
+    assert manifest["reports"]["contamination"]["firewallStatus"] == "BLOCKED_REAL_ENV"
     assert manifest["approvedArtifactDigest"] is None
     assert manifest["counts"]["releaseCandidates"] == 0
 
 
+def test_the_projection_enforces_the_manifests_release_blockers(verified, bundle, tmp_path):
+    """The build manifest's blockers are binding on corpus_manifest_for_release:
+    absent → refused; standing → refused; waived by a named person with a
+    reason → passes and the waiver is recorded; the non-waivable ones (rights
+    basis, nothing approved, safety/privacy findings, contamination pass not
+    run) refuse even when a waiver names them."""
+    ledger = tmp_path / "ledger.jsonl"
+    items = verified.accepted[:3]
+    for item in items:
+        record_decision(ledger, item, "approved", "educator", "r-1", keyring=KEYRING, now=NOW)
+    rows = load_ledger(ledger)
+    stamped, _ = apply_reviews(items, rows, KEYRING)
+    sig = tmp_path / "sig.jsonl"
+    _write_attestation(sig, bundle)
+    attested = rights_basis_status(bundle, KEYRING, sig)
+    coverage = measure_coverage(stamped, bundle, verifier_sids())
+    manifest = build_release_candidate_manifest(
+        verified.accepted,
+        verified.accepted,
+        stamped,
+        bundle,
+        coverage,
+        verified.reports,
+        attested,
+        1,
+        "0.0.0-test",
+        now=NOW,
+        rows=rows,
+        keyring=KEYRING,
+    )
+    blockers = manifest["releaseBlockers"]
+    assert any(b.startswith("coverage:HOLD") for b in blockers)
+    assert "contamination-firewall:BLOCKED_REAL_ENV:no-fingerprint-index" in blockers
+    common = {"rows": rows, "keyring": KEYRING}
+    args = (stamped, bundle, attested, "s.jsonl", "0", "r", "2026-09-01")
+
+    with pytest.raises(ReviewRefused) as absent:
+        corpus_manifest_for_release(*args, **common)
+    assert any(i.startswith("release-blockers-not-supplied") for i in absent.value.issues)
+
+    with pytest.raises(ReviewRefused) as standing:
+        corpus_manifest_for_release(*args, **common, release_blockers=blockers)
+    assert any(i.startswith("release-blocker:coverage:HOLD") for i in standing.value.issues)
+
+    with pytest.raises(ReviewRefused) as unwaivable:
+        corpus_manifest_for_release(
+            *args, **common, release_blockers=blockers, waivers=_waivers(blockers)
+        )
+    assert any(
+        i == "blocker-not-waivable:contamination-firewall:BLOCKED_REAL_ENV:no-fingerprint-index"
+        for i in unwaivable.value.issues
+    ), unwaivable.value.issues
+
+    waivable = [b for b in blockers if not b.startswith(NON_WAIVABLE_BLOCKER_PREFIXES)]
+    assert waivable, blockers
+    for bad in (
+        {"blocker": waivable[0], "reason": "", "waivedBy": WAIVED_BY},
+        {"blocker": waivable[0], "reason": "ok", "waivedBy": " "},
+        {"blocker": "something-else", "reason": "ok", "waivedBy": WAIVED_BY},
+    ):
+        remaining, problems, accepted = apply_waivers(waivable, [bad])
+        assert problems and accepted == [] and remaining == waivable, bad
+    remaining, problems, accepted = apply_waivers(waivable, _waivers(waivable))
+    assert remaining == [] and problems == [] and len(accepted) == len(waivable)
+    manifest_out, _, _ = corpus_manifest_for_release(
+        *args, **common, release_blockers=waivable, waivers=_waivers(waivable)
+    )
+    notes = manifest_out.sources[0].notes
+    assert all(f"waived blocker {b}" in notes and WAIVED_BY in notes for b in waivable)
+
+
 def test_release_gate_accepts_approved_attested_items_and_refuses_otherwise(
-    verified, bundle, tmp_path, monkeypatch
+    verified_with_firewall, bundle, tmp_path, monkeypatch
 ):
-    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "test-sft-review-key")
+    """End to end on the nova sample verified WITH evaluation items and a
+    (fixture) fingerprint index: twelve signed approvals, an attested rights
+    basis, the remaining waivable blockers (coverage HOLD, unreviewed items)
+    waived by a named person → the dataset-release gate releases; the same
+    projection with the rights basis unattested is refused at BOTH layers."""
+    verified = verified_with_firewall
     ledger = tmp_path / "ledger.jsonl"
     items = verified.accepted[:12]
     for item in items:
         record_decision(ledger, item, "approved", "educator", "r-1", keyring=KEYRING, now=NOW)
     rows = load_ledger(ledger)
-    stamped, _ = apply_reviews(items, rows, KEYRING)
+    stamped, _ = apply_reviews(verified.accepted, rows, KEYRING)
     approved = release_candidates(stamped, rows, KEYRING)
     assert len(approved) == 12
 
     sig = tmp_path / "sig.jsonl"
     _write_attestation(sig, bundle)
     attested = rights_basis_status(bundle, KEYRING, sig)
+    coverage = measure_coverage(stamped, bundle, verifier_sids())
+    build = build_release_candidate_manifest(
+        verified.accepted,
+        verified.accepted,
+        stamped,
+        bundle,
+        coverage,
+        verified.reports,
+        attested,
+        1,
+        "0.0.0-test",
+        now=NOW,
+        rows=rows,
+        keyring=KEYRING,
+    )
+    blockers = build["releaseBlockers"]
+    assert not any(b.startswith("contamination-") for b in blockers), blockers
+    assert not any(b.startswith(NON_WAIVABLE_BLOCKER_PREFIXES) for b in blockers), blockers
     manifest, ledger_obj, docs = corpus_manifest_for_release(
         approved,
         bundle,
@@ -260,15 +426,53 @@ def test_release_gate_accepts_approved_attested_items_and_refuses_otherwise(
         "2026-09-01",
         rows=rows,
         keyring=KEYRING,
+        release_blockers=blockers,
+        waivers=_waivers(blockers),
     )
+    monkeypatch.setenv("AIVO_TRAINING_RECEIPT_KEY_V1", "test-sft-review-key")
     bundle_out = release_dataset(
         manifest, ledger_obj, docs, [], "aivo-pedagogy-sft", "0.0.0-test", keyring=KEYRING, now=NOW
     )
     assert bundle_out["datasetReceipt"]["outcome"] == "released"
     assert bundle_out["datasetManifest"]["documentCount"] == 12
     assert bundle_out["datasetManifest"]["dataOrigin"] == "synthetic"
+    assert all(WAIVED_BY in s.notes for s in manifest.sources)
 
     unattested = rights_basis_status(bundle, KEYRING, tmp_path / "none.jsonl")
+    unattested_build = build_release_candidate_manifest(
+        verified.accepted,
+        verified.accepted,
+        stamped,
+        bundle,
+        coverage,
+        verified.reports,
+        unattested,
+        1,
+        "0.0.0-test",
+        now=NOW,
+        rows=rows,
+        keyring=KEYRING,
+    )
+    with pytest.raises(ReviewRefused) as projection_refused:
+        corpus_manifest_for_release(
+            approved,
+            bundle,
+            unattested,
+            "shards/aivo-pedagogy-sft.jsonl",
+            "0.0.0-test",
+            "r-1",
+            "2026-09-01",
+            rows=rows,
+            keyring=KEYRING,
+            release_blockers=unattested_build["releaseBlockers"],
+            waivers=_waivers(unattested_build["releaseBlockers"]),
+        )
+    assert any(
+        i.startswith("blocker-not-waivable:rights-basis:awaiting_human_attestation")
+        for i in projection_refused.value.issues
+    )
+    # Defence in depth: a caller that lies about the blockers still hits the
+    # dataset-release gate's own rights check.
     manifest2, ledger2, docs2 = corpus_manifest_for_release(
         approved,
         bundle,
@@ -279,6 +483,7 @@ def test_release_gate_accepts_approved_attested_items_and_refuses_otherwise(
         "2026-09-01",
         rows=rows,
         keyring=KEYRING,
+        release_blockers=[],
     )
     with pytest.raises(DatasetReleaseRefused) as refused:
         release_dataset(
@@ -305,7 +510,16 @@ def test_pending_or_rejected_items_can_never_be_projected_into_a_release(
     pending = verified.accepted[:2]
     with pytest.raises(ReviewRefused) as refused:
         corpus_manifest_for_release(
-            pending, bundle, attested, "s.jsonl", "0", "r", "2026-09-01", rows=[], keyring=KEYRING
+            pending,
+            bundle,
+            attested,
+            "s.jsonl",
+            "0",
+            "r",
+            "2026-09-01",
+            rows=[],
+            keyring=KEYRING,
+            release_blockers=[],
         )
     assert any(i.startswith("not-releasable:") for i in refused.value.issues)
     rejected = copy.deepcopy(pending[0])
@@ -356,7 +570,16 @@ def test_pre_stamped_approval_without_a_ledger_row_is_reset_and_refused(verified
     attested = rights_basis_status(bundle, KEYRING, sig)
     with pytest.raises(ReviewRefused) as refused:
         corpus_manifest_for_release(
-            [forged], bundle, attested, "s.jsonl", "0", "r", "2026-09-01", rows=[], keyring=KEYRING
+            [forged],
+            bundle,
+            attested,
+            "s.jsonl",
+            "0",
+            "r",
+            "2026-09-01",
+            rows=[],
+            keyring=KEYRING,
+            release_blockers=[],
         )
     assert any(
         i.startswith("not-releasable:") and "no-verified-ledger-row" in i

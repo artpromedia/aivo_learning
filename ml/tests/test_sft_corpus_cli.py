@@ -2,7 +2,9 @@
 
 Runs the real scripts as subprocesses against a temporary output directory
 and a temporary attestation-signature path, so nothing under the repository
-is modified. Signing keys are test-only environment values.
+is modified. Signing keys are test-only environment values; every ambient
+``AIVO_TRAINING_RECEIPT_KEY_V<N>`` / ``AIVO_EVALUATION_FINGERPRINT_KEY_V<N>``
+is scrubbed from the subprocess environment first.
 """
 
 from __future__ import annotations
@@ -15,14 +17,21 @@ from pathlib import Path
 
 import pytest
 
+from aivo_ml.evals.fingerprints import FingerprintIndex, FingerprintKey
+
 ML_DIR = Path(__file__).resolve().parents[1]
 BUILD = ML_DIR / "scripts" / "build_sft_corpus.py"
 REVIEW = ML_DIR / "scripts" / "review_queue.py"
+HELDOUT = ML_DIR / "tests" / "fixtures" / "eval-assets" / "heldout-documents.jsonl"
+FINGERPRINT_KEY_ENV = "AIVO_EVALUATION_FINGERPRINT_KEY_V1"
+FINGERPRINT_KEY = "test-fingerprint-key-0123456789abcdef0123456789"
 
 
 def run(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:
     merged = {**os.environ, "PYTHONPATH": str(ML_DIR / "src")}
-    merged.pop("AIVO_TRAINING_RECEIPT_KEY_V1", None)
+    for name in list(merged):
+        if name.startswith(("AIVO_TRAINING_RECEIPT_KEY_V", "AIVO_EVALUATION_FINGERPRINT_KEY_V")):
+            merged.pop(name)
     if env:
         merged.update(env)
     return subprocess.run(
@@ -46,6 +55,17 @@ def test_build_writes_an_honest_pending_manifest(built):
     blockers = manifest["releaseBlockers"]
     assert any(b.startswith("rights-basis:awaiting_human_attestation") for b in blockers)
     assert any(b.startswith("unreviewed-items:") for b in blockers)
+    assert "contamination-firewall:BLOCKED_REAL_ENV:no-fingerprint-index" in blockers
+    contamination = manifest["reports"]["contamination"]
+    assert contamination["status"] == "clean" and contamination["ngramStatus"] == "scanned"
+    assert contamination["firewallStatus"] == "BLOCKED_REAL_ENV"
+    assert "--fingerprint-index" in contamination["operatorCommand"]
+    assert contamination["evalItemsSource"]["scope"] == "fixture"
+    assert contamination["evalItemsSource"]["count"] == 12
+    assert not contamination["evalItemsSource"]["path"].startswith("/")
+    assert "firewall=BLOCKED_REAL_ENV" in stdout and "n-gram scanned over fixture" in stdout
+    assert manifest["reports"]["toolVerification"]["status"] == "clean"
+    assert manifest["reports"]["toolVerification"]["recomputed"] >= 40
     assert manifest["counts"]["approved"] == 0 and manifest["counts"]["verified"] >= 1400
     assert manifest["teacherModelPath"]["status"] == "BLOCKED_REAL_ENV"
     assert manifest["teacherModelPath"]["clientConfigured"] is False
@@ -53,6 +73,77 @@ def test_build_writes_an_honest_pending_manifest(built):
     assert not (out / "aivo-pedagogy-sft.release-candidate.jsonl").exists()
     assert (out / "coverage-report.json").exists() and (out / "verification-report.json").exists()
     assert "status=built-pending-review" in stdout
+
+
+def test_build_refuses_a_missing_eval_items_file(tmp_path):
+    out = tmp_path / "no-eval-out"
+    proc = run(
+        str(BUILD),
+        "build",
+        "--out",
+        str(out),
+        "--eval-items",
+        str(tmp_path / "missing.jsonl"),
+        "--signatures",
+        str(out / "sig.jsonl"),
+    )
+    assert proc.returncode == 1 and "REFUSED" in proc.stdout, proc.stdout + proc.stderr
+    assert not (out / "aivo-pedagogy-sft.manifest.json").exists()
+
+
+def _write_keyed_index(path: Path) -> None:
+    rows = [json.loads(line) for line in HELDOUT.read_text().splitlines() if line.strip()]
+    key = FingerprintKey(FINGERPRINT_KEY_ENV, FINGERPRINT_KEY.encode("utf-8"))
+    index = FingerprintIndex.from_items(
+        [(r["id"], r["text"]) for r in rows], source_family="aivo-private-holdouts", key=key
+    )
+    path.write_text(json.dumps(index.to_dict()) + "\n")
+
+
+def test_build_with_a_fingerprint_index_needs_its_key_and_then_reports_the_firewall_as_scanned(
+    tmp_path,
+):
+    """A serialised CC-22 index is keyed: without AIVO_EVALUATION_FINGERPRINT_KEY_V<N>
+    the build refuses (never scans half-keyed); with it the manifest records the
+    firewall pass as scanned and the corresponding blocker is gone. The index
+    here is built from the FIXTURE held-out documents — this proves the
+    operator path, not the real private evaluations."""
+    index_path = tmp_path / "fingerprints.json"
+    _write_keyed_index(index_path)
+    out = tmp_path / "fw-out"
+    sealed = run(
+        str(BUILD),
+        "build",
+        "--out",
+        str(out),
+        "--fingerprint-index",
+        str(index_path),
+        "--signatures",
+        str(out / "sig.jsonl"),
+    )
+    assert sealed.returncode == 1 and "REFUSED" in sealed.stdout, sealed.stdout + sealed.stderr
+    assert "BLOCKED_REAL_ENV" in sealed.stdout
+    assert not (out / "aivo-pedagogy-sft.manifest.json").exists()
+    keyed = run(
+        str(BUILD),
+        "build",
+        "--out",
+        str(out),
+        "--fingerprint-index",
+        str(index_path),
+        "--signatures",
+        str(out / "sig.jsonl"),
+        env={FINGERPRINT_KEY_ENV: FINGERPRINT_KEY},
+    )
+    assert keyed.returncode == 0, keyed.stdout + keyed.stderr
+    manifest = json.loads((out / "aivo-pedagogy-sft.manifest.json").read_text())
+    contamination = manifest["reports"]["contamination"]
+    assert contamination["firewallStatus"] == "scanned" and contamination["status"] == "clean"
+    assert contamination["operatorCommand"] is None
+    assert "12 fingerprint(s)" in contamination["firewallDetail"]
+    assert not any(b.startswith("contamination-") for b in manifest["releaseBlockers"])
+    assert "firewall=scanned" in keyed.stdout
+    assert manifest["status"] == "built-pending-review", "still no attestation / review"
 
 
 def test_build_records_the_teacher_selector_refusal_instead_of_crashing(tmp_path):

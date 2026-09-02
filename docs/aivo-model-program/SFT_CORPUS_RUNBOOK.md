@@ -77,20 +77,42 @@ Pipeline, in order:
    generated only from a bound scenario, carries only the bound code, and the learner
    utterance is the distractor itself (a non-verbal learner "tapped the card showing
    '<distractor>'"). A cell with no bound scenario yields no diagnosis and is a HOLD slice.
-3. **Verification** (`verification.verify_corpus`) — contract + JSON Schema; safe AST
-   arithmetic recomputation of every verifiable scenario answer (no `eval`, no names, no
-   calls but `sqrt`, bounded exponents); pedagogy rules (no answer dumping — quoted task /
+3. **Verification** (`verification.verify_corpus`) — contract + JSON Schema;
+   **independent deterministic tool recomputation** (`tool_verification_issues`: nothing an
+   item says about itself is trusted — the authored scenario is re-identified by re-rendering
+   the prompt templates of the item's tutor / band / skill, the draw is recovered
+   (`recover_draws`: captured ints range-checked, captured picks must be authored values,
+   uncaptured or derived slots recovered by bounded enumeration of the authored space with the
+   scenario's own `derive`, byte-for-byte round trip to the task prompt), the expression is
+   re-evaluated by the safe AST evaluator (no `eval`, no names, no calls but `sqrt`, bounded
+   exponents), and the item must agree on the reference answer, the learner utterance (the
+   authored correct answer when `isCorrect`, an authored distractor otherwise), every value the
+   response states after *gives / evaluates to / equals*, the expression quoted in the
+   response, and the evidence digest re-derived from the recomputed record —
+   `tool_verification_unrecomputable` / `_ambiguous` / `_failed` / `_mismatch:*` /
+   `_digest_mismatch` exclude; a `verified` / `failed` verdict on any other turn is
+   `tool_verification_status_unexpected`); pedagogy rules (no answer dumping — quoted task /
    prior-turn / learner text exempt; verbosity caps; scaffold markers; ≤12-word tutor
    sentences under reduced language load; level-legal actions; every cited standards code
    exists in the catalogue; counterexample behaviour proven per kind; tone denylists);
    PII / secret / learner-identifier scans over every string leaf; MinHash/LSH dedup;
    13-gram contamination against the evaluation items and the CC-22 fingerprint firewall
-   when an index is supplied; **misconception binding** (`misconception_binding_issues`:
-   every code must exist in the item's subject catalogue, and a diagnosis must carry only
-   the code bound to a scenario matching the item's tutor, band, skill and learner
-   utterance — `misconception_unbound` / `misconception_unknown_code` /
+   when an index is supplied — dedup, the n-gram scan and the firewall all read the item's
+   **content surface** (`content_surface`: every string leaf except ids, digests, closed
+   vocabularies and pins — task prompt, prior turns, learner utterance, reference answer,
+   response, tool-call arguments, the rejected contrast text, expected behaviour,
+   accommodation notes, misconception labels; an unknown free-text field is on the surface by
+   default); **misconception binding** (`misconception_binding_issues`: every code must exist
+   in the item's subject catalogue, and a diagnosis must carry only the code bound to the
+   scenario whose prompt template re-renders the item's task prompt AND whose `wrong`
+   distractor, re-rendered over the recovered draw, appears in the learner utterance — never a
+   bare-slot regex — `misconception_unbound` / `misconception_unknown_code` /
    `misconception_missing` exclude). Failing items are **excluded with reasons**; verdicts are
-   stamped on accepted items.
+   stamped on accepted items. The contamination report is honest about scope:
+   `ngramStatus` (`scanned` / `no-evaluation-items`), `firewallStatus` (`scanned` only when a
+   non-empty CC-22 FingerprintIndex was supplied, otherwise **`BLOCKED_REAL_ENV`** with
+   `operatorCommand`), and — from the build script — `evalItemsSource` (`fixture` when the
+   items come from `tests/fixtures`). A missing `--eval-items` file refuses the build.
 4. **Review application** (`review.apply_reviews`) — the reviewer block an item arrives with
    is DISCARDED (reset to pending) and re-stamped only from signed, digest-bound ledger rows.
 5. **Coverage** (`balance.measure_coverage`) — counts per slice against the matrix minimums.
@@ -103,7 +125,11 @@ Pipeline, in order:
    initial-experiment floors; `misconception_correction` counts only diagnoses whose code is
    bound to the learner's distractor.
 6. **Manifest** — `status: release-candidate` only when every blocker is empty; otherwise
-   `built-pending-review` with `releaseBlockers` listed.
+   `built-pending-review` with `releaseBlockers` listed — including
+   `contamination-firewall:BLOCKED_REAL_ENV:no-fingerprint-index` whenever the CC-22 index
+   was not supplied and `contamination-ngram:no-evaluation-items` when no evaluation items
+   were scanned. Those two, the rights basis, `no-approved-items` and safety / privacy
+   findings can never be waived at release (§5).
 
 Outputs (outside Git): `<out>/aivo-pedagogy-sft.verified.jsonl`,
 `aivo-pedagogy-sft.release-candidate.jsonl` (approved items only; absent when none),
@@ -136,6 +162,10 @@ item's content digest. **Approval is per item, never bulk:** `sft-approve` accep
 explicitly named ids, at most `--max-batch` (default 25) per invocation, and has no
 `--all-pending`; rejection may be bulk because refusing everything is the safe direction.
 `--allow-unsigned-dev` writes rows the build **ignores**. Re-run `build` to apply decisions.
+The keyring is always explicit: the scripts pass `keyring_from_env()`; the library
+(`review.record_decision`, `apply_reviews`, `release_candidate_issues`,
+`seeds.rights_basis_status`) never reads `AIVO_TRAINING_RECEIPT_KEY_V<N>` itself — with
+`keyring=None` nothing is signed and every signed row is unverifiable.
 An item is a release candidate only when its safety/privacy verdicts pass AND the ledger
 holds a verified, digest-bound `approved` row whose digest is the item's
 `reviewer.decisionDigest` (`review.release_candidate_issues`) — a reviewer block on its own,
@@ -151,6 +181,20 @@ projects **only** approved items into a `CorpusManifest` + `RightsLedger`
 approval is not backed by a verified ledger row (pending, rejected, pre-stamped, forged
 digest, foreign key, changed bytes, or superseded by a later rejection). The ledger rows and
 keyring are passed explicitly (`rows=`, `keyring=`); with none, nothing is releasable.
+
+**The build manifest's `releaseBlockers` are binding on the projection.** The caller passes
+them (`release_blockers=manifest["releaseBlockers"]`; `None` refuses — "not supplied" is not
+"none"). Every blocker must be clear or waived (`waivers=[{"blocker": <exact string>,
+"reason": …, "waivedBy": "<name, role>"}]`, `review.apply_waivers`): a waiver names one
+exact blocker, needs a non-empty reason and a named person, and is recorded on the corpus
+source notes so the release receipt carries it. Waivable for the initial experiment:
+`coverage:HOLD:…` (partial-coverage release), `unreviewed-items:N` (releasing the approved
+subset while review continues), `rejected-items-excluded:N`. **Never waivable**
+(`NON_WAIVABLE_BLOCKER_PREFIXES`): `rights-basis:*`, `no-approved-items`,
+`verification:safety:*`, `verification:privacy:*`, `contamination-firewall:*`,
+`contamination-ngram:*` — a release without the CC-22 private-evaluation pass is refused
+here before the dataset-release gate ever sees it. The documents handed to that gate are
+the same content surface verification scanned.
 Synthetic origin keeps the corpus barred from production claims
 (`manifest.production_blockers`, invariant 19).
 
@@ -171,23 +215,30 @@ governed client from a runner that holds the credential, then call
 `generate_with_teacher(...)` with `TeacherRequest`s built from template shells; feed the
 result through `verify_corpus` and the review queue exactly like template items.
 
-## 7. Measured state at the mission commit (post-review fix)
+## 7. Measured state at the mission commit (second post-review fix pass)
 
 See `docs/aivo-model-program/evidence/cc-27/` (`coverage-report.json`, `manifest.json`,
 `corpus-summary.json`, `verification.md`). Summary (seed 20260901, seed bank 1.1.0, matrix
-1.1.0): 1,893 generated / 1,878 verified (15 excluded with reasons; byte-identical on rebuild);
-14 tutors × 16 domains × K-12 bands covered where the catalogue and scenario banks serve the
-cell; every interaction type, scaffold kind, functioning level, audience and counterexample
-kind (per tutor) meets its minimum; 237 misconception-diagnosis items, all bound to the
-learner's distractor (105 distinct catalogued codes; 37 non-verbal items grounded in the
-selected card); curricula `us-ccss:2010` and `aivo-platform:seed` (en-US) PASS. Coverage
-slices: **776 PASS, 40 NOT_APPLICABLE** (39 deterministic-verification cells of the ten
+1.1.0, moderation policy version 2): 1,893 generated / **1,874 verified** (19 excluded with
+reasons — 14 duplicates on the whole content surface, 4 verbosity, 1 reduced-language-load;
+byte-identical on rebuild, `verifiedArtifactDigest`
+`sha256:8a0a9f9a8d19decbdc7857aec5a74982791cb7f4910b9436f070e2db0a133c12`); 14 tutors × 16
+domains × K-12 bands covered where the catalogue and scenario banks serve the cell; every
+interaction type, scaffold kind, functioning level, audience and counterexample kind (per tutor)
+meets its minimum; 240 misconception-diagnosis items, all bound to the learner's distractor by
+prompt re-identification + re-rendered `wrong` (105 distinct catalogued codes; 37 non-verbal
+items grounded in the selected card); **44 deterministic-verification items, all 44 recomputed
+clean by the verification stage** (math 32, science 4, coding 4, engineering 4; 22 correct / 22
+incorrect learner answers); curricula `us-ccss:2010` and `aivo-platform:seed` (en-US) PASS.
+Coverage slices: **776 PASS, 40 NOT_APPLICABLE** (39 deterministic-verification cells of the ten
 domains with no verifier; echo/speech K-2 with no catalogue skills), **29 HOLD** — the four
 priority-curriculum slices (`gb-eng-dfe`, `ng-nerdc`, `ae-moe` en/ar: no crosswalked skill ids)
 and 25 authoring gaps (9 deterministic-verification cells in verifiable domains with no
 verifiable scenario: spark k-2/3-5/6-8, pixel k-2/3-5/9-12, forge 3-5/6-8/9-12; 16
 worked-example cells with no scenario whose task and worked result both vary). Overall coverage
 HOLD; rights basis `awaiting_human_attestation`; 0 approved items → manifest
-`built-pending-review`; teacher path BLOCKED_REAL_ENV; contamination scanned against the
-held-out fixture only (full CC-22 firewall pass BLOCKED_REAL_ENV until a registry export is
-supplied via `--fingerprint-index`).
+`built-pending-review` with five blockers (rights basis, 1,874 unreviewed, no approved items,
+coverage HOLD, **`contamination-firewall:BLOCKED_REAL_ENV:no-fingerprint-index`**); teacher path
+BLOCKED_REAL_ENV; contamination: n-gram scanned over the 12 FIXTURE held-out documents only
+(`evalItemsSource.scope = fixture`), the CC-22 firewall pass did NOT run (`firewallStatus:
+BLOCKED_REAL_ENV`, operator command recorded) — a release is refused until it does.

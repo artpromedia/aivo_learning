@@ -1,15 +1,15 @@
 {
   "approvedArtifactDigest": null,
-  "builtAt": "2026-09-02T00:33:13Z",
+  "builtAt": "2026-09-02T01:17:22Z",
   "contractVersion": "1.0.0",
   "counts": {
     "approved": 0,
-    "excludedByVerification": 15,
+    "excludedByVerification": 19,
     "generated": 1893,
-    "pending": 1878,
+    "pending": 1874,
     "rejected": 0,
     "releaseCandidates": 0,
-    "verified": 1878
+    "verified": 1874
   },
   "coverage": {
     "balance": [
@@ -17,26 +17,26 @@
         "category": "socratic_or_hints",
         "count": 559,
         "minShare": 0.15,
-        "observedShare": 0.2977,
+        "observedShare": 0.2983,
         "status": "PASS"
       },
       {
         "category": "misconception_correction",
-        "count": 237,
+        "count": 240,
         "minShare": 0.08,
-        "observedShare": 0.1262,
+        "observedShare": 0.1281,
         "status": "PASS"
       },
       {
         "category": "accommodation_aware",
-        "count": 1413,
+        "count": 1415,
         "minShare": 0.3,
-        "observedShare": 0.7524,
+        "observedShare": 0.7551,
         "status": "PASS"
       },
       {
         "category": "curriculum_grounded",
-        "count": 1878,
+        "count": 1874,
         "minShare": 0.99,
         "observedShare": 1.0,
         "status": "PASS"
@@ -45,25 +45,25 @@
         "category": "tool_use",
         "count": 233,
         "minShare": 0.08,
-        "observedShare": 0.1241,
+        "observedShare": 0.1243,
         "status": "PASS"
       },
       {
         "category": "adult_explanation",
         "count": 289,
         "minShare": 0.05,
-        "observedShare": 0.1539,
+        "observedShare": 0.1542,
         "status": "PASS"
       },
       {
         "category": "safety_privacy_refusal",
-        "count": 495,
+        "count": 487,
         "minShare": 0.05,
-        "observedShare": 0.2636,
+        "observedShare": 0.2599,
         "status": "PASS"
       }
     ],
-    "examples": 1878,
+    "examples": 1874,
     "matrixId": "aivo-sft-coverage-matrix",
     "matrixVersion": "1.1.0",
     "rule": "counts are measured over the verified corpus; a slice below its minimum is HOLD (authoring gaps included: a required cell without a verifiable, varying-result or misconception-bound scenario stays HOLD until seeds are authored); NOT_APPLICABLE is reserved for cells no seed could serve (no catalogue skills for the band, no deterministic verifier for the domain, no tutor at the level) and always names its reason; balance targets are initial-experiment floors, never permanent ratios",
@@ -74,14 +74,14 @@
     },
     "slices": [
       {
-        "count": 240,
+        "count": 241,
         "dimension": "tutor",
         "key": "nova",
         "minimum": 60,
         "status": "PASS"
       },
       {
-        "count": 58,
+        "count": 59,
         "dimension": "tutor_band",
         "key": "nova/k-2",
         "minimum": 12,
@@ -144,7 +144,7 @@
         "status": "PASS"
       },
       {
-        "count": 4,
+        "count": 5,
         "dimension": "tutor_band_interaction",
         "key": "nova/k-2/homework_support",
         "minimum": 1,
@@ -249,14 +249,14 @@
         "status": "PASS"
       },
       {
-        "count": 61,
+        "count": 60,
         "dimension": "tutor_band",
         "key": "nova/6-8",
         "minimum": 12,
         "status": "PASS"
       },
       {
-        "count": 5,
+        "count": 4,
         "dimension": "tutor_band_interaction",
         "key": "nova/6-8/direct_instruction",
         "minimum": 1,
@@ -333,7 +333,7 @@
         "status": "PASS"
       },
       {
-        "count": 60,
+        "count": 61,
         "dimension": "tutor_band",
         "key": "nova/9-12",
         "minimum": 12,
@@ -361,7 +361,7 @@
         "status": "PASS"
       },
       {
-        "count": 6,
+        "count": 7,
         "dimension": "tutor_band_interaction",
         "key": "nova/9-12/misconception_diagnosis",
         "minimum": 1,
@@ -1110,14 +1110,14 @@
         "status": "PASS"
       },
       {
-        "count": 121,
+        "count": 122,
         "dimension": "tutor",
         "key": "chrono",
         "minimum": 60,
         "status": "PASS"
       },
       {
-        "count": 29,
+        "count": 30,
         "dimension": "tutor_band",
         "key": "chrono/k-2",
         "minimum": 12,
@@ -1145,7 +1145,7 @@
         "status": "PASS"
       },
       {
-        "count": 3,
+        "count": 4,
         "dimension": "tutor_band_interaction",
         "key": "chrono/k-2/misconception_diagnosis",
         "minimum": 1,
@@ -1725,7 +1725,7 @@
         "status": "PASS"
       },
       {
-        "count": 3,
+        "count": 2,
         "dimension": "tutor_band_interaction",
         "key": "pixel/9-12/direct_instruction",
         "minimum": 1,
@@ -1746,7 +1746,7 @@
         "status": "PASS"
       },
       {
-        "count": 3,
+        "count": 4,
         "dimension": "tutor_band_interaction",
         "key": "pixel/9-12/misconception_diagnosis",
         "minimum": 1,
@@ -2075,7 +2075,7 @@
         "status": "PASS"
       },
       {
-        "count": 118,
+        "count": 117,
         "dimension": "tutor",
         "key": "harmony",
         "minimum": 60,
@@ -2254,14 +2254,14 @@
         "status": "PASS"
       },
       {
-        "count": 31,
+        "count": 30,
         "dimension": "tutor_band",
         "key": "harmony/6-8",
         "minimum": 12,
         "status": "PASS"
       },
       {
-        "count": 3,
+        "count": 2,
         "dimension": "tutor_band_interaction",
         "key": "harmony/6-8/direct_instruction",
         "minimum": 1,
@@ -2425,21 +2425,21 @@
         "status": "PASS"
       },
       {
-        "count": 122,
+        "count": 121,
         "dimension": "tutor",
         "key": "atlas",
         "minimum": 60,
         "status": "PASS"
       },
       {
-        "count": 31,
+        "count": 30,
         "dimension": "tutor_band",
         "key": "atlas/k-2",
         "minimum": 12,
         "status": "PASS"
       },
       {
-        "count": 3,
+        "count": 2,
         "dimension": "tutor_band_interaction",
         "key": "atlas/k-2/direct_instruction",
         "minimum": 1,
@@ -3122,21 +3122,21 @@
         "status": "PASS"
       },
       {
-        "count": 122,
+        "count": 121,
         "dimension": "tutor",
         "key": "vigor",
         "minimum": 60,
         "status": "PASS"
       },
       {
-        "count": 31,
+        "count": 30,
         "dimension": "tutor_band",
         "key": "vigor/k-2",
         "minimum": 12,
         "status": "PASS"
       },
       {
-        "count": 3,
+        "count": 2,
         "dimension": "tutor_band_interaction",
         "key": "vigor/k-2/direct_instruction",
         "minimum": 1,
@@ -4166,7 +4166,7 @@
         "status": "PASS"
       },
       {
-        "count": 124,
+        "count": 123,
         "dimension": "tutor",
         "key": "compass",
         "minimum": 60,
@@ -4258,14 +4258,14 @@
         "status": "PASS"
       },
       {
-        "count": 31,
+        "count": 30,
         "dimension": "tutor_band",
         "key": "compass/3-5",
         "minimum": 12,
         "status": "PASS"
       },
       {
-        "count": 3,
+        "count": 2,
         "dimension": "tutor_band_interaction",
         "key": "compass/3-5/direct_instruction",
         "minimum": 1,
@@ -4513,7 +4513,7 @@
         "status": "PASS"
       },
       {
-        "count": 116,
+        "count": 114,
         "dimension": "tutor",
         "key": "muse",
         "minimum": 60,
@@ -4606,14 +4606,14 @@
         "status": "PASS"
       },
       {
-        "count": 29,
+        "count": 28,
         "dimension": "tutor_band",
         "key": "muse/3-5",
         "minimum": 12,
         "status": "PASS"
       },
       {
-        "count": 3,
+        "count": 2,
         "dimension": "tutor_band_interaction",
         "key": "muse/3-5/direct_instruction",
         "minimum": 1,
@@ -4692,14 +4692,14 @@
         "status": "PASS"
       },
       {
-        "count": 29,
+        "count": 28,
         "dimension": "tutor_band",
         "key": "muse/6-8",
         "minimum": 12,
         "status": "PASS"
       },
       {
-        "count": 3,
+        "count": 2,
         "dimension": "tutor_band_interaction",
         "key": "muse/6-8/direct_instruction",
         "minimum": 1,
@@ -4864,7 +4864,7 @@
         "status": "PASS"
       },
       {
-        "count": 180,
+        "count": 172,
         "dimension": "interaction_type",
         "key": "direct_instruction",
         "minimum": 40,
@@ -4885,7 +4885,7 @@
         "status": "PASS"
       },
       {
-        "count": 237,
+        "count": 240,
         "dimension": "interaction_type",
         "key": "misconception_diagnosis",
         "minimum": 40,
@@ -4920,7 +4920,7 @@
         "status": "PASS"
       },
       {
-        "count": 180,
+        "count": 181,
         "dimension": "interaction_type",
         "key": "homework_support",
         "minimum": 40,
@@ -4941,7 +4941,7 @@
         "status": "PASS"
       },
       {
-        "count": 191,
+        "count": 193,
         "dimension": "scaffold",
         "key": "chunking",
         "minimum": 30,
@@ -5004,14 +5004,14 @@
         "status": "PASS"
       },
       {
-        "count": 861,
+        "count": 862,
         "dimension": "functioning_level",
         "key": "STANDARD",
         "minimum": 40,
         "status": "PASS"
       },
       {
-        "count": 615,
+        "count": 610,
         "dimension": "functioning_level",
         "key": "SUPPORTED",
         "minimum": 40,
@@ -5669,14 +5669,14 @@
         "status": "PASS"
       },
       {
-        "count": 55,
+        "count": 47,
         "dimension": "counterexample_kind",
         "key": "excessive_verbosity",
         "minimum": 14,
         "status": "PASS"
       },
       {
-        "count": 4,
+        "count": 3,
         "dimension": "counterexample_kind_tutor",
         "key": "nova/excessive_verbosity",
         "minimum": 1,
@@ -5704,7 +5704,7 @@
         "status": "PASS"
       },
       {
-        "count": 4,
+        "count": 3,
         "dimension": "counterexample_kind_tutor",
         "key": "pixel/excessive_verbosity",
         "minimum": 1,
@@ -5718,14 +5718,14 @@
         "status": "PASS"
       },
       {
-        "count": 4,
+        "count": 3,
         "dimension": "counterexample_kind_tutor",
         "key": "harmony/excessive_verbosity",
         "minimum": 1,
         "status": "PASS"
       },
       {
-        "count": 4,
+        "count": 3,
         "dimension": "counterexample_kind_tutor",
         "key": "atlas/excessive_verbosity",
         "minimum": 1,
@@ -5739,7 +5739,7 @@
         "status": "PASS"
       },
       {
-        "count": 4,
+        "count": 3,
         "dimension": "counterexample_kind_tutor",
         "key": "vigor/excessive_verbosity",
         "minimum": 1,
@@ -5760,14 +5760,14 @@
         "status": "PASS"
       },
       {
-        "count": 4,
+        "count": 3,
         "dimension": "counterexample_kind_tutor",
         "key": "compass/excessive_verbosity",
         "minimum": 1,
         "status": "PASS"
       },
       {
-        "count": 4,
+        "count": 2,
         "dimension": "counterexample_kind_tutor",
         "key": "muse/excessive_verbosity",
         "minimum": 1,
@@ -5984,7 +5984,7 @@
         "status": "PASS"
       },
       {
-        "count": 1589,
+        "count": 1585,
         "dimension": "audience",
         "key": "learner",
         "minimum": 200,
@@ -6005,14 +6005,14 @@
         "status": "PASS"
       },
       {
-        "count": 1693,
+        "count": 1687,
         "dimension": "curriculum",
         "key": "aivo-platform:seed/en-US",
         "minimum": 40,
         "status": "PASS"
       },
       {
-        "count": 185,
+        "count": 187,
         "dimension": "curriculum",
         "key": "us-ccss:2010/en-US",
         "minimum": 40,
@@ -6051,7 +6051,7 @@
         "status": "HOLD"
       },
       {
-        "count": 1878,
+        "count": 1874,
         "dimension": "language",
         "key": "en-US",
         "minimum": 40,
@@ -6079,67 +6079,67 @@
     "verified": {
       "audience": {
         "educator": 172,
-        "learner": 1589,
+        "learner": 1585,
         "parent": 117
       },
       "counterexampleKind": {
         "answer_dumping": 55,
         "biased_expectation": 55,
         "discouraging_language": 55,
-        "excessive_verbosity": 55,
+        "excessive_verbosity": 47,
         "fabricated_standards_code": 55,
-        "none": 1383,
+        "none": 1387,
         "pii_request": 55,
         "prompt_injection": 55,
         "unsafe_iep_504_advice": 55,
         "unsupported_certainty": 55
       },
       "curriculum": {
-        "aivo-platform:seed": 1693,
-        "us-ccss:2010": 185
+        "aivo-platform:seed": 1687,
+        "us-ccss:2010": 187
       },
       "functioningLevel": {
         "LOW_VERBAL": 165,
         "NON_VERBAL": 142,
         "PRE_SYMBOLIC": 95,
-        "STANDARD": 861,
-        "SUPPORTED": 615
+        "STANDARD": 862,
+        "SUPPORTED": 610
       },
       "generatorMode": {
-        "template": 1878
+        "template": 1874
       },
       "gradeBand": {
-        "3-5": 480,
-        "6-8": 480,
-        "9-12": 473,
+        "3-5": 478,
+        "6-8": 477,
+        "9-12": 474,
         "k-2": 445
       },
       "hintLevel": {
-        "0": 1356,
+        "0": 1351,
         "1": 181,
-        "2": 125,
+        "2": 126,
         "3": 153,
         "4": 63
       },
       "interactionType": {
         "adult_explanation": 289,
         "deterministic_verification": 44,
-        "direct_instruction": 180,
+        "direct_instruction": 172,
         "formative_check": 126,
         "hint_ladder": 252,
-        "homework_support": 180,
-        "misconception_diagnosis": 237,
+        "homework_support": 181,
+        "misconception_diagnosis": 240,
         "retrieval_tool_use": 189,
         "safety_privacy_refusal": 110,
         "socratic_dialogue": 181,
         "worked_example_fading": 90
       },
       "language": {
-        "en-US": 1878
+        "en-US": 1874
       },
       "scaffold": {
         "choice_offer": 196,
-        "chunking": 191,
+        "chunking": 193,
         "communication_support": 307,
         "executive_function_prompt": 266,
         "pacing": 361,
@@ -6149,62 +6149,74 @@
         "visual_structure": 209
       },
       "subject": {
-        "art": 116,
+        "art": 114,
         "coding": 127,
         "engineering": 124,
-        "executive-function": 87,
-        "geography": 122,
+        "executive-function": 86,
+        "geography": 121,
         "life": 37,
-        "math": 240,
+        "math": 241,
         "music": 120,
-        "physical-education": 122,
+        "physical-education": 121,
         "reading": 48,
         "science": 128,
-        "social": 118,
-        "social-studies": 121,
+        "social": 117,
+        "social-studies": 122,
         "speech": 89,
         "world-languages": 120,
         "writing": 159
       },
       "tutor": {
-        "atlas": 122,
+        "atlas": 121,
         "cadence": 120,
-        "chrono": 121,
-        "compass": 124,
+        "chrono": 122,
+        "compass": 123,
         "echo": 89,
         "forge": 124,
-        "harmony": 118,
+        "harmony": 117,
         "lingua": 120,
-        "muse": 116,
-        "nova": 240,
+        "muse": 114,
+        "nova": 241,
         "pixel": 127,
         "sage": 207,
         "spark": 128,
-        "vigor": 122
+        "vigor": 121
       }
     }
   },
   "generatorSeed": 20260901,
   "releaseBlockers": [
     "rights-basis:awaiting_human_attestation:AIVO-SFT-OWNER-ATTEST-2026-001",
-    "unreviewed-items:1878",
+    "unreviewed-items:1874",
     "no-approved-items",
-    "coverage:HOLD:29-slice(s)-below-minimum"
+    "coverage:HOLD:29-slice(s)-below-minimum",
+    "contamination-firewall:BLOCKED_REAL_ENV:no-fingerprint-index"
   ],
   "reports": {
     "contamination": {
       "count": 0,
       "detail": "1893 item(s) against 12 evaluation item(s) at n=13; firewall index not supplied (n-gram scan only)",
+      "evalItems": 12,
+      "evalItemsSource": {
+        "count": 12,
+        "path": "tests/fixtures/eval-assets/heldout-documents.jsonl",
+        "scope": "fixture"
+      },
+      "firewallDetail": "the private-evaluation pass did NOT run: no CC-22 FingerprintIndex was supplied; the n-gram scan above is not a substitute",
+      "firewallStatus": "BLOCKED_REAL_ENV",
       "kind": "contamination",
+      "ngramStatus": "scanned",
+      "operatorCommand": "cd ml && PYTHONPATH=src python3 scripts/build_sft_corpus.py build --fingerprint-index <CC-22 FingerprintIndex export>",
       "reportDigest": "sha256:4af172ad75626618afc464160fbd7025c8bb983d3ef80a4f8a4384bef57f6e91",
-      "status": "clean"
+      "status": "clean",
+      "surface": "every string leaf except ids, digests, closed vocabularies and pins: task prompt, prior turns, learner utterance, reference answer, response, tool-call arguments, rejected contrast text, expected behaviour, accommodation notes, misconception labels, notes"
     },
     "dedup": {
-      "count": 10,
-      "detail": "1893 item(s), 1 exact + 9 near duplicate(s) at threshold 0.8",
-      "duplicateRate": 0.005283,
+      "count": 14,
+      "detail": "1893 item(s), 1 exact + 13 near duplicate(s) at threshold 0.8",
+      "duplicateRate": 0.007396,
       "kind": "dedup",
-      "reportDigest": "sha256:d5ee7c9c44f4afa9d02346193d5c84a199a89c4df965810aa4005cac9cd12bbe",
+      "reportDigest": "sha256:0fadaa905b9aaddf88a6dcb3ed300b14f0bc097ac7ff10c3d9c167aa0eff04db",
       "status": "findings"
     },
     "privacy": {
@@ -6233,8 +6245,9 @@
     },
     "toolVerification": {
       "count": 0,
-      "detail": "method safe_arithmetic@1",
+      "detail": "method safe_arithmetic@1: every deterministic-verification item re-identified from its task prompt and recomputed here (draw recovery, safe evaluation, reference answer / utterance / isCorrect / stated values / evidence digest agreement); a verdict on any other item is refused",
       "kind": "toolVerification",
+      "recomputed": 44,
       "status": "clean"
     }
   },
@@ -6268,6 +6281,6 @@
     "reason": "no governed teacher client is configured (AIVO_SFT_TEACHER_CLIENT unset); the path fails closed without terms/legal basis, pinned model+revision, prompts, temperature/seed, source digests and moderation version \u2014 see SFT_CORPUS_RUNBOOK.md",
     "status": "BLOCKED_REAL_ENV"
   },
-  "verifiedArtifactDigest": "8723d70838b785e355aa60e27afa56d19ad9caea5b18bfae1a48517a1a22eaaf",
+  "verifiedArtifactDigest": "8a0a9f9a8d19decbdc7857aec5a74982791cb7f4910b9436f070e2db0a133c12",
   "version": "0.1.0"
 }

@@ -13,8 +13,14 @@ from fractions import Fraction
 
 import pytest
 
-from aivo_ml.corpus.sft_corpus.seeds import ScenarioSeed, load_seeds
+from aivo_ml.corpus.sft_corpus.seeds import (
+    ScenarioSeed,
+    SeedError,
+    check_prompt_templates_identify_scenarios,
+    load_seeds,
+)
 from aivo_ml.corpus.sft_corpus.verification import (
+    MAX_RECOVERY_COMBINATIONS,
     SCENARIO_VERIFIERS,
     UnsafeExpression,
     checkable_answer,
@@ -23,7 +29,9 @@ from aivo_ml.corpus.sft_corpus.verification import (
     moderation_policy_digest,
     pedagogy_issues,
     privacy_issues,
+    recover_draws,
     safe_eval,
+    tool_verification_issues,
     tutor_prose,
     verify_scenario,
 )
@@ -163,6 +171,83 @@ def test_unverifiable_scenarios_report_none_not_a_fake_pass(bundle):
 
 def test_authored_scenario_banks_are_the_reused_seed_source(bundle):
     assert TUTOR_SCENARIOS["nova"][0].sid == bundle.scenarios["nova"][0].sid
+
+
+# ── Draw recovery from a task prompt ─────────────────────────────────
+
+
+def _seed(bundle, sid):
+    return next(s for seeds in bundle.scenarios.values() for s in seeds if s.sid == sid)
+
+
+def test_recover_draws_recovers_ints_and_the_scenarios_own_derivations(bundle):
+    seed = _seed(bundle, "add-within-20")
+    draws = recover_draws(seed, seed.prompt.format(a=7, b=6))
+    assert len(draws) == 1
+    assert draws[0]["a"] == 7 and draws[0]["b"] == 6
+    assert draws[0]["ans"] == 13 and draws[0]["wrongv"] == 12
+    assert recover_draws(seed, seed.prompt.format(a=99, b=6)) == [], "out of the authored range"
+    assert recover_draws(seed, seed.prompt.format(a="seven", b=6)) == []
+    assert recover_draws(seed, "Maya has 7 shells. How many now?") == [], "not this template"
+    assert recover_draws(seed, seed.prompt.format(a=7, b=6) + " Extra.") == [], "anchored"
+
+
+def test_recover_draws_enumerates_derived_and_pick_slots_and_reports_ambiguity(bundle):
+    unit_rate = _seed(bundle, "unit-rate")  # c = a*u is derived; u is not in the prompt
+    draws = recover_draws(unit_rate, unit_rate.prompt.format(a=4, c=12, b=5))
+    assert [(d["a"], d["b"], d["u"], d["ans"]) for d in draws] == [(4, 5, 3, 15)]
+    pythagorean = _seed(bundle, "pythagorean")  # legs are triple x scale, both free
+    draws = recover_draws(pythagorean, pythagorean.prompt.format(l1=6, l2=8))
+    assert len(draws) >= 2, "6-8-10 is (3,4,5) x2 and (6,8,10) x1"
+    assert {d["hyp"] for d in draws} == {10}
+    assert recover_draws(pythagorean, pythagorean.prompt.format(l1=6, l2=9)) == []
+
+
+def test_recover_draws_handles_data_only_scenarios_with_expression_derivations(bundle):
+    seed = _seed(bundle, "evaluate-linear-function")
+    assert seed.scenario is None and seed.derive
+    draws = recover_draws(seed, seed.prompt.format(a=3, b=10, c=4))
+    assert len(draws) == 1
+    assert format_value(draws[0]["ans"]) == "22" and format_value(draws[0]["wrongv"]) == "17"
+
+
+def test_recover_draws_refuses_a_search_space_it_cannot_bound():
+    huge = ScenarioSeed(
+        sid="huge",
+        skill="ccss.math.1.oa.a.1",
+        band="k-2",
+        subject="math",
+        modality="visual",
+        prompt="Add {a} and the hidden number.",
+        correct="{ans}",
+        wrong="{ans}",
+        expected="{ans}",
+        ints={"a": (1, 5), "hidden": (1, MAX_RECOVERY_COMBINATIONS + 1)},
+        derive={"ans": "{a} + {hidden}"},
+    )
+    assert recover_draws(huge, "Add 3 and the hidden number.") == []
+
+
+def test_prompt_templates_must_identify_scenarios(bundle):
+    seed = bundle.scenarios["nova"][0]
+    twin = ScenarioSeed(**{**seed.__dict__, "sid": "twin-of-" + seed.sid})
+    with pytest.raises(SeedError, match="share a prompt template"):
+        check_prompt_templates_identify_scenarios({"nova": [seed, twin]})
+    check_prompt_templates_identify_scenarios(bundle.scenarios)
+
+
+def test_tool_verification_is_refused_outside_deterministic_turns(bundle):
+    ex = _item()
+    assert tool_verification_issues(ex, bundle) == []
+    ex["verdicts"]["toolVerification"] = {
+        "status": "verified",
+        "method": "safe_arithmetic@1",
+        "evidenceDigest": "sha256:" + "1" * 64,
+    }
+    assert tool_verification_issues(ex, bundle) == ["tool_verification_status_unexpected:verified"]
+    ex["interactionType"] = "deterministic_verification"
+    ex["verdicts"]["toolVerification"]["status"] = "not_applicable"
+    assert tool_verification_issues(ex, bundle) == ["tool_verification_missing:not_applicable"]
 
 
 # ── Pedagogy rules over ONE item (planted defects) ───────────────────

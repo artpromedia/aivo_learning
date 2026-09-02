@@ -72,7 +72,7 @@ from aivo_ml.corpus.sft_corpus.teacher_provenance import (  # noqa: E402
     teacher_client_from_env,
 )
 from aivo_ml.corpus.sft_corpus.verification import verifier_sids, verify_corpus  # noqa: E402
-from aivo_ml.evals.fingerprints import FingerprintIndex  # noqa: E402
+from aivo_ml.evals.fingerprints import FingerprintIndex, FingerprintKeyRequired  # noqa: E402
 from aivo_ml.receipts import keyring_from_env  # noqa: E402
 
 DEFAULT_OUT = ML_DIR / "build" / "sft-corpus"
@@ -129,16 +129,23 @@ def cmd_build(args: argparse.Namespace) -> int:
     except FileNotFoundError as exc:
         print(f"REFUSED: {exc}; an absent evaluation-items file is not an empty scan")
         return 1
+    index = None
+    if args.fingerprint_index:
+        # A serialised CC-22 index is keyed; its key comes ONLY from the
+        # operator's environment (AIVO_EVALUATION_FINGERPRINT_KEY_V<N>). Without
+        # it the index is sealed and the build refuses rather than scan half-keyed.
+        try:
+            index = FingerprintIndex.from_dict(
+                json.loads(Path(args.fingerprint_index).read_text(encoding="utf-8"))
+            ).resolve_key()
+        except (ValueError, FingerprintKeyRequired) as exc:
+            print(f"REFUSED: fingerprint index unusable ({exc}); BLOCKED_REAL_ENV")
+            return 1
     bundle = load_seeds()
     schema = load_example_schema()
     keyring = keyring_from_env()
 
     examples = generate_corpus(bundle, seed=args.seed)
-    index = None
-    if args.fingerprint_index:
-        index = FingerprintIndex.from_dict(
-            json.loads(Path(args.fingerprint_index).read_text(encoding="utf-8"))
-        )
     result = verify_corpus(examples, bundle, eval_items, schema, evaluation_index=index)
     result.reports["contamination"]["evalItemsSource"] = _eval_items_record(
         eval_path, len(eval_items)

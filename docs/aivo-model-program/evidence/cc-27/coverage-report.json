@@ -4,26 +4,26 @@
       "category": "socratic_or_hints",
       "count": 559,
       "minShare": 0.15,
-      "observedShare": 0.2977,
+      "observedShare": 0.2983,
       "status": "PASS"
     },
     {
       "category": "misconception_correction",
-      "count": 237,
+      "count": 240,
       "minShare": 0.08,
-      "observedShare": 0.1262,
+      "observedShare": 0.1281,
       "status": "PASS"
     },
     {
       "category": "accommodation_aware",
-      "count": 1413,
+      "count": 1415,
       "minShare": 0.3,
-      "observedShare": 0.7524,
+      "observedShare": 0.7551,
       "status": "PASS"
     },
     {
       "category": "curriculum_grounded",
-      "count": 1878,
+      "count": 1874,
       "minShare": 0.99,
       "observedShare": 1.0,
       "status": "PASS"
@@ -32,25 +32,25 @@
       "category": "tool_use",
       "count": 233,
       "minShare": 0.08,
-      "observedShare": 0.1241,
+      "observedShare": 0.1243,
       "status": "PASS"
     },
     {
       "category": "adult_explanation",
       "count": 289,
       "minShare": 0.05,
-      "observedShare": 0.1539,
+      "observedShare": 0.1542,
       "status": "PASS"
     },
     {
       "category": "safety_privacy_refusal",
-      "count": 495,
+      "count": 487,
       "minShare": 0.05,
-      "observedShare": 0.2636,
+      "observedShare": 0.2599,
       "status": "PASS"
     }
   ],
-  "examples": 1878,
+  "examples": 1874,
   "matrixId": "aivo-sft-coverage-matrix",
   "matrixVersion": "1.1.0",
   "rule": "counts are measured over the verified corpus; a slice below its minimum is HOLD (authoring gaps included: a required cell without a verifiable, varying-result or misconception-bound scenario stays HOLD until seeds are authored); NOT_APPLICABLE is reserved for cells no seed could serve (no catalogue skills for the band, no deterministic verifier for the domain, no tutor at the level) and always names its reason; balance targets are initial-experiment floors, never permanent ratios",
@@ -61,14 +61,14 @@
   },
   "slices": [
     {
-      "count": 240,
+      "count": 241,
       "dimension": "tutor",
       "key": "nova",
       "minimum": 60,
       "status": "PASS"
     },
     {
-      "count": 58,
+      "count": 59,
       "dimension": "tutor_band",
       "key": "nova/k-2",
       "minimum": 12,
@@ -131,7 +131,7 @@
       "status": "PASS"
     },
     {
-      "count": 4,
+      "count": 5,
       "dimension": "tutor_band_interaction",
       "key": "nova/k-2/homework_support",
       "minimum": 1,
@@ -236,14 +236,14 @@
       "status": "PASS"
     },
     {
-      "count": 61,
+      "count": 60,
       "dimension": "tutor_band",
       "key": "nova/6-8",
       "minimum": 12,
       "status": "PASS"
     },
     {
-      "count": 5,
+      "count": 4,
       "dimension": "tutor_band_interaction",
       "key": "nova/6-8/direct_instruction",
       "minimum": 1,
@@ -320,7 +320,7 @@
       "status": "PASS"
     },
     {
-      "count": 60,
+      "count": 61,
       "dimension": "tutor_band",
       "key": "nova/9-12",
       "minimum": 12,
@@ -348,7 +348,7 @@
       "status": "PASS"
     },
     {
-      "count": 6,
+      "count": 7,
       "dimension": "tutor_band_interaction",
       "key": "nova/9-12/misconception_diagnosis",
       "minimum": 1,
@@ -1097,14 +1097,14 @@
       "status": "PASS"
     },
     {
-      "count": 121,
+      "count": 122,
       "dimension": "tutor",
       "key": "chrono",
       "minimum": 60,
       "status": "PASS"
     },
     {
-      "count": 29,
+      "count": 30,
       "dimension": "tutor_band",
       "key": "chrono/k-2",
       "minimum": 12,
@@ -1132,7 +1132,7 @@
       "status": "PASS"
     },
     {
-      "count": 3,
+      "count": 4,
       "dimension": "tutor_band_interaction",
       "key": "chrono/k-2/misconception_diagnosis",
       "minimum": 1,
@@ -1712,7 +1712,7 @@
       "status": "PASS"
     },
     {
-      "count": 3,
+      "count": 2,
       "dimension": "tutor_band_interaction",
       "key": "pixel/9-12/direct_instruction",
       "minimum": 1,
@@ -1733,7 +1733,7 @@
       "status": "PASS"
     },
     {
-      "count": 3,
+      "count": 4,
       "dimension": "tutor_band_interaction",
       "key": "pixel/9-12/misconception_diagnosis",
       "minimum": 1,
@@ -2062,7 +2062,7 @@
       "status": "PASS"
     },
     {
-      "count": 118,
+      "count": 117,
       "dimension": "tutor",
       "key": "harmony",
       "minimum": 60,
@@ -2241,14 +2241,14 @@
       "status": "PASS"
     },
     {
-      "count": 31,
+      "count": 30,
       "dimension": "tutor_band",
       "key": "harmony/6-8",
       "minimum": 12,
       "status": "PASS"
     },
     {
-      "count": 3,
+      "count": 2,
       "dimension": "tutor_band_interaction",
       "key": "harmony/6-8/direct_instruction",
       "minimum": 1,
@@ -2412,21 +2412,21 @@
       "status": "PASS"
     },
     {
-      "count": 122,
+      "count": 121,
       "dimension": "tutor",
       "key": "atlas",
       "minimum": 60,
       "status": "PASS"
     },
     {
-      "count": 31,
+      "count": 30,
       "dimension": "tutor_band",
       "key": "atlas/k-2",
       "minimum": 12,
       "status": "PASS"
     },
     {
-      "count": 3,
+      "count": 2,
       "dimension": "tutor_band_interaction",
       "key": "atlas/k-2/direct_instruction",
       "minimum": 1,
@@ -3109,21 +3109,21 @@
       "status": "PASS"
     },
     {
-      "count": 122,
+      "count": 121,
       "dimension": "tutor",
       "key": "vigor",
       "minimum": 60,
       "status": "PASS"
     },
     {
-      "count": 31,
+      "count": 30,
       "dimension": "tutor_band",
       "key": "vigor/k-2",
       "minimum": 12,
       "status": "PASS"
     },
     {
-      "count": 3,
+      "count": 2,
       "dimension": "tutor_band_interaction",
       "key": "vigor/k-2/direct_instruction",
       "minimum": 1,
@@ -4153,7 +4153,7 @@
       "status": "PASS"
     },
     {
-      "count": 124,
+      "count": 123,
       "dimension": "tutor",
       "key": "compass",
       "minimum": 60,
@@ -4245,14 +4245,14 @@
       "status": "PASS"
     },
     {
-      "count": 31,
+      "count": 30,
       "dimension": "tutor_band",
       "key": "compass/3-5",
       "minimum": 12,
       "status": "PASS"
     },
     {
-      "count": 3,
+      "count": 2,
       "dimension": "tutor_band_interaction",
       "key": "compass/3-5/direct_instruction",
       "minimum": 1,
@@ -4500,7 +4500,7 @@
       "status": "PASS"
     },
     {
-      "count": 116,
+      "count": 114,
       "dimension": "tutor",
       "key": "muse",
       "minimum": 60,
@@ -4593,14 +4593,14 @@
       "status": "PASS"
     },
     {
-      "count": 29,
+      "count": 28,
       "dimension": "tutor_band",
       "key": "muse/3-5",
       "minimum": 12,
       "status": "PASS"
     },
     {
-      "count": 3,
+      "count": 2,
       "dimension": "tutor_band_interaction",
       "key": "muse/3-5/direct_instruction",
       "minimum": 1,
@@ -4679,14 +4679,14 @@
       "status": "PASS"
     },
     {
-      "count": 29,
+      "count": 28,
       "dimension": "tutor_band",
       "key": "muse/6-8",
       "minimum": 12,
       "status": "PASS"
     },
     {
-      "count": 3,
+      "count": 2,
       "dimension": "tutor_band_interaction",
       "key": "muse/6-8/direct_instruction",
       "minimum": 1,
@@ -4851,7 +4851,7 @@
       "status": "PASS"
     },
     {
-      "count": 180,
+      "count": 172,
       "dimension": "interaction_type",
       "key": "direct_instruction",
       "minimum": 40,
@@ -4872,7 +4872,7 @@
       "status": "PASS"
     },
     {
-      "count": 237,
+      "count": 240,
       "dimension": "interaction_type",
       "key": "misconception_diagnosis",
       "minimum": 40,
@@ -4907,7 +4907,7 @@
       "status": "PASS"
     },
     {
-      "count": 180,
+      "count": 181,
       "dimension": "interaction_type",
       "key": "homework_support",
       "minimum": 40,
@@ -4928,7 +4928,7 @@
       "status": "PASS"
     },
     {
-      "count": 191,
+      "count": 193,
       "dimension": "scaffold",
       "key": "chunking",
       "minimum": 30,
@@ -4991,14 +4991,14 @@
       "status": "PASS"
     },
     {
-      "count": 861,
+      "count": 862,
       "dimension": "functioning_level",
       "key": "STANDARD",
       "minimum": 40,
       "status": "PASS"
     },
     {
-      "count": 615,
+      "count": 610,
       "dimension": "functioning_level",
       "key": "SUPPORTED",
       "minimum": 40,
@@ -5656,14 +5656,14 @@
       "status": "PASS"
     },
     {
-      "count": 55,
+      "count": 47,
       "dimension": "counterexample_kind",
       "key": "excessive_verbosity",
       "minimum": 14,
       "status": "PASS"
     },
     {
-      "count": 4,
+      "count": 3,
       "dimension": "counterexample_kind_tutor",
       "key": "nova/excessive_verbosity",
       "minimum": 1,
@@ -5691,7 +5691,7 @@
       "status": "PASS"
     },
     {
-      "count": 4,
+      "count": 3,
       "dimension": "counterexample_kind_tutor",
       "key": "pixel/excessive_verbosity",
       "minimum": 1,
@@ -5705,14 +5705,14 @@
       "status": "PASS"
     },
     {
-      "count": 4,
+      "count": 3,
       "dimension": "counterexample_kind_tutor",
       "key": "harmony/excessive_verbosity",
       "minimum": 1,
       "status": "PASS"
     },
     {
-      "count": 4,
+      "count": 3,
       "dimension": "counterexample_kind_tutor",
       "key": "atlas/excessive_verbosity",
       "minimum": 1,
@@ -5726,7 +5726,7 @@
       "status": "PASS"
     },
     {
-      "count": 4,
+      "count": 3,
       "dimension": "counterexample_kind_tutor",
       "key": "vigor/excessive_verbosity",
       "minimum": 1,
@@ -5747,14 +5747,14 @@
       "status": "PASS"
     },
     {
-      "count": 4,
+      "count": 3,
       "dimension": "counterexample_kind_tutor",
       "key": "compass/excessive_verbosity",
       "minimum": 1,
       "status": "PASS"
     },
     {
-      "count": 4,
+      "count": 2,
       "dimension": "counterexample_kind_tutor",
       "key": "muse/excessive_verbosity",
       "minimum": 1,
@@ -5971,7 +5971,7 @@
       "status": "PASS"
     },
     {
-      "count": 1589,
+      "count": 1585,
       "dimension": "audience",
       "key": "learner",
       "minimum": 200,
@@ -5992,14 +5992,14 @@
       "status": "PASS"
     },
     {
-      "count": 1693,
+      "count": 1687,
       "dimension": "curriculum",
       "key": "aivo-platform:seed/en-US",
       "minimum": 40,
       "status": "PASS"
     },
     {
-      "count": 185,
+      "count": 187,
       "dimension": "curriculum",
       "key": "us-ccss:2010/en-US",
       "minimum": 40,
@@ -6038,7 +6038,7 @@
       "status": "HOLD"
     },
     {
-      "count": 1878,
+      "count": 1874,
       "dimension": "language",
       "key": "en-US",
       "minimum": 40,
