@@ -227,6 +227,12 @@ test.describe("store actions (App Store / Google Play)", () => {
     await page.goto("/");
     await dismissConsent(page);
     await page.getByRole("button", { name: /menu/i }).first().click();
+    // The panel must span the viewport: the sticky header's backdrop-filter used to
+    // become the containing block for the fixed drawer, clipping it to header height.
+    const panel = page.locator("#marketing-drawer");
+    await expect(panel).toBeVisible();
+    const panelBox = await panel.boundingBox();
+    expect(panelBox?.height ?? 0).toBeGreaterThanOrEqual(844 - 1);
     const group = page.getByTestId("drawer-app-links");
     if (CONFIGURED.length === 0) {
       await expect(group).toHaveCount(0);

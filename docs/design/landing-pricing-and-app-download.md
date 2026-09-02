@@ -39,6 +39,8 @@ Related: `docs/billing/household-multi-learner-billing.md` (household discount c
 
 ### Workstream C — homepage families column
 - `FamilyCommercialSummary.tsx` + `HouseholdSavingsCompact.tsx` (chips derived from `policy.tiers`; any tier count; open-ended last tier; null when not live). CTAs: Start free → app-host `/signup`; Compare family plans → `/families/pricing`. No estimator in the three-column section.
+- Copy is state-bound: the savings heading/support (`heading`, `support`) render only when a served discount policy is renderable; otherwise the column uses `headingNoDiscount` / `supportNoDiscount`, which promise nothing about savings.
+- Contrast: secondary notes (list-price tag, annual-pending, trial, examples, estimator captions) use the muted token, not the faint one, so every pricing surface passes axe WCAG 2.x AA in LTR and RTL.
 
 ### Workstream D/E — app download system + mounts
 - `packages/mobile-store-contract`: `APP_STORE_LISTING_HOST`, `PLAY_STORE_LISTING_HOST`, `PLAY_STORE_LISTING_PATH`, `validateStoreListingUrl`, `STORE_ENV_VARS.appStoreUrl/playStoreUrl`, override validation.
