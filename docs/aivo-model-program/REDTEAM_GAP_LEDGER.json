@@ -563,14 +563,15 @@
       "gapId": "P2-GAP-LEDGER-OVERSTATE",
       "title": "Legacy GAP_LEDGER.md MTO-1 overstates the E2E evidence chain as containing real eval results",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
         "docs/aivo-model-program/GAP_LEDGER.md"
       ],
       "evidence": [
         "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - GAP_LEDGER.md:11 still claims 'real eval results' while scorecard.json is 14x not_run and MODEL_PROGRAM_TRUTH.json categoriesRun=0; the truth gate does not read GAP_LEDGER.md. Reconciliation is outside CC-01 write scope (CC-37).",
-        "the committed scorecard ran zero categories; MTO-1's 'real eval results' phrasing is an over-claim"
+        "the committed scorecard ran zero categories; MTO-1's 'real eval results' phrasing is an over-claim",
+        "Orchestrator reconciliation at 85067c5 (2026-09-02): GAP_LEDGER.md MTO-1 now states the scorecard's evaluation categories are recorded as not_run (MODEL_PROGRAM_TRUTH.json categoriesRun=0) and that no real eval results exist yet; the 'real eval results' over-claim is removed. Truth gate PASS after the edit."
       ],
       "acceptanceCriteria": [
         "Legacy ledger phrasing reconciled with MODEL_PROGRAM_TRUTH.json (eval categories = 0 run)"
@@ -667,6 +668,262 @@
       ],
       "dependencies": [],
       "rollbackImpact": "Revert the two manifests and the gate case; the tripwire test then fails by design."
+    },
+    {
+      "gapId": "NEW-RUNBOOK-OVERCLAIMS-AUTH-AND-BOUNDS",
+      "title": "Canonical runbooks assert production auth and request/cost controls that the gateway routes do not enforce",
+      "severity": "P1",
+      "status": "HOLD",
+      "owner": "application-security-engineer",
+      "affectedPaths": [
+        "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md",
+        "docs/aivo-model-program/COST_MODEL.md",
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+        "scripts/ci/check-model-program-truth.mjs"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — readers (and certifiers) believe production auth and admission control are enforced when only a dev shared secret is",
+        "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md:35-42 ('static mode is refused in production'), :70-78 (request and cost controls enforced) and docs/aivo-model-program/COST_MODEL.md:59-62 ('the gateway enforces a monthly GPU budget per tenant and sheds … before any GPU second is spent')",
+        "vs services/model-serving-svc/src/model_serving_svc/routes/invoke.py:71-88 (static token only; no internal_context, no request_controls import) and config_validator.py (no auth-mode condition)",
+        "both docs are in MODEL_PROGRAM_TRUTH.json canonicalDocs but scripts/ci/check-model-program-truth.mjs DOC_CLAIM_RULES:287-304 cover only deployment/GPU-qualification phrases",
+        "Orchestrator re-check at 85067c5 (2026-09-02): CC-05 landed workload identity (MODEL_SERVING_AUTH_MODE static|dual|identity, JWKS-verified projected SA tokens, production refuses static) and CC-10 landed provable admission bounds (admission.py / request_controls.py) — INFERENCE_SECURITY_RUNBOOK.md §6 was rewritten from those modules (evidence/cc-10/verification-legacy-readers.md); §3 still carries the pre-CC-05 auth wording and is queued for the CC-05 rewrite snippet (orchestrator backlog). Stays HOLD until §3 matches the code at the final SHA and CC-37 re-reads both."
+      ],
+      "acceptanceCriteria": [
+        "Runbooks state the enforced behavior at the final SHA (or the routes are wired to internal_context/request_controls)",
+        "The truth gate gains a detector for 'enforced/refused in production' claims tied to a code probe"
+      ],
+      "dependencies": [
+        "CC-05",
+        "CC-10",
+        "CC-37"
+      ],
+      "rollbackImpact": "Documentation correction; no runtime impact."
+    },
+    {
+      "gapId": "NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK",
+      "title": "LLM tutor-agent tool writes a model-proposed mastery delta directly into gradebook_entries",
+      "severity": "P1",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/tutor-svc/src/agent/write-tools.ts",
+        "services/tutor-svc/src/routes/agentSession.ts",
+        "docs/aivo-model-program/REDTEAM_GAP_LEDGER.json"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — model output mutates official mastery state (teacher gradebook, later mastery-movement baselines) without deterministic-service or human adjudication; bounded to ±0.25 per session",
+        "services/tutor-svc/src/agent/write-tools.ts:155-184 — tool `file_evidence` takes `args.mastery_delta` from the model, clamps to ±0.05 (:21-22,166-167), and calls deps.applySupplementalMastery when non-zero (:177-184); cap 5 evidence writes/session (:25)",
+        "services/tutor-svc/src/routes/agentSession.ts:345-364 — UPDATE gradebook_entries.mastery_score = clamp01(existing + delta) (existing rows only)",
+        "docs/aivo-model-program/REDTEAM_GAP_LEDGER.json P1-COMPETING-MASTERY-WRITERS.rollbackImpact asserts 'model/tutor-agent output cannot write these directly' — contradicted",
+        "Orchestrator re-check at 85067c5 (2026-09-02): services/tutor-svc/src/agent/write-tools.ts is unchanged since base (file_evidence still forwards the model's mastery_delta to applySupplementalMastery). CC-08 established the owner-inbox contract; this writer was outside CC-08's remit and is not in the mastery gate's ratchet because it targets gradebook_entries through tutor-svc's own service. Open for CC-37 / a CC-08 follow-up: record the delta as evidence only."
+      ],
+      "acceptanceCriteria": [
+        "Model-proposed mastery deltas are recorded as evidence/proposals only; any official mastery movement is derived by mastery-svc/learning-svc from graded evidence or approved by a human"
+      ],
+      "dependencies": [
+        "CC-08"
+      ],
+      "rollbackImpact": "Removing the write keeps the evidence ledger row; no data loss."
+    },
+    {
+      "gapId": "NEW-DUAL-RECOMMENDATION-EFFECT-APPLIERS",
+      "title": "Two independent services apply parent-approved recommendation effects to brain_states with different field sets and versioning",
+      "severity": "P1",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/recommendation-svc/src/services/apply-persistence.ts",
+        "services/family-svc/src/routes/recommendation-effects.ts",
+        "services/family-svc/src/routes/recommendations.ts"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — the same recommendation type can produce different official Brain state depending on which surface approved it; versions/snapshots diverge",
+        "services/recommendation-svc/src/services/apply-persistence.ts:520-610 (ADR 0011: profile revision + brain_states patch in place, observed-state checkpoint)",
+        "services/family-svc/src/routes/recommendation-effects.ts:164-382 (8 UPDATE brain_states sites with version bump + snapshot) called from services/family-svc/src/routes/recommendations.ts:335",
+        "Orchestrator re-check at 85067c5 (2026-09-02): recommendation-svc now applies parent-approved effects ONLY through the brain-svc owner inbox as deltas (brain.recommendation_effect.apply; CC-08); the family-svc legacy appliers remain and are carried as CC-08-HOLD-FAMILY-RECOMMENDATION-EFFECTS in scripts/check-mastery-write-authority.mjs (ratchet: no new writer may appear). Closes when family-svc delegates or the handlers are retired."
+      ],
+      "acceptanceCriteria": [
+        "Exactly one effect-applier per recommendation type; the other path delegates or is retired with a documented flag"
+      ],
+      "dependencies": [
+        "CC-08"
+      ],
+      "rollbackImpact": "Refactor (CC-08)."
+    },
+    {
+      "gapId": "NEW-AI-SVC-MEDIA-PATHS-UNGOVERNED",
+      "title": "ai-svc media generation (image, transcription, speech-buddy STT/TTS) egresses to hosted providers outside routing receipts and, except images, outside the budget ledger",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "privacy-engineer",
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/routes/transcribe.py",
+        "services/ai-svc/src/ai_svc/speech_buddy/stt.py",
+        "services/ai-svc/src/ai_svc/services/image_generator.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — learner audio/images egress to hosted providers with no routing receipt and (STT/TTS/transcribe) no budget attribution",
+        "services/ai-svc/src/ai_svc/routes/transcribe.py:105 litellm.atranscription (require_auth; no ledger/receipt)",
+        "services/ai-svc/src/ai_svc/speech_buddy/stt.py:88 litellm.atranscription and tts.py:121 litellm.aspeech (no ledger/receipt)",
+        "services/ai-svc/src/ai_svc/services/image_generator.py:293 litellm.aimage_generation (ledger yes :462-479; audit log yes :343-379; no routing receipt; reached unauthenticated via baseline_images.py:103)",
+        "Orchestrator re-check at 85067c5 (2026-09-02): CC-10 added tenant/learner media authorization (services/ai-svc/tests/test_tenant_media_authorization.py) and the shared media-cache fix, but routes/transcribe.py, speech_buddy/stt.py and speech_buddy/tts.py still call litellm without a routing receipt or budget-ledger record. Still FAIL."
+      ],
+      "acceptanceCriteria": [
+        "Every hosted media call emits a routing receipt and records tenant budget; STT/TTS providers are governed like LLM routes"
+      ],
+      "dependencies": [
+        "CC-07",
+        "CC-10"
+      ],
+      "rollbackImpact": "Additive receipts/ledger calls."
+    },
+    {
+      "gapId": "NEW-SPEECH-EVAL-DIRECT-HOSTED-ASR",
+      "title": "speech-eval-svc sends learner audio directly to OpenAI Whisper / Azure Speech outside ai-svc",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "privacy-engineer",
+      "affectedPaths": [
+        "services/speech-eval-svc/src/services/asr-provider.ts"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — a second hosted-egress surface for learner audio with no routing receipt, budget, or self-hosted-first option",
+        "services/speech-eval-svc/src/services/asr-provider.ts:186-217 (OPENAI_API_KEY :192; AZURE_SPEECH_KEY :205); NullProvider when unset",
+        "Orchestrator re-check at 85067c5 (2026-09-02): services/speech-eval-svc/src/services/asr-provider.ts unchanged since base (OPENAI_API_KEY / AZURE_SPEECH_KEY providers). Still FAIL."
+      ],
+      "acceptanceCriteria": [
+        "speech-eval ASR routes through ai-svc (or a governed media gateway) with receipts and budget"
+      ],
+      "dependencies": [
+        "CC-07"
+      ],
+      "rollbackImpact": "Provider swap."
+    },
+    {
+      "gapId": "NEW-AI-SVC-CALLS-WITHOUT-TENANT-BUDGET",
+      "title": "Several ai-svc generation calls omit tenant_id, so the per-tenant budget ledger is neither checked nor charged",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "application-security-engineer",
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/routes/curriculum.py",
+        "services/term_syllabus_parser.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — unbounded hosted spend on those routes is attributed to no tenant and never trips a cap",
+        "services/ai-svc/src/ai_svc/routes/curriculum.py:161; routes/baseline_presentation.py:344; services/term_syllabus_parser.py:255; vision/homework_adapter.py:264; vision/ocr_processor.py:128,175 — generate_completion without tenant_id (llm_gateway.py:233-236 checks/records only when tenant_id is set)",
+        "Orchestrator re-check at 85067c5 (2026-09-02): the five call sites (routes/curriculum.py:162, routes/baseline_presentation.py:344, services/term_syllabus_parser.py:255, vision/homework_adapter.py:265, vision/ocr_processor.py:128,175) still call generate_completion without tenant_id. Still FAIL."
+      ],
+      "acceptanceCriteria": [
+        "Every generate_completion call carries an authenticated tenant_id (or an explicit system budget)"
+      ],
+      "dependencies": [
+        "CC-07",
+        "CC-10"
+      ],
+      "rollbackImpact": "Additive parameter plumbing."
+    },
+    {
+      "gapId": "NEW-AI-SVC-STREAM-PATH-UNRECEIPTED",
+      "title": "generate_chat_completion(stream=True) returns the raw provider stream without a routing receipt or ledger record",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "application-security-engineer",
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/services/llm_gateway.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — latent: a future streaming caller would bypass receipts, budget and self-hosted-first routing silently",
+        "services/ai-svc/src/ai_svc/services/llm_gateway.py:506-507 `if stream: return litellm.acompletion(**chat_kwargs, stream=True), model` — no route outcome, receipt or cost record; :445 also skips self-hosted routing when stream",
+        "no caller passes stream=True at base (git grep: only generate.py:304 without stream) — latent",
+        "Orchestrator re-check at 85067c5 (2026-09-02): services/ai-svc/src/ai_svc/services/llm_gateway.py:506-507 still returns the raw provider stream without a receipt; no caller passes stream=True. Latent; still FAIL."
+      ],
+      "acceptanceCriteria": [
+        "The streaming branch emits a receipt/ledger record on completion or is removed"
+      ],
+      "dependencies": [
+        "CC-07"
+      ],
+      "rollbackImpact": "Code removal/instrumentation."
+    },
+    {
+      "gapId": "NEW-MASTERY-SVC-INPROCESS-DKT",
+      "title": "mastery-svc runs an in-process torch knowledge-tracing model that shapes learner_skill_mastery outside model-serving-svc",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/mastery-svc/src/mastery_svc/services/dkt.py",
+        "services/mastery_store.py",
+        "scripts/check-tutor-agent-gates.mjs",
+        "docs/aivo-model-program/ARCHITECTURE_OWNERSHIP_MAP.md"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — a second self-hosted inference path (not the single governed boundary) whose promotion gate lacks data_origin; a synthetic-trained checkpoint could shape learner state once the flag is on",
+        "services/mastery-svc/src/mastery_svc/services/dkt.py:170-212 (torch.load checkpoint :182, predict :196-212); services/mastery_store.py:174-200 _maybe_apply_dkt (flag AIVO_MASTERY_MODEL_ENABLED config.py:16-19, DKT_MIN_OBS, dark-launch, model_scorecards gate dkt.py:131-148)",
+        "explicitly allowlisted: scripts/check-tutor-agent-gates.mjs:119 TORCH_TRAINING_ALLOWLIST_PREFIXES; docs/aivo-model-program/ARCHITECTURE_OWNERSHIP_MAP.md:16 ('Local BKT/DKT writer')",
+        "Orchestrator re-check at 85067c5 (2026-09-02): the DKT scorecard gate now refuses anything but verification_state='verified' AND data_origin='real' (services/mastery-svc/src/mastery_svc/services/dkt.py; tests/test_dkt_scorecard_gate.py 11/11) so a synthetic-trained checkpoint cannot shape learner state; the in-process torch path (torch.load weights_only=False) and the route-through-model-serving decision (CC-32 aivo-kt) remain open. HOLD pending the recorded human decision."
+      ],
+      "acceptanceCriteria": [
+        "Human decision recorded: DKT either routes through model-serving-svc as aivo-kt (CC-32) or is documented as a governed exception with a real-data scorecard requirement"
+      ],
+      "dependencies": [
+        "CC-08",
+        "CC-32",
+        "CC-10"
+      ],
+      "rollbackImpact": "Flag-gated; off by default."
+    },
+    {
+      "gapId": "NEW-TORCH-LOAD-PICKLE",
+      "title": "Checkpoints are loaded with torch.load(weights_only=False) (pickle deserialization) in serving and training code",
+      "severity": "P2",
+      "status": "FAIL",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/mastery-svc/src/mastery_svc/services/dkt.py",
+        "ml/src/aivo_ml/runtime.py",
+        "ml/src/aivo_ml/training/sft.py",
+        "ml/scripts/run_tutor_engine_campaign.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — a tampered checkpoint executes arbitrary code at load time on a serving or training host (weight supply chain)",
+        "services/mastery-svc/src/mastery_svc/services/dkt.py:182; ml/src/aivo_ml/runtime.py:46; ml/src/aivo_ml/training/sft.py:117; dpo.py:131; pretrain.py:257; quantize.py:94,133; ml/scripts/run_tutor_engine_campaign.py:267",
+        "Orchestrator re-check at 85067c5 (2026-09-02): seven torch.load(weights_only=False) sites remain (mastery-svc dkt.py:192; ml training/dpo.py:131, pretrain.py:257, quantize.py:94,133, sft.py:117; runtime.py:46). Assigned to CC-29 (training runner) and the CC-10 weight-supply-chain follow-up: safetensors or weights_only=True with digest verification before load."
+      ],
+      "acceptanceCriteria": [
+        "Checkpoints are safetensors or torch.load(weights_only=True) with digest verification before load"
+      ],
+      "dependencies": [
+        "CC-10",
+        "CC-29"
+      ],
+      "rollbackImpact": "Loader change; toy artifacts re-exported."
+    },
+    {
+      "gapId": "NEW-DUAL-IEP-STORES",
+      "title": "Two parallel IEP stores are live (sped_* canonical in iep-svc; legacy iep_* in assessment-svc) and brain-svc writes IEP progress from Brain mastery",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "packages/db/drizzle/0218_canonical_sped_iep.sql",
+        "services/brain-svc/src/brain_svc/jobs/iep_progress_sync.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — IEP progress records can be written from Brain mastery values that themselves have client-/model-influenced writers; two stores can disagree",
+        "packages/db/drizzle/0218_canonical_sped_iep.sql:1-6 ('A PARALLEL CANONICAL set: legacy iep_profiles / iep_goals are untouched')",
+        "services/assessment-svc/src/routes/iep-*.ts inserts into iep_* (see write-authority-map assessment-svc-legacy-iep)",
+        "services/brain-svc/src/brain_svc/jobs/iep_progress_sync.py:83-100 UPDATE iep_goals / INSERT iep_progress_notes from brain_states.mastery_levels (:104)",
+        "Orchestrator re-check at 85067c5 (2026-09-02): no change since base (sped_* canonical in iep-svc; legacy iep_* in assessment-svc; brain-svc iep_progress job). Needs a documented migration plan and a single IEP-progress writer (CC-08 follow-up / CC-37)."
+      ],
+      "acceptanceCriteria": [
+        "Documented migration plan and a single authoritative IEP progress writer"
+      ],
+      "dependencies": [
+        "CC-08"
+      ],
+      "rollbackImpact": "None by this audit."
     }
   ],
   "confirmedHolds": [
