@@ -173,9 +173,15 @@ test("Maestro lesson flows script the CANONICAL shell, not the retired beat runn
     // …and completion is the SERVER-confirmed card's real copy.
     assert.match(flow, /You did it!/);
   }
+  // The full walk additionally drives scene-backed steps (ADR-003 §3: band
+  // interfaces play their deterministic answer through the fallback card).
+  assert.ok(
+    read("apps/mobile/.maestro/flows/learner-lesson-complete.yaml").includes("lesson-scene-attest"),
+    "learner-lesson-complete must drive the scene fallback testID lesson-scene-attest",
+  );
   // The testIDs the flows drive really exist on the shell surfaces.
   const shell = read("apps/mobile/src/components/lessonShell.tsx");
-  for (const id of ["lesson-start", "lesson-advance", "lesson-choice-correct", "lesson-speak-attest", "lesson-move", "lesson-complete-done"]) {
+  for (const id of ["lesson-start", "lesson-advance", "lesson-choice-correct", "lesson-speak-attest", "lesson-move", "lesson-scene-attest", "lesson-complete-done"]) {
     assert.ok(shell.includes(`"${id}"`) || shell.includes(`\`${id}\``) || shell.includes(id), `lessonShell must expose testID ${id}`);
   }
   const stage = read("apps/mobile/src/screens/TutorStage.tsx");

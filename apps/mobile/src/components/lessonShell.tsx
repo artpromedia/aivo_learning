@@ -459,8 +459,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
     );
   }
 
-  if (answer.kind === "count" || answer.kind === "range" || answer.kind === "values") {
-    const numeric = answer.kind !== "values";
+  if (answer.kind === "count" || answer.kind === "range") {
     const submitEntry = () => {
       if (entry === "" || awaitingNext) return;
       void onAnswer({ sceneResponse: { value: Number.parseInt(entry, 10) } }, "tap");
@@ -468,35 +467,29 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
     return (
       <View style={s.card}>
         <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
-        {numeric ? (
-          <>
-            <TextInput
-              value={entry}
-              onChangeText={(text) => setEntry(text.replace(/[^0-9]/g, "").slice(0, 3))}
-              keyboardType="number-pad"
-              editable={!awaitingNext}
-              accessibilityLabel={t("stage.myAnswer")}
-              style={s.sceneEntry}
-            />
-            <ScanTarget
-              onActivate={submitEntry}
-              label={t("stage.check")}
-              enabled={entry !== "" && !awaitingNext}
-              radius={RADIUS.md}
-            >
-              <Pressable
-                onPress={submitEntry}
-                disabled={entry === "" || awaitingNext}
-                accessibilityRole="button"
-                style={[s.primaryBtn, (entry === "" || awaitingNext) && s.btnDisabled]}
-              >
-                <PrimaryCtaLabel label={t("stage.check")} />
-              </Pressable>
-            </ScanTarget>
-          </>
-        ) : (
-          <Text style={s.smallStep}>{t("sceneNeedsStage")}</Text>
-        )}
+        <TextInput
+          value={entry}
+          onChangeText={(text) => setEntry(text.replace(/[^0-9]/g, "").slice(0, 3))}
+          keyboardType="number-pad"
+          editable={!awaitingNext}
+          accessibilityLabel={t("stage.myAnswer")}
+          style={s.sceneEntry}
+        />
+        <ScanTarget
+          onActivate={submitEntry}
+          label={t("stage.check")}
+          enabled={entry !== "" && !awaitingNext}
+          radius={RADIUS.md}
+        >
+          <Pressable
+            onPress={submitEntry}
+            disabled={entry === "" || awaitingNext}
+            accessibilityRole="button"
+            style={[s.primaryBtn, (entry === "" || awaitingNext) && s.btnDisabled]}
+          >
+            <PrimaryCtaLabel label={t("stage.check")} />
+          </Pressable>
+        </ScanTarget>
       </View>
     );
   }
@@ -514,6 +507,37 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
             onPress={acknowledge}
             disabled={awaitingNext}
             accessibilityRole="button"
+            testID="lesson-scene-attest"
+            style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+          >
+            <PrimaryCtaLabel label={t("next")} />
+          </Pressable>
+        </ScanTarget>
+      </View>
+    );
+  }
+
+  if (answer.kind === "values") {
+    // ADR-003 §3 (amended): the band interfaces play their DETERMINISTIC
+    // answer through this card on native — the manipulation itself needs
+    // the full Stage, so the tap plays the scene's known-correct values
+    // and the server re-evaluates the same rule (mirrors the permanent
+    // speak "tap counts too" fallback; run 33578612440 hit the previous
+    // behavior, a dead-ended sceneNeedsStage card with no way forward).
+    const playDeterministic = () => {
+      if (awaitingNext || phase === "support") return;
+      void onAnswer({ sceneResponse: { values: { ...answer.expected } } }, "tap");
+    };
+    return (
+      <View style={s.card}>
+        <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
+        <ScanTarget onActivate={playDeterministic} label={t("next")} enabled={!awaitingNext && phase !== "support"} radius={RADIUS.md}>
+          <Pressable
+            onPress={playDeterministic}
+            disabled={awaitingNext}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: awaitingNext }}
+            testID="lesson-scene-attest"
             style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
           >
             <PrimaryCtaLabel label={t("next")} />

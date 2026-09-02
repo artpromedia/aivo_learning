@@ -218,6 +218,16 @@ tags:
                 id: "lesson-speak-attest"
                 optional: true
                 retryTapIfNoChange: false
+            # Scene-backed steps whose manipulation needs the full Stage
+            # (ADR-003 §3: the band interfaces play their deterministic
+            # answer through the mobile fallback card). Run 33578612440
+            # dead-ended on the "band-balance" practice step because the
+            # values-kind fallback offered no control at all; the card now
+            # exposes this contract id (also on unscored acknowledgements).
+            - tapOn:
+                id: "lesson-scene-attest"
+                optional: true
+                retryTapIfNoChange: false
             - tapOn:
                 id: "lesson-move"
                 optional: true
