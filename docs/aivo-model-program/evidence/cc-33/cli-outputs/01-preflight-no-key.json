@@ -1,0 +1,74 @@
+{
+  "args": [
+    "preflight",
+    "--release",
+    "<redacted-path>/release/releases/aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+    "--store",
+    "local:<redacted-path>/release/store"
+  ],
+  "exit": 2,
+  "expectedExit": 2,
+  "name": "01-preflight-no-key",
+  "ok": true,
+  "output": {
+    "checks": [
+      {
+        "check": "signing-key",
+        "detail": "no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment",
+        "status": "BLOCKED_REAL_ENV"
+      },
+      {
+        "check": "release-store",
+        "detail": "local store opened",
+        "status": "PASS"
+      },
+      {
+        "check": "release-family",
+        "detail": "family=aivo_policy_logged_decisions",
+        "status": "PASS"
+      },
+      {
+        "check": "release-purpose",
+        "detail": "purpose=kt_policy_research",
+        "status": "PASS"
+      },
+      {
+        "check": "release-verified",
+        "detail": "receipt-unverifiable:no-keyring",
+        "status": "HOLD"
+      },
+      {
+        "check": "release-approved",
+        "detail": "educational_data:approval-signature:signature-unverifiable: no keyring configured; legal_rights:approval-signature:signature-unverifiable: no keyring configured",
+        "status": "HOLD"
+      },
+      {
+        "check": "release-lineage-clean",
+        "detail": "no deleted-records / revoked-source flag on the release",
+        "status": "PASS"
+      },
+      {
+        "check": "reward-config",
+        "detail": "no --reward-config given: an execute run is HOLD",
+        "status": "HOLD"
+      },
+      {
+        "check": "accelerator",
+        "detail": "CPU target: fixture / machinery run only",
+        "status": "PASS"
+      }
+    ],
+    "cli": "train_policy/1.0.0",
+    "dataOrigin": null,
+    "exploration": {},
+    "killSwitch": "on",
+    "modelId": "aivo-policy",
+    "note": "PASS here means every preflight check passed in THIS environment on a REAL-origin log; a synthetic or mixed log is HOLD (data-origin-real) and a CPU run is never a PASS for a GPU/production gate; the deterministic planner stays the only decision-maker",
+    "recordCount": 240,
+    "releaseId": "aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+    "releaseManifestDigest": "sha256:c15c653492330da9efb7e0f5ced2135c205b59d6aeb02dec862348d31190ded8",
+    "status": "BLOCKED_REAL_ENV",
+    "target": "cpu"
+  },
+  "stderrTail": ""
+}

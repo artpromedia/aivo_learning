@@ -1,0 +1,13 @@
+# command: cd services/mastery-svc && python -m pytest -q -p no:cacheprovider
+# base SHA: 1118c73a3d206b7e4e6f977187fa5679efc1ab5e
+# started (UTC): 2026-09-02T12:48:57Z
+# pytest exit: 0
+=============================== warnings summary ===============================
+../../../../../usr/local/lib/python3.11/dist-packages/fastapi/testclient.py:1
+  /usr/local/lib/python3.11/dist-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+155 passed, 1 warning in 803.30s (0:13:23)
+# finished (UTC): 2026-09-02T13:02:22Z
+DONE-svc

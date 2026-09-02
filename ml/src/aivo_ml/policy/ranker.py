@@ -21,6 +21,7 @@ NOT this change (see MODEL_FAMILY_PLAN — aivo-policy is shadow-only).
 Pure stdlib: the whole model is a weight vector; torch would be
 obfuscation.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -76,9 +77,7 @@ def _softmax(scores: list[float]) -> list[float]:
     return [e / total for e in exps]
 
 
-def _policy_probabilities(
-    weights: dict[str, float], event: PolicyEvent
-) -> tuple[list[float], int]:
+def _policy_probabilities(weights: dict[str, float], event: PolicyEvent) -> tuple[list[float], int]:
     scores = [_score(weights, c.features) for c in event.candidates]
     chosen_index = next(
         i for i, c in enumerate(event.candidates) if c.skill_id == event.chosen_skill_id
@@ -130,8 +129,7 @@ class TrainedPolicyRanker:
     def save(self, path: str | Path) -> None:
         doc = self.to_dict()
         doc["digest"] = self.digest()
-        Path(path).write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n",
-                              encoding="utf-8")
+        Path(path).write_text(json.dumps(doc, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
     @classmethod
     def load(cls, path: str | Path) -> TrainedPolicyRanker:
@@ -151,14 +149,7 @@ class TrainedPolicyRanker:
                 max_importance_weight=float(config_raw.get("maxImportanceWeight", 10.0)),
                 calibration_bins=int(config_raw.get("calibrationBins", 10)),
             ),
-            split=SplitReport(
-                train_events=int(split_raw.get("trainEvents", 0)),
-                eval_events=int(split_raw.get("evalEvents", 0)),
-                cutoff_decided_at=str(split_raw.get("cutoffDecidedAt", "")),
-                leakage_dropped=int(split_raw.get("leakageDropped", 0)),
-                train_learners=int(split_raw.get("trainLearners", 0)),
-                eval_learners=int(split_raw.get("evalLearners", 0)),
-            ),
+            split=SplitReport.from_dict(split_raw),
             metrics={str(k): float(v) for k, v in (raw.get("metrics") or {}).items()},
             version=str(raw.get("version", "")),
         )
@@ -226,9 +217,7 @@ def train_policy_ranker(
         gradients: dict[str, float] = dict.fromkeys(weights, 0.0)
         for event in train:
             probabilities, chosen_index = _policy_probabilities(weights, event)
-            advantage = min(
-                config.max_importance_weight, event.reward / event.propensity
-            )
+            advantage = min(config.max_importance_weight, event.reward / event.propensity)
             # grad of log pi(a|x) for a linear softmax: phi(a) - E_pi[phi].
             for name in weights:
                 chosen_value = event.candidates[chosen_index].features.get(name, 0.0)
@@ -241,9 +230,7 @@ def train_policy_ranker(
         for name in list(weights):
             weights[name] += scale * gradients[name] - config.l2 * weights[name]
 
-    behavior_value = (
-        sum(e.reward for e in eval_events) / len(eval_events) if eval_events else 0.0
-    )
+    behavior_value = sum(e.reward for e in eval_events) / len(eval_events) if eval_events else 0.0
     metrics = {
         "snipsValue": _snips(weights, eval_events, config.max_importance_weight)
         if eval_events

@@ -1,0 +1,24 @@
+{
+  "args": [
+    "package",
+    "--run",
+    "<redacted-path>/a",
+    "--evaluation",
+    "<redacted-path>/a-eval",
+    "--out",
+    "<redacted-path>/x",
+    "--planner-version",
+    "adaptive-lesson-planner/1.4.0"
+  ],
+  "exit": 2,
+  "expectedExit": 2,
+  "name": "16-package-no-key-blocked",
+  "ok": true,
+  "output": {
+    "cli": "train_policy/1.0.0",
+    "modelId": "aivo-policy",
+    "reason": "no AIVO_TRAINING_RECEIPT_KEY_V<N>: refusing to write an unsigned bundle",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "stderrTail": ""
+}

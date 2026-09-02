@@ -1,0 +1,36 @@
+{
+  "args": [
+    "verify",
+    "--artifact",
+    "<redacted-path>/a-bundle"
+  ],
+  "exit": 0,
+  "expectedExit": 0,
+  "name": "17-verify-fixture",
+  "ok": true,
+  "output": {
+    "artifactDigest": "sha256:a18702d9360cae603f6232a3de519d27d9aaed1e04c25d341af28068640673f0",
+    "cli": "train_policy/1.0.0",
+    "dataOrigin": "synthetic",
+    "featureSchemaVersion": "aivo-policy-features/2.0.0",
+    "modelId": "aivo-policy",
+    "modelVersion": "aivo-policy-ranker/2.0.0+392f81b8ffcb",
+    "modelsDigest": "sha256:392f81b8ffcb3bee098732bfa07198263c4b28fa6d04cc7892bc84d5b2bf849e",
+    "qualification": {
+      "blockers": [
+        "category-failed:baseline_comparison",
+        "category-failed:calibration",
+        "category-failed:ope_uplift",
+        "category-failed:planner_agreement",
+        "category-failed:reward_objective",
+        "log-data-origin-not-real:synthetic",
+        "runtime-not-container-image:local-process"
+      ],
+      "verdict": "HOLD"
+    },
+    "shadowExportSha256": "64b6c85c91df4d0091cbbd11980d493417cfc06ec43f8339ad29a85313fce7c0",
+    "stageCeiling": "shadow",
+    "status": "VERIFIED"
+  },
+  "stderrTail": ""
+}

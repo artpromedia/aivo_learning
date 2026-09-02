@@ -1,0 +1,12 @@
+{
+  "blockers": [
+    "category-failed:baseline_comparison",
+    "category-failed:calibration",
+    "category-failed:ope_uplift",
+    "category-failed:planner_agreement",
+    "category-failed:reward_objective",
+    "log-data-origin-not-real:synthetic",
+    "runtime-not-container-image:local-process"
+  ],
+  "status": "HOLD"
+}

@@ -1,0 +1,16 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 2,
+  "invocation": "python ml/scripts/train_kt.py train --release <redacted-path>/release/releases/aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0 --store local:<redacted-path>/release/store --out <redacted-path>/run/cuda --cutoff 2026-06-15 --min-learners-per-tenant 2 --execute --device cuda --environment pod --data-origin synthetic",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "device": "cuda",
+    "environment": "pod",
+    "modelId": "aivo-kt",
+    "reason": "device=cuda requested but torch.cuda.is_available() is False here (BLOCKED_REAL_ENV: run on a qualified Pod, or pass device=cpu for a machinery-only run)",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "stderrTail": ""
+}

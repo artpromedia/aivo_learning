@@ -1,0 +1,14 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<absent>"
+  },
+  "exitCode": 2,
+  "invocation": "python ml/scripts/train_kt.py package --run <redacted-path>/run --evaluation <redacted-path>/eval --out <redacted-path>/bundle",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "modelId": "aivo-kt",
+    "reason": "no AIVO_TRAINING_RECEIPT_KEY_V<N>: refusing to write an unsigned bundle",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "stderrTail": ""
+}

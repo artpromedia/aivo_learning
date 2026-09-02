@@ -1,0 +1,698 @@
+{
+  "comparison": {
+    "baselines": {
+      "linear": {
+        "clearedByCiLower": false,
+        "dr": null,
+        "proposedCiLowerMinusBaseline": null,
+        "proposedMinusBaseline": null,
+        "status": "NOT_APPLICABLE"
+      },
+      "logistic": {
+        "clearedByCiLower": false,
+        "dr": null,
+        "proposedCiLowerMinusBaseline": null,
+        "proposedMinusBaseline": null,
+        "status": "NOT_APPLICABLE"
+      },
+      "pairwise": {
+        "clearedByCiLower": false,
+        "dr": null,
+        "proposedCiLowerMinusBaseline": null,
+        "proposedMinusBaseline": null,
+        "status": "NOT_APPLICABLE"
+      }
+    },
+    "bestBaseline": null,
+    "measurableValue": false,
+    "minBaselineMargin": 0.01,
+    "proposed": "mlp",
+    "proposedDr": null,
+    "proposedDrCiLo": null,
+    "proposedOpeStatus": "NOT_APPLICABLE",
+    "recommendedModel": null,
+    "rule": "dr-ci-lower-vs-every-baseline-dr-point"
+  },
+  "datasetReleaseId": "aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+  "evalEvents": 48,
+  "kind": "aivo-policy-evaluation/1",
+  "leakageProbe": {
+    "correlations": {
+      "barriers": -0.157151,
+      "fallback": 0.064632,
+      "informativeness": 0.914321,
+      "mastery": 0.812133,
+      "recency": 0.018578
+    },
+    "events": 182,
+    "flagged": [],
+    "threshold": 0.98
+  },
+  "metricsVersion": "aivo-policy-metrics/1.0.0",
+  "models": {
+    "linear": {
+      "agreement": {
+        "events": 48,
+        "meanNormalisedRankOfPlannerChoice": 0.302083,
+        "top1Agreement": 0.583333,
+        "top1Disagreement": 0.416667
+      },
+      "calibration": {
+        "bins": [
+          {
+            "bin": 3,
+            "meanConfidence": 0.335819,
+            "n": 48,
+            "positiveRate": 0.770833
+          }
+        ],
+        "ece": 0.435014,
+        "events": 48
+      },
+      "compliance": {
+        "checked": 48,
+        "sample": [],
+        "violations": 0
+      },
+      "coverage": {
+        "coverage": 1.0,
+        "distinctLoggedActions": 3,
+        "distinctPolicyTop1": 3,
+        "meanMassOnEligible": 1.0
+      },
+      "name": "linear",
+      "ope": {
+        "behaviourValue": 0.13975148,
+        "config": {
+          "bootstrapSamples": 200,
+          "ciLevel": 0.95,
+          "clip": 10.0,
+          "maxUnsupportedMass": 0.5,
+          "method": "aivo-policy-ope/1.0.0",
+          "minEss": 10.0,
+          "minEssFraction": 0.05,
+          "minLoggedActionSupport": 0.5,
+          "seed": 7,
+          "supportFloor": 1e-06
+        },
+        "estimates": {
+          "dm": {
+            "ciHi": 0.20408791,
+            "ciLo": 0.16583145,
+            "clippedShare": 0.0,
+            "estimator": "dm",
+            "n": 48,
+            "status": "measured",
+            "value": 0.18522071
+          },
+          "dr": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "dr",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          },
+          "ips": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "ips",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          },
+          "snips": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "snips",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          }
+        },
+        "policy": "linear",
+        "reasons": [
+          "no-exploration: every behaviour propensity is 1.0 (deterministic planner); IPS/SNIPS/DR cannot estimate a counterfactual \u2014 only direct-method and planner-agreement metrics are admissible"
+        ],
+        "status": "NOT_APPLICABLE",
+        "support": {
+          "clip": 10.0,
+          "clippedRows": 0,
+          "deterministicRows": 48,
+          "ess": 47.99712504,
+          "essFraction": 0.99994011,
+          "loggedActionSupport": 1.0,
+          "maxRawWeight": 0.34232732,
+          "meanMinRatio": 0.33581933,
+          "propensityMax": 1.0,
+          "propensityMean": 1.0,
+          "propensityMin": 1.0,
+          "rowsAdmissible": 48,
+          "rowsDescriptiveOnly": 0,
+          "rowsTotal": 48,
+          "sharePropensityOne": 1.0,
+          "unsupportedMass": 0.66418067
+        }
+      },
+      "slices": {
+        "kFloor": 5,
+        "publishedSlices": 1,
+        "slices": {
+          "subjectGradeBand": {
+            "math|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "math|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            }
+          },
+          "tenant": {
+            "tn-04": {
+              "behaviourValue": 0.139751,
+              "delta": 0.045469,
+              "dmValue": 0.185221,
+              "events": 48,
+              "learners": 12,
+              "suppressed": false
+            }
+          }
+        },
+        "suppressedSlices": 4,
+        "worstDelta": 0.045469
+      }
+    },
+    "logistic": {
+      "agreement": {
+        "events": 48,
+        "meanNormalisedRankOfPlannerChoice": 0.708333,
+        "top1Agreement": 0.1875,
+        "top1Disagreement": 0.8125
+      },
+      "calibration": {
+        "bins": [
+          {
+            "bin": 2,
+            "meanConfidence": 0.286395,
+            "n": 16,
+            "positiveRate": 0.625
+          },
+          {
+            "bin": 3,
+            "meanConfidence": 0.332279,
+            "n": 32,
+            "positiveRate": 0.84375
+          }
+        ],
+        "ece": 0.453849,
+        "events": 48
+      },
+      "compliance": {
+        "checked": 48,
+        "sample": [],
+        "violations": 0
+      },
+      "coverage": {
+        "coverage": 1.0,
+        "distinctLoggedActions": 3,
+        "distinctPolicyTop1": 3,
+        "meanMassOnEligible": 1.0
+      },
+      "name": "logistic",
+      "ope": {
+        "behaviourValue": 0.13975148,
+        "config": {
+          "bootstrapSamples": 200,
+          "ciLevel": 0.95,
+          "clip": 10.0,
+          "maxUnsupportedMass": 0.5,
+          "method": "aivo-policy-ope/1.0.0",
+          "minEss": 10.0,
+          "minEssFraction": 0.05,
+          "minLoggedActionSupport": 0.5,
+          "seed": 7,
+          "supportFloor": 1e-06
+        },
+        "estimates": {
+          "dm": {
+            "ciHi": 0.21002423,
+            "ciLo": 0.17262719,
+            "clippedShare": 0.0,
+            "estimator": "dm",
+            "n": 48,
+            "status": "measured",
+            "value": 0.19238019
+          },
+          "dr": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "dr",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          },
+          "ips": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "ips",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          },
+          "snips": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "snips",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          }
+        },
+        "policy": "logistic",
+        "reasons": [
+          "no-exploration: every behaviour propensity is 1.0 (deterministic planner); IPS/SNIPS/DR cannot estimate a counterfactual \u2014 only direct-method and planner-agreement metrics are admissible"
+        ],
+        "status": "NOT_APPLICABLE",
+        "support": {
+          "clip": 10.0,
+          "clippedRows": 0,
+          "deterministicRows": 48,
+          "ess": 47.62450451,
+          "essFraction": 0.99217718,
+          "loggedActionSupport": 1.0,
+          "maxRawWeight": 0.38056206,
+          "meanMinRatio": 0.3169844,
+          "propensityMax": 1.0,
+          "propensityMean": 1.0,
+          "propensityMin": 1.0,
+          "rowsAdmissible": 48,
+          "rowsDescriptiveOnly": 0,
+          "rowsTotal": 48,
+          "sharePropensityOne": 1.0,
+          "unsupportedMass": 0.6830156
+        }
+      },
+      "slices": {
+        "kFloor": 5,
+        "publishedSlices": 1,
+        "slices": {
+          "subjectGradeBand": {
+            "math|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "math|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            }
+          },
+          "tenant": {
+            "tn-04": {
+              "behaviourValue": 0.139751,
+              "delta": 0.052629,
+              "dmValue": 0.19238,
+              "events": 48,
+              "learners": 12,
+              "suppressed": false
+            }
+          }
+        },
+        "suppressedSlices": 4,
+        "worstDelta": 0.052629
+      }
+    },
+    "mlp": {
+      "agreement": {
+        "events": 48,
+        "meanNormalisedRankOfPlannerChoice": 0.8125,
+        "top1Agreement": 0.0625,
+        "top1Disagreement": 0.9375
+      },
+      "calibration": {
+        "bins": [
+          {
+            "bin": 2,
+            "meanConfidence": 0.27972,
+            "n": 11,
+            "positiveRate": 0.727273
+          },
+          {
+            "bin": 3,
+            "meanConfidence": 0.329139,
+            "n": 37,
+            "positiveRate": 0.783784
+          }
+        ],
+        "ece": 0.45302,
+        "events": 48
+      },
+      "compliance": {
+        "checked": 48,
+        "sample": [],
+        "violations": 0
+      },
+      "coverage": {
+        "coverage": 1.0,
+        "distinctLoggedActions": 3,
+        "distinctPolicyTop1": 3,
+        "meanMassOnEligible": 1.0
+      },
+      "name": "mlp",
+      "ope": {
+        "behaviourValue": 0.13975148,
+        "config": {
+          "bootstrapSamples": 200,
+          "ciLevel": 0.95,
+          "clip": 10.0,
+          "maxUnsupportedMass": 0.5,
+          "method": "aivo-policy-ope/1.0.0",
+          "minEss": 10.0,
+          "minEssFraction": 0.05,
+          "minLoggedActionSupport": 0.5,
+          "seed": 7,
+          "supportFloor": 1e-06
+        },
+        "estimates": {
+          "dm": {
+            "ciHi": 0.20300249,
+            "ciLo": 0.16394411,
+            "clippedShare": 0.0,
+            "estimator": "dm",
+            "n": 48,
+            "status": "measured",
+            "value": 0.18417834
+          },
+          "dr": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "dr",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          },
+          "ips": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "ips",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          },
+          "snips": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "snips",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          }
+        },
+        "policy": "mlp",
+        "reasons": [
+          "no-exploration: every behaviour propensity is 1.0 (deterministic planner); IPS/SNIPS/DR cannot estimate a counterfactual \u2014 only direct-method and planner-agreement metrics are admissible"
+        ],
+        "status": "NOT_APPLICABLE",
+        "support": {
+          "clip": 10.0,
+          "clippedRows": 0,
+          "deterministicRows": 48,
+          "ess": 47.68907418,
+          "essFraction": 0.99352238,
+          "loggedActionSupport": 1.0,
+          "maxRawWeight": 0.36688418,
+          "meanMinRatio": 0.31781363,
+          "propensityMax": 1.0,
+          "propensityMean": 1.0,
+          "propensityMin": 1.0,
+          "rowsAdmissible": 48,
+          "rowsDescriptiveOnly": 0,
+          "rowsTotal": 48,
+          "sharePropensityOne": 1.0,
+          "unsupportedMass": 0.68218637
+        }
+      },
+      "slices": {
+        "kFloor": 5,
+        "publishedSlices": 1,
+        "slices": {
+          "subjectGradeBand": {
+            "math|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "math|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            }
+          },
+          "tenant": {
+            "tn-04": {
+              "behaviourValue": 0.139751,
+              "delta": 0.044427,
+              "dmValue": 0.184178,
+              "events": 48,
+              "learners": 12,
+              "suppressed": false
+            }
+          }
+        },
+        "suppressedSlices": 4,
+        "worstDelta": 0.044427
+      }
+    },
+    "pairwise": {
+      "agreement": {
+        "events": 48,
+        "meanNormalisedRankOfPlannerChoice": 0.302083,
+        "top1Agreement": 0.583333,
+        "top1Disagreement": 0.416667
+      },
+      "calibration": {
+        "bins": [
+          {
+            "bin": 3,
+            "meanConfidence": 0.33526,
+            "n": 48,
+            "positiveRate": 0.770833
+          }
+        ],
+        "ece": 0.435573,
+        "events": 48
+      },
+      "compliance": {
+        "checked": 48,
+        "sample": [],
+        "violations": 0
+      },
+      "coverage": {
+        "coverage": 1.0,
+        "distinctLoggedActions": 3,
+        "distinctPolicyTop1": 3,
+        "meanMassOnEligible": 1.0
+      },
+      "name": "pairwise",
+      "ope": {
+        "behaviourValue": 0.13975148,
+        "config": {
+          "bootstrapSamples": 200,
+          "ciLevel": 0.95,
+          "clip": 10.0,
+          "maxUnsupportedMass": 0.5,
+          "method": "aivo-policy-ope/1.0.0",
+          "minEss": 10.0,
+          "minEssFraction": 0.05,
+          "minLoggedActionSupport": 0.5,
+          "seed": 7,
+          "supportFloor": 1e-06
+        },
+        "estimates": {
+          "dm": {
+            "ciHi": 0.20394446,
+            "ciLo": 0.16561561,
+            "clippedShare": 0.0,
+            "estimator": "dm",
+            "n": 48,
+            "status": "measured",
+            "value": 0.18506677
+          },
+          "dr": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "dr",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          },
+          "ips": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "ips",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          },
+          "snips": {
+            "ciHi": null,
+            "ciLo": null,
+            "clippedShare": 0.0,
+            "estimator": "snips",
+            "n": 48,
+            "status": "NOT_APPLICABLE",
+            "value": null
+          }
+        },
+        "policy": "pairwise",
+        "reasons": [
+          "no-exploration: every behaviour propensity is 1.0 (deterministic planner); IPS/SNIPS/DR cannot estimate a counterfactual \u2014 only direct-method and planner-agreement metrics are admissible"
+        ],
+        "status": "NOT_APPLICABLE",
+        "support": {
+          "clip": 10.0,
+          "clippedRows": 0,
+          "deterministicRows": 48,
+          "ess": 47.99826204,
+          "essFraction": 0.99996379,
+          "loggedActionSupport": 1.0,
+          "maxRawWeight": 0.34029567,
+          "meanMinRatio": 0.3352602,
+          "propensityMax": 1.0,
+          "propensityMean": 1.0,
+          "propensityMin": 1.0,
+          "rowsAdmissible": 48,
+          "rowsDescriptiveOnly": 0,
+          "rowsTotal": 48,
+          "sharePropensityOne": 1.0,
+          "unsupportedMass": 0.6647398
+        }
+      },
+      "slices": {
+        "kFloor": 5,
+        "publishedSlices": 1,
+        "slices": {
+          "subjectGradeBand": {
+            "math|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "math|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|3-5": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            },
+            "science|6-8": {
+              "events": 12,
+              "reason": "learners<5",
+              "suppressed": true
+            }
+          },
+          "tenant": {
+            "tn-04": {
+              "behaviourValue": 0.139751,
+              "delta": 0.045315,
+              "dmValue": 0.185067,
+              "events": 48,
+              "learners": 12,
+              "suppressed": false
+            }
+          }
+        },
+        "suppressedSlices": 4,
+        "worstDelta": 0.045315
+      }
+    }
+  },
+  "opeConfig": {
+    "bootstrapSamples": 200,
+    "ciLevel": 0.95,
+    "clip": 10.0,
+    "maxUnsupportedMass": 0.5,
+    "method": "aivo-policy-ope/1.0.0",
+    "minEss": 10.0,
+    "minEssFraction": 0.05,
+    "minLoggedActionSupport": 0.5,
+    "seed": 7,
+    "supportFloor": 1e-06
+  },
+  "proposed": "mlp",
+  "rewardConfigApproval": "SYNTHETIC_TEST",
+  "split": {
+    "cutoffDecidedAt": "2026-07-01T03:12:00Z",
+    "evalDigest": "sha256:9b9287bcd40d2227863fe27f43e07897d23346385ad36bb8507472bc67a763b8",
+    "evalEvents": 48,
+    "evalLearners": 12,
+    "gapDropped": 0,
+    "gapSeconds": 0.0,
+    "leakageDropped": 0,
+    "outcomeClosureDropped": 10,
+    "tenantDisjoint": false,
+    "tenantLeakageDropped": 0,
+    "trainDigest": "sha256:8ffa0beb4e7e6d128fba05d8346d46574628ba11593a7cc10e162696cc3a0331",
+    "trainEvents": 182,
+    "trainLearners": 46
+  },
+  "thresholds": {
+    "calibrationBins": 10,
+    "kFloor": 5,
+    "maxConstraintViolations": 0,
+    "maxDisagreement": 0.7,
+    "maxEce": 0.15,
+    "maxSliceRegression": 0.05,
+    "minActionCoverage": 0.5,
+    "minBaselineMargin": 0.01,
+    "minCiLowerUplift": 0.0
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "blockers": [
+    "category-failed:baseline_comparison",
+    "category-failed:calibration",
+    "category-failed:next_step_correctness",
+    "corpus-data-origin-not-real:synthetic",
+    "k-floor-below-contract:3<20",
+    "runtime-not-container-image:local-process"
+  ],
+  "status": "HOLD"
+}

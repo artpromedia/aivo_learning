@@ -1,0 +1,27 @@
+{
+  "args": [
+    "package",
+    "--run",
+    "<redacted-path>/a",
+    "--evaluation",
+    "<redacted-path>/b-eval",
+    "--out",
+    "<redacted-path>/mismatch",
+    "--planner-version",
+    "adaptive-lesson-planner/1.4.0"
+  ],
+  "exit": 1,
+  "expectedExit": 1,
+  "name": "28-package-foreign-scorecard-refused",
+  "ok": true,
+  "output": {
+    "cli": "train_policy/1.0.0",
+    "issues": [
+      "scorecard-not-bound-to-these-models",
+      "scorecard-not-bound-to-this-receipt"
+    ],
+    "modelId": "aivo-policy",
+    "status": "REFUSED"
+  },
+  "stderrTail": ""
+}

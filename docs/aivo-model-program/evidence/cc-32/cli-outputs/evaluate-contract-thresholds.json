@@ -1,0 +1,154 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 1,
+  "invocation": "python ml/scripts/train_kt.py evaluate --run <redacted-path>/run --release <redacted-path>/release/releases/aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0 --store local:<redacted-path>/release/store --out <redacted-path>/eval-strict --attributes <redacted-path>/attributes.json --code-sha 1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "comparators": {
+      "base_rate": {},
+      "bkt": {
+        "source": "services/mastery-svc/src/mastery_svc/services/bkt.py"
+      }
+    },
+    "evaluationDir": "<redacted-path>/eval-strict",
+    "modelId": "aivo-kt",
+    "models": {
+      "attention": {
+        "blockers": [
+          "category-failed:cohort_limits",
+          "category-not-run:baseline_comparison",
+          "category-not-run:calibration",
+          "category-not-run:long_sequences",
+          "category-not-run:next_step_correctness",
+          "category-not-run:proxy_leakage",
+          "category-not-run:slices",
+          "category-not-run:temporal_stability",
+          "corpus-data-origin-not-real:synthetic",
+          "runtime-not-container-image:local-process"
+        ],
+        "categories": {
+          "baseline_comparison": "not_run",
+          "calibration": "not_run",
+          "cohort_limits": "failed",
+          "cold_start": "passed",
+          "counterfactual_invariance": "passed",
+          "drift": "passed",
+          "long_sequences": "not_run",
+          "next_step_correctness": "not_run",
+          "proxy_leakage": "not_run",
+          "slices": "not_run",
+          "support_separation": "passed",
+          "temporal_stability": "not_run"
+        },
+        "overall": {
+          "learners": 6,
+          "n": 319,
+          "reason": "below-k-floor:6<20",
+          "suppressed": true
+        },
+        "qualification": "HOLD",
+        "scorecardDigest": "sha256:c2a2c9efd88080559be7ff562e20456dd5d24fd40087b21436ab5c928fae8c08"
+      },
+      "baseline_logistic": {
+        "blockers": [
+          "category-failed:cohort_limits",
+          "category-not-run:baseline_comparison",
+          "category-not-run:calibration",
+          "category-not-run:long_sequences",
+          "category-not-run:next_step_correctness",
+          "category-not-run:proxy_leakage",
+          "category-not-run:slices",
+          "category-not-run:temporal_stability",
+          "corpus-data-origin-not-real:synthetic",
+          "runtime-not-container-image:local-process"
+        ],
+        "categories": {
+          "baseline_comparison": "not_run",
+          "calibration": "not_run",
+          "cohort_limits": "failed",
+          "cold_start": "passed",
+          "counterfactual_invariance": "passed",
+          "drift": "passed",
+          "long_sequences": "not_run",
+          "next_step_correctness": "not_run",
+          "proxy_leakage": "not_run",
+          "slices": "not_run",
+          "support_separation": "passed",
+          "temporal_stability": "not_run"
+        },
+        "overall": {
+          "learners": 6,
+          "n": 319,
+          "reason": "below-k-floor:6<20",
+          "suppressed": true
+        },
+        "qualification": "HOLD",
+        "scorecardDigest": "sha256:a631ae9fce6841618b0c9cc2fb4c9a6dbb7c3105b2ac3db0bc31c72c904eb017"
+      }
+    },
+    "selection": {
+      "candidates": {
+        "attention": {
+          "auc": null,
+          "ece": null,
+          "logLoss": null,
+          "meetsThresholds": false,
+          "unmetCategories": [
+            "next_step_correctness",
+            "calibration",
+            "temporal_stability",
+            "long_sequences",
+            "slices",
+            "proxy_leakage",
+            "baseline_comparison",
+            "cohort_limits"
+          ]
+        },
+        "baseline_logistic": {
+          "auc": null,
+          "ece": null,
+          "logLoss": null,
+          "meetsThresholds": false,
+          "unmetCategories": [
+            "next_step_correctness",
+            "calibration",
+            "temporal_stability",
+            "long_sequences",
+            "slices",
+            "proxy_leakage",
+            "baseline_comparison",
+            "cohort_limits"
+          ]
+        }
+      },
+      "reasons": [
+        "baseline_logistic:unmet:next_step_correctness,calibration,temporal_stability,long_sequences,slices,proxy_leakage,baseline_comparison,cohort_limits",
+        "attention:unmet:next_step_correctness,calibration,temporal_stability,long_sequences,slices,proxy_leakage,baseline_comparison,cohort_limits"
+      ],
+      "rule": "attention only with AUC \u2265 baseline + min_attention_auc_gain, log loss \u2264 baseline and every category passed; else the calibrated baseline when it passes; else HOLD",
+      "selected": null,
+      "status": "HOLD"
+    },
+    "status": "HOLD",
+    "thresholds": {
+      "k_floor": 20.0,
+      "long_sequence_min_len": 256.0,
+      "max_cold_start_deviation": 0.2,
+      "max_drift_psi": 0.25,
+      "max_ece": 0.05,
+      "max_latency_dependence": 0.1,
+      "max_proxy_auc": 0.6,
+      "max_single_tenant_share": 0.6,
+      "max_stratum_auc_drop": 0.05,
+      "max_support_monotonicity_violation": 0.1,
+      "max_support_probe_excess": 0.05,
+      "max_temporal_auc_drop": 0.05,
+      "min_attention_auc_gain": 0.01,
+      "min_auc_gain_over_comparators": 0.0,
+      "min_tenants": 3.0
+    }
+  },
+  "stderrTail": ""
+}

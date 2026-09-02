@@ -8,17 +8,45 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from mastery_svc._observability import add_observability
 from mastery_svc.error_envelopes import install_error_envelope_handlers
-from mastery_svc.models import tables  # noqa: F401 — registers ORM models on Base.metadata
+
+# shadow_estimates: CC-32 provenance ledger (never mastery); tables: the owner's ORM models.
+from mastery_svc.models import (  # noqa: F401 — registers ORM models on Base.metadata
+    shadow_estimates,
+    tables,
+)
 from mastery_svc.models.database import Base, engine
-from mastery_svc.routes import health, mastery, observations
+from mastery_svc.routes import health, kt_shadow, mastery, observations
+from mastery_svc.services import kt_shadow_ledger
+
+
+def _startup_tables() -> list:
+    """Tables the service may create on an EMPTY standalone/test database.
+    Drizzle-owned tables (``info["drizzle_owned"]`` — the CC-32 shadow
+    ledger) are excluded: an ORM-created ``shadow_model_estimates`` would
+    carry none of migration 0257's CHECKs / guard triggers / role and
+    would then make 0257 itself fail. Ordering requirement: 0257 is
+    journaled and applied BEFORE this service is deployed; until the
+    ledger is proven at startup the shadow seam answers 503."""
+    return [t for t in Base.metadata.sorted_tables if not t.info.get("drizzle_owned")]
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     # No-op against the platform DB (Drizzle owns the tables); does real work for
-    # standalone/test runs against an empty database.
+    # standalone/test runs against an empty database — never for the shadow ledger.
     if engine is not None:
-        Base.metadata.create_all(bind=engine, checkfirst=True)
+        Base.metadata.create_all(bind=engine, checkfirst=True, tables=_startup_tables())
+        # CC-32: prove the ledger (read-only probe) before the seam opens; a
+        # missing / unguarded ledger keeps every /api/mastery/shadow/kt route
+        # closed (LEDGER_UNAVAILABLE) instead of being silently created here.
+        ledger = kt_shadow_ledger.probe_and_install(engine)
+        import logging
+
+        logging.getLogger("mastery-svc").info(
+            "kt shadow ledger %s (%s)",
+            "available" if ledger.available else "unavailable",
+            ledger.reason,
+        )
     # P1 — load the latest trained DKT weights if configured (DKT_WEIGHTS_PATH). A missing file or a
     # torch-less deployment simply leaves DKT unavailable and BKT serves everything.
     from mastery_svc.services import dkt
@@ -119,3 +147,6 @@ app.include_router(
     observations.router, prefix="/api/mastery/observations", tags=["Observation Intake"]
 )
 app.include_router(mastery.router, prefix="/api/mastery", tags=["Mastery"])
+# CC-32: aivo-kt shadow-estimate seam — service identity only, kill switch
+# AIVO_KT_SHADOW, provenance rows the deterministic owner ignores; no mastery write.
+app.include_router(kt_shadow.router, prefix="/api/mastery/shadow/kt", tags=["KT Shadow"])

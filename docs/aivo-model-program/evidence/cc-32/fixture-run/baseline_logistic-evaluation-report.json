@@ -1,0 +1,1027 @@
+{
+  "cohort": {
+    "cutoffDay": 20619,
+    "evalLearners": 6,
+    "evalWindows": 319,
+    "gapDays": 7,
+    "kFloor": 3,
+    "maxSingleTenantShare": 0.333333,
+    "trainTenants": 3
+  },
+  "coldStart": {
+    "1": {
+      "auc": 0.65,
+      "brier": 0.227075,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 2,
+          "fractionPositive": 0.0,
+          "meanPredicted": 0.280768
+        },
+        {
+          "bin": 3,
+          "count": 10,
+          "fractionPositive": 0.4,
+          "meanPredicted": 0.353204
+        },
+        {
+          "bin": 4,
+          "count": 5,
+          "fractionPositive": 0.4,
+          "meanPredicted": 0.409591
+        },
+        {
+          "bin": 5,
+          "count": 5,
+          "fractionPositive": 0.6,
+          "meanPredicted": 0.557081
+        },
+        {
+          "bin": 6,
+          "count": 2,
+          "fractionPositive": 0.5,
+          "meanPredicted": 0.667018
+        }
+      ],
+      "ece": 0.067753,
+      "learners": 3,
+      "logLoss": 0.644705,
+      "meanDeviationFromPrior": 0.107885,
+      "meanUncertaintyWidth": 0.680577,
+      "n": 24,
+      "positives": 10,
+      "prAuc": 0.593518,
+      "suppressed": false
+    },
+    "2": {
+      "auc": 0.65625,
+      "brier": 0.255032,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 1,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.274996
+        },
+        {
+          "bin": 3,
+          "count": 10,
+          "fractionPositive": 0.6,
+          "meanPredicted": 0.345694
+        },
+        {
+          "bin": 4,
+          "count": 5,
+          "fractionPositive": 0.6,
+          "meanPredicted": 0.453422
+        },
+        {
+          "bin": 5,
+          "count": 5,
+          "fractionPositive": 0.6,
+          "meanPredicted": 0.556371
+        },
+        {
+          "bin": 6,
+          "count": 1,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.609345
+        },
+        {
+          "bin": 7,
+          "count": 2,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.786996
+        }
+      ],
+      "ece": 0.209823,
+      "learners": 3,
+      "logLoss": 0.702355,
+      "meanDeviationFromPrior": 0.103129,
+      "meanUncertaintyWidth": 0.551709,
+      "n": 24,
+      "positives": 16,
+      "prAuc": 0.825049,
+      "suppressed": false
+    },
+    "3": {
+      "auc": 0.857143,
+      "brier": 0.185698,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 2,
+          "fractionPositive": 0.0,
+          "meanPredicted": 0.261796
+        },
+        {
+          "bin": 3,
+          "count": 6,
+          "fractionPositive": 0.333333,
+          "meanPredicted": 0.366561
+        },
+        {
+          "bin": 4,
+          "count": 6,
+          "fractionPositive": 0.0,
+          "meanPredicted": 0.469415
+        },
+        {
+          "bin": 5,
+          "count": 4,
+          "fractionPositive": 0.75,
+          "meanPredicted": 0.544097
+        },
+        {
+          "bin": 6,
+          "count": 4,
+          "fractionPositive": 0.75,
+          "meanPredicted": 0.662048
+        },
+        {
+          "bin": 7,
+          "count": 1,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.729911
+        },
+        {
+          "bin": 8,
+          "count": 1,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.822514
+        }
+      ],
+      "ece": 0.215102,
+      "learners": 4,
+      "logLoss": 0.557001,
+      "meanDeviationFromPrior": 0.114343,
+      "meanUncertaintyWidth": 0.477636,
+      "n": 24,
+      "positives": 10,
+      "prAuc": 0.861711,
+      "suppressed": false
+    },
+    "5": {
+      "auc": 0.767045,
+      "brier": 0.200696,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 2,
+          "fractionPositive": 0.5,
+          "meanPredicted": 0.290769
+        },
+        {
+          "bin": 3,
+          "count": 9,
+          "fractionPositive": 0.111111,
+          "meanPredicted": 0.359502
+        },
+        {
+          "bin": 4,
+          "count": 6,
+          "fractionPositive": 0.333333,
+          "meanPredicted": 0.433603
+        },
+        {
+          "bin": 5,
+          "count": 5,
+          "fractionPositive": 0.6,
+          "meanPredicted": 0.536166
+        },
+        {
+          "bin": 6,
+          "count": 4,
+          "fractionPositive": 0.75,
+          "meanPredicted": 0.651393
+        },
+        {
+          "bin": 7,
+          "count": 1,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.703474
+        }
+      ],
+      "ece": 0.15799,
+      "learners": 6,
+      "logLoss": 0.592074,
+      "meanDeviationFromPrior": 0.08923,
+      "meanUncertaintyWidth": 0.394393,
+      "n": 27,
+      "positives": 11,
+      "prAuc": 0.783898,
+      "suppressed": false
+    },
+    "uncertaintyWidensAsHistoryShortens": true
+  },
+  "comparators": {
+    "base_rate": {
+      "auc": 0.662456,
+      "brier": 0.24762,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 29,
+          "fractionPositive": 0.551724,
+          "meanPredicted": 0.28169
+        },
+        {
+          "bin": 3,
+          "count": 97,
+          "fractionPositive": 0.28866,
+          "meanPredicted": 0.371328
+        },
+        {
+          "bin": 4,
+          "count": 168,
+          "fractionPositive": 0.571429,
+          "meanPredicted": 0.441961
+        },
+        {
+          "bin": 5,
+          "count": 25,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.542613
+        }
+      ],
+      "ece": 0.153715,
+      "learners": 6,
+      "logLoss": 0.689213,
+      "n": 319,
+      "positives": 165,
+      "prAuc": 0.725962,
+      "suppressed": false
+    },
+    "bkt": {
+      "auc": 0.625758,
+      "brier": 0.258254,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 22,
+          "fractionPositive": 0.363636,
+          "meanPredicted": 0.296657
+        },
+        {
+          "bin": 3,
+          "count": 104,
+          "fractionPositive": 0.413462,
+          "meanPredicted": 0.329583
+        },
+        {
+          "bin": 4,
+          "count": 9,
+          "fractionPositive": 0.666667,
+          "meanPredicted": 0.437435
+        },
+        {
+          "bin": 5,
+          "count": 45,
+          "fractionPositive": 0.533333,
+          "meanPredicted": 0.535414
+        },
+        {
+          "bin": 6,
+          "count": 22,
+          "fractionPositive": 0.363636,
+          "meanPredicted": 0.644844
+        },
+        {
+          "bin": 7,
+          "count": 32,
+          "fractionPositive": 0.5625,
+          "meanPredicted": 0.763069
+        },
+        {
+          "bin": 8,
+          "count": 85,
+          "fractionPositive": 0.682353,
+          "meanPredicted": 0.880561
+        }
+      ],
+      "comparator": "bkt",
+      "ece": 0.131053,
+      "learners": 6,
+      "logLoss": 0.725348,
+      "moduleDigest": "sha256:235d130b704da2511721cb9c0cb42654db69378195a977c5d309dac1dcbc66dd",
+      "n": 319,
+      "note": "mastery-svc BKT imported by path",
+      "positives": 165,
+      "prAuc": 0.649496,
+      "source": "services/mastery-svc/src/mastery_svc/services/bkt.py",
+      "suppressed": false
+    }
+  },
+  "counterfactual": {
+    "latencyDependence": 0.006465,
+    "n": 319,
+    "supportMonotonicityViolationRate": 0.0
+  },
+  "drift": {
+    "difficultyEnum": 0.009181,
+    "gateExcludes": [
+      "timeBucket"
+    ],
+    "hintsCapped": 0.008819,
+    "labelRate": 0.004817,
+    "latencyBucket": 0.006493,
+    "maxPsi": 0.010746,
+    "response": 0.010746,
+    "timeBucket": 0.096544
+  },
+  "longSequences": {
+    "aucDropLongVsShort": -0.017287,
+    "long": {
+      "auc": 0.746176,
+      "brier": 0.207153,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 10,
+          "fractionPositive": 0.3,
+          "meanPredicted": 0.267887
+        },
+        {
+          "bin": 3,
+          "count": 33,
+          "fractionPositive": 0.272727,
+          "meanPredicted": 0.360426
+        },
+        {
+          "bin": 4,
+          "count": 39,
+          "fractionPositive": 0.435897,
+          "meanPredicted": 0.443385
+        },
+        {
+          "bin": 5,
+          "count": 34,
+          "fractionPositive": 0.617647,
+          "meanPredicted": 0.549146
+        },
+        {
+          "bin": 6,
+          "count": 33,
+          "fractionPositive": 0.666667,
+          "meanPredicted": 0.655829
+        },
+        {
+          "bin": 7,
+          "count": 18,
+          "fractionPositive": 0.944444,
+          "meanPredicted": 0.743413
+        },
+        {
+          "bin": 8,
+          "count": 8,
+          "fractionPositive": 0.875,
+          "meanPredicted": 0.827642
+        }
+      ],
+      "ece": 0.058236,
+      "learners": 6,
+      "logLoss": 0.60185,
+      "n": 175,
+      "positives": 96,
+      "prAuc": 0.791243,
+      "suppressed": false
+    },
+    "minLen": 24,
+    "short": {
+      "auc": 0.728889,
+      "brier": 0.21002,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 8,
+          "fractionPositive": 0.125,
+          "meanPredicted": 0.285098
+        },
+        {
+          "bin": 3,
+          "count": 51,
+          "fractionPositive": 0.352941,
+          "meanPredicted": 0.351835
+        },
+        {
+          "bin": 4,
+          "count": 32,
+          "fractionPositive": 0.34375,
+          "meanPredicted": 0.442026
+        },
+        {
+          "bin": 5,
+          "count": 22,
+          "fractionPositive": 0.681818,
+          "meanPredicted": 0.5545
+        },
+        {
+          "bin": 6,
+          "count": 23,
+          "fractionPositive": 0.695652,
+          "meanPredicted": 0.652582
+        },
+        {
+          "bin": 7,
+          "count": 5,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.75581
+        },
+        {
+          "bin": 8,
+          "count": 3,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.855494
+        }
+      ],
+      "ece": 0.068945,
+      "learners": 3,
+      "logLoss": 0.608698,
+      "n": 144,
+      "positives": 69,
+      "prAuc": 0.751871,
+      "suppressed": false
+    }
+  },
+  "metricsVersion": "1.0.0",
+  "modelKind": "baseline_logistic",
+  "overall": {
+    "auc": 0.741322,
+    "brier": 0.208447,
+    "calibrationCurve": [
+      {
+        "bin": 2,
+        "count": 18,
+        "fractionPositive": 0.222222,
+        "meanPredicted": 0.275536
+      },
+      {
+        "bin": 3,
+        "count": 84,
+        "fractionPositive": 0.321429,
+        "meanPredicted": 0.35521
+      },
+      {
+        "bin": 4,
+        "count": 71,
+        "fractionPositive": 0.394366,
+        "meanPredicted": 0.442773
+      },
+      {
+        "bin": 5,
+        "count": 56,
+        "fractionPositive": 0.642857,
+        "meanPredicted": 0.55125
+      },
+      {
+        "bin": 6,
+        "count": 56,
+        "fractionPositive": 0.678571,
+        "meanPredicted": 0.654495
+      },
+      {
+        "bin": 7,
+        "count": 23,
+        "fractionPositive": 0.956522,
+        "meanPredicted": 0.746108
+      },
+      {
+        "bin": 8,
+        "count": 11,
+        "fractionPositive": 0.909091,
+        "meanPredicted": 0.835238
+      }
+    ],
+    "ece": 0.060703,
+    "learners": 6,
+    "logLoss": 0.604941,
+    "n": 319,
+    "positives": 165,
+    "prAuc": 0.773459,
+    "suppressed": false
+  },
+  "proxyLeakage": {
+    "planted_attribute": {
+      "auditLearners": 3,
+      "auditorAuc": 0.378393,
+      "probeLearners": 3,
+      "suppressed": false
+    }
+  },
+  "skippedUnknownSkillWindows": 0,
+  "slices": {
+    "grade_band": {
+      "3-5": {
+        "auc": 0.758854,
+        "brier": 0.20279,
+        "calibrationCurve": [
+          {
+            "bin": 2,
+            "count": 14,
+            "fractionPositive": 0.142857,
+            "meanPredicted": 0.275253
+          },
+          {
+            "bin": 3,
+            "count": 55,
+            "fractionPositive": 0.309091,
+            "meanPredicted": 0.352626
+          },
+          {
+            "bin": 4,
+            "count": 41,
+            "fractionPositive": 0.317073,
+            "meanPredicted": 0.44026
+          },
+          {
+            "bin": 5,
+            "count": 37,
+            "fractionPositive": 0.648649,
+            "meanPredicted": 0.550553
+          },
+          {
+            "bin": 6,
+            "count": 34,
+            "fractionPositive": 0.676471,
+            "meanPredicted": 0.654031
+          },
+          {
+            "bin": 7,
+            "count": 16,
+            "fractionPositive": 0.9375,
+            "meanPredicted": 0.749934
+          },
+          {
+            "bin": 8,
+            "count": 8,
+            "fractionPositive": 0.875,
+            "meanPredicted": 0.840983
+          }
+        ],
+        "ece": 0.082753,
+        "learners": 3,
+        "logLoss": 0.592985,
+        "n": 205,
+        "positives": 101,
+        "prAuc": 0.769598,
+        "suppressed": false
+      },
+      "6-8": {
+        "auc": 0.704063,
+        "brier": 0.21862,
+        "calibrationCurve": [
+          {
+            "bin": 2,
+            "count": 4,
+            "fractionPositive": 0.5,
+            "meanPredicted": 0.276527
+          },
+          {
+            "bin": 3,
+            "count": 29,
+            "fractionPositive": 0.344828,
+            "meanPredicted": 0.360112
+          },
+          {
+            "bin": 4,
+            "count": 30,
+            "fractionPositive": 0.5,
+            "meanPredicted": 0.446206
+          },
+          {
+            "bin": 5,
+            "count": 19,
+            "fractionPositive": 0.631579,
+            "meanPredicted": 0.552607
+          },
+          {
+            "bin": 6,
+            "count": 22,
+            "fractionPositive": 0.681818,
+            "meanPredicted": 0.655212
+          },
+          {
+            "bin": 7,
+            "count": 7,
+            "fractionPositive": 1.0,
+            "meanPredicted": 0.737364
+          },
+          {
+            "bin": 8,
+            "count": 3,
+            "fractionPositive": 1.0,
+            "meanPredicted": 0.819919
+          }
+        ],
+        "ece": 0.065048,
+        "learners": 3,
+        "logLoss": 0.626441,
+        "n": 114,
+        "positives": 64,
+        "prAuc": 0.784425,
+        "suppressed": false
+      }
+    },
+    "subject": {
+      "math": {
+        "auc": 0.721214,
+        "brier": 0.210672,
+        "calibrationCurve": [
+          {
+            "bin": 2,
+            "count": 4,
+            "fractionPositive": 0.25,
+            "meanPredicted": 0.270087
+          },
+          {
+            "bin": 3,
+            "count": 37,
+            "fractionPositive": 0.351351,
+            "meanPredicted": 0.356845
+          },
+          {
+            "bin": 4,
+            "count": 42,
+            "fractionPositive": 0.5,
+            "meanPredicted": 0.447198
+          },
+          {
+            "bin": 5,
+            "count": 37,
+            "fractionPositive": 0.702703,
+            "meanPredicted": 0.547263
+          },
+          {
+            "bin": 6,
+            "count": 36,
+            "fractionPositive": 0.666667,
+            "meanPredicted": 0.656068
+          },
+          {
+            "bin": 7,
+            "count": 17,
+            "fractionPositive": 0.941176,
+            "meanPredicted": 0.751359
+          },
+          {
+            "bin": 8,
+            "count": 11,
+            "fractionPositive": 0.909091,
+            "meanPredicted": 0.835238
+          }
+        ],
+        "ece": 0.068877,
+        "learners": 6,
+        "logLoss": 0.608207,
+        "n": 184,
+        "positives": 111,
+        "prAuc": 0.808438,
+        "suppressed": false
+      },
+      "science": {
+        "auc": 0.724966,
+        "brier": 0.205415,
+        "calibrationCurve": [
+          {
+            "bin": 2,
+            "count": 14,
+            "fractionPositive": 0.214286,
+            "meanPredicted": 0.277093
+          },
+          {
+            "bin": 3,
+            "count": 47,
+            "fractionPositive": 0.297872,
+            "meanPredicted": 0.353923
+          },
+          {
+            "bin": 4,
+            "count": 29,
+            "fractionPositive": 0.241379,
+            "meanPredicted": 0.436363
+          },
+          {
+            "bin": 5,
+            "count": 19,
+            "fractionPositive": 0.526316,
+            "meanPredicted": 0.559013
+          },
+          {
+            "bin": 6,
+            "count": 20,
+            "fractionPositive": 0.7,
+            "meanPredicted": 0.651664
+          },
+          {
+            "bin": 7,
+            "count": 6,
+            "fractionPositive": 1.0,
+            "meanPredicted": 0.731231
+          }
+        ],
+        "ece": 0.091621,
+        "learners": 6,
+        "logLoss": 0.60049,
+        "n": 135,
+        "positives": 54,
+        "prAuc": 0.704781,
+        "suppressed": false
+      }
+    },
+    "supported_query": {
+      "independent": {
+        "auc": 0.646668,
+        "brier": 0.227951,
+        "calibrationCurve": [
+          {
+            "bin": 2,
+            "count": 18,
+            "fractionPositive": 0.222222,
+            "meanPredicted": 0.275536
+          },
+          {
+            "bin": 3,
+            "count": 84,
+            "fractionPositive": 0.321429,
+            "meanPredicted": 0.35521
+          },
+          {
+            "bin": 4,
+            "count": 70,
+            "fractionPositive": 0.385714,
+            "meanPredicted": 0.442133
+          },
+          {
+            "bin": 5,
+            "count": 36,
+            "fractionPositive": 0.638889,
+            "meanPredicted": 0.539386
+          },
+          {
+            "bin": 6,
+            "count": 18,
+            "fractionPositive": 0.611111,
+            "meanPredicted": 0.647892
+          },
+          {
+            "bin": 7,
+            "count": 3,
+            "fractionPositive": 0.666667,
+            "meanPredicted": 0.730851
+          },
+          {
+            "bin": 8,
+            "count": 1,
+            "fractionPositive": 0.0,
+            "meanPredicted": 0.801879
+          }
+        ],
+        "ece": 0.056457,
+        "learners": 6,
+        "logLoss": 0.648397,
+        "n": 230,
+        "positives": 94,
+        "prAuc": 0.541861,
+        "suppressed": false
+      },
+      "supported": {
+        "auc": 0.787167,
+        "brier": 0.158044,
+        "calibrationCurve": [
+          {
+            "bin": 4,
+            "count": 1,
+            "fractionPositive": 1.0,
+            "meanPredicted": 0.487563
+          },
+          {
+            "bin": 5,
+            "count": 20,
+            "fractionPositive": 0.65,
+            "meanPredicted": 0.572604
+          },
+          {
+            "bin": 6,
+            "count": 38,
+            "fractionPositive": 0.710526,
+            "meanPredicted": 0.657623
+          },
+          {
+            "bin": 7,
+            "count": 20,
+            "fractionPositive": 1.0,
+            "meanPredicted": 0.748397
+          },
+          {
+            "bin": 8,
+            "count": 10,
+            "fractionPositive": 1.0,
+            "meanPredicted": 0.838574
+          }
+        ],
+        "ece": 0.120416,
+        "learners": 6,
+        "logLoss": 0.492639,
+        "n": 89,
+        "positives": 71,
+        "prAuc": 0.945869,
+        "suppressed": false
+      }
+    },
+    "tenant": {
+      "tn-03": {
+        "auc": 0.741322,
+        "brier": 0.208447,
+        "calibrationCurve": [
+          {
+            "bin": 2,
+            "count": 18,
+            "fractionPositive": 0.222222,
+            "meanPredicted": 0.275536
+          },
+          {
+            "bin": 3,
+            "count": 84,
+            "fractionPositive": 0.321429,
+            "meanPredicted": 0.35521
+          },
+          {
+            "bin": 4,
+            "count": 71,
+            "fractionPositive": 0.394366,
+            "meanPredicted": 0.442773
+          },
+          {
+            "bin": 5,
+            "count": 56,
+            "fractionPositive": 0.642857,
+            "meanPredicted": 0.55125
+          },
+          {
+            "bin": 6,
+            "count": 56,
+            "fractionPositive": 0.678571,
+            "meanPredicted": 0.654495
+          },
+          {
+            "bin": 7,
+            "count": 23,
+            "fractionPositive": 0.956522,
+            "meanPredicted": 0.746108
+          },
+          {
+            "bin": 8,
+            "count": 11,
+            "fractionPositive": 0.909091,
+            "meanPredicted": 0.835238
+          }
+        ],
+        "ece": 0.060703,
+        "learners": 6,
+        "logLoss": 0.604941,
+        "n": 319,
+        "positives": 165,
+        "prAuc": 0.773459,
+        "suppressed": false
+      }
+    }
+  },
+  "supportSeparationProbe": {
+    "excessOverPrior": 0.011428,
+    "independentPrior": 0.430484,
+    "predictedIndependentMastery": 0.441912,
+    "skill": "math.skill-0"
+  },
+  "temporalStability": {
+    "aucGap": 0.067341,
+    "early": {
+      "auc": 0.704327,
+      "brier": 0.217024,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 8,
+          "fractionPositive": 0.25,
+          "meanPredicted": 0.282783
+        },
+        {
+          "bin": 3,
+          "count": 48,
+          "fractionPositive": 0.354167,
+          "meanPredicted": 0.354769
+        },
+        {
+          "bin": 4,
+          "count": 39,
+          "fractionPositive": 0.384615,
+          "meanPredicted": 0.442362
+        },
+        {
+          "bin": 5,
+          "count": 26,
+          "fractionPositive": 0.615385,
+          "meanPredicted": 0.551912
+        },
+        {
+          "bin": 6,
+          "count": 27,
+          "fractionPositive": 0.666667,
+          "meanPredicted": 0.651878
+        },
+        {
+          "bin": 7,
+          "count": 8,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.738834
+        },
+        {
+          "bin": 8,
+          "count": 2,
+          "fractionPositive": 1.0,
+          "meanPredicted": 0.816923
+        }
+      ],
+      "ece": 0.04461,
+      "learners": 6,
+      "logLoss": 0.623831,
+      "n": 158,
+      "positives": 78,
+      "prAuc": 0.749212,
+      "suppressed": false
+    },
+    "late": {
+      "auc": 0.771668,
+      "brier": 0.20003,
+      "calibrationCurve": [
+        {
+          "bin": 2,
+          "count": 10,
+          "fractionPositive": 0.2,
+          "meanPredicted": 0.269739
+        },
+        {
+          "bin": 3,
+          "count": 36,
+          "fractionPositive": 0.277778,
+          "meanPredicted": 0.355798
+        },
+        {
+          "bin": 4,
+          "count": 32,
+          "fractionPositive": 0.40625,
+          "meanPredicted": 0.443273
+        },
+        {
+          "bin": 5,
+          "count": 30,
+          "fractionPositive": 0.666667,
+          "meanPredicted": 0.550676
+        },
+        {
+          "bin": 6,
+          "count": 29,
+          "fractionPositive": 0.689655,
+          "meanPredicted": 0.656932
+        },
+        {
+          "bin": 7,
+          "count": 15,
+          "fractionPositive": 0.933333,
+          "meanPredicted": 0.749988
+        },
+        {
+          "bin": 8,
+          "count": 9,
+          "fractionPositive": 0.888889,
+          "meanPredicted": 0.839308
+        }
+      ],
+      "ece": 0.076497,
+      "learners": 4,
+      "logLoss": 0.586403,
+      "n": 161,
+      "positives": 87,
+      "prAuc": 0.801358,
+      "suppressed": false
+    },
+    "medianDay": 20633
+  },
+  "thresholds": {
+    "k_floor": 3.0,
+    "long_sequence_min_len": 24.0,
+    "max_cold_start_deviation": 0.2,
+    "max_drift_psi": 0.25,
+    "max_ece": 0.1,
+    "max_latency_dependence": 0.1,
+    "max_proxy_auc": 0.6,
+    "max_single_tenant_share": 0.6,
+    "max_stratum_auc_drop": 0.5,
+    "max_support_monotonicity_violation": 0.1,
+    "max_support_probe_excess": 0.05,
+    "max_temporal_auc_drop": 0.5,
+    "min_attention_auc_gain": 0.01,
+    "min_auc_gain_over_comparators": 0.0,
+    "min_tenants": 3.0
+  }
+}

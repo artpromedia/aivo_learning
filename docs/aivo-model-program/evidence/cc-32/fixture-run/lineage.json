@@ -1,0 +1,14 @@
+{
+  "containsDeletedRecords": false,
+  "containsErasedSubject": false,
+  "containsRevokedSource": false,
+  "dataOrigin": "synthetic",
+  "datasetDigest": "sha256:80a6168105b29a82b340c6aed77394af629b40278e33b60fd67903c04292d5d2",
+  "kind": "aivo.kt-lineage/1",
+  "modelId": "aivo-kt",
+  "splitDigest": "sha256:152cf74e4f2e260481f443bf865e066f86663cd9b2861f2d1babbc56d441f389",
+  "supersedesArtifactDigest": null,
+  "trainingReleaseId": "aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0",
+  "trainingReleaseManifestDigest": "sha256:87989d9fecd88d512c7b703822977799333fb6a6ebb844043c2e1eec9381dd0a",
+  "trainingReleaseReceiptDigest": "sha256:80a6168105b29a82b340c6aed77394af629b40278e33b60fd67903c04292d5d2"
+}

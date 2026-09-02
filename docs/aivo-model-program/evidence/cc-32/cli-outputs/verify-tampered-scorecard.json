@@ -1,0 +1,14 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 1,
+  "invocation": "python ml/scripts/train_kt.py verify --artifact <redacted-path>/tampered",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "modelId": "aivo-kt",
+    "reason": "bundle file tampered: scorecard.json",
+    "status": "INTEGRITY_FAILURE"
+  },
+  "stderrTail": ""
+}

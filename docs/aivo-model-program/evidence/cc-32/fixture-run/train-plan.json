@@ -1,0 +1,75 @@
+{
+  "dataOrigin": "synthetic",
+  "datasetDigest": "sha256:80a6168105b29a82b340c6aed77394af629b40278e33b60fd67903c04292d5d2",
+  "device": {
+    "cudaAvailable": false,
+    "deviceName": null,
+    "requested": "cpu",
+    "threads": 4,
+    "used": "cpu"
+  },
+  "diversityIssues": [
+    "min-learners-per-tenant-overridden:2<contract:50"
+  ],
+  "execute": true,
+  "kind": "aivo.kt-train-plan/1",
+  "kinds": [
+    "baseline_logistic",
+    "attention"
+  ],
+  "modelConfigs": {
+    "attention": {
+      "base_model": null,
+      "dim": 32,
+      "ffn": 64,
+      "heads": 2,
+      "kind": "attention",
+      "max_len": 64,
+      "modelId": "aivo-kt",
+      "modelsVersion": "1.0.0",
+      "seed": 20260901
+    },
+    "baseline_logistic": {
+      "base_model": null,
+      "dim": 32,
+      "ffn": 64,
+      "heads": 2,
+      "kind": "baseline_logistic",
+      "max_len": 64,
+      "modelId": "aivo-kt",
+      "modelsVersion": "1.0.0",
+      "seed": 20260901
+    }
+  },
+  "modelId": "aivo-kt",
+  "plannedAt": "2026-09-02T12:49:51Z",
+  "releaseId": "aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0",
+  "releaseManifestDigest": "sha256:87989d9fecd88d512c7b703822977799333fb6a6ebb844043c2e1eec9381dd0a",
+  "splitConfig": {
+    "contractMinLearnersPerTenant": 50,
+    "cutoffDay": 20619,
+    "evalTenantShare": 0.34,
+    "gapDays": 7,
+    "honourReleaseAssignment": true,
+    "maxSingleTenantShare": 0.6,
+    "minLearnersPerTenant": 2,
+    "minTenants": 3,
+    "scheme": "tenant-isolated-learner-disjoint-temporal/1"
+  },
+  "splitDigest": "sha256:152cf74e4f2e260481f443bf865e066f86663cd9b2861f2d1babbc56d441f389",
+  "trainConfig": {
+    "batch_size": 64,
+    "calibration_learner_fraction": 0.2,
+    "device": "cpu",
+    "environment": "fixture",
+    "epochs": 8,
+    "grad_clip": 1.0,
+    "learning_rate": 0.005,
+    "max_steps": 0,
+    "objective": "masked-next-step-bce/1",
+    "seed": 20260901,
+    "trainerVersion": "1.1.0",
+    "weight_decay": 0.0001,
+    "window_len": 64
+  }
+}

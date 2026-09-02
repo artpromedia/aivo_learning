@@ -1,0 +1,15 @@
+{
+  "cutoffDecidedAt": "2026-07-01T03:12:00Z",
+  "evalDigest": "sha256:31fd805f324e3e69e07a408132ef37780c0a84584353ff518b32c083b136fb38",
+  "evalEvents": 48,
+  "evalLearners": 12,
+  "gapDropped": 0,
+  "gapSeconds": 0.0,
+  "leakageDropped": 0,
+  "outcomeClosureDropped": 10,
+  "tenantDisjoint": false,
+  "tenantLeakageDropped": 0,
+  "trainDigest": "sha256:2d4a335a0751b52fae7e660b512a17f01f90bd4ea4e6683db8e473f3aeb923fd",
+  "trainEvents": 182,
+  "trainLearners": 46
+}

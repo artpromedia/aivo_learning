@@ -1,0 +1,21 @@
+{
+  "args": [
+    "reward-config-template",
+    "--out",
+    "<redacted-path>/template.json"
+  ],
+  "exit": 0,
+  "expectedExit": 0,
+  "name": "00-reward-config-template",
+  "ok": true,
+  "output": {
+    "approval": "PENDING_HUMAN_REVIEW",
+    "cli": "train_policy/1.0.0",
+    "digest": "sha256:62e9c79b14a7ad6aba8c257edcdb7034906a20b9e9736c80ec4e2d5613065bc4",
+    "modelId": "aivo-policy",
+    "note": "PENDING_HUMAN_REVIEW: never used for an execute run until learning science sets approval.status=APPROVED with approver, approvedAt and reference",
+    "path": "<redacted-path>/template.json",
+    "status": "TEMPLATE_WRITTEN"
+  },
+  "stderrTail": ""
+}

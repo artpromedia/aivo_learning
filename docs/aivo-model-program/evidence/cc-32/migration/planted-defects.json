@@ -1,0 +1,250 @@
+{
+  "kind": "cc32-planted-defects/1",
+  "database": "local throwaway PostgreSQL 16, database aivo_cc32_kt after the migration cycle above",
+  "generatedAtUtc": "2026-09-02T12:52:43Z",
+  "controls": 8,
+  "plantedDefects": 26,
+  "refusedAsExpected": 26,
+  "controlsAccepted": 8,
+  "status": "PASS",
+  "cases": [
+    {
+      "case": "control: owner BKT row on learner_skill_mastery",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "control: owner observation row",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "control: valid shadow estimate row",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "control: aivo-policy row (CC-33 share)",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "planted: learner_skill_mastery.model_version = aivo-kt",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  shadow model aivo-kt/0.1.0-fixture cannot write canonical mastery state (learner_skill_mastery)"
+    },
+    {
+      "case": "planted: learner_skill_mastery.calibration_version = aivo-kt",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  shadow model calibration aivo-kt-cal-1 cannot write canonical mastery state (learner_skill_mastery)"
+    },
+    {
+      "case": "planted: UPDATE learner_skill_mastery to aivo-kt",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  shadow model aivo-kt/0.1.0 cannot write canonical mastery state (learner_skill_mastery)"
+    },
+    {
+      "case": "planted: mastery_observations.model_version = aivo-policy",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  shadow model aivo-policy/0.1.0 cannot write canonical mastery state (mastery_observations)"
+    },
+    {
+      "case": "planted: duplicate replay key",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  duplicate key value violates unique constraint \"uq_shadow_model_estimate_replay\""
+    },
+    {
+      "case": "planted: stage = canary",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_stage_ck\""
+    },
+    {
+      "case": "planted: stage = production",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_stage_ck\""
+    },
+    {
+      "case": "planted: served_by = aivo-kt",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_served_by_ck\""
+    },
+    {
+      "case": "planted: model_id = aivo-educore",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_model_id_ck\""
+    },
+    {
+      "case": "planted: owner_disposition = applied",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_disposition_ck\""
+    },
+    {
+      "case": "planted: estimate_p = 1.5",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_estimate_range_ck\""
+    },
+    {
+      "case": "planted: estimated outcome without estimate_p",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_estimated_ck\""
+    },
+    {
+      "case": "planted: artifact digest not sha256",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_digest_ck\""
+    },
+    {
+      "case": "planted: provenance carries history",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_content_guard_ck\""
+    },
+    {
+      "case": "planted: comparison carries learnerId",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_content_guard_ck\""
+    },
+    {
+      "case": "planted: estimate carries nested text",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_content_guard_ck\""
+    },
+    {
+      "case": "planted: outcome = served",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_outcome_ck\""
+    },
+    {
+      "case": "planted: UPDATE estimate_p on a shadow row",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  shadow_model_estimates is append-only: only withdrawn_at/withdrawn_reason may change"
+    },
+    {
+      "case": "planted: UPDATE owner_disposition",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  shadow_model_estimates is append-only: only withdrawn_at/withdrawn_reason may change"
+    },
+    {
+      "case": "planted: withdrawn_at without reason",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  new row for relation \"shadow_model_estimates\" violates check constraint \"shadow_model_estimates_withdrawn_ck\""
+    },
+    {
+      "case": "control: withdraw (rollback lineage)",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "planted: un-withdraw",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  shadow_model_estimates: a withdrawn row cannot be re-dated or un-withdrawn"
+    },
+    {
+      "case": "control: erase a learner's shadow rows (deletion lineage)",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "role: shadow writer inserts a shadow row",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "role: shadow writer INSERT learner_skill_mastery",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  permission denied for table learner_skill_mastery"
+    },
+    {
+      "case": "role: shadow writer UPDATE learner_skill_mastery",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  permission denied for table learner_skill_mastery"
+    },
+    {
+      "case": "role: shadow writer DELETE mastery_observations",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  permission denied for table mastery_observations"
+    },
+    {
+      "case": "role: shadow writer SELECT brain_states",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  permission denied for table brain_states"
+    },
+    {
+      "case": "role: shadow writer SELECT learner_skill_mastery (read-only compare)",
+      "expected": "accepted",
+      "outcome": "accepted",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "case": "role: shadow writer UPDATE estimate_p",
+      "expected": "refused",
+      "outcome": "refused",
+      "ok": true,
+      "detail": "ERROR:  permission denied for table shadow_model_estimates"
+    }
+  ]
+}

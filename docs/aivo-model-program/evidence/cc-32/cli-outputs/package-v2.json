@@ -1,0 +1,20 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 0,
+  "invocation": "python ml/scripts/train_kt.py package --run <redacted-path>/run2 --evaluation <redacted-path>/eval2 --out <redacted-path>/bundle2 --supersedes sha256:a471e8fc719c4245516bfd46ac656a5a866b671f1f5e7c3025361903b1e26db3",
+  "output": {
+    "artifactDigest": "sha256:5f018c86aa4e75fd962bd2dd9d0d4cb867576ff1dbe12caa46852ac846d727a1",
+    "bundleDigest": "sha256:279e6fa39f6be7ecf6ab61d5294a3890858a488a9bbac688bb688a69f6b25a41",
+    "bundleDir": "<redacted-path>/bundle2",
+    "cli": "train_kt/1.1.0",
+    "modelId": "aivo-kt",
+    "modelKind": "baseline_logistic",
+    "modelVersion": "0.2.0-fixture",
+    "skillGraphVersion": "sha256:abababababababababababababababababababababababababababababababab",
+    "status": "PACKAGED",
+    "trainingReleaseId": "aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0"
+  },
+  "stderrTail": ""
+}
