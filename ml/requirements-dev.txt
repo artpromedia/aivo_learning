@@ -12,6 +12,8 @@ safetensors>=0.5
 tokenizers==0.23.1
 # CC-32 KT shadow-loop tests drive the mastery-svc ORM ledger on sqlite (same pin as services/mastery-svc)
 sqlalchemy==2.0.41
+pydantic>=2.11.4,<3
+httpx==0.28.1
 numpy>=1.26
 # infra/runpod deploy-wiring tests parse Helm/kustomize YAML (ml/tests/test_startup_gate_deploy_wiring.py).
 PyYAML>=6.0
