@@ -1,0 +1,100 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wmf-es-wikisource-amado-nervo",
+  "version": "autor-page-2026-09-01",
+  "level": "collection",
+  "title": "Amado Nervo (1870-1919) — es.wikisource author page (index of works; page text CC BY-SA 4.0 per Wikimedia ToU §7; the listed works are public domain in Mexico under LFDA Art. 29, life + 100 — per-work cards required)",
+  "authority": {
+    "name": "Wikimedia Foundation projects (community-authored)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Wikisource contributors (author-page and transcription-layer text, CC BY-SA 4.0 / GFDL per Wikimedia ToU §7); the listed works are public domain in Mexico (author d. 1919)",
+  "jurisdictionPath": [
+    "MX"
+  ],
+  "language": "es-MX",
+  "sourceUrl": "https://es.wikisource.org/wiki/Autor:Amado_Nervo",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:51Z",
+    "httpStatus": 200,
+    "finalUrl": "https://es.wikisource.org/wiki/Autor:Amado_Nervo",
+    "contentSha256": "00f0aa71be649c1f289d2c57c24d698089e6f23f06de364e8bcaa46052cf71ae",
+    "contentLength": 87909,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/00f0aa71be649c1f289d2c57c24d698089e6f23f06de364e8bcaa46052cf71ae",
+      "sha256": "00f0aa71be649c1f289d2c57c24d698089e6f23f06de364e8bcaa46052cf71ae"
+    },
+    "lastModified": "Thu, 27 Aug 2026 15:29:35 GMT"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "name": "Creative Commons Attribution-ShareAlike 4.0 International — Wikimedia Terms of Use §7 licence of the author-page/transcription-layer contributor text; not the licence of the listed public-domain works",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+    "snapshot": {
+      "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+      "retrievedAtUtc": "2026-09-01T22:29:48Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Text from Wikimedia Foundation projects (Wikisource contributors), licensed under CC BY-SA 4.0; contributor history at the page URL.",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "Wikimedia robots.txt (retrieved from pt.wikibooks.org; shared policy) allows /wiki/ pages for generic agents and disallows /w/, /api/, Special: pages and known abusive agents; bulk access must use dumps.wikimedia.org (legal.html retrieved).",
+      "url": "https://pt.wikibooks.org/robots.txt",
+      "snapshotSha256": "e653606993b4a71f4a48de8940deefda919a201f1971a9607372afdaaa404537"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "The transcribed works listed on this author page are public domain in Mexico (LFDA Art. 29: life of the author + 100 years; Amado Nervo died 24 May 1919 per the author page, sha256 00f0aa71be649c1f289d2c57c24d698089e6f23f06de364e8bcaa46052cf71ae; LFDA text sha256 1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5). They are NOT contributor text under this wrapper's CC BY-SA 4.0 licence and this wrapper card confers nothing on them: each work must be carded as an independent root page_or_item card with licence 'public-domain' and the death-date evidence before any use (recommended-acquisition-plan.json wave 2, NOT_APPROVED). Until enumerated: unresolved.",
+      "scope": "transcribed works linked from the author page (Wikisource main namespace)",
+      "licenceIdentifier": "public-domain",
+      "status": "unresolved"
+    },
+    {
+      "description": "Editorial notes, headers, categories and annotations added by Wikisource contributors are CC BY-SA 4.0 contributions; the boundary between the public-domain text of each work and this transcription layer must be delimited per work.",
+      "scope": "wiki apparatus outside the transcribed text",
+      "licenceIdentifier": "CC-BY-SA-4.0",
+      "status": "unresolved"
+    },
+    {
+      "description": "Translations of the author's works may not be in the public domain (author page: 'Las traducciones de sus obras pueden no estar en dominio público'); only original Spanish texts are in scope.",
+      "scope": "translations",
+      "status": "excluded"
+    },
+    {
+      "description": "Images and other media on Wikimedia pages carry their own licences (dumps.wikimedia.org/legal.html: 'many images are NOT released under this license'); only a text-only slice with media excluded by file id can be considered.",
+      "scope": "all embedded media / File: namespace",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T00:04:18Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

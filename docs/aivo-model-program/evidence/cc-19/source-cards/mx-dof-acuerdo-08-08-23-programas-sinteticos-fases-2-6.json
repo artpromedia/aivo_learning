@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6",
+  "version": "dof-2023-08-15-en-vigor-2023-08-16",
+  "level": "document",
+  "title": "ACUERDO número 08/08/23 por el que se establecen los Programas de Estudio para la educación preescolar, primaria y secundaria: Programas Sintéticos de las Fases 2 a 6 (DOF 15/08/2023; codigo 5698665) — Acuerdo text; programas are the Anexo PDF (44,145,427 bytes, HEAD only)",
+  "authority": {
+    "name": "Diario Oficial de la Federación (Secretaría de Gobernación) — official gazette publishing SEP Acuerdos",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Not protected — administrative text (LFDA Art. 14 VIII); programme annex status open; DOF site material © DOF",
+  "jurisdictionPath": [
+    "MX"
+  ],
+  "language": "es-MX",
+  "sourceUrl": "https://dof.gob.mx/nota_detalle.php?codigo=5698665&fecha=15/08/2023",
+  "assetUrl": "https://dof.gob.mx/nota_detalle.php?codigo=5698665&fecha=15/08/2023",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:36:44Z",
+    "httpStatus": 200,
+    "finalUrl": "https://dof.gob.mx/nota_detalle.php?codigo=5698665&fecha=15/08/2023",
+    "contentSha256": "3c439e2ba07ef6f07aab5765277358516063ee79e4c63ff3c827acd7f5ed0b7c",
+    "contentLength": 81392,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/3c439e2ba07ef6f07aab5765277358516063ee79e4c63ff3c827acd7f5ed0b7c",
+      "sha256": "3c439e2ba07ef6f07aab5765277358516063ee79e4c63ff3c827acd7f5ed0b7c"
+    }
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "Legislative/administrative text — not an object of copyright protection under LFDA Art. 14 VIII (annotations, concordances and commentary remain protected)",
+    "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+    "snapshot": {
+      "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "retrievedAtUtc": "2026-09-01T22:29:59Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5"
+      }
+    },
+    "termsEffectiveFrom": "2023-08-16",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "dof.gob.mx robots.txt (retrieved 2026-09-01T22:29:58Z, sha256 f102f6ef43b17aa159b990b0ebeb55bd96f9fe1aa221b013dc47b28af036b998) contains 'User-agent: *' + 'Disallow: /nota_detalle.php?' — automated retrieval of nota_detalle pages is disallowed. The evidence fetch for this card was a single curl GET issued in the discovery batch after robots.txt had been read; it contravenes that User-agent: * Disallow, was not repeated, and no acquisition may use this path. In total six GET requests to nota_detalle.php were issued during discovery (fetch-log keys: mx-dof-acuerdo-140822 [www host, TLS failure before any byte, 22:26:58Z], mx-dof-nowww-acuerdo-140822 [22:30:00Z], mx-dof-nowww-acuerdo-080823 [22:30:02Z, wrong código, not the Acuerdo], mx-dof-nowww-acuerdo-121017 [22:30:05Z, wrong código, unrelated nota], mx-dof-acuerdo-121017-s2 [22:36:40Z, codigo 5500966, aborted at the 5 MB cap], mx-dof-acuerdo-080823 [22:36:44Z]). The acquisition path must use a robots-permitted official channel (the /20YY/SEP/*.pdf anexo paths are not disallowed) or DOF's official services. Verbatim: User-agent: * # Disallow: /nota_to_doc.php? Disallow: /copias_cert.php? Disallow: /nota_detalle.php?",
+      "url": "https://dof.gob.mx/robots.txt",
+      "snapshotSha256": "f102f6ef43b17aa159b990b0ebeb55bd96f9fe1aa221b013dc47b28af036b998"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "DOF page chrome (navigation, services menu, legal footer 'ALGUNOS DERECHOS RESERVADOS © 2026') outside the nota text is Diario Oficial site material, excluded from any corpus slice.",
+      "scope": "HTML outside the nota text",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T00:04:18Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "robots.disallows",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

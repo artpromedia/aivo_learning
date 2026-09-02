@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "br-camara-lei-9610-1998",
+  "version": "publicacao-original-1998-02-19",
+  "level": "document",
+  "title": "Lei nº 9.610, de 19 de fevereiro de 1998 (Lei de Direitos Autorais) — publicação original, Portal da Câmara dos Deputados",
+  "authority": {
+    "name": "Câmara dos Deputados (Brazil) — national legislature (card vocabulary has no 'legislature' kind)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Not protected — official act (Lei 9.610/1998 Art. 8 IV); page chrome © Câmara dos Deputados",
+  "jurisdictionPath": [
+    "BR"
+  ],
+  "language": "pt-BR",
+  "sourceUrl": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-publicacaooriginal-1-pl.html",
+  "assetUrl": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-publicacaooriginal-1-pl.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:49Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-publicacaooriginal-1-pl.html",
+    "contentSha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+    "contentLength": 108814,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+      "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d"
+    }
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "Official act — not an object of copyright protection under Lei 9.610/1998 Art. 8 IV ('leis, decretos, regulamentos ... e demais atos oficiais')",
+    "url": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-publicacaooriginal-1-pl.html",
+    "snapshot": {
+      "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+      "retrievedAtUtc": "2026-09-01T22:29:49Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d"
+      }
+    },
+    "termsEffectiveFrom": "1998-02-19",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Fonte: Câmara dos Deputados (Portal da Câmara — Termo de uso e política de privacidade, cl. 29); texto do ato oficial Lei nº 9.610/1998 (publicação original).",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "www2.camara.leg.br robots.txt (retrieved 2026-09-01T22:29:48Z, sha256 b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f) disallows only form/search paths for User-Agent: *; /legin/ pages are not disallowed. Portal terms 'Termo de uso e política de privacidade' (https://www2.camara.leg.br/termo-de-uso-e-politica-de-privacidade, retrieved 2026-09-01T23:55:56Z, HTTP 200, sha256 7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7, 52660 bytes; fetch-log key br-camara-termos-de-uso): cl. 29 — all information published on the Portal is 'de domínio público, gratuitas e podem ser reproduzidas desde que citada a fonte \"Câmara dos Deputados\" e a autoria da informação, quando houver' (recorded as attribution: required — an obligation carried on the manifest, not a blocker); cl. 22 — the Câmara 'pode coibir a participação de sistemas automatizados ou robôs (scripts, bots, entre outros) que tentem imitar pessoas' (aimed at bots impersonating people; read as not reaching identified, rate-limited retrieval of public pages — a human reviewer must confirm; the discovery fetch identified itself with a descriptive User-Agent); the terms 'poderá ser alterado a qualquer momento' and carry no version date. 'Sobre o portal' (https://www2.camara.leg.br/sobre-o-portal, retrieved 2026-09-01T23:55:57Z, sha256 1097e2b04adad0e1a0c01414171d9e9d0bff53137e58cf9bd75490497bf58cb4) carries no reuse or licence statement. The statute text itself is not an object of copyright under Lei 9.610/1998 Art. 8 IV regardless of portal terms.",
+      "url": "https://www2.camara.leg.br/robots.txt",
+      "snapshotSha256": "b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Portal navigation, branding and scripts outside the statute text are Câmara dos Deputados site material, excluded from any corpus slice.",
+      "scope": "HTML outside the statute text container",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T00:04:18Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

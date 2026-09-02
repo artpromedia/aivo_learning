@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "es-cervantes-virtual",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Biblioteca Virtual Miguel de Cervantes (cervantesvirtual.com) — Spanish-language digital library (aviso legal not retrievable; robots content signal ai-train=no)",
+  "authority": {
+    "name": "Fundación Biblioteca Virtual Miguel de Cervantes",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Fundación Biblioteca Virtual Miguel de Cervantes (editions) / item-level authors",
+  "jurisdictionPath": [
+    "ES"
+  ],
+  "language": "es",
+  "sourceUrl": "https://www.cervantesvirtual.com/aviso-legal/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:06Z",
+    "httpStatus": 404,
+    "finalUrl": "https://www.cervantesvirtual.com/aviso-legal/",
+    "contentSha256": "39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9",
+    "contentLength": 17952,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9",
+      "sha256": "39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "UNRETRIEVED — the 'aviso legal' URL answered HTTP 404; no terms text was read. The snapshot digest is of the non-2xx response body actually received, NOT of any licence text (see evidence-store-status.json).",
+    "url": "https://www.cervantesvirtual.com/aviso-legal/",
+    "snapshot": {
+      "sha256": "39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9",
+      "retrievedAtUtc": "2026-09-01T22:30:06Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9",
+        "sha256": "39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "cervantesvirtual.com robots.txt (retrieved) carries 'Content-Signal: search=yes,ai-train=no,use=reference' for User-agent: * and disallows CCBot, ClaudeBot, GPTBot-class agents. Verbatim: User-agent: * Content-Signal: search=yes,ai-train=no,use=reference Allow: / User-agent: Amazonbot Disallow: / User-agent: Applebot-Extended Disallow: / User-agent: Bytespider Disallow: / User-agent: CCBot Disallow: / User-agent: ClaudeBot Disallow: /",
+      "url": "https://www.cervantesvirtual.com/robots.txt",
+      "snapshotSha256": "f5186ed66fa3dae65d9b596e2e4648a30b3a207f3377823ae32c6be77096a818"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

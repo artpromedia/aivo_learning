@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "mx-conaliteg-primaria-ciclo-2026-2027",
+  "version": "ciclo-escolar-2026-2027",
+  "level": "page_or_item",
+  "parentSourceId": "mx-conaliteg-libros-de-texto-gratuitos",
+  "parentVersion": "site-2026-09-01",
+  "title": "CONALITEG — Catálogo de libros de texto gratuitos de nivel primaria, Ciclo Escolar 2026-2027 (NEM families: Múltiples lenguajes, Proyectos de Aula/Comunitarios, Nuestros saberes, Un libro sin recetas)",
+  "authority": {
+    "name": "Comisión Nacional de Libros de Texto Gratuitos (CONALITEG) — SEP sectorised body",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Secretaría de Educación Pública / CONALITEG",
+  "jurisdictionPath": [
+    "MX"
+  ],
+  "language": "es-MX",
+  "sourceUrl": "https://libros.conaliteg.gob.mx/",
+  "assetUrl": "https://libros.conaliteg.gob.mx/primaria.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:55Z",
+    "httpStatus": 200,
+    "finalUrl": "https://libros.conaliteg.gob.mx/primaria.html",
+    "contentSha256": "f5d4a04a155246e8a142358d13ae184a30db461e146314ba7df8c9e5f5ba6ec7",
+    "contentLength": 41201,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/f5d4a04a155246e8a142358d13ae184a30db461e146314ba7df8c9e5f5ba6ec7",
+      "sha256": "f5d4a04a155246e8a142358d13ae184a30db461e146314ba7df8c9e5f5ba6ec7"
+    },
+    "etag": "\"a0f1-65a0b5bd7601b\"",
+    "lastModified": "Thu, 27 Aug 2026 18:18:12 GMT"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence or reproduction statement found on the retrieved source; only statutory context (LFDA Art. 14 VIII — legislative/administrative texts unprotected — and Art. 29) is on file. Whether a curriculum annex is an 'administrative text' is an open legal",
+    "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+    "snapshot": {
+      "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "retrievedAtUtc": "2026-09-01T22:29:59Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "libros.conaliteg.gob.mx robots.txt (retrieved): 'User-agent: * Disallow:' (no restrictions).",
+      "url": "https://libros.conaliteg.gob.mx/robots.txt",
+      "snapshotSha256": "881c4a1c9b30124a7546471291c78d76a9da67f8c99cf9b1ae1b3ddfd078c39a"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Libros de Texto Gratuitos contain third-party illustrations, photographs and literary texts credited per volume (not audited here); reproduction notices inside the books are printed on image pages and were not read in this mission.",
+      "scope": "every volume",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

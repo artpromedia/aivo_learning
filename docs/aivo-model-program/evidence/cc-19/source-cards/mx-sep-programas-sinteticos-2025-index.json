@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "mx-sep-programas-sinteticos-2025-index",
+  "version": "page-2026-09-01",
+  "level": "page_or_item",
+  "parentSourceId": "mx-sep-educacion-basica-site",
+  "parentVersion": "site-2026-09-01",
+  "title": "Subsecretaría de Educación Básica — 'Programas sintéticos' index page linking 'WEB FASE 1-2025.pdf' … 'WEB FASE 6-2025.pdf' (PDFs 33-71 MB each, HEAD only; relationship to the DOF 2023 programas UNVERIFIED)",
+  "authority": {
+    "name": "Secretaría de Educación Pública (SEP), Mexico",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Secretaría de Educación Pública — no licence statement located",
+  "jurisdictionPath": [
+    "MX"
+  ],
+  "language": "es-MX",
+  "sourceUrl": "https://educacionbasica.sep.gob.mx/",
+  "assetUrl": "https://educacionbasica.sep.gob.mx/programas-sinteticos/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:51Z",
+    "httpStatus": 200,
+    "finalUrl": "https://educacionbasica.sep.gob.mx/programas-sinteticos/",
+    "contentSha256": "756b6f71c4c2fc19881f7642113ca0ff1c4f211be11236669374ddadb1301671",
+    "contentLength": 82911,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/756b6f71c4c2fc19881f7642113ca0ff1c4f211be11236669374ddadb1301671",
+      "sha256": "756b6f71c4c2fc19881f7642113ca0ff1c4f211be11236669374ddadb1301671"
+    }
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence or reproduction statement found on the retrieved source; only statutory context (LFDA Art. 14 VIII — legislative/administrative texts unprotected — and Art. 29) is on file. Whether a curriculum annex is an 'administrative text' is an open legal",
+    "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+    "snapshot": {
+      "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "retrievedAtUtc": "2026-09-01T22:29:59Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "educacionbasica.sep.gob.mx robots.txt (retrieved): disallows only /wp-admin/.",
+      "url": "https://educacionbasica.sep.gob.mx/robots.txt",
+      "snapshotSha256": "9311bab30d8b5d05f5fa5563a251b8c96b8470873bb77c62d3d17c146d7acab7"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

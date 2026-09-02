@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wmf-pt-wikisource-dom-casmurro-1899",
+  "version": "edicao-de-referencia-h-garnier-1899",
+  "level": "page_or_item",
+  "title": "Dom Casmurro (Machado de Assis, 1899) — pt.wikisource transcription of the H. Garnier 1899 edition (public-domain text in Brazil: author died 1908)",
+  "authority": {
+    "name": "Wikimedia Foundation projects (community-authored)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Public-domain text (Machado de Assis, d. 1908); transcription layer by Wikisource contributors",
+  "jurisdictionPath": [
+    "BR"
+  ],
+  "language": "pt-BR",
+  "sourceUrl": "https://pt.wikisource.org/wiki/Dom_Casmurro",
+  "assetUrl": "https://pt.wikisource.org/wiki/Dom_Casmurro",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:53Z",
+    "httpStatus": 200,
+    "finalUrl": "https://pt.wikisource.org/wiki/Dom_Casmurro",
+    "contentSha256": "68bf19367d1a4cb82fb4af045c4fc4865407e705d8ae46b80c457d163cb7a231",
+    "contentLength": 212007,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/68bf19367d1a4cb82fb4af045c4fc4865407e705d8ae46b80c457d163cb7a231",
+      "sha256": "68bf19367d1a4cb82fb4af045c4fc4865407e705d8ae46b80c457d163cb7a231"
+    },
+    "lastModified": "Thu, 27 Aug 2026 17:34:09 GMT"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "Public domain in Brazil — Lei 9.610/1998 Art. 41 (70 years from 1 January following the author's death; author died 1908). Wikisource transcription layer is CC BY-SA 4.0 (share-alike attachment to the transcription is an open question).",
+    "url": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-publicacaooriginal-1-pl.html",
+    "snapshot": {
+      "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+      "retrievedAtUtc": "2026-09-01T22:29:49Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d"
+      }
+    },
+    "termsEffectiveFrom": "1979-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "unclear",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "Wikimedia robots.txt (retrieved from pt.wikibooks.org; shared policy) allows /wiki/ pages for generic agents and disallows /w/, /api/, Special: pages and known abusive agents; bulk access must use dumps.wikimedia.org (legal.html retrieved).",
+      "url": "https://pt.wikibooks.org/robots.txt",
+      "snapshotSha256": "e653606993b4a71f4a48de8940deefda919a201f1971a9607372afdaaa404537"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Editorial notes, headers and annotations added by Wikisource contributors are CC BY-SA 4.0 contributions, not part of the public-domain text; scope of the PD text vs. the transcription layer must be delimited.",
+      "scope": "wiki markup outside the transcribed text",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

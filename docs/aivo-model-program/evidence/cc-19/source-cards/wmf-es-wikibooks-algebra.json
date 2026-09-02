@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wmf-es-wikibooks-algebra",
+  "version": "page-2026-09-01",
+  "level": "page_or_item",
+  "parentSourceId": "wmf-es-wikibooks",
+  "parentVersion": "site-2026-09-01",
+  "title": "Wikilibros — 'Álgebra' (book landing page; CC BY-SA 4.0 footer)",
+  "authority": {
+    "name": "Wikimedia Foundation projects (community-authored)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Individual Wikimedia contributors (page history)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "es",
+  "sourceUrl": "https://es.wikibooks.org/wiki/Portada",
+  "assetUrl": "https://es.wikibooks.org/wiki/%C3%81lgebra",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:37:22Z",
+    "httpStatus": 200,
+    "finalUrl": "https://es.wikibooks.org/wiki/%C3%81lgebra",
+    "contentSha256": "47370ee7ad86467a02f8c480d5e80200ae1d0f1386936a2d47c9705ecbb4507c",
+    "contentLength": 66666,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/47370ee7ad86467a02f8c480d5e80200ae1d0f1386936a2d47c9705ecbb4507c",
+      "sha256": "47370ee7ad86467a02f8c480d5e80200ae1d0f1386936a2d47c9705ecbb4507c"
+    },
+    "lastModified": "Thu, 20 Aug 2026 13:09:50 GMT"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "name": "Creative Commons Attribution-ShareAlike 4.0 International (Wikimedia Terms of Use §7; dumps.wikimedia.org/legal.html)",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+    "snapshot": {
+      "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+      "retrievedAtUtc": "2026-09-01T22:29:48Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Text from Wikimedia Foundation projects (Wikilivros/Wikilibros/Wikisource contributors), licensed under CC BY-SA 4.0; contributor history at the page URL.",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "Wikimedia robots.txt (retrieved from pt.wikibooks.org; shared policy) allows /wiki/ pages for generic agents and disallows /w/, /api/, Special: pages and known abusive agents; bulk access must use dumps.wikimedia.org (legal.html retrieved).",
+      "url": "https://pt.wikibooks.org/robots.txt",
+      "snapshotSha256": "e653606993b4a71f4a48de8940deefda919a201f1971a9607372afdaaa404537"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Images and other media on Wikimedia pages carry their own licences (dumps.wikimedia.org/legal.html: 'many images are NOT released under this license'); only a text-only slice with media excluded by file id can be considered.",
+      "scope": "all embedded media / File: namespace",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "mx-sep-nem-telesecundaria-plan-2022",
+  "version": "page-2026-09-01",
+  "level": "page_or_item",
+  "parentSourceId": "mx-sep-nem-plataforma",
+  "parentVersion": "site-2026-09-01",
+  "title": "NEM platform — 'Telesecundaria (Plan 2022)': grade-to-phase index (1°-3° Fase 6)",
+  "authority": {
+    "name": "Secretaría de Educación Pública (SEP), Mexico",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Secretaría de Educación Pública — 'Todos los derechos reservados'",
+  "jurisdictionPath": [
+    "MX"
+  ],
+  "language": "es-MX",
+  "sourceUrl": "https://nuevaescuelamexicana.sep.gob.mx/",
+  "assetUrl": "https://nuevaescuelamexicana.sep.gob.mx/contenido/nivel/telesecundaria-plan-2022/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:56Z",
+    "httpStatus": 200,
+    "finalUrl": "https://nuevaescuelamexicana.sep.gob.mx/contenido/nivel/telesecundaria-plan-2022/",
+    "contentSha256": "97305c24ad1ed0a162ba1a37ab5dfb2568e022f45ac33d1b5ca36a427969a8d5",
+    "contentLength": 15685,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/97305c24ad1ed0a162ba1a37ab5dfb2568e022f45ac33d1b5ca36a427969a8d5",
+      "sha256": "97305c24ad1ed0a162ba1a37ab5dfb2568e022f45ac33d1b5ca36a427969a8d5"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Nueva Escuela Mexicana platform footer: '© 2026 Secretaría de Educación Pública. Todos los derechos reservados.' — all rights reserved; the 'Términos de uso' link resolves to the gob.mx terms",
+    "url": "https://nuevaescuelamexicana.sep.gob.mx/",
+    "snapshot": {
+      "sha256": "412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+      "retrievedAtUtc": "2026-09-01T22:26:59Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+        "sha256": "412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt of nuevaescuelamexicana.sep.gob.mx was not retrieved in this mission; status unknown."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

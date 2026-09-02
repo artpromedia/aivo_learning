@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "mx-diputados-lge-texto-vigente",
+  "version": "ultima-reforma-dof-2026-01-15",
+  "level": "document",
+  "title": "Ley General de Educación — texto vigente, última reforma DOF 15-01-2026 (Cámara de Diputados PDF, 82 pp.)",
+  "authority": {
+    "name": "Cámara de Diputados del H. Congreso de la Unión (Mexico) — national legislature (card vocabulary has no 'legislature' kind)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Not protected — legislative text (LFDA Art. 14 VIII); editorial apparatus © Cámara de Diputados (open)",
+  "jurisdictionPath": [
+    "MX"
+  ],
+  "language": "es-MX",
+  "sourceUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LGE.pdf",
+  "assetUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LGE.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LGE.pdf",
+    "contentSha256": "75ae7c5f6dd941ce9a3e988e5310c87422966b1774f3b7e83919538c0bb079e9",
+    "contentLength": 1059443,
+    "mediaType": "application/pdf",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/75ae7c5f6dd941ce9a3e988e5310c87422966b1774f3b7e83919538c0bb079e9",
+      "sha256": "75ae7c5f6dd941ce9a3e988e5310c87422966b1774f3b7e83919538c0bb079e9"
+    },
+    "etag": "\"102a73-6495137496740\"",
+    "lastModified": "Mon, 26 Jan 2026 21:30:29 GMT"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "Legislative/administrative text — not an object of copyright protection under LFDA Art. 14 VIII (annotations, concordances and commentary remain protected)",
+    "url": "https://www.diputados.gob.mx/LeyesBiblio/pdf/LFDA.pdf",
+    "snapshot": {
+      "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+      "retrievedAtUtc": "2026-09-01T22:29:59Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5"
+      }
+    },
+    "termsEffectiveFrom": "2019-09-30",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "www.diputados.gob.mx/robots.txt returned HTTP 404 (retrieved 2026-09-01); no robots restrictions are published for this host."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "The Cámara de Diputados compilation interleaves editorial apparatus (reform annotations such as 'Fracción reformada DOF 23-07-2003', running headers) which may be protected under the second clause of LFDA Art. 14 VIII; only the statutory text is unprotected. Delimitation pending.",
+      "scope": "annotations, headers, footers",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

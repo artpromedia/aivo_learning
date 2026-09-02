@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "mx-sep-dgb-site",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Dirección General del Bachillerato (dgb.sep.gob.mx) — educación media superior (MCCEMS context)",
+  "authority": {
+    "name": "Secretaría de Educación Pública (SEP), Mexico",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Secretaría de Educación Pública — terms not retrievable",
+  "jurisdictionPath": [
+    "MX"
+  ],
+  "language": "es-MX",
+  "sourceUrl": "https://dgb.sep.gob.mx/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:54Z",
+    "httpStatus": 403,
+    "finalUrl": "https://dgb.sep.gob.mx/",
+    "contentSha256": "6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071",
+    "contentLength": 5484,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071",
+      "sha256": "6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "UNRETRIEVED — host answered HTTP 403 (Cloudflare 'Sorry, you have been blocked'). The snapshot digest is of the non-2xx response body actually received, NOT of any licence text (see evidence-store-status.json).",
+    "url": "https://dgb.sep.gob.mx/",
+    "snapshot": {
+      "sha256": "6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071",
+      "retrievedAtUtc": "2026-09-01T22:34:54Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071",
+        "sha256": "6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt not retrieved (host answered a Cloudflare 403 block page)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

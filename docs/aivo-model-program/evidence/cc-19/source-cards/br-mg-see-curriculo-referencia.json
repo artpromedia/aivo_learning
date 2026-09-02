@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "br-mg-see-curriculo-referencia",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Currículo Referência de Minas Gerais — Secretaria de Estado de Educação de Minas Gerais",
+  "authority": {
+    "name": "Secretaria de Estado de Educação de Minas Gerais (SEE-MG)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Governo de Minas Gerais / SEE-MG — terms not retrievable",
+  "jurisdictionPath": [
+    "BR",
+    "BR-MG"
+  ],
+  "language": "pt-BR",
+  "sourceUrl": "https://curriculoreferencia.educacao.mg.gov.br/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:54Z",
+    "httpStatus": 403,
+    "finalUrl": "https://curriculoreferencia.educacao.mg.gov.br/",
+    "contentSha256": "87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74",
+    "contentLength": 303,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74",
+      "sha256": "87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "UNRETRIEVED — host answered HTTP 403 Forbidden (Apache) to the home page. The snapshot digest is of the non-2xx response body actually received, NOT of any licence text (see evidence-store-status.json).",
+    "url": "https://curriculoreferencia.educacao.mg.gov.br/",
+    "snapshot": {
+      "sha256": "87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74",
+      "retrievedAtUtc": "2026-09-01T22:29:54Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74",
+        "sha256": "87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt not retrieved (host answered 403 Forbidden to the home page)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

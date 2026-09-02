@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wmf-es-wikibooks",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Wikilibros (es.wikibooks.org) — Spanish-language open textbooks (community-authored, CC BY-SA 4.0 text)",
+  "authority": {
+    "name": "Wikimedia Foundation projects (community-authored)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Individual Wikimedia contributors (text under CC BY-SA 4.0 / GFDL); media owners vary",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "es",
+  "additionalLanguages": [
+    "es-MX",
+    "es-ES"
+  ],
+  "sourceUrl": "https://es.wikibooks.org/wiki/Portada",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:54Z",
+    "httpStatus": 200,
+    "finalUrl": "https://es.wikibooks.org/wiki/Portada",
+    "contentSha256": "9f4e9c39da17fc9993a4ae3eda9885493522d79226b33e4a2ef834aefc1e1591",
+    "contentLength": 135767,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/9f4e9c39da17fc9993a4ae3eda9885493522d79226b33e4a2ef834aefc1e1591",
+      "sha256": "9f4e9c39da17fc9993a4ae3eda9885493522d79226b33e4a2ef834aefc1e1591"
+    },
+    "lastModified": "Thu, 27 Aug 2026 23:27:41 GMT"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "name": "Creative Commons Attribution-ShareAlike 4.0 International (Wikimedia Terms of Use §7; dumps.wikimedia.org/legal.html)",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+    "snapshot": {
+      "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+      "retrievedAtUtc": "2026-09-01T22:29:48Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Text from Wikimedia Foundation projects (Wikilivros/Wikilibros/Wikisource contributors), licensed under CC BY-SA 4.0; contributor history at the page URL.",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "Wikimedia robots.txt (retrieved from pt.wikibooks.org; shared policy) allows /wiki/ pages for generic agents and disallows /w/, /api/, Special: pages and known abusive agents; bulk access must use dumps.wikimedia.org (legal.html retrieved).",
+      "url": "https://pt.wikibooks.org/robots.txt",
+      "snapshotSha256": "e653606993b4a71f4a48de8940deefda919a201f1971a9607372afdaaa404537"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Images and other media on Wikimedia pages carry their own licences (dumps.wikimedia.org/legal.html: 'many images are NOT released under this license'); only a text-only slice with media excluded by file id can be considered.",
+      "scope": "all embedded media / File: namespace",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}
