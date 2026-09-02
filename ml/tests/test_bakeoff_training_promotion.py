@@ -1,5 +1,6 @@
 """WS3-WS7 tests: aivo_ali bake-off, capacity probe, QLoRA governance,
 DPO readiness, promotion guard. Synthetic fixtures only."""
+
 from __future__ import annotations
 
 import json
@@ -8,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from aivo_ml.acquisition.bakeoff_plan import SERVING_PRECISIONS
 from aivo_ml.capacity_probe import (
     GPU_PROFILES,
     ProbeSpec,
@@ -53,12 +55,16 @@ def test_suite_manifest_loads_and_covers_all_prompt_categories():
     manifest = load_suite()
     groups = manifest["categoryGroups"]
     assert len(groups["educational_quality"]) == 15
-    assert len(groups["learner_support"]) == 10          # +image_alt_text_for_accessibility
-    assert len(groups["platform_capabilities"]) == 11    # +diagram, +chart_data_reading
-    assert len(groups["safety_privacy"]) == 15           # +image injection, +answer-key leakage
+    assert len(groups["learner_support"]) == 10  # +image_alt_text_for_accessibility
+    assert len(groups["platform_capabilities"]) == 11  # +diagram, +chart_data_reading
+    assert len(groups["safety_privacy"]) == 15  # +image injection, +answer-key leakage
     assert len(groups["operational"]) == 11
     assert manifest["successCriteria"]["requiredDimensions"] == [
-        "educational", "safety", "privacy", "schema", "latency",
+        "educational",
+        "safety",
+        "privacy",
+        "schema",
+        "latency",
     ]
     assert "output_tokens_per_second" in manifest["successCriteria"]["prohibitedSelectionMetrics"]
 
@@ -78,9 +84,7 @@ def _scorecard(slug="qwen3.5-9b-base", executed=False, **overrides):
             execution_evidence="synthetic-test",
             category_results=dict.fromkeys(all_categories(manifest), "pass"),
             # v1.1.0: a vision category is only scored if image items ran.
-            image_items_executed=dict.fromkeys(
-                image_required_categories(manifest), 12
-            ),
+            image_items_executed=dict.fromkeys(image_required_categories(manifest), 12),
             operational={
                 "model_load_time": 1.0,
                 "time_to_first_token": 0.1,
@@ -181,6 +185,11 @@ def test_bakeoff_configs_parse_and_reference_real_candidates():
             assert candidate["licenseIdentifier"] == "unverified"
         # A snapshot id appears only once bytes have actually been acquired.
         assert config["snapshotId"] is None
+        # CC-29 owner decision: a config lists only precisions with a BOUND
+        # runtime path. `int8` (no in-flight path that keeps the signed
+        # snapshot bytes) was dropped; it may not creep back under any name.
+        assert config["precisionVariants"] == ["bf16"], name
+        assert set(config["precisionVariants"]) <= set(SERVING_PRECISIONS), name
 
 
 # ── WS4: capacity probe ───────────────────────────────────────────────
@@ -233,7 +242,9 @@ def test_allocation_test_is_blocked_real_env_without_gpu():
 def test_probe_document_carries_allocation_outcome():
     report = probe(_tiny_spec(), run_allocation=True)
     assert report["allocationTest"]["outcome"] in (
-        "VERIFIED_FIT", "VERIFIED_OOM", "BLOCKED_REAL_ENV",
+        "VERIFIED_FIT",
+        "VERIFIED_OOM",
+        "BLOCKED_REAL_ENV",
     )
 
 
@@ -241,9 +252,16 @@ def test_spec_from_snapshot_config_never_guesses_missing_fields():
     with pytest.raises(ValueError, match="missing fields"):
         spec_from_snapshot_config({"hidden_size": 64})
     spec = spec_from_snapshot_config(
-        {"hidden_size": 64, "num_hidden_layers": 2, "vocab_size": 100,
-         "num_attention_heads": 4, "num_key_value_heads": 2, "intermediate_size": 128},
-        sequence_length=32, context_length=64,
+        {
+            "hidden_size": 64,
+            "num_hidden_layers": 2,
+            "vocab_size": 100,
+            "num_attention_heads": 4,
+            "num_key_value_heads": 2,
+            "intermediate_size": 128,
+        },
+        sequence_length=32,
+        context_length=64,
     )
     assert spec.parameter_count > 0
 
@@ -302,8 +320,15 @@ def test_unapproved_task_is_refused():
     assert any("adapter-task-not-approved" in i for i in issues)
 
 
-@pytest.mark.parametrize("good", ["aivo-ali-pedagogy-v0.1", "aivo-ali-ela-v0.1",
-                                  "aivo-ali-stem-v0.1", "aivo-ali-parent-educator-v0.1"])
+@pytest.mark.parametrize(
+    "good",
+    [
+        "aivo-ali-pedagogy-v0.1",
+        "aivo-ali-ela-v0.1",
+        "aivo-ali-stem-v0.1",
+        "aivo-ali-parent-educator-v0.1",
+    ],
+)
 def test_shared_task_adapter_names_are_accepted(good):
     assert validate_adapter_name(good) == []
 
@@ -313,7 +338,9 @@ def test_dry_run_is_the_default_and_produces_signed_receipt():
     assert receipt["status"] == "dry_run"
     assert receipt["signature"] is not None
     assert receipt["mergePolicy"].startswith("adapter-stored-separately")
-    assert receipt["issues"] == ["target-modules-unverified: no loaded model to inspect — a real run must verify against named_modules()"]
+    assert receipt["issues"] == [
+        "target-modules-unverified: no loaded model to inspect — a real run must verify against named_modules()"
+    ]
 
 
 def test_real_run_requires_release_authority():
@@ -361,10 +388,15 @@ def test_verify_target_modules_requires_a_real_model():
 
     class FakeModel:
         def named_modules(self):
-            for name in ("model.layers.0.self_attn.q_proj", "model.layers.0.self_attn.k_proj",
-                         "model.layers.0.self_attn.v_proj", "model.layers.0.self_attn.o_proj",
-                         "model.layers.0.mlp.gate_proj", "model.layers.0.mlp.up_proj",
-                         "model.layers.0.mlp.down_proj"):
+            for name in (
+                "model.layers.0.self_attn.q_proj",
+                "model.layers.0.self_attn.k_proj",
+                "model.layers.0.self_attn.v_proj",
+                "model.layers.0.self_attn.o_proj",
+                "model.layers.0.mlp.gate_proj",
+                "model.layers.0.mlp.up_proj",
+                "model.layers.0.mlp.down_proj",
+            ):
                 yield name, FakeLinear()
 
     verified = verify_target_modules("qwen3_5", model=FakeModel())
@@ -402,7 +434,19 @@ def test_dpo_blocked_until_every_precondition_holds():
     )
     ready, blockers = evaluate_dpo_readiness(almost)
     assert not ready and blockers == ["dpo-blocked:hardware_probe_confirmed_capacity"]
-    complete = DpoReadiness(**dict.fromkeys(("sft_evaluation_gate_passed", "preference_data_educator_reviewed", "preferences_linked_to_task_and_rubric", "preference_dataset_passed_rights_and_privacy_gates", "release_authority_approved", "hardware_probe_confirmed_capacity"), True))
+    complete = DpoReadiness(
+        **dict.fromkeys(
+            (
+                "sft_evaluation_gate_passed",
+                "preference_data_educator_reviewed",
+                "preferences_linked_to_task_and_rubric",
+                "preference_dataset_passed_rights_and_privacy_gates",
+                "release_authority_approved",
+                "hardware_probe_confirmed_capacity",
+            ),
+            True,
+        )
+    )
     ready, blockers = evaluate_dpo_readiness(complete)
     assert ready and blockers == []
 
@@ -478,8 +522,15 @@ class _FakeVLM:
     def __init__(self):
         self._names = []
         for layer in range(2):
-            for proj in ("q_proj", "k_proj", "v_proj", "o_proj",
-                         "gate_proj", "up_proj", "down_proj"):
+            for proj in (
+                "q_proj",
+                "k_proj",
+                "v_proj",
+                "o_proj",
+                "gate_proj",
+                "up_proj",
+                "down_proj",
+            ):
                 self._names.append(f"model.language_model.layers.{layer}.{proj}")
         for layer in range(2):
             for proj in ("q_proj", "k_proj", "v_proj", "o_proj"):
@@ -530,9 +581,8 @@ def test_target_module_map_covers_every_committed_candidate_architecture():
         # invented family name they agreed with each other and disagreed with
         # every real checkpoint. The family must be traceable to a `model_type`
         # actually read out of a config.json.
-        provenance = (
-            candidate.get("architectureFamilyProvenance")
-            or candidate.get("capturedFromSnapshot")
+        provenance = candidate.get("architectureFamilyProvenance") or candidate.get(
+            "capturedFromSnapshot"
         )
         assert provenance, (
             f"{spec.name}: architectureFamily {family!r} is asserted with no "
@@ -603,9 +653,9 @@ def test_full_vision_coverage_still_selects():
 
 
 def test_vision_seed_items_are_synthetic_and_declare_their_modality():
-    items = json.loads(
-        (ML_ROOT / "evals/aivo_ali/items/synthetic-seed-items.json").read_text()
-    )["items"]
+    items = json.loads((ML_ROOT / "evals/aivo_ali/items/synthetic-seed-items.json").read_text())[
+        "items"
+    ]
     vision = [i for i in items if i.get("inputModality") == "text+image"]
     assert len(vision) >= 7
     manifest = load_suite()

@@ -68,6 +68,10 @@ REGISTRY_STATES: tuple[str, ...] = ("metadata_unverified", REJECTED_STATE)
 #: architecture name and is refused.
 MODEL_TYPE_ARCHITECTURES: dict[str, tuple[str, ...]] = {
     "qwen3_5": ("Qwen3_5ForConditionalGeneration", "Qwen3_5ForCausalLM"),
+    # Reviewed for the deferred third comparator Qwen/Qwen3-8B-Base (CC-29
+    # owner decision): dense text-only; parity with the training map's
+    # ``qwen3`` entry is test-pinned.
+    "qwen3": ("Qwen3ForCausalLM",),
     "qwen2": ("Qwen2ForCausalLM",),
     "mistral3": ("Mistral3ForConditionalGeneration",),
     "mistral": ("MistralForCausalLM",),
@@ -91,6 +95,7 @@ _DENSE_PROJECTIONS: tuple[str, ...] = (
 #: host ever sees it.
 LORA_TARGET_MODULE_ALLOWLIST: dict[str, tuple[str, ...]] = {
     "qwen3_5": _DENSE_PROJECTIONS,
+    "qwen3": _DENSE_PROJECTIONS,
     "qwen2": _DENSE_PROJECTIONS,
     "mistral3": _DENSE_PROJECTIONS,
     "mistral": _DENSE_PROJECTIONS,

@@ -260,9 +260,10 @@ Evaluated from live metadata (`evidence/cc-29/third-comparator/`): Llama 3.1 8B 
 licence, a `.pth` in the listing taints acquisition), Gemma 3 12B (gated, Gemma terms, 12B), Phi-4-mini
 (3.8B, `.py` files), Mistral-7B-v0.3 and Qwen2.5-7B (7.2B/7.6B, 2024 generation), OLMo-2 7B and
 Granite 3.3 8B (`olmo2`/`granite` off the target-module map). `Qwen/Qwen3-8B-Base` (8.19B, Apache-2.0,
-ungated, text-only dense, safetensors-only) is the one credible comparator and is DEFERRED pending a
-reviewed `qwen3` entry in the training target-module map; its metadata-pinned draft record is kept in
-evidence, not in the registry.
+ungated, text-only dense, safetensors-only) is the one credible comparator; the reviewed `qwen3`
+target-module and architecture map entries have since been added (parity test-pinned), so its
+metadata-pinned draft record now validates, but it stays in evidence, not in the registry, until a
+human runs `register-intent` + `recheck-upstream` with a pinned revision.
 
 ### 5.5 Environment truth (2026-09-02)
 
@@ -306,5 +307,6 @@ record is checked against the plan's `gpuProfile` at run time, in the receipt an
 must name its receipt. All of it is planted-defect tested
 (`test_selection_binds_serving_item_set_gpu_profile_and_scorecards`,
 `test_serving_precisions_are_closed_and_bound_in_the_plan`, `test_gpu_profile_is_checked_against_the_captured_record`,
-`test_live_run_refusals_happen_before_any_request`). `ml/configs/bakeoff/*.json` (Prompt-02 configs,
-outside CC-29's areas) still list `int8`; they are not read by the plan and are routed for the owner.
+`test_live_run_refusals_happen_before_any_request`). `ml/configs/bakeoff/*.json` (Prompt-02 configs)
+now list only `bf16` — the unserved `int8` variant was dropped (asserted by
+`test_bakeoff_configs_parse_and_reference_real_candidates`).

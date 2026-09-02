@@ -38,6 +38,10 @@ from aivo_ml.training.qlora import (
 
 ML_ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ML_ROOT / "acquisition-candidates"
+THIRD_COMPARATOR_DRAFT = (
+    ML_ROOT.parent
+    / "docs/aivo-model-program/evidence/cc-29/third-comparator/qwen3-8b-base.candidate-draft.json"
+)
 REVISION = "b" * 40
 
 
@@ -170,6 +174,38 @@ def test_target_module_allowlist_is_in_parity_with_the_training_map():
     assert LORA_TARGET_MODULE_ALLOWLIST == ARCHITECTURE_TARGET_MODULE_CANDIDATES
     assert VISION_SUBTREE_MARKERS == QLORA_VISION_MARKERS
     assert set(MODEL_TYPE_ARCHITECTURES) == set(LORA_TARGET_MODULE_ALLOWLIST)
+
+
+def test_the_reviewed_qwen3_entry_unblocks_the_deferred_third_comparator():
+    """CC-29 owner decision: ``Qwen/Qwen3-8B-Base`` (model_type ``qwen3``,
+    ``Qwen3ForCausalLM``, dense text-only) was deferred solely for want of
+    a reviewed map entry. Both maps now carry it, in parity, and the draft
+    record CC-29 left beside its evaluation validates against them."""
+    dense = ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj")
+    assert MODEL_TYPE_ARCHITECTURES["qwen3"] == ("Qwen3ForCausalLM",)
+    assert LORA_TARGET_MODULE_ALLOWLIST["qwen3"] == dense
+    assert ARCHITECTURE_TARGET_MODULE_CANDIDATES["qwen3"] == dense
+    assert validate_target_modules("qwen3", dense) == []
+    draft = json.loads(THIRD_COMPARATOR_DRAFT.read_text())
+    assert draft["architectureFamily"] == "qwen3"
+    assert draft["architectureFamilyProvenance"]["architectures"] == ["Qwen3ForCausalLM"]
+    assert validate_candidate_record(draft, "qwen3-8b-base.json") == []
+    # still a draft: nothing here registers it — the committed registry is unchanged
+    assert not (REGISTRY / "qwen3-8b-base.json").exists()
+    # a Qwen3 checkpoint presented under another family, or a Qwen2/Qwen3.5
+    # class under `qwen3`, is still refused
+    assert any(
+        i.startswith("unsupported-architecture:'Qwen2ForCausalLM'")
+        for i in validate_candidate_record(
+            {
+                **draft,
+                "architectureFamilyProvenance": {
+                    **draft["architectureFamilyProvenance"],
+                    "architectures": ["Qwen2ForCausalLM"],
+                },
+            }
+        )
+    )
 
 
 @pytest.mark.parametrize("family", ["ministral_3", "qwen3.5", "QWEN3_5", "gemma3", ""])

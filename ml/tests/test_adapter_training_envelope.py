@@ -39,6 +39,7 @@ from aivo_ml.training.qlora import GovernedRunInputs, QLoRAConfig, run_qlora
 torch = pytest.importorskip("torch")
 
 import test_adapter_training_loop as loop  # noqa: E402
+from test_qlora_training_admission import admitted_snapshot, registry_record  # noqa: E402
 
 from aivo_ml.training import adapter_run, qlora  # noqa: E402
 from aivo_ml.training.adapter_run import (  # noqa: E402
@@ -129,6 +130,11 @@ def _run_inputs(config: QLoRAConfig, plan=None) -> GovernedRunInputs:
         validation_examples=loop.VALIDATION,
         heldout=loop.HELDOUT,
         tokenizer=loop._tokenizer(),
+        # CC-29: the entry point recomputes training_admission from these
+        # before any training work; the synthetic PASS report above is not
+        # taken on trust.
+        registry_record=registry_record(),
+        snapshot_document=admitted_snapshot(KEYRING, DIGEST_B),
     )
 
 
@@ -241,6 +247,8 @@ def _assert_run_inputs_on(receipt: dict, plan) -> None:
     assert receipt["stage"] == plan.stage
     assert receipt["preflightDigest"] == receipt["preflight"]["digest"]
     assert receipt["preflightMayExecute"] is True
+    assert receipt["trainingAdmission"]["admitted"] is True
+    assert receipt["trainingAdmission"]["status"] == "PASS"
     assert receipt["pins"]["seed"] == 20260828
     assert receipt["heldOutGroups"] == loop.HELDOUT.to_dict()
     assert receipt["signature"] is not None

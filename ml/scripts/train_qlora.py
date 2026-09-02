@@ -7,9 +7,13 @@ PREFLIGHT passes every check: CC-02/03 Pod qualification PASS, CC-04 eval
 suite pin, CC-28 signed released SFT release receipt + manifest, CC-29
 ``approved_for_adaptation`` snapshot admitted for training, every
 reproducibility pin agreeing with this host, a signed release-authority
-document and a CUDA device. Anything less plans, validates, preflights and
-receipts without touching a GPU; on a host without torch/peft/CUDA a real
-run reports blocked_real_env — honest, never a silent skip.
+document and a CUDA device. The CC-29 admission is recomputed by
+``run_qlora`` itself from ``--registry-record`` and ``--snapshot-doc``
+before any training work (a rejected candidate is refused at the entry
+point whatever the preflight file says). Anything less plans, validates,
+preflights and receipts without touching a GPU; on a host without
+torch/peft/CUDA a real run reports blocked_real_env — honest, never a
+silent skip.
 
 Usage:
   python3 scripts/train_qlora.py --config ml/configs/sft/aivo-ali-pedagogy-v0.1.json \
@@ -151,6 +155,8 @@ def build_run_inputs(
     plan = _plan_from_run_config(run_config, args)
     pins = _pins_from_run_config(run_config)
     keyring = default_keyring()
+    snapshot_document = load_optional_json(args.snapshot_doc)
+    registry_record = load_optional_json(args.registry_record)
     inputs = PreflightInputs(
         pins=pins,
         adapter_config=config.to_dict(),
@@ -161,8 +167,8 @@ def build_run_inputs(
         release_receipt=load_optional_json(args.release_receipt),
         release_manifest=load_optional_json(args.release_manifest),
         dataset_receipt=config.dataset_receipt or None,
-        snapshot_document=load_optional_json(args.snapshot_doc),
-        registry_record=load_optional_json(args.registry_record),
+        snapshot_document=snapshot_document,
+        registry_record=registry_record,
         release_authority=load_optional_json(args.release_authority_doc),
         keyring=keyring,
         environment=EnvironmentProbe.read(tuple((pins.dependencies or {}).keys())),
@@ -186,6 +192,10 @@ def build_run_inputs(
         heldout=_heldout(heldout_raw),
         signals=TrainingSignals(),
         resume_from=Path(args.resume_from) if args.resume_from else None,
+        # CC-29: the same evidence preflight saw, for the entry point's OWN
+        # training_admission — the report above is not taken on trust.
+        registry_record=registry_record,
+        snapshot_document=snapshot_document,
     )
 
 

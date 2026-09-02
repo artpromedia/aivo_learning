@@ -13,6 +13,16 @@ SFT dataset. Everything here fails closed:
     release-authority acknowledgement AND a signed, RELEASED dataset
     receipt AND a snapshot at ``approved_for_adaptation`` — and then
     still reports ``BLOCKED_REAL_ENV`` when torch/peft/CUDA are absent.
+  * **Training admission recomputed at the entry point (CC-29).** The
+    config's ``baseApprovalState`` and the embedded preflight report are
+    CLAIMS. Before any training work the entry point re-runs
+    :func:`aivo_ml.acquisition.candidate_registry.training_admission`
+    over the registry record and the signed snapshot document it was
+    handed (``GovernedRunInputs``): a rejected registry record, a signed
+    rejection on the ladder, a forged state without its chain, or a
+    snapshot admitted for OTHER bytes than the config binds is refused
+    with a receipt — the rejection alternate path is closed here, not
+    only in preflight.
   * **Verified target modules.** The LoRA target-module list is verified
     against the ACTUAL loaded model's named modules; a config-only run
     labels its candidates unverified and cannot start real training.
@@ -45,7 +55,7 @@ from aivo_ml.acquisition.receipts import (
 from aivo_ml.receipts import SigningKeyring
 
 if TYPE_CHECKING:  # runtime import is lazy: adapter_run imports this module
-    from collections.abc import Sequence
+    from collections.abc import Mapping, Sequence
 
     from aivo_ml.training.adapter_run import (
         AdapterExample,
@@ -87,6 +97,11 @@ ARCHITECTURE_TARGET_MODULE_CANDIDATES: dict[str, tuple[str, ...]] = {
     # matched anything: both Ministral candidates declare `mistral3`, so a
     # QLoRA run against either was refused as an unknown family.
     "qwen3_5": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
+    # Reviewed for the deferred third comparator Qwen/Qwen3-8B-Base (CC-29
+    # owner decision): a dense text-only Qwen3ForCausalLM stack, the same
+    # seven projections. Parity with
+    # candidate_registry.MODEL_TYPE_ARCHITECTURES["qwen3"] is test-pinned.
+    "qwen3": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
     "qwen2": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
     "mistral3": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
     "mistral": ("q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"),
@@ -146,6 +161,14 @@ class GovernedRunInputs:
     signals: TrainingSignals | None = None
     external: ExternalSignals | None = None
     resume_from: Path | None = None
+    #: CC-29 admission evidence — the canonical registry record
+    #: (``ml/acquisition-candidates/<slug>.json``) and the signed snapshot
+    #: document (``ml/approvals/<slug>/00-snapshot.json``). The entry point
+    #: recomputes ``training_admission`` from these itself; the preflight
+    #: report's ``base-snapshot`` check is not taken on trust. Both None
+    #: means no admission evidence: a real run is refused.
+    registry_record: Mapping[str, Any] | None = None
+    snapshot_document: Mapping[str, Any] | None = None
 
 
 def _now() -> str:
@@ -450,16 +473,25 @@ def run_qlora(
 
     REAL RUN: requires ``dry_run=False`` AND ``release_authority=True``
     AND a config with no validation issues and no release blockers AND
+    (CC-29) ``training_admission`` recomputed here over the registry record
+    and signed snapshot document in ``run_inputs`` — admitted — AND
     (CC-30) a preflight report whose every check is PASS. When
     torch/peft/CUDA are absent the outcome is ``blocked_real_env`` with a
     receipt — honest, never a silent skip and never a pass. On a real
-    host, ``run_inputs`` (plan + preflight + separated example sets) is
-    required; without it the run is refused before any weight is loaded.
+    host, ``run_inputs`` (plan + preflight + admission evidence + separated
+    example sets) is required; without it the run is refused before any
+    weight is loaded. Every refusal is one signed ``refused`` receipt
+    naming all the reasons at once; the admission verdict rides on it as
+    ``trainingAdmission``.
     """
     started_at = _now()
     issues = config.validate(keyring)
     issues.extend(_plan_config_drift(config, run_inputs))
-    extra = _run_inputs_receipt_fields(run_inputs)
+    # CC-29: the rejection alternate path closes HERE, before any training
+    # work — not only in a preflight report the caller could have stale.
+    admission_issues, admission = _training_admission(config, run_inputs, keyring)
+    issues.extend(admission_issues)
+    extra = _run_inputs_receipt_fields(run_inputs, admission)
 
     if dry_run:
         modules = verify_target_modules(config.architecture_family)
@@ -533,7 +565,7 @@ def run_qlora(
             extra=extra,
         )
 
-    return _execute_real_run(config, started_at, keyring, allow_unsigned, run_inputs)
+    return _execute_real_run(config, started_at, keyring, allow_unsigned, run_inputs, extra)
 
 
 #: The HEADED auto-classes, in order of preference. ``AutoModel`` maps a
@@ -645,6 +677,52 @@ def _cuda_available() -> bool:
     return bool(torch.cuda.is_available())
 
 
+def _training_admission(
+    config: QLoRAConfig,
+    run_inputs: GovernedRunInputs | None,
+    keyring: SigningKeyring | None,
+) -> tuple[list[str], dict[str, Any] | None]:
+    """CC-29 admission recomputed at the training entry point.
+
+    ``(issues, verdict_dict)``: every ``training-admission:<reason>`` that
+    refuses the run, and the :class:`AdmissionVerdict` as a receipt field.
+    The verdict is :func:`training_admission` over the registry record and
+    the signed snapshot document carried by ``run_inputs`` — a rejected
+    registry record, a signed rejection on the ladder, a forged state
+    without its chain, unverifiable signatures, and no evidence at all are
+    each refused with the registry's own reason. An ADMITTED snapshot must
+    also be the one the config binds: the same ``weightsDigest`` and the
+    same ``architectureFamily`` — otherwise the admission proves other
+    bytes than the run would load. ``run_inputs`` None keeps the legacy
+    dry-run shape (no admission fields); a real run without run_inputs is
+    refused separately before any weight is loaded.
+    """
+    if run_inputs is None:
+        return [], None
+    from aivo_ml.acquisition.candidate_registry import training_admission
+
+    record = run_inputs.registry_record
+    snapshot = run_inputs.snapshot_document
+    verdict = training_admission(record, snapshot, keyring)
+    issues = [f"training-admission:{i}" for i in verdict.issues]
+    if snapshot is not None:
+        weights = snapshot.get("weightsDigest")
+        if weights != config.base_weights_digest:
+            issues.append(
+                f"training-admission:snapshot-weights-digest-not-the-config-base:{weights!r}!="
+                f"{config.base_weights_digest!r}: the admitted snapshot is not the base this "
+                "run would load"
+            )
+    if record is not None:
+        family = record.get("architectureFamily")
+        if family != config.architecture_family:
+            issues.append(
+                f"training-admission:architecture-family-not-the-registry-record:"
+                f"{config.architecture_family!r}!={family!r}"
+            )
+    return issues, verdict.to_dict()
+
+
 def _preflight_issues(run_inputs: GovernedRunInputs | None) -> list[str]:
     """Every failing preflight check as an issue; none when no preflight
     was supplied (the dry-run keeps its historical shape) — a REAL run
@@ -659,12 +737,15 @@ def _preflight_issues(run_inputs: GovernedRunInputs | None) -> list[str]:
     ]
 
 
-def _run_inputs_receipt_fields(run_inputs: GovernedRunInputs | None) -> dict[str, Any]:
+def _run_inputs_receipt_fields(
+    run_inputs: GovernedRunInputs | None, admission: dict[str, Any] | None = None
+) -> dict[str, Any]:
     if run_inputs is None:
         return {}
     report = run_inputs.preflight.to_dict()
     return {
         "planDigest": run_inputs.plan.digest(),
+        "trainingAdmission": admission,
         "runId": run_inputs.plan.run_id,
         "campaignId": run_inputs.plan.campaign_id,
         "stage": run_inputs.plan.stage,
@@ -683,9 +764,13 @@ def _execute_real_run(
     keyring: SigningKeyring | None,
     allow_unsigned: bool,
     run_inputs: GovernedRunInputs,
+    inputs_fields: dict[str, Any],
 ) -> dict[str, Any]:
     """The real GPU path. Exercised only on a real training host — every
-    guard before this point has passed (deps, CUDA, authority, approvals)."""
+    guard before this point has passed (deps, CUDA, authority, admission,
+    preflight). ``inputs_fields`` are the exact-input receipt fields the
+    entry point computed (plan, preflight, admission verdict, held-out
+    groups); every exit below carries them."""
     import torch
     import transformers
     from peft import LoraConfig, get_peft_model
@@ -705,7 +790,6 @@ def _execute_real_run(
     )
 
     torch.manual_seed(config.seed)
-    inputs_fields = _run_inputs_receipt_fields(run_inputs)
     try:
         quant = BitsAndBytesConfig(
             load_in_4bit=True,
