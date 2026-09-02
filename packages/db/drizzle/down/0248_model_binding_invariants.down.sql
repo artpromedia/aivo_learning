@@ -9,13 +9,14 @@
 --     target side), the self-referential rollback-target FOREIGN KEY, every
 --     0248 CHECK constraint and the shared predicate function — the table
 --     returns to the 0215 shape (application-only enforcement);
---   * DOES NOT re-activate quarantined rows and DOES NOT drop the
---     model_binding_invariant_exceptions ledger: both are operator-recorded
---     audit facts (who explained which invalid legacy row, when it was
---     quarantined). Re-activation is a deliberate operator decision, never a
---     side effect of a rollback. Nothing is destroyed, so no
---     destructive-exports.json entry is needed; drop the ledger by hand only
---     after exporting it.
+--   * DOES NOT re-activate quarantined rows (a deliberate operator decision,
+--     never a side effect of a rollback);
+--   * DROPS the model_binding_invariant_exceptions ledger so the schema
+--     returns exactly to the 0215/0247 shape (the reversibility harness
+--     compares schemas). The ledger holds operator-recorded audit facts, so
+--     it is registered in destructive-exports.json: src/migrate-down.ts
+--     exports every row to JSONL BEFORE this step runs and refuses to roll
+--     back if the export fails (lossless-by-default).
 -- ============================================================================
 
 DROP TRIGGER IF EXISTS "model_binding_rollback_target_referenced_guard" ON "model_deployment_bindings";
@@ -54,4 +55,4 @@ ALTER TABLE "model_deployment_bindings" DROP CONSTRAINT IF EXISTS "model_deploym
 
 DROP FUNCTION IF EXISTS model_binding_row_is_valid(text, text, text, text, text, jsonb, text, text, text);
 
--- model_binding_invariant_exceptions is intentionally retained (see header).
+DROP TABLE IF EXISTS "model_binding_invariant_exceptions";

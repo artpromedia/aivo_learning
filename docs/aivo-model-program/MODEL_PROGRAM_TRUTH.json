@@ -110,7 +110,10 @@
       "enforcement": "Egress denylist (always wins) + default-deny allowlist in model-serving-svc/egress.py; the invoke gateway refuses a runtime URL that egresses to a hosted provider; the production config validator refuses a hosted endpoint configured for the self-hosted plane.",
       "evidence": [
         "services/model-serving-svc/src/model_serving_svc/egress.py",
-        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py"
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+        "infra/k8s/model-serving/networkpolicy.yaml",
+        "infra/helm/aivo-service/templates/networkpolicy.yaml",
+        "scripts/ci/check-network-policy-render.mjs"
       ]
     },
     "secondModelGateway": {
