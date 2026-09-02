@@ -1,7 +1,14 @@
 /**
  * Approval flags for the GTM-aligned marketing frontend.
  *
- * Fourteen surfaces are commercially or legally gated. Every one FAILS CLOSED:
+ * Thirteen surfaces are commercially or legally gated. Every one FAILS CLOSED:
+ *
+ * Retired: `pricing.sibling.state` (the optional "sibling offer" card). The
+ * household additional-learner discount is not a promotion — it is billing
+ * policy served by billing-svc (`householdDiscountPolicy` on
+ * GET /api/billing/plans, versioned, rollout-gated there) and rendered from
+ * that served policy by lib/marketing/family-pricing.ts. A marketing flag
+ * must never be able to advertise or hide it independently of checkout.
  * a missing, malformed, or unreadable value resolves to the conservative
  * default in this file — never to the permissive branch. A config regression
  * therefore hides a gated surface rather than publishing an unapproved claim.
@@ -16,7 +23,6 @@
  */
 
 export type PilotPricingState = "public" | "gated" | "hidden";
-export type OfferState = "pending" | "approved";
 export type PadReadiness = "verify" | "field" | "fulfill" | "bundles" | "general";
 export type AssuranceStatus =
   | "independently_verified"
@@ -30,8 +36,6 @@ export type AssuranceStatus =
 export interface MarketingFlags {
   /** Annual prices anywhere on the site. Requires annual checkout end-to-end. */
   "pricing.annual.enabled": boolean;
-  /** Sibling offer card. `approved` also requires an approved percentage in the promotion source. */
-  "pricing.sibling.state": OfferState;
   /** Need-based access programme card. */
   "pricing.scholarship.enabled": boolean;
   /** Paid-pilot price lines. */
@@ -60,7 +64,6 @@ export interface MarketingFlags {
  */
 export const FLAG_DEFAULTS: Readonly<MarketingFlags> = Object.freeze({
   "pricing.annual.enabled": false,
-  "pricing.sibling.state": "pending",
   "pricing.scholarship.enabled": false,
   "pricing.pilot.state": "gated",
   "focus.readiness": false,
@@ -79,7 +82,6 @@ export type FlagKey = keyof MarketingFlags;
 /** Owner of record per flag — surfaced in review tooling, not in the UI. */
 export const FLAG_OWNERS: Readonly<Record<FlagKey, string>> = Object.freeze({
   "pricing.annual.enabled": "Billing engineering + Finance",
-  "pricing.sibling.state": "Pricing & promotion owner (Finance)",
   "pricing.scholarship.enabled": "Partnerships + Finance",
   "pricing.pilot.state": "Sales leadership",
   "focus.readiness": "Product + Trust",
@@ -112,7 +114,6 @@ const BOOLEAN_KEYS = new Set<FlagKey>([
 ]);
 
 const ENUMS: Partial<Record<FlagKey, readonly string[]>> = {
-  "pricing.sibling.state": ["pending", "approved"],
   "pricing.pilot.state": ["public", "gated", "hidden"],
   "pad.readiness": ["verify", "field", "fulfill", "bundles", "general"],
   "trust.soc2.status": [

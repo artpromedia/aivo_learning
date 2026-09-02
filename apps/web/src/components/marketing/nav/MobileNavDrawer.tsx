@@ -9,6 +9,9 @@ import { Menu, X } from "lucide-react";
 import { NAV, isActive } from "./nav-model";
 import { appHostUrl } from "@/lib/marketing-links";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import type { StoreLink } from "@/lib/app-store-links";
+import { MobileNavAppLink } from "@/components/marketing/app-download/MobileNavAppLink";
+import { appDownloadLabels } from "@/components/marketing/app-download/labels";
 
 /**
  * Mobile navigation drawer.
@@ -24,10 +27,15 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
  *
  * The full hierarchy is present — GTM requires login, start free, discovery
  * call, contextual partner action, and language selection all reachable here.
+ *
+ * `storeLinks` are the server-verified App Store / Google Play listings
+ * (SiteHeader resolves them); the "Get the app" group renders between the
+ * CTA stack and the language section and is absent when the list is empty.
  */
-export function MobileNavDrawer() {
+export function MobileNavDrawer({ storeLinks = [] }: { storeLinks?: readonly StoreLink[] }) {
   const t = useTranslations("marketing.nav");
   const tc = useTranslations("marketing.cta");
+  const ta = useTranslations("marketing.appDownload");
   const pathname = usePathname();
   const [open, setOpen] = React.useState(false);
   const triggerRef = React.useRef<HTMLButtonElement | null>(null);
@@ -188,6 +196,8 @@ export function MobileNavDrawer() {
                 {tc("logIn")}
               </a>
             </div>
+
+            <MobileNavAppLink links={storeLinks} heading={ta("drawerHeading")} labels={appDownloadLabels(ta)} />
 
             <div className="mt-3 border-t border-subtle pt-3.5">
               <h2 className="mb-2 font-body text-[11px] font-extrabold uppercase tracking-[0.1em] text-muted-faint">

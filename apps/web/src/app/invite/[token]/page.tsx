@@ -3,6 +3,7 @@ import { getSession } from "@/lib/auth/session";
 import { clerkWebEnabled } from "@/lib/auth/provider-mode";
 import { AcceptInviteView } from "@/components/invite/AcceptInviteView";
 import { AuthLanguageControl } from "@/components/auth/AuthLanguageControl";
+import { AuthAppPrompt } from "@/components/auth/AuthAppPrompt";
 import { AuthScreenShell } from "@/components/auth/clerk/AuthScreenShell";
 import { InviteAccept } from "@/components/auth/clerk/InviteAccept";
 
@@ -43,6 +44,9 @@ export default async function AcceptInvitePage({
         <AuthScreenShell>
           <InviteAccept token={token} currentEmail={session.email ?? null} />
         </AuthScreenShell>
+        {/* Same one-time auth-zone module the (auth) layout mounts, mirrored here
+            because this route sits outside the group. */}
+        <AuthAppPrompt />
       </main>
     );
   }

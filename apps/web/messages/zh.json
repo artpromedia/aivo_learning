@@ -899,6 +899,10 @@
       "refCopied": "已复制参考编号",
       "primary": "再试一次",
       "status": "查看系统状态"
+    },
+    "appPrompt": {
+      "title": "更喜欢用 AIVO 应用？",
+      "subtitle": "在 iPhone、iPad 或 Android 上继续。"
     }
   },
   "onboarding": {
@@ -2325,7 +2329,7 @@
         "voiceCta": "用点按和打字继续",
         "baselineSub": "一次小小的热身，就能让{tutor}知道该从哪里开始。没有分数 — 只是想认识你。",
         "entitlementTitle": "这位辅导老师正在等你",
-        "entitlementSub": "请大人在家庭套餐里解锁{tutor}。",
+        "entitlementSub": "请大人在你的方案里解锁{tutor}。",
         "weeklyLimitTitle": "这一周的学习你全部完成啦！",
         "weeklyLimitSub": "休息的时候，你的大脑也在长大哦。",
         "emptyCurriculumTitle": "你的课程正在安排中",
@@ -7213,11 +7217,6 @@
       "cta": "开始 14 天免费试用",
       "subtext": "免费开始——无需信用卡"
     },
-    "appDownload": {
-      "label": "获取 AIVO 移动应用",
-      "appStore": "在 App Store 下载",
-      "playStore": "在 Google Play 获取"
-    },
     "safeSpace": {
       "title": "一个安心成长的空间",
       "sub": "传统的学习工具可能让人不知所措。AIVO 从零开始，为神经多样性的需求而打造。",
@@ -7590,7 +7589,7 @@
     "pricing": {
       "meta": {
         "title": "AIVO 定价——Free、Pro、Premium 与 Enterprise 方案",
-        "description": "简单透明的 AIVO 定价:免费开始,含 2 位导师和每周 60 分钟学习——永远无需银行卡。AIVO Pro 每位学习者每月 $39.99,Premium 每月 $59.99,均含 14 天免费试用,无需绑定银行卡。学校和学区可定制 Enterprise 方案。",
+        "description": "简单透明的 AIVO 定价:免费开始,含 {freeTutors} 位导师和每周 {minutes} 分钟学习——永远无需银行卡。AIVO Pro 每位学习者每月 {proPrice},Premium 每月 {premiumPrice},均含 {days} 天免费试用,无需绑定银行卡。学校和学区可定制 Enterprise 方案。",
         "keywords": "AIVO 定价, 特殊教育软件定价, 学习应用费用, 免费方案, AIVO Pro, AIVO Premium, 学校学区定价"
       },
       "breadcrumb": "定价",
@@ -7599,107 +7598,19 @@
       "hero": {
         "eyebrow": "定价",
         "title": "面向家庭与学校的简单方案",
-        "sub": "从 Free 开始——永远无需银行卡。付费方案含 14 天免费试用,无需绑定银行卡。随时可更换或取消。"
+        "sub": "从 Free 开始——永远无需银行卡。付费方案含 {days} 天免费试用,无需绑定银行卡。随时可更换或取消。"
       },
       "answer": {
         "eyebrow": "简而言之",
         "q": "AIVO 需要多少钱?",
-        "a": "AIVO Free 永久免费（$0）：2 位辅导老师——Sage（阅读与写作）和 Nova（数学）——每周 60 分钟共享学习时间，永远无需信用卡。AIVO Pro 每位学习者每月 $39.99，核心阅读与写作 + 数学无限制，另加 2 门自选科目。AIVO Premium 每位学习者每月 $59.99，包含全部 16 门科目和全部 14 位 AI 辅导老师。所有方案都按学习者计费：每位学习者拥有自己的订阅，您可以随意添加任意数量的学习者。Pro 和 Premium 提供 14 天免费试用，无需绑定银行卡；试用结束时，由您决定是否添加付款方式并继续使用。学校和学区可获得定制的 Enterprise 价格。",
+        "a": "AIVO Free 永久免费（{freePrice}）：{freeTutors} 位辅导老师——Sage（阅读与写作）和 Nova（数学）——每周 {minutes} 分钟共享学习时间，永远无需信用卡。AIVO Pro 每位学习者每月 {proPrice}，核心阅读与写作 + 数学无限制，另加 {proSelectable} 门自选科目。AIVO Premium 每位学习者每月 {premiumPrice}，包含全部 {subjects} 门科目和全部 {tutors} 位 AI 辅导老师。所有方案都按学习者计费：每位学习者拥有自己的订阅，您可以随意添加任意数量的学习者。Pro 和 Premium 提供 {days} 天免费试用，无需绑定银行卡；试用结束时，由您决定是否添加付款方式并继续使用。学校和学区可获得定制的 Enterprise 价格。",
         "facts": [
-          "Free:2 位导师(Sage 和 Nova)、每周 60 分钟——永远无需银行卡",
-          "Pro:$39.99/学习者/月——阅读、写作与数学不限量,另有自选 2 门科目",
-          "Premium:$59.99/学习者/月——全部 16 门科目、全部 14 位 AI 导师",
-          "付费方案 14 天免费试用——无需绑定银行卡",
+          "Free:{freeTutors} 位导师(Sage 和 Nova)、每周 {minutes} 分钟——永远无需银行卡",
+          "Pro:{proPrice}/学习者/月——阅读、写作与数学不限量,另有自选 {proSelectable} 门科目",
+          "Premium:{premiumPrice}/学习者/月——全部 {subjects} 门科目、全部 {tutors} 位 AI 导师",
+          "付费方案 {days} 天免费试用——无需绑定银行卡",
           "Enterprise:学校与学区定制报价"
         ]
-      },
-      "popular": "最受欢迎",
-      "tiers": [
-        {
-          "name": "AIVO Free",
-          "plan": "free",
-          "for": "零成本开始",
-          "price": "$0",
-          "per": "",
-          "features": [
-            "1 个学习者档案",
-            "2 位导师:Sage(阅读与写作)和 Nova(数学)",
-            "每周 60 分钟学习时间(共享)",
-            "进度仪表盘",
-            "永远无需信用卡"
-          ],
-          "cta": "从 Free 开始",
-          "featured": false
-        },
-        {
-          "name": "AIVO Pro",
-          "plan": "pro",
-          "for": "专注提升之选",
-          "price": "$39.99",
-          "per": "/学习者/月",
-          "features": [
-            "学习者数量不限——每位学习者单独计费",
-            "阅读、写作与数学不限量",
-            "自选 2 门附加科目",
-            "14 天免费试用——无需绑定银行卡",
-            "随时可取消"
-          ],
-          "cta": "开始 14 天免费试用",
-          "featured": true
-        },
-        {
-          "name": "AIVO Premium",
-          "plan": "premium",
-          "for": "全部解锁",
-          "price": "$59.99",
-          "per": "/学习者/月",
-          "features": [
-            "学习者数量不限——每位学习者单独计费",
-            "全部 16 门科目——全部 14 位 AI 导师",
-            "含言语训练与社会情感学习(SEL)",
-            "14 天免费试用——无需绑定银行卡",
-            "随时可取消"
-          ],
-          "cta": "开始 14 天免费试用",
-          "featured": false
-        },
-        {
-          "name": "AIVO Enterprise",
-          "for": "面向学校与学区",
-          "price": "定制",
-          "per": "",
-          "features": [
-            "按合同配置学习者席位",
-            "SIS 名册同步与 SSO",
-            "学区与学校管理",
-            "合规与报告",
-            "专属客户成功经理"
-          ],
-          "cta": "联系销售",
-          "featured": false,
-          "contact": true
-        }
-      ],
-      "addon": {
-        "id": "focus",
-        "eyebrow": "可选加购",
-        "name": "AIVO Focus",
-        "tagline": "专注无干扰的 AIVO 学习",
-        "description": "一种温和支持的专注模式，帮助孩子专心完成 AIVO 的课程、作业和测验——如实说明每台设备能做什么，绝不是惩罚。",
-        "price": "$9.99",
-        "per": "/学习者/月",
-        "statements": [
-          "按学习者计费——每位学习者的 Focus 都是独立订阅",
-          "适用于 Free、Pro 和 Premium",
-          "不改变任何学习内容——不增减导师、科目或分钟数",
-          "一份订阅覆盖学习者已关联的个人设备",
-          "AIVO Pad 自带 Focus——无需额外购买",
-          "Enterprise：学校或学区合同包含时即可使用",
-          "无免费试用——Focus 立即生效",
-          "随时取消，不影响基础方案"
-        ],
-        "cta": "添加 AIVO Focus",
-        "learnMore": "了解 AIVO Focus"
       },
       "includes": {
         "title": "每个方案都包含",
@@ -7718,12 +7629,12 @@
         "sub": "实用细节,坦诚相告。",
         "items": [
           {
-            "q": "14 天免费试用如何运作?",
-            "a": "AIVO Pro 和 AIVO Premium 均含 14 天免费试用,无需绑定银行卡。试用结束时,由您决定是否添加付款方式并继续使用——方案不会自动转为付费订阅。Free 方案永远无需银行卡。"
+            "q": "{days} 天免费试用如何运作?",
+            "a": "AIVO Pro 和 AIVO Premium 均含 {days} 天免费试用,无需绑定银行卡。试用结束时,由您决定是否添加付款方式并继续使用——方案不会自动转为付费订阅。Free 方案永远无需银行卡。"
           },
           {
             "q": "我需要信用卡吗?",
-            "a": "Free 不需要——AIVO Free 永远无需银行卡。付费方案的试用同样无需预先绑定银行卡;试用结束时,由您决定是否添加付款方式继续使用,也可随时在「设置 → 账单」中取消。"
+            "a": "Free 不需要——AIVO Free 永远无需银行卡。付费方案的 {days} 天试用同样无需预先绑定银行卡;试用结束时,由您决定是否添加付款方式继续使用,也可随时在「设置 → 账单」中取消。"
           },
           {
             "q": "我可以更换或取消方案吗?",
@@ -7743,10 +7654,10 @@
           }
         ]
       },
-      "disclaimer": "付费方案提供 14 天免费试用——无需绑定银行卡。Free 方案永远无需银行卡。",
+      "disclaimer": "付费方案提供 {days} 天免费试用——无需绑定银行卡。Free 方案永远无需银行卡。",
       "finalCta": {
         "title": "为您的孩子找到合适的方案",
-        "body": "几分钟即可从 Free 免费开始——无需银行卡——或免费试用 Pro / Premium 14 天。学校和学区请与我们的团队联系。",
+        "body": "几分钟即可从 Free 免费开始——无需银行卡——或免费试用 Pro / Premium {days} 天。学校和学区请与我们的团队联系。",
         "primary": "免费开始",
         "primaryHref": "/signup?plan=free",
         "secondary": "联系我们的团队",
@@ -7763,7 +7674,7 @@
         "estimatorTitle": "估算您的家庭总费用",
         "estimatorSub": "为每位学习者选择方案——折扣按位置自动应用。",
         "monthly": "按月",
-        "annual": "按年 · 免 2 个月",
+        "annual": "按年",
         "learnerLabel": "学习者 {index}",
         "addLearner": "+ 再添加一位学习者",
         "removeLearner": "移除学习者 {index}",
@@ -7778,7 +7689,15 @@
         "perYear": "/年",
         "totalAria": "您家庭的总额（{interval}）为 {total}。家庭共省 {savings}。",
         "rowAria": "{label}，{plan} 独立学习者订阅。付费学习者 {position}。定价 {list}。新增学习者折扣 {percent}%，减 {amount}。实付 {net}。",
-        "previewNote": "估算器价格仅供预览。每位学习者的确切价格在结账时确认。"
+        "previewNote": "估算器价格仅供预览。每位学习者的确切价格在结账时确认。",
+        "examplesTitle": "家庭示例",
+        "exampleTwoPro": "两位学习者使用 {plan}",
+        "exampleMixed": "{planA} + {planB}",
+        "examplesNote": "示例总额根据实时目录和政策计算，按付费激活顺序排列。每位学习者的确切价格以结账时为准。",
+        "familyTotal": "家庭总计",
+        "saves": "节省 {amount}",
+        "annualRule": "年付含 {months} 个月免费",
+        "intervalAria": "计费周期"
       }
     },
     "tutorsPage": {
@@ -11053,7 +10972,6 @@
         "title": "三条路径，诚实定价",
         "families": {
           "label": "家庭 · 每位学习者",
-          "mostChosen": "多数家庭的选择",
           "degraded": "套餐详情正在加载中。请查看定价页面了解当前的套餐和条款。",
           "trial": "{days} 天免费试用 · 无需信用卡即可开始 · 随时取消",
           "annualPending": "此处显示月度定价。年度定价将在年度结账全流程上线后显示。",
@@ -11061,7 +10979,13 @@
             "free": "{tutors} 位导师 · 每周 {minutes} 分钟活跃时长 · 1 个家长账户",
             "pro": "阅读 + 数学，外加你自选的 {selectable} 门学科 · 无限时长 · {seats} 人关护团队",
             "premium": "全部 {tutors} 位导师、每门学科（含言语与社会情感学习）· 更大规模关护团队"
-          }
+          },
+          "heading": "每位学习者一个方案，家庭越大，省得越多。",
+          "support": "为每位学习者选择 Free、Pro 或 Premium。付费学习者会按其付费学习者的顺位自动获得更高的家庭折扣。",
+          "supportNoDiscount": "为每位学习者选择 Free、Pro 或 Premium。每位学习者都保留自己的订阅、导师和学习进度。",
+          "listPriceTag": "标价 · /学习者/月",
+          "ladderTitle": "家庭优惠，自动生效",
+          "ctaCompare": "比较家庭方案"
         },
         "institutions": {
           "label": "机构 · 证据优先",
@@ -11684,7 +11608,7 @@
       "familyPricing": {
         "meta": {
           "title": "家庭定价 | Aivo Learning",
-          "description": "免费开始，值得时再升级。Aivo 家庭方案条款诚实透明：价格和试用详情均直接来自实时方案目录。"
+          "description": "免费开始，值得时再升级。每位学习者一个方案，条款诚实透明：价格、试用详情和家庭优惠均直接来自实时方案目录。"
         },
         "breadcrumb": "家庭定价",
         "hero": {
@@ -11693,51 +11617,13 @@
           "lede": "每个家庭都从免费方案开始，在任何付费讨论之前先体验真实的学习。以下价格来自实时方案目录，绝非营销文案。",
           "note": "月度方案。随时可取消。"
         },
-        "degraded": "方案详情暂时无法显示。您的账户没有任何问题——只是我们此刻无法读取方案目录，与其显示错误的数字，我们宁愿什么都不显示。",
-        "degradedCta": "向我们咨询方案",
-        "mostChosen": "最多人选择",
-        "tryFree": "免费试用 {name} {days} 天",
-        "startOn": "从 {name} 开始",
-        "cardRequired": "开始试用需绑定银行卡。随时可取消。",
-        "noCardRequired": "无需绑定银行卡。",
-        "sibling": {
-          "title": "多子女优惠",
-          "body": "结账时可享受经审核的多子女优惠。具体条款会在您订阅的页面直接标明，并来自促销来源本身。"
-        },
         "scholarship": {
           "title": "基于需求的资助名额",
           "body": "一项资助访问计划正在开放申请。评审结果将按公布的时间表进行，申请绝不会影响您的免费方案。"
         },
-        "catalogNote": "价格与试用条款来自套餐目录版本 {version}。如果本页面与结账页面出现不一致，请以结账页面为准。",
         "close": {
           "title": "从每个家庭的起点开始",
           "body": "免费开始，配有真实的学习者档案和真实的学习课程。等您亲眼见证效果后，再决定是否升级。"
-        },
-        "plans": {
-          "free": {
-            "points": [
-              "涵盖核心科目的自适应学习课程",
-              "完整的 Aivo 自适应学习者档案",
-              "通俗易懂的进度总结",
-              "邀请提供帮助的成年人加入团队"
-            ]
-          },
-          "pro": {
-            "points": [
-              "每周更多教学时间",
-              "自由选择更多学科",
-              "与目标一致的 IEP 练习和记录",
-              "完整报告并支持导出"
-            ]
-          },
-          "premium": {
-            "points": [
-              "Aivo 完整的授课时长额度",
-              "涵盖所有学科和所有导师",
-              "完整的协作席位组合",
-              "优先支持服务"
-            ]
-          }
         },
         "sections": [
           {
@@ -12704,6 +12590,88 @@
         ],
         "sections": []
       }
+    },
+    "familyPricing": {
+      "plans": {
+        "free": {
+          "for": "零成本开始",
+          "points": [
+            "涵盖核心科目的自适应学习课程",
+            "完整的 Aivo 自适应学习者档案",
+            "通俗易懂的进度总结",
+            "邀请提供帮助的成年人加入团队"
+          ]
+        },
+        "pro": {
+          "for": "专注提升之选",
+          "points": [
+            "每周更多教学时间",
+            "自由选择更多学科",
+            "与目标一致的 IEP 练习和记录",
+            "完整报告并支持导出"
+          ]
+        },
+        "premium": {
+          "for": "全部解锁",
+          "points": [
+            "Aivo 完整的授课时长额度",
+            "涵盖所有学科和所有导师",
+            "完整的协作席位组合",
+            "优先支持服务"
+          ]
+        }
+      },
+      "tryFree": "免费试用 {name} {days} 天",
+      "startOn": "从 {name} 开始",
+      "cardRequired": "开始试用需绑定银行卡。随时可取消。",
+      "noCardRequired": "无需绑定银行卡。",
+      "degraded": "方案详情暂时无法显示。您的账户没有任何问题——只是我们此刻无法读取方案目录，与其显示错误的数字，我们宁愿什么都不显示。",
+      "degradedCta": "向我们咨询方案",
+      "catalogNote": "价格与试用条款来自套餐目录版本 {version}。如果本页面与结账页面出现不一致，请以结账页面为准。",
+      "focus": {
+        "eyebrow": "可选加购",
+        "tagline": "专注无干扰的 AIVO 学习",
+        "description": "一种温和支持的专注模式，帮助孩子专心完成 AIVO 的课程、作业和测验——如实说明每台设备能做什么，绝不是惩罚。",
+        "statements": [
+          "按学习者计费——每位学习者的 Focus 都是独立订阅",
+          "适用于 Free、Pro 和 Premium",
+          "不改变任何学习内容——不增减导师、科目或分钟数",
+          "一份订阅覆盖学习者已关联的个人设备",
+          "AIVO Pad 自带 Focus——无需额外购买",
+          "Enterprise：学校或学区合同包含时即可使用",
+          "无免费试用——Focus 立即生效",
+          "随时取消，不影响基础方案"
+        ],
+        "cta": "添加 AIVO Focus",
+        "learnMore": "了解 AIVO Focus"
+      },
+      "enterprise": {
+        "for": "面向学校与学区",
+        "priceLabel": "定制",
+        "features": [
+          "按合同配置学习者席位",
+          "SIS 名册同步与 SSO",
+          "学区与学校管理",
+          "合规与报告",
+          "专属客户成功经理"
+        ],
+        "cta": "联系销售"
+      },
+      "degradedRetry": "重试",
+      "perLearnerNote": "每个方案只覆盖一位学习者。您可以随意添加任意数量的学习者——每位学习者都保留自己的方案、导师、进度和个性化设置。",
+      "listNote": "标价——家庭优惠自动生效",
+      "perUnitMonth": "/学习者/月",
+      "perUnitYear": "/学习者/年",
+      "annualPending": "当前显示月付价格。年付价格将在年付结账可用后显示。"
+    },
+    "appDownload": {
+      "prompt": "更喜欢用应用？在 iOS 或 Android 上继续。",
+      "appStoreShort": "App Store",
+      "playStoreShort": "Google Play",
+      "appStoreAria": "在 Apple App Store 下载 AIVO Learning",
+      "playStoreAria": "在 Google Play 获取 AIVO Learning",
+      "footerHeading": "获取应用",
+      "drawerHeading": "获取应用"
     }
   },
   "team": {

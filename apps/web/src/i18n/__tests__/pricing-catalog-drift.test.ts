@@ -1,158 +1,220 @@
 import { describe, it, expect } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
-import { PLAN_CATALOG, ALL_PLAN_IDS, ADDON_CATALOG, getAddOnDisplayPrice } from "@aivo/billing-entitlements";
+import { ADDON_CATALOG, PLAN_CATALOG } from "@aivo/billing-entitlements";
 import { locales, defaultLocale } from "../config";
 
 /**
- * Marketing-pricing drift gate: the tier cards on /pricing render from the
- * message catalogs, so the prices there MUST match the canonical plan catalog
- * (@aivo/billing-entitlements PLAN_CATALOG) — the same source Stripe checkout
- * charges from. This gate fails loudly if either side changes without the
- * other, in every locale (prices are intentionally not localized).
+ * Commercial-copy drift gate for the public pricing surfaces.
+ *
+ * The homepage families column, /families/pricing and /pricing render every
+ * price, percentage, trial length, seat count and store URL from the shared
+ * FamilyPricingViewModel (canonical PLAN_CATALOG + the served household
+ * policy + the verified store resolver). The message catalogs therefore must
+ * carry NONE of those figures — in any locale — and must expose the same ICU
+ * parameters so the figures are bound at render time. This gate fails loudly
+ * on:
+ *
+ *   - a literal price, trial length, or ladder percentage in the scoped
+ *     namespaces of any locale;
+ *   - a retired key coming back (price-bearing tier/add-on cards, the
+ *     presumptive "most chosen" badge, the sibling-offer card);
+ *   - "Family plan" / "sibling discount" wording on customer surfaces;
+ *   - ICU parameter drift between a locale and English;
+ *   - a locale missing the shared family-pricing copy (English fallback on a
+ *     commercial surface is not acceptable).
  */
 
-interface Tier {
-  name: string;
-  plan?: string;
-  price: string;
-  per: string;
-  features: string[];
-  cta: string;
-  featured: boolean;
-  contact?: boolean;
-}
-
-/** The AIVO Focus add-on card rendered BELOW the tiers (never a 4th column). */
-interface AddOnCard {
-  id: string;
-  name: string;
-  price: string;
-  per: string;
-  statements: string[];
-  cta: string;
-  learnMore: string;
-}
-
 const dir = path.join(process.cwd(), "messages");
-const readPricing = (loc: string): { tiers: Tier[]; addon?: AddOnCard } => {
-  const obj = JSON.parse(fs.readFileSync(path.join(dir, `${loc}.json`), "utf8")) as {
-    marketing?: { pricing?: { tiers?: Tier[]; addon?: AddOnCard } };
-  };
-  return { tiers: obj.marketing?.pricing?.tiers ?? [], addon: obj.marketing?.pricing?.addon };
-};
-const readTiers = (loc: string): Tier[] => readPricing(loc).tiers;
+type Messages = Record<string, unknown>;
+const read = (loc: string): Messages => JSON.parse(fs.readFileSync(path.join(dir, `${loc}.json`), "utf8")) as Messages;
+const get = (o: unknown, p: string): unknown =>
+  p.split(".").reduce<unknown>((acc, k) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[k] : undefined), o);
 
-/** "$39.99" derived from catalog cents — the only allowed price source. */
-const catalogPrice = (planId: "free" | "pro" | "premium"): string =>
-  `$${((PLAN_CATALOG[planId].amountCents ?? 0) / 100).toFixed(2)}`.replace(/\.00$/, "");
+/** Flatten a subtree into [dotPath, string] pairs. */
+function strings(o: unknown, prefix: string): [string, string][] {
+  if (typeof o === "string") return [[prefix, o]];
+  if (Array.isArray(o)) return o.flatMap((v, i) => strings(v, `${prefix}.${i}`));
+  if (o && typeof o === "object") return Object.entries(o).flatMap(([k, v]) => strings(v, `${prefix}.${k}`));
+  return [];
+}
 
-const enTiers = readTiers(defaultLocale);
+const SCOPED = [
+  "marketing.pricing",
+  "marketing.familyPricing",
+  "marketing.home.paths.families",
+  "marketing.gtm.familyPricing",
+  "marketing.appDownload",
+  "auth.appPrompt",
+];
 
-describe("marketing.pricing tiers match PLAN_CATALOG", () => {
-  it("en advertises the canonical 4-plan lineup, in catalog order", () => {
-    expect(enTiers.map((t) => t.plan ?? "enterprise-contact")).toEqual([
-      "free",
-      "pro",
-      "premium",
-      "enterprise-contact",
-    ]);
-    expect(ALL_PLAN_IDS).toEqual(["free", "pro", "premium", "enterprise"]);
-  });
+const proCents = PLAN_CATALOG.pro.amountCents!;
+const premiumCents = PLAN_CATALOG.premium.amountCents!;
+const focusCents = ADDON_CATALOG.focus.amountCents;
+const dollars = (c: number) => (c / 100).toFixed(2);
+/** Literal prices, ladder percentages and the trial length — as digits in any script. */
+const FORBIDDEN = new RegExp(
+  [
+    String.raw`\$\s?\d`,
+    String.raw`\d\s?\$`,
+    String.raw`(?<![\d{\w])(${dollars(proCents).replace(".", "[.,]")}|${dollars(premiumCents).replace(".", "[.,]")}|${dollars(focusCents).replace(".", "[.,]")})(?![\d}\w])`,
+    String.raw`(?<![\d{\w])(${PLAN_CATALOG.pro.trialDays}|30)(?![\d}\w])`,
+    String.raw`\d\s?%`,
+  ].join("|"),
+);
 
-  it("en tier prices equal PLAN_CATALOG amountCents", () => {
-    const byPlan = new Map(enTiers.map((t) => [t.plan, t]));
-    expect(byPlan.get("free")!.price).toBe(catalogPrice("free")); // "$0"
-    expect(byPlan.get("pro")!.price).toBe(catalogPrice("pro")); // "$39.99"
-    expect(byPlan.get("premium")!.price).toBe(catalogPrice("premium")); // "$59.99"
-  });
+const ICU = /\{(\w+)\}/g;
+const icuTokens = (s: string) => [...s.matchAll(ICU)].map((m) => m[1]).sort();
 
-  it("the enterprise tier is contact-sales with no numeric price (contract pricing)", () => {
-    const enterprise = enTiers[3];
-    expect(enterprise.contact).toBe(true);
-    expect(PLAN_CATALOG.enterprise.amountCents).toBeNull();
-    expect(enterprise.price).not.toMatch(/\d/);
-  });
+const en = read(defaultLocale);
 
-  it("paid tiers advertise the catalog trial (14 days, no card required)", () => {
-    expect(PLAN_CATALOG.pro.trialDays).toBe(14);
-    expect(PLAN_CATALOG.premium.trialDays).toBe(14);
-    expect(PLAN_CATALOG.pro.requiresPaymentMethodForTrial).toBe(false);
-    expect(PLAN_CATALOG.premium.requiresPaymentMethodForTrial).toBe(false);
-    // Free never needs a card — the catalog agrees.
-    expect(PLAN_CATALOG.free.requiresPaymentMethodForTrial).toBe(false);
-    expect(PLAN_CATALOG.free.trialDays).toBe(0);
-  });
-
-  for (const loc of locales.filter((l) => l !== defaultLocale)) {
-    it(`${loc}: tier structure and (unlocalized) prices match en`, () => {
-      const tiers = readTiers(loc);
-      expect(tiers.length, `${loc} has 4 tiers`).toBe(enTiers.length);
-      expect(tiers.map((t) => t.plan)).toEqual(enTiers.map((t) => t.plan));
-      expect(tiers.map((t) => t.contact)).toEqual(enTiers.map((t) => t.contact));
-      // Prices are not translated: every locale shows exactly the catalog price.
-      for (let i = 0; i < 3; i++) {
-        expect(tiers[i].price, `${loc} tiers[${i}].price`).toBe(enTiers[i].price);
-      }
-      expect(tiers[3].price, `${loc} enterprise price is non-numeric`).not.toMatch(/\d/);
+describe("public pricing copy carries no commercial figures (every locale)", () => {
+  for (const loc of locales) {
+    it(`${loc}: scoped namespaces are figure-free`, () => {
+      const m = read(loc);
+      const offenders = SCOPED.flatMap((ns) => strings(get(m, ns), ns)).filter(([, v]) => FORBIDDEN.test(v));
+      expect(offenders, offenders.map(([k, v]) => `${k}: ${v}`).join("\n")).toEqual([]);
     });
+
+    it(`${loc}: retired price-bearing / presumptive / sibling keys are absent`, () => {
+      const m = read(loc);
+      for (const k of [
+        "marketing.pricing.tiers",
+        "marketing.pricing.addon",
+        "marketing.pricing.popular",
+        "marketing.home.paths.families.mostChosen",
+        "marketing.gtm.familyPricing.mostChosen",
+        "marketing.gtm.familyPricing.sibling",
+      ]) {
+        expect(get(m, k), `${loc} still carries ${k}`).toBeUndefined();
+      }
+    });
+  }
+
+  it("en customer surfaces never say 'Family plan' or 'sibling discount'", () => {
+    const all = strings(get(en, "marketing"), "marketing").concat(strings(get(en, "auth"), "auth"), strings(get(en, "learner"), "learner"));
+    // "Family plan" as a product (singular) is retired; "family plans" (plural, i.e. the
+    // per-learner plans a family chooses between) is legitimate copy.
+    const bad = all.filter(([, v]) => /\bfamily plan\b|\bfamily subscription\b|\bsibling (discount|offer)s?\b/i.test(v));
+    expect(bad, bad.map(([k, v]) => `${k}: ${v}`).join("\n")).toEqual([]);
+  });
+});
+
+describe("shared family-pricing copy is complete and ICU-consistent in every locale", () => {
+  const REQUIRED = [
+    "marketing.home.paths.families.heading",
+    "marketing.home.paths.families.support",
+    "marketing.home.paths.families.supportNoDiscount",
+    "marketing.home.paths.families.listPriceTag",
+    "marketing.home.paths.families.ladderTitle",
+    "marketing.home.paths.families.ctaCompare",
+    "marketing.familyPricing.perLearnerNote",
+    "marketing.familyPricing.listNote",
+    "marketing.familyPricing.perUnitMonth",
+    "marketing.familyPricing.perUnitYear",
+    "marketing.familyPricing.annualPending",
+    "marketing.familyPricing.degraded",
+    "marketing.familyPricing.degradedCta",
+    "marketing.familyPricing.degradedRetry",
+    "marketing.familyPricing.catalogNote",
+    "marketing.familyPricing.tryFree",
+    "marketing.familyPricing.startOn",
+    "marketing.familyPricing.cardRequired",
+    "marketing.familyPricing.noCardRequired",
+    "marketing.familyPricing.plans.free.for",
+    "marketing.familyPricing.plans.pro.for",
+    "marketing.familyPricing.plans.premium.for",
+    "marketing.familyPricing.focus.eyebrow",
+    "marketing.familyPricing.focus.cta",
+    "marketing.familyPricing.enterprise.for",
+    "marketing.familyPricing.enterprise.priceLabel",
+    "marketing.familyPricing.enterprise.cta",
+    "marketing.pricing.household.examplesTitle",
+    "marketing.pricing.household.exampleTwoPro",
+    "marketing.pricing.household.exampleMixed",
+    "marketing.pricing.household.familyTotal",
+    "marketing.pricing.household.saves",
+    "marketing.pricing.household.annualRule",
+    "marketing.pricing.household.intervalAria",
+    "marketing.pricing.household.positionRow",
+    "marketing.pricing.household.save",
+    "marketing.pricing.household.fullPrice",
+    "marketing.pricing.meta.description",
+    "marketing.pricing.hero.sub",
+    "marketing.pricing.answer.a",
+    "marketing.pricing.disclaimer",
+    "marketing.pricing.finalCta.body",
+    "marketing.appDownload.prompt",
+    "marketing.appDownload.appStoreShort",
+    "marketing.appDownload.playStoreShort",
+    "marketing.appDownload.appStoreAria",
+    "marketing.appDownload.playStoreAria",
+    "marketing.appDownload.footerHeading",
+    "marketing.appDownload.drawerHeading",
+    "auth.appPrompt.title",
+    "auth.appPrompt.subtitle",
+  ];
+  const ARRAYS = [
+    ["marketing.familyPricing.plans.free.points", 4],
+    ["marketing.familyPricing.plans.pro.points", 4],
+    ["marketing.familyPricing.plans.premium.points", 4],
+    ["marketing.familyPricing.focus.statements", 8],
+    ["marketing.familyPricing.enterprise.features", 5],
+    ["marketing.pricing.answer.facts", 5],
+  ] as const;
+
+  for (const loc of locales) {
+    it(`${loc}: every required key exists and is a non-empty translation`, () => {
+      const m = read(loc);
+      for (const k of REQUIRED) {
+        const v = get(m, k);
+        expect(typeof v === "string" && v.trim().length > 0, `${loc}: ${k} missing or empty`).toBe(true);
+        if (loc !== defaultLocale) {
+          // A non-English catalog must not fall back to English on a commercial surface.
+          // (Short store/brand labels like "App Store" are legitimately identical.)
+          const enV = get(en, k) as string;
+          const brandOnly = /^(App Store|Google Play|\{planA\} \+ \{planB\})$/.test(enV);
+          if (!brandOnly) expect(v, `${loc}: ${k} is identical to English`).not.toBe(enV);
+        }
+      }
+      for (const [k, len] of ARRAYS) {
+        const v = get(m, k);
+        expect(Array.isArray(v) && v.length === len, `${loc}: ${k} must be an array of ${len}`).toBe(true);
+      }
+    });
+
+    if (loc !== defaultLocale) {
+      it(`${loc}: ICU parameters match English on every scoped string`, () => {
+        const m = read(loc);
+        const enStrings = new Map(SCOPED.flatMap((ns) => strings(get(en, ns), ns)));
+        for (const [k, v] of SCOPED.flatMap((ns) => strings(get(m, ns), ns))) {
+          const src = enStrings.get(k);
+          expect(src, `${loc}: orphan key ${k}`).toBeDefined();
+          expect(icuTokens(v), `${loc}: ICU drift at ${k}`).toEqual(icuTokens(src!));
+        }
+      });
+    }
   }
 });
 
-/**
- * AIVO Focus add-on drift gate: the add-on card below the tiers must show the
- * ADDON_CATALOG price (same source self-serve checkout charges from) in EVERY
- * locale, must never appear as a plan tier, and must keep the 8 required
- * purchase-card statements from the design handoff.
- */
-describe("marketing.pricing.addon matches ADDON_CATALOG (AIVO Focus)", () => {
-  const focus = ADDON_CATALOG.focus;
-  /** "$9.99" derived from catalog cents — the only allowed price source. */
-  const addonCatalogPrice = `$${(focus.amountCents / 100).toFixed(2)}`;
-  const enAddon = readPricing(defaultLocale).addon!;
-
-  it("en carries the add-on card with the catalog identity and price", () => {
-    expect(enAddon, "marketing.pricing.addon missing in en").toBeTruthy();
-    expect(enAddon.id).toBe(focus.id);
-    expect(enAddon.name).toBe(focus.displayName); // "AIVO Focus"
-    expect(enAddon.price).toBe(addonCatalogPrice); // "$9.99"
-    expect(enAddon.per).toBe("/learner/mo");
-    // The display-price helper agrees with the composed card price.
-    expect(getAddOnDisplayPrice("focus")).toBe(`${addonCatalogPrice}/learner/month`);
+describe("catalog facts the copy is bound to still hold", () => {
+  it("Free/Pro/Premium are the family plans; enterprise is contract-priced", () => {
+    expect(PLAN_CATALOG.free.amountCents).toBe(0);
+    expect(PLAN_CATALOG.pro.pricingModel).toBe("per_learner");
+    expect(PLAN_CATALOG.premium.pricingModel).toBe("per_learner");
+    expect(PLAN_CATALOG.enterprise.amountCents).toBeNull();
   });
 
-  it("the catalog facts the card advertises still hold (trial, eligibility, content)", () => {
-    // No trial — the card must never grow trial copy without the catalog changing.
-    expect(focus.trialDays).toBe(0);
-    expect(focus.requiresPaymentMethodForTrial).toBe(false);
-    // Works with Free, Pro, and Premium; enterprise is contract-resolved.
-    expect([...focus.eligibleBasePlans]).toEqual(["free", "pro", "premium"]);
-    expect(focus.enterpriseContractEligible).toBe(true);
-    // Per-learner monthly, self-serve, and structurally content-neutral.
-    expect(focus.pricingModel).toBe("per_learner");
-    expect(focus.billingInterval).toBe("month");
-    expect(focus.selfServeCheckout).toBe(true);
-    expect(focus.active).toBe(true);
-    expect(focus.doesNotModifyContentEntitlements).toBe(true);
+  it("the trial the copy binds to is catalog-owned (days + no-card policy)", () => {
+    expect(PLAN_CATALOG.pro.trialDays).toBe(PLAN_CATALOG.premium.trialDays);
+    expect(PLAN_CATALOG.pro.requiresPaymentMethodForTrial).toBe(PLAN_CATALOG.premium.requiresPaymentMethodForTrial);
+    expect(PLAN_CATALOG.free.trialDays).toBe(0);
   });
 
-  it("en carries the 8 required purchase-card statements", () => {
-    expect(enAddon.statements).toHaveLength(8);
+  it("AIVO Focus stays an add-on (never a plan), self-serve, no trial", () => {
+    expect(ADDON_CATALOG.focus.pricingModel).toBe("per_learner");
+    expect(ADDON_CATALOG.focus.trialDays).toBe(0);
+    expect(ADDON_CATALOG.focus.doesNotModifyContentEntitlements).toBe(true);
+    expect([...ADDON_CATALOG.focus.eligibleBasePlans]).toEqual(["free", "pro", "premium"]);
   });
-
-  for (const loc of locales) {
-    it(`${loc}: add-on price is the (unlocalized) catalog price and never a plan tier`, () => {
-      const { tiers, addon } = readPricing(loc);
-      expect(addon, `${loc} marketing.pricing.addon missing`).toBeTruthy();
-      // Price is not translated: every locale shows exactly the catalog price.
-      expect(addon!.price, `${loc} addon.price`).toBe(addonCatalogPrice);
-      expect(addon!.id).toBe(focus.id);
-      expect(addon!.name).toBe(focus.displayName);
-      expect(addon!.statements, `${loc} addon.statements`).toHaveLength(8);
-      // The add-on renders separate from the plan tiers everywhere — it must
-      // never join the tier list as a 4th pricing column.
-      expect(tiers).toHaveLength(4);
-      expect(tiers.map((t) => t.plan)).not.toContain(focus.id);
-    });
-  }
 });

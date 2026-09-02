@@ -1,0 +1,85 @@
+import * as React from "react";
+import { getTranslations } from "next-intl/server";
+import type { FamilyPricingViewModel } from "@/lib/marketing/family-pricing-types";
+import { paidPlans, savingsRenderable } from "@/lib/marketing/family-pricing-types";
+import { HouseholdSavingsSection } from "@/components/marketing/HouseholdEstimator";
+import { Cta } from "@/components/marketing/primitives/Cta";
+import { FamilyPlanCards } from "./FamilyPlanCards";
+import { FocusAddOnCard } from "./FocusAddOnCard";
+import { MixedPlanExamples } from "./MixedPlanExamples";
+
+/**
+ * The ONE canonical family-pricing composition (design board 1b).
+ *
+ * Rendered in full by /families/pricing and as the family portion of
+ * /pricing, from the same FamilyPricingViewModel, so the two routes cannot
+ * tell different commercial stories (a repository test asserts both routes
+ * import this component and the shared adapter). Order:
+ *
+ *   plan cards (+ interval selector only when annual is served)
+ *   → per-learner note (+ annual-pending note)
+ *   → household savings ladder + estimator      (only when savings are live)
+ *   → mixed-plan examples                       (only when savings are live)
+ *   → AIVO Focus add-on card                    (only when approved/served)
+ *   → catalog version note
+ *
+ * Degraded ⇒ explanatory copy + safe CTAs, no figures anywhere.
+ */
+export async function FamilyPricingExperience({ vm, retryHref }: { vm: FamilyPricingViewModel; retryHref: string }) {
+  const t = await getTranslations("marketing.familyPricing");
+
+  if (vm.degraded) {
+    return (
+      <section className="@container bg-surface" data-testid="family-pricing-degraded" data-degraded-reason={vm.degradedReason ?? undefined}>
+        <div className="mx-auto max-w-marketing-narrow px-6 py-section-y-sub text-center">
+          <p className="font-body text-base text-muted-strong">{t("degraded")}</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Cta href="/contact" variant="secondary">
+              {t("degradedCta")}
+            </Cta>
+            <Cta href={retryHref} variant="tertiary">
+              {t("degradedRetry")}
+            </Cta>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  const savings = savingsRenderable(vm);
+  const estimatorPlans = paidPlans(vm).map((p) => ({
+    id: p.id,
+    name: p.name,
+    amountCents: p.amountCents,
+    annualAmountCents: p.annualAmountCents,
+  }));
+
+  return (
+    <section className="@container bg-card" data-testid="family-pricing" data-plan-catalog-version={vm.catalogVersion}>
+      <div className="mx-auto max-w-[1240px] px-6 pt-6">
+        <FamilyPlanCards plans={vm.plans} annualAvailable={vm.annualAvailable} discountLive={savings} />
+        <p className="mx-auto mt-5 max-w-[640px] text-center font-body text-[13.5px] leading-relaxed text-muted">{t("perLearnerNote")}</p>
+        {!vm.annualAvailable ? <p className="mt-1.5 text-center font-body text-xs text-muted-faint">{t("annualPending")}</p> : null}
+      </div>
+
+      {savings ? (
+        <>
+          <HouseholdSavingsSection policy={vm.policy} plans={estimatorPlans} annualAvailable={vm.annualAvailable} />
+          <MixedPlanExamples vm={vm} />
+        </>
+      ) : null}
+
+      <FocusAddOnCard focus={vm.focus} />
+
+      <p className="mx-auto max-w-[1240px] px-6 pb-10 pt-8 text-center font-body text-[13px] text-muted">
+        {t("catalogNote", { version: vm.catalogVersion })}
+        {savings ? (
+          <>
+            {" "}
+            <span className="font-mono text-[12px]">{vm.policy.version}</span>
+          </>
+        ) : null}
+      </p>
+    </section>
+  );
+}

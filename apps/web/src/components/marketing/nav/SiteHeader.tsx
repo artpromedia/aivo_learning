@@ -7,6 +7,7 @@ import { MegaMenu } from "./MegaMenu";
 import { MobileNavDrawer } from "./MobileNavDrawer";
 import { HeaderCtas } from "./HeaderCtas";
 import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
+import { resolveAppStoreLinks } from "@/lib/app-stores";
 
 /**
  * Global marketing header.
@@ -23,6 +24,11 @@ import { LanguageSwitcher } from "@/components/i18n/LanguageSwitcher";
  */
 export async function SiteHeader({ compact = false }: { compact?: boolean }) {
   const t = await getTranslations("marketing.nav");
+  // Verified store links for the drawer's "Get the app" group — resolved
+  // server-side (env is never read by the client drawer) and passed down as
+  // serializable props; an empty list means the group is simply absent. The
+  // desktop header deliberately carries no store badges (footer + homepage do).
+  const storeLinks = resolveAppStoreLinks();
 
   return (
     <header className="sticky top-0 z-40 border-b border-subtle bg-header-surface backdrop-blur-lg">
@@ -58,7 +64,7 @@ export async function SiteHeader({ compact = false }: { compact?: boolean }) {
             <LanguageSwitcher variant="light" />
           </div>
           <HeaderCtas />
-          <MobileNavDrawer />
+          <MobileNavDrawer storeLinks={storeLinks} />
         </div>
       </div>
     </header>
