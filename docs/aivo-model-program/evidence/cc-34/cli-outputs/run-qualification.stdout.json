@@ -1,0 +1,13 @@
+{
+  "reasons": [
+    "receipt:verification-key-unavailable",
+    "pack-assets-fixture:cross_tenant_isolation",
+    "pack-assets-fixture:kt_calibration",
+    "pack-assets-fixture:policy_ope_support",
+    "pack-assets-fixture:retrieval_quality",
+    "runtime:not-container-image:local-process",
+    "runtime:no-cuda-device"
+  ],
+  "status": "HOLD",
+  "written": "blocked-run.json"
+}

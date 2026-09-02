@@ -1,0 +1,8 @@
+{
+  "arms": {},
+  "blockers": [
+    "review-missing"
+  ],
+  "reason": "no human review exists (blinded educator / learning-science / special-education / curriculum / safety review not yet run)",
+  "status": "HOLD"
+}

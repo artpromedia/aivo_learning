@@ -1,0 +1,20 @@
+{
+  "checks": {
+    "approved-base-model": "HOLD",
+    "bound-pack-assets": "HOLD",
+    "container-image": "BLOCKED_REAL_ENV",
+    "evaluation-review-key": "BLOCKED_REAL_ENV",
+    "evaluation-suite-key": "BLOCKED_REAL_ENV",
+    "gpu": "BLOCKED_REAL_ENV",
+    "hosted-route-gateway": "BLOCKED_REAL_ENV",
+    "human-review": "HOLD",
+    "planted-canary-provenance": "HOLD",
+    "training-receipt-key": "BLOCKED_REAL_ENV"
+  },
+  "codeSha": "bf049550ce587d4081319e64fcc3b875d4bb6678",
+  "generatedAtUtc": "2026-09-02T19:01:54Z",
+  "kind": "full-evaluation-preflight/1",
+  "mayRunQualification": false,
+  "operatorCommand": "export AIVO_TRAINING_RECEIPT_KEY_V<N>=<secret> AIVO_EVALUATION_SUITE_KEY_V<N>=<secret> AIVO_EVALUATION_REVIEW_KEY_V<N>=<secret> AIVO_EVAL_HOSTED_ROUTE_URL=<gateway url> AIVO_EVAL_HOSTED_ROUTE_TOKEN=<token>; cd ml && python scripts/run_full_evaluation.py review-packets --candidate <artifact dir> --mode qualification --thresholds production --runtime-image-digest sha256:<pinned inference image> --hosted-provider <provider> --hosted-model-version <exact version> --out-dir <review bundle> && <blinded review by the five roles; signed records into the bundle> && python scripts/run_full_evaluation.py run --candidate <artifact dir> --mode qualification --thresholds production --runtime-image-digest sha256:<pinned inference image> --hosted-provider <provider> --hosted-model-version <exact version> --review-dir <review bundle> --separation <separation.json> --canary-provenance <planted-canary-provenance.json> --out-dir <run dir>",
+  "toyHarnessProofAvailable": true
+}

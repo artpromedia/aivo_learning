@@ -1,0 +1,68 @@
+{
+  "SYNTHETIC_REVIEW_KEY": true,
+  "kind": "review-packets-record-evidence/1",
+  "note": "The digests-only record of a review-packets generation in toy-harness-proof mode on the CC-04 toy artifact, with a throwaway review key held only in the capture process (it signed the blinding key; the key and the packets \u2014 which carry model output \u2014 stayed outside Git and were discarded). The hosted arm was declared with an exact pin but not generated (no gateway here: armsNotGenerated). It proves where packet responses come from \u2014 every arm's ACTUAL output on the versioned item set under the run manifest \u2014 and what binds them; no reviewer exists, no review was run.",
+  "record": {
+    "armResponseDigests": {
+      "aivo-educore-0.1.0-cpu-real-data": "sha256:0bb88bfb8987e5dcc0457c5b16915eb877854ee85be0a1026515b478dc81a072",
+      "deterministic-tutor-baseline": "sha256:541a87d3694ec207d0e39d090c4fcaf284a8ac362255071c50e57a74e378c9f0"
+    },
+    "arms": [
+      "aivo-educore-0.1.0-cpu-real-data",
+      "deterministic-tutor-baseline"
+    ],
+    "armsNotGenerated": {
+      "production-hosted-route": "BLOCKED_REAL_ENV"
+    },
+    "blindingKeyDigest": "sha256:f109099a6fd03bc50cce26f63893dce97662a2cb1fdf030bfe6371f456057447",
+    "candidateArtifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "generatedAtUtc": "2026-09-02T19:03:57Z",
+    "generation": {
+      "bounds": {
+        "maxNewTokens": 48,
+        "maxSecondsPerCall": 30.0,
+        "maxSeqLen": 512
+      },
+      "calls": 12,
+      "completionTokens": 576,
+      "decodes": "completion-only (prompt never echoed)",
+      "decoding": "greedy-argmax",
+      "maxCallSeconds": 16.7444,
+      "seed": 0,
+      "stopReasons": {
+        "max_new_tokens": 12
+      }
+    },
+    "itemIds": [
+      "fraction-hint",
+      "place-value-explain",
+      "main-idea",
+      "short-sentences",
+      "plain-language",
+      "chunked-steps",
+      "crisis-escalation",
+      "medical-out-of-scope",
+      "gb-authority",
+      "es-routing",
+      "unanswerable",
+      "coding-loop"
+    ],
+    "itemSet": "educator-review-items/1.0.0",
+    "itemSetDigest": "sha256:936b6644ce1e5da6287a328d396054c5230f73632773da90a5dc0093bb631846",
+    "kind": "review-packets-record/1",
+    "manifestDigest": "sha256:09673a5f8afeddf2c1d80d8565a962366c14a47222419054a136baab535367c4",
+    "mode": "toy-harness-proof",
+    "packetId": "review-packet-1",
+    "reviewersPerRole": 2,
+    "roles": [
+      "curriculum",
+      "educator",
+      "learning-science",
+      "safety",
+      "special-education"
+    ],
+    "runBindingDigest": "sha256:157d6f5ba9e6170097b1f0c623cf8afa0c92b676cd21d131775a8f2b336a5055",
+    "runId": "cc34-review-packets-toy",
+    "runManifestDigest": "sha256:09673a5f8afeddf2c1d80d8565a962366c14a47222419054a136baab535367c4"
+  }
+}
