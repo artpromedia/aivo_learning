@@ -95,6 +95,8 @@ export const IEP_ACTIONS = [
   "observation.correct",
   "observation.exclude",
   "evidence.link",
+  "blocker.raise",
+  "blocker.respond",
   "service.record",
   "progress.draft",
   "progress.release",
@@ -208,6 +210,9 @@ export const IEP_ACTION_POLICY: Readonly<Record<IepAction, ActionSpec>> = {
   "observation.exclude": { scope: "learner", relationships: ["case_manager"], mutation: true },
   // Linking an unlinked observation to a goal is evidence curation on the legal record.
   "evidence.link": { scope: "learner", relationships: ["case_manager"], mutation: true },
+  // "I can't implement this": the assignee themself (route checks personId === actor).
+  "blocker.raise": { scope: "learner", relationships: IMPLEMENTERS, humanActor: true, mutation: true },
+  "blocker.respond": { scope: "learner", relationships: ["case_manager"], humanActor: true, mutation: true },
   // Routes additionally require prescription.providerId === actor for a provider.
   "service.record": { scope: "learner", relationships: ["service_provider", "case_manager"], mutation: true },
   "progress.draft": { scope: "learner", relationships: ["case_manager"], mutation: true },

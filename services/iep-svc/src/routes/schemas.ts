@@ -1699,7 +1699,7 @@ export const createIepTeamMembershipSchema = {
       expiresAt: isoDateTime,
     },
   },
-  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse },
+  response: { 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
 } as const;
 
 export const listIepPlanTeamMembershipsSchema = {
@@ -2179,6 +2179,136 @@ export const getIepCaseManagerSchema = {
   tags: ["Team"],
   operationId: "getIepCaseManager",
   summary: "Current and historical case-manager assignments on the learner's open plan",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+/* ---------------------- Implementation responsibilities ------------------- */
+
+const responsibilitySubjectKind = {
+  type: "string",
+  enum: ["accommodation", "modification", "supplementary_aid", "assistive_technology", "service_prescription", "goal_measure", "behavior_support", "transportation"],
+} as const;
+
+export const assignIepResponsibilitySchema = {
+  tags: ["Implementation"],
+  operationId: "assignIepResponsibility",
+  summary: "Assign one implementation responsibility (a person to an item on a version) — case manager; idempotent on idempotencyKey",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  body: {
+    type: "object",
+    required: ["personId", "staffRole", "subjectKind", "subjectId"],
+    additionalProperties: false,
+    properties: {
+      personId: uuidString,
+      staffRole: { type: "string", minLength: 1, maxLength: 80 },
+      subjectKind: responsibilitySubjectKind,
+      subjectId: uuidString,
+      subjectSummary: { type: "string", maxLength: 200 },
+      classContext: { type: "string", maxLength: 200 },
+      effectiveStart: isoDate,
+      effectiveEnd: isoDate,
+      idempotencyKey: { type: "string", minLength: 1, maxLength: 120 },
+    },
+  },
+  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const listIepVersionResponsibilitiesSchema = {
+  tags: ["Implementation"],
+  operationId: "listIepVersionResponsibilities",
+  summary: "List implementation responsibilities on a version (staff read)",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["versionId"], additionalProperties: true, properties: { versionId: uuidString } },
+  response: { 200: passthroughArray, 403: errorResponse, 404: errorResponse },
+} as const;
+
+export const acknowledgeIepResponsibilitySchema = {
+  tags: ["Implementation"],
+  operationId: "acknowledgeIepResponsibility",
+  summary: "Acknowledge RECEIPT of one's own responsibility (never consent or a compliance promise) — idempotent",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: { type: "object", additionalProperties: false, properties: { note: { type: "string", maxLength: 1000 } } },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const reassignIepResponsibilitySchema = {
+  tags: ["Implementation"],
+  operationId: "reassignIepResponsibility",
+  summary: "Reassign a responsibility to another implementer — supersedes the prior row, keeps history",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["personId"],
+    additionalProperties: false,
+    properties: {
+      personId: uuidString,
+      staffRole: { type: "string", maxLength: 80 },
+      classContext: { type: "string", maxLength: 200 },
+      effectiveStart: isoDate,
+      reason: { type: "string", maxLength: 500 },
+      idempotencyKey: { type: "string", minLength: 1, maxLength: 120 },
+    },
+  },
+  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const raiseIepImplementationBlockerSchema = {
+  tags: ["Implementation"],
+  operationId: "raiseIepImplementationBlocker",
+  summary: "\"I can't implement this\" — escalate one responsibility to the case manager; never pauses the plan",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["reasonCode", "reason", "urgency"],
+    additionalProperties: false,
+    properties: {
+      reasonCode: { type: "string", enum: ["scheduling", "staffing", "materials", "training", "conflict", "safety", "other"] },
+      reason: { type: "string", minLength: 1, maxLength: 2000 },
+      urgency: { type: "string", enum: ["today", "this_week", "next_review"] },
+      contextCode: { type: "string", enum: ["classroom", "testing", "transition", "related_service", "other"] },
+      classContext: { type: "string", maxLength: 200 },
+      temporaryMitigation: { type: "string", maxLength: 2000 },
+      idempotencyKey: { type: "string", minLength: 1, maxLength: 120 },
+    },
+  },
+  response: { 200: passthroughObject, 201: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const respondIepImplementationBlockerSchema = {
+  tags: ["Implementation"],
+  operationId: "respondIepImplementationBlocker",
+  summary: "Case manager responds to (and optionally resolves) an implementation blocker",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["id"], additionalProperties: true, properties: { id: uuidString } },
+  body: {
+    type: "object",
+    required: ["response"],
+    additionalProperties: false,
+    properties: { response: { type: "string", minLength: 1, maxLength: 2000 }, resolve: { type: "boolean" } },
+  },
+  response: { 200: passthroughObject, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+/* ------------------------ Teacher implementation projection --------------- */
+
+export const getIepTeacherImplementationSchema = {
+  tags: ["Implementation"],
+  operationId: "getIepTeacherImplementation",
+  summary: "Classroom-teacher priority inbox: every rostered learner with an ACTIVE version, this person's responsibilities/measures/blockers only",
+  security: [{ bearerAuth: [] }],
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;
+
+export const getIepTeacherImplementationLearnerSchema = {
+  tags: ["Implementation"],
+  operationId: "getIepTeacherImplementationLearner",
+  summary: "One learner's active-version implementation view in class context (accommodation cards, assigned measures, own responsibilities/blockers)",
   security: [{ bearerAuth: [] }],
   params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
   response: { 200: passthroughObject, 403: errorResponse },

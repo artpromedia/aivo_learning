@@ -7,7 +7,7 @@
  * draft -> active path and enumerates every legal condition; a failing
  * check NEVER silently activates — it returns the full report.
  */
-import { and, desc, eq, max } from "drizzle-orm";
+import { and, desc, eq, inArray, max } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
 import {
   spedComplianceResults,
@@ -16,6 +16,7 @@ import {
   spedGoals,
   spedIepPlans,
   spedIepVersions,
+  spedImplementationResponsibilities,
   spedMeetingParticipants,
   spedMeetings,
   spedObjectives,
@@ -25,10 +26,11 @@ import {
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
-import { authorizeIepAction } from "../lib/iep-actions.js";
+import { actionAuditStamp, authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { assembleVersionContent, computeVersionContentHash } from "../lib/version-content.js";
+import { evaluateImplementationCoverage, LIVE_RESPONSIBILITY_STATES } from "../lib/implementation.js";
 import { validateTransition } from "../domain/lifecycle.js";
 import { ensureFederalBaselinePackSeeded } from "../lib/compliance-pack-seed.js";
 import {
@@ -429,6 +431,31 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         validSignature ? undefined : "No valid signature bound to this exact version's content hash.",
       );
 
+      // Implementation coverage (design handoff S12 / red-team P0-08): every
+      // accommodation, service prescription, and measured goal needs a live
+      // responsibility before the plan becomes accountable classroom work.
+      // A prescription that NAMES a provider counts as explicitly assigned
+      // and is materialized below; nothing is ever assigned from a role.
+      const coverage = await evaluateImplementationCoverage(db, latestVersion.id);
+      blocking(
+        "JOURNEY-RESPONSIBILITIES-ASSIGNED",
+        coverage.uncovered.length === 0,
+        coverage.uncovered.length === 0
+          ? undefined
+          : `${coverage.uncovered.length} item(s) requiring an implementer have no responsibility assigned: ${coverage.uncovered.map((u) => `${u.subjectKind}:${u.summary}`).join("; ")}`,
+      );
+      // Structured blockers with deep links to the owning authoring section
+      // (GateChecklist, Surface E) — the client renders these verbatim.
+      const readinessBlockers = coverage.uncovered.map((u) => ({
+        code: "responsibility_missing",
+        ruleId: "JOURNEY-RESPONSIBILITIES-ASSIGNED",
+        subjectKind: u.subjectKind,
+        subjectId: u.subjectId,
+        summary: u.summary,
+        section: u.section,
+        action: "responsibility.assign",
+      }));
+
       const canActivate = checks.every((c) => c.severity !== "blocking" || c.passed);
 
       if (!canActivate || body.dryRun) {
@@ -439,9 +466,9 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
           tenantId: plan.tenantId,
           learnerId: plan.learnerId,
           resourceId: planId,
-          details: { dryRun: !!body.dryRun, canActivate, failedChecks: checks.filter((c) => !c.passed).map((c) => c.ruleId) },
+          details: { dryRun: !!body.dryRun, canActivate, failedChecks: checks.filter((c) => !c.passed).map((c) => c.ruleId), uncoveredResponsibilities: coverage.uncovered.length },
         });
-        return reply.send({ canActivate, checks, plan, version: latestVersion });
+        return reply.send({ canActivate, checks, readinessBlockers, plan, version: latestVersion });
       }
 
       const result = await db.transaction(async (tx) => {
@@ -461,7 +488,72 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
             correlationId: req.id,
             payload: { versionId: priorActive.id, planId, supersededByVersionId: latestVersion.id },
           });
+          // Stale duties end with the version (P0-08 / flow F5): every live
+          // responsibility on the superseded version is closed — history
+          // kept — and projection access flips immediately.
+          const staleRows = await tx
+            .update(spedImplementationResponsibilities)
+            .set({ state: "superseded", supersededAt: new Date(), updatedBy: claims.sub, updatedAt: new Date() })
+            .where(and(eq(spedImplementationResponsibilities.versionId, priorActive.id), inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES])))
+            .returning({ id: spedImplementationResponsibilities.id, personId: spedImplementationResponsibilities.personId });
+          if (staleRows.length > 0) {
+            await enqueueOutboxEvent(tx, {
+              eventType: "iep.responsibility.superseded",
+              tenantId: plan.tenantId,
+              learnerId: plan.learnerId,
+              correlationId: req.id,
+              payload: { versionId: priorActive.id, supersededByVersionId: latestVersion.id, responsibilityIds: staleRows.map((r) => r.id), assigneeIds: [...new Set(staleRows.map((r) => r.personId))] },
+            });
+          }
+          await enqueueOutboxEvent(tx, {
+            eventType: "iep.access.superseded",
+            tenantId: plan.tenantId,
+            learnerId: plan.learnerId,
+            correlationId: req.id,
+            payload: { subjectId: priorActive.id, subjectKind: "version", causeCode: "version_superseded", supersededByVersionId: latestVersion.id },
+          });
         }
+        // Materialize the explicitly named providers' responsibilities so
+        // they are delivered and acknowledged like everyone else's.
+        for (const auto of coverage.providerAutoAssignments) {
+          await tx.insert(spedImplementationResponsibilities).values({
+            tenantId: plan.tenantId,
+            districtId: plan.districtId,
+            schoolId: plan.schoolId,
+            learnerId: plan.learnerId,
+            planId,
+            versionId: latestVersion.id,
+            personId: auto.providerId,
+            staffRole: auto.providerRole,
+            subjectKind: "service_prescription",
+            subjectId: auto.prescriptionId,
+            subjectSummary: auto.summary,
+            state: "pending_ack",
+            effectiveStart: latestVersion.effectiveStart ?? auto.startDate,
+            effectiveEnd: latestVersion.effectiveEnd ?? undefined,
+            assignedBy: claims.sub,
+            assignedAt: new Date(),
+            revision: 1,
+            createdBy: claims.sub,
+            source: "human_entry",
+          });
+        }
+        // Deliver: every live responsibility on the now-active version lands
+        // in its assignee's inbox (one event per row, ids only).
+        const delivered = await tx
+          .select({ id: spedImplementationResponsibilities.id, personId: spedImplementationResponsibilities.personId, subjectKind: spedImplementationResponsibilities.subjectKind, subjectId: spedImplementationResponsibilities.subjectId, state: spedImplementationResponsibilities.state })
+          .from(spedImplementationResponsibilities)
+          .where(and(eq(spedImplementationResponsibilities.versionId, latestVersion.id), inArray(spedImplementationResponsibilities.state, [...LIVE_RESPONSIBILITY_STATES])));
+        for (const r of delivered) {
+          await enqueueOutboxEvent(tx, {
+            eventType: "iep.responsibility.assigned",
+            tenantId: plan.tenantId,
+            learnerId: plan.learnerId,
+            correlationId: req.id,
+            payload: { responsibilityId: r.id, versionId: latestVersion.id, planId, assigneeId: r.personId, subjectKind: r.subjectKind, subjectId: r.subjectId, state: r.state, delivered: true, idemKey: null },
+          });
+        }
+        const responsibilitiesDelivered = delivered.length;
         const [activated] = await tx
           .update(spedIepVersions)
           .set({ state: "active", activatedAt: new Date() })
@@ -480,9 +572,18 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
           tenantId: plan.tenantId,
           learnerId: plan.learnerId,
           correlationId: req.id,
-          payload: { versionId: latestVersion.id, planId, versionNumber: latestVersion.versionNumber },
+          payload: {
+            versionId: latestVersion.id,
+            planId,
+            versionNumber: latestVersion.versionNumber,
+            contentHash: latestVersion.contentHash,
+            effectiveStart: activated!.effectiveStart ?? null,
+            responsibilitiesDelivered,
+            actorId: claims.sub,
+            authorityBasis: access.authorityBasis ?? null,
+          },
         });
-        return { plan: updatedPlan, version: activated! };
+        return { plan: updatedPlan, version: activated!, responsibilitiesDelivered };
       }).catch((err) => {
         if (err instanceof Error && err.message === "concurrent_plan_transition") return null;
         throw err;
@@ -500,9 +601,17 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         learnerId: plan.learnerId,
         resourceId: latestVersion.id,
         resourceType: "sped_iep_version",
+        details: { ...actionAuditStamp(access, { learnerId: plan.learnerId, planId }), contentHash: latestVersion.contentHash, responsibilitiesDelivered: result.responsibilitiesDelivered },
       });
 
-      return reply.send({ canActivate: true, checks, plan: result.plan, version: result.version });
+      return reply.send({
+        canActivate: true,
+        checks,
+        readinessBlockers,
+        plan: result.plan,
+        version: result.version,
+        receipt: { id: latestVersion.id, actorId: claims.sub, authorityBasis: access.authorityBasis ?? null, policyVersion: access.policyVersion, at: result.version.activatedAt, contentHash: latestVersion.contentHash, responsibilitiesDelivered: result.responsibilitiesDelivered },
+      });
     },
   );
 }
