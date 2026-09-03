@@ -25,7 +25,8 @@ context. Structural rules, every one tested:
 * **kill switch, rollback, revocation, drift, restart** — the model kill
   switch (either lever), a deactivated / rolled-back candidate binding, a
   revoked artifact or bundle, a candidate runtime that attributes a
-  DIFFERENT artifact/bundle than the one registered, all stop the campaign;
+  DIFFERENT — or missing — artifact/bundle/model version than the ones
+  registered, all stop the campaign;
   the ledger is append-only JSONL so a restarted replica restores counters
   and the stop state from bytes.
 
@@ -77,6 +78,11 @@ SCHEMA_LABELS: tuple[str, ...] = ("valid", "invalid", "not_applicable")
 GROUNDING_LABELS: tuple[str, ...] = ("grounded", "ungrounded", "uncited", "not_applicable")
 ISOLATION_LABELS: tuple[str, ...] = ("pass", "violation")
 MAX_LABEL_CHARS = 64
+#: Stop-record actor/reason clamp — safely below :func:`assert_no_content`'s
+#: 200-char free-text scan, so a verbose operator incident reason can never
+#: turn a stop (including the ``candidate_revoked`` revocation path) into a
+#: ledger refusal that would leave the stop unpersisted.
+MAX_STOP_TEXT_CHARS = 180
 MAX_REFERENCE_IDS = 64
 MAX_LATENCY_SAMPLES = 2000
 LENGTH_BUCKET_CHARS = 100
@@ -882,21 +888,40 @@ class ShadowEvaluation:
     def stop(
         self, triggers: list[str], *, actor: str, reason: str, now: str | None = None
     ) -> dict[str, Any]:
-        """Stop the campaign. Idempotent; a stopped campaign never restarts."""
+        """Stop the campaign. Idempotent; a stopped campaign never restarts.
+
+        The stop record is appended to the ledger BEFORE the stopped state
+        is published: a stop the ledger cannot take must never exist only in
+        memory, or a replica restart would :meth:`restore` a RUNNING campaign
+        from bytes that carry no stop record. Actor and reason are clamped to
+        :data:`MAX_STOP_TEXT_CHARS` so the ledger's content scan can never
+        refuse a stop over a verbose incident reason.
+        """
         unknown = [t for t in triggers if t not in SHADOW_STOP_TRIGGERS]
         if unknown or not triggers:
             raise ShadowRefused("stop-trigger-unknown", ",".join(unknown) or "empty")
         with self._lock:
             if self.stopped_at is not None:
                 return self.stop_record()
-            self.stopped_at = now or _now()
-            self.stop_triggers = list(dict.fromkeys(triggers))
-            self.stop_actor = actor
-            self.stop_reason = reason[:500]
-            if "candidate_revoked" in triggers:
+            record: dict[str, Any] = {
+                "kind": STOP_RECORD_KIND,
+                "campaignId": self.campaign.campaign_id,
+                "modelId": self.campaign.model_id,
+                "triggers": list(dict.fromkeys(triggers)),
+                "stoppedAt": now or _now(),
+                "actor": actor[:MAX_STOP_TEXT_CHARS],
+                "reason": reason[:MAX_STOP_TEXT_CHARS],
+                "samples": self.counters.samples,
+            }
+            # Persist first — see the docstring. On failure nothing was
+            # published, so memory and ledger still agree (campaign running).
+            self.ledger.append(record)
+            self.stopped_at = str(record["stoppedAt"])
+            self.stop_triggers = list(record["triggers"])
+            self.stop_actor = str(record["actor"])
+            self.stop_reason = str(record["reason"])
+            if "candidate_revoked" in self.stop_triggers:
                 self.candidate_revoked = True
-            record = self.stop_record()
-        self.ledger.append(record)
         logger.warning(json.dumps({"event": "shadow_campaign_stopped", **record}))
         return record
 
@@ -977,14 +1002,19 @@ async def run_shadow_comparison(
             kill_switch_engaged,
             candidate_binding_active,
         )
-    # The candidate must attribute exactly the registered artifact/bundle.
+    # The candidate must attribute EXACTLY the registered artifact, bundle
+    # and model version. A missing/empty field is drift, never "close
+    # enough": the registry itself binds no bundle digest (F2), so this is
+    # the only bundle-identity check in the shadow plane.
     attribution = {
         "artifactDigest": output.get("artifactDigest"),
         "bundleDigest": output.get("bundleDigest"),
         "modelVersion": output.get("modelVersion"),
     }
-    drift = attribution["artifactDigest"] != campaign.candidate_artifact_digest or (
-        attribution["bundleDigest"] not in (None, campaign.candidate_bundle_digest)
+    drift = (
+        attribution["artifactDigest"] != campaign.candidate_artifact_digest
+        or attribution["bundleDigest"] != campaign.candidate_bundle_digest
+        or attribution["modelVersion"] != campaign.candidate_model_version
     )
     if drift:
         evaluation.record_refusal("attribution-drift", now=stamp)

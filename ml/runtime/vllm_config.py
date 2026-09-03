@@ -276,6 +276,16 @@ def runtime_posture_report(
 ) -> dict[str, Any]:
     """The posture block published in the deployment receipt."""
     issues = validate_runtime_config(config, env)
+    # Attribution is stamped only when the FULL identity is pinned — the
+    # adapter (``attribution_from_env``) refuses a partial identity, so the
+    # receipt must claim exactly what the replica honours: a base-snapshot
+    # serve (no bundle) or a partial pin is NOT "on every response".
+    attribution_pinned = bool(
+        config.bundle_digest
+        and config.model_id.strip()
+        and config.model_version.strip()
+        and config.deployment_id.strip()
+    )
     return {
         "servedModelName": config.served_model_name,
         "weightsDigest": config.weights_digest,
@@ -301,7 +311,7 @@ def runtime_posture_report(
         "bundleDigest": config.bundle_digest or None,
         "deploymentId": config.deployment_id or None,
         "versionAttribution": {
-            "onEveryResponse": True,
+            "onEveryResponse": attribution_pinned,
             "fields": ["modelId", "modelVersion", "artifactDigest", "bundleDigest", "deploymentId"],
         },
         "issues": issues,

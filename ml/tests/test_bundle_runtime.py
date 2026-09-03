@@ -369,6 +369,15 @@ def test_vllm_posture_pins_the_bundle_and_attribution():
     # An undeclared identity is never emitted as an empty pin.
     bare = vllm_config.VllmRuntimeConfig("/models/x", "aivo-educore", "sha256:" + "a" * 64)
     assert "AIVO_SERVED_BUNDLE_DIGEST" not in bare.to_env()
+    # …and the posture must not CLAIM per-response attribution the adapter
+    # will not stamp (reviewer P2): a base-snapshot serve, or a partial
+    # identity, reports onEveryResponse=False.
+    bare_report = vllm_config.runtime_posture_report(bare)
+    assert bare_report["versionAttribution"]["onEveryResponse"] is False
+    assert bare_report["bundleDigest"] is None and bare_report["approved"]
+    partial_report = vllm_config.runtime_posture_report(_config(deployment_id=""))
+    assert partial_report["versionAttribution"]["onEveryResponse"] is False
+    assert adapter.attribution_from_env(bare.to_env()) is None  # the claim matches the stamp
 
 
 def test_vllm_posture_refuses_unpinned_bundle_missing_version_and_lora_updates():

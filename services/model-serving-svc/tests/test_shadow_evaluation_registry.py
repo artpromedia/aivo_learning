@@ -114,17 +114,23 @@ def _compare_body():
 
 @pytest.fixture()
 def candidate():
+    # The runtime must attribute EXACTLY the registered version — the drift
+    # check is strict (reviewer P2) — so the test pins the version after the
+    # ladder assigns it.
+    attribution = {"modelVersion": "unset-until-the-ladder-registers"}
+
     def responder(body):
         return 200, {
             "text": "Candidate: 12 — add 7 and 5.",
             "modelId": MODEL,
-            "modelVersion": "shadow-b",
+            "modelVersion": attribution["modelVersion"],
             "artifactDigest": "sha256:" + "b" * 64,
             "bundleDigest": "sha256:" + "b" * 64,
             "usage": {"promptTokens": 6, "completionTokens": 5},
         }
 
     runtime = CandidateRuntime(responder)
+    runtime.attribution = attribution
     yield runtime
     runtime.close()
 
@@ -134,6 +140,7 @@ def test_shadow_registration_and_evaluation_through_the_canonical_api(
 ):
     monkeypatch.setenv("AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL", candidate.url)
     shadow_a, shadow_b = _ladder(client)
+    candidate.attribution["modelVersion"] = shadow_b["modelVersion"]
     listed = client.get(
         "/api/model-serving/deployments", params={"modelId": MODEL, "active": True}, headers=TOKEN
     ).json()["deployments"]

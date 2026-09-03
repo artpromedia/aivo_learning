@@ -264,8 +264,11 @@ or planner writer.
 `isolation_violation` (immediate), `kill_switch` (either model lever or
 `AIVO_SHADOW_KILL_SWITCH`), `candidate_binding_inactive` (rollback /
 deactivation re-checked on every comparison), `candidate_revoked`,
-`attribution_drift` (the candidate runtime named a different artifact or
-bundle), `manual_stop`.
+`attribution_drift` (the candidate runtime named a different — or missing —
+artifact, bundle or model version than the campaign registered),
+`manual_stop`. Stop actor/reason are clamped to 180 chars in the persisted
+record; the record is written to the ledger BEFORE the stopped state is
+published, so a stop can never exist in memory only.
 
 ```bash
 # Declare (after the shadow binding exists)

@@ -125,3 +125,121 @@ All against `ml/artifacts/aivo-educore-v0.1.0` (CC-04's toy CPU artifact, receip
 - Real vLLM Pod startup with a bundle: BLOCKED_REAL_ENV (no GPU, no image, no infra wiring).
 - Sustained shadow run and its gates: HOLD (no candidate); promotion HOLD.
 - `llm_gateway.py` fan-out wiring, `/shadow-invoke` output exposure, bundle-digest binding column, CC-34 scorecard shape at the authority: owner follow-ups (orchestratorActions).
+
+## 9. Re-verification (2026-09-03, relaunched implementer session)
+
+The 2026-09-02 report transmission did not complete; the orchestrator committed the mission as
+`5fd4d01a7b24b5cb5561dba5c650965d6a621aa4` (2026-09-03T01:28:50Z) and relaunched the implementer,
+which re-verified the committed work against HEAD `5fd4d01` with zero code changes:
+
+- **Digest integrity:** all 50 file digests in `artifact-digests.json` recomputed — 50/50 match
+  the committed tree byte for byte, no drift, no missing file (before this section was appended;
+  after it, only this file's digest was refreshed and `reverifiedAtUtc`/`reverifiedAtHead` stamped).
+- **Wiring spot-checks:** `main.py` includes the shadow router; `rollout.py` carries
+  `SHADOW_METRICS`/`SHADOW_STOP_TRIGGERS`/`ShadowStopPolicy`; `startup_validation.py` step 15 +
+  `--require-bundle`/`AIVO_REQUIRE_RUNTIME_BUNDLE`; `export.py` `BUNDLE_FORMAT_V2`; every test
+  named in §4 exists at the cited files.
+- **Environment note:** the local PostgreSQL cluster was found stopped and restarted with
+  `pg_ctlcluster 16 main start`; the throwaway registry `aivo_cc35_registry` (full drizzle
+  journal applied) is still in place for the certifier (`DROP DATABASE aivo_cc35_registry` to remove).
+
+| command (2026-09-03 re-run) | passed | failed | skipped | notes |
+|---|---|---|---|---|
+| `cd ml && python -m pytest tests -q` (full) | **2301** | 0 | 0 | 1181 s (shared CPUs with concurrent missions) |
+| `cd services/model-serving-svc && DATABASE_URL=postgres://…/aivo_cc35_registry python -m pytest -q` (full, real registry) | **752** | 0 | 0 | 63 s |
+| `cd services/model-serving-svc && env -u DATABASE_URL python -m pytest tests/test_shadow_compare.py tests/test_shadow_evaluation_routes.py -q` | **57** | 0 | 0 | DB-free |
+| `cd services/ai-svc && python -m pytest tests/test_self_hosted_shadow_fanout.py tests/test_self_hosted_route.py tests/test_self_hosted_workload_identity.py -q` | **35** | 0 | 0 | bounded |
+| `ruff check ml services/model-serving-svc services/ai-svc/src/ai_svc/services/self_hosted_route.py` | pass | — | — | All checks passed |
+| `ruff format --check` (26 CC-35-touched Python files) | pass | — | — | already formatted |
+| `cd ml && python -m mypy` | pass | — | — | 165 source files |
+| `cd services/model-serving-svc && python -m mypy` | pass | — | — | 27 source files |
+| `cd services/ai-svc && python -m mypy` | pass | — | — | 99 source files |
+| `node scripts/ci/check-model-program-truth.mjs --quiet` | pass | — | — | `PASS: total=0` |
+
+Statuses are unchanged: overall BLOCKED_REAL_ENV, repository-local machinery PASS, promotion HOLD.
+
+## 10. Independent-review fixes (2026-09-03, same relaunched session)
+
+The independent reviewer returned FIX_REQUIRED with one P1 and two P2 defects. All three are
+fixed in place; nothing else changed.
+
+### 10.1 P1 — a verbose stop reason could leave a stop unpersisted (fixed)
+
+`ShadowEvaluation.stop()` set the in-memory stopped state, then appended the stop record; the
+record's `reason` was clamped only at 500 chars while `assert_no_content()` refuses any
+non-sha256 string over 200 chars. An operator stop with a 201–500-char reason (including
+`trigger: candidate_revoked` — the revocation path) therefore raised `ShadowRefused` AFTER the
+state mutation: 500 from the route, no stop record in the ledger, and a replica restart
+`restore()`d the campaign as RUNNING — violating "a stopped campaign never restarts".
+
+Fix (`services/model-serving-svc/src/model_serving_svc/shadow_compare.py`):
+
+- `actor` and `reason` are clamped to `MAX_STOP_TEXT_CHARS = 180` — safely below the ledger's
+  200-char content scan, so a verbose incident reason can never turn a stop into a refusal;
+- **persist-before-publish**: the stop record is appended to the ledger BEFORE the stopped
+  state is published. If the ledger cannot take the record (e.g. a disk error), the exception
+  propagates with NOTHING published — memory and bytes still agree (campaign running) instead
+  of silently diverging until a restart resurrects the campaign.
+
+Tests: `test_shadow_compare.py::test_operator_stop_with_a_verbose_reason_persists_and_survives_restart`
+(380-char reason on a JSONL ledger → clamped record persisted exactly once → a fresh
+`ShadowEvaluation` over the same bytes is stopped + revoked),
+`::test_a_stop_the_ledger_refuses_is_never_published_in_memory_only` (a ledger that fails the
+append leaves the campaign running and un-diverged), and at the route level
+`test_shadow_evaluation_routes.py::test_stop_with_a_verbose_incident_reason_is_accepted_and_survives_restart`
+(300-char reason → 200, `sc.reset_for_tests()` "restart" → snapshot still `stopped` with
+`candidate_revoked`, comparisons refused, candidate runtime never called).
+
+### 10.2 P2 — omitted bundleDigest / modelVersion sailed past the drift check (fixed)
+
+`run_shadow_comparison` treated a candidate runtime that OMITS `bundleDigest` as non-drifting
+and never checked `modelVersion`. Since the registry binds no bundle digest (F2), this was the
+ONLY bundle-identity check in the shadow plane. The check is now strict equality on
+artifactDigest AND bundleDigest AND modelVersion against the campaign declaration — a missing
+or empty field is drift, never "close enough".
+
+Tests: `test_shadow_compare.py::test_isolation_violation_and_attribution_drift_stop_immediately`
+extended with four drifting outputs (bundleDigest deleted, wrong bundleDigest, wrong
+modelVersion, modelVersion None);
+`test_shadow_evaluation_routes.py::test_attribution_drift_from_the_candidate_runtime_stops_the_campaign`
+extended to three loopback runtimes (relabelled bundle, DROPPED bundleDigest, wrong
+modelVersion). `test_shadow_evaluation_registry.py`'s loopback candidate now attributes the
+REAL registered version (it previously returned a placeholder — caught by the strict check,
+which is the fix working as intended).
+
+### 10.3 P2 — posture claimed per-response attribution on non-bundle serves (fixed)
+
+`runtime_posture_report()` unconditionally published `versionAttribution.onEveryResponse: true`
+even for a base-snapshot serve where `adapter.attribution_from_env()` returns None and nothing
+is stamped. It now reports `onEveryResponse` = full identity pinned (bundle digest AND model id
+AND model version AND deployment id) — exactly the condition under which the adapter stamps.
+Test: `ml/tests/test_bundle_runtime.py::test_vllm_posture_pins_the_bundle_and_attribution`
+asserts True with the full pin, False for a bare base-snapshot config AND for a partial
+identity, and cross-checks `adapter.attribution_from_env(bare.to_env()) is None`.
+
+### 10.4 Gates re-run after the fixes
+
+| command | passed | failed | skipped | notes |
+|---|---|---|---|---|
+| `cd services/model-serving-svc && DATABASE_URL=postgres://…/aivo_cc35_registry python -m pytest -q` (full, real registry) | **755** | 0 | 0 | 51 s; +3 new tests over the pre-fix 752 |
+| `cd services/model-serving-svc && env -u DATABASE_URL python -m pytest tests/test_shadow_compare.py tests/test_shadow_evaluation_routes.py -q` | **60** | 0 | 0 | DB-free (was 57) |
+| `cd ml && python -m pytest tests/test_bundle_runtime.py tests/test_bundle_builder.py tests/test_bundle_cli.py tests/test_bundle_verify_and_sync.py -q` | **71** | 0 | 0 | all CC-35 ml suites |
+| `cd ml && python -m pytest tests/test_runtime_and_runpod.py tests/test_bakeoff_plan.py tests/test_runpod_qualification.py -q` | **180** | 0 | 0 | every other suite touching the vLLM posture |
+| `cd ml && python -m pytest tests -q` (full) | **2301** | 0 | 0 | 1125 s; identical count to the pre-fix runs (tests extended in place, none added in ml) |
+| `ruff check` + `ruff format --check` (6 touched files) | pass | — | — | clean |
+| `cd ml && python -m mypy` / `cd services/model-serving-svc && python -m mypy` | pass | — | — | 165 / 27 source files |
+| `node scripts/ci/check-model-program-truth.mjs --quiet` | pass | — | — | `PASS: total=0` |
+
+### 10.5 Files changed by the review fixes
+
+- `services/model-serving-svc/src/model_serving_svc/shadow_compare.py` — §10.1 + §10.2
+- `ml/runtime/vllm_config.py` — §10.3
+- `services/model-serving-svc/tests/test_shadow_compare.py` — new + extended tests
+- `services/model-serving-svc/tests/test_shadow_evaluation_routes.py` — new + extended tests
+- `services/model-serving-svc/tests/test_shadow_evaluation_registry.py` — candidate fixture attributes the registered version
+- `ml/tests/test_bundle_runtime.py` — both posture states asserted
+- `docs/aivo-model-program/SHADOW_CANARY_RUNBOOK.md` — `attribution_drift` wording updated to
+  the strict semantics; stop clamp + persist-before-publish noted
+- this file + `artifact-digests.json` — refreshed
+
+Statuses are unchanged: overall BLOCKED_REAL_ENV, repository-local machinery PASS, promotion HOLD.

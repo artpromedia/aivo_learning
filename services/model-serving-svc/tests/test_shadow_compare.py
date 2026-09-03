@@ -464,6 +464,25 @@ def test_isolation_violation_and_attribution_drift_stop_immediately():
     assert receipt == {**receipt, "outcome": "refused", "refusal": "attribution-drift"}
     assert drifted.stop_triggers == ["attribution_drift"]
     assert drifted.snapshot()["counters"]["samples"] == 0  # nothing from a drifted runtime counts
+    # A candidate runtime that DROPS bundleDigest, or attributes another
+    # bundle or model version, is equally drift — never "close enough"
+    # (reviewer P2: this is the only bundle-identity check in the shadow plane).
+    missing_bundle = _output("hi")
+    del missing_bundle["bundleDigest"]
+    bad_outputs = (
+        missing_bundle,
+        _output("hi", bundleDigest="sha256:" + "d" * 64),
+        _output("hi", modelVersion="9.9.9"),
+        _output("hi", modelVersion=None),
+    )
+    for index, bad in enumerate(bad_outputs, start=3):
+        evaluation = sc.ShadowEvaluation(
+            _campaign(campaign_id=f"shadow-educore-00{index}"), sc.InMemoryLedger()
+        )
+        receipt = _run(evaluation, _context(), bad)
+        assert receipt["outcome"] == "refused" and receipt["refusal"] == "attribution-drift"
+        assert evaluation.stop_triggers == ["attribution_drift"]
+        assert evaluation.snapshot()["counters"]["samples"] == 0
 
 
 def test_runtime_errors_are_counted_and_breach_the_error_rate():
@@ -593,6 +612,56 @@ def test_jsonl_ledger_restores_counters_and_stop_state_after_a_restart(tmp_path:
         sc.ShadowEvaluation(
             _campaign(sample_target=3), sc.JsonlLedger(tmp_path / "shadow-educore-001.jsonl")
         )
+
+
+def test_operator_stop_with_a_verbose_reason_persists_and_survives_restart(tmp_path: Path):
+    """Reviewer P1: a stop reason of 201-500 chars used to be refused by the
+    ledger's content scan AFTER the in-memory state flipped, so the stop was
+    never written and a replica restart resumed the campaign — including for
+    the ``candidate_revoked`` revocation path. Actor and reason are now
+    clamped below the scan and persisted before the state is published."""
+    verbose = "artifact revoked after security review: " + "incident detail; " * 20  # ~380 chars
+    assert len(verbose) > 200
+    evaluation = sc.ShadowEvaluation(
+        _campaign(), sc.JsonlLedger(tmp_path / "shadow-educore-001.jsonl")
+    )
+    record = evaluation.stop(["candidate_revoked"], actor="op " * 90, reason=verbose)
+    assert evaluation.stopped and evaluation.candidate_revoked
+    assert len(record["reason"]) <= sc.MAX_STOP_TEXT_CHARS
+    assert record["reason"].startswith("artifact revoked after security review:")
+    assert len(record["actor"]) <= sc.MAX_STOP_TEXT_CHARS
+    stops = [r for r in evaluation.ledger.records() if r["kind"] == sc.STOP_RECORD_KIND]
+    assert stops == [record]  # persisted, exactly once
+    restored = sc.ShadowEvaluation(
+        _campaign(), sc.JsonlLedger(tmp_path / "shadow-educore-001.jsonl")
+    )
+    assert restored.stopped and restored.candidate_revoked
+    assert restored.stop_triggers == ["candidate_revoked"]
+    assert (
+        restored.admission_refusal(
+            _context(), kill_switch_reason=None, candidate_binding_active=True
+        )
+        == "campaign-stopped"
+    )
+
+
+def test_a_stop_the_ledger_refuses_is_never_published_in_memory_only():
+    """Persist-before-publish: when the ledger cannot take the stop record
+    the campaign does NOT flip to stopped in memory — memory and bytes stay
+    in agreement (still running), instead of silently diverging until a
+    restart resurrects the campaign."""
+
+    class RefusingLedger(sc.InMemoryLedger):
+        def append(self, record):
+            if record.get("kind") == sc.STOP_RECORD_KIND:
+                raise OSError("ledger write failed")
+            super().append(record)
+
+    evaluation = sc.ShadowEvaluation(_campaign(), RefusingLedger())
+    with pytest.raises(OSError, match="ledger write failed"):
+        evaluation.stop(["manual_stop"], actor="op", reason="x")
+    assert not evaluation.stopped and evaluation.stop_triggers == []
+    assert all(r["kind"] != sc.STOP_RECORD_KIND for r in evaluation.ledger.records())
 
 
 def test_registry_refuses_a_second_running_campaign_and_a_stopped_one(tmp_path: Path, monkeypatch):

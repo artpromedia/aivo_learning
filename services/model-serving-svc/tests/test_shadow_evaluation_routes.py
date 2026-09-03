@@ -509,20 +509,55 @@ def test_revocation_stop_marks_the_candidate_revoked_and_requires_a_reason(
     assert candidate.requests == []
 
 
+def test_stop_with_a_verbose_incident_reason_is_accepted_and_survives_restart(
+    client, registry, candidate, monkeypatch
+):
+    """Reviewer P1 at the route: a 300-char operator reason must answer 200,
+    persist the stop record (clamped), and a restarted replica must restore
+    the campaign as STOPPED from the ledger bytes — the revocation path may
+    never be resurrected by a verbose reason."""
+    monkeypatch.setenv("AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL", candidate.url)
+    assert _declare(client).status_code == 200
+    url = "/api/model-serving/internal/shadow-evaluations/shadow-educore-001/stop"
+    verbose = ("security incident: candidate artifact revoked after review; " * 6)[:300]
+    assert len(verbose) == 300
+    res = client.post(url, json={"reason": verbose, "trigger": "candidate_revoked"}, headers=TOKEN)
+    assert res.status_code == 200
+    assert res.json()["stop"]["triggers"] == ["candidate_revoked"]
+    assert len(res.json()["stop"]["reason"]) <= 200
+    assert res.json()["snapshot"]["status"] == "stopped"
+    sc.reset_for_tests()  # "replica restart": only the ledger bytes remain
+    after = client.get(
+        "/api/model-serving/internal/shadow-evaluations/shadow-educore-001", headers=TOKEN
+    ).json()
+    assert after["status"] == "stopped" and after["stopTriggers"] == ["candidate_revoked"]
+    assert _compare(client).json()["refusal"] == "campaign-stopped"
+    assert candidate.requests == []
+
+
 def test_attribution_drift_from_the_candidate_runtime_stops_the_campaign(
     client, registry, monkeypatch
 ):
-    drifted = CandidateRuntime(
-        lambda body: (200, {**_good_candidate(body)[1], "bundleDigest": "sha256:" + "d" * 64})
+    def _dropped_bundle(body):
+        status, payload = _good_candidate(body)
+        payload.pop("bundleDigest")  # reviewer P2: omitting the field is drift too
+        return status, payload
+
+    responders = (
+        lambda body: (200, {**_good_candidate(body)[1], "bundleDigest": "sha256:" + "d" * 64}),
+        _dropped_bundle,
+        lambda body: (200, {**_good_candidate(body)[1], "modelVersion": "9.9.9"}),
     )
-    try:
-        monkeypatch.setenv("AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL", drifted.url)
-        assert _declare(client).status_code == 200
-        res = _compare(client).json()
-        assert res["outcome"] == "refused" and res["refusal"] == "attribution-drift"
-        assert res["stopTriggers"] == ["attribution_drift"]
-    finally:
-        drifted.close()
+    for index, responder in enumerate(responders, start=1):
+        drifted = CandidateRuntime(responder)
+        try:
+            monkeypatch.setenv("AIVO_MODEL_SHADOW_RUNTIME_AIVO_EDUCORE_URL", drifted.url)
+            assert _declare(client, campaignId=f"shadow-educore-00{index}").status_code == 200
+            res = _compare(client).json()
+            assert res["outcome"] == "refused" and res["refusal"] == "attribution-drift"
+            assert res["stopTriggers"] == ["attribution_drift"]
+        finally:
+            drifted.close()
 
 
 def test_restart_restores_the_campaign_from_the_ledger_directory(
