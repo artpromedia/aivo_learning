@@ -21672,7 +21672,8 @@
           "failed": "报告未完成。未记录任何内容。",
           "confirmationNamed": "已通知您的个案管理者 {name}。请尽可能继续执行当前的书面计划 — 此报告不会暂停该计划。",
           "receiptLabel": "已报告"
-        }
+        },
+        "contentHash": "SHA-256 哈希 · {hash}"
       }
     }
   },

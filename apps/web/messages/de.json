@@ -21672,7 +21672,8 @@
           "failed": "Die Meldung ist nicht durchgegangen. Es wurde nichts erfasst.",
           "confirmationNamed": "Ihr Fallmanager {name} wurde benachrichtigt. Nutzen Sie den aktuellen schriftlichen Plan weiter, wo Sie können — diese Meldung setzt ihn nicht aus.",
           "receiptLabel": "Gemeldet"
-        }
+        },
+        "contentHash": "SHA-256-Hash · {hash}"
       }
     }
   },

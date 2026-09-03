@@ -21552,7 +21552,8 @@
           "failed": "The report did not go through. Nothing was recorded.",
           "confirmationNamed": "Your case manager {name} has been notified. Keep using the current written plan where you can — this report doesn't pause it.",
           "receiptLabel": "Reported"
-        }
+        },
+        "contentHash": "sha256 · {hash}"
       }
     }
   },

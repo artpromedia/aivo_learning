@@ -21672,7 +21672,8 @@
           "failed": "Le signalement n'a pas abouti. Rien n'a été enregistré.",
           "confirmationNamed": "Votre gestionnaire de dossier {name} a été averti. Continuez d'appliquer le plan écrit en vigueur là où vous le pouvez — ce signalement ne le suspend pas.",
           "receiptLabel": "Signalé"
-        }
+        },
+        "contentHash": "Empreinte SHA-256 · {hash}"
       }
     }
   },

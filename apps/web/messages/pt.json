@@ -21672,7 +21672,8 @@
           "failed": "O relato não foi concluído. Nada foi registrado.",
           "confirmationNamed": "Seu gestor de casos {name} foi notificado. Continue usando o plano escrito vigente onde puder — este relato não o suspende.",
           "receiptLabel": "Relatado"
-        }
+        },
+        "contentHash": "Hash SHA-256 · {hash}"
       }
     }
   },

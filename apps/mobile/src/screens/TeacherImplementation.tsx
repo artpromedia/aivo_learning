@@ -261,7 +261,7 @@ function LearnerView({ learnerId, tablet, onBack }: { learnerId: string; tablet?
         {t("versionLine", { version: version.versionNumber, date: fmtDate(version.effectiveStart) })}
         {data.caseManager ? ` · ${t("caseManager", { name: data.caseManager.name ?? data.caseManager.personId.slice(0, 8) })}` : ""}
       </Text>
-      <Text style={s.mono}>{`sha256 · ${version.contentHash8}`}</Text>
+      <Text style={s.mono}>{t("contentHash", { hash: version.contentHash8 })}</Text>
 
       <AcknowledgeBar pending={pending} onDone={r.reload} />
 

@@ -21672,7 +21672,8 @@
           "failed": "El informe no se completó. No se registró nada.",
           "confirmationNamed": "Su gestor de casos {name} ha sido notificado. Siga usando el plan escrito vigente donde pueda — este informe no lo pausa.",
           "receiptLabel": "Informado"
-        }
+        },
+        "contentHash": "Hash SHA-256 · {hash}"
       }
     }
   },
