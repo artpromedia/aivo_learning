@@ -1,6 +1,6 @@
 # Merge log — AIVO model-program red-team missions (CC-00 orchestrator record)
 
-Branch `claude/implement-prompts-2uba3c`, starting commit `1118c73`, generated 2026-09-03T06:13:48Z at HEAD `f96b74c`.
+Branch `claude/implement-prompts-2uba3c`, starting commit `1118c73`, generated 2026-09-03T07:33:26Z at HEAD `7287482`.
 Statuses are the mission reports' own (PASS / FAIL / HOLD / BLOCKED_REAL_ENV / NOT_APPLICABLE); a HOLD mission is merged machinery whose real-environment path stays stopped.
 Every commit carries the session trailer; each mission's evidence directory is digested in `index.json`.
 
@@ -8,7 +8,7 @@ Every commit carries the session trailer; each mission's evidence directory is d
 
 | Mission | First commit | Final commit | Merged (UTC) | Subject |
 |---|---|---|---|---|
-| CC-00 () | `61bb4bf` | `61bb4bf` | 2026-09-02T06:38:35Z | docs(model-program): CC-00 orchestrator records at wave-B end — evidence index, dependency status, open blocke |
+| CC-00 () | `61bb4bf` | `feca6ca` | 2026-09-03T06:13:48Z | docs(model-program): CC-00 orchestrator records at wave-B end — evidence index, dependency status, open blocke |
 | CC-01 (PASS) | `e6bb5c7` | `618a6ec` | 2026-09-02T01:16:11Z | docs(cc-01): fresh-main evidence audit and truth reconciliation at 1118c73 |
 | CC-02 () | `815a91f` | `05a7ed4` | 2026-09-02T01:08:33Z | feat(runpod): executable, fail-closed Pod qualification bundle and digest-pinned training/runtime templates wi |
 | CC-03 () | `815a91f` | `815a91f` | 2026-09-01T23:05:07Z | feat(runpod): executable, fail-closed Pod qualification bundle and digest-pinned training/runtime templates wi |
@@ -48,6 +48,7 @@ Every commit carries the session trailer; each mission's evidence directory is d
 | CC-34 (BLOCKED_REAL_ENV) | `e0803bb` | `e0803bb` | 2026-09-02T20:23:47Z | feat(evals): full qualification evaluation for EduCore candidates — signed run manifests, pack/probe-set integ |
 | CC-35 (BLOCKED_REAL_ENV) | `5fd4d01` | `5182c2c` | 2026-09-03T05:23:18Z | feat(serving): governed model export and shadow plane — reproducible signed serving bundles (weights-only, SBO |
 | CC-36 (BLOCKED_REAL_ENV) | `f96b74c` | `f96b74c` | 2026-09-03T06:13:26Z | feat(serving): inference topology qualification and governed canary — capacity/cost matrix over fake clusters  |
+| CC-37 (None) | `7287482` | `7287482` | 2026-09-03T07:33:25Z | docs(certification): CC-37 independent final certification — per-family/per-stage decisions, truth files recon |
 
 ## All commits (chronological)
 
@@ -135,3 +136,5 @@ Every commit carries the session trailer; each mission's evidence directory is d
 | `5fd4d01` | 2026-09-03T01:28:50 | CC-35 | feat(serving): governed model export and shadow plane — reproducible signed serving bundles (weights-only, SBOM, registr |
 | `5182c2c` | 2026-09-03T05:23:18 | CC-35 | fix(serving): shadow-evaluation stop path writes its ledger record atomically and never refuses a long operator reason ( |
 | `f96b74c` | 2026-09-03T06:13:26 | CC-36 | feat(serving): inference topology qualification and governed canary — capacity/cost matrix over fake clusters with pinne |
+| `feca6ca` | 2026-09-03T06:13:48 | CC-00 | docs(model-program): CC-00 orchestrator records at wave-C end — evidence index, dependency status, open blockers and mer |
+| `7287482` | 2026-09-03T07:33:25 | CC-37 | docs(certification): CC-37 independent final certification — per-family/per-stage decisions, truth files reconciled to t |

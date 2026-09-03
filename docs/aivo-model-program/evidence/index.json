@@ -1,8 +1,8 @@
 {
   "$comment": "CC-00 orchestrator evidence index. Every record names prompt ID, base/final SHA, artifact path/digest, producer, timestamp, status, dependencies, and reverification date. Statuses use only PASS/FAIL/HOLD/BLOCKED_REAL_ENV/NOT_APPLICABLE.",
   "schemaVersion": "1.0.0",
-  "generatedAtUtc": "2026-09-03T06:13:48Z",
-  "headSha": "f96b74c649bbd72eb27bd65106abd3f1f5d2d391",
+  "generatedAtUtc": "2026-09-03T07:33:25Z",
+  "headSha": "72874828508095cba72af989b0bf5fc03acc089d",
   "productionDecision": "HOLD",
   "entries": [
     {
@@ -222,7 +222,7 @@
       "status": "PASS",
       "producer": "claude-code mission agent (implementer) + independent reviewer",
       "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-      "finalSha": "aac92cfe9f3401cf509934e0ff9e96f0fe3f9e3d",
+      "finalSha": "e247351f305535cb4baffc8b79fb2c2012180b65",
       "commitSha": "f7cabaf1919b7d0ef4e0c749c522b8a9e7a7318f",
       "dependencies": [
         "CC-01"
@@ -5621,7 +5621,7 @@
       "status": "PASS",
       "producer": "claude-code mission agent (implementer) + independent reviewer",
       "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-      "finalSha": "b20763b6d8c35476549433af68e1db8a4698c3a4",
+      "finalSha": "2360f69a92eda2adde789717f2ab21d520220a84",
       "commitSha": "b20763b6d8c35476549433af68e1db8a4698c3a4",
       "dependencies": [
         "CC-24"
@@ -6258,7 +6258,7 @@
       "status": "HOLD",
       "producer": "claude-code mission agent (implementer) + independent reviewer",
       "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-      "finalSha": "cf27b342f5ef58aff4f244adf677cab4ff00d4fd",
+      "finalSha": "bf049550ce587d4081319e64fcc3b875d4bb6678",
       "commitSha": "cf27b342f5ef58aff4f244adf677cab4ff00d4fd",
       "dependencies": [
         "CC-02",
@@ -7540,7 +7540,7 @@
       "status": "BLOCKED_REAL_ENV",
       "producer": "claude-code mission agent (implementer) + independent reviewer",
       "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
-      "finalSha": "5fd4d01a7b24b5cb5561dba5c650965d6a621aa4",
+      "finalSha": "5182c2c925b6d2b42e5b7d2f69d13a7331e85205",
       "commitSha": "5fd4d01a7b24b5cb5561dba5c650965d6a621aa4",
       "dependencies": [
         "CC-05",
@@ -7723,6 +7723,81 @@
         "BLOCKED_REAL_ENV + HOLD: guarded canary \u2014 requires a registered qualification bundle (CC-35), a COMPLETED sustained shadow campaign (\u22651000 samples predeclared target, \u22657 days, zero isolation violations), measured hardware selection, and a HUMAN signed release-authority approval bound to candidate+rollback+cohort digest; the controller refuses every shortcut (dry-run/canary-start-refusal.json)",
         "HOLD: hosted-fallback retirement is a later, separately approved human decision \u2014 structurally required to stay available (hosted_fallback_unavailable is an auto-halt trigger)"
       ]
+    },
+    {
+      "promptId": "CC-37",
+      "status": "HOLD",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "72874828508095cba72af989b0bf5fc03acc089d",
+      "commitSha": "72874828508095cba72af989b0bf5fc03acc089d",
+      "dependencies": [
+        "CC-01",
+        "CC-02",
+        "CC-03",
+        "CC-04",
+        "CC-05",
+        "CC-06",
+        "CC-07",
+        "CC-08",
+        "CC-09",
+        "CC-10",
+        "CC-11",
+        "CC-12",
+        "CC-13",
+        "CC-14",
+        "CC-15",
+        "CC-16",
+        "CC-17",
+        "CC-18",
+        "CC-19",
+        "CC-20",
+        "CC-21",
+        "CC-22",
+        "CC-23",
+        "CC-24",
+        "CC-25",
+        "CC-26",
+        "CC-27",
+        "CC-28",
+        "CC-29",
+        "CC-30",
+        "CC-31",
+        "CC-32",
+        "CC-33",
+        "CC-34",
+        "CC-35",
+        "CC-36"
+      ],
+      "timestampUtc": "2026-09-03T07:33:25+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-37/artifact-digests.json": {
+          "sha256": "sha256:7296bd3f9d6ea4ce626e87b28ffbd36f0aee18146e7fc10cdd1a579dc3c53aa3",
+          "bytes": 2827
+        },
+        "docs/aivo-model-program/evidence/cc-37/certification-report.md": {
+          "sha256": "sha256:022f090341a53b273e92d815090dcc6231a98c522ae428c8b920b089205d2c03",
+          "bytes": 8628
+        },
+        "docs/aivo-model-program/evidence/cc-37/decisions.json": {
+          "sha256": "sha256:1f0655858e115b2a59c636a3dde3da6305c558f464f7416d7ba918c07ab00ca6",
+          "bytes": 9630
+        },
+        "docs/aivo-model-program/evidence/cc-37/evidence-chain.json": {
+          "sha256": "sha256:ac91d6b452be85852981e4116227de13dd7314c72d2221b5fd2a5b9d65cb75cb",
+          "bytes": 4886
+        },
+        "docs/aivo-model-program/evidence/cc-37/remaining-blockers.json": {
+          "sha256": "sha256:483396a360efbb17783723f7b539838c3205b14a232ac4bf503e248117b83d59",
+          "bytes": 8838
+        },
+        "docs/aivo-model-program/evidence/cc-37/reverification-results.json": {
+          "sha256": "sha256:fc8a0e1c09011be88450c2b15a1aca04ed141b8678b9493b3aafecf11589234a",
+          "bytes": 9259
+        }
+      },
+      "holds": []
     }
   ]
 }

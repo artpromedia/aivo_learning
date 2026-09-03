@@ -1,6 +1,6 @@
 {
   "$comment": "Open HOLD / BLOCKED_REAL_ENV items that stop the dependent path (CC-00 rule 11). Cleared only by real evidence at a later commit.",
-  "generatedAtUtc": "2026-09-03T06:13:48Z",
+  "generatedAtUtc": "2026-09-03T07:33:25Z",
   "productionDecision": "HOLD",
   "blockers": [
     {
@@ -22,11 +22,6 @@
       "promptId": "CC-01",
       "status": "PASS",
       "blocker": "HOLD: NEW-DUAL-IEP-STORES \u2014 parallel sped_*/iep_* stores by design (0218) and brain-svc iep_progress_sync writing IEP progress from Brain mastery need an owner decision (CC-08)"
-    },
-    {
-      "promptId": "CC-01",
-      "status": "PASS",
-      "blocker": "HOLD (scope): the 10 NEW gaps are recorded in evidence/cc-01/audit-delta.json only; CC-01 was limited to status reclassification in REDTEAM_GAP_LEDGER.json, so CC-37 must add the rows"
     },
     {
       "promptId": "CC-01",
@@ -1766,6 +1761,13 @@
     }
   ],
   "resolvedSinceReport": [
+    {
+      "promptId": "CC-01",
+      "blocker": "HOLD (scope): the 10 NEW gaps are recorded in evidence/cc-01/audit-delta.json only; CC-01 was limited to status reclassification in REDTEAM_GAP_LEDGER.json, so CC-37 must add the rows",
+      "resolvedBy": "618a6ec + CC-37",
+      "resolvedAtUtc": "2026-09-03T07:30:00Z",
+      "note": "All 10 NEW-* rows were folded into REDTEAM_GAP_LEDGER.json with re-checked statuses (618a6ec); CC-37 re-verified them at certification."
+    },
     {
       "promptId": "CC-25",
       "blocker": {
