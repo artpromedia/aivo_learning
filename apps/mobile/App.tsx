@@ -124,6 +124,7 @@ import { Resources } from "@mobile/screens/Resources";
 import { ResourceDetail } from "@mobile/screens/ResourceDetail";
 import { Privacy } from "@mobile/screens/Privacy";
 import { TeacherIep } from "@mobile/screens/TeacherIep";
+import { TeacherImplementation } from "@mobile/screens/TeacherImplementation";
 import { IepLiving } from "@mobile/screens/IepLiving";
 import { IepCreate } from "@mobile/screens/IepCreate";
 import { IepImport } from "@mobile/screens/IepImport";
@@ -486,6 +487,10 @@ function AdultApp({ tablet }: { tablet: boolean }) {
     role === "teacher" && screen === "gradebook" ? <TeacherGradebook /> :
     role === "teacher" && screen === "quizzes" ? <TeacherQuizzes tablet={tablet} /> :
     role === "teacher" && screen === "iep" ? <TeacherIep /> :
+    // Classroom implementation inbox + per-learner view (design handoff
+    // 2026-09, Surface F): canonical teacher projection only; no authoring,
+    // signing or activation control exists on this screen.
+    role === "teacher" && screen === "implementation" ? <TeacherImplementation tablet={tablet} /> :
     // Native Living-IEP vertical (teacher + therapist hold iep:read/iep:write;
     // per-learner access is re-verified server-side on every /api/iep/* call).
     (role === "teacher" || role === "therapist") && screen === "iep-living" ? <IepLiving /> :

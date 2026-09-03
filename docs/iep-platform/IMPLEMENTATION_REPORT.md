@@ -303,7 +303,11 @@ Commits (this branch, in order): `92cde447` wave 1 security (S1–S5) ·
 `ecc693e4` responsibilities loop + teacher projection (S12, S7) ·
 `cfdce4c7` BFF permission semantics + real-infra E2E (S2, S16) ·
 `2403fa17` web surfaces B/E/F, assessment-svc 410 gate, 308 redirects,
-legacy-writer allowlist (S6, S8, S13–S15) · docs (this commit).
+legacy-writer allowlist (S6, S8, S13–S15) · `7a5c7c38` docs · CI
+reconciliation (this commit): S17 countersign realism + PWN countersign
+route test, native `TeacherImplementation` twin for mobile parity, legacy
+SPED URLs as permanent-redirect pages, durable cutover read in
+assessment-svc, regenerated journey inventory.
 
 Verification (real Postgres 16 scratch cluster for every iep-svc route
 test):

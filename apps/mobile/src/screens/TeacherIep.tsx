@@ -6,7 +6,7 @@ import type { RosterStudent } from "@mobile/shared";
 import { useApp } from "@mobile/AppContext";
 import { useData } from "@mobile/useData";
 import { DataState, EmptyState } from "@mobile/components/StateKit";
-import { Avatar, Card, Tag, GradientButton } from "@mobile/components/ui";
+import { Avatar, Card, Tag, GradientButton, OutlineButton } from "@mobile/components/ui";
 import { Icon } from "@mobile/icons";
 import { useTranslations } from "@mobile/i18n";
 
@@ -43,8 +43,12 @@ export function TeacherIep() {
     <View>
       <Text style={s.title}>{t("caseload.title")}</Text>
       <Text style={s.sub}>{t("caseload.subtitle")}</Text>
-      <View style={{ marginBottom: 14 }}>
+      <View style={{ marginBottom: 14, gap: 8 }}>
         <GradientButton label={t("create.cta")} icon="iep" onPress={() => goTo(null, "iep-create")} />
+        {/* Classroom implementation inbox (design handoff 2026-09, Surface F):
+            active-version duties, acknowledgments and observations over the
+            canonical teacher projection; the same link the web caseload shows. */}
+        <OutlineButton label={t("caseload.implementationCta")} onPress={() => setScreen("implementation")} />
       </View>
       {/* isEmpty is handled inside children so the empty state carries the
           localized caseload copy instead of the generic one. */}

@@ -18,10 +18,19 @@
  * ingestion are NOT gated: assessment-svc remains the bounded-context owner
  * of evaluations (docs/iep-platform/CANONICAL_OWNERSHIP.md). Only the IEP
  * plan/draft/collaboration/update/parent-share WRITERS are retired.
+ *
+ * The flag is read from the DURABLE store the platform already shares
+ * (`district_settings.feature_overrides`, the same row identity-svc serves
+ * over `GET /api/internal/iep/cutover`) through this service's own `@aivo/db`
+ * handle — no HTTP hop, and an override survives any pod restart. Without a
+ * database handle (unit tests inject a loader instead) the resolver returns
+ * the env default: OFF.
  */
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { createTenantFlagResolver, type TenantFlagResolver } from "@aivo/feature-flags";
-import { internalServiceToken, verifyJWT } from "@aivo/security";
+import { eq } from "drizzle-orm";
+import { districtSettings } from "@aivo/db";
+import { createTenantFlagResolver, isValidFlagKey, type TenantFlagResolver, type TenantOverrides } from "@aivo/feature-flags";
+import { verifyJWT } from "@aivo/security";
 
 /** Retired legacy IEP writer prefixes (method ∈ POST/PUT/PATCH/DELETE). */
 export const RETIRED_IEP_WRITE_PREFIXES: readonly string[] = ["/api/iep/drafts", "/api/iep/amendments"];
@@ -43,22 +52,33 @@ function canonicalHintFor(url: string): string {
   return "iep-svc: POST /api/iep/learners/:learnerId/case-manager, then POST /api/iep/plans/:planId/versions";
 }
 
-async function loadOverrides(tenantId: string): Promise<{ iepCanonicalCutover: boolean } | null> {
-  const base = process.env.IDENTITY_SVC_URL;
-  if (!base) return null; // unconfigured → env default (OFF), same as apps/web
-  const res = await fetch(`${base.replace(/\/+$/, "")}/api/internal/iep/cutover?tenantId=${encodeURIComponent(tenantId)}`, {
-    headers: { "x-internal-key": internalServiceToken() },
-    signal: AbortSignal.timeout(5000),
-  });
-  if (!res.ok) throw new Error(`identity-svc iep-cutover read failed: ${res.status}`);
-  const body = (await res.json()) as { enabled?: boolean };
-  return { iepCanonicalCutover: !!body.enabled };
+/** The service's database handle, set by `registerLegacyIepWriteGate`; null in unit tests that inject a loader. */
+let gateDb: unknown = null;
+
+async function loadOverrides(tenantId: string): Promise<TenantOverrides | null> {
+  if (!gateDb) return null; // no database handle → env default (OFF)
+  const [settings] = await (gateDb as any)
+    .select({ featureOverrides: districtSettings.featureOverrides })
+    .from(districtSettings)
+    .where(eq(districtSettings.tenantId, tenantId))
+    .limit(1);
+  const raw = (settings?.featureOverrides || {}) as Record<string, unknown>;
+  const out: TenantOverrides = {};
+  for (const [key, value] of Object.entries(raw)) {
+    if (isValidFlagKey(key) && typeof value === "boolean") out[key] = value;
+  }
+  return out;
 }
 
 let resolver: TenantFlagResolver | null = null;
 function getResolver(): TenantFlagResolver {
   if (!resolver) resolver = createTenantFlagResolver({ loadOverrides });
   return resolver;
+}
+
+/** Drop the cached decision for one tenant (or all) after an override changes. */
+export function invalidateIepCutoverCache(tenantId?: string): void {
+  resolver?.invalidate(tenantId);
 }
 
 /** Test-only: inject a fake loader (pass null to restore the real HTTP-backed resolver). */
@@ -89,7 +109,8 @@ export function isRetiredIepWrite(method: string, url: string): boolean {
  * (never a body/param); an unauthenticated write falls through to the
  * route's own 401. Flag OFF → untouched behavior.
  */
-export function registerLegacyIepWriteGate(app: FastifyInstance): void {
+export function registerLegacyIepWriteGate(app: FastifyInstance, db?: unknown): void {
+  if (db) gateDb = db;
   app.addHook("onRequest", async (req: FastifyRequest, reply: FastifyReply) => {
     if (!isRetiredIepWrite(req.method, req.url)) return;
     const header = req.headers.authorization;

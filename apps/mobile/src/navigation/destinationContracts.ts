@@ -84,6 +84,16 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.learnerId"],
   },
   {
+    // Classroom implementation view (design handoff 2026-09, Surface F2): a
+    // link to one learner's duties opens THAT learner's active-version view.
+    component: "TeacherImplementation",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.learnerId"],
+  },
+  {
     component: "TutorStage",
     consumes: ["tutorId"],
     // ?holidayItem=<id> (syllabus-sync WS11): a holiday-card launch threads

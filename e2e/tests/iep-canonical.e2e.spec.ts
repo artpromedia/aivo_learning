@@ -1000,9 +1000,32 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     const selfCountersign = await http("POST", `${A()}/api/iep/pwn/${pwnId}/countersign`, { token: caseManager.token, body: {} });
     expect(selfCountersign.status, "[S17] the author cannot countersign their own PWN").toBe(409);
 
-    const countersigned = await http("POST", `${A()}/api/iep/pwn/${pwnId}/countersign`, { token: provider.token, body: {} });
-    expect(countersigned.status, `[S17] a different human's countersign should succeed: ${JSON.stringify(countersigned.json)}`).toBe(200);
-    expect(countersigned.json.reviewerId, "[S17] the reviewer must be recorded").toBe(provider.id);
+    // A countersign is a legal review (`notice.issue` authority): the service
+    // provider implements services on this plan but holds no notice
+    // authority, so their countersign is the stable denial — never a
+    // "different human" shortcut (P0-01).
+    const providerCountersign = await http("POST", `${A()}/api/iep/pwn/${pwnId}/countersign`, { token: provider.token, body: {} });
+    expect(providerCountersign.status, `[S17] a provider without notice authority must be denied: ${JSON.stringify(providerCountersign.json)}`).toBe(403);
+    expect(providerCountersign.json.code, "[S17] the denial must be the stable capability code").toBe("IEP_CAPABILITY_REQUIRED");
+
+    // The SPED lead's durable school scope is oversight only — it never
+    // unlocks a legal write by role (spec matrix: PWN release = named
+    // capability only).
+    const leadByRole = await http("POST", `${A()}/api/iep/pwn/${pwnId}/countersign`, { token: spedLead.token, body: {} });
+    expect(leadByRole.status, `[S17] a SPED lead with no named capability must be denied: ${JSON.stringify(leadByRole.json)}`).toBe(403);
+
+    // The case manager names the SPED lead as a reviewer on the team with the
+    // `canApprove` capability (team.manage) — THAT is what authorizes the
+    // second-human countersign, and the receipt records who reviewed.
+    const reviewer = await http("POST", `${A()}/api/iep/plans/${planId}/team`, {
+      token: caseManager.token,
+      body: { personId: spedLead.id, role: "lea_representative", relationshipBasis: "named PWN reviewer (E2E)", canApprove: true, canReview: true },
+    });
+    expect(reviewer.status, `[S17] rostering the named reviewer should succeed: ${JSON.stringify(reviewer.json)}`).toBe(201);
+
+    const countersigned = await http("POST", `${A()}/api/iep/pwn/${pwnId}/countersign`, { token: spedLead.token, body: {} });
+    expect(countersigned.status, `[S17] the named reviewer's countersign should succeed: ${JSON.stringify(countersigned.json)}`).toBe(200);
+    expect(countersigned.json.reviewerId, "[S17] the reviewer must be recorded").toBe(spedLead.id);
 
     const issued = await http("POST", `${A()}/api/iep/notices/${pwnNoticeId}/issue`, { token: caseManager.token, body: {} });
     expect(issued.status, `[S17] notice issuance should now succeed: ${JSON.stringify(issued.json)}`).toBe(200);

@@ -11,7 +11,7 @@ import { NextRequest } from "next/server";
 const getSession = vi.fn();
 vi.mock("@/lib/auth/session", () => ({ getSession: (...a: unknown[]) => getSession(...a) }));
 
-import { legacySchoolSpedRedirect } from "../sped-redirect";
+import { legacySchoolSpedRedirect, resolveLegacySchoolSpedTarget } from "../sped-redirect";
 
 const S1 = "11111111-1111-4111-8111-111111111111";
 const S2 = "22222222-2222-4222-8222-222222222222";
@@ -49,5 +49,24 @@ describe("legacySchoolSpedRedirect", () => {
     const res = await legacySchoolSpedRedirect(new NextRequest("https://app.test/admin/school/sped"), "overview");
     expect(res.status).toBe(308);
     expect(new URL(res.headers.get("location")!).pathname).toBe("/signin");
+  });
+});
+
+describe("resolveLegacySchoolSpedTarget (the page form's pure resolver)", () => {
+  it("resolves the same target the handler redirects to, from App Router searchParams", () => {
+    const session = { userId: "u", role: "sped_lead", tenantId: T, schoolId: S1, availableSchoolIds: [S1, S2] };
+    const target = resolveLegacySchoolSpedTarget(session, "caseload", { due: "30d", school: S2, tags: ["a", "b"] });
+    const url = new URL(target, "https://app.test");
+    expect(url.pathname).toBe(`/admin/school/${S2}/sped`);
+    expect(url.searchParams.get("tab")).toBe("caseload");
+    expect(url.searchParams.get("due")).toBe("30d");
+    expect(url.searchParams.getAll("tags")).toEqual(["a", "b"]);
+    expect(url.searchParams.has("school")).toBe(false);
+  });
+
+  it("never guesses a campus: unauthenticated → /signin, no durable assignment → /admin", () => {
+    expect(resolveLegacySchoolSpedTarget(null, "overview", {})).toBe("/signin");
+    // A requested campus outside the session's durable assignments never resolves.
+    expect(resolveLegacySchoolSpedTarget({ tenantId: T, schoolId: S1, availableSchoolIds: [S1] }, "overview", { school: S2 })).toBe("/admin");
   });
 });

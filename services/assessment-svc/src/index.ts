@@ -128,7 +128,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   // team, comments, revisions, signatures, notes, reports, amendments, parent
   // share links) answers a typed 410 with the canonical route hint. Reads
   // and evaluation evidence are untouched.
-  registerLegacyIepWriteGate(app);
+  registerLegacyIepWriteGate(app, db);
   await registerIepRoutes(app);
   await registerIepDocumentRoutes(app);
   registerAssessmentGovernanceRoutes(app);
