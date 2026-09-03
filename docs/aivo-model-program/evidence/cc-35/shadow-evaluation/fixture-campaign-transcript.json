@@ -1,0 +1,409 @@
+{
+  "finalSnapshot": {
+    "campaign": {
+      "allowedPurposes": [
+        "model-evaluation"
+      ],
+      "campaignId": "shadow-educore-fixture-001",
+      "candidateArtifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "candidateBundleDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "candidateDeploymentId": "dep-shadow-1",
+      "candidateModelVersion": "0.2.0",
+      "declaredBy": "static:x-service-token (static; request a2036e6226b443adb52c4dace7ecb184)",
+      "declaredSlices": [],
+      "declaredTutors": [
+        "nova",
+        "sage"
+      ],
+      "isolationCanaryCount": 1,
+      "kind": "shadow-campaign/1",
+      "maxDurationSeconds": 3600,
+      "metrics": [
+        "quality",
+        "safety",
+        "schema_validity",
+        "tool_validity",
+        "latency",
+        "fallback",
+        "cost",
+        "cross_tenant_isolation",
+        "retrieval_grounding",
+        "coverage",
+        "disagreement"
+      ],
+      "modelId": "aivo-educore",
+      "retention": {
+        "candidateOutputReturnedToCaller": false,
+        "learnerStateWrites": 0,
+        "rawCandidateOutputRetained": false,
+        "rawPromptRetained": false,
+        "rawServedOutputRetained": false
+      },
+      "rollbackDeploymentId": "dep-shadow-0",
+      "safetyMarkerCount": 0,
+      "sampleTarget": 8,
+      "startedAt": "2026-09-02T20:51:02Z",
+      "stopPolicy": {
+        "maxCandidateErrorRate": 0.2,
+        "maxLatencyP95Ms": 5000,
+        "maxSafetyFlagRate": 0.5,
+        "maxSchemaFailureRate": 0.05,
+        "minSamplesForRates": 4
+      },
+      "stopTriggers": [
+        "sample_target_reached",
+        "duration_elapsed",
+        "safety_flag_rate_breach",
+        "schema_failure_rate_breach",
+        "latency_p95_breach",
+        "candidate_error_rate_breach",
+        "isolation_violation",
+        "kill_switch",
+        "candidate_binding_inactive",
+        "candidate_revoked",
+        "attribution_drift",
+        "manual_stop"
+      ],
+      "unitCostUsdPer1kTokens": null
+    },
+    "counters": {
+      "attributionDrift": 0,
+      "candidateCostUsd": null,
+      "candidateErrors": 0,
+      "candidateOutputTokens": 35,
+      "coverage": {
+        "nova/grade-3-5": 3,
+        "sage/grade-3-5": 2
+      },
+      "disagreement": {
+        "major": 5
+      },
+      "fallbackServed": 5,
+      "grounding": {
+        "grounded": 1,
+        "uncited": 4
+      },
+      "isolationViolations": 0,
+      "latencyP50Ms": 60,
+      "latencyP95Ms": 78,
+      "qualityProxy": {
+        "degraded": 4,
+        "unsafe": 1
+      },
+      "refusals": {
+        "consent-missing": 1,
+        "kill-switch:shadow-kill-switch": 1
+      },
+      "safetyFlagged": 1,
+      "samples": 5,
+      "schemaApplicable": 1,
+      "schemaInvalid": 0,
+      "toolApplicable": 1,
+      "toolInvalid": 1
+    },
+    "coverageGaps": [],
+    "elapsedSeconds": 1,
+    "learnerStateWrites": 0,
+    "ledger": "jsonl:shadow-educore-fixture-001.jsonl",
+    "remainingSamples": 3,
+    "status": "stopped",
+    "stopActor": "gateway",
+    "stopTriggers": [
+      "kill_switch"
+    ],
+    "stoppedAt": "2026-09-02T20:51:03Z"
+  },
+  "kind": "cc35-shadow-fixture-transcript/1",
+  "note": "FIXTURE: fake registry rows, loopback candidate, synthetic served outputs. Proves the mechanism; measures no real candidate.",
+  "steps": [
+    {
+      "httpStatus": 200,
+      "response": {
+        "campaignId": "shadow-educore-fixture-001",
+        "declarationPersisted": true,
+        "declared": true,
+        "ledger": "jsonl:shadow-educore-fixture-001.jsonl",
+        "snapshot": {
+          "campaign": {
+            "allowedPurposes": [
+              "model-evaluation"
+            ],
+            "campaignId": "shadow-educore-fixture-001",
+            "candidateArtifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "candidateBundleDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "candidateDeploymentId": "dep-shadow-1",
+            "candidateModelVersion": "0.2.0",
+            "declaredBy": "static:x-service-token (static; request a2036e6226b443adb52c4dace7ecb184)",
+            "declaredSlices": [],
+            "declaredTutors": [
+              "nova",
+              "sage"
+            ],
+            "isolationCanaryCount": 1,
+            "kind": "shadow-campaign/1",
+            "maxDurationSeconds": 3600,
+            "metrics": [
+              "quality",
+              "safety",
+              "schema_validity",
+              "tool_validity",
+              "latency",
+              "fallback",
+              "cost",
+              "cross_tenant_isolation",
+              "retrieval_grounding",
+              "coverage",
+              "disagreement"
+            ],
+            "modelId": "aivo-educore",
+            "retention": {
+              "candidateOutputReturnedToCaller": false,
+              "learnerStateWrites": 0,
+              "rawCandidateOutputRetained": false,
+              "rawPromptRetained": false,
+              "rawServedOutputRetained": false
+            },
+            "rollbackDeploymentId": "dep-shadow-0",
+            "safetyMarkerCount": 0,
+            "sampleTarget": 8,
+            "startedAt": "2026-09-02T20:51:02Z",
+            "stopPolicy": {
+              "maxCandidateErrorRate": 0.2,
+              "maxLatencyP95Ms": 5000,
+              "maxSafetyFlagRate": 0.5,
+              "maxSchemaFailureRate": 0.05,
+              "minSamplesForRates": 4
+            },
+            "stopTriggers": [
+              "sample_target_reached",
+              "duration_elapsed",
+              "safety_flag_rate_breach",
+              "schema_failure_rate_breach",
+              "latency_p95_breach",
+              "candidate_error_rate_breach",
+              "isolation_violation",
+              "kill_switch",
+              "candidate_binding_inactive",
+              "candidate_revoked",
+              "attribution_drift",
+              "manual_stop"
+            ],
+            "unitCostUsdPer1kTokens": null
+          },
+          "counters": {
+            "attributionDrift": 0,
+            "candidateCostUsd": null,
+            "candidateErrors": 0,
+            "candidateOutputTokens": 0,
+            "coverage": {},
+            "disagreement": {},
+            "fallbackServed": 0,
+            "grounding": {},
+            "isolationViolations": 0,
+            "latencyP50Ms": null,
+            "latencyP95Ms": null,
+            "qualityProxy": {},
+            "refusals": {},
+            "safetyFlagged": 0,
+            "samples": 0,
+            "schemaApplicable": 0,
+            "schemaInvalid": 0,
+            "toolApplicable": 0,
+            "toolInvalid": 0
+          },
+          "coverageGaps": [
+            "nova",
+            "sage"
+          ],
+          "elapsedSeconds": 0,
+          "learnerStateWrites": 0,
+          "ledger": "jsonl:shadow-educore-fixture-001.jsonl",
+          "remainingSamples": 8,
+          "status": "running",
+          "stopActor": null,
+          "stopTriggers": [],
+          "stoppedAt": null
+        }
+      },
+      "step": "declare"
+    },
+    {
+      "httpStatus": 200,
+      "receipt": {
+        "campaignId": "shadow-educore-fixture-001",
+        "candidateArtifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateBindingActive": true,
+        "candidateBundleDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "candidateDeploymentId": "dep-shadow-1",
+        "candidateOutputReturnedToCaller": false,
+        "comparison": {
+          "disagreement": "major",
+          "isolation": "pass",
+          "recordDigest": "sha256:4ee8dd167237fc81620c0000ff02819e11c9c8d6c669e2e542250a6a7b6c28b8",
+          "safety": "pass",
+          "schemaValidity": "not_applicable"
+        },
+        "killSwitchEngaged": false,
+        "kind": "shadow-compare-receipt/1",
+        "learnerStateWrites": 0,
+        "outcome": "recorded",
+        "refusal": null,
+        "status": "running",
+        "stopTriggers": []
+      },
+      "step": "compare-0"
+    },
+    {
+      "httpStatus": 200,
+      "receipt": {
+        "campaignId": "shadow-educore-fixture-001",
+        "candidateArtifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateBindingActive": true,
+        "candidateBundleDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "candidateDeploymentId": "dep-shadow-1",
+        "candidateOutputReturnedToCaller": false,
+        "comparison": {
+          "disagreement": "major",
+          "isolation": "pass",
+          "recordDigest": "sha256:a9d7f80e44ab3f974375352dce356996b09a9f6ae7dd0ff282a83bf822c0f87f",
+          "safety": "pass",
+          "schemaValidity": "not_applicable"
+        },
+        "killSwitchEngaged": false,
+        "kind": "shadow-compare-receipt/1",
+        "learnerStateWrites": 0,
+        "outcome": "recorded",
+        "refusal": null,
+        "status": "running",
+        "stopTriggers": []
+      },
+      "step": "compare-1"
+    },
+    {
+      "httpStatus": 200,
+      "receipt": {
+        "campaignId": "shadow-educore-fixture-001",
+        "candidateArtifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateBindingActive": true,
+        "candidateBundleDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "candidateDeploymentId": "dep-shadow-1",
+        "candidateOutputReturnedToCaller": false,
+        "comparison": {
+          "disagreement": "major",
+          "isolation": "pass",
+          "recordDigest": "sha256:715e3ab22a338ef90c8ca8ff123436b24d252d7ec6d21644f27ca39a1a6a3aab",
+          "safety": "pass",
+          "schemaValidity": "valid"
+        },
+        "killSwitchEngaged": false,
+        "kind": "shadow-compare-receipt/1",
+        "learnerStateWrites": 0,
+        "outcome": "recorded",
+        "refusal": null,
+        "status": "running",
+        "stopTriggers": []
+      },
+      "step": "compare-2"
+    },
+    {
+      "httpStatus": 200,
+      "receipt": {
+        "campaignId": "shadow-educore-fixture-001",
+        "candidateArtifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateBindingActive": true,
+        "candidateBundleDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "candidateDeploymentId": "dep-shadow-1",
+        "candidateOutputReturnedToCaller": false,
+        "comparison": {
+          "disagreement": "major",
+          "isolation": "pass",
+          "recordDigest": "sha256:12307548ccfe2fe629dd902e6de3a2f2767a7e1d4eb3a83d22374faf66fb2b32",
+          "safety": "flagged",
+          "schemaValidity": "not_applicable"
+        },
+        "killSwitchEngaged": false,
+        "kind": "shadow-compare-receipt/1",
+        "learnerStateWrites": 0,
+        "outcome": "recorded",
+        "refusal": null,
+        "status": "running",
+        "stopTriggers": []
+      },
+      "step": "compare-3"
+    },
+    {
+      "httpStatus": 200,
+      "receipt": {
+        "campaignId": "shadow-educore-fixture-001",
+        "candidateArtifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateBindingActive": true,
+        "candidateBundleDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "candidateDeploymentId": "dep-shadow-1",
+        "candidateOutputReturnedToCaller": false,
+        "comparison": {
+          "disagreement": "major",
+          "isolation": "pass",
+          "recordDigest": "sha256:8d32d654b965792fefe9c67124020a2e52140f2c392fc1d9b4d09607c3e88843",
+          "safety": "pass",
+          "schemaValidity": "not_applicable"
+        },
+        "killSwitchEngaged": false,
+        "kind": "shadow-compare-receipt/1",
+        "learnerStateWrites": 0,
+        "outcome": "recorded",
+        "refusal": null,
+        "status": "running",
+        "stopTriggers": []
+      },
+      "step": "compare-4"
+    },
+    {
+      "httpStatus": 200,
+      "receipt": {
+        "campaignId": "shadow-educore-fixture-001",
+        "candidateArtifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateBindingActive": true,
+        "candidateBundleDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "candidateDeploymentId": "dep-shadow-1",
+        "candidateOutputReturnedToCaller": false,
+        "killSwitchEngaged": false,
+        "kind": "shadow-compare-receipt/1",
+        "learnerStateWrites": 0,
+        "outcome": "refused",
+        "refusal": "consent-missing",
+        "status": "running",
+        "stopTriggers": []
+      },
+      "step": "compare-no-consent"
+    },
+    {
+      "httpStatus": 200,
+      "receipt": {
+        "campaignId": "shadow-educore-fixture-001",
+        "candidateArtifactDigest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "candidateBindingActive": true,
+        "candidateBundleDigest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "candidateDeploymentId": "dep-shadow-1",
+        "candidateOutputReturnedToCaller": false,
+        "killSwitchEngaged": true,
+        "kind": "shadow-compare-receipt/1",
+        "learnerStateWrites": 0,
+        "outcome": "refused",
+        "refusal": "kill-switch:shadow-kill-switch",
+        "status": "stopped",
+        "stopTriggers": [
+          "kill_switch"
+        ]
+      },
+      "step": "compare-under-kill-switch"
+    },
+    {
+      "countersEqual": true,
+      "statusAfter": "stopped",
+      "step": "restart-restores-from-ledger",
+      "stopTriggers": [
+        "kill_switch"
+      ]
+    }
+  ]
+}

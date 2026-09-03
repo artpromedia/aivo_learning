@@ -22,6 +22,7 @@ from model_serving_svc.routes import (
     invoke,
     model_program,
     readiness,
+    shadow_evaluation,
     source_cards,
 )
 
@@ -60,6 +61,9 @@ app.include_router(readiness.router, prefix="/api/model-serving", tags=["readine
 app.include_router(model_program.router, prefix="/api/model-serving", tags=["model-program"])
 app.include_router(source_cards.router, prefix="/api/model-serving", tags=["model-program"])
 app.include_router(dataset_releases.router, prefix="/api/model-serving", tags=["model-program"])
+# CC-35: shadow evaluation — declare / compare / inspect / stop. The compare
+# route is the ONLY shadow-traffic entry and answers receipts, never outputs.
+app.include_router(shadow_evaluation.router, prefix="/api/model-serving", tags=["shadow"])
 
 
 @app.get("/api/model-serving/health")

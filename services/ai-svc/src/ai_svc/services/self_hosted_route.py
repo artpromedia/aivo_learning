@@ -294,10 +294,207 @@ def halt_status() -> dict[str, dict[str, float | str]]:
 def _reset_counters_for_tests() -> None:
     for key in _counters:
         _counters[key] = 0
+    for key in _shadow_counters:
+        _shadow_counters[key] = 0
     _suppressed_until.clear()
     _outcomes.clear()
     _halted_until.clear()
     _halt_reasons.clear()
+
+
+# ── CC-35: asynchronous shadow fan-out (zero learner-impact authority) ──
+#
+# After a learner interaction has been SERVED (by the self-hosted plane or
+# by the hosted cascade), ai-svc may hand the same bounded request, the
+# served text and a MINIMIZED context to the model-serving gateway's
+# ``/v1/{model}/shadow-compare`` so a registered ``shadow`` candidate can be
+# compared asynchronously. Structural rules:
+#   * default OFF (``AIVO_SHADOW_FANOUT=on`` + an explicit model allowlist);
+#   * only with model-evaluation consent and the ``model-evaluation``
+#     purpose — otherwise nothing is sent and the skip is counted;
+#   * the tenant boundary travels as an HMAC under a server-side secret
+#     (``AIVO_SHADOW_TENANT_HASH_SECRET``); no raw tenant/learner identity;
+#   * the gateway answers a receipt; any ``output``/``text`` field in it is
+#     dropped here defensively, so a candidate output can never reach the
+#     learner path, a cache, Brain, mastery or the planner;
+#   * never raises, never delays the served response (the caller fires it
+#     after returning), every outcome is counted.
+
+SHADOW_FANOUT_ENV = "AIVO_SHADOW_FANOUT"
+SHADOW_FANOUT_MODELS_ENV = "AIVO_SHADOW_FANOUT_MODELS"
+SHADOW_TENANT_HASH_SECRET_ENV = "AIVO_SHADOW_TENANT_HASH_SECRET"  # noqa: S105 — env var NAME, never a value
+SHADOW_PURPOSE = "model-evaluation"
+_SHADOW_RESPONSE_FORBIDDEN_KEYS = ("output", "text", "candidateOutput", "candidateText")
+_shadow_counters: dict[str, int] = {
+    "attempted": 0,
+    "recorded": 0,
+    "refused": 0,
+    "failed": 0,
+    "skipped_disabled": 0,
+    "skipped_no_consent": 0,
+    "skipped_no_secret": 0,
+}
+
+
+def shadow_fanout_enabled() -> bool:
+    return os.environ.get(SHADOW_FANOUT_ENV, "off").strip().lower() in {"on", "true", "1"}
+
+
+def shadow_fanout_models() -> frozenset[str]:
+    raw = os.environ.get(SHADOW_FANOUT_MODELS_ENV, "")
+    return frozenset(m.strip() for m in raw.split(",") if m.strip())
+
+
+def shadow_fanout_counters() -> dict[str, int]:
+    return dict(_shadow_counters)
+
+
+def shadow_tenant_boundary_hash(tenant_id: str) -> str | None:
+    """HMAC of the tenant boundary under a SERVER-SIDE secret — the raw
+    tenant id never leaves this service. None without the secret."""
+    secret = os.environ.get(SHADOW_TENANT_HASH_SECRET_ENV, "").strip()
+    if not secret or not tenant_id:
+        return None
+    import hmac
+
+    return hmac.new(
+        secret.encode("utf-8"), f"aivo-shadow-tenant/v1/{tenant_id}".encode(), hashlib.sha256
+    ).hexdigest()
+
+
+def shadow_context(
+    *,
+    tenant_id: str | None,
+    request_id: str,
+    consent_model_evaluation: bool,
+    purpose: str,
+    serving_source: str,
+    served_via_fallback: bool,
+    serving_attribution: dict[str, Any],
+    tutor: str = "any",
+    slice_label: str = "any",
+    retrieval_reference_ids: list[str] | None = None,
+    response_schema: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    """The MINIMIZED context the gateway accepts, or None when the fan-out
+    must not happen (no consent, wrong purpose, no tenant, no secret)."""
+    if not consent_model_evaluation or purpose != SHADOW_PURPOSE:
+        _shadow_counters["skipped_no_consent"] += 1
+        return None
+    boundary = shadow_tenant_boundary_hash(tenant_id or "")
+    if boundary is None:
+        _shadow_counters["skipped_no_secret"] += 1
+        return None
+    attribution = {
+        k: v
+        for k, v in serving_attribution.items()
+        if isinstance(v, str | int | float | bool)
+        and k
+        in ("deploymentId", "artifactDigest", "stage", "provider", "modelVersion", "receiptId")
+    }
+    return {
+        "consent": {"modelEvaluation": True},
+        "purpose": SHADOW_PURPOSE,
+        "tenantBoundaryHash": boundary,
+        "tutor": tutor,
+        "slice": slice_label,
+        "requestId": request_id,
+        "servingSource": serving_source,
+        "servedViaFallback": served_via_fallback,
+        "servingAttribution": attribution,
+        "retrievalReferenceIds": list(retrieval_reference_ids or []),
+        "responseSchema": response_schema,
+    }
+
+
+def _shadow_timeout_seconds() -> float:
+    raw = os.environ.get("AIVO_SHADOW_FANOUT_TIMEOUT_SECONDS", "").strip()
+    try:
+        parsed = float(raw)
+        if parsed > 0:
+            return parsed
+    except ValueError:
+        pass
+    return 10.0
+
+
+async def fan_out_shadow(
+    model_id: str,
+    payload: dict[str, Any],
+    served_text: str,
+    context: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Send one served interaction to the gateway's shadow comparison.
+
+    Returns the gateway's RECEIPT (never candidate content) or None when
+    nothing was sent or the call failed. Never raises: a shadow problem is
+    a counted non-event for the learner path.
+    """
+    if not (shadow_fanout_enabled() and model_id in shadow_fanout_models()):
+        _shadow_counters["skipped_disabled"] += 1
+        return None
+    if context is None:
+        return None
+    url = gateway_url()
+    if url is None:
+        _shadow_counters["skipped_disabled"] += 1
+        return None
+    headers, auth_blocker = gateway_auth_headers()
+    if auth_blocker is not None:
+        _shadow_counters["failed"] += 1
+        logger.warning(
+            json.dumps({"event": "shadow_fanout_failed", "model": model_id, "reason": auth_blocker})
+        )
+        return None
+    _shadow_counters["attempted"] += 1
+    body = {"request": payload, "servedOutput": served_text, "context": context}
+    try:
+        async with httpx.AsyncClient(timeout=_shadow_timeout_seconds()) as client:
+            resp = await client.post(
+                f"{url.rstrip('/')}/api/model-serving/v1/{model_id}/shadow-compare",
+                json=body,
+                headers=headers,
+            )
+        receipt = resp.json() if resp.status_code == 200 else None
+    except (httpx.HTTPError, ValueError) as exc:
+        _shadow_counters["failed"] += 1
+        logger.warning(
+            json.dumps(
+                {"event": "shadow_fanout_failed", "model": model_id, "reason": type(exc).__name__}
+            )
+        )
+        return None
+    if not isinstance(receipt, dict):
+        _shadow_counters["failed"] += 1
+        logger.warning(
+            json.dumps(
+                {
+                    "event": "shadow_fanout_failed",
+                    "model": model_id,
+                    "reason": f"http_{resp.status_code}",
+                }
+            )
+        )
+        return None
+    # Defense in depth: a receipt carries no candidate content; if one ever
+    # did, it is dropped HERE before anything downstream can see it.
+    for key in _SHADOW_RESPONSE_FORBIDDEN_KEYS:
+        receipt.pop(key, None)
+    outcome = str(receipt.get("outcome") or "")
+    _shadow_counters["recorded" if outcome == "recorded" else "refused"] += 1
+    logger.info(
+        json.dumps(
+            {
+                "event": "shadow_fanout",
+                "model": model_id,
+                "outcome": outcome,
+                "refusal": receipt.get("refusal"),
+                "campaignId": receipt.get("campaignId"),
+                "status": receipt.get("status"),
+            }
+        )
+    )
+    return receipt
 
 
 # ── SLO-based canary halt ────────────────────────────────────────────

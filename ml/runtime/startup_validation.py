@@ -19,6 +19,22 @@ Steps (the charter's order, each an explicit result):
 Steps 4-6 reuse the PROMPT-02 machinery (`aivo_ml.acquisition`) rather
 than re-implementing verification: one verifier, one truth.
 
+CC-35 adds step 15, ``bundle_verification`` (the deployment receipt is
+now step 16): when the replica serves an AIVO runtime BUNDLE
+(``--bundle-dir`` + ``--bundle-digest``), the bundle is re-verified from
+bytes with ``aivo_ml.bundle.verify`` — the SAME verifier that ran before
+upload and after cache sync — with the bundle digest pinned, the operator's
+revocation list applied, and the replica's attribution environment
+(``AIVO_SERVED_MODEL_DIGEST`` / ``AIVO_SERVED_BUNDLE_DIGEST`` /
+``AIVO_SERVED_MODEL_VERSION`` / served model name) bound to the bundle's
+identity; egress and runtime LoRA updates must be disabled and the output
+bound set. Tampering, a missing or extra file, digest drift, a revoked
+artifact / base / source, a mutable reference or a posture mismatch FAILS;
+a signature this host cannot verify or an unscanned vulnerability record is
+``blocked_real_env``. A deployment that declares no bundle reports
+``not_applicable`` (base-snapshot serving) unless ``--require-bundle`` /
+``AIVO_REQUIRE_RUNTIME_BUNDLE=1`` makes the absence a FAIL.
+
 CC-10 (weights supply chain): step 2 additionally pins the acquisition
 manifest digest, and step 6 is the full streaming weight-set validation
 (``aivo_ml.acquisition.weights_validation``): accepted file set, path
@@ -69,6 +85,7 @@ STEP_NAMES: tuple[str, ...] = (
     "no_hosted_egress",
     "dynamic_lora_disabled",
     "public_access_blocked",
+    "bundle_verification",
     "deployment_receipt_published",
 )
 
@@ -131,6 +148,17 @@ class StartupInputs:
     snapshot_document_path: str = ""
     #: CC-10: the approval rung the weights must have reached.
     required_approval_state: str = "approved_for_adaptation"
+    #: CC-35: the runtime bundle this replica serves (directory in the
+    #: read-only cache) and its PINNED digest; both or neither.
+    bundle_dir: str = ""
+    expected_bundle_digest: str = ""
+    #: CC-35: operator revocation list (artifact / bundle / base / source);
+    #: unreadable = FAIL, never "no revocations".
+    revocation_list_path: str = ""
+    #: CC-35: the model version the replica attributes (must equal the bundle's).
+    served_model_version: str = ""
+    #: CC-35: refuse to become READY without a bundle at all.
+    require_bundle: bool = False
 
 
 def _running_image_digest(env: dict[str, str]) -> str:
@@ -331,12 +359,18 @@ def validate_startup(
         result, detail = public_access_probe()
         step("public_access_blocked", result, detail)
 
-    # 15. publish the immutable deployment receipt
+    # 15. runtime bundle (CC-35): the replica serves ONLY a verified,
+    #     digest-pinned, non-revoked immutable bundle whose identity the
+    #     attribution environment names.
+    bundle_record = _verify_runtime_bundle(inputs, source, step)
+
+    # 16. publish the immutable deployment receipt
     payload: dict[str, Any] = {
         "kind": "replica-deployment-receipt",
         "deploymentId": inputs.deployment_id,
         "replica": inputs.replica_name,
         "servedModelName": inputs.served_model_name,
+        "servedModelVersion": inputs.served_model_version or None,
         "imageDigest": inputs.expected_image_digest,
         "weightsDigest": inputs.expected_weights_digest,
         "manifestDigest": inputs.expected_manifest_digest or None,
@@ -344,6 +378,7 @@ def validate_startup(
         "requiredApprovalState": inputs.required_approval_state,
         "adapters": [{"name": n, "digest": d} for n, _, d in inputs.adapters],
         "visionEnabled": inputs.vision_enabled,
+        "bundle": bundle_record,
         "steps": [s.to_dict() for s in report.steps],
     }
     if receipt_signer is None:
@@ -366,6 +401,128 @@ def validate_startup(
         step("deployment_receipt_published", "pass", "signed by injected signer")
     report.receipt = payload
     return report
+
+
+_FALSEY_ENV: frozenset[str] = frozenset({"", "0", "false", "off", "no"})
+_TRUTHY_ENV: frozenset[str] = frozenset({"1", "true", "on", "yes"})
+
+
+def _verify_runtime_bundle(
+    inputs: StartupInputs,
+    source: dict[str, str],
+    step: Callable[[str, str, str], None],
+) -> dict[str, Any] | None:
+    """Step 15 (CC-35). Returns the bundle record for the deployment
+    receipt (None when no bundle is declared)."""
+    require = inputs.require_bundle or (
+        source.get("AIVO_REQUIRE_RUNTIME_BUNDLE", "").strip().lower() in _TRUTHY_ENV
+    )
+    if not inputs.bundle_dir and not inputs.expected_bundle_digest:
+        if require:
+            step(
+                "bundle_verification",
+                "fail",
+                "no runtime bundle declared but a bundle is required "
+                "(--require-bundle / AIVO_REQUIRE_RUNTIME_BUNDLE=1)",
+            )
+        else:
+            step(
+                "bundle_verification",
+                "not_applicable",
+                "no runtime bundle declared (base-snapshot serving); pass --bundle-dir and "
+                "--bundle-digest, or set AIVO_REQUIRE_RUNTIME_BUNDLE=1 to require one",
+            )
+        return None
+    if not (inputs.bundle_dir and inputs.expected_bundle_digest):
+        step(
+            "bundle_verification",
+            "fail",
+            "a bundle needs BOTH --bundle-dir and --bundle-digest (an unpinned bundle is "
+            "never served)",
+        )
+        return {"bundleDir": inputs.bundle_dir or None, "verdict": "FAIL"}
+    try:
+        from aivo_ml.bundle.verify import RevocationList, readiness_verdict, verify_bundle_dir
+        from aivo_ml.receipts import keyring_from_env
+    except ImportError as exc:
+        step("bundle_verification", "blocked_real_env", f"bundle verifier unavailable: {exc}")
+        return {"bundleDir": inputs.bundle_dir, "verdict": "BLOCKED_REAL_ENV"}
+    revocations = None
+    if inputs.revocation_list_path:
+        try:
+            revocations = RevocationList.load(Path(inputs.revocation_list_path))
+        except (OSError, ValueError) as exc:
+            step(
+                "bundle_verification",
+                "fail",
+                f"revocation list unreadable ({type(exc).__name__}); refusing to assume "
+                "nothing is revoked",
+            )
+            return {"bundleDir": inputs.bundle_dir, "verdict": "FAIL"}
+    verification = verify_bundle_dir(
+        inputs.bundle_dir,
+        keyring=keyring_from_env(source),
+        expected_bundle_digest=inputs.expected_bundle_digest,
+        revocations=revocations,
+    )
+    verdict, blockers = readiness_verdict(verification)
+    manifest = verification.manifest or {}
+    posture: list[str] = []
+    if manifest:
+        if manifest.get("modelId") != inputs.served_model_name:
+            posture.append(
+                f"served-model-name-mismatch:{inputs.served_model_name}!={manifest.get('modelId')}"
+            )
+        if (
+            inputs.served_model_version
+            and manifest.get("modelVersion") != inputs.served_model_version
+        ):
+            posture.append(
+                f"served-model-version-mismatch:{inputs.served_model_version}"
+                f"!={manifest.get('modelVersion')}"
+            )
+        env_pins = (
+            ("AIVO_SERVED_MODEL_DIGEST", manifest.get("artifactDigest")),
+            ("AIVO_SERVED_BUNDLE_DIGEST", verification.bundle_digest),
+            ("AIVO_SERVED_MODEL_VERSION", manifest.get("modelVersion")),
+        )
+        for var, expected in env_pins:
+            declared = source.get(var, "").strip()
+            if declared and declared != expected:
+                posture.append(f"attribution-env-drift:{var}")
+            elif not declared:
+                posture.append(f"attribution-env-missing:{var}")
+    if source.get("AIVO_RUNTIME_EGRESS_DISABLED", "").strip().lower() in _FALSEY_ENV:
+        posture.append("egress-not-disabled:AIVO_RUNTIME_EGRESS_DISABLED")
+    if source.get("VLLM_ALLOW_RUNTIME_LORA_UPDATING", "0").strip().lower() not in _FALSEY_ENV:
+        posture.append("runtime-lora-updating-enabled")
+    if source.get("AIVO_RUNTIME_LORA_UPDATES_DISABLED", "").strip().lower() in _FALSEY_ENV:
+        posture.append("runtime-lora-updates-not-disabled:AIVO_RUNTIME_LORA_UPDATES_DISABLED")
+    max_out = source.get("AIVO_MAX_OUTPUT_TOKENS", "").strip()
+    if not max_out.isdigit() or int(max_out) <= 0:
+        posture.append("output-bound-missing:AIVO_MAX_OUTPUT_TOKENS")
+    record: dict[str, Any] = {
+        "bundleDir": inputs.bundle_dir,
+        "bundleDigest": verification.bundle_digest,
+        "expectedBundleDigest": inputs.expected_bundle_digest,
+        "artifactDigest": manifest.get("artifactDigest"),
+        "modelVersion": manifest.get("modelVersion"),
+        "registrableStages": list(manifest.get("registrableStages") or []),
+        "checks": dict(verification.checks),
+        "verdict": "FAIL" if (verdict == "FAIL" or posture) else verdict,
+        "blockers": [*blockers, *posture],
+    }
+    if verdict == "FAIL" or posture:
+        step("bundle_verification", "fail", "; ".join([*blockers, *posture][:6]))
+    elif verdict == "BLOCKED_REAL_ENV":
+        step("bundle_verification", "blocked_real_env", "; ".join(blockers[:4]))
+    else:
+        step(
+            "bundle_verification",
+            "pass",
+            f"bundle {verification.bundle_digest} verified from bytes; attribution bound",
+        )
+    return record
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -396,6 +553,31 @@ def main(argv: list[str] | None = None) -> int:
         default="approved_for_adaptation",
         help="CC-10: approval rung the weights must have reached",
     )
+    parser.add_argument(
+        "--bundle-dir",
+        default="",
+        help="CC-35: the runtime bundle directory in the read-only cache (with --bundle-digest)",
+    )
+    parser.add_argument(
+        "--bundle-digest",
+        default="",
+        help="CC-35: the PINNED bundle digest (sha256:…); drift withholds readiness",
+    )
+    parser.add_argument(
+        "--revocation-list",
+        default="",
+        help="CC-35: operator revocation list JSON (artifact/bundle/base/source); unreadable = FAIL",
+    )
+    parser.add_argument(
+        "--served-model-version",
+        default="",
+        help="CC-35: the model version attributed on every response (must equal the bundle's)",
+    )
+    parser.add_argument(
+        "--require-bundle",
+        action="store_true",
+        help="CC-35: refuse readiness when no runtime bundle is declared",
+    )
     args = parser.parse_args(argv)
 
     report = validate_startup(
@@ -410,6 +592,11 @@ def main(argv: list[str] | None = None) -> int:
             expected_manifest_digest=args.manifest_digest,
             snapshot_document_path=args.snapshot_document,
             required_approval_state=args.required_approval_state,
+            bundle_dir=args.bundle_dir,
+            expected_bundle_digest=args.bundle_digest,
+            revocation_list_path=args.revocation_list,
+            served_model_version=args.served_model_version,
+            require_bundle=args.require_bundle,
         )
     )
     print(json.dumps(report.to_dict(), indent=2, sort_keys=True))

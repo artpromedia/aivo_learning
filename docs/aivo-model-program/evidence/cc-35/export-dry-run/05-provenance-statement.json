@@ -1,0 +1,145 @@
+{
+  "_type": "https://in-toto.io/Statement/v1",
+  "predicate": {
+    "buildDefinition": {
+      "buildType": "https://aivo.learning/build-types/runtime-bundle/2",
+      "externalParameters": {
+        "exportMode": "engineering-proof"
+      },
+      "internalParameters": {
+        "codeSha": "e0803bb93e7351adee808c3a1db3a6d5076fd19a",
+        "containerDigest": "not-recorded:bare-host-run"
+      },
+      "resolvedDependencies": [
+        {
+          "digest": {
+            "gitCommit": "e0803bb93e7351adee808c3a1db3a6d5076fd19a"
+          },
+          "name": "builder-code"
+        },
+        {
+          "name": "builder-container",
+          "uri": "not-recorded:bare-host-run"
+        },
+        {
+          "digest": {
+            "sha256": "d21f43638f32bb7c8d03aca24662a72b1e9bb83c77e86ea173ff9f96d91e2166"
+          },
+          "name": "full-evaluation-scorecard"
+        },
+        {
+          "digest": {
+            "sha256": "2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895"
+          },
+          "name": "tokenizer"
+        },
+        {
+          "digest": {
+            "sha256": "7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71"
+          },
+          "name": "training-receipt"
+        }
+      ]
+    },
+    "runDetails": {
+      "builder": {
+        "id": "ml/scripts/export_bundle.py"
+      },
+      "metadata": {
+        "finishedOn": "2026-09-02T20:48:58Z",
+        "invocationId": "498f2236e15a4a2793926210debeaa19",
+        "startedOn": "2026-09-02T20:48:57Z"
+      }
+    }
+  },
+  "predicateType": "https://slsa.dev/provenance/v1",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:549c77868f4539a054bae8e03c2e514e33ab12f03bb41c2518697dca388a0c5c",
+    "signature": "89fe059c42bdd28cb9e3427e659c63fd9a10ee3f2981b38e6e5680d9d7cb5109",
+    "signedAt": "2026-09-02T20:48:58Z",
+    "signer": "ml/scripts/export_bundle.py"
+  },
+  "signatureStatus": "PASS",
+  "subject": [
+    {
+      "digest": {
+        "sha256": "199a828e771d2808263c097f217d7d0c2feff26ed9185541e44f9632801627c9"
+      },
+      "name": "attribution/ATTRIBUTION.md"
+    },
+    {
+      "digest": {
+        "sha256": "b1a46bfc8d2bcdce91e3d409a00f185a0fbe80172a39fbdc5d79411322a1a9d8"
+      },
+      "name": "attribution/attribution.json"
+    },
+    {
+      "digest": {
+        "sha256": "9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666"
+      },
+      "name": "model.pt"
+    },
+    {
+      "digest": {
+        "sha256": "f2833d0214d32ad5d2637cd1a91a77813f275d74ea52ddab6b49b8ecb9ad56b2"
+      },
+      "name": "model.safetensors"
+    },
+    {
+      "digest": {
+        "sha256": "b120fe31e3365451dbdcca46173c48ed0f5c889896ba2577be998830a9ebb26e"
+      },
+      "name": "model_config.json"
+    },
+    {
+      "digest": {
+        "sha256": "24fbe0e6938420d0747bfce976051b8377757d45ebcedfe4d84a15279b46f39f"
+      },
+      "name": "receipt.json"
+    },
+    {
+      "digest": {
+        "sha256": "1b241041ded93e6f3ef3b339a52e56826205fbd70222107d5a38a0414f0a0cd7"
+      },
+      "name": "runtime_config.json"
+    },
+    {
+      "digest": {
+        "sha256": "19035c504d70938c549fe0cd9e89c4a0869cf77c2e8caecd3fdda5be9f63dda2"
+      },
+      "name": "sbom.json"
+    },
+    {
+      "digest": {
+        "sha256": "77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a"
+      },
+      "name": "scorecard.json"
+    },
+    {
+      "digest": {
+        "sha256": "2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895"
+      },
+      "name": "tokenizer.json"
+    },
+    {
+      "digest": {
+        "sha256": "57bb0d447a7f2d0786f0df2678e91d62a274056dfad27a4309d2b1264211bdc6"
+      },
+      "name": "tokenizer.provenance.json"
+    },
+    {
+      "digest": {
+        "sha256": "ec358dccd7bee43ea154fcdb343d45ec315fe5aa0f4d043120d5eeb9157e68e1"
+      },
+      "name": "versions.json"
+    },
+    {
+      "digest": {
+        "sha256": "b6cd668f695d310a490d8a8e3c2f2172148b8c517fc5bcb7e77de2919a685811"
+      },
+      "name": "vulnerability.json"
+    }
+  ]
+}

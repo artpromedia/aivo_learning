@@ -1,0 +1,52 @@
+{
+  "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+  "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof",
+  "command": "build",
+  "exportReceipt": {
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "blocked": [],
+    "builder": {
+      "id": "ml/scripts/export_bundle.py",
+      "version": "1"
+    },
+    "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+    "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof",
+    "codeSha": "e0803bb93e7351adee808c3a1db3a6d5076fd19a",
+    "containerDigest": "not-recorded:bare-host-run",
+    "finishedAt": "2026-09-02T20:48:58Z",
+    "invocationId": "498f2236e15a4a2793926210debeaa19",
+    "issues": [],
+    "kind": "bundle-export-receipt/1",
+    "mode": "engineering-proof",
+    "outcome": "completed",
+    "proofLimitations": [
+      "scorecard-FAIL: the candidate is not qualified",
+      "vulnerability-scan:BLOCKED_REAL_ENV"
+    ],
+    "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "registrableStages": [
+      "offline"
+    ],
+    "runDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/candidate-resigned",
+    "scorecardDigest": "sha256:d21f43638f32bb7c8d03aca24662a72b1e9bb83c77e86ea173ff9f96d91e2166",
+    "signature": {
+      "alg": "hmac-sha256",
+      "keyVersion": 1,
+      "payloadSha256": "sha256:0829e7af46bfe812af7a113fc8d65e81dee7344d67be46623788b4f2a97b8821",
+      "signature": "264b41a3fb4007e1bef3c542f37ce959f18981de965bc2cdeeb90798019a35bd",
+      "signedAt": "2026-09-02T20:48:58Z",
+      "signer": "ml/scripts/export_bundle.py"
+    },
+    "startedAt": "2026-09-02T20:48:57Z"
+  },
+  "issues": [],
+  "outcome": "completed",
+  "proofLimitations": [
+    "scorecard-FAIL: the candidate is not qualified",
+    "vulnerability-scan:BLOCKED_REAL_ENV"
+  ],
+  "registrableStages": [
+    "offline"
+  ],
+  "signingKeyHeld": true
+}

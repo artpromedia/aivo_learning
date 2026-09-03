@@ -1,0 +1,36 @@
+{
+  "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+  "blocked": [
+    "receipt:verification-key-unavailable",
+    "vulnerability-scan:BLOCKED_REAL_ENV"
+  ],
+  "bundleDigest": "sha256:bdc9270d8f1a3cd79e6533379b9bb2be0d90afbde6aa541ac033c22d6c3e821d",
+  "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof-nokey",
+  "checks": {
+    "bundle-digest": "PASS",
+    "files": "PASS",
+    "manifest": "PASS",
+    "mutable-refs": "PASS",
+    "provenance": "PASS",
+    "receipt": "BLOCKED_REAL_ENV",
+    "registrable-stages": "PASS",
+    "revocations": "PASS",
+    "sbom": "PASS",
+    "scorecard": "PASS",
+    "signature": "FAIL",
+    "vulnerability": "BLOCKED_REAL_ENV",
+    "weights": "PASS"
+  },
+  "command": "verify",
+  "expectedBundleDigest": null,
+  "issues": [
+    "bundle-unsigned:BLOCKED_REAL_ENV"
+  ],
+  "kind": "bundle-verification/1",
+  "modelId": "aivo-educore",
+  "modelVersion": "0.1.0-cpu-real-data",
+  "registrableStages": [
+    "offline"
+  ],
+  "status": "FAIL"
+}

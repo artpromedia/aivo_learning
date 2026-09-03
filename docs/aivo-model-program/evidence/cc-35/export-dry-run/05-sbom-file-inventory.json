@@ -1,0 +1,208 @@
+{
+  "aivoSbomKind": "aivo-file-inventory (not-a-full-SBOM)",
+  "bomFormat": "CycloneDX",
+  "components": [
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "199a828e771d2808263c097f217d7d0c2feff26ed9185541e44f9632801627c9"
+        }
+      ],
+      "name": "attribution/ATTRIBUTION.md",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "161"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b1a46bfc8d2bcdce91e3d409a00f185a0fbe80172a39fbdc5d79411322a1a9d8"
+        }
+      ],
+      "name": "attribution/attribution.json",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "262"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666"
+        }
+      ],
+      "name": "model.pt",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "5675043"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "f2833d0214d32ad5d2637cd1a91a77813f275d74ea52ddab6b49b8ecb9ad56b2"
+        }
+      ],
+      "name": "model.safetensors",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "6076944"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b120fe31e3365451dbdcca46173c48ed0f5c889896ba2577be998830a9ebb26e"
+        }
+      ],
+      "name": "model_config.json",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "168"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "24fbe0e6938420d0747bfce976051b8377757d45ebcedfe4d84a15279b46f39f"
+        }
+      ],
+      "name": "receipt.json",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "1450"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "1b241041ded93e6f3ef3b339a52e56826205fbd70222107d5a38a0414f0a0cd7"
+        }
+      ],
+      "name": "runtime_config.json",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "442"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a"
+        }
+      ],
+      "name": "scorecard.json",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "1072820"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895"
+        }
+      ],
+      "name": "tokenizer.json",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "14644"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "57bb0d447a7f2d0786f0df2678e91d62a274056dfad27a4309d2b1264211bdc6"
+        }
+      ],
+      "name": "tokenizer.provenance.json",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "309"
+        }
+      ],
+      "type": "data"
+    },
+    {
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "ec358dccd7bee43ea154fcdb343d45ec315fe5aa0f4d043120d5eeb9157e68e1"
+        }
+      ],
+      "name": "versions.json",
+      "properties": [
+        {
+          "name": "byteSize",
+          "value": "1822"
+        }
+      ],
+      "type": "data"
+    }
+  ],
+  "dependencyLock": {
+    "packages": {
+      "huggingface_hub": "1.29.0",
+      "numpy": "2.4.6",
+      "safetensors": "0.8.0",
+      "torch": "2.14.0+cpu"
+    },
+    "platform": "Linux-6.18.44-fc-v22-x86_64-with-glibc2.39",
+    "python": "3.11.15"
+  },
+  "metadata": {
+    "component": {
+      "name": "aivo-educore",
+      "type": "machine-learning-model",
+      "version": "0.1.0-cpu-real-data"
+    },
+    "timestamp": "2026-09-02T20:48:57Z",
+    "tools": [
+      {
+        "name": "aivo_ml.bundle.sbom",
+        "version": "1"
+      }
+    ]
+  },
+  "notAFullSbom": true,
+  "specVersion": "1.5"
+}

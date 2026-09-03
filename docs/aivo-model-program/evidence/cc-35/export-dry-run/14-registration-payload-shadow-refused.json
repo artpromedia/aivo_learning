@@ -1,0 +1,73 @@
+{
+  "command": "registration",
+  "issues": [
+    "stage-not-registrable-for-bundle:shadow: the signed manifest names ['offline']"
+  ],
+  "offlineGateEvidence": [
+    {
+      "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+      "detail": "vulnerability-scan:BLOCKED_REAL_ENV",
+      "gate": "bundle-verification-pre-upload",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "detail": "not run",
+      "gate": "bundle-verification-post-sync",
+      "status": "HOLD"
+    },
+    {
+      "detail": "signature verified from bytes",
+      "gate": "bundle-signature",
+      "status": "PASS"
+    },
+    {
+      "detail": "fes-aivo-educore-0.1.0-cpu-real-data-cc34-toy-harness-proof",
+      "gate": "full-evaluation-scorecard",
+      "status": "FAIL"
+    },
+    {
+      "detail": "",
+      "gate": "vulnerability-scan",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "detail": "present",
+      "gate": "attribution-bundle",
+      "status": "PASS"
+    }
+  ],
+  "outcome": "FAIL",
+  "preUploadVerification": {
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "blocked": [
+      "vulnerability-scan:BLOCKED_REAL_ENV"
+    ],
+    "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+    "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof",
+    "checks": {
+      "bundle-digest": "PASS",
+      "files": "PASS",
+      "manifest": "PASS",
+      "mutable-refs": "PASS",
+      "provenance": "PASS",
+      "receipt": "PASS",
+      "registrable-stages": "PASS",
+      "revocations": "PASS",
+      "sbom": "PASS",
+      "scorecard": "PASS",
+      "signature": "PASS",
+      "vulnerability": "BLOCKED_REAL_ENV",
+      "weights": "PASS"
+    },
+    "expectedBundleDigest": null,
+    "issues": [],
+    "kind": "bundle-verification/1",
+    "modelId": "aivo-educore",
+    "modelVersion": "0.1.0-cpu-real-data",
+    "registrableStages": [
+      "offline"
+    ],
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "stage": "shadow"
+}

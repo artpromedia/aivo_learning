@@ -1,0 +1,150 @@
+{
+  "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+  "attribution": {
+    "dir": "attribution",
+    "files": [
+      "attribution/ATTRIBUTION.md"
+    ],
+    "index": "attribution/attribution.json",
+    "status": "present"
+  },
+  "baseSnapshot": null,
+  "builder": {
+    "id": "ml/scripts/export_bundle.py",
+    "version": "1"
+  },
+  "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+  "bundleFormat": "aivo-runtime-bundle/2",
+  "codeSha": "e0803bb93e7351adee808c3a1db3a6d5076fd19a",
+  "containerDigest": "not-recorded:bare-host-run",
+  "createdAt": "2026-09-02T20:48:57Z",
+  "environment": {
+    "platform": "Linux-6.18.44-fc-v22-x86_64-with-glibc2.39",
+    "python": "3.11.15"
+  },
+  "exportMode": "engineering-proof",
+  "files": {
+    "attribution/ATTRIBUTION.md": "199a828e771d2808263c097f217d7d0c2feff26ed9185541e44f9632801627c9",
+    "attribution/attribution.json": "b1a46bfc8d2bcdce91e3d409a00f185a0fbe80172a39fbdc5d79411322a1a9d8",
+    "model.pt": "9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "model.safetensors": "f2833d0214d32ad5d2637cd1a91a77813f275d74ea52ddab6b49b8ecb9ad56b2",
+    "model_config.json": "b120fe31e3365451dbdcca46173c48ed0f5c889896ba2577be998830a9ebb26e",
+    "provenance.json": "4ecb6a144a17e0c4fb12338134742a0311f2bfb706ab3b0b979c16b60aab269e",
+    "receipt.json": "24fbe0e6938420d0747bfce976051b8377757d45ebcedfe4d84a15279b46f39f",
+    "runtime_config.json": "1b241041ded93e6f3ef3b339a52e56826205fbd70222107d5a38a0414f0a0cd7",
+    "sbom.json": "19035c504d70938c549fe0cd9e89c4a0869cf77c2e8caecd3fdda5be9f63dda2",
+    "scorecard.json": "77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a",
+    "tokenizer.json": "2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895",
+    "tokenizer.provenance.json": "57bb0d447a7f2d0786f0df2678e91d62a274056dfad27a4309d2b1264211bdc6",
+    "versions.json": "ec358dccd7bee43ea154fcdb343d45ec315fe5aa0f4d043120d5eeb9157e68e1",
+    "vulnerability.json": "b6cd668f695d310a490d8a8e3c2f2172148b8c517fc5bcb7e77de2919a685811"
+  },
+  "modelConfig": {
+    "dropout": 0.0,
+    "ffn_size": 640,
+    "hidden_size": 160,
+    "max_seq_len": 512,
+    "num_heads": 4,
+    "num_layers": 4,
+    "tie_embeddings": true,
+    "vocab_size": 640
+  },
+  "modelId": "aivo-educore",
+  "modelVersion": "0.1.0-cpu-real-data",
+  "proofLimitations": [
+    "scorecard-FAIL: the candidate is not qualified",
+    "vulnerability-scan:BLOCKED_REAL_ENV"
+  ],
+  "provenance": {
+    "file": "provenance.json",
+    "sha256": "4ecb6a144a17e0c4fb12338134742a0311f2bfb706ab3b0b979c16b60aab269e",
+    "signed": true
+  },
+  "qualification": {
+    "blockers": 81,
+    "evaluatedAt": "2026-09-02T19:04:00Z",
+    "manifestDigest": "sha256:e5ffe7620b095cf66425614d71540e282d1592460877d9f583e95f81dd3d4a84",
+    "mode": "toy-harness-proof",
+    "scorecardDigest": "sha256:d21f43638f32bb7c8d03aca24662a72b1e9bb83c77e86ea173ff9f96d91e2166",
+    "scorecardFile": "scorecard.json",
+    "scorecardId": "fes-aivo-educore-0.1.0-cpu-real-data-cc34-toy-harness-proof",
+    "status": "FAIL"
+  },
+  "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+  "receiptFile": "receipt.json",
+  "receiptKind": "training-receipt",
+  "receiptVerification": {
+    "issues": [],
+    "status": "PASS"
+  },
+  "registrableStages": [
+    "offline"
+  ],
+  "runtime": {
+    "bounds": {
+      "maxNewTokens": 1024,
+      "maxPromptChars": 32768
+    },
+    "egressDisabledAfterInit": true,
+    "imageDigest": null,
+    "kind": "aivo-cpu-runtime",
+    "postureDigest": "sha256:4666ad4e4d9a32468d58474acc819d735d45607105dd80297cb35f0d6bf08a98",
+    "postureFile": "runtime_config.json",
+    "runtimeLoraUpdatingEnabled": false,
+    "trustRemoteCode": false
+  },
+  "sbom": {
+    "file": "sbom.json",
+    "fullSbom": false,
+    "kind": "aivo-file-inventory (not-a-full-SBOM)",
+    "sha256": "19035c504d70938c549fe0cd9e89c4a0869cf77c2e8caecd3fdda5be9f63dda2",
+    "tool": {
+      "fullSbom": false,
+      "kind": "aivo-file-inventory (not-a-full-SBOM)",
+      "name": "aivo_ml.bundle.sbom",
+      "operatorCommand": "syft dir:/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/.proof.staging-498f2236 -o cyclonedx-json > /tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/.proof.staging-498f2236/sbom.json",
+      "syftAvailable": false,
+      "version": "1"
+    }
+  },
+  "tokenizer": {
+    "contentDigest": "sha256:b1e568cb3225addf9670c7c0e585716accf5407ef81c71ab6bb075aaf2ec1ba8",
+    "extraFiles": [
+      "tokenizer.provenance.json"
+    ],
+    "file": "tokenizer.json",
+    "sha256": "2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895",
+    "source": "bundle"
+  },
+  "track": "track-b",
+  "versions": {
+    "digest": "sha256:a953340f59f2a21bbe8c6c3815b779ee93eaa83e74e45146c96f3098784ebada",
+    "evalSuiteVersion": "edu-eval/1.0.0",
+    "file": "versions.json",
+    "promptVersions": {
+      "tutor-explain": "1.2.0"
+    },
+    "schemaVersions": {
+      "tutor-response": "3"
+    },
+    "toolVersions": {
+      "math-check": "0.4.1"
+    }
+  },
+  "vulnerability": {
+    "file": "vulnerability.json",
+    "sha256": "b6cd668f695d310a490d8a8e3c2f2172148b8c517fc5bcb7e77de2919a685811",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "weights": {
+    "conversion": {
+      "from": "model.pt",
+      "status": "PASS",
+      "tensorCount": 37
+    },
+    "format": "torch-weights-only",
+    "receiptBoundFile": "model.pt",
+    "safetensorsDigest": "sha256:f2833d0214d32ad5d2637cd1a91a77813f275d74ea52ddab6b49b8ecb9ad56b2",
+    "safetensorsFile": "model.safetensors"
+  }
+}
