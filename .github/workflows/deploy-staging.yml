@@ -468,6 +468,12 @@ jobs:
       # certification while the AASA placeholder / empty fingerprints are served.
       apple_team_id: ${{ vars.NEXT_PUBLIC_APPLE_TEAM_ID || '' }}
       android_signing_fingerprints: ${{ vars.ANDROID_SIGNING_FINGERPRINTS || '' }}
+      # Store LISTING URLs for the web App Store / Google Play actions (PUBLIC
+      # values; Variables only — set them ONLY once the listing is live). Empty
+      # keeps that badge absent everywhere (fail closed); the deploy step
+      # validates the shape and the smoke gate probes the live listing.
+      app_store_url: ${{ vars.AIVO_APP_STORE_URL || '' }}
+      play_store_url: ${{ vars.AIVO_PLAY_STORE_URL || '' }}
     secrets:
       KUBE_CONFIG: ${{ secrets.STAGING_KUBE_CONFIG }}
       NEXT_PUBLIC_APPLE_TEAM_ID: ${{ secrets.NEXT_PUBLIC_APPLE_TEAM_ID }}

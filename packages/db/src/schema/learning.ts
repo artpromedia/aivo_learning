@@ -13,6 +13,7 @@ import {
   numeric,
   primaryKey,
   index,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 import { learners } from "./learners.js";
 import { tenants } from "./tenants.js";
@@ -390,6 +391,81 @@ export const tutorSessionEvidence = pgTable("tutor_session_evidence", {
   masteryDelta: real("mastery_delta").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
+
+/**
+ * 14-Tutor Agentic Completeness (migration 0248): versioned, immutable
+ * learning plans. One row per (planId, planVersion) — a revision INSERTS
+ * the next version, it never updates a prior one, so every version the
+ * learner ever ran under replays byte-for-byte. `document` is the full
+ * contract-validated `TutorLearningPlanV2`; the promoted columns exist for
+ * lookup and audit only — the document is the truth.
+ */
+export const tutorLearningPlans = pgTable(
+  "tutor_learning_plans",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    planId: uuid("plan_id").notNull(),
+    planVersion: integer("plan_version").notNull(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    sessionId: uuid("session_id").references(() => tutorSessions.id),
+    tutorKey: varchar("tutor_key", { length: 32 }).notNull(),
+    /** active | superseded | completed | abandoned. */
+    status: varchar("status", { length: 16 }).default("active").notNull(),
+    /** The full TutorLearningPlanV2 document (contract-validated). */
+    document: jsonb("document").notNull(),
+    /** The TutorPlanRevision that produced this version (null for v1). */
+    revision: jsonb("revision"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("tutor_learning_plans_plan_version_uq").on(t.planId, t.planVersion),
+    index("tutor_learning_plans_session_idx").on(t.sessionId),
+    index("tutor_learning_plans_learner_idx").on(t.learnerId, t.tutorKey),
+  ],
+);
+
+/**
+ * 14-Tutor Agentic Completeness (migration 0248): post-session outcome
+ * records — the `TutorOutcomeRecordV1` bundle the outcome updater
+ * composes at close (skill/misconception/transfer evidence with supported
+ * vs independent channels separated, modality effectiveness, anchored
+ * retention schedule, human-gated adult recommendations). Complements —
+ * never replaces — `tutor_agent_outcomes`: that row is the per-decision
+ * telemetry loop; this one is the instructional evidence ledger.
+ */
+export const tutorOutcomeRecords = pgTable(
+  "tutor_outcome_records",
+  {
+    id: uuid("id").defaultRandom().primaryKey(),
+    tenantId: uuid("tenant_id")
+      .references(() => tenants.id)
+      .notNull(),
+    learnerId: uuid("learner_id")
+      .references(() => learners.id)
+      .notNull(),
+    sessionId: uuid("session_id")
+      .references(() => tutorSessions.id)
+      .notNull(),
+    tutorKey: varchar("tutor_key", { length: 32 }).notNull(),
+    planId: uuid("plan_id").notNull(),
+    planVersion: integer("plan_version").notNull(),
+    /** The full TutorOutcomeRecordV1 document (contract-validated). */
+    document: jsonb("document").notNull(),
+    /** Next scheduled retrieval checkpoint, denormalized for the scheduler. */
+    nextReviewAt: timestamp("next_review_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("tutor_outcome_records_session_idx").on(t.sessionId),
+    index("tutor_outcome_records_learner_idx").on(t.learnerId, t.tutorKey),
+    index("tutor_outcome_records_review_idx").on(t.nextReviewAt),
+  ],
+);
 
 /**
  * Wave E (S12): consent-gated episodic tutor memory. Every row is

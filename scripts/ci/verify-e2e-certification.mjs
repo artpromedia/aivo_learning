@@ -128,6 +128,19 @@ export function classifyCertFailures(cert) {
  * the fixture manifest's selection so "does this evidence cover suite X"
  * can never drift from the plan's own membership rules.
  */
+/**
+ * The suite's required flow selection — the KEYS OF manifest().flows.
+ * manifest() returns { suite, platform, flows: { <name>: {...} }, required:
+ * [env vars] }; run 33587934938 (the first with a green android lane to
+ * reach the verify step) failed on Object.keys of the whole envelope — the
+ * "required flows" came back as suite/platform/flows/required, so a green
+ * certification could never verify. Exported so the contract stays tested.
+ */
+export async function defaultLoadSelection(suite, platform) {
+  const { manifest } = await import(new URL("../../apps/mobile/scripts/maestro-fixture-manifest.mjs", import.meta.url));
+  return Object.keys(manifest({ suite, platform }).flows);
+}
+
 export async function verifySet({ dir, sha, requirePlatforms, requireSuite = null, loadSelection = null }) {
   const problems = [];
   const files = readdirSync(dir).filter((f) => /^e2e-certification-.*\.json$/.test(f)).sort();
@@ -185,12 +198,7 @@ if (isMain) {
   const requirePlatforms = (arg("require-platforms", "android,ios") ?? "").split(",").filter(Boolean);
   const requireSuite = arg("require-suite", "") || null;
 
-  const loadSelection = async (suite, platform) => {
-    const { manifest } = await import(new URL("../../apps/mobile/scripts/maestro-fixture-manifest.mjs", import.meta.url));
-    return Object.keys(manifest({ suite, platform }));
-  };
-
-  const res = await verifySet({ dir, sha, requirePlatforms, requireSuite, loadSelection });
+  const res = await verifySet({ dir, sha, requirePlatforms, requireSuite, loadSelection: defaultLoadSelection });
   // Per-manifest failure classes (infra_failure / product_test_failure /
   // test_plan_failure) — printed for BOTH outcomes so a red verdict is
   // diagnosable from the job log alone (incident 2026-08-28).

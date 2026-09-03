@@ -62,6 +62,16 @@ on:
         type: string
         required: false
         default: ""
+      app_store_url:
+        description: "Verified LIVE Apple App Store listing URL for the web store badges (public value; empty = that badge stays absent)"
+        type: string
+        required: false
+        default: ""
+      play_store_url:
+        description: "Verified LIVE Google Play listing URL for the web store badges (public value; empty = that badge stays absent)"
+        type: string
+        required: false
+        default: ""
     secrets:
       KUBE_CONFIG:
         description: "kubeconfig for the target cluster (raw YAML or base64-encoded)"
@@ -241,21 +251,31 @@ jobs:
       # passed down by the caller. web-learner envFroms the ConfigMap
       # (optional), and the staging journey gate fails certification while the
       # APPLETEAMID placeholder or an empty fingerprint list is served.
+      # The same ConfigMap also carries the two store LISTING URLs the web app
+      # renders as App Store / Google Play actions (homepage closing band,
+      # marketing footer, mobile drawer, auth pages). They are public runtime
+      # configuration (Variables AIVO_APP_STORE_URL / AIVO_PLAY_STORE_URL),
+      # never secrets and never guessed: an empty value means that store's
+      # badge stays absent (fail closed, no false availability claim); a
+      # malformed value fails the deploy so a badge can never point off-store.
       - name: Ensure app-links identity ConfigMap
         env:
           NS: ${{ inputs.namespace }}
           # Variables (inputs) win; repo Secrets of the same names are the fallback.
           APPLE_TEAM_ID: ${{ inputs.apple_team_id != '' && inputs.apple_team_id || secrets.NEXT_PUBLIC_APPLE_TEAM_ID }}
           ANDROID_FPS: ${{ inputs.android_signing_fingerprints != '' && inputs.android_signing_fingerprints || secrets.ANDROID_SIGNING_FINGERPRINTS }}
+          APP_STORE_URL: ${{ inputs.app_store_url }}
+          PLAY_STORE_URL: ${{ inputs.play_store_url }}
         run: |
           set -euo pipefail
-          if [ -z "${APPLE_TEAM_ID}" ] && [ -z "${ANDROID_FPS}" ]; then
-            echo "app-links identity not provisioned (no Variable or Secret named NEXT_PUBLIC_APPLE_TEAM_ID / ANDROID_SIGNING_FINGERPRINTS visible to this workflow) — skipping. The staging journey gate will hold certification RED until they exist."
+          if [ -z "${APPLE_TEAM_ID}" ] && [ -z "${ANDROID_FPS}" ] && [ -z "${APP_STORE_URL}" ] && [ -z "${PLAY_STORE_URL}" ]; then
+            echo "app-links identity not provisioned (no Variable or Secret named NEXT_PUBLIC_APPLE_TEAM_ID / ANDROID_SIGNING_FINGERPRINTS, and no AIVO_APP_STORE_URL / AIVO_PLAY_STORE_URL Variable, visible to this workflow) — skipping. The staging journey gate will hold certification RED until the app-links identity exists; store badges stay absent until a listing URL is provisioned."
             exit 0
           fi
           # Each value validates only when provided — partial provisioning is
           # allowed (each .well-known route fails independently at the journey
-          # gate), but a MALFORMED value always fails the deploy.
+          # gate; each store badge renders independently), but a MALFORMED
+          # value always fails the deploy.
           args=()
           if [ -n "${APPLE_TEAM_ID}" ]; then
             if ! printf '%s' "${APPLE_TEAM_ID}" | grep -Eq '^[A-Z0-9]{10}$'; then
@@ -270,6 +290,26 @@ jobs:
               exit 1
             fi
             args+=(--from-literal=ANDROID_SIGNING_FINGERPRINTS="${ANDROID_FPS}")
+          fi
+          # Store listing URLs: the SAME shape rule as @aivo/mobile-store-contract
+          # validateStoreListingUrl (web resolver + release smoke). The Play
+          # package is parsed from the contract source, never re-declared here.
+          if [ -n "${APP_STORE_URL}" ]; then
+            if ! printf '%s' "${APP_STORE_URL}" | grep -Eiq '^https://apps\.apple\.com/([a-z]{2}/)?app/([a-z0-9][a-z0-9-]*/)?id[0-9]{6,}/?$'; then
+              echo "::error title=Bad App Store listing URL::AIVO_APP_STORE_URL must be the live https://apps.apple.com/<cc>/app/<slug>/id<numeric id> listing assigned at App Store Connect submission."
+              exit 1
+            fi
+            args+=(--from-literal=AIVO_APP_STORE_URL="${APP_STORE_URL}")
+          fi
+          if [ -n "${PLAY_STORE_URL}" ]; then
+            ANDROID_PKG="$(sed -n -E 's/^export const ANDROID_PACKAGE_NAME = "([^"]+)".*/\1/p' packages/mobile-store-contract/src/index.ts | head -n 1)"
+            [ -n "${ANDROID_PKG}" ] || { echo "::error title=Store contract unreadable::could not parse ANDROID_PACKAGE_NAME from packages/mobile-store-contract/src/index.ts"; exit 1; }
+            PKG_RE="$(printf '%s' "${ANDROID_PKG}" | sed 's/\./\\./g')"
+            if ! printf '%s' "${PLAY_STORE_URL}" | grep -Eq "^https://play\.google\.com/store/apps/details\?id=${PKG_RE}(&[A-Za-z]+=[A-Za-z0-9_.-]+)*$"; then
+              echo "::error title=Bad Google Play listing URL::AIVO_PLAY_STORE_URL must be https://play.google.com/store/apps/details?id=${ANDROID_PKG} (the canonical Android package from mobile-store-contract; never the iOS bundle id)."
+              exit 1
+            fi
+            args+=(--from-literal=AIVO_PLAY_STORE_URL="${PLAY_STORE_URL}")
           fi
           before="$(kubectl -n "${NS}" get configmap aivo-app-links-env -o jsonpath='{.data}' 2>/dev/null || true)"
           kubectl -n "${NS}" create configmap aivo-app-links-env "${args[@]}" \

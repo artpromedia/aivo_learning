@@ -120,6 +120,32 @@ export function formatCents(cents: number): string {
   return `${sign}$${(Math.abs(cents) / 100).toFixed(2)}`;
 }
 
+/**
+ * Locale-aware ordinal for paid-learner positions. English keeps the
+ * suffix convention via Intl.PluralRules (1st/2nd/3rd/4th); other locales
+ * use their conventional short form. Falls back to the bare number.
+ */
+export function ordinalFor(locale: string, n: number): string {
+  const lang = locale.toLowerCase().split(/[-_]/)[0];
+  switch (lang) {
+    case "en":
+      return ordinal(n);
+    case "es":
+    case "pt":
+      return `${n}.\u00BA`;
+    case "fr":
+      return n === 1 ? `${n}er` : `${n}e`;
+    case "de":
+      return `${n}.`;
+    case "zh":
+    case "ja":
+    case "ko":
+      return `\u7B2C${n}`;
+    default:
+      return String(n);
+  }
+}
+
 /** 1 → "1st", 2 → "2nd", 3 → "3rd", 4 → "4th", 11 → "11th", 22 → "22nd". */
 export function ordinal(n: number): string {
   const mod100 = n % 100;

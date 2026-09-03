@@ -147,9 +147,10 @@ export function getPriceIdForPlan(plan: PlanId): string {
 }
 
 /**
- * Length of the card-required free trial offered on consumer plans,
- * sourced from the canonical plan catalog (Pro and Premium both carry
- * trialDays: 30). Never hardcode a trial length elsewhere.
+ * Length of the free trial offered on consumer plans, sourced from the
+ * canonical plan catalog (Pro and Premium share one trialDays value; whether
+ * a card is collected up front is `requiresPaymentMethodForTrial`, read at
+ * checkout-session creation). Never hardcode a trial length elsewhere.
  */
 export const CONSUMER_TRIAL_PERIOD_DAYS = PLAN_CATALOG.pro.trialDays;
 /** @deprecated alias retained for compatibility. */

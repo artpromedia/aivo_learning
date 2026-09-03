@@ -19,6 +19,7 @@ import {
   tutorSessionEvidence,
   tutorMemories,
   tutorAgentOutcomes,
+  tutorLearningPlans,
 } from "@aivo/db";
 import { createLogger } from "@aivo/observability";
 import { internalServiceHeaders } from "@aivo/security";
@@ -38,6 +39,8 @@ import { executeWriteTool, type WriteToolDeps } from "../agent/write-tools.js";
 import { executeRememberTool, type MemoryDeps } from "../agent/memory.js";
 import { getTutorDefinition } from "../modes/registry.js";
 import { getTutorAgentProfile } from "../agent/profiles.js";
+import { getPedagogyPack } from "../agent/pedagogy/registry.js";
+import { renderPedagogyContext } from "../agent/pedagogy-context.js";
 import { resolveTutorAgentGate } from "../agent/tutor-controls.js";
 import {
   admitByLifecycle,
@@ -765,10 +768,47 @@ export function registerAgentSessionRoutes(
     const authedLearner = await loadAuthorizedLearner(db, request, reply, learnerId);
     if (!authedLearner) return;
 
+    // 14-Tutor program: bind the tutor's versioned pedagogy pack and the
+    // session's active learning plan (when one exists) into the turn
+    // context. Best-effort — a missing pack/plan never blocks the turn,
+    // and richer context never widens the guard chain.
+    const contextBlocks: string[] = [];
+    try {
+      const [sessionRow] = await db
+        .select()
+        .from(tutorSessions)
+        .where(eq(tutorSessions.id, sessionId));
+      const state = (sessionRow?.agentState ?? null) as AgentSessionState | null;
+      const pack = state ? getPedagogyPack(state.tutorKey) : undefined;
+      if (pack) {
+        const [planRow] = await db
+          .select()
+          .from(tutorLearningPlans)
+          .where(eq(tutorLearningPlans.sessionId, sessionId))
+          .orderBy(desc(tutorLearningPlans.planVersion))
+          .limit(1);
+        const plan = (planRow?.document ?? null) as {
+          misconceptionHypotheses: never[];
+          representationLadder: never[];
+          objective: never;
+        } | null;
+        const gradeBand =
+          typeof (sessionRow?.brainContext as Record<string, unknown> | null)?.grade_band ===
+          "string"
+            ? ((sessionRow!.brainContext as Record<string, unknown>).grade_band as string)
+            : undefined;
+        const block = renderPedagogyContext({ pack, gradeBand, plan });
+        if (block) contextBlocks.push(block);
+      }
+    } catch {
+      // context enrichment is never load-bearing
+    }
+
     const result = await orchestrator.runTurn({
       sessionId,
       learnerId,
       observation,
+      contextBlocks,
       getDefinition: getTutorDefinition,
       // Envelope bindings: which profile/policy/prompt versions decided
       // this turn, persisted on every decision trace.

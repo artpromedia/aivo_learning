@@ -263,4 +263,254 @@ export const SEL_PRODUCTION_ITEMS: readonly Item[] = [
       correctAnswer: "'Please give it back — that's mine.'",
     }),
   },
+
+  // K-2 depth expansion (coverage Sprint: bands K, 1, 2 to >= 3 items)
+  {
+    id: "sel.k.sm.1.wait-turn",
+    skillId: "casel.sel.K.self-management.1",
+    variants: v("sel.k.sm.1.wait-turn", {
+      stem: "You want a turn on the swing, but a friend is using it. What can you do while you wait?",
+      choices: ["Count or sing a song while you wait", "Grab the swing", "Yell until they get off"],
+      correctAnswer: "Count or sing a song while you wait",
+    }),
+  },
+  {
+    id: "sel.1.sa.1.body-clues",
+    skillId: "casel.sel.1.self-awareness.1",
+    variants: v("sel.1.sa.1.body-clues", {
+      stem: "It is the first day of school. Your tummy feels fluttery and you keep looking at the door. What are you probably feeling?",
+      choices: ["Nervous", "Sleepy", "Bored"],
+      correctAnswer: "Nervous",
+    }),
+  },
+  {
+    id: "sel.2.sm.1.lose-game",
+    skillId: "casel.sel.2.self-management.1",
+    variants: v("sel.2.sm.1.lose-game", {
+      stem: "You lose a game at recess and feel mad. What is a good first step?",
+      choices: [
+        "Take a slow breath before you speak",
+        "Throw the ball far away",
+        "Say the game was unfair and stomp off",
+      ],
+      correctAnswer: "Take a slow breath before you speak",
+    }),
+  },
+
+  // 3-8 depth expansion (bands 4, 6, 7 to >= 3 items)
+  {
+    id: "sel.4.sm.1.goal-steps",
+    skillId: "casel.sel.4.self-management.1",
+    variants: v("sel.4.sm.1.goal-steps", {
+      stem: "You want to learn all your multiplication facts by the end of the month. Which plan will help you most?",
+      choices: [
+        "Practice a few facts each day and check your progress",
+        "Wait until the last night and study everything at once",
+        "Decide the goal is impossible and stop trying",
+        "Ask a friend to answer for you during the quiz",
+      ],
+      correctAnswer: "Practice a few facts each day and check your progress",
+    }),
+  },
+  {
+    id: "sel.6.rs.1.join-club",
+    skillId: "casel.sel.6.relationship-skills.1",
+    variants: v("sel.6.rs.1.join-club", {
+      stem: "You join a new club where everyone already knows each other. What is a good way to start building friendships?",
+      choices: [
+        "Introduce yourself and ask someone about the activity",
+        "Wait silently for everyone to come to you",
+        "Act like the club is boring so you seem cool",
+      ],
+      correctAnswer: "Introduce yourself and ask someone about the activity",
+    }),
+  },
+  {
+    id: "sel.7.rd.1.group-shortcut",
+    skillId: "casel.sel.7.responsible-decision.1",
+    variants: v("sel.7.rd.1.group-shortcut", {
+      stem: "Your group wants to copy another group's science project because it would be faster. What is the most responsible response?",
+      choices: [
+        "Suggest your group build its own version, even if it takes longer",
+        "Copy the project but change the title",
+        "Copy it and hope the teacher doesn't notice",
+      ],
+      correctAnswer: "Suggest your group build its own version, even if it takes longer",
+    }),
+  },
+
+  // 9-12 — identity in context, workload management, conflict, adult transitions
+  {
+    id: "sel.9.sa.1.identity-contexts",
+    skillId: "casel.sel.9.self-awareness.1",
+    variants: v("sel.9.sa.1.identity-contexts", {
+      stem: "Jordan notices they act more outgoing with their soccer team and quieter in class discussions. What does this pattern best illustrate?",
+      choices: [
+        "People can express different parts of themselves in different settings",
+        "Jordan must be being fake in one of the settings",
+        "Personality is fixed, so one behavior has to be an act",
+        "Being quiet in class means Jordan dislikes school",
+      ],
+      correctAnswer: "People can express different parts of themselves in different settings",
+    }),
+  },
+  {
+    id: "sel.9.sm.1.workload",
+    skillId: "casel.sel.9.self-management.1",
+    variants: v("sel.9.sm.1.workload", {
+      stem: "You have a history essay, a chemistry lab report, and a club event all due this week. Which strategy shows effective self-management?",
+      choices: [
+        "Map the deadlines, break each task into steps, and start the hardest one first",
+        "Work only on whichever task feels most fun each night",
+        "Stay up all night before each deadline",
+        "Skip the club event without telling anyone",
+      ],
+      correctAnswer: "Map the deadlines, break each task into steps, and start the hardest one first",
+    }),
+  },
+  {
+    id: "sel.9.rs.1.disagreement",
+    skillId: "casel.sel.9.relationship-skills.1",
+    variants: v("sel.9.rs.1.disagreement", {
+      stem: "During a seminar, a classmate strongly disagrees with your interpretation of a novel. Which response keeps the conversation productive?",
+      choices: [
+        "Ask what evidence led them to their view, then share yours",
+        "Repeat your point louder until they stop talking",
+        "Roll your eyes and disengage from the discussion",
+        "Immediately adopt their opinion to avoid tension",
+      ],
+      correctAnswer: "Ask what evidence led them to their view, then share yours",
+    }),
+  },
+  {
+    id: "sel.10.sm.1.setback",
+    skillId: "casel.sel.10.self-management.1",
+    variants: v("sel.10.sm.1.setback", {
+      stem: "You didn't make the varsity team after months of training. Which response reflects healthy coping?",
+      choices: [
+        "Acknowledge the disappointment, then ask the coach what to work on for next season",
+        "Decide effort is pointless and quit the sport",
+        "Blame the players who made the roster",
+        "Tell everyone you never wanted to make the team",
+      ],
+      correctAnswer: "Acknowledge the disappointment, then ask the coach what to work on for next season",
+    }),
+  },
+  {
+    id: "sel.10.rs.1.team-conflict",
+    skillId: "casel.sel.10.relationship-skills.1",
+    variants: v("sel.10.rs.1.team-conflict", {
+      stem: "Two members of your project team disagree about the final design, and the deadline is close. As team lead, what is the most effective move?",
+      choices: [
+        "Have each person explain their reasoning, then decide together using shared criteria",
+        "Pick the idea of the person you like more",
+        "Let the loudest person win to save time",
+        "Cancel the meeting and hope the conflict fades",
+      ],
+      correctAnswer: "Have each person explain their reasoning, then decide together using shared criteria",
+    }),
+  },
+  {
+    id: "sel.10.so.1.quiet-classmate",
+    skillId: "casel.sel.10.social-awareness.1",
+    variants: v("sel.10.so.1.quiet-classmate", {
+      stem: "A new classmate rarely speaks during discussions. Which interpretation shows strong social awareness?",
+      choices: [
+        "There could be many reasons — they may process ideas quietly or still be settling in",
+        "They obviously have nothing to contribute",
+        "They must think they're better than everyone else",
+        "They are only quiet to annoy the teacher",
+      ],
+      correctAnswer: "There could be many reasons — they may process ideas quietly or still be settling in",
+    }),
+  },
+  {
+    id: "sel.11.so.1.media-framing",
+    skillId: "casel.sel.11.social-awareness.1",
+    variants: v("sel.11.so.1.media-framing", {
+      stem: "Two news outlets cover the same school-funding debate with very different framing. What is the most socially aware way to build your own view?",
+      choices: [
+        "Read both accounts, identify each outlet's perspective, and look for the underlying facts",
+        "Trust whichever headline you happened to see first",
+        "Assume both outlets are lying and ignore the issue",
+        "Share whichever version your friends prefer",
+      ],
+      correctAnswer:
+        "Read both accounts, identify each outlet's perspective, and look for the underlying facts",
+    }),
+  },
+  {
+    id: "sel.11.rd.1.commitments",
+    skillId: "casel.sel.11.responsible-decision.1",
+    variants: v("sel.11.rd.1.commitments", {
+      stem: "You committed to tutoring a younger student, but you're offered extra shifts at your job on the same afternoons. What is the most responsible way to handle it?",
+      choices: [
+        "Weigh both commitments and talk with the tutoring coordinator before accepting the shifts",
+        "Take the shifts and quietly stop showing up to tutoring",
+        "Accept both and hope the times never clash",
+        "Ask a friend to secretly cover the tutoring sessions",
+      ],
+      correctAnswer:
+        "Weigh both commitments and talk with the tutoring coordinator before accepting the shifts",
+    }),
+  },
+  {
+    id: "sel.11.sm.1.application-timeline",
+    skillId: "casel.sel.11.self-management.1",
+    variants: v("sel.11.sm.1.application-timeline", {
+      stem: "You want a strong start on college and scholarship applications due next fall. Which approach best demonstrates long-term self-management?",
+      choices: [
+        "Build a timeline with milestones for essays, recommendations, and deadlines",
+        "Wait until senior year starts — future-you can handle it",
+        "Plan to finish everything in one all-nighter for efficiency",
+        "Work on applications only when you feel inspired",
+      ],
+      correctAnswer: "Build a timeline with milestones for essays, recommendations, and deadlines",
+    }),
+  },
+  {
+    id: "sel.12.rd.1.pathways",
+    skillId: "casel.sel.12.responsible-decision.1",
+    variants: v("sel.12.rd.1.pathways", {
+      stem: "You're deciding among a four-year university, community college, and a paid apprenticeship. Which decision process is most sound?",
+      choices: [
+        "Compare costs, career paths, and your own goals, and talk with people in each pathway",
+        "Pick whatever most of your friends choose",
+        "Choose based on which campus looks best online",
+        "Put off the decision until the options expire",
+      ],
+      correctAnswer:
+        "Compare costs, career paths, and your own goals, and talk with people in each pathway",
+    }),
+  },
+  {
+    id: "sel.12.rs.1.feedback-at-work",
+    skillId: "casel.sel.12.relationship-skills.1",
+    variants: v("sel.12.rs.1.feedback-at-work", {
+      stem: "Your manager at your part-time job criticizes your work in front of a customer, and you feel embarrassed. What is the most professional way to address it?",
+      choices: [
+        "Ask to speak privately, explain how it landed, and request feedback one-on-one next time",
+        "Defend yourself loudly in front of the customer",
+        "Quit at the end of the shift without notice",
+        "Post about the manager on social media",
+      ],
+      correctAnswer:
+        "Ask to speak privately, explain how it landed, and request feedback one-on-one next time",
+    }),
+  },
+  {
+    id: "sel.12.sa.1.interview-strengths",
+    skillId: "casel.sel.12.self-awareness.1",
+    variants: v("sel.12.sa.1.interview-strengths", {
+      stem: "In a job interview you're asked to describe a genuine strength and a genuine growth area. Which answer shows accurate self-awareness?",
+      choices: [
+        "'I'm reliable with deadlines, and I'm working on asking for help earlier when I'm stuck.'",
+        "'Honestly, I don't have any weaknesses.'",
+        "'I'm bad at everything, but I show up.'",
+        "'My only weakness is caring too much about work.'",
+      ],
+      correctAnswer:
+        "'I'm reliable with deadlines, and I'm working on asking for help earlier when I'm stuck.'",
+    }),
+  },
 ];

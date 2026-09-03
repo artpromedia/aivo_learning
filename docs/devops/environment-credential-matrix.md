@@ -192,6 +192,16 @@ platform-admin isolation set: `CF_ACCESS_AUD`, `CF_ACCESS_TEAM_DOMAIN`,
 `CF_ACCESS_ENFORCE`, `PLATFORM_SESSION_KEY`, `PLATFORM_ADMIN_ALLOWED_HOSTS`,
 `PLATFORM_SESSION_AUDIENCE`/`ISSUER`, `SENTRY_DSN`/`SENTRY_ENVIRONMENT`.
 
+**Runtime, public, server-read (NOT baked, NOT secret) — ConfigMap
+`aivo-app-links-env`, materialized by `reusable-deploy.yml` from GitHub
+Variables:** `NEXT_PUBLIC_APPLE_TEAM_ID`, `ANDROID_SIGNING_FINGERPRINTS`
+(app-links routes) and `AIVO_APP_STORE_URL` / `AIVO_PLAY_STORE_URL` (row
+CORE-007 — the App Store / Google Play actions on the homepage, marketing
+footer, mobile nav and auth pages). The web image is built once with no
+per-environment `NEXT_PUBLIC_*` build args, so values that differ per
+environment must travel this runtime path. Unset store URLs render nothing
+(fail closed); `scripts/smoke/smoke-store-listings.sh` probes configured ones.
+
 > Because public values are baked at build, **env-specific public config differs per
 > image** — set it in the build that produces the per-env artifact (or read at
 > runtime where possible). See `apps/*/.env.example` for the canonical per-app lists.

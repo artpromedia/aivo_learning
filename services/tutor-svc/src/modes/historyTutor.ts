@@ -32,31 +32,32 @@ export const historyTutor: TutorDefinition = defineTutor({
     "c3-social-studies-k2",
     "c3-social-studies-3-8",
     "c3-social-studies-9-12",
+    "social-studies-k12-depth",
   ],
   defaultContentPackRefs: ["social-studies-k-fall-2026"],
   // Honest coverage (remediation Sprint 01): a band is "authored" only when
   // ≥3 real production items back it AND a signed, non-draft skill graph
   // covers it — machine-checked by `pnpm curriculum:coverage`.
-  // This subject's item bank has fewer than 3 items at every band (the
-  // expansion seed recycles 5 prompts across 20 items), so NO band is
-  // production-authored yet. The catalog shows "authoring in progress" and
-  // planSession refuses these bands outside preview mode
-  // (AIVO_ALLOW_SCAFFOLD_CONTENT). See docs/quality/tutor-k12-coverage-gap-plan.md.
+  // K-12 completion (2026-09-01): hand-authored per-band depth items and
+  // the reviewed depth graph clear that bar at every K-12 band — verified
+  // by the gate before this matrix was flipped. PRE_K stays scaffold on
+  // the 0.1.0-draft foundations graph. Provenance + operator-ratification
+  // posture: docs/quality/tutor-k12-completion-program.md.
   coverageMatrix: {
     PRE_K: "scaffold",
-    K: "scaffold",
-    "1": "scaffold",
-    "2": "scaffold",
-    "3": "scaffold",
-    "4": "scaffold",
-    "5": "scaffold",
-    "6": "scaffold",
-    "7": "scaffold",
-    "8": "scaffold",
-    "9": "scaffold",
-    "10": "scaffold",
-    "11": "scaffold",
-    "12": "scaffold",
+    K: "authored",
+    "1": "authored",
+    "2": "authored",
+    "3": "authored",
+    "4": "authored",
+    "5": "authored",
+    "6": "authored",
+    "7": "authored",
+    "8": "authored",
+    "9": "authored",
+    "10": "authored",
+    "11": "authored",
+    "12": "authored",
   },
   // Wave E (S8): agent loop instruments + per-level action policy.
   toolset: ["get_learner_snapshot", "get_skill_position", "get_curriculum_context", "inspect_historical_source", "file_evidence", "propose_recommendation"],

@@ -95,6 +95,29 @@ export interface Skill {
   prerequisites: string[];
 }
 
+/**
+ * Review/sign-off state of a graph artifact (14-Tutor coverage program).
+ * A graph is production-consumable only when it is BOTH non-draft by
+ * version AND carries a recorded attestation (see `attestations.ts`).
+ * Optional for backward compatibility: an absent status reads as the
+ * legacy informal state (draft-ness encoded only in version/title).
+ */
+export type SkillGraphStatus = "draft" | "reviewed" | "signed";
+
+/**
+ * A recorded review attestation for a graph artifact. `reviewedBy` is a
+ * stable reviewer identity; session-conducted reviews record the program
+ * identity and note that operator ratification is pending — the same
+ * delegation posture the training-dataset approvals use.
+ */
+export interface SkillGraphAttestation {
+  reviewedBy: string;
+  /** RFC3339 timestamp of the review. */
+  reviewedAt: string;
+  /** What the review actually verified (codes checked, scope, caveats). */
+  note: string;
+}
+
 /** A complete skill graph for a (subject, gradeBand) slice. */
 export interface SkillGraph {
   /** Stable id, e.g. "ccss-math-k". */
@@ -109,6 +132,8 @@ export interface SkillGraph {
   subject: Subject;
   gradeBand: GradeBand;
   skills: Skill[];
+  /** Review/sign-off state; absent = legacy informal state. */
+  status?: SkillGraphStatus;
 }
 
 /** Issues surfaced by `validateGraph()`. */

@@ -55,7 +55,7 @@ export function DistrictSigninForm() {
     <>
       <div className="mb-5 flex flex-col items-center gap-1">
         <img src="/assets/aivo-logo-purple.png" alt="AIVO Learning" className="h-9 w-auto" />
-        <span className="font-body text-[11px] font-extrabold uppercase tracking-[0.32em] text-secondary">
+        <span className="font-body text-[11px] font-extrabold uppercase tracking-[0.32em] text-cyan-700">
           {t("district.badge")}
         </span>
       </div>
@@ -88,7 +88,7 @@ export function DistrictSigninForm() {
 
       <div className="my-4 flex items-center gap-3.5">
         <span className="h-px flex-1 bg-slate-200" />
-        <span className="text-[13px] font-bold text-muted-faint">or</span>
+        <span className="text-[13px] font-bold text-muted">or</span>
         <span className="h-px flex-1 bg-slate-200" />
       </div>
 

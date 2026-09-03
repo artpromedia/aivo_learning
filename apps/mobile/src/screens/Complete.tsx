@@ -89,7 +89,7 @@ export function Complete({ tablet }: { tablet?: boolean }) {
 
   if (tablet) {
     return (
-      <View>
+      <View testID="learner-session-complete">
         <HeadingText style={{ fontSize: 30, marginBottom: 4, color: theme.text }}>{t("title")}</HeadingText>
         <Text style={{ fontSize: 15, color: theme.textMuted, marginBottom: 18 }}>{t("sub")}</Text>
         <View style={s.row}>
@@ -106,7 +106,7 @@ export function Complete({ tablet }: { tablet?: boolean }) {
   }
 
   return (
-    <View style={{ alignItems: "center" }}>
+    <View style={{ alignItems: "center" }} testID="learner-session-complete">
       <Bob source={CLOUD} size={140} />
       <HeadingText style={{ fontSize: 25, textAlign: "center", marginTop: 6, lineHeight: 30, color: theme.text }}>{t("title")}</HeadingText>
       <Text style={{ fontSize: 14, color: theme.textMuted, marginVertical: 8, textAlign: "center" }}>{t("sub")}</Text>

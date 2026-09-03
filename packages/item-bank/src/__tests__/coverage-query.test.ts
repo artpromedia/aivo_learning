@@ -40,10 +40,12 @@ describe("countAuthoredItems", () => {
     expect(countAuthoredItems("math", "K")).toBeGreaterThanOrEqual(3);
   });
 
-  it("returns 0 for a band with no production items", () => {
-    // No subject ships grade 9-12 math items today — the gate must see 0
-    // here, which is exactly why nova's 9-12 bands are 'scaffold'.
-    expect(countAuthoredItems("math", "12")).toBe(0);
+  it("counts the K-12 completion bands that used to be empty", () => {
+    // The K-12 completion program authored grade 9-12 math items (3 per
+    // band, seed-math.ts) — the gate that once saw 0 here (the reason
+    // nova's 9-12 bands were 'scaffold') must now count them.
+    expect(countAuthoredItems("math", "12")).toBeGreaterThanOrEqual(3);
+    expect(countAuthoredItems("math", "9")).toBeGreaterThanOrEqual(3);
   });
 
   it("only counts items with at least one active variant", () => {

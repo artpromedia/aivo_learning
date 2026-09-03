@@ -49,6 +49,17 @@ jobs:
     # compiling in 163s). Raise the ceiling to fit the added surface; every
     # sharded step still runs and asserts — nothing here is skipped or weakened.
     timeout-minutes: 75
+    env:
+      # Store LISTING URLs for the web app under test. Playwright's webServer
+      # inherits this env, so every ui-chromium shard exercises the "both
+      # stores live" state of the App Store / Google Play actions (homepage
+      # band, footer, drawer, auth prompt) and the analytics contract in
+      # e2e/tests/ui/pricing-app-download.ui.spec.ts. Fixture-shaped values
+      # for the local server only — never the production listing, never
+      # navigated to, and never rendered by a deployed environment (staging /
+      # production read their own Variables through reusable-deploy.yml).
+      AIVO_APP_STORE_URL: https://apps.apple.com/us/app/aivo-learning/id6740000001
+      AIVO_PLAY_STORE_URL: https://play.google.com/store/apps/details?id=com.aivo.mobile
     steps:
       - uses: actions/checkout@v4
         with:
@@ -69,6 +80,13 @@ jobs:
       - name: Install E2E deps (standalone package)
         working-directory: e2e
         run: npm install --no-audit --no-fund
+
+      # The specs are transpiled by Playwright at run time, so a type error only
+      # surfaces as a failing (or silently skipped) journey. Typecheck them as a
+      # gate of their own, with the DOM lib the page.evaluate bodies rely on.
+      - name: Typecheck E2E specs
+        working-directory: e2e
+        run: npm run typecheck
 
       # The deterministic fixture manifest (journey-fixture.schema.json) is
       # consumable by Playwright: staging-lane specs read it through

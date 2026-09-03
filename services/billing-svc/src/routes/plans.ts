@@ -210,30 +210,47 @@ function toTutorSubRecords(rows: any[]): TutorSubscriptionRecord[] {
 // source of truth) — never hardcode an amount here. The response stays
 // backward-compatible (id, name, price, interval, priceLabel, features)
 // and adds amountCents + per-learner selection metadata.
-const PLAN_FEATURES: Record<PlanId, string[]> = {
+// The trial line is DERIVED from the catalog's trialDays +
+// requiresPaymentMethodForTrial so the served prose can never disagree with
+// the terms Stripe Checkout is created from (the previous literal advertised a
+// 30-day card-required trial against a 14-day no-card catalog).
+function trialFeature(id: PlanId): string | null {
+  const def = CANONICAL_PLANS[id];
+  if (def.trialDays <= 0) return null;
+  return def.requiresPaymentMethodForTrial
+    ? `${def.trialDays}-day free trial (card required, not charged until the trial ends)`
+    : `${def.trialDays}-day free trial (no card required)`;
+}
+
+const BASE_PLAN_FEATURES: Record<PlanId, string[]> = {
   free: [
     "English Language Arts and Mathematics",
-    "60 pooled instructional minutes per learner per week",
+    `${CANONICAL_PLANS.free.weeklyInstructionMinutes ?? 0} pooled instructional minutes per learner per week`,
     "Same personalization, accessibility, and curriculum as paid plans",
   ],
   pro: [
     "Unlimited English Language Arts and Mathematics",
-    "Two additional subjects you choose per learner",
+    `${CANONICAL_PLANS.pro.selectableSubjectLimit === 2 ? "Two" : String(CANONICAL_PLANS.pro.selectableSubjectLimit)} additional subjects you choose per learner`,
     "Every tutor serving your included subjects",
-    "30-day free trial (card required, not charged until the trial ends)",
   ],
   premium: [
     "Unlimited access to all supported subjects",
-    "All 14 AI tutors, including Speech and SEL",
-    "30-day free trial (card required, not charged until the trial ends)",
+    `All ${CANONICAL_PLANS.premium.includedTutors.length} AI tutors, including Speech and SEL`,
   ],
   enterprise: [
     "Contract-defined school and district access",
-    "All 14 tutors by default; custom tutor/subject packages available",
+    `All ${CANONICAL_PLANS.enterprise.includedTutors.length} tutors by default; custom tutor/subject packages available`,
     "Seat-based or learner-based billing",
     "Schools invite parents and provision children",
   ],
 };
+
+const PLAN_FEATURES: Record<PlanId, string[]> = Object.fromEntries(
+  ALL_PLAN_IDS.map((id) => {
+    const trial = trialFeature(id);
+    return [id, trial ? [...BASE_PLAN_FEATURES[id], trial] : BASE_PLAN_FEATURES[id]];
+  }),
+) as Record<PlanId, string[]>;
 
 const PLAN_CATALOG = ALL_PLAN_IDS.map((id) => {
   const def = CANONICAL_PLANS[id];

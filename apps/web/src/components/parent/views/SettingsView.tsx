@@ -898,7 +898,11 @@ function ManagePlan({ b, tenantId, back, learnerId, goCancel, onPlanChanged }: {
               <div className="font-heading text-base font-bold text-ink">{p.name}</div>
               <div className="mt-1.5 font-heading text-[26px] font-bold text-ink">${p.pricePerMonth}<span className="text-[13px] font-semibold text-muted">{t("perMo")}</span></div>
               {p.trialDays > 0 && !hasLiveSubscription && (
-                <div className="mt-1 text-[11.5px] font-bold text-sky-700">{p.trialDays}-day free trial — card required, not charged until the trial ends</div>
+                <div className="mt-1 text-[11.5px] font-bold text-sky-700">
+                  {p.requiresPaymentMethodForTrial
+                    ? `${p.trialDays}-day free trial — card required, not charged until the trial ends`
+                    : `${p.trialDays}-day free trial — no card required`}
+                </div>
               )}
               <ul className="mb-4 mt-3 flex flex-col gap-1.5">
                 {p.features.map((f) => (

@@ -70,7 +70,7 @@ export function ForgotForm() {
               placeholder={tEmail("placeholder")}
               leftIcon={<Mail className="size-[18px]" aria-hidden />}
             />
-            <p className="mb-5 mt-1.5 text-[13px] text-muted-faint">{t("emailHelp")}</p>
+            <p className="mb-5 mt-1.5 text-[13px] text-muted">{t("emailHelp")}</p>
             {err && (
               <p role="alert" className="mb-3 rounded-input border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13.5px] font-bold text-red-700">{err}</p>
             )}

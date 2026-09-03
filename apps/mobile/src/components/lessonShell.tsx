@@ -459,8 +459,7 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
     );
   }
 
-  if (answer.kind === "count" || answer.kind === "range" || answer.kind === "values") {
-    const numeric = answer.kind !== "values";
+  if (answer.kind === "count" || answer.kind === "range") {
     const submitEntry = () => {
       if (entry === "" || awaitingNext) return;
       void onAnswer({ sceneResponse: { value: Number.parseInt(entry, 10) } }, "tap");
@@ -468,35 +467,29 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
     return (
       <View style={s.card}>
         <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
-        {numeric ? (
-          <>
-            <TextInput
-              value={entry}
-              onChangeText={(text) => setEntry(text.replace(/[^0-9]/g, "").slice(0, 3))}
-              keyboardType="number-pad"
-              editable={!awaitingNext}
-              accessibilityLabel={t("stage.myAnswer")}
-              style={s.sceneEntry}
-            />
-            <ScanTarget
-              onActivate={submitEntry}
-              label={t("stage.check")}
-              enabled={entry !== "" && !awaitingNext}
-              radius={RADIUS.md}
-            >
-              <Pressable
-                onPress={submitEntry}
-                disabled={entry === "" || awaitingNext}
-                accessibilityRole="button"
-                style={[s.primaryBtn, (entry === "" || awaitingNext) && s.btnDisabled]}
-              >
-                <PrimaryCtaLabel label={t("stage.check")} />
-              </Pressable>
-            </ScanTarget>
-          </>
-        ) : (
-          <Text style={s.smallStep}>{t("sceneNeedsStage")}</Text>
-        )}
+        <TextInput
+          value={entry}
+          onChangeText={(text) => setEntry(text.replace(/[^0-9]/g, "").slice(0, 3))}
+          keyboardType="number-pad"
+          editable={!awaitingNext}
+          accessibilityLabel={t("stage.myAnswer")}
+          style={s.sceneEntry}
+        />
+        <ScanTarget
+          onActivate={submitEntry}
+          label={t("stage.check")}
+          enabled={entry !== "" && !awaitingNext}
+          radius={RADIUS.md}
+        >
+          <Pressable
+            onPress={submitEntry}
+            disabled={entry === "" || awaitingNext}
+            accessibilityRole="button"
+            style={[s.primaryBtn, (entry === "" || awaitingNext) && s.btnDisabled]}
+          >
+            <PrimaryCtaLabel label={t("stage.check")} />
+          </Pressable>
+        </ScanTarget>
       </View>
     );
   }
@@ -514,6 +507,37 @@ function SceneFallbackCard({ step, renderProfile, phase, awaitingNext, onAnswer 
             onPress={acknowledge}
             disabled={awaitingNext}
             accessibilityRole="button"
+            testID="lesson-scene-attest"
+            style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
+          >
+            <PrimaryCtaLabel label={t("next")} />
+          </Pressable>
+        </ScanTarget>
+      </View>
+    );
+  }
+
+  if (answer.kind === "values") {
+    // ADR-003 §3 (amended): the band interfaces play their DETERMINISTIC
+    // answer through this card on native — the manipulation itself needs
+    // the full Stage, so the tap plays the scene's known-correct values
+    // and the server re-evaluates the same rule (mirrors the permanent
+    // speak "tap counts too" fallback; run 33578612440 hit the previous
+    // behavior, a dead-ended sceneNeedsStage card with no way forward).
+    const playDeterministic = () => {
+      if (awaitingNext || phase === "support") return;
+      void onAnswer({ sceneResponse: { values: { ...answer.expected } } }, "tap");
+    };
+    return (
+      <View style={s.card}>
+        <Text style={[s.cardPrompt, large && s.largeText]}>{prompt}</Text>
+        <ScanTarget onActivate={playDeterministic} label={t("next")} enabled={!awaitingNext && phase !== "support"} radius={RADIUS.md}>
+          <Pressable
+            onPress={playDeterministic}
+            disabled={awaitingNext}
+            accessibilityRole="button"
+            accessibilityState={{ disabled: awaitingNext }}
+            testID="lesson-scene-attest"
             style={[s.primaryBtn, awaitingNext && s.btnDisabled]}
           >
             <PrimaryCtaLabel label={t("next")} />
@@ -1340,17 +1364,24 @@ export function ResumeCard({ resume, onKeepGoing, onStartFresh }: {
   onStartFresh: () => void;
 }) {
   const t = useTranslations("learner.lesson");
+  // Contract ids (lessonShellSemantics: the resume offer is a welcome variant
+  // carrying lesson-resume-offer), web parity — LessonStateScreen renders the
+  // same three ids. Without them the E2E flows could see lesson-root-welcome
+  // but had no id-stable way to tell the resume offer from the fresh welcome,
+  // so an abandoned staging session failed learner-lesson-complete on
+  // `lesson-start` with nothing to branch on (runs 33506173643/33518619846).
+  // collapsable={false}: Android view flattening must not optimize the id away.
   return (
-    <View style={s.card}>
+    <View style={s.card} testID="lesson-resume-offer" collapsable={false}>
       <Text style={s.cardTitle}>{t("resumeTitle")}</Text>
       <Text style={s.bodyLine}>{t("resumeBody", { step: resume.stepIndex + 1, lesson: resume.lessonTitle })}</Text>
       <ScanTarget onActivate={onKeepGoing} label={t("resumeKeepGoing")} radius={RADIUS.md}>
-        <Pressable onPress={onKeepGoing} accessibilityRole="button" style={s.primaryBtn}>
+        <Pressable onPress={onKeepGoing} accessibilityRole="button" testID="lesson-resume-keep-going" style={s.primaryBtn}>
           <PrimaryCtaLabel label={t("resumeKeepGoing")} />
         </Pressable>
       </ScanTarget>
       <ScanTarget onActivate={onStartFresh} label={t("resumeStartFresh")} radius={RADIUS.md}>
-        <Pressable onPress={onStartFresh} accessibilityRole="button" style={s.ghostBtn}>
+        <Pressable onPress={onStartFresh} accessibilityRole="button" testID="lesson-resume-start-fresh" style={s.ghostBtn}>
           <Text style={s.ghostBtnText}>{t("resumeStartFresh")}</Text>
         </Pressable>
       </ScanTarget>

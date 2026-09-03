@@ -552,6 +552,13 @@ export class AgentOrchestrator {
     observation: LessonObservation;
     /** TutorDefinition resolver — injected so tests can use fixtures. */
     getDefinition(tutorKey: string): TutorDefinition | undefined;
+    /**
+     * 14-Tutor Agentic Completeness: extra versioned context blocks the
+     * route assembles (pedagogy pack slice, active learning-plan state).
+     * Appended AFTER the persona context; the guard chain is unchanged —
+     * richer context never widens what the model may do.
+     */
+    contextBlocks?: readonly string[];
     /** TutorAgentProfile version bindings for the trace envelope. Optional
      *  so legacy tests run unchanged; the route always wires it. */
     getProfileBindings?(tutorKey: string):
@@ -751,6 +758,14 @@ export class AgentOrchestrator {
         if (block) personaContext = `${personaContext}\n\n${block}`;
       } catch {
         // Memory retrieval is enrichment — a miss never blocks the turn.
+      }
+    }
+
+    // 14-Tutor program: route-assembled pedagogy/plan context blocks ride
+    // after the persona block. Bounded upstream; empty blocks are skipped.
+    for (const block of input.contextBlocks ?? []) {
+      if (typeof block === "string" && block.length > 0) {
+        personaContext = `${personaContext}\n\n${block}`;
       }
     }
 

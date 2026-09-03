@@ -49,7 +49,7 @@ export function AuthAside({
         />
       </div>
       <h2 className="font-heading text-3xl font-bold leading-tight text-ink">{heading}</h2>
-      <p className="mt-3.5 max-w-sm text-base leading-relaxed text-muted">{body}</p>
+      <p className="mt-3.5 max-w-sm text-base leading-relaxed text-muted-strong">{body}</p>
       {trust && (
         <div className="mt-5 flex max-w-sm items-center gap-3 rounded-input border border-teal-100 bg-teal-50 px-4 py-3.5">
           <ShieldCheck className="size-6 shrink-0 text-teal-600" aria-hidden />

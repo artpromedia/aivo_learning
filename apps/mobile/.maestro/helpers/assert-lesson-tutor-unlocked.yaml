@@ -1,0 +1,40 @@
+# Cross-platform entitlement verdict for the manifest lesson tutor.
+#
+# Android surfaces CHILD testIDs in the accessibility tree, so the strongest
+# assert rides the semantic marker the card renders on its verb line
+# (tutors-card-<slug>-unlocked; Tutors.tsx / tutorCardEntitlementTestId).
+#
+# iOS flattens the accessible card Pressable into ONE element: child testIDs
+# never surface, by construction — run 33624770001 ios-shard2 failed the
+# marker assert while nova was demonstrably UNLOCKED (card label "Nova, Math";
+# locked cards read "Spark, Science, locked"). The honest iOS contract is the
+# card's own accessibility label: cardLocked (learner.stages.cardLocked)
+# appends ", locked", cardAria does not — it is literally what VoiceOver
+# announces. A locked manifest tutor still fails as a NAMED entitlement
+# verdict on BOTH platforms, never an anonymous scroll timeout.
+#
+# Invoked via runFlow after the card is scrolled into view; reads
+# MAESTRO_LESSON_TUTOR_SLUG from the environment.
+#
+# The config section below is REQUIRED at runtime: maestro check-syntax
+# accepts a headerless subflow, but a runFlow include parses it as
+# "Config Section Required" and kills the calling flow in seconds
+# (run 33647870627 shard 1, both attempts, 3s). Every helper carries it;
+# the iOS lanes rewrite the appId line to the iOS bundle id in CI.
+appId: com.aivo.mobile
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - assertVisible:
+          id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}-unlocked"
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - assertVisible:
+          id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+      - assertNotVisible:
+          id: "tutors-card-${MAESTRO_LESSON_TUTOR_SLUG}"
+          text: ".*locked.*"
