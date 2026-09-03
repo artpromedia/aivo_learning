@@ -20166,7 +20166,8 @@
       "openIep": "IEP 열기",
       "reviewIn": "{n}일 후 검토",
       "subtitle": "학생들을 위한 살아있는 IEP — AIVO가 현재 수준과 목표를 항상 최신 상태로 유지합니다.",
-      "title": "IEP 담당 학생 목록"
+      "title": "IEP 담당 학생 목록",
+      "implementationCta": "실행 받은편지함"
     },
     "exportPdf": "IEP 내보내기 (PDF)",
     "goals": {
@@ -20683,7 +20684,18 @@
           "evidenceGaps": "근거 자료 공백"
         },
         "caseManagerAssigned": "배정됨",
-        "openLink": "열기"
+        "openLink": "열기",
+        "assignCta": "사례 관리자 배정",
+        "caseManagerUnassigned": "사례 관리자 필요",
+        "unassignedHeading": "담당 사례 — 사례 관리자 필요",
+        "unassignedIntro": "계획은 등록되어 있지만 활성 사례 관리자가 없는 학습자입니다. 배정하면 계획별 권한이 생성되고 배정된 사람에게 알림이 갑니다.",
+        "unassignedCount": "미배정 {count, plural, other {학습자 #명}}",
+        "tabsLabel": "작업 공간 섹션",
+        "tabs": {
+          "overview": "개요",
+          "deadlines": "기한",
+          "caseload": "담당 사례"
+        }
       },
       "providerWorkspace": {
         "title": "서비스 제공자 작업 공간",
@@ -20738,6 +20750,45 @@
         "errorBootTitle": "서비스 작업 공간을 불러올 수 없습니다",
         "errorUnreachable": "표준 IEP 시스템에 연결할 수 없습니다.",
         "errorLogGeneric": "이 세션을 기록할 수 없습니다."
+      },
+      "receipt": {
+        "id": "영수증",
+        "authority": "권한 근거: {basis}"
+      },
+      "gate": {
+        "checksHeading": "준비 상태 확인",
+        "checkPassed": "통과",
+        "blockersHeading": "{count, plural, other {#개 항목}}이 활성화를 막고 있습니다",
+        "openSection": "{section} 열기 →",
+        "sections": {
+          "accommodations": "편의 지원",
+          "services": "서비스",
+          "goals": "목표",
+          "other": "해당 섹션"
+        }
+      },
+      "assignCaseManager": {
+        "title": "첫 사례 관리자 배정 · {name}",
+        "titleReassign": "사례 관리자 재배정 · {name}",
+        "intro": "교직원 한 명을 이 학습자 계획의 사례 관리자로 지정합니다. 귀하의 영구 학교 배정이 이를 승인하며, 귀하의 이름과 함께 기록됩니다.",
+        "person": "사례 관리자",
+        "loadingCandidates": "이 학교의 교직원을 불러오는 중…",
+        "noCandidates": "이 학교에서 사용할 수 있는 교직원 계정이 없습니다",
+        "choose": "교직원 선택",
+        "caseloadCount": "담당 사례 {count}건",
+        "effectiveDate": "효력 발생일",
+        "reason": "사유 · 선택 사항",
+        "note": "계획별 case_manager 권한 생성 · 배정된 사람에게 알림 · 감사 영수증 발급. 재배정은 대체할 뿐, 절대 삭제하지 않습니다.",
+        "reassignNote": "재배정은 효력 발생일부터 현재 담당자를 대체합니다 — 그 기록은 절대 삭제되지 않습니다.",
+        "personRequired": "누가 사례 관리자가 될지 선택하세요.",
+        "confirm": "배정 확인",
+        "working": "배정 중…",
+        "cancel": "취소",
+        "failed": "배정이 완료되지 않았습니다. 아무것도 변경되지 않았습니다.",
+        "success": "사례 관리자가 배정되었습니다.",
+        "successCreatedPlan": "사례 관리자가 배정되었습니다 — 이 학습자의 계획 헤드가 생성되었습니다.",
+        "receiptLabel": "기록됨",
+        "done": "완료"
       }
     },
     "livingCanonical": {
@@ -21035,9 +21086,26 @@
         "blockedByGates": "활성화가 차단되었습니다 — 위의 게이트는 시도할 때마다 다시 평가되며 모두 통과해야 합니다.",
         "activateFailed": "활성화 호출이 완료되지 않았습니다.",
         "activating": "활성화하는 중…",
-        "activateCta": "버전 {version} 활성화(발효일이 설정됩니다)",
+        "activateCta": "버전 {version} 활성화",
         "activateCtaNoVersion": "활성화(발효일이 설정됩니다)",
-        "activated": "버전 {version}이(가) 활성 상태입니다 — IEP 서비스에 기록되었습니다."
+        "activated": "버전 {version}이(가) 활성 상태입니다 — IEP 서비스에 기록되었습니다.",
+        "blockedHeading": "아직 활성화할 수 없습니다 — {count, plural, other {#개의 준비 확인}}이 남아 있습니다. 서버가 이를 강제하며, 아래 각 항목을 해결하면 활성화가 가능해집니다.",
+        "reviewCta": "버전 {version} 활성화 검토",
+        "reviewHeading": "버전 {version}을(를) 활성화할까요?",
+        "review": {
+          "version": "버전",
+          "hash": "콘텐츠 해시",
+          "effective": "효력 기간",
+          "delivers": "전달",
+          "deliversUnavailable": "책임 수는 활성화 전까지 확인할 수 없습니다",
+          "deliversCount": "교직원에게 {count, plural, other {#개의 책임}}",
+          "replaces": "대체",
+          "replacesActive": "현재 활성 버전 — 이력으로 전환됩니다",
+          "replacesNone": "없음 — 첫 번째 활성 버전입니다"
+        },
+        "confirmCopy": "버전 {version}({hash8})을(를) {startDate}부터 효력이 발생하도록 활성화합니다. 이 버전이 실제 적용되는 법적 문서가 되며 교직원에게 {count}개의 책임을 전달합니다. 이 작업은 귀하의 이름과 권한 근거와 함께 기록됩니다.",
+        "goBack": "돌아가기",
+        "receiptLabel": "활성화됨 · {count, plural, other {#개의 책임}} 전달"
       },
       "compare": {
         "loading": "버전을 불러오는 중…",
@@ -21417,7 +21485,9 @@
         "fullCaseloadNote": "작성과 문서 가져오기를 할 수 있습니다.",
         "deniedTitle": "이 홈은 교사용입니다",
         "deniedBody": "교사 홈에는 교사 본인의 학급 명단과 IEP 역할이 표시됩니다. 보려면 교사 계정으로 로그인하거나, 본인 역할의 홈을 이용하세요.",
-        "deniedAction": "내 홈으로 가기"
+        "deniedAction": "내 홈으로 가기",
+        "implementationLink": "실행 받은편지함 열기",
+        "implementationNote": "활성 버전의 업무, 수신 확인, 관찰 기록용."
       },
       "provider": {
         "title": "제공자 홈",
@@ -21449,6 +21519,160 @@
         "deniedTitle": "이 홈은 서비스 제공자용입니다",
         "deniedBody": "제공자 홈에는 제공자 본인의 처방 서비스, 세션 기록, 보충 세션 대장이 표시됩니다. 배정된 제공자로 로그인해 보거나, 본인 역할의 홈을 이용하세요.",
         "deniedAction": "내 홈으로 가기"
+      }
+    },
+    "implement": {
+      "inbox": {
+        "title": "실행",
+        "subtitle": "담당 학급에서 활성 계획이 있는 {active, plural, other {학습자 #명}} · 명단에 {roster}명",
+        "loadErrorTitle": "실행 받은편지함을 불러올 수 없습니다",
+        "kpi": {
+          "needsAcknowledgment": "수신 확인 필요",
+          "assignedMeasures": "내가 기록하는 측정",
+          "upcomingMeetings": "예정된 회의",
+          "openBlockers": "미해결 장애 요인"
+        },
+        "queueTitle": "우선 받은편지함",
+        "queueSubtitle": "새로 추가되거나 변경된 업무가 먼저, 그다음 답변된 장애 요인, 그다음 회의 — 모두 활성 법적 버전에서 가져옵니다.",
+        "noRosterTitle": "아직 명단에 학습자가 없습니다",
+        "noRosterBody": "학습자가 담당 학급에 등록되면 활성 IEP 업무가 여기에 표시됩니다.",
+        "noActiveTitle": "담당 학급에 활성 IEP 버전이 없습니다",
+        "noActiveBody": "명단의 학습자 중 현재 활성 IEP 버전이 있는 학습자가 없습니다. 초안은 여기에 표시되지 않습니다.",
+        "allClearTitle": "확인이 필요한 항목이 없습니다",
+        "allClearBody": "모든 책임이 수신 확인되었고, 미해결 장애 요인과 예정된 회의가 없습니다.",
+        "item": {
+          "acknowledge": {
+            "title": "{count, plural, other {새 책임 #개}} · {name}",
+            "detail": "버전 {version} · {date} 전달",
+            "pill": "수신 확인",
+            "cta": "검토 후 수신 확인"
+          },
+          "blocker": {
+            "openTitle": "장애 요인이 미해결 상태입니다 · {name}",
+            "answeredTitle": "장애 요인에 답변이 왔습니다 · {name}",
+            "receipt": "영수증 {id}",
+            "openPill": "사례 관리자 대기 중",
+            "answeredPill": "검토",
+            "cta": "답변 검토"
+          },
+          "meeting": {
+            "title": "IEP 회의 · {name}",
+            "detail": "{type} · {date} · 참석 대상",
+            "pill": "회의"
+          }
+        },
+        "learnersTitle": "내 학습자",
+        "learnersSubtitle": "활성 버전, 효력 발생일, 담당 학급 맥락만 — 초안이나 내부 메모는 없습니다.",
+        "learnerCard": {
+          "version": "버전 {version} · {date}부터 활성",
+          "summary": "담당 학급의 {accommodations, plural, other {편의 지원 #개}} · 내가 기록하는 {measures, plural, other {측정 #개}}",
+          "open": "열기 →"
+        }
+      },
+      "learner": {
+        "revokedTitle": "이 학습자의 계획에 더 이상 접근할 수 없습니다",
+        "revokedBody": "명단 관계가 종료되었거나, 보고 있던 내용이 최신 버전으로 대체되었습니다. 접근 권한이 다시 부여될 때까지 아무것도 표시되지 않습니다.",
+        "backToInbox": "실행 받은편지함으로 돌아가기",
+        "loadErrorTitle": "이 학습자의 실행 보기를 불러올 수 없습니다",
+        "noActiveTitle": "활성 버전 없음",
+        "noActiveBody": "이 학습자에게 현재 활성 IEP 버전이 없습니다. 초안과 심의 내용은 여기에 표시되지 않으며, 팀이 버전을 발효하면 업무가 도착합니다.",
+        "versionLine": "활성 버전 {version} · {date}부터 효력",
+        "caseManager": "사례 관리자: {name}",
+        "accommodationsHeading": "담당 학급의 편의 지원",
+        "noAccommodationsTitle": "담당 학급 맥락에 편의 지원이 없습니다",
+        "noAccommodationsBody": "활성 버전에 귀하의 환경에 대한 편의 지원이 명시되어 있지 않습니다.",
+        "acknowledgedOn": "{date} 수신 확인됨",
+        "awaitingAck": "수신 확인 대기 중",
+        "frequency": "빈도",
+        "settings": "장소",
+        "contexts": "시점",
+        "measuresHeading": "내 측정",
+        "noMeasuresTitle": "내가 기록할 측정이 없습니다",
+        "noMeasuresBody": "사례 관리자가 배정한 측정만 여기에 표시됩니다.",
+        "measureMeta": "{cadence} · 측정 계획 v{version} · 단위: {unit}",
+        "measureNoPlan": "이 목표에 아직 측정 계획이 없습니다",
+        "lastByMe": "최근: {date}에 {value} (본인)",
+        "corrected": "정정됨",
+        "noneByMe": "아직 기록한 관찰이 없습니다",
+        "blockerHeading": "실행할 수 없는 항목이 있나요?",
+        "blockerIntro": "사유, 긴급도, 영향받는 학급, 임시 대응 → 사례 관리자에게 알림이 가고 영수증이 발급됩니다. 서면 계획은 계속 유효합니다.",
+        "blockerNoDuties": "이 버전에서 보고할 수 있는 책임이 없습니다.",
+        "blockerState": {
+          "open": "장애 요인 미해결 · 사례 관리자 대기 중",
+          "responded": "사례 관리자가 답변했습니다",
+          "resolved": "장애 요인 해결됨"
+        },
+        "acknowledge": {
+          "heading": "{count, plural, other {책임 #개}}가 수신 확인을 기다리고 있습니다",
+          "headingDone": "책임 수신 확인 완료",
+          "statement": "이는 귀하가 이 책임들을 받고 읽었음을 확인하는 것입니다. 서명, 동의 또는 준수 약속이 아닙니다.",
+          "cta": "수신 확인",
+          "working": "전송 중…",
+          "receiptLabel": "수신됨",
+          "failed": "수신 확인이 완료되지 않았습니다. 아무것도 기록되지 않았습니다."
+        },
+        "observation": {
+          "cta": "관찰 기록",
+          "receiptLabel": "기록됨",
+          "formLabel": "관찰 기록",
+          "date": "날짜",
+          "time": "시간",
+          "setting": "환경",
+          "settings": {
+            "classroom": "교실",
+            "small_group": "소그룹",
+            "testing": "시험",
+            "other": "기타"
+          },
+          "value": "값 — {unit}",
+          "notes": "메모 · 선택 사항",
+          "invalidValue": "값에 숫자를 입력하세요.",
+          "notSent": "서비스가 확인하지 않았습니다",
+          "draftOnDevice": "이 기기에 초안으로 저장됨 — 아직 전송되지 않았습니다({reason}). 준비되면 다시 시도하세요. 아무것도 손실되지 않습니다.",
+          "save": "관찰 저장",
+          "sending": "전송 중…",
+          "retry": "다시 시도",
+          "cancel": "취소",
+          "correctionsNote": "잘못 입력했나요? 정정 내용은 기록에 추가됩니다 — 아무것도 지워지지 않습니다."
+        },
+        "blocker": {
+          "trigger": "이것은 실행할 수 없습니다",
+          "formLabel": "실행 장애 요인 보고",
+          "which": "해당 책임",
+          "reasonCode": "사유",
+          "reasons": {
+            "scheduling": "일정",
+            "staffing": "인력",
+            "materials": "자료",
+            "training": "교육 훈련",
+            "conflict": "다른 필요와의 충돌",
+            "safety": "안전",
+            "other": "기타"
+          },
+          "urgency": "긴급도",
+          "urgencies": {
+            "today": "오늘",
+            "this_week": "이번 주",
+            "next_review": "다음 검토 전까지"
+          },
+          "context": "영향받는 학급 또는 환경",
+          "contexts": {
+            "classroom": "교실",
+            "testing": "시험",
+            "transition": "전환",
+            "related_service": "관련 서비스",
+            "other": "기타"
+          },
+          "reason": "무엇이 방해가 되나요",
+          "reasonRequired": "사례 관리자가 조치할 수 있도록 무엇이 방해가 되는지 적어 주세요.",
+          "mitigation": "임시 대응 · 선택 사항",
+          "submit": "사례 관리자에게 알리기",
+          "sending": "전송 중…",
+          "cancel": "취소",
+          "failed": "보고가 완료되지 않았습니다. 아무것도 기록되지 않았습니다.",
+          "confirmationNamed": "사례 관리자 {name}에게 알렸습니다. 가능한 범위에서 현재 서면 계획을 계속 적용하세요 — 이 보고로 계획이 중단되지 않습니다.",
+          "receiptLabel": "보고됨"
+        }
       }
     }
   },

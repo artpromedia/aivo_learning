@@ -20166,7 +20166,8 @@
       "openIep": "Abrir IEP",
       "reviewIn": "Revisar em {n}d",
       "subtitle": "IEPs vivos para seus alunos — a AIVO mantém os níveis atuais e as metas atualizados.",
-      "title": "Lista de casos de IEP"
+      "title": "Lista de casos de IEP",
+      "implementationCta": "Caixa de implementação"
     },
     "exportPdf": "Exportar IEP (PDF)",
     "goals": {
@@ -20683,7 +20684,18 @@
           "evidenceGaps": "Lacunas de evidência"
         },
         "caseManagerAssigned": "Atribuído",
-        "openLink": "Abrir"
+        "openLink": "Abrir",
+        "assignCta": "Atribuir gestor de casos",
+        "caseManagerUnassigned": "Precisa de um gestor de casos",
+        "unassignedHeading": "Carga de casos — precisa de um gestor de casos",
+        "unassignedIntro": "Alunos com plano registrado e sem gestor de casos ativo. Atribuir um cria a capacidade específica do plano e notifica a pessoa atribuída.",
+        "unassignedCount": "{count, plural, one {# aluno sem atribuição} other {# alunos sem atribuição}}",
+        "tabsLabel": "Seções do espaço de trabalho",
+        "tabs": {
+          "overview": "Visão geral",
+          "deadlines": "Prazos",
+          "caseload": "Carga de casos"
+        }
       },
       "providerWorkspace": {
         "title": "Espaço de trabalho do prestador",
@@ -20738,6 +20750,45 @@
         "errorBootTitle": "Não foi possível carregar seu espaço de trabalho de serviços",
         "errorUnreachable": "Não foi possível acessar o sistema canônico de IEP.",
         "errorLogGeneric": "Não foi possível registrar esta sessão."
+      },
+      "receipt": {
+        "id": "Recibo",
+        "authority": "base de autoridade: {basis}"
+      },
+      "gate": {
+        "checksHeading": "Verificações de prontidão",
+        "checkPassed": "Aprovada",
+        "blockersHeading": "{count, plural, one {# item bloqueia} other {# itens bloqueiam}} a ativação",
+        "openSection": "Abrir {section} →",
+        "sections": {
+          "accommodations": "adaptações",
+          "services": "serviços",
+          "goals": "metas",
+          "other": "a seção responsável"
+        }
+      },
+      "assignCaseManager": {
+        "title": "Atribuir o primeiro gestor de casos · {name}",
+        "titleReassign": "Reatribuir gestor de casos · {name}",
+        "intro": "Nomeia um membro da equipe como gestor de casos do plano deste aluno. Sua atribuição permanente à escola autoriza isso, e a ação é registrada com o seu nome.",
+        "person": "Gestor de casos",
+        "loadingCandidates": "Carregando a equipe desta escola…",
+        "noCandidates": "Nenhuma identidade de equipe disponível nesta escola",
+        "choose": "Escolha um membro da equipe",
+        "caseloadCount": "carga de casos {count}",
+        "effectiveDate": "Data de vigência",
+        "reason": "Motivo · opcional",
+        "note": "Cria uma capacidade case_manager específica do plano · notifica a pessoa atribuída · emite um recibo de auditoria. A reatribuição substitui, nunca apaga.",
+        "reassignNote": "A reatribuição substitui o titular atual a partir da data de vigência — nunca apaga o registro dele.",
+        "personRequired": "Escolha quem será o gestor de casos.",
+        "confirm": "Confirmar atribuição",
+        "working": "Atribuindo…",
+        "cancel": "Cancelar",
+        "failed": "A atribuição não foi concluída. Nada foi alterado.",
+        "success": "Gestor de casos atribuído.",
+        "successCreatedPlan": "Gestor de casos atribuído — um cabeçalho de plano foi aberto para este aluno.",
+        "receiptLabel": "Registrado",
+        "done": "Concluído"
       }
     },
     "livingCanonical": {
@@ -21035,9 +21086,26 @@
         "blockedByGates": "A ativação foi bloqueada — as condições acima são reavaliadas a cada tentativa e todas devem ser atendidas.",
         "activateFailed": "A chamada de ativação não foi concluída.",
         "activating": "Ativando…",
-        "activateCta": "Ativar a versão {version} (define a data de vigência)",
+        "activateCta": "Ativar a versão {version}",
         "activateCtaNoVersion": "Ativar (define a data de vigência)",
-        "activated": "A versão {version} está ativa — registrada pelo serviço de IEP."
+        "activated": "A versão {version} está ativa — registrada pelo serviço de IEP.",
+        "blockedHeading": "A ativação ainda não está disponível — {count, plural, one {# verificação de prontidão está pendente} other {# verificações de prontidão estão pendentes}}. O servidor as exige; resolver cada item abaixo libera a ativação.",
+        "reviewCta": "Revisar a ativação da versão {version}",
+        "reviewHeading": "Ativar a versão {version}?",
+        "review": {
+          "version": "Versão",
+          "hash": "Hash do conteúdo",
+          "effective": "Vigência",
+          "delivers": "Entrega",
+          "deliversUnavailable": "Contagem de responsabilidades indisponível até a ativação",
+          "deliversCount": "{count, plural, one {# responsabilidade} other {# responsabilidades}} à equipe",
+          "replaces": "Substitui",
+          "replacesActive": "A versão ativa atual — ela passa ao histórico",
+          "replacesNone": "Nada — esta é a primeira versão ativa"
+        },
+        "confirmCopy": "Você está ativando a versão {version} ({hash8}), em vigor a partir de {startDate}. Ela se torna o documento legal vigente e entrega {count} responsabilidades à equipe. Esta ação é registrada com o seu nome e a sua base de autoridade.",
+        "goBack": "Voltar",
+        "receiptLabel": "Ativada · {count, plural, one {# responsabilidade entregue} other {# responsabilidades entregues}}"
       },
       "compare": {
         "loading": "Carregando versões…",
@@ -21417,7 +21485,9 @@
         "fullCaseloadNote": "para elaboração e importação de documentos.",
         "deniedTitle": "Este início é para professores",
         "deniedBody": "O início do professor mostra a própria turma e os papéis de IEP de um professor. Entre com uma conta de professor para vê-lo, ou use o início do seu próprio papel.",
-        "deniedAction": "Ir para o seu início"
+        "deniedAction": "Ir para o seu início",
+        "implementationLink": "Abrir sua caixa de implementação",
+        "implementationNote": "para tarefas da versão ativa, confirmações e observações."
       },
       "provider": {
         "title": "Início do prestador",
@@ -21449,6 +21519,160 @@
         "deniedTitle": "Este início é para prestadores de serviços",
         "deniedBody": "O início do prestador mostra os serviços prescritos, o registro de sessões e as reposições do próprio prestador. Entre como o prestador designado para vê-lo, ou use o início do seu próprio papel.",
         "deniedAction": "Ir para o seu início"
+      }
+    },
+    "implement": {
+      "inbox": {
+        "title": "Implementação",
+        "subtitle": "{active, plural, one {# aluno} other {# alunos}} com plano ativo nas suas turmas · {roster} na sua lista",
+        "loadErrorTitle": "Não foi possível carregar sua caixa de implementação",
+        "kpi": {
+          "needsAcknowledgment": "Aguarda confirmação de recebimento",
+          "assignedMeasures": "Medidas que você registra",
+          "upcomingMeetings": "Próximas reuniões",
+          "openBlockers": "Impedimentos abertos"
+        },
+        "queueTitle": "Caixa prioritária",
+        "queueSubtitle": "Primeiro as tarefas novas e alteradas, depois os impedimentos respondidos e então as reuniões — tudo vem da versão legal ativa.",
+        "noRosterTitle": "Ainda não há alunos na sua lista",
+        "noRosterBody": "Quando houver alunos matriculados nas suas turmas, as tarefas ativas do IEP deles aparecerão aqui.",
+        "noActiveTitle": "Nenhuma versão de IEP ativa nas suas turmas",
+        "noActiveBody": "Nenhum aluno da sua lista tem uma versão de IEP ativa no momento. Rascunhos nunca aparecem aqui.",
+        "allClearTitle": "Nada precisa da sua atenção",
+        "allClearBody": "Todas as responsabilidades foram confirmadas, não há impedimentos abertos e não há reuniões próximas.",
+        "item": {
+          "acknowledge": {
+            "title": "{count, plural, one {# nova responsabilidade} other {# novas responsabilidades}} · {name}",
+            "detail": "Versão {version} · entregue em {date}",
+            "pill": "Confirmar",
+            "cta": "Revisar e confirmar"
+          },
+          "blocker": {
+            "openTitle": "Seu impedimento está aberto · {name}",
+            "answeredTitle": "Seu impedimento foi respondido · {name}",
+            "receipt": "Recibo {id}",
+            "openPill": "Aguardando o gestor de casos",
+            "answeredPill": "Revisar",
+            "cta": "Ver a resposta"
+          },
+          "meeting": {
+            "title": "Reunião de IEP · {name}",
+            "detail": "{type} · {date} · você participa",
+            "pill": "Reunião"
+          }
+        },
+        "learnersTitle": "Seus alunos",
+        "learnersSubtitle": "Versão ativa, data de vigência e apenas o contexto da sua turma — sem rascunhos, sem notas internas.",
+        "learnerCard": {
+          "version": "Versão {version} · ativa desde {date}",
+          "summary": "{accommodations, plural, one {# adaptação} other {# adaptações}} na sua turma · {measures, plural, one {# medida} other {# medidas}} que você registra",
+          "open": "Abrir →"
+        }
+      },
+      "learner": {
+        "revokedTitle": "Você não tem mais acesso ao plano deste aluno",
+        "revokedBody": "Seu vínculo de lista terminou, ou uma versão mais recente substituiu o que você estava vendo. Nada é exibido até que o acesso seja concedido novamente.",
+        "backToInbox": "Voltar à sua caixa de implementação",
+        "loadErrorTitle": "Não foi possível carregar a visão de implementação deste aluno",
+        "noActiveTitle": "Nenhuma versão ativa",
+        "noActiveBody": "Este aluno não tem uma versão de IEP ativa no momento. Rascunhos e deliberações nunca aparecem aqui; as tarefas chegam quando a equipe coloca uma versão em vigor.",
+        "versionLine": "Versão ativa {version} · em vigor desde {date}",
+        "caseManager": "gestor de casos: {name}",
+        "accommodationsHeading": "Adaptações na sua turma",
+        "noAccommodationsTitle": "Nenhuma adaptação no contexto da sua turma",
+        "noAccommodationsBody": "A versão ativa não indica adaptações para o seu ambiente.",
+        "acknowledgedOn": "Confirmada em {date}",
+        "awaitingAck": "Aguardando sua confirmação",
+        "frequency": "Com que frequência",
+        "settings": "Onde",
+        "contexts": "Quando",
+        "measuresHeading": "Suas medidas",
+        "noMeasuresTitle": "Nenhuma medida cabe a você registrar",
+        "noMeasuresBody": "Só aparecem aqui as medidas que o gestor de casos atribuiu a você.",
+        "measureMeta": "{cadence} · plano de medição v{version} · unidade: {unit}",
+        "measureNoPlan": "Esta meta ainda não tem plano de medição",
+        "lastByMe": "Última: {value} em {date} (você)",
+        "corrected": "corrigida",
+        "noneByMe": "Você ainda não registrou observações",
+        "blockerHeading": "Não consegue implementar algo?",
+        "blockerIntro": "Motivo, urgência, turma afetada, mitigação temporária → seu gestor de casos é notificado e um recibo é emitido. O plano escrito continua em vigor.",
+        "blockerNoDuties": "Você não tem responsabilidades nesta versão sobre as quais relatar.",
+        "blockerState": {
+          "open": "Impedimento aberto · aguardando o gestor de casos",
+          "responded": "O gestor de casos respondeu",
+          "resolved": "Impedimento resolvido"
+        },
+        "acknowledge": {
+          "heading": "{count, plural, one {# responsabilidade aguarda} other {# responsabilidades aguardam}} sua confirmação",
+          "headingDone": "Responsabilidades confirmadas",
+          "statement": "Isto confirma que você recebeu e leu estas responsabilidades. Não é uma assinatura, um consentimento nem uma promessa de cumprimento.",
+          "cta": "Confirmar recebimento",
+          "working": "Enviando…",
+          "receiptLabel": "Recebido",
+          "failed": "A confirmação não foi concluída. Nada foi registrado."
+        },
+        "observation": {
+          "cta": "Registrar observação",
+          "receiptLabel": "Registrada",
+          "formLabel": "Registrar observação",
+          "date": "Data",
+          "time": "Hora",
+          "setting": "Ambiente",
+          "settings": {
+            "classroom": "Sala de aula",
+            "small_group": "Grupo pequeno",
+            "testing": "Avaliação",
+            "other": "Outro"
+          },
+          "value": "Valor — {unit}",
+          "notes": "Notas · opcional",
+          "invalidValue": "Informe um número como valor.",
+          "notSent": "o serviço não confirmou",
+          "draftOnDevice": "Salva como rascunho neste dispositivo — ainda não enviada ({reason}). Tente novamente quando estiver pronto; nada se perde.",
+          "save": "Salvar observação",
+          "sending": "Enviando…",
+          "retry": "Tentar novamente",
+          "cancel": "Cancelar",
+          "correctionsNote": "Registro errado? As correções são acrescentadas ao histórico — nada é apagado."
+        },
+        "blocker": {
+          "trigger": "Não consigo implementar isto",
+          "formLabel": "Relatar um impedimento de implementação",
+          "which": "Qual responsabilidade",
+          "reasonCode": "Motivo",
+          "reasons": {
+            "scheduling": "Horário",
+            "staffing": "Equipe",
+            "materials": "Materiais",
+            "training": "Capacitação",
+            "conflict": "Conflito com outra necessidade",
+            "safety": "Segurança",
+            "other": "Outro"
+          },
+          "urgency": "Urgência",
+          "urgencies": {
+            "today": "Hoje",
+            "this_week": "Esta semana",
+            "next_review": "Até a próxima revisão"
+          },
+          "context": "Turma ou ambiente afetado",
+          "contexts": {
+            "classroom": "Sala de aula",
+            "testing": "Avaliação",
+            "transition": "Transição",
+            "related_service": "Serviço relacionado",
+            "other": "Outro"
+          },
+          "reason": "O que está impedindo",
+          "reasonRequired": "Descreva o que está impedindo para que seu gestor de casos possa agir.",
+          "mitigation": "Mitigação temporária · opcional",
+          "submit": "Notificar meu gestor de casos",
+          "sending": "Enviando…",
+          "cancel": "Cancelar",
+          "failed": "O relato não foi concluído. Nada foi registrado.",
+          "confirmationNamed": "Seu gestor de casos {name} foi notificado. Continue usando o plano escrito vigente onde puder — este relato não o suspende.",
+          "receiptLabel": "Relatado"
+        }
       }
     }
   },

@@ -21,6 +21,7 @@ import { registerTeacherAssessmentRoutes } from "./routes/teacher-assessment.js"
 import { registerTherapistAssessmentRoutes } from "./routes/therapist-assessment.js";
 import { registerAssessmentRoutes } from "./routes/assessments.js";
 import { registerIepRoutes } from "./routes/iep.js";
+import { registerLegacyIepWriteGate } from "./lib/iep-cutover.js";
 import { registerIepDocumentRoutes } from "./routes/iep-documents.js";
 import { registerAssessmentGovernanceRoutes } from "./routes/governance.js";
 import { runIepDocumentRetentionOnce } from "./jobs/iep-document-retention.js";
@@ -122,6 +123,12 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   await registerTeacherAssessmentRoutes(app);
   await registerTherapistAssessmentRoutes(app);
   await registerAssessmentRoutes(app);
+  // Design handoff S8 / red-team P0-09: once a tenant has cut over to the
+  // canonical plane, every legacy IEP WRITER below (drafts, goals, services,
+  // team, comments, revisions, signatures, notes, reports, amendments, parent
+  // share links) answers a typed 410 with the canonical route hint. Reads
+  // and evaluation evidence are untouched.
+  registerLegacyIepWriteGate(app);
   await registerIepRoutes(app);
   await registerIepDocumentRoutes(app);
   registerAssessmentGovernanceRoutes(app);

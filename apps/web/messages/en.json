@@ -20145,7 +20145,8 @@
       "reviewIn": "Review in {n}d",
       "goalsCount": "{n} goals",
       "empty": "No students in your caseload yet.",
-      "importIep": "Import existing IEP"
+      "importIep": "Import existing IEP",
+      "implementationCta": "Implementation inbox"
     },
     "toast": {
       "exported": "IEP exported",
@@ -20563,7 +20564,18 @@
           "evidenceGaps": "Evidence gaps"
         },
         "caseManagerAssigned": "Assigned",
-        "openLink": "Open"
+        "openLink": "Open",
+        "assignCta": "Assign case manager",
+        "caseManagerUnassigned": "Needs a case manager",
+        "unassignedHeading": "Caseload — needs a case manager",
+        "unassignedIntro": "Learners with a plan on record and no active case manager. Assigning one creates the plan-specific capability and notifies the assignee.",
+        "unassignedCount": "{count, plural, one {# unassigned learner} other {# unassigned learners}}",
+        "tabsLabel": "Workspace sections",
+        "tabs": {
+          "overview": "Overview",
+          "deadlines": "Deadlines",
+          "caseload": "Caseload"
+        }
       },
       "providerWorkspace": {
         "title": "Provider workspace",
@@ -20618,6 +20630,45 @@
         "errorBootTitle": "Could not load your service workspace",
         "errorUnreachable": "Could not reach the canonical IEP plane.",
         "errorLogGeneric": "Could not log this session."
+      },
+      "receipt": {
+        "id": "Receipt",
+        "authority": "authority: {basis}"
+      },
+      "gate": {
+        "checksHeading": "Readiness checks",
+        "checkPassed": "Passed",
+        "blockersHeading": "{count, plural, one {# item blocks} other {# items block}} activation",
+        "openSection": "Open {section} →",
+        "sections": {
+          "accommodations": "accommodations",
+          "services": "services",
+          "goals": "goals",
+          "other": "the owning section"
+        }
+      },
+      "assignCaseManager": {
+        "title": "Assign first case manager · {name}",
+        "titleReassign": "Reassign case manager · {name}",
+        "intro": "Names a staff member as this learner's case manager for their plan. Your durable school assignment authorizes it, and it is recorded with your name.",
+        "person": "Case manager",
+        "loadingCandidates": "Loading staff at this school…",
+        "noCandidates": "No staff identities available at this school",
+        "choose": "Choose a staff member",
+        "caseloadCount": "caseload {count}",
+        "effectiveDate": "Effective date",
+        "reason": "Reason · optional",
+        "note": "Creates a plan-specific case_manager capability · notifies the assignee · audit receipt issued. Reassignment supersedes, never erases.",
+        "reassignNote": "Reassignment supersedes the current holder from the effective date — it never erases their record.",
+        "personRequired": "Choose who becomes the case manager.",
+        "confirm": "Confirm assignment",
+        "working": "Assigning…",
+        "cancel": "Cancel",
+        "failed": "The assignment did not go through. Nothing was changed.",
+        "success": "Case manager assigned.",
+        "successCreatedPlan": "Case manager assigned — a plan head was opened for this learner.",
+        "receiptLabel": "Recorded",
+        "done": "Done"
       }
     },
     "livingCanonical": {
@@ -20915,9 +20966,26 @@
         "blockedByGates": "Activation was blocked — the gates above are re-evaluated on every attempt and must all pass.",
         "activateFailed": "The activation call did not go through.",
         "activating": "Activating…",
-        "activateCta": "Activate version {version} (sets the effective date)",
+        "activateCta": "Activate version {version}",
         "activateCtaNoVersion": "Activate (sets the effective date)",
-        "activated": "Version {version} is active — recorded by the IEP service."
+        "activated": "Version {version} is active — recorded by the IEP service.",
+        "blockedHeading": "Activation isn't available yet — {count, plural, one {# readiness check is} other {# readiness checks are}} outstanding. The server enforces these; resolving each item below unlocks activation.",
+        "reviewCta": "Review activation of version {version}",
+        "reviewHeading": "Activate version {version}?",
+        "review": {
+          "version": "Version number",
+          "hash": "Content hash",
+          "effective": "Effective",
+          "delivers": "Delivers",
+          "deliversUnavailable": "Responsibility count unavailable until activation",
+          "deliversCount": "{count, plural, one {# responsibility} other {# responsibilities}} to staff",
+          "replaces": "Replaces",
+          "replacesActive": "The current active version — it becomes history",
+          "replacesNone": "Nothing — this is the first active version"
+        },
+        "confirmCopy": "You're activating Version {version} ({hash8}), effective {startDate}. It becomes the working legal document and delivers {count} responsibilities to staff. This action is recorded with your name and authority basis.",
+        "goBack": "Go back",
+        "receiptLabel": "Activated · {count, plural, one {# responsibility} other {# responsibilities}} delivered"
       },
       "compare": {
         "loading": "Loading versions…",
@@ -21297,7 +21365,9 @@
         "fullCaseloadNote": "for authoring and document import.",
         "deniedTitle": "This home is for teachers",
         "deniedBody": "The teacher home shows a teacher's own class roster and IEP roles. Sign in with a teacher account to view it, or use your own role home.",
-        "deniedAction": "Go to your home"
+        "deniedAction": "Go to your home",
+        "implementationLink": "Open your implementation inbox",
+        "implementationNote": "for active-version duties, acknowledgments, and observations."
       },
       "provider": {
         "title": "Provider home",
@@ -21329,6 +21399,160 @@
         "deniedTitle": "This home is for service providers",
         "deniedBody": "The provider home shows a provider's own prescribed services, session log, and make-up ledger. Sign in as the assigned provider to view it, or use your own role home.",
         "deniedAction": "Go to your home"
+      }
+    },
+    "implement": {
+      "inbox": {
+        "title": "Implementation",
+        "subtitle": "{active, plural, one {# learner} other {# learners}} with an active plan in your classes · {roster} on your roster",
+        "loadErrorTitle": "Could not load your implementation inbox",
+        "kpi": {
+          "needsAcknowledgment": "Needs acknowledgment",
+          "assignedMeasures": "Measures you record",
+          "upcomingMeetings": "Upcoming meetings",
+          "openBlockers": "Open blockers"
+        },
+        "queueTitle": "Priority inbox",
+        "queueSubtitle": "New and changed duties first, then answered blockers, then meetings — everything here comes from the active legal version.",
+        "noRosterTitle": "No learners on your roster yet",
+        "noRosterBody": "Once learners are enrolled in your classes, their active IEP duties appear here.",
+        "noActiveTitle": "No active IEP versions in your classes",
+        "noActiveBody": "None of the learners on your roster has an active IEP version right now. Drafts never appear here.",
+        "allClearTitle": "Nothing needs your attention",
+        "allClearBody": "Every responsibility is acknowledged, no blockers are open, and no meetings are coming up.",
+        "item": {
+          "acknowledge": {
+            "title": "{count, plural, one {# new responsibility} other {# new responsibilities}} · {name}",
+            "detail": "Version {version} · delivered {date}",
+            "pill": "Acknowledge",
+            "cta": "Review & acknowledge"
+          },
+          "blocker": {
+            "openTitle": "Your blocker is open · {name}",
+            "answeredTitle": "Your blocker was answered · {name}",
+            "receipt": "Receipt {id}",
+            "openPill": "Awaiting case manager",
+            "answeredPill": "Review",
+            "cta": "Review response"
+          },
+          "meeting": {
+            "title": "IEP meeting · {name}",
+            "detail": "{type} · {date} · you participate",
+            "pill": "Meeting"
+          }
+        },
+        "learnersTitle": "Your learners",
+        "learnersSubtitle": "Active version, effective date, and only your class context — no drafts, no internal notes.",
+        "learnerCard": {
+          "version": "Version {version} · active since {date}",
+          "summary": "{accommodations, plural, one {# accommodation} other {# accommodations}} in your class · {measures, plural, one {# measure} other {# measures}} you record",
+          "open": "Open →"
+        }
+      },
+      "learner": {
+        "revokedTitle": "You no longer have access to this learner's plan",
+        "revokedBody": "Your roster relationship ended, or a newer version replaced what you were viewing. Nothing is shown until access is granted again.",
+        "backToInbox": "Back to your implementation inbox",
+        "loadErrorTitle": "Could not load this learner's implementation view",
+        "noActiveTitle": "No active version",
+        "noActiveBody": "This learner has no active IEP version right now. Drafts and deliberation never appear here; duties arrive once the team puts a version into effect.",
+        "versionLine": "Active version {version} · effective {date}",
+        "caseManager": "case manager: {name}",
+        "accommodationsHeading": "Accommodations in your class",
+        "noAccommodationsTitle": "No accommodations in your class context",
+        "noAccommodationsBody": "The active version names no accommodations for your setting.",
+        "acknowledgedOn": "Acknowledged {date}",
+        "awaitingAck": "Awaiting your acknowledgment",
+        "frequency": "How often",
+        "settings": "Where",
+        "contexts": "When",
+        "measuresHeading": "Your measures",
+        "noMeasuresTitle": "No measures are yours to record",
+        "noMeasuresBody": "Only measures the case manager gave you appear here.",
+        "measureMeta": "{cadence} · measurement plan v{version} · unit: {unit}",
+        "measureNoPlan": "No measurement plan on this goal yet",
+        "lastByMe": "Last: {value} on {date} (you)",
+        "corrected": "corrected",
+        "noneByMe": "No observations recorded by you yet",
+        "blockerHeading": "Can't implement something?",
+        "blockerIntro": "Reason, urgency, affected class, temporary mitigation → your case manager is notified and a receipt is issued. The written plan stays in force.",
+        "blockerNoDuties": "You have no responsibilities on this version to report against.",
+        "blockerState": {
+          "open": "Blocker open · awaiting case manager",
+          "responded": "Case manager responded",
+          "resolved": "Blocker resolved"
+        },
+        "acknowledge": {
+          "heading": "{count, plural, one {# responsibility awaits} other {# responsibilities await}} your acknowledgment",
+          "headingDone": "Responsibilities acknowledged",
+          "statement": "This confirms you've received and read these responsibilities. It isn't a signature, consent, or a promise of compliance.",
+          "cta": "Acknowledge received",
+          "working": "Sending…",
+          "receiptLabel": "Received",
+          "failed": "The acknowledgment did not go through. Nothing was recorded."
+        },
+        "observation": {
+          "cta": "Record observation",
+          "receiptLabel": "Recorded",
+          "formLabel": "Record observation",
+          "date": "Date",
+          "time": "Time",
+          "setting": "Setting",
+          "settings": {
+            "classroom": "Classroom",
+            "small_group": "Small group",
+            "testing": "Testing",
+            "other": "Other"
+          },
+          "value": "Value — {unit}",
+          "notes": "Notes · optional",
+          "invalidValue": "Enter a number for the value.",
+          "notSent": "the service did not confirm it",
+          "draftOnDevice": "Saved as a draft on this device — not sent yet ({reason}). Retry when you're ready; nothing is lost.",
+          "save": "Save observation",
+          "sending": "Sending…",
+          "retry": "Retry",
+          "cancel": "Cancel",
+          "correctionsNote": "Wrong entry? Corrections are added to the record — nothing is erased."
+        },
+        "blocker": {
+          "trigger": "I can't implement this",
+          "formLabel": "Report an implementation blocker",
+          "which": "Which responsibility",
+          "reasonCode": "Reason",
+          "reasons": {
+            "scheduling": "Scheduling",
+            "staffing": "Staffing",
+            "materials": "Materials",
+            "training": "Training",
+            "conflict": "Conflict with another need",
+            "safety": "Safety",
+            "other": "Other"
+          },
+          "urgency": "Urgency",
+          "urgencies": {
+            "today": "Today",
+            "this_week": "This week",
+            "next_review": "By the next review"
+          },
+          "context": "Affected class or setting",
+          "contexts": {
+            "classroom": "Classroom",
+            "testing": "Testing",
+            "transition": "Transition",
+            "related_service": "Related service",
+            "other": "Other"
+          },
+          "reason": "What's in the way",
+          "reasonRequired": "Say what's in the way so your case manager can act.",
+          "mitigation": "Temporary mitigation · optional",
+          "submit": "Notify my case manager",
+          "sending": "Sending…",
+          "cancel": "Cancel",
+          "failed": "The report did not go through. Nothing was recorded.",
+          "confirmationNamed": "Your case manager {name} has been notified. Keep using the current written plan where you can — this report doesn't pause it.",
+          "receiptLabel": "Reported"
+        }
       }
     }
   },

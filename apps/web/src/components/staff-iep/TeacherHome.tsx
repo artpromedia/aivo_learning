@@ -122,6 +122,16 @@ export function TeacherHome() {
 
       <p className="text-[12.5px] text-muted-strong">
         <Link
+          href="/teacher/implementation"
+          className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        >
+          {t("implementationLink")}
+        </Link>{" "}
+        {t("implementationNote")}
+      </p>
+
+      <p className="text-[12.5px] text-muted-strong">
+        <Link
           href="/teacher/iep"
           className="font-extrabold text-primary underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
         >

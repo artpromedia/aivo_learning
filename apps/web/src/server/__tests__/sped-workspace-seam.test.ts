@@ -15,14 +15,16 @@ import type { SchoolOverview, SchoolTherapistCaseload } from "@/lib/api";
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 
 describe("SPED workspace page surface", () => {
-  it("ships /admin/school/sped page on disk", () => {
-    const page = path.join(REPO_ROOT, "src/app/admin/school/sped/page.tsx");
-    expect(fs.existsSync(page)).toBe(true);
-  });
-
-  it("ships the SchoolSpedWorkspace component", () => {
-    const comp = path.join(REPO_ROOT, "src/components/admin/SchoolSpedWorkspace.tsx");
-    expect(fs.existsSync(comp)).toBe(true);
+  it("ships /admin/school/sped as a 308 redirect handler to the ONE canonical workspace (design handoff S15)", () => {
+    // The legacy page tree is retired: every /admin/school/sped/* URL is a
+    // route handler that 308s to /admin/school/[schoolId]/sped, preserving
+    // the campus, filters and hash. No page.tsx may reappear here.
+    for (const seg of ["", "reviews/", "caseload/", "interventions/"]) {
+      expect(fs.existsSync(path.join(REPO_ROOT, `src/app/admin/school/sped/${seg}route.ts`)), seg).toBe(true);
+      expect(fs.existsSync(path.join(REPO_ROOT, `src/app/admin/school/sped/${seg}page.tsx`)), seg).toBe(false);
+    }
+    const canonical = path.join(REPO_ROOT, "src/app/admin/school/[schoolId]/sped/page.tsx");
+    expect(fs.existsSync(canonical)).toBe(true);
   });
 
   it("registers admin.nav.sped → /admin/school/sped in the admin nav", () => {

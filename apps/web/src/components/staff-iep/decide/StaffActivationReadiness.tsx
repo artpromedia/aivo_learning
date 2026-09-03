@@ -1,26 +1,27 @@
 "use client";
 
 /**
- * W4 §7.4 — Activation readiness, over the REAL canonical activation gate:
+ * Readiness & activation (design handoff 2026-09, Surface E2; W4 §7.4) —
+ * over the REAL canonical activation gate:
  *
  *   - Gate READ: `POST /plans/:id/activate` with `dryRun:true` — iep-svc
  *     evaluates every legal condition (lifecycle transition, latest-version
- *     draft state, content-hash integrity, the federal-baseline compliance
- *     pack, hash-bound signatures) and returns the full check report
- *     without activating anything.
+ *     draft state, content-hash integrity, the compliance pack, hash-bound
+ *     signatures, implementation coverage) and returns the full report plus
+ *     structured `readinessBlockers` without activating anything.
  *   - Activate: the same route without `dryRun` — the ONLY draft → active
- *     path. A blocked attempt returns `canActivate:false` with the report;
- *     it is re-rendered from the wire, never overridden.
+ *     path. The confirm RE-RUNS the server gate; a stale gate fails closed
+ *     with a fresh blocker list, and a retry cannot double-activate.
  *
- * Legal-state safeguards:
- *   - Every gate row renders a server-evaluated check (`ruleId`, severity,
- *     passed, finding verbatim). Nothing is computed client-side.
- *   - The activate button is enabled only when the SERVER's latest report
- *     said `canActivate:true`, and the server re-evaluates on the real call
- *     anyway — there is no client override, and no override exists
- *     server-side either.
- *   - Activation success is asserted only from the activation response's
- *     own plan/version states.
+ * Legal-state safeguards (red-team P0-01 / P0-08):
+ *   - `GateChecklist` renders the server payload verbatim; blockers deep-link
+ *     to the owning section. Nothing is computed client-side.
+ *   - While the server says `canActivate:false`, NO activation control
+ *     renders — the action is absent, not disabled.
+ *   - When every gate passes, the activation REVIEW names the exact version,
+ *     content hash, effective dates, delivery count and replacement
+ *     consequence before the human confirms, with the exact confirmation copy.
+ *   - Success renders the server's receipt (actor, authority, timestamp, id).
  */
 import * as React from "react";
 import { useTranslations } from "next-intl";
@@ -28,16 +29,11 @@ import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
 import { NotEnabledState } from "@/components/iep-canonical/NotEnabledState";
+import { GateChecklist } from "@/components/iep-canonical/GateChecklist";
+import { ReceiptChip } from "@/components/iep-canonical/ReceiptChip";
 import { usePlanVersions } from "./usePlanVersions";
 import { StaffIepPermissionDenied } from "./StaffIepPermissionDenied";
-import { activatePlan, evaluateActivationGate, type ActivationCheckWire, type ActivationReportWire } from "./canonicalWire";
-
-function checkVisual(check: ActivationCheckWire): { dot: string; label: string; text: string; bg: string } {
-  if (check.passed) return { dot: "#10B981", label: "clear", text: "#047857", bg: "#ECFDF5" };
-  if (check.severity === "blocking") return { dot: "#EF4444", label: "blocking", text: "#B91C1C", bg: "#FEF2F2" };
-  if (check.severity === "required") return { dot: "#F59E0B", label: "required", text: "#92400E", bg: "#FFFBEB" };
-  return { dot: "#94A3B8", label: "advisory", text: "#475569", bg: "#F1F5F9" };
-}
+import { activatePlan, evaluateActivationGate, type ActivationReportWire } from "./canonicalWire";
 
 export function StaffActivationReadiness({ learnerId }: { learnerId: string }) {
   const t = useTranslations("staffIep.author.activate");
@@ -49,15 +45,22 @@ export function StaffActivationReadiness({ learnerId }: { learnerId: string }) {
   if (state.status === "no_plan") return <div className="p-6"><EmptyState title={t("noPlan")} body={t("noPlanBody")} /></div>;
   if (state.status === "error") return <div className="p-6"><ErrorState title={t("loadFailed")} body={state.message} /></div>;
 
-  return <ActivationGate planId={state.plan.id} />;
+  return <ActivationGate planId={state.plan.id} learnerId={learnerId} />;
 }
 
-function ActivationGate({ planId }: { planId: string }) {
+function fmtDate(d: string | null | undefined): string {
+  if (!d) return "—";
+  const parsed = new Date(d);
+  return Number.isNaN(parsed.getTime()) ? d : parsed.toLocaleDateString();
+}
+
+function ActivationGate({ planId, learnerId }: { planId: string; learnerId: string }) {
   const t = useTranslations("staffIep.author.activate");
   const [report, setReport] = React.useState<ActivationReportWire | null>(null);
   const [loadState, setLoadState] = React.useState<"loading" | "ready" | "error">("loading");
   const [loadMessage, setLoadMessage] = React.useState<string | null>(null);
   const [busy, setBusy] = React.useState(false);
+  const [reviewing, setReviewing] = React.useState(false);
   const [activateError, setActivateError] = React.useState<string | null>(null);
   const [tick, setTick] = React.useState(0);
 
@@ -87,6 +90,10 @@ function ActivationGate({ planId }: { planId: string }) {
 
   const activated = report.version?.state === "active";
   const versionNumber = report.version?.versionNumber;
+  const blockers = report.readinessBlockers ?? [];
+  const outstanding = report.checks.filter((c) => c.severity === "blocking" && !c.passed).length;
+  const hash8 = report.version?.contentHash?.slice(0, 8) ?? "";
+  const delivers = report.implementation ? report.implementation.liveResponsibilityCount + report.implementation.namedProviderAssignments : null;
 
   const activate = async () => {
     setActivateError(null);
@@ -95,9 +102,10 @@ function ActivationGate({ planId }: { planId: string }) {
     setBusy(false);
     if (result.status === "success" && result.data) {
       // The server's own report is the truth for both outcomes — a blocked
-      // attempt re-renders its checks; a successful one renders the
-      // activated version state from the response.
+      // attempt re-renders its fresh checks/blockers (stale gate fails
+      // closed); a successful one renders the activated state + receipt.
       setReport(result.data);
+      setReviewing(false);
       if (!result.data.canActivate) setActivateError(t("blockedByGates"));
       return;
     }
@@ -113,31 +121,18 @@ function ActivationGate({ planId }: { planId: string }) {
         <p className="mt-1 text-[13px] text-muted">{t("subtitle")}</p>
       </header>
 
-      <div className="flex flex-col gap-2" aria-live="polite">
-        {report.checks.length === 0 && <EmptyState title={t("noChecks")} body={t("noChecksBody")} variant="compact" />}
-        {report.checks.map((check, i) => {
-          const v = checkVisual(check);
-          return (
-            <div key={`${check.ruleId}-${i}`} className="flex flex-wrap items-start gap-3 rounded-[14px] border border-default bg-card p-3.5">
-              <span aria-hidden className="mt-1.5 size-[9px] shrink-0 rounded-full" style={{ background: v.dot }} />
-              <div className="min-w-[200px] flex-1">
-                <div className="font-mono text-[11px] font-bold text-muted">{check.ruleId}</div>
-                {check.finding ? (
-                  <p className="mt-0.5 text-[12.5px] font-bold leading-relaxed text-ink-2">{check.finding}</p>
-                ) : (
-                  <p className="mt-0.5 text-[12.5px] font-bold text-ink-2">{t("checkPassed")}</p>
-                )}
-                <div className="mt-0.5 text-[11px] text-muted">{check.ruleLayer.replace(/_/g, " ")}</div>
-              </div>
-              <span
-                className="self-center rounded-pill px-2.5 py-1 text-[11px] font-extrabold"
-                style={{ color: v.text, backgroundColor: v.bg }}
-              >
-                {check.passed ? t("tag.clear") : t(`tag.${v.label}`)}
-              </span>
-            </div>
-          );
-        })}
+      {!activated && !report.canActivate && (
+        <p role="status" className="rounded-[12px] border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[12.5px] font-bold text-[#B91C1C]">
+          {t("blockedHeading", { count: outstanding })}
+        </p>
+      )}
+
+      <div aria-live="polite">
+        {report.checks.length === 0 ? (
+          <EmptyState title={t("noChecks")} body={t("noChecksBody")} variant="compact" />
+        ) : (
+          <GateChecklist checks={report.checks} blockers={blockers} learnerId={learnerId} />
+        )}
       </div>
 
       <div className="rounded-[12px] border border-[#FDE68A] bg-[#FFFBEB] px-4 py-3 text-[12.5px] font-bold text-[#92400E]">
@@ -149,22 +144,65 @@ function ActivationGate({ planId }: { planId: string }) {
       )}
 
       {activated ? (
-        <div role="status" className="rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-extrabold text-emerald-700">
-          {t("activated", { version: versionNumber ?? "" })}
+        <div role="status" className="flex flex-col gap-2 rounded-[12px] border border-emerald-200 bg-emerald-50 px-4 py-3 text-[13px] font-extrabold text-emerald-700">
+          <span>{t("activated", { version: versionNumber ?? "" })}</span>
+          {report.receipt && (
+            <ReceiptChip
+              id={report.receipt.id}
+              at={report.receipt.at}
+              authorityBasis={report.receipt.authorityBasis}
+              label={t("receiptLabel", { count: report.receipt.responsibilitiesDelivered })}
+            />
+          )}
         </div>
-      ) : (
-        <button
-          type="button"
-          disabled={!report.canActivate || busy}
-          aria-disabled={!report.canActivate || busy}
-          onClick={() => void activate()}
-          className={`inline-flex min-h-[48px] items-center justify-center rounded-pill px-6 text-[14px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 ${
-            report.canActivate && !busy ? "bg-primary text-white hover:bg-primary-dark" : "cursor-not-allowed bg-default text-ink-2"
-          }`}
-        >
-          {busy ? t("activating") : versionNumber != null ? t("activateCta", { version: versionNumber }) : t("activateCtaNoVersion")}
-        </button>
-      )}
+      ) : report.canActivate ? (
+        reviewing ? (
+          <section aria-labelledby="activation-review" className="flex flex-col gap-3 rounded-[16px] border border-default bg-card p-4">
+            <h2 id="activation-review" className="text-[15px] font-extrabold text-ink">{t("reviewHeading", { version: versionNumber ?? "" })}</h2>
+            <dl className="grid grid-cols-[max-content_1fr] gap-x-4 gap-y-1.5 text-[12.5px]">
+              <dt className="font-bold text-muted">{t("review.version")}</dt>
+              <dd className="text-ink-2">v{versionNumber ?? "—"}</dd>
+              <dt className="font-bold text-muted">{t("review.hash")}</dt>
+              <dd className="font-mono text-ink-2">sha256 · {hash8 || "—"}</dd>
+              <dt className="font-bold text-muted">{t("review.effective")}</dt>
+              <dd className="text-ink-2">{fmtDate(report.version?.effectiveStart)} → {fmtDate(report.version?.effectiveEnd)}</dd>
+              <dt className="font-bold text-muted">{t("review.delivers")}</dt>
+              <dd className="text-ink-2">{delivers === null ? t("review.deliversUnavailable") : t("review.deliversCount", { count: delivers })}</dd>
+              <dt className="font-bold text-muted">{t("review.replaces")}</dt>
+              <dd className="text-ink-2">{report.plan?.activeVersionId ? t("review.replacesActive") : t("review.replacesNone")}</dd>
+            </dl>
+            <p className="text-[12.5px] font-bold leading-relaxed text-ink-2">
+              {t("confirmCopy", { version: versionNumber ?? "", hash8: hash8 || "—", startDate: fmtDate(report.version?.effectiveStart), count: delivers ?? 0 })}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => void activate()}
+                className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 text-[14px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-70"
+              >
+                {busy ? t("activating") : t("activateCta", { version: versionNumber ?? "" })}
+              </button>
+              <button
+                type="button"
+                disabled={busy}
+                onClick={() => setReviewing(false)}
+                className="inline-flex min-h-[48px] items-center justify-center rounded-pill border border-default bg-card px-5 text-[14px] font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
+                {t("goBack")}
+              </button>
+            </div>
+          </section>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setReviewing(true)}
+            className="inline-flex min-h-[48px] items-center justify-center rounded-pill bg-primary px-6 text-[14px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
+          >
+            {t("reviewCta", { version: versionNumber ?? "" })}
+          </button>
+        )
+      ) : null}
     </div>
   );
 }

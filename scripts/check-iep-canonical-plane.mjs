@@ -59,6 +59,25 @@ const LEGACY_BURNDOWN = new Set([
   "packages/scoring/src/dape.ts", // keyword goal-text categorization
 ]);
 
+/**
+ * Rule H — legacy IEP-shaped writers must be allowlisted with a retirement
+ * gate (design handoff S6/S8). The list is machine-readable so docs, CI and
+ * this check share ONE source of truth.
+ */
+const LEGACY_WRITERS_ALLOWLIST = JSON.parse(
+  readFileSync(join(ROOT, "scripts", "iep-legacy-writers.allowlist.json"), "utf8"),
+);
+const LEGACY_IEP_TABLE_RE = new RegExp(
+  "\\b(" +
+    LEGACY_WRITERS_ALLOWLIST.legacyTables.join("|") +
+    "|" +
+    LEGACY_WRITERS_ALLOWLIST.legacyTables.map((t) => t.replace(/_([a-z])/g, (_, c) => c.toUpperCase())).join("|") +
+    ")\\b",
+);
+function legacyWriterAllowed(rel) {
+  return LEGACY_WRITERS_ALLOWLIST.writers.some((w) => rel === w.path || rel.startsWith(w.path));
+}
+
 const SCAN_ROOTS = ["services", "apps", "packages", "ml", "scripts"];
 const CODE_EXT = /\.(ts|tsx|mjs|cjs|js|py)$/;
 const SKIP_DIRS = new Set(["node_modules", "dist", ".next", "build", "coverage", ".turbo", "__pycache__", ".workspace-extras"]);
@@ -141,6 +160,19 @@ for (const rootDir of SCAN_ROOTS) {
           /from\s+["'].*schema\/sped-iep|spedIep[A-Z]\w*\b|\bsped_(idea_events|iep_plans|iep_versions|present_levels|goals|objectives|measurement_plans|goal_observations|progress_snapshots|progress_reports|accommodations|modifications|supplementary_aids|assistive_technology|service_prescriptions|service_deliveries|assessment_participation|placements|transition_plans|behavior_supports|esy_decisions|transportation|special_factors|meetings|meeting_participants|excusals|parent_participation_attempts|notices|prior_written_notices|consents|signatures|team_memberships|implementation_responsibilities|recommendations|recommendation_decisions|apply_sagas|compliance_packs|compliance_results|tasks|source_documents|document_extractions|migration_runs|migration_conflicts|migration_receipts|id_mappings|agent_sessions|agent_turns|outbox|event_consumers)\b/;
         if (tableRef.test(lineText) && !isTest(rel)) {
           report("P0", rel, n, "sped_* canonical IEP table referenced outside services/iep-svc — one writer only (rule A)");
+        }
+      }
+
+      // (H) one LEGAL-PLAN writer, legacy side (design handoff S6/S8;
+      // red-team P0-06/P0-09): a write (insert/update/delete/upsert) that
+      // touches a legacy IEP table outside the machine-readable allowlist
+      // (scripts/iep-legacy-writers.allowlist.json) is a NEW unauthorized
+      // writer. Listed paths must name the cutover gate that retires them.
+      if (!inIepSvc && !inDbPkg && !rel.startsWith("scripts/") && !isTest(rel)) {
+        const legacyTableRef = LEGACY_IEP_TABLE_RE.test(lineText);
+        const writeVerb = /\.(insert|update|delete)\s*\(|\bINSERT\s+INTO\b|\bUPDATE\s+["'`]?iep_|\bDELETE\s+FROM\b|onConflictDoUpdate/i.test(lineText);
+        if (legacyTableRef && writeVerb && !legacyWriterAllowed(rel)) {
+          report("P0", rel, n, "legacy IEP table written outside scripts/iep-legacy-writers.allowlist.json — one legal-plan writer (rule H)");
         }
       }
 

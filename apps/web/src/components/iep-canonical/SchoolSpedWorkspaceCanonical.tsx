@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * School SPED workspace (canonical) —
- * design_handoff_iep_agent/01-information-architecture.md
- * `/admin/school/:schoolId/sped`. Distinct from the pre-existing legacy
- * `/admin/school/sped` workspace (components/admin/SchoolSpedWorkspace.tsx),
- * which reads a different, non-canonical data model — this screen reads
- * `getIepSchoolSpedQueues` and `getIepSchoolSpedCaseload` from
- * services/iep-svc, flag-gated by `iep_canonical_cutover`.
+ * School SPED workspace (canonical) — the ONE school SPED route
+ * `/admin/school/[schoolId]/sped` (design handoff 2026-09, Surface B;
+ * red-team P0-04 / P1-11 / P1-12). The retired static `/admin/school/sped/*`
+ * tree now 308-redirects here (`lib/admin/sped-redirect.ts`), carrying
+ * `?tab=overview|deadlines|caseload` so legacy deep links land on the right
+ * section. Reads `getIepSchoolSpedQueues` and `getIepSchoolSpedCaseload`
+ * from services/iep-svc, flag-gated by `iep_canonical_cutover`; every read
+ * is re-scoped server-side against the caller's DURABLE school assignment.
  *
  * IRON RULES enforced here (see the co-located test file):
  *   1. Every queue key renders as a `WorkQueueTile`; `count === null` shows
@@ -18,12 +19,14 @@
  *      verbatim; an unrecognized state string is shown as-is, never coerced.
  *   4. The caseload roster reads the school-WIDE `getIepSchoolSpedCaseload`
  *      route (every learner at the school with an IEP plan), never the
- *      signed-in staffer's own personal `staff/me/caseload` — a personal
- *      list presented as "the school's" roster would understate who else
- *      has open items. The server caps a page at 200 rows; when the
- *      school's `total` exceeds what was fetched, the honest truncation
- *      note says so rather than silently showing a partial roster as
- *      complete.
+ *      signed-in staffer's own personal `staff/me/caseload`. The server caps
+ *      a page at 200 rows; when the school's `total` exceeds what was
+ *      fetched, the honest truncation note says so.
+ *   5. "Assign case manager" (ann. 8) renders ONLY for rows the server
+ *      reports with no active case manager; the dialog submits
+ *      `team.bootstrap_case_manager` and renders the server's receipt. It
+ *      never pre-empts the server's authorization — a caller without a
+ *      durable assignment gets the stable denial from the service.
  */
 import * as React from "react";
 import Link from "next/link";
@@ -33,9 +36,11 @@ import {
   getSchoolSpedQueues,
   getSchoolSpedCaseload,
   isCanonicalNotEnabled,
+  type SchoolCaseloadRowWire,
   type SchoolCaseloadWire,
   type SchoolSpedQueueRow,
 } from "@/lib/api/iepCanonical";
+import { fetchSchoolStaffPage } from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
 import { ErrorState } from "@/components/states/ErrorState";
 import { EmptyState } from "@/components/states/EmptyState";
@@ -43,9 +48,23 @@ import { NotEnabledState } from "./NotEnabledState";
 import { WorkQueueTile, QueueTable, type QueueRow } from "./WorkQueueTile";
 import { LifecycleStateChip } from "./LifecycleStateChip";
 import { Freshness } from "./Freshness";
+import { CaseManagerAssignDialog, type CaseManagerCandidate } from "./CaseManagerAssignDialog";
 
 /** School-wide roster page size — the server caps `limit` at 200 regardless. */
 const CASELOAD_PAGE_SIZE = 200;
+
+export const WORKSPACE_TABS = ["overview", "deadlines", "caseload"] as const;
+export type WorkspaceTab = (typeof WORKSPACE_TABS)[number];
+const TAB_ANCHOR: Record<WorkspaceTab, string> = {
+  overview: "queues-heading",
+  deadlines: "queue-detail",
+  caseload: "caseload-heading",
+};
+
+export function normalizeWorkspaceTab(raw: string | string[] | null | undefined): WorkspaceTab {
+  const v = Array.isArray(raw) ? raw[0] : raw;
+  return (WORKSPACE_TABS as readonly string[]).includes(v ?? "") ? (v as WorkspaceTab) : "overview";
+}
 
 const QUEUE_KEYS = [
   "meetings-this-week",
@@ -83,15 +102,22 @@ function toQueueRow(row: SchoolSpedQueueRow, t: (key: string) => string): QueueR
   };
 }
 
-export function SchoolSpedWorkspaceCanonical({ schoolId }: { schoolId: string }) {
+export function SchoolSpedWorkspaceCanonical({ schoolId, initialTab = "overview" }: { schoolId: string; initialTab?: WorkspaceTab }) {
   const t = useTranslations("iep.canonical.schoolWorkspace");
   const queuesR = useResult(() => getSchoolSpedQueues(schoolId), [schoolId]);
   const caseloadR = useResult(() => getSchoolSpedCaseload(schoolId, { limit: CASELOAD_PAGE_SIZE }), [schoolId]);
   const [fetchedAt, setFetchedAt] = React.useState<number | null>(null);
+  const [tab, setTab] = React.useState<WorkspaceTab>(initialTab);
 
   React.useEffect(() => {
     if (queuesR.status === "success") setFetchedAt(Date.now());
   }, [queuesR.status]);
+
+  // A legacy deep link (`?tab=`) lands on its section once the queues render.
+  React.useEffect(() => {
+    if (queuesR.status !== "success" || initialTab === "overview") return;
+    document.getElementById(TAB_ANCHOR[initialTab])?.scrollIntoView?.({ block: "start" });
+  }, [queuesR.status, initialTab]);
 
   if (queuesR.status === "loading") {
     return (
@@ -127,6 +153,22 @@ export function SchoolSpedWorkspaceCanonical({ schoolId }: { schoolId: string })
         <Freshness fetchedAt={fetchedAt} onRefresh={queuesR.reload} />
       </div>
 
+      <nav aria-label={t("tabsLabel")} className="flex flex-wrap gap-1 border-b border-default">
+        {WORKSPACE_TABS.map((key) => (
+          <Link
+            key={key}
+            href={`/admin/school/${encodeURIComponent(schoolId)}/sped?tab=${key}#${TAB_ANCHOR[key]}`}
+            aria-current={tab === key ? "page" : undefined}
+            onClick={() => setTab(key)}
+            className={`inline-flex min-h-[40px] items-center border-b-2 px-3 text-[12.5px] font-extrabold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+              tab === key ? "border-primary text-primary" : "border-transparent text-muted hover:text-ink"
+            }`}
+          >
+            {t(`tabs.${key}`)}
+          </Link>
+        ))}
+      </nav>
+
       <section aria-labelledby="queues-heading" className="flex flex-col gap-2.5">
         <h2 id="queues-heading" className="text-[14px] font-extrabold text-ink">{t("queuesHeading")}</h2>
         {allClear ? (
@@ -141,14 +183,16 @@ export function SchoolSpedWorkspaceCanonical({ schoolId }: { schoolId: string })
         <QueueTable id="queue-detail" rows={rows} caption={t("queueDetailCaption")} />
       </section>
 
-      <CaseloadSection caseloadR={caseloadR} />
+      <CaseloadSection schoolId={schoolId} caseloadR={caseloadR} />
     </div>
   );
 }
 
 function CaseloadSection({
+  schoolId,
   caseloadR,
 }: {
+  schoolId: string;
   caseloadR: ReturnType<typeof useResult<SchoolCaseloadWire>>;
 }) {
   const t = useTranslations("iep.canonical.schoolWorkspace");
@@ -157,6 +201,45 @@ function CaseloadSection({
   const data = caseloadR.status === "success" ? caseloadR.data : undefined;
   const rows = data?.rows ?? [];
   const truncated = data ? data.total > rows.length : false;
+  const unassigned = rows.filter((r) => r.caseManager === null);
+
+  // Assign dialog state — the invoking control is remembered so focus
+  // returns to it after the dialog closes (design QA checklist).
+  const [assigning, setAssigning] = React.useState<SchoolCaseloadRowWire | null>(null);
+  const [candidates, setCandidates] = React.useState<CaseManagerCandidate[] | null>(null);
+  const invoker = React.useRef<HTMLElement | null>(null);
+  const reload = caseloadR.reload;
+
+  const openAssign = (row: SchoolCaseloadRowWire, el: HTMLElement) => {
+    invoker.current = el;
+    setAssigning(row);
+    if (candidates !== null) return;
+    void fetchSchoolStaffPage(schoolId, { limit: 200 }).then((res) => {
+      if (res.status !== "success" || !res.data) {
+        setCandidates([]);
+        return;
+      }
+      setCandidates(
+        res.data.rows
+          .filter((s) => !s.deactivatedAt)
+          .map((s) => ({ id: s.id, name: s.name ?? s.email ?? s.id, role: "teacher" })),
+      );
+    });
+  };
+  const closeAssign = React.useCallback(() => {
+    setAssigning(null);
+    invoker.current?.focus();
+  }, []);
+
+  const assignButton = (row: SchoolCaseloadRowWire, className: string) => (
+    <button
+      type="button"
+      onClick={(e) => openAssign(row, e.currentTarget)}
+      className={className}
+    >
+      {t("assignCta")}
+    </button>
+  );
 
   return (
     <section aria-labelledby="caseload-heading" className="flex flex-col gap-2.5">
@@ -178,6 +261,31 @@ function CaseloadSection({
                 <p className="text-[12.5px] text-muted-strong">{t("truncatedNote", { shown: rows.length, total: data!.total })}</p>
               </div>
             )}
+
+            {unassigned.length > 0 && (
+              <section aria-labelledby="caseload-unassigned" className="flex flex-col gap-2 rounded-[16px] border border-amber-200 bg-amber-50 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 id="caseload-unassigned" className="text-[13px] font-extrabold text-amber-900">{t("unassignedHeading")}</h3>
+                  <span className="rounded-pill bg-card px-2.5 py-0.5 text-[11px] font-extrabold text-amber-900">{t("unassignedCount", { count: unassigned.length })}</span>
+                </div>
+                <p className="text-[12px] text-amber-900">{t("unassignedIntro")}</p>
+                <ul className="flex flex-col gap-1.5">
+                  {unassigned.map((row) => (
+                    <li key={row.learnerId} className="flex flex-wrap items-center gap-3 rounded-[12px] border border-default bg-card px-3 py-2">
+                      <div className="min-w-0 flex-1">
+                        <div className="text-[12.5px] font-extrabold text-ink">{row.learnerName ?? tName("nameUnavailable")}</div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-2 text-[11.5px] text-muted">
+                          <LifecycleStateChip state={row.lifecycleState} />
+                          <span>{row.caseManagerUnavailableReason ?? t("caseManagerUnassigned")}</span>
+                        </div>
+                      </div>
+                      {assignButton(row, "inline-flex min-h-[40px] items-center rounded-pill bg-primary px-4 text-[12px] font-extrabold text-white hover:bg-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2")}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
             <div className="overflow-x-auto rounded-input border border-default">
               <table className="w-full min-w-[760px] text-left text-[12.5px]">
                 <thead className="bg-surface text-[11px] font-extrabold uppercase tracking-wide text-muted">
@@ -196,7 +304,16 @@ function CaseloadSection({
                   {rows.map((row) => (
                     <tr key={row.learnerId} className="border-t border-default">
                       <td className="px-3 py-2 font-bold text-ink-2">{row.learnerName ?? tName("nameUnavailable")}</td>
-                      <td className="px-3 py-2 text-ink-2">{row.caseManager ? t("caseManagerAssigned") : (row.caseManagerUnavailableReason ?? tUnavailable("unavailable"))}</td>
+                      <td className="px-3 py-2 text-ink-2">
+                        {row.caseManager ? (
+                          t("caseManagerAssigned")
+                        ) : (
+                          <span className="flex flex-wrap items-center gap-2">
+                            <span>{row.caseManagerUnavailableReason ?? tUnavailable("unavailable")}</span>
+                            {assignButton(row, "inline-flex min-h-[32px] items-center rounded-pill border border-primary px-3 text-[11.5px] font-extrabold text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary")}
+                          </span>
+                        )}
+                      </td>
                       <td className="px-3 py-2"><LifecycleStateChip state={row.lifecycleState} /></td>
                       <td className="px-3 py-2 text-ink-2">{row.openItems.pendingConsents}</td>
                       <td className="px-3 py-2 text-ink-2">{row.openItems.unsignedRequiredSignatures}</td>
@@ -214,6 +331,17 @@ function CaseloadSection({
             </div>
           </>
         )
+      )}
+
+      {assigning && (
+        <CaseManagerAssignDialog
+          learnerId={assigning.learnerId}
+          learnerName={assigning.learnerName ?? tName("nameUnavailable")}
+          candidates={candidates}
+          currentPersonId={assigning.caseManager?.personId ?? null}
+          onClose={closeAssign}
+          onAssigned={() => reload()}
+        />
       )}
     </section>
   );

@@ -20,7 +20,14 @@ vi.mock("next-intl", async () => {
     useTranslations: (ns: string) => (key: string, vals?: Record<string, unknown>) => {
       const raw = lookup(`${ns}.${key}`);
       if (typeof raw !== "string") throw new Error(`Missing i18n key: ${ns}.${key}`);
-      return raw.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
+      // Minimal ICU: `{n, plural, one {...} other {...}}` (with `#`) then plain `{var}`.
+      const withPlural = raw.replace(/\{(\w+), plural,((?:\s*\w+\s*\{[^{}]*\})+)\s*\}/g, (_, name: string, branches: string) => {
+        const n = Number(vals?.[name]);
+        const map: Record<string, string> = {};
+        for (const m of branches.matchAll(/(\w+)\s*\{([^{}]*)\}/g)) map[m[1]!] = m[2]!;
+        return (map[n === 1 ? "one" : "other"] ?? map.other ?? "").replace(/#/g, String(n));
+      });
+      return withPlural.replace(/\{(\w+)\}/g, (_, name: string) => String(vals?.[name] ?? `{${name}}`));
     },
   };
 });
@@ -138,11 +145,30 @@ describe("StaffActivationReadiness", () => {
     // Passed check renders as clear, not hidden.
     expect(text).toContain("FB-SEC-PLAAFP");
     expect(text).toContain("Clear");
-    // The activate control is disabled — the server said canActivate:false.
-    const activateButton = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.includes("Activate version 3"))!;
-    expect(activateButton.hasAttribute("disabled")).toBe(true);
+    // NO activation control renders while the server says canActivate:false
+    // — the action is absent, not disabled (design handoff Surface E2).
+    expect(Array.from(container.querySelectorAll("button")).some((b) => /activate version/i.test(b.textContent ?? ""))).toBe(false);
+    expect(text).toContain("Activation isn't available yet — 2 readiness checks are outstanding.");
     // No real activation call was ever made from a blocked gate render.
     expect(activatePlan).not.toHaveBeenCalled();
+  });
+
+  it("renders structured readiness blockers from the wire with deep links to the owning section", async () => {
+    evaluateActivationGate.mockResolvedValue({
+      status: "success",
+      data: {
+        ...BLOCKED_REPORT,
+        readinessBlockers: [
+          { code: "responsibility_missing", ruleId: "JOURNEY-RESPONSIBILITIES-ASSIGNED", subjectKind: "accommodation", subjectId: "acc-1", summary: "Extended time — 1.5×", section: "accommodations", action: "responsibility.assign" },
+        ],
+      },
+    });
+    await renderGate();
+    const text = container.textContent ?? "";
+    expect(text).toContain("Extended time — 1.5×");
+    expect(text).toContain("responsibility_missing");
+    const link = container.querySelector('a[href="/staff/iep/l1/edit#accommodations"]');
+    expect(link).toBeTruthy();
   });
 
   it("activation success is asserted only from the activation response's own version state", async () => {
@@ -157,9 +183,19 @@ describe("StaffActivationReadiness", () => {
         checks: [],
         plan: { ...PLAN, lifecycleState: "active", activeVersionId: "v3" },
         version: { ...VERSION, state: "active", activatedAt: "2026-08-25T10:00:00.000Z" },
+        receipt: { id: "v3", actorId: "u-cm", authorityBasis: "case_manager", policyVersion: "2026.09.1", at: "2026-08-25T10:00:00.000Z", contentHash: "abc123", responsibilitiesDelivered: 4 },
       },
     });
     await renderGate();
+    // Gate passed → the REVIEW control renders (never a bare activate button).
+    const reviewButton = Array.from(container.querySelectorAll("button")).find((b) => /review activation/i.test(b.textContent ?? ""))!;
+    expect(reviewButton).toBeTruthy();
+    await act(async () => {
+      reviewButton.click();
+    });
+    // The review names the exact version + hash before the human confirms.
+    expect(container.textContent).toContain("sha256 · abc123");
+    expect(container.textContent).toContain("You're activating Version 3 (abc123)");
     const activateButton = Array.from(container.querySelectorAll("button")).find((b) => b.textContent?.includes("Activate version 3"))!;
     expect(activateButton.hasAttribute("disabled")).toBe(false);
     await act(async () => {
@@ -167,5 +203,8 @@ describe("StaffActivationReadiness", () => {
     });
     expect(activatePlan).toHaveBeenCalledWith("plan1");
     expect(container.textContent).toContain("Version 3 is active — recorded by the IEP service.");
+    // The receipt renders from the server response only.
+    expect(container.textContent).toContain("Receipt");
+    expect(container.textContent).toContain("4 responsibilities");
   });
 });

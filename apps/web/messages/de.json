@@ -20166,7 +20166,8 @@
       "openIep": "IEP öffnen",
       "reviewIn": "Überprüfung in {n} T",
       "subtitle": "Lebendige IEPs für Ihre Schüler – AIVO hält aktuelle Leistungsstände und Ziele auf dem neuesten Stand.",
-      "title": "IEP-Fallbestand"
+      "title": "IEP-Fallbestand",
+      "implementationCta": "Umsetzungs-Posteingang"
     },
     "exportPdf": "IEP exportieren (PDF)",
     "goals": {
@@ -20683,7 +20684,18 @@
           "evidenceGaps": "Nachweislücken"
         },
         "caseManagerAssigned": "Zugewiesen",
-        "openLink": "Öffnen"
+        "openLink": "Öffnen",
+        "assignCta": "Fallmanager zuweisen",
+        "caseManagerUnassigned": "Braucht einen Fallmanager",
+        "unassignedHeading": "Fallbestand — braucht einen Fallmanager",
+        "unassignedIntro": "Lernende mit hinterlegtem Plan und ohne aktiven Fallmanager. Eine Zuweisung erstellt die planspezifische Berechtigung und benachrichtigt die zugewiesene Person.",
+        "unassignedCount": "{count, plural, one {# Lernender ohne Zuweisung} other {# Lernende ohne Zuweisung}}",
+        "tabsLabel": "Bereiche des Arbeitsbereichs",
+        "tabs": {
+          "overview": "Überblick",
+          "deadlines": "Fristen",
+          "caseload": "Fallbestand"
+        }
       },
       "providerWorkspace": {
         "title": "Arbeitsbereich für Leistungserbringer",
@@ -20738,6 +20750,45 @@
         "errorBootTitle": "Ihr Leistungs-Arbeitsbereich konnte nicht geladen werden",
         "errorUnreachable": "Das kanonische IEP-System konnte nicht erreicht werden.",
         "errorLogGeneric": "Diese Sitzung konnte nicht erfasst werden."
+      },
+      "receipt": {
+        "id": "Beleg",
+        "authority": "Berechtigungsgrundlage: {basis}"
+      },
+      "gate": {
+        "checksHeading": "Bereitschaftsprüfungen",
+        "checkPassed": "Bestanden",
+        "blockersHeading": "{count, plural, one {# Punkt blockiert} other {# Punkte blockieren}} die Aktivierung",
+        "openSection": "{section} öffnen →",
+        "sections": {
+          "accommodations": "Nachteilsausgleiche",
+          "services": "Leistungen",
+          "goals": "Ziele",
+          "other": "den zuständigen Abschnitt"
+        }
+      },
+      "assignCaseManager": {
+        "title": "Ersten Fallmanager zuweisen · {name}",
+        "titleReassign": "Fallmanager neu zuweisen · {name}",
+        "intro": "Benennt eine Mitarbeiterin oder einen Mitarbeiter als Fallmanager für den Plan dieses Lernenden. Ihre dauerhafte Schulzuweisung berechtigt dazu, und es wird mit Ihrem Namen erfasst.",
+        "person": "Fallmanager",
+        "loadingCandidates": "Personal dieser Schule wird geladen…",
+        "noCandidates": "An dieser Schule sind keine Personalidentitäten verfügbar",
+        "choose": "Eine Person aus dem Personal auswählen",
+        "caseloadCount": "Fallbestand {count}",
+        "effectiveDate": "Wirksamkeitsdatum",
+        "reason": "Grund · optional",
+        "note": "Erstellt eine planspezifische case_manager-Berechtigung · benachrichtigt die zugewiesene Person · Prüfbeleg wird ausgestellt. Eine Neuzuweisung ersetzt, löscht aber nie.",
+        "reassignNote": "Eine Neuzuweisung ersetzt die derzeitige Person ab dem Wirksamkeitsdatum — ihr Datensatz wird nie gelöscht.",
+        "personRequired": "Wählen Sie, wer Fallmanager wird.",
+        "confirm": "Zuweisung bestätigen",
+        "working": "Wird zugewiesen…",
+        "cancel": "Abbrechen",
+        "failed": "Die Zuweisung ist nicht durchgegangen. Es wurde nichts geändert.",
+        "success": "Fallmanager zugewiesen.",
+        "successCreatedPlan": "Fallmanager zugewiesen — für diesen Lernenden wurde ein Plankopf eröffnet.",
+        "receiptLabel": "Erfasst",
+        "done": "Fertig"
       }
     },
     "livingCanonical": {
@@ -21035,9 +21086,26 @@
         "blockedByGates": "Die Aktivierung wurde blockiert — die Bedingungen oben werden bei jedem Versuch neu ausgewertet und müssen alle erfüllt sein.",
         "activateFailed": "Der Aktivierungsaufruf ist nicht durchgegangen.",
         "activating": "Wird aktiviert…",
-        "activateCta": "Version {version} aktivieren (setzt das Wirksamkeitsdatum)",
+        "activateCta": "Version {version} aktivieren",
         "activateCtaNoVersion": "Aktivieren (setzt das Wirksamkeitsdatum)",
-        "activated": "Version {version} ist aktiv — erfasst vom IEP-Dienst."
+        "activated": "Version {version} ist aktiv — erfasst vom IEP-Dienst.",
+        "blockedHeading": "Die Aktivierung ist noch nicht verfügbar — {count, plural, one {# Bereitschaftsprüfung steht} other {# Bereitschaftsprüfungen stehen}} noch aus. Der Server setzt diese durch; das Erledigen jedes Punkts unten schaltet die Aktivierung frei.",
+        "reviewCta": "Aktivierung von Version {version} prüfen",
+        "reviewHeading": "Version {version} aktivieren?",
+        "review": {
+          "version": "Versionsnummer",
+          "hash": "Inhalts-Hash",
+          "effective": "Wirksam",
+          "delivers": "Übermittelt",
+          "deliversUnavailable": "Anzahl der Verantwortlichkeiten bis zur Aktivierung nicht verfügbar",
+          "deliversCount": "{count, plural, one {# Verantwortlichkeit} other {# Verantwortlichkeiten}} an das Personal",
+          "replaces": "Ersetzt",
+          "replacesActive": "Die derzeit aktive Version — sie wird zur Historie",
+          "replacesNone": "Nichts — dies ist die erste aktive Version"
+        },
+        "confirmCopy": "Sie aktivieren Version {version} ({hash8}), wirksam ab {startDate}. Sie wird zum geltenden rechtlichen Dokument und übermittelt {count} Verantwortlichkeiten an das Personal. Diese Aktion wird mit Ihrem Namen und Ihrer Berechtigungsgrundlage erfasst.",
+        "goBack": "Zurück",
+        "receiptLabel": "Aktiviert · {count, plural, one {# Verantwortlichkeit} other {# Verantwortlichkeiten}} übermittelt"
       },
       "compare": {
         "loading": "Versionen werden geladen…",
@@ -21417,7 +21485,9 @@
         "fullCaseloadNote": "für Erstellung und Dokumentimport.",
         "deniedTitle": "Diese Startseite ist für Lehrkräfte",
         "deniedBody": "Die Lehrkraft-Startseite zeigt die eigene Klassenliste und die IEP-Rollen einer Lehrkraft. Melden Sie sich mit einem Lehrkraft-Konto an, um sie zu sehen, oder nutzen Sie die Startseite Ihrer eigenen Rolle.",
-        "deniedAction": "Zu Ihrer Startseite"
+        "deniedAction": "Zu Ihrer Startseite",
+        "implementationLink": "Ihren Umsetzungs-Posteingang öffnen",
+        "implementationNote": "für Aufgaben der aktiven Version, Bestätigungen und Beobachtungen."
       },
       "provider": {
         "title": "Anbieter-Startseite",
@@ -21449,6 +21519,160 @@
         "deniedTitle": "Diese Startseite ist für Leistungserbringer",
         "deniedBody": "Die Anbieter-Startseite zeigt die eigenen verordneten Leistungen, das Sitzungsprotokoll und das Nachholverzeichnis eines Anbieters. Melden Sie sich als zugewiesener Anbieter an, um sie zu sehen, oder nutzen Sie die Startseite Ihrer eigenen Rolle.",
         "deniedAction": "Zu Ihrer Startseite"
+      }
+    },
+    "implement": {
+      "inbox": {
+        "title": "Umsetzung",
+        "subtitle": "{active, plural, one {# Lernender} other {# Lernende}} mit aktivem Plan in Ihren Klassen · {roster} in Ihrer Klassenliste",
+        "loadErrorTitle": "Ihr Umsetzungs-Posteingang konnte nicht geladen werden",
+        "kpi": {
+          "needsAcknowledgment": "Bestätigung erforderlich",
+          "assignedMeasures": "Von Ihnen erfasste Messungen",
+          "upcomingMeetings": "Anstehende Besprechungen",
+          "openBlockers": "Offene Hindernisse"
+        },
+        "queueTitle": "Prioritäts-Posteingang",
+        "queueSubtitle": "Zuerst neue und geänderte Aufgaben, dann beantwortete Hindernisse, dann Besprechungen — alles hier stammt aus der aktiven rechtlichen Version.",
+        "noRosterTitle": "Noch keine Lernenden in Ihrer Klassenliste",
+        "noRosterBody": "Sobald Lernende in Ihren Klassen eingeschrieben sind, erscheinen ihre aktiven IEP-Aufgaben hier.",
+        "noActiveTitle": "Keine aktiven IEP-Versionen in Ihren Klassen",
+        "noActiveBody": "Keiner der Lernenden in Ihrer Klassenliste hat derzeit eine aktive IEP-Version. Entwürfe erscheinen hier nie.",
+        "allClearTitle": "Nichts erfordert Ihre Aufmerksamkeit",
+        "allClearBody": "Jede Verantwortlichkeit ist bestätigt, keine Hindernisse sind offen, und keine Besprechungen stehen an.",
+        "item": {
+          "acknowledge": {
+            "title": "{count, plural, one {# neue Verantwortlichkeit} other {# neue Verantwortlichkeiten}} · {name}",
+            "detail": "Version {version} · übermittelt am {date}",
+            "pill": "Bestätigen",
+            "cta": "Prüfen & bestätigen"
+          },
+          "blocker": {
+            "openTitle": "Ihr Hindernis ist offen · {name}",
+            "answeredTitle": "Ihr Hindernis wurde beantwortet · {name}",
+            "receipt": "Beleg {id}",
+            "openPill": "Wartet auf den Fallmanager",
+            "answeredPill": "Prüfen",
+            "cta": "Antwort prüfen"
+          },
+          "meeting": {
+            "title": "IEP-Besprechung · {name}",
+            "detail": "{type} · {date} · Sie nehmen teil",
+            "pill": "Besprechung"
+          }
+        },
+        "learnersTitle": "Ihre Lernenden",
+        "learnersSubtitle": "Aktive Version, Wirksamkeitsdatum und nur Ihr Klassenkontext — keine Entwürfe, keine internen Notizen.",
+        "learnerCard": {
+          "version": "Version {version} · aktiv seit {date}",
+          "summary": "{accommodations, plural, one {# Nachteilsausgleich} other {# Nachteilsausgleiche}} in Ihrer Klasse · {measures, plural, one {# Messung} other {# Messungen}}, die Sie erfassen",
+          "open": "Öffnen →"
+        }
+      },
+      "learner": {
+        "revokedTitle": "Sie haben keinen Zugriff mehr auf den Plan dieses Lernenden",
+        "revokedBody": "Ihre Klassenlisten-Beziehung ist beendet, oder eine neuere Version hat das ersetzt, was Sie angesehen haben. Bis der Zugriff erneut gewährt wird, wird nichts angezeigt.",
+        "backToInbox": "Zurück zu Ihrem Umsetzungs-Posteingang",
+        "loadErrorTitle": "Die Umsetzungsansicht dieses Lernenden konnte nicht geladen werden",
+        "noActiveTitle": "Keine aktive Version",
+        "noActiveBody": "Dieser Lernende hat derzeit keine aktive IEP-Version. Entwürfe und Beratungen erscheinen hier nie; Aufgaben kommen an, sobald das Team eine Version in Kraft setzt.",
+        "versionLine": "Aktive Version {version} · wirksam ab {date}",
+        "caseManager": "Fallmanager: {name}",
+        "accommodationsHeading": "Nachteilsausgleiche in Ihrer Klasse",
+        "noAccommodationsTitle": "Keine Nachteilsausgleiche in Ihrem Klassenkontext",
+        "noAccommodationsBody": "Die aktive Version nennt keine Nachteilsausgleiche für Ihre Umgebung.",
+        "acknowledgedOn": "Bestätigt am {date}",
+        "awaitingAck": "Wartet auf Ihre Bestätigung",
+        "frequency": "Wie oft",
+        "settings": "Wo",
+        "contexts": "Wann",
+        "measuresHeading": "Ihre Messungen",
+        "noMeasuresTitle": "Keine Messungen, die Sie erfassen",
+        "noMeasuresBody": "Hier erscheinen nur Messungen, die Ihnen der Fallmanager zugeteilt hat.",
+        "measureMeta": "{cadence} · Messplan v{version} · Einheit: {unit}",
+        "measureNoPlan": "Noch kein Messplan für dieses Ziel",
+        "lastByMe": "Zuletzt: {value} am {date} (Sie)",
+        "corrected": "korrigiert",
+        "noneByMe": "Noch keine Beobachtungen von Ihnen erfasst",
+        "blockerHeading": "Etwas lässt sich nicht umsetzen?",
+        "blockerIntro": "Grund, Dringlichkeit, betroffene Klasse, vorübergehende Abhilfe → Ihr Fallmanager wird benachrichtigt und ein Beleg ausgestellt. Der schriftliche Plan bleibt in Kraft.",
+        "blockerNoDuties": "Sie haben in dieser Version keine Verantwortlichkeiten, zu denen Sie etwas melden könnten.",
+        "blockerState": {
+          "open": "Hindernis offen · wartet auf den Fallmanager",
+          "responded": "Fallmanager hat geantwortet",
+          "resolved": "Hindernis gelöst"
+        },
+        "acknowledge": {
+          "heading": "{count, plural, one {# Verantwortlichkeit wartet} other {# Verantwortlichkeiten warten}} auf Ihre Bestätigung",
+          "headingDone": "Verantwortlichkeiten bestätigt",
+          "statement": "Hiermit bestätigen Sie, dass Sie diese Verantwortlichkeiten erhalten und gelesen haben. Das ist keine Unterschrift, keine Einwilligung und kein Versprechen der Einhaltung.",
+          "cta": "Erhalt bestätigen",
+          "working": "Wird gesendet…",
+          "receiptLabel": "Erhalten",
+          "failed": "Die Bestätigung ist nicht durchgegangen. Es wurde nichts erfasst."
+        },
+        "observation": {
+          "cta": "Beobachtung erfassen",
+          "receiptLabel": "Erfasst",
+          "formLabel": "Beobachtung erfassen",
+          "date": "Datum",
+          "time": "Uhrzeit",
+          "setting": "Umgebung",
+          "settings": {
+            "classroom": "Klassenzimmer",
+            "small_group": "Kleingruppe",
+            "testing": "Prüfungssituation",
+            "other": "Sonstiges"
+          },
+          "value": "Wert — {unit}",
+          "notes": "Notizen · optional",
+          "invalidValue": "Geben Sie eine Zahl als Wert ein.",
+          "notSent": "der Dienst hat es nicht bestätigt",
+          "draftOnDevice": "Als Entwurf auf diesem Gerät gespeichert — noch nicht gesendet ({reason}). Versuchen Sie es erneut, wenn Sie bereit sind; nichts geht verloren.",
+          "save": "Beobachtung speichern",
+          "sending": "Wird gesendet…",
+          "retry": "Erneut versuchen",
+          "cancel": "Abbrechen",
+          "correctionsNote": "Falscher Eintrag? Korrekturen werden dem Datensatz hinzugefügt — nichts wird gelöscht."
+        },
+        "blocker": {
+          "trigger": "Das kann ich nicht umsetzen",
+          "formLabel": "Ein Umsetzungshindernis melden",
+          "which": "Welche Verantwortlichkeit",
+          "reasonCode": "Grund",
+          "reasons": {
+            "scheduling": "Stundenplan",
+            "staffing": "Personal",
+            "materials": "Materialien",
+            "training": "Schulung",
+            "conflict": "Konflikt mit einem anderen Bedarf",
+            "safety": "Sicherheit",
+            "other": "Sonstiges"
+          },
+          "urgency": "Dringlichkeit",
+          "urgencies": {
+            "today": "Heute",
+            "this_week": "Diese Woche",
+            "next_review": "Bis zur nächsten Überprüfung"
+          },
+          "context": "Betroffene Klasse oder Umgebung",
+          "contexts": {
+            "classroom": "Klassenzimmer",
+            "testing": "Prüfungssituation",
+            "transition": "Übergang",
+            "related_service": "Begleitende Leistung",
+            "other": "Sonstiges"
+          },
+          "reason": "Was im Weg steht",
+          "reasonRequired": "Beschreiben Sie, was im Weg steht, damit Ihr Fallmanager handeln kann.",
+          "mitigation": "Vorübergehende Abhilfe · optional",
+          "submit": "Meinen Fallmanager benachrichtigen",
+          "sending": "Wird gesendet…",
+          "cancel": "Abbrechen",
+          "failed": "Die Meldung ist nicht durchgegangen. Es wurde nichts erfasst.",
+          "confirmationNamed": "Ihr Fallmanager {name} wurde benachrichtigt. Nutzen Sie den aktuellen schriftlichen Plan weiter, wo Sie können — diese Meldung setzt ihn nicht aus.",
+          "receiptLabel": "Gemeldet"
+        }
       }
     }
   },
