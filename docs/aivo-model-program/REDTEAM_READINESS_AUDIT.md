@@ -219,3 +219,47 @@ denylist and family-only contract intact; ai-svc skips `aivo-*` ids before any v
 `adaptive_next_action_decisions` and the shadow ranker writes nothing; no active traffic
 binding, approved base model, real evaluation result, built image or RunPod resource
 exists — all `BLOCKED_REAL_ENV`/`HOLD`, never PASS.
+
+## 9. CC-37 independent final certification (2026-09-03, HEAD `feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f`)
+
+Certified by an independent release authority (implemented none of CC-01..CC-36) from four
+independent verification lenses, with every status-changing result re-executed first-hand.
+Full evidence: `evidence/cc-37/` (`certification-report.md`, `decisions.json`,
+`evidence-chain.json`, `reverification-results.json`, `remaining-blockers.json`).
+
+### 9.1 Supersession notes for earlier snapshot statements in this document
+
+Sections 1–8 are **dated snapshots**; the following statements were true when written and
+are superseded at HEAD (they are deliberately left in place as history):
+
+- **§2 "Baseline evaluation … BLOCKED_REAL_ENV — the toy scorecard ran 0/14 categories
+  (runner bug)"** and **§3 "P1 — eval runner is void"**: superseded by CC-04 — scorecard
+  revision 2 ran **all 14 categories** on the toy CPU artifact (10 passed / 4 failed /
+  0 not_run, 0 runner errors). This is a harness proof at toy scale, NOT a baseline; the
+  status stays `BLOCKED_REAL_ENV` for a real baseline. See
+  `MODEL_PROGRAM_TRUTH.json#baselineEvaluationStatus`.
+- **§2 "Latest migration on main: 0242"**: the journaled chain now runs to `0258`
+  (all with reviewed down files; 276/276 down migrations present).
+- **§8.2 "ledger rows to be added by CC-37"**: satisfied — all 10 `NEW-*` rows exist in
+  `REDTEAM_GAP_LEDGER.json` (added at the orchestrator reconciliation; verified by CC-37).
+- **§3 statements about the static token, unwired NetworkPolicy, unbounded gateway,
+  missing gates**: closed by CC-05/CC-09/CC-10 et al. — the gap ledger rows carry the
+  per-item proof; 32 of 42 ledger rows are PASS at HEAD.
+
+### 9.2 Certification result
+
+**Program decision: HOLD (unchanged).** Every reachable repository gate passes at HEAD
+with working planted-defect self-tests; zero product-code test failures across the full
+suites; no fabricated evidence, approval, or rights grant anywhere; no public claim exceeds
+the certified stage (`check-public-claims` PASS, 0 findings). Per family and stage:
+aivo-educore / aivo-embed / aivo-kt / aivo-policy are each **HOLD** at offline and shadow
+(machinery proven on fixtures/toy scale only) and **NO_GO** at staging, canary and
+production (no reproducible artifact → receipt → scorecard → binding → runtime chain can
+exist without GPU training, a rights-cleared corpus, human approvals and a deployed serving
+plane — all `BLOCKED_REAL_ENV`/`HOLD`).
+
+Open items at HEAD: 10 HOLD ledger rows (7 pre-existing re-confirmed + 3 new CC-37 P2 rows:
+ruff-format drift on 2 program-touched files; an order-dependent ai-svc test exposing
+silent pseudonymization of the receipt log digest; the Python `validate_binding`
+scorecard-key-set residual) and the 6 `BLOCKED_REAL_ENV` program blockers. Exact owners,
+rollback and next permitted actions: `evidence/cc-37/remaining-blockers.json`.

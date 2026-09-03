@@ -204,9 +204,24 @@
       "docs/aivo-model-program/evidence/cc-21/verification.md"
     ]
   },
+  "independentCertification": {
+    "certifiedBy": "CC-37 independent release authority (implemented none of CC-01..CC-36)",
+    "certifiedAtUtc": "2026-09-03T07:15:36Z",
+    "headSha": "feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f",
+    "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+    "commitsSinceBase": 83,
+    "overallDecision": "HOLD",
+    "note": "Four independent lenses (repository gates/test suites; model-plane invariants/security; data rights/evidence chain; truth-file consistency) re-ran every reachable gate and suite at HEAD with 0 product-code failures and found no fabricated evidence, no over-claimed stage, and no conversion of an absent real-environment measurement into PASS. Per-family/per-stage decisions: every family (aivo-educore, aivo-embed, aivo-kt, aivo-policy) is HOLD at offline and shadow (machinery proven on fixtures/toy scale only; no qualified artifact, zero registered bindings) and NO_GO at staging, canary and production (no reproducible artifact->receipt->scorecard->binding->runtime chain can exist without GPU training, a rights-cleared corpus, human approvals and a deployed serving plane — all BLOCKED_REAL_ENV/HOLD). Machinery-only readiness is HOLD, never GO.",
+    "evidence": [
+      "docs/aivo-model-program/evidence/cc-37/certification-report.md",
+      "docs/aivo-model-program/evidence/cc-37/decisions.json",
+      "docs/aivo-model-program/evidence/cc-37/reverification-results.json",
+      "docs/aivo-model-program/evidence/cc-37/remaining-blockers.json"
+    ]
+  },
   "dataPipelineMachineryStatus": {
     "status": "HOLD",
-    "note": "Machinery only — proven on synthetic fixtures, no real data has flowed. CC-22 evaluation-only registry, private holdouts, suite signing and contamination firewall (fingerprint key AIVO_EVALUATION_FINGERPRINT_KEY_V<N> and the evaluation object store are BLOCKED_REAL_ENV; scorecards must name exact suite/item/holdout versions). CC-25 deterministic extraction/normalization with third-party exclusion (no approved raw zone exists, nothing real normalized; OCR hook interface only). CC-26 reviewed curriculum crosswalks (migration 0254; reviewer seat and embedding model HOLD; no false-equivalence claims). CC-27 AIVO-owned pedagogy/SFT corpus builder (1,878 verified candidate items, 0 educator-approved, no signed owner attestation). CC-28 family-separated dataset release path (migration 0256; six families; two-person approvals signed with the shared receipt key; realReleasesSeeded 0). CC-24 rights-gated downloader and raw landing zone under final review (authoritative zone BLOCKED_REAL_ENV).",
+    "note": "Machinery only — proven on synthetic fixtures, no real data has flowed. CC-22 evaluation-only registry, private holdouts, suite signing and contamination firewall (fingerprint key AIVO_EVALUATION_FINGERPRINT_KEY_V<N> and the evaluation object store are BLOCKED_REAL_ENV; scorecards must name exact suite/item/holdout versions). CC-25 deterministic extraction/normalization with third-party exclusion (no approved raw zone exists, nothing real normalized; OCR hook interface only). CC-26 reviewed curriculum crosswalks (migration 0254; reviewer seat and embedding model HOLD; no false-equivalence claims). CC-27 AIVO-owned pedagogy/SFT corpus builder (1,878 verified candidate items, 0 educator-approved, no signed owner attestation). CC-28 family-separated dataset release path (migration 0256; six families; two-person approvals signed with the shared receipt key; realReleasesSeeded 0). CC-24 rights-gated downloader and raw landing zone review COMPLETE (two review-fix rounds closed; repository-local machinery PASS on fixtures; authoritative zone BLOCKED_REAL_ENV).",
     "evidence": [
       "docs/aivo-model-program/evidence/cc-22/verification.md",
       "docs/aivo-model-program/evidence/cc-25/verification.md",

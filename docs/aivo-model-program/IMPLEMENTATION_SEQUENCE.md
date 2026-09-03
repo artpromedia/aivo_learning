@@ -11,6 +11,17 @@
 Each wave lists gap ids, why it is sequenced there, and its dependency. A wave
 does not start until its dependencies are green.
 
+> **CC-37 status update (2026-09-03, HEAD `feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f`) —
+> independent certification:** Waves 0–3 are verified complete at HEAD (32 of 42 gap-ledger
+> rows PASS; every named CI gate green with self-tests; the Wave-1/2/3 items below that read
+> as open were closed by CC-05..CC-12 and follow-ups — the gap ledger rows carry the
+> per-item proof). Still open inside Waves 1–3: `P1-COMPETING-MASTERY-WRITERS` (16 ratcheted
+> `CC-08-HOLD-*` writers), `P2-EGRESS-MONITORING` (counter never incremented, no /metrics),
+> and 3 new CC-37 P2 rows (`NEW-CC37-*`). **Wave 4 has not started and remains
+> BLOCKED_REAL_ENV** (no GPU/credentials/corpus/human approvals). Production decision stays
+> **HOLD**; every family is HOLD at offline/shadow and NO_GO at staging/canary/production
+> (`evidence/cc-37/decisions.json`).
+
 ## Wave 0 — DONE on this branch (repository-local P0 foundation)
 
 Proven with tests; no production/GPU dependency.

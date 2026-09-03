@@ -290,7 +290,8 @@
         "write-authority audit additionally flagged recommendation-svc writing brain_states.mastery_levels/accommodations and four parallel mastery systems of record (mastery-svc BKT vs brain_states vs web_skill_masteries vs gradebook_entries)",
         "HOLD (not FAIL): the governed-projection vs competing-writer distinction must be confirmed per writer before remediation (e.g. mastery-signal-emitter may EMIT governed signals rather than write)",
         "CC-08: every writer classified in docs/aivo-model-program/evidence/cc-08/write-authority-inventory.json (45 writers). learning-svc completion fold, lesson-shell scaffold write and recommendation-svc apply-persistence brain write REROUTED to brain-svc's command inbox (POST /api/brain/inbox/commands, brain_state_commands, monotonic brain_states.state_seq, migration 0252); recommendation effects travel as DELTAS the owner folds (lost-update + scale-aware nudge proven on real Postgres) and an owner refusal is written back onto the recommendation receipt + dead-lettered (services/recommendation-svc/src/services/brain-command-delivery.ts); mastery-svc observation intake added (POST /api/mastery/observations/intake). 18 out-of-remit competing writers ratcheted as HOLDs in the gate's KNOWN_VIOLATIONS; 3 NEEDS_HUMAN_DECISION items in docs/brain/MASTERY_WRITE_AUTHORITY.md section 6",
-        "Tutor-agent path closed and the gate tightened (2026-09-02): services/tutor-svc/src/routes/agentSession.ts no longer writes gradebook_entries (CC-07 follow-up; the model's delta is persisted only as tutor_session_evidence.mastery_delta with status proposed and no code path applies it), so its ALLOWED_WRITERS entry was removed from scripts/check-mastery-write-authority.mjs; any re-introduction is now a new-writer P0. Gate PASS (self-test 22/22, 4/4 unit tests); the CC-01 line citing routes/agentSession.ts:345-364 as a model write is historical. Remaining HOLDs are the ratcheted KNOWN_VIOLATIONS (family-svc, assessment-svc, apps/web mirrors, tutor-svc chat.ts client masteryUpdates); the row stays HOLD until that list is empty."
+        "Tutor-agent path closed and the gate tightened (2026-09-02): services/tutor-svc/src/routes/agentSession.ts no longer writes gradebook_entries (CC-07 follow-up; the model's delta is persisted only as tutor_session_evidence.mastery_delta with status proposed and no code path applies it), so its ALLOWED_WRITERS entry was removed from scripts/check-mastery-write-authority.mjs; any re-introduction is now a new-writer P0. Gate PASS (self-test 22/22, 4/4 unit tests); the CC-01 line citing routes/agentSession.ts:345-364 as a model write is historical. Remaining HOLDs are the ratcheted KNOWN_VIOLATIONS (family-svc, assessment-svc, apps/web mirrors, tutor-svc chat.ts client masteryUpdates); the row stays HOLD until that list is empty.",
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): node scripts/check-mastery-write-authority.mjs PASS (exit 0) with 16 distinct ratcheted CC-08-HOLD-* ids still listed (family-svc recommendation-effects/brain-approval/parent-mastery-amendment, assessment-svc curriculum-alignment, baseline anchor rows, tutor-svc chat.ts client masteryUpdates, and 10 apps/web web-local brain_states writers incl. iep/saga.ts:405, lesson-shell/store.ts:766, special-needs/service.ts:64, homework write-back, clone events, data-rights erase). The ratchet is sound (self-test 22/22 mutation cases; --strict fails on the baseline by design). Row stays HOLD until the KNOWN_VIOLATIONS list is empty."
       ],
       "acceptanceCriteria": [
         "Each writer classified as governed projection (allowed) or competing writer (must route through the owning service)",
@@ -573,10 +574,11 @@
       "evidence": [
         "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - GAP_LEDGER.md:11 still claims 'real eval results' while scorecard.json is 14x not_run and MODEL_PROGRAM_TRUTH.json categoriesRun=0; the truth gate does not read GAP_LEDGER.md. Reconciliation is outside CC-01 write scope (CC-37).",
         "the committed scorecard ran zero categories; MTO-1's 'real eval results' phrasing is an over-claim",
-        "Orchestrator reconciliation at 85067c5 (2026-09-02): GAP_LEDGER.md MTO-1 now states the scorecard's evaluation categories are recorded as not_run (MODEL_PROGRAM_TRUTH.json categoriesRun=0) and that no real eval results exist yet; the 'real eval results' over-claim is removed. Truth gate PASS after the edit."
+        "Orchestrator reconciliation at 85067c5 (2026-09-02): GAP_LEDGER.md MTO-1 now states the scorecard's evaluation categories are recorded as not_run (MODEL_PROGRAM_TRUTH.json categoriesRun=0) and that no real eval results exist yet; the 'real eval results' over-claim is removed. Truth gate PASS after the edit.",
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): the orchestrator reconciliation itself went stale after CC-04 — MTO-1 pinned 'categoriesRun=0 / no real eval results' while MODEL_PROGRAM_TRUTH.json records categoriesRun=14 (scorecard r2: 10 passed / 4 failed / 0 not_run at toy scale). The truth gate does not read GAP_LEDGER.md, so CI could not catch the contradiction (this time in the under-claim direction). CC-37 rewrote GAP_LEDGER.md MTO-1 to the truth-file state: 14 categories run at toy scale as a harness proof, no REAL baseline (BLOCKED_REAL_ENV), 5 qualification blockers. Truth gate re-run PASS total=0 after the edit."
       ],
       "acceptanceCriteria": [
-        "Legacy ledger phrasing reconciled with MODEL_PROGRAM_TRUTH.json (eval categories = 0 run)"
+        "Legacy ledger phrasing reconciled with MODEL_PROGRAM_TRUTH.json (no pinned category count in the ledger prose; the truth file's baselineEvaluationStatus is the single carrier of the count)"
       ],
       "dependencies": [
         "P0-TRUTH-FILE"
@@ -689,7 +691,8 @@
         "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md:35-42 ('static mode is refused in production'), :70-78 (request and cost controls enforced) and docs/aivo-model-program/COST_MODEL.md:59-62 ('the gateway enforces a monthly GPU budget per tenant and sheds … before any GPU second is spent')",
         "vs services/model-serving-svc/src/model_serving_svc/routes/invoke.py:71-88 (static token only; no internal_context, no request_controls import) and config_validator.py (no auth-mode condition)",
         "both docs are in MODEL_PROGRAM_TRUTH.json canonicalDocs but scripts/ci/check-model-program-truth.mjs DOC_CLAIM_RULES:287-304 cover only deployment/GPU-qualification phrases",
-        "Orchestrator re-check at 85067c5 (2026-09-02): CC-05 landed workload identity (MODEL_SERVING_AUTH_MODE static|dual|identity, JWKS-verified projected SA tokens, production refuses static) and CC-10 landed provable admission bounds (admission.py / request_controls.py) — INFERENCE_SECURITY_RUNBOOK.md §6 was rewritten from those modules (evidence/cc-10/verification-legacy-readers.md); §3 still carries the pre-CC-05 auth wording and is queued for the CC-05 rewrite snippet (orchestrator backlog). Stays HOLD until §3 matches the code at the final SHA and CC-37 re-reads both."
+        "Orchestrator re-check at 85067c5 (2026-09-02): CC-05 landed workload identity (MODEL_SERVING_AUTH_MODE static|dual|identity, JWKS-verified projected SA tokens, production refuses static) and CC-10 landed provable admission bounds (admission.py / request_controls.py) — INFERENCE_SECURITY_RUNBOOK.md §6 was rewritten from those modules (evidence/cc-10/verification-legacy-readers.md); §3 still carries the pre-CC-05 auth wording and is queued for the CC-05 rewrite snippet (orchestrator backlog). Stays HOLD until §3 matches the code at the final SHA and CC-37 re-reads both.",
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): acceptance criterion 1 is now MET — INFERENCE_SECURITY_RUNBOOK.md §3 was rewritten to the CC-05 workload-identity behavior and matches code at HEAD ('MODEL_SERVING_AUTH_MODE=static is LOCAL/TEST ONLY — refused at boot in production (PROD-AUTH-STATIC)'; workload_identity.py wired into every privileged route; COST_MODEL.md budget claim backed by request_controls.py monthly_gpu_budget_usd + shed check imported by routes/invoke.py). Criterion 2 remains UNMET: scripts/ci/check-model-program-truth.mjs DOC_CLAIM_RULES (lines 287-303) still holds exactly 3 rules (deployed-to-production, GPU-qualification-passed, production-qualified) and no detector for 'enforced/refused in production' claims tied to a code probe. Row narrowed to that remaining blocker; stays HOLD."
       ],
       "acceptanceCriteria": [
         "Runbooks state the enforced behavior at the final SHA (or the routes are wired to internal_context/request_controls)",
@@ -976,6 +979,66 @@
         "CC-27"
       ],
       "rollbackImpact": "additive modules and delimited sections; down/0256 proven S0==S2 on a fresh chain; no data or traffic change"
+    },
+    {
+      "gapId": "NEW-CC37-RUFF-FORMAT-DRIFT",
+      "title": "Two program-touched Python files fail ruff format --check (program engineering rule: touched Python must pass format)",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/brain-svc/src/brain_svc/services/access_control.py",
+        "services/model-serving-svc/src/model_serving_svc/egress.py"
+      ],
+      "evidence": [
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): ruff format --check services/brain-svc/src/brain_svc/services/access_control.py services/model-serving-svc/src/model_serving_svc/egress.py -> '2 files would be reformatted' (exit 1). Both files are in the program diff 1118c73a..HEAD (commits dad4885, 901c65d). Cosmetic only (docstring blank line, expression folding); ruff check and mypy pass on both. Repo-wide 269 files would reformat, but only these 2 were touched by the program; CI enforces ruff format only for infra/runpod (.github/workflows/model-runtime-qualification.yml:83, which passes)."
+      ],
+      "acceptanceCriteria": [
+        "ruff format --check passes on both program-touched files (run ruff format on them; no semantic change)"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Formatting-only change; no runtime impact."
+    },
+    {
+      "gapId": "NEW-CC37-AI-SVC-RECEIPT-LOG-REDACTION-ORDER",
+      "title": "ai-svc order-dependent test failure: the log-redaction filter pseudonymizes the receipt log line's response_sha256 (DB receipt keeps the true digest)",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "privacy-engineer",
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/log_redaction.py",
+        "services/ai-svc/src/ai_svc/services/routing_receipts.py",
+        "services/ai-svc/tests/test_media_gateway.py"
+      ],
+      "evidence": [
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): cd services/ai-svc && python -m pytest tests/test_transcribe_auth.py tests/test_media_gateway.py -q -> 1 failed, 21 passed: test_served_transcription_charges_and_receipts_without_payload asserts the raw response_sha256 on the log line, but when test_transcribe_auth.py runs first the globally-installed redaction filter (log_redaction.py rewrites any bare 32+ hex string to 'hex:<pseudonym>') is active and pseudonymizes it. Passes alone and in full-suite order (1123 passed). Privacy wins over the log copy (the durable ai_routing_receipts row keeps the true digest via routing_receipts.py), so no data is exposed — but the suite is order-fragile and the LOG copy of receipt digests is silently pseudonymized whenever redaction is active.",
+        "Suggested fix (either): emit the digest with its 'sha256:' marker prefix (already exempt via _MARKER_PREFIXES in log_redaction.py) or assert on the DB receipt instead of the log line."
+      ],
+      "acceptanceCriteria": [
+        "The test passes in any execution order (pytest tests/test_transcribe_auth.py tests/test_media_gateway.py -q green)",
+        "Receipt digests in logs carry the sha256: marker (exempt from hex pseudonymization) or the test asserts the durable receipt"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Test/logging change only; the durable receipt path is unaffected."
+    },
+    {
+      "gapId": "NEW-CC37-PY-VALIDATE-BINDING-SCORECARD-KEYS-OPEN",
+      "title": "Python validate_binding does not close the scorecard key set (a per-learner key nested inside scorecard passes Python registration validation)",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/model-serving-svc/src/model_serving_svc/contracts.py",
+        "packages/aivo-intelligence-contracts/schemas/golden/binding-invariants.json"
+      ],
+      "evidence": [
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): the golden corpus case 'reject-scorecard-carries-learner-dimension' (binding-invariants.json:665-676) records this as a known residual: a scorecard.learnerId key is ACCEPTED by Python validate_binding (contracts.py:76) while the other three layers reject it — TS .strict(), JSON Schema additionalProperties:false, and the DB scorecard-keys CHECK model_deployment_bindings_scorecard_describes_model_ck (proven by the passing parity suite: test_binding_invariants_parity.py + test_contract_parity.py + test_binding_validation.py 83 tests; packages/db binding-invariants.db.test.ts 53 tests; contracts binding-invariants.test.ts 75 tests). Not a bypass today (defense in depth holds at three layers and the DB is authoritative), but the Python layer alone would accept it. Promoted from a corpus-note residual to a ledger row so it is owner-tracked."
+      ],
+      "acceptanceCriteria": [
+        "Python validate_binding rejects unknown/per-entity keys inside scorecard (key-set closure parity with TS/JSON-Schema/DB), with the golden-corpus residual note removed and the parity tests asserting rejection at all four layers"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Validation tightening in one service module; parity corpus update."
     }
   ],
   "confirmedHolds": [

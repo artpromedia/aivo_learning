@@ -1,0 +1,28 @@
+{
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "headSha": "feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f",
+  "generatedAtUtc": "2026-09-03T07:21:03Z",
+  "$comment": "CC-37 deliverable + changed-file digests. This file's own digest is not self-referential. The toy-artifact content digests independently recomputed by CC-37 are listed under recomputedContentDigests.",
+  "fileDigests": {
+    "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json": "sha256:8a63f0d6595be9880b483793551df6e8b917656269762ba67a1c4f747c3ce6b5",
+    "docs/aivo-model-program/REDTEAM_GAP_LEDGER.json": "sha256:6363a1c53f398af2e879f43b43a036dfc13bd4140772c5974a73bf66bacc01e3",
+    "docs/aivo-model-program/GAP_LEDGER.md": "sha256:16595d20345602ed0f558dc52de45024681185422fe54d0f5ab356029d5ab872",
+    "docs/aivo-model-program/REDTEAM_READINESS_AUDIT.md": "sha256:d7ed28758062ca20174a14305856eb3677ac2a14ad115bd0ea41cebf1558edcc",
+    "docs/aivo-model-program/IMPLEMENTATION_SEQUENCE.md": "sha256:79f785f322c048b11ba07bbfd10a004ead7760e26d98099a580d019dc2cb7ae5",
+    "docs/aivo-intelligence-engine/core/CURRENT_STATE_MATRIX.md": "sha256:44b0041e6b8335d5fba88e53c25b4662c02cb2a6223c7f8121c734bbdb9b7bbb",
+    "docs/aivo-intelligence-engine/core/GAP_LEDGER.md": "sha256:b714507eafa8ce3df0265d9ea2f6eb62b56a2b1d2637b52042190f6849d8d787",
+    "docs/aivo-model-program/evidence/cc-37/certification-report.md": "sha256:022f090341a53b273e92d815090dcc6231a98c522ae428c8b920b089205d2c03",
+    "docs/aivo-model-program/evidence/cc-37/decisions.json": "sha256:1f0655858e115b2a59c636a3dde3da6305c558f464f7416d7ba918c07ab00ca6",
+    "docs/aivo-model-program/evidence/cc-37/evidence-chain.json": "sha256:ac91d6b452be85852981e4116227de13dd7314c72d2221b5fd2a5b9d65cb75cb",
+    "docs/aivo-model-program/evidence/cc-37/reverification-results.json": "sha256:fc8a0e1c09011be88450c2b15a1aca04ed141b8678b9493b3aafecf11589234a",
+    "docs/aivo-model-program/evidence/cc-37/remaining-blockers.json": "sha256:483396a360efbb17783723f7b539838c3205b14a232ac4bf503e248117b83d59"
+  },
+  "recomputedContentDigests": {
+    "ml/artifacts/aivo-educore-v0.1.0/scorecard.json": "sha256:12bc92704b566fc2e8dc51befc3322735b0b112c98174dda356ff973e6a645aa",
+    "ml/artifacts/aivo-educore-v0.1.0/qualification_blockers.json": "sha256:9f97dad5e514c317b122c0c5838ab31b892b9b5813962d0877a9348ae6c859ab",
+    "ml/artifacts/aivo-educore-v0.1.0/pretrain/receipt.json": "sha256:6ac31fcfe307b15f8507ab470ca1913dad8fd5e65d5fba4a052752e47a54056f",
+    "ml/artifacts/aivo-educore-v0.1.0/sft/receipt.json": "sha256:5d16e12facca474bf2ec2f7f629a6eed6919b0811aaef80d876cb9fc4e2ce7eb",
+    "scorecard.artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "scorecard.receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71"
+  }
+}
