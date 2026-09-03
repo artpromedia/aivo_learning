@@ -24,6 +24,25 @@ single canonical plane:**
    `brain_states.mastery_levels` by exact domain-string match with a `|| 0`
    fallback (mismatch renders 0%, violating "never substitute zero").
 
+### Addendum — red-team 2026-09-03 (district → classroom journey)
+
+The red-team audit (`AIVO_IEP_E2E_Red_Team_20260903.md`) verified fourteen
+gaps on the journey itself, independent of the store split above. State
+after this branch (per-gap detail in GAP_LEDGER §Red-team ledger):
+
+- **Authority** — iep-svc mutation gates were relationship-only (`requireStaffOnLearner`);
+  they now go through a versioned action policy. The BFF's permission
+  fallback, the provider window and the campus scope are DB-backed.
+- **Implementation loop** — responsibilities, acknowledgments, blockers and
+  the classroom-teacher projection exist in iep-svc; activation blocks
+  until every implementer is assigned.
+- **Writers** — assessment-svc's IEP drafts/amendments writers and the web
+  legacy create/import path answer 410 under `iep_canonical_cutover`; the
+  full legacy-writer inventory is pinned and CI-gated.
+- **Still open** — referral → eligibility orchestration (P1-10), the
+  progress due-date engine (P1-13), placement/transition editors on the
+  canonical authoring page (P0-07 remainder).
+
 ## Store-by-store matrix
 
 ### 1. apps/web Living IEP (authoritative today for authoring/compliance)

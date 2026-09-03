@@ -288,3 +288,50 @@ scaffold landing (final test log below).
     evidence, team observations, parent input).
 12. Per-vendor migration source adapters (framework machinery is in;
     transforms land per verified vendor spec/fixture).
+
+## 15. Design-handoff implementation (2026-09) — verification addendum
+
+Scope: `design_handoff_iep_journey/IMPLEMENTATION_PLAN.md` waves 1–5,
+closing the red-team gaps P0-01…P1-14 (GAP_LEDGER §Red-team ledger).
+Additive/reversible migration `0260_iep_journey_responsibilities`
+(`packages/db/drizzle/0260_*.sql` + `down/0260_*.down.sql`): effective-dating
+on `sped_team_memberships`, lifecycle columns on responsibilities, new
+`sped_implementation_blockers`. Tenant flags default OFF; no dual writes; no
+demo data; API payloads preserved (fields added, none removed).
+
+Commits (this branch, in order): `92cde447` wave 1 security (S1–S5) ·
+`ecc693e4` responsibilities loop + teacher projection (S12, S7) ·
+`cfdce4c7` BFF permission semantics + real-infra E2E (S2, S16) ·
+`2403fa17` web surfaces B/E/F, assessment-svc 410 gate, 308 redirects,
+legacy-writer allowlist (S6, S8, S13–S15) · docs (this commit).
+
+Verification (real Postgres 16 scratch cluster for every iep-svc route
+test):
+
+- `services/iep-svc`: 29 files / 318 tests green (`pnpm exec vitest run`
+  with `AIVO_TEST_DATABASE_URL`), incl. the persona×action policy table
+  (`lib/iep-actions.test.ts`), provider window (`authz.test.ts`,
+  `service-deliveries.test.ts`), case-manager bootstrap
+  (`case-manager.test.ts`), implementation loop
+  (`implementation-loop.test.ts`), wrong-campus queue denial.
+- `apps/web`: `tsc --noEmit` clean · eslint clean on every changed file ·
+  42 files / 311 tests green across `components/iep-canonical`,
+  `components/staff-iep`, `lib/admin`, `server/core`, `app/teacher` ·
+  `lint:admin-no-mock`, `lint:api-no-fabricated-success` green ·
+  `node scripts/i18n-audit.mjs` PASS (0 missing / 0 empty / 0 EN-identical
+  across 9 locales) · `pnpm i18n:check` 0 issues.
+- `services/assessment-svc`: `tsc` clean · `iep-legacy-write-gate.test.ts`
+  3/3.
+- `node scripts/check-iep-canonical-plane.mjs`: 0 P0 (rule H active; 8
+  pinned legacy burn-down findings unchanged).
+- `e2e/iep-canonical`: `tsc` + typecheck guards clean; scenarios listed in
+  RELEASE_PLAN §Design-handoff journey lane.
+- Pre-existing, unrelated to this program: `lint:home-no-zero-default`
+  fails on `apps/web/src/components/learner/LearnerHomeV2.tsx:80` on the
+  base branch (commit `ca50a24d`); untouched here.
+
+Not delivered (external gates, see RELEASE_PLAN §Standing risks): Surface C
+referral → eligibility orchestration (P1-10, S13), the progress due-date
+engine (P1-13, S11), placement/transition editors on the canonical authoring
+page (P0-07 remainder, S9).
+

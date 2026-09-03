@@ -468,7 +468,14 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
           resourceId: planId,
           details: { dryRun: !!body.dryRun, canActivate, failedChecks: checks.filter((c) => !c.passed).map((c) => c.ruleId), uncoveredResponsibilities: coverage.uncovered.length },
         });
-        return reply.send({ canActivate, checks, readinessBlockers, plan, version: latestVersion });
+        return reply.send({
+          canActivate,
+          checks,
+          readinessBlockers,
+          implementation: { liveResponsibilityCount: coverage.liveResponsibilityCount, namedProviderAssignments: coverage.providerAutoAssignments.length, uncoveredCount: coverage.uncovered.length },
+          plan,
+          version: latestVersion,
+        });
       }
 
       const result = await db.transaction(async (tx) => {
@@ -608,6 +615,7 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
         canActivate: true,
         checks,
         readinessBlockers,
+        implementation: { liveResponsibilityCount: result.responsibilitiesDelivered, namedProviderAssignments: coverage.providerAutoAssignments.length, uncoveredCount: 0 },
         plan: result.plan,
         version: result.version,
         receipt: { id: latestVersion.id, actorId: claims.sub, authorityBasis: access.authorityBasis ?? null, policyVersion: access.policyVersion, at: result.version.activatedAt, contentHash: latestVersion.contentHash, responsibilitiesDelivered: result.responsibilitiesDelivered },
