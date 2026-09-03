@@ -20166,7 +20166,8 @@
       "openIep": "Ouvrir l'IEP",
       "reviewIn": "Révision dans {n} j",
       "subtitle": "Des IEP vivants pour vos élèves — AIVO maintient les niveaux actuels et les objectifs à jour.",
-      "title": "Liste de cas IEP"
+      "title": "Liste de cas IEP",
+      "implementationCta": "Boîte de mise en œuvre"
     },
     "exportPdf": "Exporter l'IEP (PDF)",
     "goals": {
@@ -20683,7 +20684,18 @@
           "evidenceGaps": "Lacunes de preuves"
         },
         "caseManagerAssigned": "Affecté",
-        "openLink": "Ouvrir"
+        "openLink": "Ouvrir",
+        "assignCta": "Désigner un gestionnaire de dossier",
+        "caseManagerUnassigned": "Gestionnaire de dossier requis",
+        "unassignedHeading": "Charge de dossiers — gestionnaire de dossier requis",
+        "unassignedIntro": "Élèves ayant un plan enregistré mais aucun gestionnaire de dossier actif. En désigner un crée la capacité propre au plan et avertit la personne désignée.",
+        "unassignedCount": "{count, plural, one {# élève sans gestionnaire} other {# élèves sans gestionnaire}}",
+        "tabsLabel": "Sections de l'espace de travail",
+        "tabs": {
+          "overview": "Vue d'ensemble",
+          "deadlines": "Échéances",
+          "caseload": "Charge de dossiers"
+        }
       },
       "providerWorkspace": {
         "title": "Espace de travail du prestataire",
@@ -20738,6 +20750,45 @@
         "errorBootTitle": "Impossible de charger votre espace de travail de services",
         "errorUnreachable": "Impossible de joindre le système canonique d'IEP.",
         "errorLogGeneric": "Impossible d'enregistrer cette séance."
+      },
+      "receipt": {
+        "id": "Reçu",
+        "authority": "base d'autorité : {basis}"
+      },
+      "gate": {
+        "checksHeading": "Vérifications de préparation",
+        "checkPassed": "Réussie",
+        "blockersHeading": "{count, plural, one {# élément bloque} other {# éléments bloquent}} l'activation",
+        "openSection": "Ouvrir {section} →",
+        "sections": {
+          "accommodations": "les aménagements",
+          "services": "les services",
+          "goals": "les objectifs",
+          "other": "la section responsable"
+        }
+      },
+      "assignCaseManager": {
+        "title": "Désigner le premier gestionnaire de dossier · {name}",
+        "titleReassign": "Réaffecter le gestionnaire de dossier · {name}",
+        "intro": "Désigne un membre du personnel comme gestionnaire de dossier pour le plan de cet élève. Votre affectation durable à l'école vous y autorise, et l'action est enregistrée avec votre nom.",
+        "person": "Gestionnaire de dossier",
+        "loadingCandidates": "Chargement du personnel de cette école…",
+        "noCandidates": "Aucune identité de personnel disponible dans cette école",
+        "choose": "Choisir un membre du personnel",
+        "caseloadCount": "charge de dossiers {count}",
+        "effectiveDate": "Date de prise d'effet",
+        "reason": "Motif · facultatif",
+        "note": "Crée une capacité case_manager propre au plan · avertit la personne désignée · un reçu d'audit est émis. Une réaffectation remplace, sans jamais effacer.",
+        "reassignNote": "La réaffectation remplace le titulaire actuel à partir de la date de prise d'effet — son dossier n'est jamais effacé.",
+        "personRequired": "Choisissez qui devient gestionnaire de dossier.",
+        "confirm": "Confirmer l'affectation",
+        "working": "Affectation…",
+        "cancel": "Annuler",
+        "failed": "L'affectation n'a pas abouti. Rien n'a été modifié.",
+        "success": "Gestionnaire de dossier désigné.",
+        "successCreatedPlan": "Gestionnaire de dossier désigné — un en-tête de plan a été ouvert pour cet élève.",
+        "receiptLabel": "Enregistré",
+        "done": "Terminé"
       }
     },
     "livingCanonical": {
@@ -21035,9 +21086,26 @@
         "blockedByGates": "L'activation a été bloquée — les conditions ci-dessus sont réévaluées à chaque tentative et doivent toutes être satisfaites.",
         "activateFailed": "L'appel d'activation n'a pas abouti.",
         "activating": "Activation…",
-        "activateCta": "Activer la version {version} (fixe la date d'entrée en vigueur)",
+        "activateCta": "Activer la version {version}",
         "activateCtaNoVersion": "Activer (fixe la date d'entrée en vigueur)",
-        "activated": "La version {version} est active — enregistrée par le service IEP."
+        "activated": "La version {version} est active — enregistrée par le service IEP.",
+        "blockedHeading": "L'activation n'est pas encore possible — {count, plural, one {# vérification de préparation reste} other {# vérifications de préparation restent}} en attente. Le serveur les impose ; résoudre chaque élément ci-dessous débloque l'activation.",
+        "reviewCta": "Vérifier l'activation de la version {version}",
+        "reviewHeading": "Activer la version {version} ?",
+        "review": {
+          "version": "Numéro de version",
+          "hash": "Empreinte du contenu",
+          "effective": "Prise d'effet",
+          "delivers": "Transmet",
+          "deliversUnavailable": "Nombre de responsabilités indisponible avant l'activation",
+          "deliversCount": "{count, plural, one {# responsabilité} other {# responsabilités}} au personnel",
+          "replaces": "Remplace",
+          "replacesActive": "La version active actuelle — elle passe à l'historique",
+          "replacesNone": "Rien — c'est la première version active"
+        },
+        "confirmCopy": "Vous activez la version {version} ({hash8}), en vigueur à partir du {startDate}. Elle devient le document légal de référence et transmet {count} responsabilités au personnel. Cette action est enregistrée avec votre nom et votre base d'autorité.",
+        "goBack": "Retour",
+        "receiptLabel": "Activée · {count, plural, one {# responsabilité transmise} other {# responsabilités transmises}}"
       },
       "compare": {
         "loading": "Chargement des versions…",
@@ -21417,7 +21485,9 @@
         "fullCaseloadNote": "pour la rédaction et l'importation de documents.",
         "deniedTitle": "Cet accueil est réservé aux enseignants",
         "deniedBody": "L'accueil enseignant affiche la liste de classe et les rôles IEP propres à un enseignant. Connectez-vous avec un compte enseignant pour le consulter, ou utilisez l'accueil de votre propre rôle.",
-        "deniedAction": "Aller à votre accueil"
+        "deniedAction": "Aller à votre accueil",
+        "implementationLink": "Ouvrir votre boîte de mise en œuvre",
+        "implementationNote": "pour les tâches de la version active, les accusés de réception et les observations."
       },
       "provider": {
         "title": "Accueil prestataire",
@@ -21449,6 +21519,161 @@
         "deniedTitle": "Cet accueil est réservé aux prestataires de services",
         "deniedBody": "L'accueil prestataire affiche les services prescrits, le journal de séances et les rattrapages propres à un prestataire. Connectez-vous en tant que prestataire assigné pour le consulter, ou utilisez l'accueil de votre propre rôle.",
         "deniedAction": "Aller à votre accueil"
+      }
+    },
+    "implement": {
+      "inbox": {
+        "title": "Mise en œuvre",
+        "subtitle": "{active, plural, one {# élève} other {# élèves}} avec un plan actif dans vos classes · {roster} sur votre liste",
+        "loadErrorTitle": "Impossible de charger votre boîte de mise en œuvre",
+        "kpi": {
+          "needsAcknowledgment": "Accusé de réception requis",
+          "assignedMeasures": "Mesures que vous relevez",
+          "upcomingMeetings": "Réunions à venir",
+          "openBlockers": "Obstacles ouverts"
+        },
+        "queueTitle": "Boîte prioritaire",
+        "queueSubtitle": "D'abord les tâches nouvelles et modifiées, puis les obstacles ayant reçu une réponse, puis les réunions — tout provient de la version légale active.",
+        "noRosterTitle": "Aucun élève sur votre liste pour l'instant",
+        "noRosterBody": "Dès que des élèves seront inscrits dans vos classes, leurs tâches IEP actives apparaîtront ici.",
+        "noActiveTitle": "Aucune version de IEP active dans vos classes",
+        "noActiveBody": "Aucun élève de votre liste n'a de version de IEP active pour le moment. Les brouillons n'apparaissent jamais ici.",
+        "allClearTitle": "Rien ne requiert votre attention",
+        "allClearBody": "Toutes les responsabilités ont été accusées, aucun obstacle n'est ouvert et aucune réunion n'est prévue.",
+        "item": {
+          "acknowledge": {
+            "title": "{count, plural, one {# nouvelle responsabilité} other {# nouvelles responsabilités}} · {name}",
+            "detail": "Version {version} · transmise le {date}",
+            "pill": "À accuser",
+            "cta": "Vérifier et accuser réception"
+          },
+          "blocker": {
+            "openTitle": "Votre obstacle est ouvert · {name}",
+            "answeredTitle": "Votre obstacle a reçu une réponse · {name}",
+            "receipt": "Reçu {id}",
+            "openPill": "En attente du gestionnaire de dossier",
+            "answeredPill": "À vérifier",
+            "cta": "Voir la réponse"
+          },
+          "meeting": {
+            "title": "Réunion IEP · {name}",
+            "detail": "{type} · {date} · vous participez",
+            "pill": "Réunion"
+          }
+        },
+        "learnersTitle": "Vos élèves",
+        "learnersSubtitle": "Version active, date de prise d'effet et uniquement le contexte de votre classe — ni brouillons, ni notes internes.",
+        "learnerCard": {
+          "version": "Version {version} · active depuis le {date}",
+          "summary": "{accommodations, plural, one {# aménagement} other {# aménagements}} dans votre classe · {measures, plural, one {# mesure} other {# mesures}} que vous relevez",
+          "open": "Ouvrir →"
+        }
+      },
+      "learner": {
+        "revokedTitle": "Vous n'avez plus accès au plan de cet élève",
+        "revokedBody": "Votre lien de liste a pris fin, ou une version plus récente a remplacé ce que vous consultiez. Rien n'est affiché tant que l'accès n'est pas accordé de nouveau.",
+        "backToInbox": "Retour à votre boîte de mise en œuvre",
+        "loadErrorTitle": "Impossible de charger la vue de mise en œuvre de cet élève",
+        "noActiveTitle": "Aucune version active",
+        "noActiveBody": "Cet élève n'a pas de version de IEP active pour le moment. Les brouillons et les délibérations n'apparaissent jamais ici ; les tâches arrivent dès que l'équipe met une version en vigueur.",
+        "versionLine": "Version active {version} · en vigueur depuis le {date}",
+        "caseManager": "gestionnaire de dossier : {name}",
+        "accommodationsHeading": "Aménagements dans votre classe",
+        "noAccommodationsTitle": "Aucun aménagement dans le contexte de votre classe",
+        "noAccommodationsBody": "La version active ne prévoit aucun aménagement pour votre cadre.",
+        "acknowledgedOn": "Accusé le {date}",
+        "awaitingAck": "En attente de votre accusé de réception",
+        "frequency": "Fréquence",
+        "settings": "Où",
+        "contexts": "Quand",
+        "measuresHeading": "Vos mesures",
+        "noMeasuresTitle": "Aucune mesure à relever de votre part",
+        "noMeasuresBody": "Seules les mesures que le gestionnaire de dossier vous a confiées apparaissent ici.",
+        "measureMeta": "{cadence} · plan de mesure v{version} · unité : {unit}",
+        "measureNoPlan": "Pas encore de plan de mesure pour cet objectif",
+        "lastByMe": "Dernière : {value} le {date} (vous)",
+        "corrected": "corrigée",
+        "noneByMe": "Vous n'avez encore relevé aucune observation",
+        "blockerHeading": "Impossible de mettre quelque chose en œuvre ?",
+        "blockerIntro": "Motif, urgence, classe concernée, palliatif temporaire → votre gestionnaire de dossier est averti et un reçu est émis. Le plan écrit reste en vigueur.",
+        "blockerNoDuties": "Vous n'avez aucune responsabilité sur cette version à signaler.",
+        "blockerState": {
+          "open": "Obstacle ouvert · en attente du gestionnaire de dossier",
+          "responded": "Le gestionnaire de dossier a répondu",
+          "resolved": "Obstacle résolu"
+        },
+        "acknowledge": {
+          "heading": "{count, plural, one {# responsabilité attend} other {# responsabilités attendent}} votre accusé de réception",
+          "headingDone": "Responsabilités accusées",
+          "statement": "Ceci confirme que vous avez reçu et lu ces responsabilités. Ce n'est ni une signature, ni un consentement, ni une promesse de conformité.",
+          "cta": "Accuser réception",
+          "working": "Envoi…",
+          "receiptLabel": "Reçu le",
+          "failed": "L'accusé de réception n'a pas abouti. Rien n'a été enregistré."
+        },
+        "observation": {
+          "cta": "Relever une observation",
+          "receiptLabel": "Enregistrée",
+          "formLabel": "Relever une observation",
+          "date": "Date du relevé",
+          "time": "Heure",
+          "setting": "Cadre",
+          "settings": {
+            "classroom": "Salle de classe",
+            "small_group": "Petit groupe",
+            "testing": "Évaluation",
+            "other": "Autre"
+          },
+          "value": "Valeur — {unit}",
+          "notes": "Notes · facultatif",
+          "invalidValue": "Saisissez un nombre comme valeur.",
+          "notSent": "le service ne l'a pas confirmée",
+          "draftOnDevice": "Enregistrée comme brouillon sur cet appareil — pas encore envoyée ({reason}). Réessayez quand vous serez prêt ; rien n'est perdu.",
+          "save": "Enregistrer l'observation",
+          "sending": "Envoi…",
+          "retry": "Réessayer",
+          "cancel": "Annuler",
+          "correctionsNote": "Saisie erronée ? Les corrections s'ajoutent au dossier — rien n'est effacé."
+        },
+        "blocker": {
+          "trigger": "Je ne peux pas mettre ceci en œuvre",
+          "formLabel": "Signaler un obstacle à la mise en œuvre",
+          "which": "Quelle responsabilité",
+          "reasonCode": "Motif",
+          "reasons": {
+            "scheduling": "Emploi du temps",
+            "staffing": "Effectifs",
+            "materials": "Matériel",
+            "training": "Formation",
+            "conflict": "Conflit avec un autre besoin",
+            "safety": "Sécurité",
+            "other": "Autre"
+          },
+          "urgency": "Urgence",
+          "urgencies": {
+            "today": "Aujourd'hui",
+            "this_week": "Cette semaine",
+            "next_review": "D'ici la prochaine révision"
+          },
+          "context": "Classe ou cadre concerné",
+          "contexts": {
+            "classroom": "Salle de classe",
+            "testing": "Évaluation",
+            "transition": "Période de transition",
+            "related_service": "Service connexe",
+            "other": "Autre"
+          },
+          "reason": "Ce qui fait obstacle",
+          "reasonRequired": "Indiquez ce qui fait obstacle pour que votre gestionnaire de dossier puisse agir.",
+          "mitigation": "Palliatif temporaire · facultatif",
+          "submit": "Avertir mon gestionnaire de dossier",
+          "sending": "Envoi…",
+          "cancel": "Annuler",
+          "failed": "Le signalement n'a pas abouti. Rien n'a été enregistré.",
+          "confirmationNamed": "Votre gestionnaire de dossier {name} a été averti. Continuez d'appliquer le plan écrit en vigueur là où vous le pouvez — ce signalement ne le suspend pas.",
+          "receiptLabel": "Signalé"
+        },
+        "contentHash": "Empreinte SHA-256 · {hash}"
       }
     }
   },

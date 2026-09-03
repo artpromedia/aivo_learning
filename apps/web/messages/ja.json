@@ -20166,7 +20166,8 @@
       "openIep": "IEPを開く",
       "reviewIn": "あと{n}日でレビュー",
       "subtitle": "生徒の生きたIEP — AIVOが現在のレベルと目標を最新に保ちます。",
-      "title": "IEPケースロード"
+      "title": "IEPケースロード",
+      "implementationCta": "実施インボックス"
     },
     "exportPdf": "IEPをエクスポート（PDF）",
     "goals": {
@@ -20683,7 +20684,18 @@
           "evidenceGaps": "エビデンスの不足"
         },
         "caseManagerAssigned": "割り当て済み",
-        "openLink": "開く"
+        "openLink": "開く",
+        "assignCta": "ケースマネージャーを割り当て",
+        "caseManagerUnassigned": "ケースマネージャーが必要",
+        "unassignedHeading": "担当一覧 — ケースマネージャーが必要",
+        "unassignedIntro": "計画は登録済みだが有効なケースマネージャーがいない学習者。割り当てると計画固有の権限が作成され、割り当てられた人に通知されます。",
+        "unassignedCount": "未割り当ての学習者 {count, plural, other {# 人}}",
+        "tabsLabel": "ワークスペースのセクション",
+        "tabs": {
+          "overview": "概要",
+          "deadlines": "期限",
+          "caseload": "担当一覧"
+        }
       },
       "providerWorkspace": {
         "title": "提供者ワークスペース",
@@ -20738,6 +20750,45 @@
         "errorBootTitle": "サービスワークスペースを読み込めませんでした",
         "errorUnreachable": "標準化IEPシステムに接続できませんでした。",
         "errorLogGeneric": "このセッションを記録できませんでした。"
+      },
+      "receipt": {
+        "id": "受領証",
+        "authority": "権限の根拠: {basis}"
+      },
+      "gate": {
+        "checksHeading": "準備状況の確認",
+        "checkPassed": "通過",
+        "blockersHeading": "{count, plural, other {# 件の項目}}が有効化を妨げています",
+        "openSection": "{section}を開く →",
+        "sections": {
+          "accommodations": "配慮事項",
+          "services": "サービス",
+          "goals": "目標",
+          "other": "該当するセクション"
+        }
+      },
+      "assignCaseManager": {
+        "title": "最初のケースマネージャーを割り当て · {name}",
+        "titleReassign": "ケースマネージャーを再割り当て · {name}",
+        "intro": "スタッフの一人をこの学習者の計画のケースマネージャーに指名します。あなたの恒久的な学校割り当てがこれを承認し、あなたの氏名とともに記録されます。",
+        "person": "ケースマネージャー",
+        "loadingCandidates": "この学校のスタッフを読み込み中…",
+        "noCandidates": "この学校で利用可能なスタッフ ID がありません",
+        "choose": "スタッフを選択",
+        "caseloadCount": "担当件数 {count}",
+        "effectiveDate": "発効日",
+        "reason": "理由 · 任意",
+        "note": "計画固有の case_manager 権限を作成 · 割り当てられた人に通知 · 監査用受領証を発行。再割り当ては置き換えであり、消去はしません。",
+        "reassignNote": "再割り当てにより、発効日から現在の担当者が置き換えられます — その記録が消去されることはありません。",
+        "personRequired": "誰をケースマネージャーにするか選択してください。",
+        "confirm": "割り当てを確定",
+        "working": "割り当て中…",
+        "cancel": "キャンセル",
+        "failed": "割り当てが完了しませんでした。何も変更されていません。",
+        "success": "ケースマネージャーを割り当てました。",
+        "successCreatedPlan": "ケースマネージャーを割り当てました — この学習者の計画ヘッドを作成しました。",
+        "receiptLabel": "記録済み",
+        "done": "完了"
       }
     },
     "livingCanonical": {
@@ -21035,9 +21086,26 @@
         "blockedByGates": "有効化はブロックされました — 上記のゲートは試行のたびに再評価され、すべて通過する必要があります。",
         "activateFailed": "有効化の呼び出しが完了しませんでした。",
         "activating": "有効化しています…",
-        "activateCta": "バージョン {version} を有効化（発効日を設定します）",
+        "activateCta": "バージョン {version} を有効化",
         "activateCtaNoVersion": "有効化（発効日を設定します）",
-        "activated": "バージョン {version} は有効です — IEPサービスにより記録されました。"
+        "activated": "バージョン {version} は有効です — IEPサービスにより記録されました。",
+        "blockedHeading": "有効化はまだ利用できません — {count, plural, other {# 件の準備確認}}が未完了です。サーバーがこれらを強制します。以下の各項目を解決すると有効化できるようになります。",
+        "reviewCta": "バージョン {version} の有効化を確認する",
+        "reviewHeading": "バージョン {version} を有効化しますか?",
+        "review": {
+          "version": "バージョン",
+          "hash": "コンテンツハッシュ",
+          "effective": "有効期間",
+          "delivers": "配信先",
+          "deliversUnavailable": "責務の件数は有効化まで確認できません",
+          "deliversCount": "スタッフへ{count, plural, other {# 件の責務}}",
+          "replaces": "置き換え",
+          "replacesActive": "現在有効なバージョン — 履歴になります",
+          "replacesNone": "なし — これが最初の有効バージョンです"
+        },
+        "confirmCopy": "バージョン {version}({hash8})を {startDate} から有効化します。これが運用上の法的文書となり、スタッフへ {count} 件の責務を配信します。この操作はあなたの氏名と権限の根拠とともに記録されます。",
+        "goBack": "戻る",
+        "receiptLabel": "有効化済み · {count, plural, other {# 件の責務}}を配信"
       },
       "compare": {
         "loading": "バージョンを読み込んでいます…",
@@ -21417,7 +21485,9 @@
         "fullCaseloadNote": "作成と文書のインポートができます。",
         "deniedTitle": "このホームは教師用です",
         "deniedBody": "教師ホームには、教師本人のクラス名簿とIEPロールが表示されます。閲覧するには教師アカウントでサインインするか、ご自身のロールのホームをご利用ください。",
-        "deniedAction": "自分のホームへ"
+        "deniedAction": "自分のホームへ",
+        "implementationLink": "実施インボックスを開く",
+        "implementationNote": "有効バージョンの責務、受領確認、観察の記録に。"
       },
       "provider": {
         "title": "提供者ホーム",
@@ -21449,6 +21519,161 @@
         "deniedTitle": "このホームはサービス提供者用です",
         "deniedBody": "提供者ホームには、提供者本人の処方サービス、セッション記録、振替台帳が表示されます。閲覧するには担当の提供者としてサインインするか、ご自身のロールのホームをご利用ください。",
         "deniedAction": "自分のホームへ"
+      }
+    },
+    "implement": {
+      "inbox": {
+        "title": "実施",
+        "subtitle": "担当クラスで有効な計画を持つ{active, plural, other {# 人の学習者}} · 名簿上 {roster} 人",
+        "loadErrorTitle": "実施インボックスを読み込めませんでした",
+        "kpi": {
+          "needsAcknowledgment": "受領確認が必要",
+          "assignedMeasures": "あなたが記録する測定",
+          "upcomingMeetings": "今後の会議",
+          "openBlockers": "未解決の障害"
+        },
+        "queueTitle": "優先インボックス",
+        "queueSubtitle": "新規・変更された責務が先、次に回答済みの障害、その後に会議 — すべて有効な法的バージョンに基づきます。",
+        "noRosterTitle": "名簿にまだ学習者がいません",
+        "noRosterBody": "学習者が担当クラスに登録されると、有効な IEP の責務がここに表示されます。",
+        "noActiveTitle": "担当クラスに有効な IEP バージョンがありません",
+        "noActiveBody": "名簿上の学習者に現在有効な IEP バージョンはありません。下書きはここには表示されません。",
+        "allClearTitle": "対応が必要なものはありません",
+        "allClearBody": "すべての責務は受領確認済みで、未解決の障害も今後の会議もありません。",
+        "item": {
+          "acknowledge": {
+            "title": "{count, plural, other {# 件の新しい責務}} · {name}",
+            "detail": "バージョン {version} · {date} に配信",
+            "pill": "受領確認",
+            "cta": "確認して受領する"
+          },
+          "blocker": {
+            "openTitle": "あなたの障害報告は未解決です · {name}",
+            "answeredTitle": "あなたの障害報告に回答がありました · {name}",
+            "receipt": "受領証 {id}",
+            "openPill": "ケースマネージャー待ち",
+            "answeredPill": "要確認",
+            "cta": "回答を確認"
+          },
+          "meeting": {
+            "title": "IEP 会議 · {name}",
+            "detail": "{type} · {date} · あなたが参加",
+            "pill": "会議"
+          }
+        },
+        "learnersTitle": "あなたの学習者",
+        "learnersSubtitle": "有効なバージョン、発効日、担当クラスの文脈のみ — 下書きや内部メモはありません。",
+        "learnerCard": {
+          "version": "バージョン {version} · {date} から有効",
+          "summary": "担当クラスの{accommodations, plural, other {# 件の配慮事項}} · あなたが記録する{measures, plural, other {# 件の測定}}",
+          "open": "開く →"
+        }
+      },
+      "learner": {
+        "revokedTitle": "この学習者の計画にはもうアクセスできません",
+        "revokedBody": "名簿上の関係が終了したか、閲覧していた内容が新しいバージョンに置き換えられました。アクセスが再び付与されるまで何も表示されません。",
+        "backToInbox": "実施インボックスに戻る",
+        "loadErrorTitle": "この学習者の実施ビューを読み込めませんでした",
+        "noActiveTitle": "有効なバージョンがありません",
+        "noActiveBody": "この学習者には現在有効な IEP バージョンがありません。下書きや審議内容はここには表示されません。チームがバージョンを発効させると責務が届きます。",
+        "versionLine": "有効バージョン {version} · {date} から発効",
+        "caseManager": "ケースマネージャー: {name}",
+        "accommodationsHeading": "担当クラスでの配慮事項",
+        "noAccommodationsTitle": "担当クラスの文脈に配慮事項はありません",
+        "noAccommodationsBody": "有効なバージョンには、あなたの環境向けの配慮事項が記載されていません。",
+        "acknowledgedOn": "{date} に受領確認済み",
+        "awaitingAck": "あなたの受領確認待ち",
+        "frequency": "頻度",
+        "settings": "場所",
+        "contexts": "場面",
+        "measuresHeading": "あなたの測定",
+        "noMeasuresTitle": "あなたが記録する測定はありません",
+        "noMeasuresBody": "ケースマネージャーがあなたに割り当てた測定のみここに表示されます。",
+        "measureMeta": "{cadence} · 測定計画 v{version} · 単位: {unit}",
+        "measureNoPlan": "この目標にはまだ測定計画がありません",
+        "lastByMe": "最新: {date} に {value}(あなた)",
+        "corrected": "訂正済み",
+        "noneByMe": "あなたが記録した観察はまだありません",
+        "blockerHeading": "実施できないことがありますか?",
+        "blockerIntro": "理由、緊急度、影響するクラス、暫定的な対応 → ケースマネージャーに通知され、受領証が発行されます。書面の計画は引き続き有効です。",
+        "blockerNoDuties": "このバージョンで報告対象となるあなたの責務はありません。",
+        "blockerState": {
+          "open": "障害は未解決 · ケースマネージャー待ち",
+          "responded": "ケースマネージャーが回答しました",
+          "resolved": "障害は解決済み"
+        },
+        "acknowledge": {
+          "heading": "{count, plural, other {# 件の責務}}があなたの受領確認を待っています",
+          "headingDone": "責務の受領確認済み",
+          "statement": "これはあなたがこれらの責務を受け取り、読んだことを確認するものです。署名、同意、遵守の約束ではありません。",
+          "cta": "受領を確認する",
+          "working": "送信中…",
+          "receiptLabel": "受領済み",
+          "failed": "受領確認が完了しませんでした。何も記録されていません。"
+        },
+        "observation": {
+          "cta": "観察を記録",
+          "receiptLabel": "記録済み",
+          "formLabel": "観察を記録",
+          "date": "日付",
+          "time": "時刻",
+          "setting": "環境",
+          "settings": {
+            "classroom": "教室",
+            "small_group": "少人数グループ",
+            "testing": "テスト",
+            "other": "その他"
+          },
+          "value": "値 — {unit}",
+          "notes": "メモ · 任意",
+          "invalidValue": "値には数値を入力してください。",
+          "notSent": "サービスが確認しませんでした",
+          "draftOnDevice": "この端末に下書きとして保存しました — まだ送信されていません({reason})。準備ができたら再試行してください。何も失われません。",
+          "save": "観察を保存",
+          "sending": "送信中…",
+          "retry": "再試行",
+          "cancel": "キャンセル",
+          "correctionsNote": "入力を間違えましたか? 訂正は記録に追加されます — 何も消去されません。"
+        },
+        "blocker": {
+          "trigger": "これは実施できません",
+          "formLabel": "実施上の障害を報告",
+          "which": "対象の責務",
+          "reasonCode": "理由",
+          "reasons": {
+            "scheduling": "スケジュール",
+            "staffing": "人員",
+            "materials": "教材",
+            "training": "研修",
+            "conflict": "他のニーズとの競合",
+            "safety": "安全",
+            "other": "その他"
+          },
+          "urgency": "緊急度",
+          "urgencies": {
+            "today": "今日",
+            "this_week": "今週",
+            "next_review": "次回の見直しまで"
+          },
+          "context": "影響するクラスまたは環境",
+          "contexts": {
+            "classroom": "教室",
+            "testing": "テスト",
+            "transition": "移行",
+            "related_service": "関連サービス",
+            "other": "その他"
+          },
+          "reason": "妨げになっていること",
+          "reasonRequired": "ケースマネージャーが対応できるよう、妨げになっていることを記入してください。",
+          "mitigation": "暫定的な対応 · 任意",
+          "submit": "ケースマネージャーに通知",
+          "sending": "送信中…",
+          "cancel": "キャンセル",
+          "failed": "報告が完了しませんでした。何も記録されていません。",
+          "confirmationNamed": "ケースマネージャーの {name} に通知しました。可能な範囲で現在の書面の計画を引き続き実施してください — この報告で計画が停止することはありません。",
+          "receiptLabel": "報告済み"
+        },
+        "contentHash": "SHA-256 ハッシュ · {hash}"
       }
     }
   },

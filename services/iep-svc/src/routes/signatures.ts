@@ -13,7 +13,8 @@ import type { FastifyInstance } from "fastify";
 import { spedIepVersions, spedSignatures, spedTeamMemberships, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
-import { requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
+import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
@@ -43,21 +44,15 @@ export function registerSignaturesRoutes(app: FastifyInstance, db: Database): vo
       const [version] = await db.select().from(spedIepVersions).where(and(eq(spedIepVersions.id, versionId), eq(spedIepVersions.tenantId, claims.tenantId ?? "")));
       if (!version) return reply.status(404).send({ error: "Not found" });
 
-      // A `parent_guardian` signer authorizes off the verified GUARDIAN
-      // relationship (requireGuardianOnLearner) — never off staff
-      // membership, which a bare guardian never holds. Every other signer
-      // role is unchanged: staff authority (requireStaffOnLearner), then
-      // matched against an ACTIVE team membership for the exact role below.
-      // Gating every signer behind requireStaffOnLearner FIRST (the prior
-      // bug) stripped the guardian relationship before the parent_guardian
-      // branch below could ever see it — this module's own doc comment
-      // ("...OR the verified guardian relationship for a parent_guardian
-      // signer") describes the behavior restored here.
+      // `signature.sign` admits the verified guardian / self relationship and
+      // NAMED team members (case manager, roster members, current service
+      // providers) — never a bare roster teacher or an admin role. Which
+      // ROLE the actor may sign as is then matched against an ACTIVE team
+      // membership for the exact role below (or the guardian relationship
+      // for a parent_guardian signer).
       const isGuardianSigner = body.signerRole === "parent_guardian";
-      const access = isGuardianSigner
-        ? await requireGuardianOnLearner(db, claims, version.learnerId, { supportReason: supportReasonFrom(req) })
-        : await requireStaffOnLearner(db, claims, version.learnerId, "iep_signature_create", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "signature.sign", { learnerId: version.learnerId, planId: version.planId });
+      if (!access) return;
 
       if (versionHashMismatch(body.versionHash, version.contentHash)) {
         await emitIepAudit({ db, request: req, eventType: "IEP_SIGNATURE_REJECTED", tenantId: version.tenantId, learnerId: version.learnerId, resourceId: versionId, details: { reason: "version_hash_mismatch" } });

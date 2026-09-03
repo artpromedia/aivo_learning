@@ -14,6 +14,7 @@ import type { IepGoalMeasurementPlan } from "@aivo/iep-contracts";
 import { validateMeasurementPlan } from "@aivo/iep-contracts/schema";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { computeVersionContentHash } from "../lib/version-content.js";
 import {
@@ -102,10 +103,8 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       const version = await loadVersion(db, claims.tenantId ?? "", versionId);
       if (!version) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, version.learnerId, "iep_goal_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
+      if (!access) return;
 
       if (version.state !== "draft") {
         return reply.status(409).send({
@@ -197,10 +196,8 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       if (!loaded) return reply.status(404).send({ error: "Not found" });
       const { goal, version } = loaded;
 
-      const access = await requireStaffOnLearner(db, claims, goal.learnerId, "iep_goal_update", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: goal.learnerId, planId: goal.planId });
+      if (!access) return;
 
       if (!version || version.state !== "draft") {
         return reply.status(409).send({
@@ -255,10 +252,8 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       if (!loaded) return reply.status(404).send({ error: "Not found" });
       const { goal, version } = loaded;
 
-      const access = await requireStaffOnLearner(db, claims, goal.learnerId, "iep_objective_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: goal.learnerId, planId: goal.planId });
+      if (!access) return;
 
       if (!version || version.state !== "draft") {
         return reply.status(409).send({
@@ -338,10 +333,8 @@ export function registerGoalsRoutes(app: FastifyInstance, db: Database): void {
       if (!loaded) return reply.status(404).send({ error: "Not found" });
       const { goal, version } = loaded;
 
-      const access = await requireStaffOnLearner(db, claims, goal.learnerId, "iep_measurement_plan_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: goal.learnerId, planId: goal.planId });
+      if (!access) return;
 
       if (!version || version.state !== "draft") {
         return reply.status(409).send({

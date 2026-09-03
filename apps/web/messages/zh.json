@@ -20166,7 +20166,8 @@
       "openIep": "打开 IEP",
       "reviewIn": "{n} 天后复审",
       "subtitle": "为你的学生提供动态 IEP——AIVO 让现有水平和目标保持最新。",
-      "title": "IEP 个案清单"
+      "title": "IEP 个案清单",
+      "implementationCta": "实施收件箱"
     },
     "exportPdf": "导出 IEP（PDF）",
     "goals": {
@@ -20683,7 +20684,18 @@
           "evidenceGaps": "证据缺口"
         },
         "caseManagerAssigned": "已分配",
-        "openLink": "打开"
+        "openLink": "打开",
+        "assignCta": "分配个案管理者",
+        "caseManagerUnassigned": "需要个案管理者",
+        "unassignedHeading": "个案名单 — 需要个案管理者",
+        "unassignedIntro": "已有计划记录但没有在任个案管理者的学习者。分配后会创建计划专属权限并通知被分配者。",
+        "unassignedCount": "{count, plural, other {# 名未分配的学习者}}",
+        "tabsLabel": "工作区板块",
+        "tabs": {
+          "overview": "概览",
+          "deadlines": "截止日期",
+          "caseload": "个案名单"
+        }
       },
       "providerWorkspace": {
         "title": "服务提供者工作台",
@@ -20738,6 +20750,45 @@
         "errorBootTitle": "无法加载您的服务工作台",
         "errorUnreachable": "无法连接到规范化 IEP 系统。",
         "errorLogGeneric": "无法记录此次服务。"
+      },
+      "receipt": {
+        "id": "回执",
+        "authority": "权限依据:{basis}"
+      },
+      "gate": {
+        "checksHeading": "就绪检查",
+        "checkPassed": "已通过",
+        "blockersHeading": "{count, plural, other {# 个事项}}阻止了启用",
+        "openSection": "打开{section} →",
+        "sections": {
+          "accommodations": "调整措施",
+          "services": "服务",
+          "goals": "目标",
+          "other": "相关部分"
+        }
+      },
+      "assignCaseManager": {
+        "title": "分配首位个案管理者 · {name}",
+        "titleReassign": "重新分配个案管理者 · {name}",
+        "intro": "指定一名工作人员作为该学习者计划的个案管理者。您在本校的长期任职授权此操作,并会连同您的姓名一起记录。",
+        "person": "个案管理者",
+        "loadingCandidates": "正在加载本校工作人员…",
+        "noCandidates": "本校没有可用的工作人员身份",
+        "choose": "选择一名工作人员",
+        "caseloadCount": "负责个案 {count}",
+        "effectiveDate": "生效日期",
+        "reason": "原因 · 可选",
+        "note": "创建计划专属的 case_manager 权限 · 通知被分配者 · 发出审计回执。重新分配只会替换,永不删除。",
+        "reassignNote": "重新分配将自生效日期起替换当前负责人 — 其记录永远不会被删除。",
+        "personRequired": "请选择由谁担任个案管理者。",
+        "confirm": "确认分配",
+        "working": "分配中…",
+        "cancel": "取消",
+        "failed": "分配未完成。未做任何更改。",
+        "success": "已分配个案管理者。",
+        "successCreatedPlan": "已分配个案管理者 — 已为该学习者建立计划主档。",
+        "receiptLabel": "已记录",
+        "done": "完成"
       }
     },
     "livingCanonical": {
@@ -21035,9 +21086,26 @@
         "blockedByGates": "激活已被阻止——上方的关卡在每次尝试时都会重新评估，且必须全部通过。",
         "activateFailed": "激活调用未能完成。",
         "activating": "正在激活…",
-        "activateCta": "激活第 {version} 版（设定生效日期）",
+        "activateCta": "启用版本 {version}",
         "activateCtaNoVersion": "激活（设定生效日期）",
-        "activated": "第 {version} 版已生效——由 IEP 服务记录。"
+        "activated": "第 {version} 版已生效——由 IEP 服务记录。",
+        "blockedHeading": "暂时无法启用 — {count, plural, other {# 项就绪检查}}尚未完成。服务器强制执行这些检查;解决下方每一项后即可启用。",
+        "reviewCta": "审核版本 {version} 的启用",
+        "reviewHeading": "启用版本 {version}?",
+        "review": {
+          "version": "版本",
+          "hash": "内容哈希",
+          "effective": "生效期",
+          "delivers": "下发",
+          "deliversUnavailable": "启用前无法确定职责数量",
+          "deliversCount": "向工作人员下发{count, plural, other {# 项职责}}",
+          "replaces": "替换",
+          "replacesActive": "当前生效版本 — 将转为历史记录",
+          "replacesNone": "无 — 这是第一个生效版本"
+        },
+        "confirmCopy": "您正在启用版本 {version}({hash8}),自 {startDate} 起生效。它将成为正在执行的法律文件,并向工作人员下发 {count} 项职责。此操作将连同您的姓名和权限依据一起记录。",
+        "goBack": "返回",
+        "receiptLabel": "已启用 · 已下发{count, plural, other {# 项职责}}"
       },
       "compare": {
         "loading": "正在加载版本…",
@@ -21417,7 +21485,9 @@
         "fullCaseloadNote": "进行编写和文档导入。",
         "deniedTitle": "此首页仅供教师使用",
         "deniedBody": "教师首页显示教师本人的班级名册和 IEP 角色。请使用教师账户登录查看，或使用您自己角色的首页。",
-        "deniedAction": "前往您的首页"
+        "deniedAction": "前往您的首页",
+        "implementationLink": "打开您的实施收件箱",
+        "implementationNote": "用于生效版本的职责、确认收到和观察记录。"
       },
       "provider": {
         "title": "服务提供者首页",
@@ -21449,6 +21519,161 @@
         "deniedTitle": "此首页仅供服务提供者使用",
         "deniedBody": "服务提供者首页显示提供者本人的处方服务、服务记录和补课台账。请以被指派的提供者身份登录查看，或使用您自己角色的首页。",
         "deniedAction": "前往您的首页"
+      }
+    },
+    "implement": {
+      "inbox": {
+        "title": "实施",
+        "subtitle": "您的班级中有生效计划的{active, plural, other {# 名学习者}} · 名册共 {roster} 人",
+        "loadErrorTitle": "无法加载您的实施收件箱",
+        "kpi": {
+          "needsAcknowledgment": "待确认收到",
+          "assignedMeasures": "由您记录的测量",
+          "upcomingMeetings": "即将举行的会议",
+          "openBlockers": "未解决的障碍"
+        },
+        "queueTitle": "优先收件箱",
+        "queueSubtitle": "新增和变更的职责优先,其次是已答复的障碍,然后是会议 — 这里的一切均来自生效的法律版本。",
+        "noRosterTitle": "您的名册中还没有学习者",
+        "noRosterBody": "学习者加入您的班级后,他们生效的 IEP 职责将显示在这里。",
+        "noActiveTitle": "您的班级中没有生效的 IEP 版本",
+        "noActiveBody": "您名册中的学习者目前都没有生效的 IEP 版本。草稿永远不会显示在这里。",
+        "allClearTitle": "没有需要您处理的事项",
+        "allClearBody": "所有职责均已确认收到,没有未解决的障碍,也没有即将举行的会议。",
+        "item": {
+          "acknowledge": {
+            "title": "{count, plural, other {# 项新职责}} · {name}",
+            "detail": "版本 {version} · 于 {date} 下发",
+            "pill": "待确认",
+            "cta": "查看并确认收到"
+          },
+          "blocker": {
+            "openTitle": "您的障碍尚未解决 · {name}",
+            "answeredTitle": "您的障碍已获答复 · {name}",
+            "receipt": "回执 {id}",
+            "openPill": "等待个案管理者",
+            "answeredPill": "待查看",
+            "cta": "查看答复"
+          },
+          "meeting": {
+            "title": "IEP 会议 · {name}",
+            "detail": "{type} · {date} · 您需参加",
+            "pill": "会议"
+          }
+        },
+        "learnersTitle": "您的学习者",
+        "learnersSubtitle": "仅显示生效版本、生效日期和您的班级情境 — 没有草稿,也没有内部备注。",
+        "learnerCard": {
+          "version": "版本 {version} · 自 {date} 起生效",
+          "summary": "您班级中的{accommodations, plural, other {# 项调整措施}} · 由您记录的{measures, plural, other {# 项测量}}",
+          "open": "打开 →"
+        }
+      },
+      "learner": {
+        "revokedTitle": "您不再有权访问该学习者的计划",
+        "revokedBody": "您的名册关系已结束,或您查看的内容已被更新的版本替换。在重新授予访问权限之前,不会显示任何内容。",
+        "backToInbox": "返回您的实施收件箱",
+        "loadErrorTitle": "无法加载该学习者的实施视图",
+        "noActiveTitle": "没有生效版本",
+        "noActiveBody": "该学习者目前没有生效的 IEP 版本。草稿和审议内容永远不会显示在这里;团队使某个版本生效后,职责才会送达。",
+        "versionLine": "生效版本 {version} · 自 {date} 起生效",
+        "caseManager": "个案管理者:{name}",
+        "accommodationsHeading": "您班级中的调整措施",
+        "noAccommodationsTitle": "您的班级情境中没有调整措施",
+        "noAccommodationsBody": "生效版本未针对您的环境列出任何调整措施。",
+        "acknowledgedOn": "已于 {date} 确认收到",
+        "awaitingAck": "等待您确认收到",
+        "frequency": "频率",
+        "settings": "地点",
+        "contexts": "时机",
+        "measuresHeading": "您的测量",
+        "noMeasuresTitle": "没有需要您记录的测量",
+        "noMeasuresBody": "这里只显示个案管理者分配给您的测量。",
+        "measureMeta": "{cadence} · 测量计划 v{version} · 单位:{unit}",
+        "measureNoPlan": "该目标尚无测量计划",
+        "lastByMe": "最近:{date} 记录为 {value}(您)",
+        "corrected": "已更正",
+        "noneByMe": "您尚未记录任何观察",
+        "blockerHeading": "有无法实施的内容?",
+        "blockerIntro": "原因、紧急程度、受影响的班级、临时缓解措施 → 通知您的个案管理者并发出回执。书面计划继续有效。",
+        "blockerNoDuties": "您在此版本中没有可报告的职责。",
+        "blockerState": {
+          "open": "障碍未解决 · 等待个案管理者",
+          "responded": "个案管理者已答复",
+          "resolved": "障碍已解决"
+        },
+        "acknowledge": {
+          "heading": "{count, plural, other {# 项职责}}等待您确认收到",
+          "headingDone": "职责已确认收到",
+          "statement": "这确认您已收到并阅读这些职责。它不是签名、同意或遵守承诺。",
+          "cta": "确认收到",
+          "working": "发送中…",
+          "receiptLabel": "已收到",
+          "failed": "确认收到未完成。未记录任何内容。"
+        },
+        "observation": {
+          "cta": "记录观察",
+          "receiptLabel": "已记录",
+          "formLabel": "记录观察",
+          "date": "日期",
+          "time": "时间",
+          "setting": "环境",
+          "settings": {
+            "classroom": "教室",
+            "small_group": "小组",
+            "testing": "测试",
+            "other": "其他"
+          },
+          "value": "数值 — {unit}",
+          "notes": "备注 · 可选",
+          "invalidValue": "请输入数字作为数值。",
+          "notSent": "服务未确认",
+          "draftOnDevice": "已作为草稿保存在此设备上 — 尚未发送({reason})。准备好后请重试;不会丢失任何内容。",
+          "save": "保存观察",
+          "sending": "发送中…",
+          "retry": "重试",
+          "cancel": "取消",
+          "correctionsNote": "输入有误?更正会追加到记录中 — 不会删除任何内容。"
+        },
+        "blocker": {
+          "trigger": "我无法实施这一项",
+          "formLabel": "报告实施障碍",
+          "which": "涉及哪项职责",
+          "reasonCode": "原因",
+          "reasons": {
+            "scheduling": "排课安排",
+            "staffing": "人员配置",
+            "materials": "材料",
+            "training": "培训",
+            "conflict": "与其他需求冲突",
+            "safety": "安全",
+            "other": "其他"
+          },
+          "urgency": "紧急程度",
+          "urgencies": {
+            "today": "今天",
+            "this_week": "本周",
+            "next_review": "下次审查前"
+          },
+          "context": "受影响的班级或环境",
+          "contexts": {
+            "classroom": "教室",
+            "testing": "测试",
+            "transition": "过渡",
+            "related_service": "相关服务",
+            "other": "其他"
+          },
+          "reason": "遇到了什么阻碍",
+          "reasonRequired": "请说明遇到的阻碍,以便您的个案管理者采取行动。",
+          "mitigation": "临时缓解措施 · 可选",
+          "submit": "通知我的个案管理者",
+          "sending": "发送中…",
+          "cancel": "取消",
+          "failed": "报告未完成。未记录任何内容。",
+          "confirmationNamed": "已通知您的个案管理者 {name}。请尽可能继续执行当前的书面计划 — 此报告不会暂停该计划。",
+          "receiptLabel": "已报告"
+        },
+        "contentHash": "SHA-256 哈希 · {hash}"
       }
     }
   },

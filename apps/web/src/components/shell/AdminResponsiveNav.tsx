@@ -84,8 +84,13 @@ export function AdminResponsiveNav({
   // Any navigation closes the sheet.
   React.useEffect(() => setMoreOpen(false), [pathname]);
 
+  // The canonical school SPED workspace (/admin/school/[schoolId]/sped, the
+  // ONE SPED route — design handoff 2026-09 S15) is reached from the retired
+  // /admin/school/sped/* hrefs the registry still carries via a 308, so it
+  // counts as that console for highlighting.
+  const navPath = /^\/admin\/school\/[^/]+\/sped$/.test(pathname) ? "/admin/school/sped" : pathname;
   const matchesPath = (item: NavItem) =>
-    pathname === item.href || (item.href !== "/admin" && pathname.startsWith(item.href + "/"));
+    navPath === item.href || (item.href !== "/admin" && navPath.startsWith(item.href + "/"));
   // Nested consoles (e.g. /admin/school/sped/reviews under /admin/school/sped):
   // only the longest matching registry href is active, so a parent console
   // never highlights alongside its child.

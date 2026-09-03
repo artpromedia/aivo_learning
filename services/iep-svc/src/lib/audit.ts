@@ -141,7 +141,20 @@ export type IepAuditEventType =
   | "IEP_RECOMMENDATION_PIPELINE_READ"
   // School-wide caseload enumeration (school-scoped staff read; DISTRICT_ADMIN/
   // PLATFORM_ADMIN reads of the same route are audited as IEP_DRILLDOWN_READ)
-  | "IEP_SCHOOL_CASELOAD_READ";
+  | "IEP_SCHOOL_CASELOAD_READ"
+  // District-to-classroom journey (design handoff 2026-09) — case-manager
+  // bootstrap (team.bootstrap_case_manager), the implementation-
+  // responsibility loop, blocker escalation, teacher projection reads.
+  | "IEP_CASE_MANAGER_ASSIGNED"
+  | "IEP_CASE_MANAGER_REASSIGNED"
+  | "IEP_CASE_MANAGER_READ"
+  | "IEP_RESPONSIBILITY_ASSIGNED"
+  | "IEP_RESPONSIBILITY_ACKNOWLEDGED"
+  | "IEP_RESPONSIBILITY_REASSIGNED"
+  | "IEP_RESPONSIBILITY_SUPERSEDED"
+  | "IEP_IMPLEMENTATION_BLOCKER_RAISED"
+  | "IEP_IMPLEMENTATION_BLOCKER_RESPONDED"
+  | "IEP_TEACHER_IMPLEMENTATION_READ";
 
 export interface EmitIepAuditInput {
   db: unknown;

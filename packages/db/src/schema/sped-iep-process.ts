@@ -16,18 +16,8 @@
  *   * Compliance rules live in versioned, legally-reviewed packs; results
  *     are findings that feed human remediation — never a legal verdict.
  */
-import {
-  boolean,
-  date,
-  index,
-  jsonb,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-  varchar,
-} from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { boolean, date, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex, uuid, varchar } from "drizzle-orm/pg-core";
 import {
   spedAudit,
   spedGovernance,
@@ -431,6 +421,12 @@ export const spedTeamMemberships = pgTable(
     signatureRequired: boolean("signature_required").notNull().default(false),
     advisory: boolean("advisory").notNull().default(false),
     expiresAt: timestamp("expires_at", { withTimezone: true }),
+    /**
+     * When this roster relationship takes effect (case-manager assignment /
+     * reassignment is effective-dated — design handoff 2026-09, S5). Null on
+     * rows created before the column existed: treat as `created_at`.
+     */
+    effectiveAt: timestamp("effective_at", { withTimezone: true }),
     state: varchar("state", { length: 20 }).notNull().default("active"),
     ...spedAudit(),
     ...spedLineage(),
@@ -462,6 +458,24 @@ export const spedImplementationResponsibilities = pgTable(
     classContext: varchar("class_context", { length: 200 }),
     acknowledgedAt: timestamp("acknowledged_at", { withTimezone: true }),
     acknowledgementNote: text("acknowledgement_note"),
+    /**
+     * Implementation-loop lifecycle (design handoff 2026-09, S12 / red-team
+     * P0-08): pending_ack | acknowledged | reassigned | superseded | blocked.
+     * Acknowledgment confirms RECEIPT — never consent, never a compliance
+     * promise. `superseded` is set when the owning version stops being the
+     * active legal document or the person's relationship ends; history is
+     * never erased.
+     */
+    state: varchar("state", { length: 20 }).notNull().default("pending_ack"),
+    effectiveStart: date("effective_start"),
+    effectiveEnd: date("effective_end"),
+    assignedBy: uuid("assigned_by"),
+    assignedAt: timestamp("assigned_at", { withTimezone: true }).defaultNow().notNull(),
+    supersededAt: timestamp("superseded_at", { withTimezone: true }),
+    /** Client idempotency key for assign/reassign — a retried request returns the same row. */
+    idempotencyKey: varchar("idempotency_key", { length: 120 }),
+    /** Optimistic-concurrency revision; every state change increments it. */
+    revision: integer("revision").notNull().default(1),
     ...spedAudit(),
     ...spedLineage(),
     ...spedGovernance("iep_legal_record", "legal_record_retention"),
@@ -470,6 +484,59 @@ export const spedImplementationResponsibilities = pgTable(
   (t) => [
     index("sped_impl_responsibilities_version_idx").on(t.versionId),
     index("sped_impl_responsibilities_person_idx").on(t.tenantId, t.personId),
+    index("sped_impl_responsibilities_person_state_idx").on(t.tenantId, t.personId, t.state),
+    uniqueIndex("sped_impl_responsibilities_idem_uq")
+      .on(t.tenantId, t.idempotencyKey)
+      .where(sql`idempotency_key IS NOT NULL`),
+  ],
+);
+
+/**
+ * "I can't implement this" — a classroom teacher's / provider's first-class
+ * escalation against ONE assigned responsibility (design handoff 2026-09,
+ * Surface F ann. 8; red-team P0-08). Raising a blocker notifies the case
+ * manager and yields a receipt; it NEVER pauses the legal plan. `reason` /
+ * `temporary_mitigation` / `response` are narrative and live only here (the
+ * audited record store) — telemetry and outbox payloads carry the codes.
+ */
+export const spedImplementationBlockers = pgTable(
+  "sped_implementation_blockers",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ...spedIepScope(),
+    responsibilityId: uuid("responsibility_id")
+      .notNull()
+      .references(() => spedImplementationResponsibilities.id),
+    raisedBy: uuid("raised_by").notNull(),
+    /** Enum code for telemetry: scheduling | staffing | materials | training | conflict | safety | other. */
+    reasonCode: varchar("reason_code", { length: 40 }).notNull(),
+    reason: text("reason").notNull(),
+    /** today | this_week | next_review */
+    urgency: varchar("urgency", { length: 20 }).notNull(),
+    /** classroom | testing | transition | related_service | other */
+    contextCode: varchar("context_code", { length: 40 }),
+    classContext: varchar("class_context", { length: 200 }),
+    temporaryMitigation: text("temporary_mitigation"),
+    /** open | responded | resolved */
+    state: varchar("state", { length: 20 }).notNull().default("open"),
+    notifiedCaseManagerId: uuid("notified_case_manager_id"),
+    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    response: text("response"),
+    respondedBy: uuid("responded_by"),
+    respondedAt: timestamp("responded_at", { withTimezone: true }),
+    resolvedBy: uuid("resolved_by"),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    idempotencyKey: varchar("idempotency_key", { length: 120 }),
+    ...spedAudit(),
+    ...spedGovernance("iep_legal_record", "legal_record_retention"),
+  },
+  (t) => [
+    index("sped_impl_blockers_tenant_state_idx").on(t.tenantId, t.state),
+    index("sped_impl_blockers_responsibility_idx").on(t.responsibilityId),
+    index("sped_impl_blockers_case_manager_idx").on(t.tenantId, t.notifiedCaseManagerId, t.state),
+    uniqueIndex("sped_impl_blockers_idem_uq")
+      .on(t.tenantId, t.idempotencyKey)
+      .where(sql`idempotency_key IS NOT NULL`),
   ],
 );
 

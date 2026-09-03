@@ -15,6 +15,7 @@ import { spedConsents, spedIepPlans, spedSignatures, type Database } from "@aivo
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireConsentDecisionAuthority, requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { linkedSignatureIssues } from "../domain/consent.js";
@@ -42,8 +43,9 @@ export function registerConsentsRoutes(app: FastifyInstance, db: Database): void
       const claims = req.auth!;
       const { learnerId } = req.params as { learnerId: string };
       const body = req.body as { kind: string; consentText: string; planId?: string; versionId?: string; language?: string };
-      const access = await requireStaffOnLearner(db, claims, learnerId, "iep_consent_request", { supportReason: supportReasonFrom(req) });
-      if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "consent.request", { learnerId: learnerId });
+      if (!access) return;
+      if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
       const { learner } = access;
       if (!learner.schoolId) return reply.status(400).send({ error: "Learner has no school assignment.", code: "no_school_assignment" });
 

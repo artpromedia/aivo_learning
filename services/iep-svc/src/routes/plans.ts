@@ -14,10 +14,11 @@
  */
 import { and, desc, eq, isNull } from "drizzle-orm";
 import type { FastifyInstance } from "fastify";
-import { spedIepPlans, spedLifecycleTransitions, spedNotices, type Database } from "@aivo/db";
+import { spedIepPlans, spedLifecycleTransitions, spedNotices, spedTeamMemberships, type Database } from "@aivo/db";
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { actionAuditStamp, authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { validateTransition } from "../domain/lifecycle.js";
@@ -57,20 +58,15 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
       const claims = req.auth!;
       const body = req.body as CreatePlanBody;
 
-      const access = await requireStaffOnLearner(db, claims, body.learnerId, "iep_plan_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow || !access.learner) {
-        await emitIepAudit({
-          db,
-          request: req,
-          eventType: "IEP_ACCESS_DENIED",
-          tenantId: claims.tenantId ?? null,
-          learnerId: body.learnerId,
-          details: { route: "createIepPlan", reason: access.reason },
-        });
-        return reply.status(403).send({ error: "Forbidden" });
-      }
+      // plan.create is a case-manager action: the actor must already hold an
+      // active case_manager membership for THIS learner (granted by a school
+      // admin / SPED lead through `team.bootstrap_case_manager`, which also
+      // creates the learner's first plan head — routes/team.ts). A roster
+      // teacher, a therapist, or an admin's bare role never creates the
+      // legal record (red-team P0-01).
+      const access = await authorizeIepAction(req, reply, db, "plan.create", { learnerId: body.learnerId });
+      if (!access) return;
+      if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
       const { learner } = access;
       if (!learner.schoolId) {
         return reply
@@ -96,12 +92,34 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
             source: "human_entry",
           })
           .returning();
+        // The creating case manager's capability is plan-specific: carry it
+        // onto the new head in the same transaction (a new plan period never
+        // silently drops the learner's case manager), with the prior plan's
+        // membership as the recorded basis. Reassignment stays a school
+        // oversight action (`team.bootstrap_case_manager`, routes/case-manager.ts).
+        await tx.insert(spedTeamMemberships).values({
+          tenantId: learner.tenantId,
+          districtId: learner.tenantId,
+          schoolId: learner.schoolId!,
+          learnerId: learner.id,
+          planId: row!.id,
+          personId: claims.sub,
+          role: "case_manager",
+          relationshipBasis: `carried_from_plan:${access.teamMemberships?.find((m) => m.role === "case_manager")?.planId ?? "prior"}`,
+          canReview: true,
+          canApprove: true,
+          signatureRequired: true,
+          effectiveAt: new Date(),
+          state: "active",
+          createdBy: claims.sub,
+          source: "human_entry",
+        });
         await enqueueOutboxEvent(tx, {
           eventType: EVENTS.IEP_PLAN_CREATED,
           tenantId: learner.tenantId,
           learnerId: learner.id,
           correlationId: req.id,
-          payload: { planId: row!.id, learnerId: learner.id, lifecycleState: row!.lifecycleState },
+          payload: { planId: row!.id, learnerId: learner.id, lifecycleState: row!.lifecycleState, caseManagerId: claims.sub, authorityBasis: access.authorityBasis },
         });
         return row!;
       });
@@ -114,6 +132,7 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
         learnerId: learner.id,
         resourceId: plan.id,
         resourceType: "sped_iep_plan",
+        details: actionAuditStamp(access, { learnerId: body.learnerId }),
       });
 
       // First-touch seed of the tenant's federal-baseline compliance pack
@@ -216,10 +235,8 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
         .where(and(eq(spedIepPlans.id, planId), eq(spedIepPlans.tenantId, claims.tenantId ?? "")));
       if (!plan) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, plan.learnerId, "iep_plan_transition", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "plan.transition", { learnerId: plan.learnerId, planId: planId });
+      if (!access) return;
 
       if (body.expectedFromState && body.expectedFromState !== plan.lifecycleState) {
         return reply.status(409).send({
@@ -323,15 +340,10 @@ export function registerPlansRoutes(app: FastifyInstance, db: Database): void {
         .where(and(eq(spedIepPlans.id, planId), eq(spedIepPlans.tenantId, claims.tenantId ?? "")));
       if (!plan) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, plan.learnerId, "iep_rights_transfer_record", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
-      // Only case-manager/lead/admin authority may record this legal event
-      // — the same bar `routes/notices.ts` sets for notice issuance.
-      if (!access.relationships.some((r) => ["case_manager", "sped_lead", "school_admin", "district_admin"].includes(r))) {
-        return reply.status(403).send({ error: "Recording rights transfer requires notice authority.", code: "notice_authority_required" });
-      }
+      const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: plan.learnerId, planId: planId });
+      if (!access) return;
+      // Notice authority (`notice.issue`: case manager or a named approver)
+      // is the bar for this legal event — enforced by the policy above.
       if (plan.rightsTransferredAt) {
         return reply.status(409).send({ error: "Rights transfer already recorded for this plan.", code: "already_transferred" });
       }

@@ -130,9 +130,9 @@ export async function POST(req: Request) {
     role: mapRole(claims.role),
     accessToken: body.token,
     tenantId: typeof claims.tenantId === "string" ? claims.tenantId : session.tenantId,
-    ...(subjectPermissions && subjectPermissions.length > 0
-      ? { permissions: subjectPermissions }
-      : {}),
+    // An explicitly EMPTY subject bag is preserved: `[]` means "no
+    // permissions" under the canonical policy, never "fall back to the role".
+    ...(subjectPermissions != null ? { permissions: subjectPermissions } : {}),
     impersonator: {
       userId: session.userId,
       role: session.role,

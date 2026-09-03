@@ -1686,3 +1686,260 @@ export function approveCompliancePack(
 ): Promise<Result<CompliancePackWire>> {
   return callCanonical(`/compliance-packs/${encodeURIComponent(id)}/approve`, { method: "POST", body: input });
 }
+
+/* ---------------- Implementation loop (design handoff 2026-09, S12/S13) ---- */
+
+export type ResponsibilityState = "pending_ack" | "acknowledged" | "reassigned" | "superseded" | "blocked" | string;
+export type ResponsibilitySubjectKind =
+  | "accommodation"
+  | "modification"
+  | "supplementary_aid"
+  | "assistive_technology"
+  | "service_prescription"
+  | "goal_measure"
+  | "behavior_support"
+  | "transportation"
+  | string;
+
+export interface ResponsibilityWire {
+  id: string;
+  subjectKind: ResponsibilitySubjectKind;
+  subjectId: string;
+  subjectSummary: string;
+  classContext: string | null;
+  state: ResponsibilityState;
+  acknowledgedAt: string | null;
+  effectiveStart: string | null;
+  effectiveEnd: string | null;
+  assignedAt: string;
+  assignedBy?: string | null;
+  revision: number;
+}
+
+export interface ActiveVersionSummaryWire {
+  id: string;
+  versionNumber: number;
+  effectiveStart: string | null;
+  effectiveEnd: string | null;
+  activatedAt: string | null;
+  contentHash8: string;
+}
+
+export interface CaseManagerContactWire {
+  personId: string;
+  name: string | null;
+}
+
+export interface UpcomingMeetingWire {
+  id: string;
+  meetingType: string;
+  agreedTime: string | null;
+  status: string;
+}
+
+export interface TeacherImplementationLearnerWire {
+  learnerId: string;
+  learnerName: string | null;
+  planId: string;
+  activeVersion: ActiveVersionSummaryWire;
+  caseManager: CaseManagerContactWire | null;
+  upcomingMeeting: UpcomingMeetingWire | null;
+  accommodationCount: number;
+  responsibilities: ResponsibilityWire[];
+  pendingAcknowledgmentCount: number;
+  assignedMeasureCount: number;
+  openBlockers: { id: string; state: string }[];
+}
+
+export interface TeacherImplementationInboxWire {
+  generatedAt: string;
+  rosterLearnerCount: number;
+  learners: TeacherImplementationLearnerWire[];
+}
+
+/** The classroom-teacher priority inbox — every rostered learner with an ACTIVE version, this person's duties only. */
+export function getTeacherImplementation(): Promise<Result<TeacherImplementationInboxWire>> {
+  return callCanonical(`/teachers/me/implementation`);
+}
+
+export interface AccommodationCardWire {
+  id: string;
+  name: string;
+  description: string;
+  contexts: string[];
+  frequency: string | null;
+  settings: string[];
+  responsibilityId: string | null;
+  responsibilityState: ResponsibilityState | null;
+  acknowledgedAt: string | null;
+}
+
+export interface AssignedMeasureWire {
+  goalId: string;
+  statement: string;
+  domain: string;
+  measurementPlan: {
+    id: string;
+    planVersion: number;
+    metricType: string;
+    unit: string;
+    cadencePeriod: string;
+    cadencePerPeriod: number;
+    minimumObservations: number;
+  } | null;
+  responsibilityId: string;
+  responsibilityState: ResponsibilityState;
+  lastObservationByMe: { id: string; observedAt: string; valueRaw: number; corrected: boolean } | null;
+}
+
+export interface ImplementationBlockerWire {
+  id: string;
+  responsibilityId: string;
+  state: "open" | "responded" | "resolved" | string;
+  urgency: string;
+  reasonCode: string;
+  createdAt: string;
+  respondedAt: string | null;
+  resolvedAt: string | null;
+  response: string | null;
+}
+
+export interface TeacherLearnerImplementationWire {
+  generatedAt: string;
+  learnerId: string;
+  learnerName: string | null;
+  /** `active` or `no_active_version` (draft only / superseded / no plan). */
+  state: "active" | "no_active_version" | string;
+  planId?: string;
+  activeVersion: ActiveVersionSummaryWire | null;
+  caseManager?: CaseManagerContactWire | null;
+  upcomingMeeting?: UpcomingMeetingWire | null;
+  accommodations?: AccommodationCardWire[];
+  responsibilities?: ResponsibilityWire[];
+  measures?: AssignedMeasureWire[];
+  blockers?: ImplementationBlockerWire[];
+}
+
+/** One learner's active-version implementation view in THIS teacher's class context. */
+export function getTeacherImplementationLearner(learnerId: string): Promise<Result<TeacherLearnerImplementationWire>> {
+  return callCanonical(`/teachers/me/implementation/${encodeURIComponent(learnerId)}`);
+}
+
+export interface AcknowledgeReceiptWire {
+  responsibility: ResponsibilityWire & { personId: string };
+  idempotent: boolean;
+  receipt: {
+    id: string;
+    actorId: string;
+    authorityBasis: string | null;
+    policyVersion: string;
+    at: string;
+    acknowledgedAt: string | null;
+    /** The exact receipt-not-consent statement — render verbatim. */
+    statement: string;
+  };
+}
+
+/**
+ * Acknowledge RECEIPT of one's own responsibility. Idempotent: a retry
+ * returns the same receipt. The server refuses anyone but the assignee and
+ * refuses drafts / superseded versions with a 409 code.
+ */
+export function acknowledgeResponsibility(responsibilityId: string, note?: string): Promise<Result<AcknowledgeReceiptWire>> {
+  return callCanonical(`/responsibilities/${encodeURIComponent(responsibilityId)}/acknowledge`, {
+    method: "POST",
+    body: note ? { note } : {},
+  });
+}
+
+export interface RaiseBlockerInput {
+  reasonCode: "scheduling" | "staffing" | "materials" | "training" | "conflict" | "safety" | "other";
+  reason: string;
+  urgency: "today" | "this_week" | "next_review";
+  contextCode?: "classroom" | "testing" | "transition" | "related_service" | "other";
+  classContext?: string;
+  temporaryMitigation?: string;
+  idempotencyKey?: string;
+}
+
+export interface BlockerReceiptWire {
+  blocker: ImplementationBlockerWire & { notifiedCaseManagerId: string | null };
+  idempotent: boolean;
+  receipt: { id: string; at: string; notifiedCaseManagerId: string | null; statement: string };
+}
+
+/** "I can't implement this" — notifies the case manager, yields a receipt, never pauses the plan. */
+export function raiseImplementationBlocker(responsibilityId: string, input: RaiseBlockerInput): Promise<Result<BlockerReceiptWire>> {
+  return callCanonical(`/responsibilities/${encodeURIComponent(responsibilityId)}/blockers`, { method: "POST", body: input });
+}
+
+export interface AssignResponsibilityInput {
+  personId: string;
+  staffRole: string;
+  subjectKind: ResponsibilitySubjectKind;
+  subjectId: string;
+  subjectSummary?: string;
+  classContext?: string;
+  effectiveStart?: string;
+  effectiveEnd?: string;
+  idempotencyKey?: string;
+}
+
+export interface AssignResponsibilityWire {
+  responsibility: ResponsibilityWire & { personId: string; versionId: string };
+  idempotent: boolean;
+  receipt: { id: string; actorId: string; authorityBasis: string | null; policyVersion: string; at: string };
+}
+
+/** Case manager assigns one implementer to one item on a version (idempotent on `idempotencyKey`). */
+export function assignResponsibility(versionId: string, input: AssignResponsibilityInput): Promise<Result<AssignResponsibilityWire>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/responsibilities`, { method: "POST", body: input });
+}
+
+export function listVersionResponsibilities(versionId: string): Promise<Result<(ResponsibilityWire & { personId: string })[]>> {
+  return callCanonical(`/versions/${encodeURIComponent(versionId)}/responsibilities`);
+}
+
+/* ------------------ Case-manager assignment (design handoff S5) ----------- */
+
+export interface CaseManagerMembershipWire {
+  id: string;
+  planId: string;
+  personId: string;
+  role: "case_manager" | string;
+  state: "active" | "revoked" | "expired" | string;
+  effectiveAt: string | null;
+  createdAt: string;
+}
+
+export interface CaseManagerAssignmentWire {
+  membership: CaseManagerMembershipWire;
+  plan: { id: string; lifecycleState: string };
+  createdPlan: boolean;
+  supersededMembershipIds: string[];
+  receipt: { id: string; actorId: string; authorityBasis: string | null; policyVersion: string; at: string };
+}
+
+/**
+ * School-scoped oversight names (or replaces) the learner's case manager —
+ * `team.bootstrap_case_manager`. Creates the plan head when none is open,
+ * supersedes the prior holder, effective-dated, idempotent for the current
+ * holder (200). Server-authorized: only a SPED lead / school admin with a
+ * DURABLE assignment on the learner's school ever succeeds.
+ */
+export function assignCaseManager(
+  learnerId: string,
+  input: { personId: string; effectiveAt?: string; reason?: string; planId?: string },
+): Promise<Result<CaseManagerAssignmentWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/case-manager`, { method: "POST", body: input });
+}
+
+export interface CaseManagerStateWire {
+  planId: string | null;
+  current: CaseManagerMembershipWire | null;
+  history: CaseManagerMembershipWire[];
+}
+
+export function getCaseManager(learnerId: string): Promise<Result<CaseManagerStateWire>> {
+  return callCanonical(`/learners/${encodeURIComponent(learnerId)}/case-manager`);
+}

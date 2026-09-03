@@ -161,11 +161,42 @@ export interface ActivationCheckWire {
   finding?: string;
 }
 
+/**
+ * A structured readiness blocker (design handoff Surface E / GateChecklist):
+ * the server names the owning authoring section so the UI can deep-link to
+ * it. `code` is stable; `summary` is the item's own label, never narrative.
+ */
+export interface ReadinessBlockerWire {
+  code: "responsibility_missing" | string;
+  ruleId: string;
+  subjectKind: string;
+  subjectId: string;
+  summary: string;
+  section: "accommodations" | "services" | "goals" | string;
+  action: "responsibility.assign" | string;
+}
+
+/** Activation receipt — actor, authority basis, timestamp, id (design Deliverable 7). */
+export interface ActivationReceiptWire {
+  id: string;
+  actorId: string;
+  authorityBasis: string | null;
+  policyVersion: string;
+  at: string | null;
+  contentHash: string;
+  responsibilitiesDelivered: number;
+}
+
 export interface ActivationReportWire {
   canActivate: boolean;
   checks: ActivationCheckWire[];
+  /** Present when the service evaluated implementation coverage (dry run and real). */
+  readinessBlockers?: ReadinessBlockerWire[];
+  implementation?: { liveResponsibilityCount: number; namedProviderAssignments: number; uncoveredCount: number };
   plan: CanonicalPlanWire | null;
   version: CanonicalVersionSummaryWire | null;
+  /** Only on a successful real activation. */
+  receipt?: ActivationReceiptWire;
 }
 
 /**

@@ -104,12 +104,12 @@ export interface Actor {
   role: Role;
   tenantId: string;
   /**
-   * Effective permissions resolved from the session — overrides the static
-   * role default when present. Carried as opaque strings so JWT-issued
-   * permission identifiers (e.g. the `@aivo/security` Permission enum values
-   * like "iep:read", "school:write") interoperate with our local Permission
-   * union. When absent, `can()` falls back to ROLE_PERMS[role].
-   * (ADMIN-RBAC-002 / section 2.5 of the admin-review plan.)
+   * Permission bag resolved from the session. Carried as opaque strings so
+   * JWT-issued identifiers (the `@aivo/security` Permission enum values like
+   * "iep:read", "school:write") interoperate with our local Permission
+   * union. `undefined` → role baseline; `[]` → nothing; a bag naming product
+   * permissions → exactly that set (see `effectiveProductPermissions`).
+   * (ADMIN-RBAC-002 / section 2.5 of the admin-review plan; P0-02.)
    */
   permissions?: readonly string[];
   /**
@@ -120,31 +120,63 @@ export interface Actor {
   denies?: readonly string[];
 }
 
+/** The product-permission facet this app's gates decide on (the `Permission` union above). */
+const PRODUCT_FACET: ReadonlySet<string> = new Set(ALL);
+
+/**
+ * The actor's EFFECTIVE product-permission set — the same three-way
+ * semantics as `@aivo/security` `effectivePermissions` (red-team 2026-09-03
+ * P0-02 / design handoff S2), applied to this app's product vocabulary:
+ *
+ *   permissions == null / undefined  → the role baseline (`ROLE_PERMS`).
+ *   permissions == []                → NOTHING. An explicitly empty bag is a
+ *                                      decision (a revocation), not an
+ *                                      absence — it never falls back.
+ *   permissions == [...product perms] → EXACTLY that set. No union with the
+ *                                      role baseline; a narrowed bag narrows.
+ *
+ * Vocabulary bridge: identity-svc mints every session bag in ITS vocabulary
+ * (`learner:read`, `class:write`, `school:read`, … — `@aivo/security`
+ * `rolePermissions`) and no customer role there carries a single product
+ * permission (`iep:read`, `progress:read`, `brain:*`, …). A non-empty bag
+ * with ZERO product entries therefore says nothing about product gates and
+ * the product baseline applies — that is the ONLY case in which a bag and
+ * the baseline are combined, and it is by construction the identity-svc
+ * baseline bag, never a narrowed one. The moment a bag names ANY product
+ * permission it is authoritative for the whole facet.
+ *
+ * Wildcard is ROLE authority, never grant authority (canonical policy,
+ * Phase 1): a `*` in the bag counts only for the admin roles whose own
+ * baseline is ALL — honouring it for any role let a mis-minted or forged bag
+ * hand a teacher every permission in the app.
+ */
+export function effectiveProductPermissions(actor: Pick<Actor, "role" | "permissions">): readonly string[] {
+  const baseline: readonly string[] = ROLE_PERMS[actor.role] ?? [];
+  const bag = actor.permissions;
+  if (bag == null) return baseline;
+  if (bag.includes("*") && baseline === ALL) return ALL;
+  // `*` is stripped for every other role (canonical `effectivePermissions`);
+  // a bag that named ONLY a smuggled wildcard is an empty bag — nothing.
+  const named = bag.filter((p) => p !== "*");
+  if (named.length === 0) return [];
+  const product = named.filter((p) => PRODUCT_FACET.has(p));
+  return product.length === 0 ? baseline : product;
+}
+
 /**
  * Decide whether the actor may perform `perm`.
  *
  * Resolution order (deny-by-default, denies win):
  *   1. `denies` — if listed, deny outright.
- *   2. `permissions` wildcard "*" or explicit grant of `perm` → allow.
- *   3. role default (`ROLE_PERMS[role]`) — allow if listed.
- *
- * Session-supplied `permissions` are ADDITIVE to the role default rather than
- * a replacement. Required because identity-svc emits a different permission
- * vocabulary (`learner:read`, `learner:create`, …) than the gates this app
- * uses (`progress:read`, `brain:write`, …); without the role-default fallback
- * every gate 403s for any user whose session carries identity-svc claims.
- * `denies` still wins, so an admin can still strip a permission explicitly.
+ *   2. product permission → membership in {@link effectiveProductPermissions}.
+ *   3. opaque (non-product) identifier, e.g. `staff:read` from identity-svc →
+ *      explicit presence in the bag only; the role baseline never implies it.
  */
 export function can(actor: Actor, perm: Permission): boolean {
   const target = perm as string;
   if (actor.denies?.includes(target)) return false;
-  // Wildcard is ROLE authority, never grant authority (canonical policy,
-  // Phase 1): a `*` in the session bag counts only for the admin roles whose
-  // own baseline is ALL. Honouring it for any role let a mis-minted or forged
-  // bag hand a teacher every permission in the app.
-  if (actor.permissions?.includes("*") && (ROLE_PERMS[actor.role] ?? []) === ALL) return true;
-  if (actor.permissions?.includes(target)) return true;
-  return (ROLE_PERMS[actor.role] ?? []).includes(perm);
+  if (!PRODUCT_FACET.has(target)) return actor.permissions?.includes(target) ?? false;
+  return effectiveProductPermissions(actor).includes(target);
 }
 
 export function isAdmin(role: Role): boolean {

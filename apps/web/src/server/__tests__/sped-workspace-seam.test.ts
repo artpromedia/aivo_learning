@@ -15,14 +15,26 @@ import type { SchoolOverview, SchoolTherapistCaseload } from "@/lib/api";
 const REPO_ROOT = path.resolve(__dirname, "../../..");
 
 describe("SPED workspace page surface", () => {
-  it("ships /admin/school/sped page on disk", () => {
-    const page = path.join(REPO_ROOT, "src/app/admin/school/sped/page.tsx");
-    expect(fs.existsSync(page)).toBe(true);
-  });
-
-  it("ships the SchoolSpedWorkspace component", () => {
-    const comp = path.join(REPO_ROOT, "src/components/admin/SchoolSpedWorkspace.tsx");
-    expect(fs.existsSync(comp)).toBe(true);
+  it("ships /admin/school/sped as a permanent (308) redirect page to the ONE canonical workspace (design handoff S15)", () => {
+    // The legacy page tree is retired: every /admin/school/sped/* URL is a
+    // page that only resolves the campus from the session and permanently
+    // redirects to /admin/school/[schoolId]/sped with the filters as query
+    // and the section as ?tab=. It stays a page.tsx (not a route handler)
+    // so the admin nav registry, the phone tabs and the destination audits
+    // keep a real route behind the hrefs they still carry — but it must
+    // never render product data or import either workspace.
+    for (const seg of ["", "reviews/", "caseload/", "interventions/"]) {
+      const page = path.join(REPO_ROOT, `src/app/admin/school/sped/${seg}page.tsx`);
+      expect(fs.existsSync(page), seg).toBe(true);
+      expect(fs.existsSync(path.join(REPO_ROOT, `src/app/admin/school/sped/${seg}route.ts`)), seg).toBe(false);
+      const src = fs.readFileSync(page, "utf8");
+      expect(src, seg).toMatch(/legacySchoolSpedPageRedirect\("(overview|reviews|caseload|interventions)"/);
+      // The ONLY import is the redirect helper — no workspace, no API reads.
+      const imports = src.split("\n").filter((line) => line.startsWith("import "));
+      expect(imports, seg).toEqual(['import { legacySchoolSpedPageRedirect } from "@/lib/admin/sped-redirect";']);
+    }
+    const canonical = path.join(REPO_ROOT, "src/app/admin/school/[schoolId]/sped/page.tsx");
+    expect(fs.existsSync(canonical)).toBe(true);
   });
 
   it("registers admin.nav.sped → /admin/school/sped in the admin nav", () => {

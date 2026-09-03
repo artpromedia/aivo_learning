@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { margin: 0; background: #EEF2F7; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; text-decoration: underline; }
+  </style>
+</helmet>
+<div style="padding:40px;display:flex;flex-direction:column;gap:56px;font-family:var(--font-body);color:#1E293B">
+
+  <div data-screen-label="ABC header" style="max-width:1440px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Surfaces A · B · C — Annotated wireframes · Desktop 1360</div>
+    <h1 style="font-family:var(--font-heading);font-weight:700;font-size:30px;color:#0F172A;margin:6px 0 4px">District command center · School SPED workspace · Referral → eligibility</h1>
+    <p style="font-size:14px;color:#64748B;margin:0;max-width:88ch">Structure-first wireframes on the same layout grammar as the hi-fi surfaces (scope bar → header + freshness → KPI tiles → queues). Violet marks annotations and primary actions only. Closes <b style="color:#B91C1C">P0-04 · P0-09 · P1-10 · P1-11</b>, hosts <b style="color:#B91C1C">P1-13</b> honest states and the F1 case-manager bootstrap.</p>
+  </div>
+
+  <section id="a" data-screen-label="A — District IEP command center" style="display:flex;flex-direction:column;gap:16px;max-width:1440px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="background:#EDE9FE;color:#6D28D9;border:1px solid #DDD6FE;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800">A · District IEP command center</span>
+      <code style="font-family:var(--font-mono);font-size:12px;color:#475569">/admin/district/sped</code>
+      <span style="background:#F1F5F9;color:#475569;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800">Wireframe</span>
+    </div>
+
+    <div style="width:1360px;background:#fff;border:1px solid #CBD5E1;border-radius:20px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid #E2E8F0;padding:12px 24px">
+        <img src="assets/aivo-logo-purple.png" alt="AIVO" style="height:22px;width:auto;display:block;opacity:.9">
+        <span style="font-size:12px;font-weight:800;color:#475569">District console · Montgomery County PS</span>
+        <span style="margin-left:auto;border:1px dashed #CBD5E1;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:700;color:#94A3B8">district_admin · own tenant only</span>
+      </div>
+      <div style="padding:20px 24px 28px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:baseline;gap:10px">
+          <div style="font-family:var(--font-heading);font-weight:700;font-size:20px;color:#0F172A">IEP command center</div>
+          <span style="border:1px solid #E2E8F0;border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:800;color:#475569">Live · 12:04 pm</span>
+          <span style="margin-left:auto;font-size:11px;color:#94A3B8;font-weight:700">No learner names render on this page<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">1</span></span>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Canonical cutover</div><div style="font-size:14px;font-weight:800;color:#0F172A;margin-top:4px">14 / 22 schools</div><div style="font-size:10.5px;color:#64748B;margin-top:2px">8 pending migration<span style="display:inline-grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9px;margin-left:5px;vertical-align:1px">2</span></div></div>
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Migration reconciliation</div><div style="font-size:14px;font-weight:800;color:#0F172A;margin-top:4px">2 mismatches</div><div style="font-size:10.5px;color:#64748B;margin-top:2px">dry-run → compare → receipts</div></div>
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Compliance pack</div><div style="font-size:14px;font-weight:800;color:#0F172A;margin-top:4px">MD-2026 · approved</div><div style="font-size:10.5px;color:#64748B;margin-top:2px">named approver + date on file</div></div>
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Integrations</div><div style="font-size:14px;font-weight:800;color:#0F172A;margin-top:4px">SIS ✓ · SSO ✓ · e-sign ⚠</div><div style="font-size:10.5px;color:#64748B;margin-top:2px">e-sign cert expires in 21 days</div></div>
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Release gates</div><div style="font-size:14px;font-weight:800;color:#0F172A;margin-top:4px">3 of 6 external</div><div style="font-size:10.5px;color:#64748B;margin-top:2px">UAT · legal · pilot outstanding</div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px">
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">School comparison — suppressed aggregates<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">3</span></div>
+            <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1fr 1fr;gap:0;font-size:11.5px">
+              <div style="padding:6px 8px;font-weight:800;color:#64748B;border-bottom:2px solid #E2E8F0">School</div><div style="padding:6px 8px;font-weight:800;color:#64748B;border-bottom:2px solid #E2E8F0">Active plans</div><div style="padding:6px 8px;font-weight:800;color:#64748B;border-bottom:2px solid #E2E8F0">Overdue reviews</div><div style="padding:6px 8px;font-weight:800;color:#64748B;border-bottom:2px solid #E2E8F0">Consents pending</div><div style="padding:6px 8px;font-weight:800;color:#64748B;border-bottom:2px solid #E2E8F0">Ack coverage</div>
+              <div style="padding:6px 8px;border-bottom:1px solid #F1F5F9;font-weight:700">Jefferson ES</div><div style="padding:6px 8px;border-bottom:1px solid #F1F5F9">86</div><div style="padding:6px 8px;border-bottom:1px solid #F1F5F9;color:#B91C1C;font-weight:800">4</div><div style="padding:6px 8px;border-bottom:1px solid #F1F5F9">7</div><div style="padding:6px 8px;border-bottom:1px solid #F1F5F9">92%</div>
+              <div style="padding:6px 8px;border-bottom:1px solid #F1F5F9;font-weight:700">Riverview MS</div><div style="padding:6px 8px;border-bottom:1px solid #F1F5F9">142</div><div style="padding:6px 8px;border-bottom:1px solid #F1F5F9">1</div><div style="padding:6px 8px;border-bottom:1px solid #F1F5F9">12</div><div style="padding:6px 8px;border-bottom:1px solid #F1F5F9">88%</div>
+              <div style="padding:6px 8px;font-weight:700">Oakdale Ctr</div><div style="padding:6px 8px;color:#94A3B8;font-style:italic">&lt; 10 — suppressed</div><div style="padding:6px 8px;color:#94A3B8;font-style:italic">suppressed</div><div style="padding:6px 8px;color:#94A3B8;font-style:italic">suppressed</div><div style="padding:6px 8px;color:#94A3B8;font-style:italic">suppressed</div>
+            </div>
+          </div>
+          <div style="border:2px dashed #CBD5E1;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Support drilldown — modal wire<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">4</span></div>
+            <div style="font-size:12.5px;font-weight:800;color:#0F172A">Why do you need child-level access?</div>
+            <div style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#94A3B8">Reason category ▾ · required</div>
+            <div style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#94A3B8">Case / ticket reference</div>
+            <div style="font-size:10.5px;color:#64748B;line-height:1.5">Visible to district administrators · expires after 4 hours · recorded in the audit log</div>
+            <span style="display:inline-flex;min-height:34px;align-items:center;background:#7C3AED;color:#fff;border-radius:999px;padding:0 14px;font-size:11.5px;font-weight:800;width:fit-content">Open read-only view</span>
+            <div style="border-top:1px dashed #CBD5E1;padding-top:8px;font-size:10.5px;color:#94A3B8">→ then a persistent banner: "Read-only support view · Reason: {reason} · Expires {time}"</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:8px;max-width:1360px">
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">1</span><span>District role is aggregate + configuration only; identified rows appear solely behind the reason-gated drilldown. Denials never reveal learner existence. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">API EXTENSION</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">2</span><span>Readiness board states are real reads: cutover flags per school, migration reconciliation receipts, named pack approval, integration health, and the external release-gate list — never implied completeness. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#ECFDF5;color:#047857">EXISTING API</span> + <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">EXT</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">3</span><span>Small-cohort suppression stays on (shipped behavior); suppressed cells say so rather than showing zeros. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#ECFDF5;color:#047857">EXISTING API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">4</span><span>ReasonCaptureDialog → time-boxed, audited, read-only access with SupportModeBanner + receipt; expiry auto-revokes (<code style="font-family:var(--font-mono);font-size:11px">child.support_read</code>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+    </div>
+  </section>
+
+  <section id="b" data-screen-label="B — Canonical school SPED workspace" style="display:flex;flex-direction:column;gap:16px;max-width:1440px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="background:#ECFEFF;color:#0E7490;border:1px solid #A5F3FC;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800">B · Canonical school SPED workspace</span>
+      <code style="font-family:var(--font-mono);font-size:12px;color:#475569">/admin/school/[schoolId]/sped</code>
+      <span style="background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800">/admin/school/sped/* → 308 redirect here</span>
+    </div>
+
+    <div style="width:1360px;background:#fff;border:1px solid #CBD5E1;border-radius:20px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid #E2E8F0;padding:10px 24px;background:#F8FAFC">
+        <span style="font-size:11px;font-weight:800;color:#475569">Montgomery County PS</span>
+        <span style="border:1px solid #E2E8F0;background:#fff;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800;color:#0F172A">Jefferson ES ▾<span style="display:inline-grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9px;margin-left:6px;vertical-align:1px">5</span></span>
+        <span style="font-size:10.5px;color:#94A3B8;font-weight:700">switcher lists durable assignments only — URL edits to another campus are denied server-side</span>
+        <span style="margin-left:auto;border:1px dashed #CBD5E1;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:700;color:#94A3B8">sped_lead · K. Ibarra</span>
+      </div>
+      <div style="display:flex;gap:2px;border-bottom:1px solid #E2E8F0;padding:8px 24px 0;font-size:11.5px;font-weight:800;flex-wrap:wrap">
+        <span style="color:#0E7490;padding:7px 11px;border-bottom:2px solid #06B6D4">Overview</span>
+        <span style="color:#64748B;padding:7px 11px">Deadlines</span>
+        <span style="color:#64748B;padding:7px 11px">Consents &amp; signatures</span>
+        <span style="color:#64748B;padding:7px 11px">Evidence gaps</span>
+        <span style="color:#64748B;padding:7px 11px">Progress due</span>
+        <span style="color:#64748B;padding:7px 11px">Meetings</span>
+        <span style="color:#64748B;padding:7px 11px">Transfers</span>
+        <span style="color:#64748B;padding:7px 11px">Caseload</span>
+        <span style="color:#64748B;padding:7px 11px">Pipeline</span>
+        <span style="color:#64748B;padding:7px 11px">Escalations</span>
+        <span style="margin-left:auto;font-size:10px;color:#94A3B8;padding:7px 0">one route · one data model<span style="display:inline-grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9px;margin-left:5px;vertical-align:1px">6</span></span>
+      </div>
+      <div style="padding:18px 24px 26px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#94A3B8">Reviews due 30d</div><div style="font-size:16px;font-weight:800;color:#0F172A;margin-top:3px">6</div></div>
+          <div style="border:1px solid #FECACA;background:#FEF2F2;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#B91C1C">Missing consents</div><div style="font-size:16px;font-weight:800;color:#B91C1C;margin-top:3px">3</div></div>
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#94A3B8">Evidence gaps</div><div style="font-size:16px;font-weight:800;color:#0F172A;margin-top:3px">9</div></div>
+          <div style="border:2px dashed #CBD5E1;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#94A3B8">Progress reports due</div><div style="font-size:11px;font-weight:700;color:#94A3B8;margin-top:3px;line-height:1.45">Needs configuration — no reporting cadence in MD-2026 setup<span style="display:inline-grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9px;margin-left:5px;vertical-align:1px">7</span></div></div>
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:12px"><div style="font-size:10px;font-weight:800;text-transform:uppercase;color:#94A3B8">Unassigned learners</div><div style="font-size:16px;font-weight:800;color:#B45309;margin-top:3px">2</div></div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px">
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Caseload — needs a case manager<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">8</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #F1F5F9;border-radius:10px;padding:8px 10px;font-size:12px"><span style="width:26px;height:26px;border-radius:999px;background:#E2E8F0;color:#64748B;display:grid;place-items:center;font-size:10px;font-weight:800">L1</span><span style="flex:1"><b>Learner (new enrollment)</b> · eligibility recorded May 2026 · no case manager</span><span style="display:inline-flex;min-height:32px;align-items:center;background:#7C3AED;color:#fff;border-radius:999px;padding:0 13px;font-size:11px;font-weight:800">Assign case manager</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #F1F5F9;border-radius:10px;padding:8px 10px;font-size:12px"><span style="width:26px;height:26px;border-radius:999px;background:#E2E8F0;color:#64748B;display:grid;place-items:center;font-size:10px;font-weight:800">L2</span><span style="flex:1"><b>Learner (transfer in)</b> · active plan from prior district · migration reviewed</span><span style="display:inline-flex;min-height:32px;align-items:center;background:#7C3AED;color:#fff;border-radius:999px;padding:0 13px;font-size:11px;font-weight:800">Assign case manager</span></div>
+            <div style="font-size:10.5px;color:#94A3B8">Learner names render here — this actor's durable school assignment authorizes identified rows on this campus only.</div>
+          </div>
+          <div style="border:2px dashed #CBD5E1;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Assign dialog — wire</div>
+            <div style="font-size:12.5px;font-weight:800;color:#0F172A">Assign first case manager</div>
+            <div style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#0F172A">J. Whitfield ▾ <span style="color:#94A3B8">· caseload 8 · avg 9 at this school</span></div>
+            <div style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#94A3B8">Effective date · Sep 4, 2026</div>
+            <div style="font-size:10.5px;color:#64748B;line-height:1.5">Creates a plan-specific case_manager capability · notifies the assignee · audit receipt issued. Reassignment supersedes, never erases.</div>
+            <div style="display:flex;gap:6px"><span style="display:inline-flex;min-height:34px;align-items:center;background:#7C3AED;color:#fff;border-radius:999px;padding:0 14px;font-size:11.5px;font-weight:800">Confirm assignment</span><span style="display:inline-flex;min-height:34px;align-items:center;border:1px solid #E2E8F0;border-radius:999px;padding:0 14px;font-size:11.5px;font-weight:800;color:#475569">Cancel</span></div>
+          </div>
+        </div>
+
+        <div style="border:1px solid #E2E8F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Escalation inbox — owner + SLA<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">9</span></div>
+          <div style="display:flex;align-items:center;gap:10px;border:1px solid #FDE68A;background:#FFFBEB;border-radius:10px;padding:8px 10px;font-size:12px"><span style="font-weight:800;color:#92400E">⚠</span><span style="flex:1;color:#92400E"><b>Implementation blocker</b> · small-group testing · raised by classroom teacher · case manager responded · mitigation active</span><span style="border:1px solid #FDE68A;background:#fff;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:800;color:#92400E">SLA: respond 48h · met</span></div>
+          <div style="display:flex;align-items:center;gap:10px;border:1px solid #F1F5F9;border-radius:10px;padding:8px 10px;font-size:12px"><span style="font-weight:800;color:#64748B">●</span><span style="flex:1"><b>Consent stalled 13 days</b> · escalated from case manager · owner: SPED lead</span><span style="border:1px solid #E2E8F0;border-radius:999px;padding:2px 9px;font-size:10px;font-weight:800;color:#475569">Due Sep 5</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:8px;max-width:1360px">
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">5</span><span>Campus switcher renders durable DB-backed assignments only; every school endpoint — aggregates included — re-resolves scope server-side (<b>P0-04</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">API EXTENSION</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">6</span><span>One canonical route/data model absorbs the legacy workspace's subroutes (reviews, caseload, interventions); legacy URLs 308-redirect preserving schoolId + filters + deep links (<b>P1-11</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">API EXTENSION</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">7</span><span>Progress-due tile keeps the honest needs-configuration state until the due-date engine + pack cadence exist (<b>P1-13</b>) — the exact copy ships in Deliverable 7. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">8</span><span>First case-manager assignment (F1 gate): school-scoped admin/lead action with workload context, effective date, confirmation, receipt — <code style="font-family:var(--font-mono);font-size:11px">team.bootstrap_case_manager</code>; teachers cannot self-assign (<b>P0-01, P1-12</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">9</span><span>Escalations carry owner + SLA state; SPED lead oversees and reassigns but gains no authoring rights from the role (<b>P1-12</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+    </div>
+  </section>
+
+  <section id="c" data-screen-label="C — Referral evaluation eligibility" style="display:flex;flex-direction:column;gap:16px;max-width:1440px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="background:#EEF2FF;color:#4338CA;border:1px solid #C7D2FE;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800">C · Referral → evaluation → eligibility handoff</span>
+      <code style="font-family:var(--font-mono);font-size:12px;color:#475569">/staff/referrals/[referralId]</code>
+      <span style="background:#F1F5F9;color:#475569;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800">Wireframe</span>
+    </div>
+
+    <div style="width:1360px;background:#fff;border:1px solid #CBD5E1;border-radius:20px;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:12px;border-bottom:1px solid #E2E8F0;padding:12px 24px">
+        <img src="assets/aivo-logo-purple.png" alt="AIVO" style="height:22px;width:auto;display:block;opacity:.9">
+        <span style="font-size:12px;font-weight:800;color:#475569">Referral R-1088 · opened Aug 12 by L. Chen (teacher)</span>
+        <span style="margin-left:auto;border:1px dashed #CBD5E1;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:700;color:#94A3B8">case manager + SPED lead visibility</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:0;padding:14px 24px;border-bottom:1px solid #F1F5F9;font-size:11px;font-weight:800">
+        <span style="color:#047857">● Referral</span><span style="flex:1;height:2px;background:#10B981;margin:0 8px"></span>
+        <span style="color:#047857">● Evaluation plan</span><span style="flex:1;height:2px;background:#10B981;margin:0 8px"></span>
+        <span style="color:#6D28D9">● Evidence<span style="display:inline-grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9px;margin-left:5px;vertical-align:1px">10</span></span><span style="flex:1;height:2px;background:#E2E8F0;margin:0 8px"></span>
+        <span style="color:#94A3B8">○ Eligibility meeting</span><span style="flex:1;height:2px;background:#E2E8F0;margin:0 8px"></span>
+        <span style="color:#94A3B8">○ Decision</span><span style="flex:1;height:2px;background:#E2E8F0;margin:0 8px"></span>
+        <span style="color:#94A3B8">○ Canonical plan</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:14px;padding:18px 24px 26px">
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Evidence &amp; source ledger</div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #F1F5F9;border-radius:10px;padding:8px 10px;font-size:12px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1"><b>Psychoeducational evaluation</b> · M. Osei · completed Aug 28</span><span style="font-size:10px;font-weight:800;color:#64748B;font-family:var(--font-mono)">EV-301 · immutable</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #F1F5F9;border-radius:10px;padding:8px 10px;font-size:12px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1"><b>Teacher role assessment</b> · L. Chen · autosaved + synced</span><span style="font-size:10px;font-weight:800;color:#64748B;font-family:var(--font-mono)">EV-318</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #FDE68A;background:#FFFBEB;border-radius:10px;padding:8px 10px;font-size:12px"><span style="color:#92400E;font-weight:800">⚠</span><span style="flex:1;color:#92400E"><b>Guardian input</b> · invited Aug 14 · not yet submitted · 2 reminders sent</span><span style="display:inline-flex;min-height:30px;align-items:center;border:1px solid #FDE68A;background:#fff;border-radius:999px;padding:0 11px;font-size:10.5px;font-weight:800;color:#92400E">Record outreach</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #FECACA;background:#FEF2F2;border-radius:10px;padding:8px 10px;font-size:12px"><span style="color:#B91C1C;font-weight:800">✕</span><span style="flex:1;color:#7F1D1D"><b>Classroom observation</b> · required by MD-2026 §3.4 · not scheduled</span><span style="display:inline-flex;min-height:30px;align-items:center;background:#7C3AED;color:#fff;border-radius:999px;padding:0 11px;font-size:10.5px;font-weight:800">Schedule</span></div>
+          </div>
+          <div style="background:#FFFBEB;border:1px dashed #F59E0B;border-radius:12px;padding:10px 14px;font-size:12px;font-weight:800;color:#92400E">Eligibility meeting can't be marked ready — 1 required evidence item missing, 1 contributor outstanding. The server enforces readiness (same GateChecklist as activation).</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="border:2px dashed #CBD5E1;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Eligibility decision record — wire<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">11</span></div>
+            <div style="font-size:12.5px;font-weight:800;color:#0F172A">The team's decision, recorded — never AIVO's</div>
+            <div style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#94A3B8">Decision ▾ · eligible / not eligible / more evaluation needed</div>
+            <div style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#94A3B8">Deciding authority + basis · required</div>
+            <div style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#94A3B8">Participants · rationale reference · date</div>
+            <div style="border:1px solid #E2E8F0;border-radius:10px;padding:8px 10px;font-size:11.5px;color:#94A3B8">Signatures as MD-2026 requires</div>
+            <div style="font-size:10.5px;color:#64748B;line-height:1.5">On save: immutable record + evaluation references frozen · receipt ELD-{id}.</div>
+          </div>
+          <div style="border:1px solid #E2E8F0;border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:#94A3B8">Canonical handoff<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">12</span></div>
+            <span style="display:inline-flex;min-height:38px;align-items:center;background:#CBD5E1;color:#64748B;border-radius:999px;padding:0 16px;font-size:12px;font-weight:800;width:fit-content">Create canonical IEP plan from approved eligibility record</span>
+            <div style="font-size:10.5px;color:#64748B;line-height:1.55">Available after the decision is recorded. Idempotent — carries the immutable evaluation reference into iep-svc; nothing mutable is copied between stores. Lands in the Surface D authoring workspace.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:8px;max-width:1360px">
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">10</span><span>Evidence ledger tracks source, owner, and status with explicit missing-participant / missing-evidence states; instruments stay owned by assessment-svc, re-authorized through shared learner/school scope (<b>P0-09, P1-10</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">API EXTENSION</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">11</span><span>The human decision is the record: authority, rationale, participants, date, pack-required signatures — <code style="font-family:var(--font-mono);font-size:11px">eligibility.record_decision</code>; AIVO renders no recommendation and computes no verdict (<b>P1-10</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">12</span><span>Handoff button stays disabled-with-reason until the decision exists, then creates the plan idempotently in iep-svc with the immutable evaluation reference (F2 step 4) — the seam where the legacy second stack is retired. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#ECFDF5;color:#047857">EXISTING API</span> + <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW</span></span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1460}}"></script>
+</body>
+</html>

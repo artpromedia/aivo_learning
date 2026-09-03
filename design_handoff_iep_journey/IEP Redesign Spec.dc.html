@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { margin: 0; background: #F8FAFC; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; text-decoration: underline; }
+  </style>
+</helmet>
+<div style="max-width:1160px;margin:0 auto;padding:48px 32px 96px;font-family:var(--font-body);color:#1E293B">
+
+  <header data-screen-label="Spec header" style="display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <img src="assets/aivo-logo-purple.png" alt="AIVO" style="height:30px;width:auto;display:block">
+      <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">SPED / IEP platform · Design spec v1</div>
+    </div>
+    <h1 style="font-family:var(--font-heading);font-weight:700;font-size:40px;line-height:1.1;letter-spacing:-0.015em;color:#0F172A;margin:0;max-width:24ch">District-to-classroom IEP journey — target-state design</h1>
+    <p style="font-size:16px;line-height:1.6;color:#64748B;max-width:78ch;margin:0">Closes the 14 verified gaps from the 2026-09-03 red-team audit inside AIVO's existing visual system and navigation grammar. One canonical writer, least-privilege authority, and a complete author-to-classroom implementation loop — no new brand, no parallel app.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px;font-weight:700">
+      <span style="border:1px solid #E2E8F0;background:#fff;border-radius:999px;padding:4px 12px;color:#475569">Audit 2026-09-03</span>
+      <span style="border:1px solid #E2E8F0;background:#fff;border-radius:999px;padding:4px 12px;color:#475569;font-family:var(--font-mono);font-weight:600">main @ f743e89</span>
+      <span style="border:1px solid #E2E8F0;background:#fff;border-radius:999px;padding:4px 12px;color:#475569">Audience: eng handoff · design · district stakeholders</span>
+    </div>
+    <nav aria-label="Deliverables" style="display:flex;flex-wrap:wrap;gap:6px;margin-top:2px">
+      <a href="#d1" style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#6D28D9">1 Blueprint</a>
+      <a href="#d2" style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#6D28D9">2 IA &amp; routes</a>
+      <a href="#d3" style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#6D28D9">3 Authority matrix</a>
+      <a href="#d4" style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#6D28D9">4 Flows</a>
+      <a href="#d5" style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#6D28D9">5 Screens A–F</a>
+      <a href="#d6" style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#6D28D9">6 Components</a>
+      <a href="#d7" style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#6D28D9">7 Microcopy</a>
+      <a href="#d8" style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#6D28D9">8 Audit events</a>
+      <a href="#d9" style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#6D28D9">9 QA &amp; traceability</a>
+      <a href="#slices" style="border:1px solid #A7F3D0;background:#ECFDF5;border-radius:999px;padding:4px 11px;font-size:12px;font-weight:800;color:#047857">→ Implementation slices</a>
+    </nav>
+  </header>
+
+  <sc-if value="{{ stakeholderNote }}" hint-placeholder-val="{{ true }}">
+    <div style="margin-top:24px;background:#F5F3FF;border:1px solid #DDD6FE;border-radius:20px;padding:18px 22px">
+      <div style="font-family:var(--font-heading);font-weight:700;font-size:16px;color:#4C1D95">Product boundary — read first</div>
+      <ul style="margin:8px 0 0;padding-left:18px;font-size:13.5px;line-height:1.65;color:#4C1D95">
+        <li>AIVO supports implementation of a legally approved IEP. It does not replace the IEP team, determine eligibility, provide legal advice, or certify compliance.</li>
+        <li>Every legal decision, approval, signature, consent, excusal, and activation is an explicit human action recorded with actor, authority basis, timestamp, version, and an audit receipt.</li>
+        <li>No fabricated metrics, placeholder learners, fake deadlines, or implied legal completeness — every surface ships honest unavailable / needs-configuration states.</li>
+      </ul>
+    </div>
+  </sc-if>
+
+  <section id="d1" data-screen-label="Deliverable 1 — Current-state service blueprint" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Deliverable 1</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">Current-state service blueprint</h2>
+    <p style="font-size:14px;color:#64748B;margin:0 0 16px;max-width:80ch">Nine lifecycle stages, frontstage persona actions above the line of visibility, owning services below. Red marks the legacy rail and the audited breakpoints; violet is the canonical <span style="font-family:var(--font-mono);font-size:12.5px">iep-svc</span> plane.</p>
+    <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:11.5px;font-weight:700;color:#475569;margin-bottom:12px">
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#7C3AED"></span>Canonical (iep-svc)</span>
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#EF4444"></span>Legacy rail / verified gap</span>
+      <span style="display:inline-flex;align-items:center;gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:#10B981"></span>Works today</span>
+    </div>
+    <div style="overflow-x:auto;background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px">
+      <div style="display:flex;gap:10px;min-width:1560px">
+        <div style="min-width:158px;flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#0F172A">1 · District &amp; school setup</div>
+          <div style="border:1px solid #F1F5F9;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.55;color:#334155;flex:1">
+            <div><b style="color:#6D28D9">District</b> creates schools, assigns admins &amp; SPED leads, SSO/SCIM, integrations <span style="color:#047857;font-weight:800">✓</span></div>
+            <div style="margin-top:6px"><b style="color:#0E7490">School</b> invites staff, imports learners, rosters <span style="color:#047857;font-weight:800">✓</span></div>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857">admin-svc</span>
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857">identity-svc</span>
+          </div>
+        </div>
+        <div style="min-width:158px;flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#0F172A">2 · Referral</div>
+          <div style="border:1px solid #F1F5F9;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.55;color:#334155;flex:1">
+            <div><b style="color:#B45309">Teacher</b> / <b style="color:#475569">Guardian</b> raise a concern — <b style="color:#B91C1C">no intake UI</b>; starts over email or a legacy rail</div>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C">assessment-svc</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P1-10</span>
+          </div>
+        </div>
+        <div style="min-width:158px;flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#0F172A">3 · Evaluation</div>
+          <div style="border:1px solid #F1F5F9;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.55;color:#334155;flex:1">
+            <div>Invited adults submit role assessments <span style="color:#047857;font-weight:800">✓</span></div>
+            <div style="margin-top:6px"><b style="color:#4338CA">SPED lead</b> has <b style="color:#B91C1C">no plan/evidence status view</b></div>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C">assessment-svc · shadow authz</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P0-09</span>
+          </div>
+        </div>
+        <div style="min-width:158px;flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#0F172A">4 · Eligibility</div>
+          <div style="border:1px solid #F1F5F9;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.55;color:#334155;flex:1">
+            <div>Human team decides <b style="color:#B91C1C">off-platform</b>; no recorded decision, authority, or signatures in product</div>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C">no system of record</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P1-10</span>
+          </div>
+        </div>
+        <div style="min-width:158px;flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#0F172A">5 · Author</div>
+          <div style="border:1px solid #F1F5F9;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.55;color:#334155;flex:1">
+            <div><b style="color:#047857">Case manager</b> edits present levels + goals <span style="color:#047857;font-weight:800">✓</span></div>
+            <div style="margin-top:6px">Accommodations, services, placement, transition <b style="color:#B91C1C">read-only</b></div>
+            <div style="margin-top:6px">Create/import runs on <b style="color:#B91C1C">legacy writers</b>; <b style="color:#B91C1C">any staff can author</b></div>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">iep-svc (partial)</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P0-01</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P0-06</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P0-07</span>
+          </div>
+        </div>
+        <div style="min-width:158px;flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#0F172A">6 · Meeting &amp; consent</div>
+          <div style="border:1px solid #F1F5F9;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.55;color:#334155;flex:1">
+            <div>Consent, signatures, PWN APIs exist <span style="color:#047857;font-weight:800">✓</span> but are reached unevenly from staff UI</div>
+            <div style="margin-top:6px"><b style="color:#475569">Guardian</b> consent/rights-transfer gates are relationship-aware <span style="color:#047857;font-weight:800">✓</span></div>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">iep-svc</span>
+          </div>
+        </div>
+        <div style="min-width:158px;flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#0F172A">7 · Activate</div>
+          <div style="border:1px solid #F1F5F9;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.55;color:#334155;flex:1">
+            <div>Lifecycle + activation checks exist <span style="color:#047857;font-weight:800">✓</span></div>
+            <div style="margin-top:6px"><b style="color:#B91C1C">"Any staff" — incl. classroom teachers — can activate</b></div>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">iep-svc</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P0-01</span>
+          </div>
+        </div>
+        <div style="min-width:158px;flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#0F172A">8 · Implement</div>
+          <div style="border:1px solid #F1F5F9;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.55;color:#334155;flex:1">
+            <div><b style="color:#B45309">Teacher</b> roster + IEP flags read the <b style="color:#B91C1C">legacy store</b>; canonical plans can vanish</div>
+            <div style="margin-top:6px"><b style="color:#B91C1C">No responsibility assignment, acknowledgment, or evidence path</b></div>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C">family-svc composite</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P0-05</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P0-08</span>
+          </div>
+        </div>
+        <div style="min-width:158px;flex:1;display:flex;flex-direction:column;gap:8px">
+          <div style="font-size:12px;font-weight:800;color:#0F172A">9 · Progress &amp; review</div>
+          <div style="border:1px solid #F1F5F9;border-radius:12px;padding:10px;font-size:11.5px;line-height:1.55;color:#334155;flex:1">
+            <div>Progress, recommendation, amendment, export APIs <span style="color:#047857;font-weight:800">✓</span></div>
+            <div style="margin-top:6px"><b style="color:#B91C1C">No due-date engine</b>; school queue returns "unavailable"</div>
+          </div>
+          <div style="border-top:2px dashed #CBD5E1"></div>
+          <div style="display:flex;flex-wrap:wrap;gap:4px">
+            <span style="border-radius:6px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">iep-svc</span>
+            <span style="border-radius:999px;padding:2px 7px;font-size:10.5px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">P1-13</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:#64748B;margin:12px 0 0;max-width:80ch">Cross-cutting breakpoints not tied to one stage: web BFF permission fallback re-grants narrowed tokens (<b style="color:#B91C1C">P0-02</b>), provider access survives expired assignments (<b style="color:#B91C1C">P0-03</b>), school queue scope trusts role over campus assignment (<b style="color:#B91C1C">P0-04</b>), two competing school SPED workspaces (<b style="color:#B91C1C">P1-11</b>), case-manager identity unmodeled in nav (<b style="color:#B91C1C">P1-12</b>), no cross-persona browser proof (<b style="color:#B91C1C">P1-14</b>).</p>
+  </section>
+
+  <section id="d2" data-screen-label="Deliverable 2 — Target IA and route map" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Deliverable 2</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">Target-state information architecture &amp; route map</h2>
+    <p style="font-size:14px;color:#64748B;margin:0 0 16px;max-width:80ch">Two invariants: <b style="color:#0F172A">exactly one canonical school SPED route</b> and <b style="color:#0F172A">exactly one canonical authoring path</b>. Navigation renders from server-resolved capabilities — never from a new global role.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px">
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#6D28D9">District admin console</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:12.5px">
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/admin/district/sped</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A">EXTEND</span><span style="color:#64748B">IEP command center: cutover, migration reconciliation, compliance pack, integration health, release gates, suppressed aggregates (Surface A)</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/admin/district/learners/[id]</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A">EXTEND</span><span style="color:#64748B">reason-gated, expiring, read-only support drilldown with banner + receipt</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/admin/district/{schools,staff,migration,compliance-packs,integrations,exports}</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0">EXISTING</span></div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#0E7490">School admin &amp; SPED lead</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:12.5px">
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/admin/school/[schoolId]/sped</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE">CANONICAL</span><span style="color:#64748B">the one school SPED workspace — overview, deadlines, consents/signatures, evidence gaps, progress due, meetings, transfers, caseload, pipeline, escalations (Surface B). Campus switcher offers durable assignments only</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/admin/school/sped/*</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#FEF2F2;color:#B91C1C;border:1px solid #FECACA">RETIRE</span><span style="color:#64748B">308 redirect preserving schoolId, filters, deep links (P1-11)</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/admin/school/{staff,learners,import,classes}</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0">EXISTING</span><span style="color:#64748B">+ first case-manager assignment dialog lives in the SPED workspace caseload tab</span></div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#047857">Case manager (TEACHER + case_manager capability)</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:12.5px">
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/staff/me/caseload</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0">EXISTING</span><span style="color:#64748B">caseload home: next deadline, open tasks, evidence gaps, ack status (Surface D home)</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/learners/[learnerId]/iep</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE">CANONICAL</span><span style="color:#64748B">the one authoring path — case workspace tabs: Overview · Author · Team · Meeting &amp; consent · Readiness &amp; activation · Progress · History (Surfaces D + E)</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/staff/referrals</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE">NEW</span><span style="color:#64748B">referral → evaluation → eligibility orchestration (Surface C)</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/staff/iep/{new,import}</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A">EXTEND</span><span style="color:#64748B">re-pointed to canonical create / reviewed-import finalize; legacy wizard retired (P0-06)</span></div>
+        </div>
+      </div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#B45309">Classroom teacher · provider · family</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;font-size:12.5px">
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/teacher/implementation</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE">NEW</span><span style="color:#64748B">priority inbox: new/changed duties, due acknowledgments, requested observations, blockers (Surface F)</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/teacher/implementation/[learnerId]</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#F5F3FF;color:#6D28D9;border:1px solid #DDD6FE">NEW</span><span style="color:#64748B">active-version, class-context view only — accommodation cards, assigned measures, quick probe entry, escalation</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/teacher/iep · /staff/teacher</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A">EXTEND</span><span style="color:#64748B">reads re-pointed from family-svc composite to canonical teacher projection (P0-05)</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/staff/provider</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#FFFBEB;color:#B45309;border:1px solid #FDE68A">EXTEND</span><span style="color:#64748B">window-bound service context; revoked state when assignment lapses (P0-03)</span></div>
+          <div style="display:flex;gap:8px;align-items:baseline"><code style="font-family:var(--font-mono);font-size:11.5px;color:#334155">/family/[learnerId]/iep</code><span style="border-radius:999px;padding:1px 8px;font-size:10px;font-weight:800;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0">EXISTING</span><span style="color:#64748B">family-safe projection; consent, signature, participation touchpoints only</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="d3" data-screen-label="Deliverable 3 — Role capability matrix" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Deliverable 3</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">Role × capability matrix</h2>
+    <p style="font-size:14px;color:#64748B;margin:0 0 16px;max-width:80ch">"No" means the role grants nothing; a separately verified, plan-specific named capability can still add narrow authority. Every cell is enforced server-side by <code style="font-family:var(--font-mono);font-size:12.5px">assertIepAction</code> — the UI only reflects it.</p>
+    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:6px 14px 14px;overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:1020px">
+        <thead><tr>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0">Action</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#6D28D9;border-bottom:2px solid #E2E8F0">District admin</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#0E7490;border-bottom:2px solid #E2E8F0">School admin</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#4338CA;border-bottom:2px solid #E2E8F0">SPED lead</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#047857;border-bottom:2px solid #E2E8F0">Case-mgr teacher</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#B45309;border-bottom:2px solid #E2E8F0">Classroom teacher</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#BE185D;border-bottom:2px solid #E2E8F0">Provider</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#475569;border-bottom:2px solid #E2E8F0">Guardian / learner</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Aggregate oversight</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Own district</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Assigned school</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Assigned school</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Own caseload</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Own services only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Child drilldown</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Reason + audit; read-only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">School + policy; read-only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">School + policy; read-only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Assigned plans</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Active roster, implementation projection only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Active assignment, minimum necessary</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Own child / self, family projection</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Assign first case manager</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Policy only; preferably no</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Yes, assigned school</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Yes, assigned school</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No self-escalation</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Create plan / author sections</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No by role</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No by role</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No by oversight role</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Yes</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Named contribution fields only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Input / comment only</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Schedule / record meeting</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Oversight only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Oversight only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Coordinate if district policy allows</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Yes</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Participate / comment</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Participate for assigned service</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Participate / decide where legally applicable</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Decide eligibility / approve</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9" colspan="4">Named human team authority only — never inferred from role, never by the system</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Only if explicitly named</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Only if explicitly named</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Required participation / signature per policy</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Activate legal version</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No by role</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No by role</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No by role</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Yes, after readiness + human approvals</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Read implementation duties</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Aggregate only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Aggregate / escalation</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Aggregate / escalation</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Yes</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Own roster / class context</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Own service context</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Family-safe view</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Acknowledge responsibility</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Own assignments</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Own assignments</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Own assignments</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Not a staff duty</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Record evidence / service</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Oversight only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Assigned measures</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Assigned measures</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Assigned services</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Family input, separate provenance</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A">Release progress / PWN</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No by role</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No by role</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Named capability only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#047857;font-weight:700">Yes / named capability</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;color:#B91C1C;font-weight:700">No</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Receive / acknowledge only</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="d4" data-screen-label="Deliverable 4 — End-to-end flows" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Deliverable 4</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">End-to-end flows</h2>
+    <p style="font-size:14px;color:#64748B;margin:0 0 16px;max-width:80ch">Each step names its persona and its server action from the versioned IEP action enum. Amber rows are server-authoritative gates — the UI never substitutes a disabled button for them.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:14px">
+
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:9px">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#0F172A">F1 · District setup → first case manager</div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">1</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#6D28D9">District admin</b> creates school, assigns school admin + SPED lead</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#047857;background:#ECFDF5;border-radius:6px;padding:2px 7px;white-space:nowrap">existing</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">2</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#6D28D9">District admin</b> approves state compliance pack; readiness board updates</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">compliance_pack.approve</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">3</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#0E7490">School admin</b> accepts assignment, imports/provisions learners, builds rosters</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#047857;background:#ECFDF5;border-radius:6px;padding:2px 7px;white-space:nowrap">existing</code></div>
+        <div style="background:#FFFBEB;border:1px dashed #F59E0B;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;color:#92400E">SERVER GATE — durable school assignment verified in DB, not by role string (P0-04)</div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">4</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#0E7490">School admin</b> or <b style="color:#4338CA">SPED lead</b> assigns first case manager — workload context, effective date, confirmation, audit receipt; case manager is notified</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">team.bootstrap_case_manager</code></div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:9px">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#0F172A">F2 · Referral → human eligibility → canonical plan</div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">1</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#B45309">Teacher</b> / <b style="color:#475569">guardian</b> referral intake; SPED lead triages</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">new API</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">2</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#047857">Case manager</b> builds evaluation plan, invites contributors; evidence/source ledger shows missing-participant and missing-evidence states</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#B45309;background:#FFFBEB;border-radius:6px;padding:2px 7px;white-space:nowrap">extend assessment-svc</code></div>
+        <div style="background:#FFFBEB;border:1px dashed #F59E0B;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;color:#92400E">SERVER GATE — meeting readiness: required participants + evidence complete</div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">3</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#0F172A">Eligibility team</b> records its human decision — authority, rationale, date, participants, signatures. AIVO records; it never decides</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">eligibility.record_decision</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">4</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#047857">Case manager</b> runs "Create canonical IEP plan from approved eligibility record" — immutable evaluation reference travels; no mutable copy</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">plan.create · idempotent</code></div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:9px">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#0F172A">F3 · Author → meeting → consent → activation</div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">1</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#047857">Case manager</b> authors every pack-required section; autosave + saved state, conflict recovery, evidence rail, draft-only AI suggestions</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">section.author</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">2</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#047857">Case manager</b> records meeting — roster, required-role coverage, participation attempts, excusals, decisions; issues PWN</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">meeting.coordinate · notice.issue</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">3</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#475569">Guardian</b> decides consent; required signers sign (dual signatures)</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">consent.decide · signature.sign</code></div>
+        <div style="background:#FFFBEB;border:1px dashed #F59E0B;border-radius:12px;padding:8px 12px;font-size:12px;font-weight:800;color:#92400E">SERVER GATE — readiness checklist: sections, decisions, consent, signatures, responsibilities. Blockers deep-link to the owning section</div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">4</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#047857">Case manager</b> reviews exact version + content hash, effective dates, assignments, distribution plan; confirms activation. Atomic pin + delivery</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">version.activate</code></div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:9px">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#0F172A">F4 · Activation → classroom loop → review</div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">1</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#0F172A">System</b> delivers responsibilities to teacher/provider inboxes at activation</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">responsibility.assign</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">2</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#B45309">Classroom teacher</b> acknowledges receipt; sees accommodations in class context</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">responsibility.acknowledge</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">3</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#B45309">Teacher</b> / <b style="color:#BE185D">provider</b> record assigned observations, probes, service delivery; corrections are append-only; blockers escalate to the case manager</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">observation.create · service.record</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">4</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#047857">Case manager</b> releases progress report on the pack-driven cadence; <b style="color:#475569">guardian</b> receives the family-safe copy; amendment starts a new version</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">progress.release</code></div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:9px">
+        <div style="font-family:var(--font-heading);font-weight:700;font-size:15px;color:#0F172A">F5 · Revocation &amp; superseded version</div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">1</div><div style="flex:1;font-size:12.5px;line-height:1.5">Roster change, prescription end, or new active version ends a relationship</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#047857;background:#ECFDF5;border-radius:6px;padding:2px 7px;white-space:nowrap">existing events</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">2</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#0F172A">System</b> immediately drops stale projection access; pending responsibilities become superseded — history preserved, nothing erased</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#6D28D9;background:#F5F3FF;border-radius:6px;padding:2px 7px;white-space:nowrap">access.supersede</code></div>
+        <div style="display:flex;gap:10px;align-items:flex-start"><div style="width:22px;height:22px;border-radius:999px;background:#F5F3FF;color:#6D28D9;font-size:11px;font-weight:800;display:grid;place-items:center;flex-shrink:0">3</div><div style="flex:1;font-size:12.5px;line-height:1.5"><b style="color:#B45309">Teacher</b> / <b style="color:#BE185D">provider</b> who lost access see the revoked-access state; anyone opening an old version sees the superseded banner with a link to current</div><code style="font-family:var(--font-mono);font-size:10.5px;color:#047857;background:#ECFDF5;border-radius:6px;padding:2px 7px;white-space:nowrap">projection reads</code></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="d5" data-screen-label="Deliverable 5 — Screens A–F index" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Deliverable 5</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">Annotated screens — surfaces A–F</h2>
+    <p style="font-size:14px;color:#64748B;margin:0 0 16px;max-width:80ch">Shipping as separate annotated design files in this project. The two red journeys (D, F) plus the activation gate (E) get hi-fi treatment; A–C are annotated wireframes. F includes the mobile width.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px">
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center"><span style="width:26px;height:26px;border-radius:8px;background:#EDE9FE;color:#6D28D9;font-weight:800;font-size:13px;display:grid;place-items:center">A</span><a href="Surfaces ABC — Wireframes.dc.html#a"><b style="font-size:14px;color:#0F172A">District IEP command center</b></a></div><div style="font-size:12.5px;color:#64748B">District admin · readiness, cutover, packs, suppressed aggregates, reason-gated drilldown</div><div style="display:flex;gap:6px"><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#F1F5F9;color:#475569">Wireframe · desktop</span><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857">Delivered</span></div></div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center"><span style="width:26px;height:26px;border-radius:8px;background:#ECFEFF;color:#0E7490;font-weight:800;font-size:13px;display:grid;place-items:center">B</span><a href="Surfaces ABC — Wireframes.dc.html#b"><b style="font-size:14px;color:#0F172A">Canonical school SPED workspace</b></a></div><div style="font-size:12.5px;color:#64748B">School admin + SPED lead · one route, queues, case-manager assignment, escalation inbox</div><div style="display:flex;gap:6px"><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#F1F5F9;color:#475569">Wireframe · desktop</span><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857">Delivered</span></div></div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center"><span style="width:26px;height:26px;border-radius:8px;background:#EEF2FF;color:#4338CA;font-weight:800;font-size:13px;display:grid;place-items:center">C</span><a href="Surfaces ABC — Wireframes.dc.html#c"><b style="font-size:14px;color:#0F172A">Referral → evaluation → eligibility</b></a></div><div style="font-size:12.5px;color:#64748B">Case manager + SPED lead · intake, evidence ledger, human decision record, canonical handoff</div><div style="display:flex;gap:6px"><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#F1F5F9;color:#475569">Wireframe · desktop</span><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857">Delivered</span></div></div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center"><span style="width:26px;height:26px;border-radius:8px;background:#ECFDF5;color:#047857;font-weight:800;font-size:13px;display:grid;place-items:center">D</span><a href="Surface D — Case Manager Workspace.dc.html"><b style="font-size:14px;color:#0F172A">Case-manager workspace &amp; authoring</b></a></div><div style="font-size:12.5px;color:#64748B">Case manager · caseload home + complete section authoring, requiredness, evidence rail, AI boundary</div><div style="display:flex;gap:6px"><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#EDE9FE;color:#6D28D9">Hi-fi · desktop</span><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857">Delivered</span></div></div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center"><span style="width:26px;height:26px;border-radius:8px;background:#ECFDF5;color:#047857;font-weight:800;font-size:13px;display:grid;place-items:center">E</span><a href="Surface E — Meeting Readiness Activation.dc.html"><b style="font-size:14px;color:#0F172A">Meeting, readiness &amp; activation</b></a></div><div style="font-size:12.5px;color:#64748B">Case manager · coverage, excusals, PWN, consent, signatures, gate checklist, activation review</div><div style="display:flex;gap:6px"><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#EDE9FE;color:#6D28D9">Hi-fi · desktop</span><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857">Delivered</span></div></div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center"><span style="width:26px;height:26px;border-radius:8px;background:#FFFBEB;color:#B45309;font-weight:800;font-size:13px;display:grid;place-items:center">F</span><a href="Surface F — Teacher Implementation.dc.html"><b style="font-size:14px;color:#0F172A">Classroom teacher implementation</b></a></div><div style="font-size:12.5px;color:#64748B">Classroom teacher · priority inbox, class-context view, acknowledge, probe entry, blocker escalation</div><div style="display:flex;gap:6px"><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#EDE9FE;color:#6D28D9">Hi-fi · desktop + mobile</span><span style="border-radius:999px;padding:2px 9px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857">Delivered</span></div></div>
+    </div>
+  </section>
+
+  <section id="d6" data-screen-label="Deliverable 6 — Component and state inventory" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Deliverable 6</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">Component inventory — reuse vs new</h2>
+    <p style="font-size:14px;color:#64748B;margin:0 0 16px;max-width:80ch">Grounded in the shipped component tree. Reuse-first: the W4 staff-home grammar (header + KPI grid + queues), honest-state banners, and the decide/* views already carry most of the target design.</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px">
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px">
+        <div style="font-size:12px;font-weight:800;color:#047857;text-transform:uppercase;letter-spacing:.08em">Reuse as-is</div>
+        <ul style="margin:10px 0 0;padding-left:16px;font-size:12.5px;line-height:1.8;color:#334155">
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">StaffHomeHeader / StaffKpiGrid / StaffQueueHeader</code> — every staff home (B, D, F)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">WorkQueueTile · DuePill · Freshness</code> — queues + data-state honesty everywhere</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">PartialReadBanner · ErrorState · EmptyState · PermissionDenied / RoleDenied</code> — shared states (G)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">SchoolScopeBar</code> — campus scope on B (durable assignments only)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">IepCaseWorkspace</code> tabs + <code style="font-family:var(--font-mono);font-size:11.5px">saveState</code> autosave chrome — D shell</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">StaffConsentView · StaffSignaturesView · StaffVersionCompare · StaffActivationReadiness</code> — E</li>
+        </ul>
+      </div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px">
+        <div style="font-size:12px;font-weight:800;color:#B45309;text-transform:uppercase;letter-spacing:.08em">Extend</div>
+        <ul style="margin:10px 0 0;padding-left:16px;font-size:12.5px;line-height:1.8;color:#334155">
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">StaffIepAuthoring</code> — add 9 editable section groups, pack-driven requiredness, N/A-with-reason (P0-07)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">AgentPanel</code> — draft-only AI: source citations, accept/reject, provenance; no score, no auto-apply</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">DistrictSpedCommandCenter</code> — readiness board, release gates, drilldown receipts (A)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">SchoolSpedWorkspaceCanonical</code> — absorbs legacy subroutes; assignment + escalation tabs (B)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">canonicalWire</code> client — create / version / import / sections / responsibilities / progress methods</li>
+        </ul>
+      </div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:18px">
+        <div style="font-size:12px;font-weight:800;color:#6D28D9;text-transform:uppercase;letter-spacing:.08em">New components</div>
+        <ul style="margin:10px 0 0;padding-left:16px;font-size:12.5px;line-height:1.8;color:#334155">
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">GateChecklist</code> — server blockers with deep links (E; reused by C readiness)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">ReceiptChip / ReceiptPanel</code> — actor, authority, timestamp, id after every legal action</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">ReasonCaptureDialog + SupportModeBanner</code> — drilldown reason, expiry, read-only banner (A)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">CaseManagerAssignDialog</code> — workload context, effective date, confirm (B)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">SectionRequirednessBadge · EvidenceRail · ConflictResolver</code> — authoring (D)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">EligibilityDecisionRecord</code> — human decision + immutable evaluation reference (C)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">ResponsibilityCard · AcknowledgeBar · ObservationQuickEntry · BlockerEscalationForm</code> — teacher loop (F)</li>
+        </ul>
+      </div>
+      <div style="background:#fff;border:1px solid #FECACA;border-radius:20px;padding:18px">
+        <div style="font-size:12px;font-weight:800;color:#B91C1C;text-transform:uppercase;letter-spacing:.08em">Retire</div>
+        <ul style="margin:10px 0 0;padding-left:16px;font-size:12.5px;line-height:1.8;color:#334155">
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">IepCreateWizard</code> + web-local <code style="font-family:var(--font-mono);font-size:11.5px">/api/iep/create</code> — replaced by canonical create (P0-06)</li>
+          <li><code style="font-family:var(--font-mono);font-size:11.5px">SchoolSpedWorkspace</code> (legacy) + <code style="font-family:var(--font-mono);font-size:11.5px">/admin/school/sped/*</code> — 308 redirect (P1-11)</li>
+          <li>family-svc teacher IEP composite (<code style="font-family:var(--font-mono);font-size:11.5px">listStudentsForTeacher</code> IEP fields) — canonical projection replaces (P0-05)</li>
+          <li>assessment-svc IEP authoring/collaboration/parent-share routes — 410 with canonical hint (P0-09)</li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="font-family:var(--font-heading);font-weight:700;font-size:18px;color:#0F172A;margin:28px 0 10px">Shared system states (Surface G)</h3>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px">
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Loading</b> — skeletons match final layout (HomeSkeleton pattern); no spinners over content</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Empty</b> — EmptyState names the reason and the next real action; never sample rows</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">No assignment</b> — "no campus/caseload assigned" with who can fix it</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Denied</b> — PermissionDenied; names the missing capability, never learner existence</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Support reason required</b> — ReasonCaptureDialog before any child-level read (A)</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Configuration missing</b> — names the missing pack/policy + owning role; no fake defaults</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Dependency unavailable</b> — PartialReadBanner with the backend's reason + scoped Retry</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Stale data</b> — Freshness chip flips at 15 min; refresh re-runs the real read</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Optimistic conflict</b> — ConflictResolver: compare, merge, your text preserved</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Offline / retry</b> — observation drafts queue locally with explicit "not sent" state (F only)</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Partial save</b> — per-section saving/saved/error; unsaved text never lost</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Validation error</b> — error summary at top, links to fields, aria-live announcement</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Legal gate blocked</b> — GateChecklist from server payload; action absent, not just disabled</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Success receipt</b> — ReceiptChip: actor, authority, timestamp, receipt id</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Revoked access</b> — immediate; explains cause category without exposing the record</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Superseded version</b> — history banner + link to current active version</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:11.5px;line-height:1.5"><b style="color:#0F172A">Migration mismatch</b> — admin-only reconciliation flag; product surfaces never dual-read</div>
+    </div>
+  </section>
+
+  <section id="d7" data-screen-label="Deliverable 7 — Microcopy" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Deliverable 7</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">Exact microcopy</h2>
+    <p style="font-size:14px;color:#64748B;margin:0 0 16px;max-width:80ch">Sentence case, AIVO's warm educator-advocate voice, and legally precise. <code style="font-family:var(--font-mono);font-size:12px">{curly}</code> tokens are runtime values — never placeholder learners in shipped UI.</p>
+    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:6px 14px 14px;overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:900px">
+        <thead><tr>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0;width:190px">Context</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0">Exact copy</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Acknowledge responsibility (F)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">Button: <b>"Acknowledge received"</b> · Helper: "This confirms you've received and read these responsibilities. It isn't a signature, consent, or a promise of compliance." · Receipt: "Received {date} · Receipt {id}"</td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Activation confirmation (E)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"You're activating <b>Version {n}</b> ({hash8}), effective {startDate}. It becomes the working legal document and delivers {count} responsibilities to staff. This action is recorded with your name and authority basis." · Button: <b>"Activate version {n}"</b> · Secondary: "Go back"</td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Activation blocked (E)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"Activation isn't available yet — {n} readiness checks are outstanding. The server enforces these; resolving each item below unlocks activation." (each blocker deep-links to its owning section)</td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Support drilldown — ask (A)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"Why do you need child-level access? A reason is required, is visible to district administrators, and expires after {duration}." · Button: <b>"Open read-only view"</b></td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Support mode banner (A)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"Read-only support view · Reason: {reason} · Expires {time} · This access is recorded in the audit log."</td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Denied (all)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"You don't have access to this. This action needs a capability your account doesn't hold. If you believe you should have it, ask your school administrator." (identical whether or not the record exists)</td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Needs configuration (A, B)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"Progress-report due dates aren't configured. This district hasn't approved a compliance pack with a reporting cadence. A district administrator can set this up in Compliance packs."</td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">AI suggestion boundary (D)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"Draft suggestion — not part of the plan. Written by AIVO from {sourceCount} cited sources. Review and edit before adding; nothing joins the plan without your explicit action." · Buttons: <b>"Add as draft"</b> / <b>"Dismiss"</b></td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Cannot implement (F)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">Trigger: <b>"I can't implement this"</b> · Confirmation: "Your case manager {name} has been notified. Keep using the current written plan where you can — this report doesn't pause it. Receipt {id}."</td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Legacy writer 410 (D)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"This tool has moved. IEPs are now created in the canonical workspace, and nothing you entered was changed. Continue in the new authoring page." · Button: <b>"Open canonical authoring"</b></td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Superseded version (all)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"A newer version is active. Version {n} was replaced on {date}. You're viewing history — nothing here can be edited." · Link: "Open the active version"</td></tr>
+          <tr><td style="padding:9px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#0F172A;vertical-align:top">Save conflict (D)</td><td style="padding:9px 10px;border-top:1px solid #F1F5F9;line-height:1.6">"Someone saved a newer copy of this section while you were editing. Compare the two — your text is kept until you decide." · Buttons: <b>"Compare and merge"</b> / "Keep mine as draft"</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <sc-if value="{{ engDetail }}" hint-placeholder-val="{{ true }}">
+  <section id="d8" data-screen-label="Deliverable 8 — Analytics and audit event map" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Deliverable 8</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">Analytics &amp; audit event map</h2>
+    <p style="font-size:14px;color:#64748B;margin:0 0 16px;max-width:80ch">Telemetry payloads carry <b style="color:#0F172A">ids, enums, and timestamps only</b>. Narrative (present levels, reasons in prose, notes) lives exclusively in the audited record store. Every audit row can reconstruct actor, authority basis, previous/new revision, and correlation/idempotency keys.</p>
+    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:6px 14px 14px;overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:860px">
+        <thead><tr>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0;width:280px">Event</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0">Payload keys (no narrative)</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.support_read.granted / .expired</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">tenantId, schoolId, learnerRef, actorId, reasonCode, expiresAt, receiptId</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.case_manager.assigned / .reassigned</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">learnerRef, assigneeId, assignedBy, authorityBasis, effectiveAt, idemKey</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.plan.created</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">planId, learnerRef, sourceKind(eligibility_ref|import), evalRef?, idemKey</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.section.saved</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">versionId, sectionKind, revision, prevRevision, actorCapability</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.eligibility.recorded</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">evalRef, decisionCode, participantIds[], decidedAt, signatureIds[] (assessment-svc emits; iep-svc consumes)</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.meeting.recorded · iep.notice.issued</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">meetingId, coverageState, excusalCount, noticeKind(PWN), deliveredVia</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.consent.decided · iep.signature.signed</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">versionId, decisionCode, signerRole, method(esign|wet|verbal_documented)</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.version.activated</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">versionId, contentHash, effectiveStart, responsibilitiesDelivered, actorId, authorityBasis</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.responsibility.assigned / .acknowledged / .superseded</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">responsibilityId, versionId, assigneeId, state, acknowledgedAt?, receiptId</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.observation.recorded / .corrected · iep.service.recorded</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">measureId, versionId, recordedBy, settingCode, valueUnit, correctionOf?, idemKey</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.blocker.raised / .resolved</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">responsibilityId, urgencyCode, contextCode, notifiedCaseManagerId, resolvedBy?</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.progress.released</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">reportId, versionId, audienceKind, dueCalcId (explainable calculation reference)</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">iep.access.superseded</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">subjectId, causeCode(version_superseded|relationship_ended|prescription_expired)</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">web.legacy_writer.hit_410</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">route, tenantId — migration telemetry proving legacy paths drain to zero</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11.5px">web.gate.blocked_viewed · web.denied_viewed</code></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-family:var(--font-mono);font-size:11.5px;color:#475569">gateKind|denialCode, route — UX friction analytics without record identifiers</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+  </sc-if>
+
+  <section id="d9" data-screen-label="Deliverable 9 — QA checklist and traceability" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Deliverable 9</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">Design QA checklist</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:8px;margin-top:14px">
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;display:flex;gap:9px"><span style="width:16px;height:16px;border:2px solid #7C3AED;border-radius:5px;flex-shrink:0;margin-top:1px"></span>Keyboard-only completes every persona journey; focus returns to the invoking control after every dialog</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;display:flex;gap:9px"><span style="width:16px;height:16px;border:2px solid #7C3AED;border-radius:5px;flex-shrink:0;margin-top:1px"></span>WCAG 2.2 AA: semantic headings/tables/forms, error summary linking to fields, aria-live for saves and receipts</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;display:flex;gap:9px"><span style="width:16px;height:16px;border:2px solid #7C3AED;border-radius:5px;flex-shrink:0;margin-top:1px"></span>Status never by color alone — every pill pairs icon/label text (DuePill pattern)</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;display:flex;gap:9px"><span style="width:16px;height:16px;border:2px solid #7C3AED;border-radius:5px;flex-shrink:0;margin-top:1px"></span>200% zoom reflows without horizontal scroll (data tables scroll within their own region); reduced motion honored</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;display:flex;gap:9px"><span style="width:16px;height:16px;border:2px solid #7C3AED;border-radius:5px;flex-shrink:0;margin-top:1px"></span>Mobile: 44px+ targets; teacher flows one-handed; probe entry ≤3 taps to save</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;display:flex;gap:9px"><span style="width:16px;height:16px;border:2px solid #7C3AED;border-radius:5px;flex-shrink:0;margin-top:1px"></span>Every legal mutation shows a receipt (actor, authority, timestamp, id); every gate renders from the server payload only</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;display:flex;gap:9px"><span style="width:16px;height:16px;border:2px solid #7C3AED;border-radius:5px;flex-shrink:0;margin-top:1px"></span>Denied states name the missing capability and never leak record existence; unavailable states name the missing configuration and its owner</div>
+      <div style="background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;display:flex;gap:9px"><span style="width:16px;height:16px;border:2px solid #7C3AED;border-radius:5px;flex-shrink:0;margin-top:1px"></span>No fabricated metrics, placeholder learners, or implied completeness anywhere; version + freshness visible on every projection</div>
+    </div>
+
+    <h3 style="font-family:var(--font-heading);font-weight:700;font-size:20px;color:#0F172A;margin:32px 0 4px">Gap traceability — P0-01 → P1-14</h3>
+    <p style="font-size:13.5px;color:#64748B;margin:0 0 12px;max-width:80ch">Every verified gap maps to a screen, component, server dependency (labeled existing / extension / new), and the acceptance state that proves it closed.</p>
+    <div style="background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:6px 14px 14px;overflow-x:auto">
+      <table style="width:100%;border-collapse:collapse;font-size:12px;min-width:1000px">
+        <thead><tr>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0">Gap</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0">Surface / screen</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0">Component</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0">Server dependency</th>
+          <th style="text-align:left;padding:10px;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:#64748B;border-bottom:2px solid #E2E8F0">Acceptance state</th>
+        </tr></thead>
+        <tbody>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B91C1C;white-space:nowrap">P0-01 broad staff authz</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">D + E chrome, all staff nav</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Capability-driven nav, GateChecklist</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9"><code style="font-family:var(--font-mono);font-size:11px">assertIepAction</code> policy <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Classroom teacher sees zero author affordances; server denies with stable code</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B91C1C;white-space:nowrap">P0-02 BFF permissions</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">All consoles</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">—</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">shared <code style="font-family:var(--font-mono);font-size:11px">effectivePermissions</code> <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">EXT</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Explicit [] bag grants nothing; regression tests green</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B91C1C;white-space:nowrap">P0-03 stale provider</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Provider home</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Window-bound context header, revoked state</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">prescription→active version join <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">EXT</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Expired assignment renders revoked-access; read denied server-side</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B91C1C;white-space:nowrap">P0-04 campus scope</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">B queues</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">SchoolScopeBar (durable only)</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">durable school resolver on all routes <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">EXT</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Same-tenant wrong-campus URL → denied, aggregates included</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B91C1C;white-space:nowrap">P0-05 legacy teacher reads</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">F inbox + learner view</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">TeacherImplInbox, ResponsibilityCard</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">canonical teacher projection <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Canonical-only IEP appears; dates come from the plan, not goal timestamps</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B91C1C;white-space:nowrap">P0-06 legacy writers</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">D create/import</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Canonical chooser + 410 state</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">canonicalWire create/import <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">EXT client</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Cutover on: legacy writer → 410 + canonical hint; create is idempotent with read-back</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B91C1C;white-space:nowrap">P0-07 authoring CRUD</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">D authoring</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">9 section editors, RequirednessBadge, ConflictResolver</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">version-scoped section CRUD <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Complete first version authorable end-to-end; requiredness from active pack</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B91C1C;white-space:nowrap">P0-08 responsibilities</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">E assignment + F ack</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">ResponsibilityCard, AcknowledgeBar</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">responsibilities API <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Activation blocked until every implementer assigned; teacher ack yields receipt</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B91C1C;white-space:nowrap">P0-09 second stack</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">C handoff</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">EligibilityDecisionRecord, immutable-ref chip</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">evaluation reference events <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">EXT</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">assessment-svc owns no plan writes; retired routes 410</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B45309;white-space:nowrap">P1-10 referral journey</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">C</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Intake form, evidence ledger, readiness</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">orchestration routes <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Staff completes referral→plan without direct API calls</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B45309;white-space:nowrap">P1-11 two workspaces</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">B</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Canonical workspace only</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">308 redirects <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">EXT</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Legacy URLs land on canonical with schoolId + filters preserved</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B45309;white-space:nowrap">P1-12 CM identity</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">All staff nav</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Capability-resolved nav</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">resolved-capabilities read <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">EXT</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">No SPED_TEACHER role; CM teacher sees authoring, SPED lead sees oversight</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B45309;white-space:nowrap">P1-13 progress due</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">B queue, D home, F chips</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">DuePill + explainable-due popover</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">due-date engine <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Due list renders with visible calculation basis; unconfigured pack shows honest state</td></tr>
+          <tr><td style="padding:8px 10px;border-top:1px solid #F1F5F9;font-weight:800;color:#B45309;white-space:nowrap">P1-14 no E2E proof</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">All</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">—</td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Playwright persona suites <span style="border-radius:999px;padding:1px 7px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW tests</span></td><td style="padding:8px 10px;border-top:1px solid #F1F5F9">Positive + negative journeys green on real services in CI</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="slices" data-screen-label="Implementation slices" style="margin-top:64px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#047857">Slice to code</div>
+    <h2 style="font-family:var(--font-heading);font-weight:700;font-size:28px;color:#0F172A;margin:6px 0 4px">Smallest coherent implementation slices — security-first</h2>
+    <p style="font-size:14px;color:#64748B;margin:0 0 16px;max-width:80ch">PR-sized, independently deployable behind tenant-scoped flags, additive/reversible migrations, no dual writes. Each slice names its screens and its exit test.</p>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="background:#fff;border-left:4px solid #7C3AED;border-top:1px solid #E2E8F0;border-right:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;border-radius:14px;padding:14px 18px">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#6D28D9">Wave 1 · Security first</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;font-size:12.5px;line-height:1.55">
+          <div><b>S1 — IEP action policy.</b> Versioned action enum + <code style="font-family:var(--font-mono);font-size:11.5px">assertIepAction(db, claims, action, ctx)</code>; replace <code style="font-family:var(--font-mono);font-size:11.5px">requireStaffOnLearner</code> mutation gates route by route; stable denial codes, no existence leak. <span style="color:#B91C1C;font-weight:800">P0-01</span> · New API · <i>Exit:</i> table-driven role×action tests; classroom teacher denied all legal writes.</div>
+          <div><b>S2 — BFF permission semantics.</b> <code style="font-family:var(--font-mono);font-size:11.5px">rbac.ts</code> delegates to shared <code style="font-family:var(--font-mono);font-size:11.5px">effectivePermissions</code>; no role-baseline fallback for explicit bags. <span style="color:#B91C1C;font-weight:800">P0-02</span> · Extension · <i>Exit:</i> undefined/null/[]/narrowed-bag regression suite.</div>
+          <div><b>S3 — Current-provider enforcement.</b> Prescription joined to active plan/version + effective window. <span style="color:#B91C1C;font-weight:800">P0-03</span> · Extension · <i>Exit:</i> former/future/expired/superseded provider all denied. UI: provider revoked-access state.</div>
+          <div><b>S4 — Durable school scope.</b> One DB-backed resolver on every school endpoint including aggregate queues. <span style="color:#B91C1C;font-weight:800">P0-04</span> · Extension · <i>Exit:</i> same-tenant wrong-campus negative tests. UI: campus switcher lists durable assignments only.</div>
+          <div><b>S5 — Case-manager bootstrap.</b> <code style="font-family:var(--font-mono);font-size:11.5px">team.bootstrap_case_manager</code>: school-scoped, transactional, effective-dated, audited, outbox. <span style="color:#B45309;font-weight:800">P1-12</span> · New API · <i>Exit:</i> teacher self-assign denied. UI: CaseManagerAssignDialog in B.</div>
+        </div>
+      </div>
+      <div style="background:#fff;border-left:4px solid #06B6D4;border-top:1px solid #E2E8F0;border-right:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;border-radius:14px;padding:14px 18px">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#0E7490">Wave 2 · One canonical writer</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;font-size:12.5px;line-height:1.55">
+          <div><b>S6 — Canonical create/import clients + cutover 410s.</b> Idempotent plan/version create + reviewed-import finalize in <code style="font-family:var(--font-mono);font-size:11.5px">canonicalWire</code>; retire IepCreateWizard; CI route/writer ownership allowlist. <span style="color:#B91C1C;font-weight:800">P0-06</span> · Extension (client) over existing svc API · <i>Exit:</i> cutover tenant: every legacy writer 410 + hint; duplicate create idempotent.</div>
+          <div><b>S7 — Canonical teacher projection.</b> Roster/implementation read in iep-svc keyed on classroom membership; repoint <code style="font-family:var(--font-mono);font-size:11.5px">/teacher/iep</code> + <code style="font-family:var(--font-mono);font-size:11.5px">/staff/teacher</code>; remove inferred review dates. <span style="color:#B91C1C;font-weight:800">P0-05</span> · New API · <i>Exit:</i> canonical-only plan visible; parity test vs plan due dates.</div>
+          <div><b>S8 — De-scope assessment-svc.</b> Evaluations stay; IEP plan/draft/parent-share ownership removed; immutable evaluation refs emitted; shared scope resolver adopted. <span style="color:#B91C1C;font-weight:800">P0-09</span> · Extension · <i>Exit:</i> ownership test proves iep-svc is the only legal-plan writer.</div>
+        </div>
+      </div>
+      <div style="background:#fff;border-left:4px solid #10B981;border-top:1px solid #E2E8F0;border-right:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;border-radius:14px;padding:14px 18px">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#047857">Wave 3 · Complete the legal record</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;font-size:12.5px;line-height:1.55">
+          <div><b>S9 — Section CRUD + full authoring UI.</b> Version-scoped CRUD (accommodations, modifications, supplementary aids, AT, services, placement/LRE, assessment participation, special factors, behavior, transition, ESY, transportation, team, notices) with ETag concurrency, audit, outbox, active-version immutability; StaffIepAuthoring completes; pack-driven requiredness. <span style="color:#B91C1C;font-weight:800">P0-07</span> · New API · <i>Exit:</i> complete first version authored via UI only.</div>
+          <div><b>S10 — Referral → eligibility orchestration.</b> Intake, evaluation plan, evidence ledger, readiness, human decision record with authority + signatures, idempotent "create plan from eligibility". <span style="color:#B45309;font-weight:800">P1-10</span> · New API · <i>Exit:</i> C journey clickable end to end; decision immutable.</div>
+          <div><b>S11 — Meeting → activation gates in UI.</b> Meeting coverage/excusals, PWN, consent, dual signatures, GateChecklist from server readiness, activation review with version+hash+assignments. <span style="color:#B91C1C;font-weight:800">P0-01</span> · Existing API + extension · <i>Exit:</i> activation impossible until server gate passes; blockers deep-link.</div>
+        </div>
+      </div>
+      <div style="background:#fff;border-left:4px solid #F59E0B;border-top:1px solid #E2E8F0;border-right:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;border-radius:14px;padding:14px 18px">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#B45309">Wave 4 · Implementation loop</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;font-size:12.5px;line-height:1.55">
+          <div><b>S12 — Responsibilities + acknowledgment.</b> Schema, assign/ack/reassign/supersede APIs, activation validation (every implementer covered, no silent auto-assign). <span style="color:#B91C1C;font-weight:800">P0-08</span> · New API · <i>Exit:</i> ack idempotent with receipt; unassigned measure blocks activation.</div>
+          <div><b>S13 — Teacher implementation UI.</b> Priority inbox, class-context learner view, one-tap acknowledge, observation quick entry with draft/offline retry + append-only corrections, blocker escalation. <span style="color:#B91C1C;font-weight:800">P0-05/08</span> · New UI over S7/S12 · <i>Exit:</i> F journey on mobile + desktop; no draft/legal sections reachable.</div>
+          <div><b>S14 — Progress due engine.</b> Pack-driven due projection, timezone/calendar policy, idempotent scheduler, escalation owner, explainable calculation. <span style="color:#B45309;font-weight:800">P1-13</span> · New API · <i>Exit:</i> B queue populates; unconfigured tenant shows honest unavailable state.</div>
+        </div>
+      </div>
+      <div style="background:#fff;border-left:4px solid #64748B;border-top:1px solid #E2E8F0;border-right:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0;border-radius:14px;padding:14px 18px">
+        <div style="font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#475569">Wave 5 · Consolidate &amp; prove</div>
+        <div style="display:flex;flex-direction:column;gap:8px;margin-top:8px;font-size:12.5px;line-height:1.55">
+          <div><b>S15 — Route consolidation.</b> Canonical school SPED workspace absorbs legacy subroutes; 308 redirects preserve state; capability-rendered staff nav. <span style="color:#B45309;font-weight:800">P1-11/12</span> · Extension · <i>Exit:</i> telemetry shows zero legacy-route product reads; duplicate fetching deleted.</div>
+          <div><b>S16 — Cross-persona E2E + accessibility proof.</b> Real-service Playwright: 7 authenticated contexts, positive + negative journeys, audit/outbox assertions, WCAG checks, concurrency/revocation/superseded states. <span style="color:#B45309;font-weight:800">P1-14</span> · Tests · <i>Exit:</i> full journey green in CI on a fresh seeded environment.</div>
+        </div>
+      </div>
+    </div>
+    <div style="margin-top:16px;background:#F1F5F9;border:1px solid #E2E8F0;border-radius:14px;padding:14px 18px;font-size:12.5px;line-height:1.6;color:#475569"><b style="color:#0F172A">External release gates (not closable by code or design):</b> named state/district legal approval of the compliance pack and e-sign policy · design-partner UAT across all seven personas · WCAG 2.2 AA review with assistive tech · staging migration rehearsal with reconciliation + rollback receipts · live SIS/Ed-Fi/SSO/SCIM/e-sign verification · controlled production pilot.</div>
+  </section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;engDetail&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Audience&quot;}, &quot;stakeholderNote&quot;: {&quot;editor&quot;: &quot;boolean&quot;, &quot;default&quot;: true, &quot;tsType&quot;: &quot;boolean&quot;, &quot;section&quot;: &quot;Audience&quot;}}">
+class Component extends DCLogic {
+  renderVals() {
+    return {
+      engDetail: this.props.engDetail ?? true,
+      stakeholderNote: this.props.stakeholderNote ?? true,
+    };
+  }
+}
+</script>
+</body>
+</html>

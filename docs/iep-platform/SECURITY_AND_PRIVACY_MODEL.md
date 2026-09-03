@@ -13,14 +13,20 @@ touching the role. Every child-level request is evaluated against ALL of:
 
 1. **Tenant scope** — hard boundary; cross-tenant is unreachable, not merely
    denied (queries are tenant-keyed at the storage layer).
-2. **District / school scope** — staff resolve through assignment
-   (`users.school_id`, district admin tenancy), never free selection.
+2. **District / school scope** — staff resolve through a DURABLE,
+   DB-backed assignment (`school_admin_assignments` via
+   `requireDurableSchoolScope`), never the role name and never free
+   selection; aggregate queues are scoped the same way as identified rows.
+   District/platform administrators reading identified rows must carry an
+   audited `x-support-reason`.
 3. **Learner relationship** — guardianship, ACCEPTED teacher/therapist
    links, named case manager, ACTIVE team membership
    (`sped_team_memberships.relationshipBasis`), service assignment
    (`sped_service_prescriptions.providerId`), or learner-self.
-4. **Caseload** — provider/therapist access requires the specific
-   assignment; **tenant-wide therapist access is removed**.
+4. **Caseload** — provider/therapist access requires a prescription joined
+   to the ACTIVE version whose effective window contains today
+   (`activePrescriptionIds`); draft-only, superseded, future and expired
+   prescriptions grant nothing; **tenant-wide therapist access is removed**.
 5. **Purpose** — requests carry a purpose binding (agent mode, read-model
    route); a provider reading family communication history fails purpose
    check even with a valid relationship.
@@ -33,6 +39,20 @@ touching the role. Every child-level request is evaluated against ALL of:
    student per the active compliance pack; non-guardian caregivers hold
    `advisory` relationships (view family projection + submit input, never
    consent).
+
+**Action policy (design handoff 2026-09, S1).** Every legal mutation names
+one action from the versioned enum in
+`services/iep-svc/src/lib/iep-actions.ts` (`IEP_ACTION_POLICY_VERSION`) and
+passes `authorizeIepAction`. The matrix is the law: a case manager authors,
+coordinates and activates; a SPED lead / school admin bootstraps the first
+case manager and manages the team but never authors or activates; classroom
+teachers, therapists and team members read the implementation projection,
+acknowledge responsibilities, record assigned observations/services and
+raise blockers — nothing legal. Approval-class actions (`notice.issue`,
+`progress.release`, `recommendation.decide`) require a plan-specific
+`canApprove` capability, never a role. Every denial answers the same stable
+code (`IEP_CAPABILITY_REQUIRED`) and message whether or not the record
+exists, and writes `IEP_ACCESS_DENIED` to the audit log.
 
 Platform administrators receive **operational aggregates by default**.
 Child-record drilldown requires the explicit `iep:drilldown` permission,

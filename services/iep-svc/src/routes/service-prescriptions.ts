@@ -16,6 +16,7 @@ import type { FastifyInstance } from "fastify";
 import { spedIepVersions, spedServicePrescriptions, type Database } from "@aivo/db";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { computeVersionContentHash } from "../lib/version-content.js";
 import { createIepServicePrescriptionSchema, listIepVersionServicePrescriptionsSchema } from "./schemas.js";
@@ -59,10 +60,8 @@ export function registerServicePrescriptionRoutes(app: FastifyInstance, db: Data
       const version = await loadVersion(db, claims.tenantId ?? "", versionId);
       if (!version) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, version.learnerId, "iep_service_prescription_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
+      if (!access) return;
 
       if (version.state !== "draft") {
         return reply.status(409).send({

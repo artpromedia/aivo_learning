@@ -53,26 +53,38 @@ describe("POST /api/iep/versions/:versionId/signatures — guardian-signing defe
     });
     expect(guardianAsStaff.statusCode).toBe(403);
 
-    // Staff with NO matching active team membership is denied for lack of
-    // signing AUTHORITY (not lack of staff relationship).
+    // A classroom teacher (roster relationship, no team membership) never
+    // reaches the signing-role check — the action policy refuses first.
+    const teacherAttempt = await app.inject({
+      method: "POST",
+      url: `/api/iep/versions/${versionId}/signatures`,
+      headers: { authorization: `Bearer ${identity.teacher.token}` },
+      payload: { signerRole: "case_manager", intent: "agreement", signedText: "I agree.", signatureKind: "typed", typedName: "Test Teacher", versionHash },
+    });
+    expect(teacherAttempt.statusCode).toBe(403);
+    expect(teacherAttempt.json().code).toBe("IEP_CAPABILITY_REQUIRED");
+
+    // A NAMED team member (the provider, rostered by the case manager) who
+    // holds no membership for the requested role is denied for lack of
+    // signing AUTHORITY — a different, more specific refusal.
+    const providerRoster = await app.inject({
+      method: "POST",
+      url: `/api/iep/plans/${planId}/team`,
+      headers: { authorization: `Bearer ${identity.caseManager.token}` },
+      payload: { personId: identity.provider.id, role: "related_service_provider", relationshipBasis: "invited specialist" },
+    });
+    expect(providerRoster.statusCode, providerRoster.body).toBe(201);
     const staffNoAuthority = await app.inject({
       method: "POST",
       url: `/api/iep/versions/${versionId}/signatures`,
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
-      payload: { signerRole: "case_manager", intent: "agreement", signedText: "I agree.", signatureKind: "typed", typedName: "Test Case Manager", versionHash },
+      headers: { authorization: `Bearer ${identity.provider.token}` },
+      payload: { signerRole: "case_manager", intent: "agreement", signedText: "I agree.", signatureKind: "typed", typedName: "Test Provider", versionHash },
     });
     expect(staffNoAuthority.statusCode).toBe(403);
     expect(staffNoAuthority.json().code).toBe("no_signing_authority");
 
-    // Roster the case manager onto the team (the real HTTP route, not SQL)
-    // — then their case_manager signature succeeds, unaffected by the fix.
-    const teamRes = await app.inject({
-      method: "POST",
-      url: `/api/iep/plans/${planId}/team`,
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
-      payload: { personId: identity.caseManager.id, role: "case_manager", relationshipBasis: "assigned case manager", canApprove: true, signatureRequired: true },
-    });
-    expect(teamRes.statusCode).toBe(201);
+    // The case manager's plan-specific membership (carried onto this plan
+    // from the school-admin bootstrap) is the signing authority.
 
     const staffSigned = await app.inject({
       method: "POST",
@@ -81,7 +93,7 @@ describe("POST /api/iep/versions/:versionId/signatures — guardian-signing defe
       payload: { signerRole: "case_manager", intent: "agreement", signedText: "I agree as case manager.", signatureKind: "typed", typedName: "Test Case Manager", versionHash },
     });
     expect(staffSigned.statusCode, staffSigned.body).toBe(201);
-    expect(staffSigned.json().authorityBasis).toBe("assigned case manager");
+    expect(staffSigned.json().authorityBasis).toMatch(/carried_from_plan|assigned_by/);
 
     // Stale hash is still a 409 for either signer kind.
     const stale = await app.inject({

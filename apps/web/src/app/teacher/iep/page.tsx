@@ -30,9 +30,14 @@ export default function TeacherIepCaseloadPage() {
           <h1 className="font-heading text-[30px] font-bold text-ink">{t("title")}</h1>
           <p className="mt-1 text-[15px] text-muted">{t("subtitle")}</p>
         </div>
-        <button type="button" onClick={() => setAuthoring(true)} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
-          <Plus className="size-[15px]" aria-hidden /> {tcreate("cta")}
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href="/teacher/implementation" className="inline-flex items-center gap-1.5 rounded-[11px] border border-default bg-card px-4 py-2.5 text-[13px] font-extrabold text-ink-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            {t("implementationCta")}
+          </Link>
+          <button type="button" onClick={() => setAuthoring(true)} className="inline-flex items-center gap-1.5 rounded-[11px] bg-gradient-primary px-4 py-2.5 text-[13px] font-extrabold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2">
+            <Plus className="size-[15px]" aria-hidden /> {tcreate("cta")}
+          </button>
+        </div>
       </div>
 
       <div className="mt-5">

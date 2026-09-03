@@ -35,7 +35,8 @@ import { EVENTS } from "@aivo/events";
 import { matchesInternalServiceToken, verifyJWT } from "@aivo/security";
 import { validateRecommendation } from "@aivo/iep-contracts/schema";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
-import { requireStaffOnLearner, requireTeamMembership, type AuthClaims } from "../lib/authz.js";
+import { requireStaffOnLearner, type AuthClaims } from "../lib/authz.js";
+import { assertIepAction, authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { resumeApplySaga, toContractRecommendation, tryRunApplySaga, withChain } from "../lib/apply-saga-runner.js";
@@ -185,8 +186,11 @@ export function registerRecommendationsRoutes(app: FastifyInstance, db: Database
       const [row] = await db.select().from(spedIepPlans).where(and(eq(spedIepPlans.id, planId), eq(spedIepPlans.tenantId, claims!.tenantId ?? "")));
       plan = row ?? null;
       if (plan) {
-        const access = await requireStaffOnLearner(db, claims!, plan.learnerId, "iep_recommendation_create", { supportReason: supportReasonFrom(req) });
-        if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+        const access = await assertIepAction(db, claims!, "recommendation.propose", { learnerId: plan.learnerId, planId });
+        if (!access.allow) {
+          await emitIepAudit({ db, request: req, eventType: "IEP_ACCESS_DENIED", tenantId: claims!.tenantId ?? null, learnerId: plan.learnerId, details: { action: access.action, policyVersion: access.policyVersion, reason: access.reason, denialCode: access.denialCode, planId } });
+          return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: access.denialCode ?? "IEP_CAPABILITY_REQUIRED" });
+        }
       }
       actorId = claims!.sub;
     }
@@ -283,15 +287,18 @@ export function registerRecommendationsRoutes(app: FastifyInstance, db: Database
         return reply.status(409).send({ error: `Recommendation is already ${recommendation.state}.`, code: "already_terminal" });
       }
 
-      const membership = await requireTeamMembership(db, claims, recommendation.learnerId, recommendation.planId, { supportReason: supportReasonFrom(req) });
-      if (!membership.allow) return reply.status(403).send({ error: "Forbidden" });
+      // `recommendation.decide`: the plan's case manager, or a team member
+      // whose ACTIVE membership carries the named `canApprove` capability.
+      const membership = await authorizeIepAction(req, reply, db, "recommendation.decide", { learnerId: recommendation.learnerId, planId: recommendation.planId });
+      if (!membership) return;
+      // The decision receipt names the exact roster row that carried the
+      // authority (case manager or named approver) — the policy's
+      // authorityBasis is the fallback label, never a substitute for it.
       const [membershipRow] = await db
-        .select()
+        .select({ id: spedTeamMemberships.id, role: spedTeamMemberships.role })
         .from(spedTeamMemberships)
-        .where(and(eq(spedTeamMemberships.planId, recommendation.planId), eq(spedTeamMemberships.personId, claims.sub), eq(spedTeamMemberships.state, "active"), eq(spedTeamMemberships.canApprove, true)));
-      if (!membershipRow) {
-        return reply.status(403).send({ error: "Deciding a recommendation requires approval authority on the team.", code: "no_approval_authority" });
-      }
+        .where(and(eq(spedTeamMemberships.planId, recommendation.planId), eq(spedTeamMemberships.personId, claims.sub), eq(spedTeamMemberships.state, "active")))
+        .limit(1);
 
       const [plan] = await db.select().from(spedIepPlans).where(eq(spedIepPlans.id, recommendation.planId));
       if (!plan) return reply.status(404).send({ error: "Not found" });
@@ -311,8 +318,8 @@ export function registerRecommendationsRoutes(app: FastifyInstance, db: Database
           recommendationId: id,
           outcome: body.outcome,
           decidedBy: claims.sub,
-          decidedByRole: membershipRow.role,
-          authorityBasis: `sped_team_memberships:${membershipRow.id}`,
+          decidedByRole: membershipRow?.role ?? membership.relationship ?? "case_manager",
+          authorityBasis: membershipRow ? `sped_team_memberships:${membershipRow.id}` : `iep_action_policy:${membership.authorityBasis ?? "case_manager"}`,
           reason: body.reason,
           modifiedPatches: body.outcome === "modified" ? body.modifiedPatches : undefined,
           decidedAt,
@@ -361,8 +368,8 @@ export function registerRecommendationsRoutes(app: FastifyInstance, db: Database
       if (sagaRow.state !== "waiting_signatures") {
         return reply.status(409).send({ error: `Saga is "${sagaRow.state}", not waiting on signatures.`, code: "not_waiting" });
       }
-      const access = await requireStaffOnLearner(db, claims, sagaRow.learnerId, "iep_apply_saga_resume", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "plan.transition", { learnerId: sagaRow.learnerId, planId: sagaRow.planId });
+      if (!access) return;
 
       const result = await resumeApplySaga(db, sagaRow, req.id);
       if (!result) return reply.status(404).send({ error: "Not found" });

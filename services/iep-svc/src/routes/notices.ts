@@ -16,6 +16,7 @@ import { spedNotices, spedPriorWrittenNotices, type Database, type SpedPriorWrit
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { retriggerPlanSagas } from "../lib/apply-saga-runner.js";
@@ -72,12 +73,6 @@ function toContractPwn(row: SpedPriorWrittenNoticeRow): IepPriorWrittenNotice {
   } as unknown as IepPriorWrittenNotice;
 }
 
-/** A human staff actor with notice authority — never a service token. */
-function isHumanNoticeAuthority(claims: { sub: string; role?: string }, relationships: readonly string[]): boolean {
-  if (!claims.sub || claims.sub === "service") return false;
-  return relationships.some((r) => ["case_manager", "sped_lead", "school_admin", "district_admin"].includes(r));
-}
-
 export function registerNoticesRoutes(app: FastifyInstance, db: Database): void {
   app.post(
     "/api/iep/learners/:learnerId/notices",
@@ -93,8 +88,9 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
         translation?: string;
         linkedRecommendationId?: string;
       };
-      const access = await requireStaffOnLearner(db, claims, learnerId, "iep_notice_create", { supportReason: supportReasonFrom(req) });
-      if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: learnerId });
+      if (!access) return;
+      if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
       const { learner } = access;
       if (!learner.schoolId) return reply.status(400).send({ error: "Learner has no school assignment.", code: "no_school_assignment" });
 
@@ -163,8 +159,8 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       if (notice.noticeType !== "prior_written_notice") {
         return reply.status(409).send({ error: "Notice is not a prior_written_notice.", code: "wrong_notice_type" });
       }
-      const access = await requireStaffOnLearner(db, claims, notice.learnerId, "iep_pwn_create", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: notice.learnerId });
+      if (!access) return;
 
       // One PWN per notice: a repeat create returns the existing row (200)
       // instead of minting a duplicate legal document.
@@ -252,8 +248,8 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       if (notice && notice.deliveryState !== "draft") {
         return reply.status(409).send({ error: "The carrying notice has already been issued; PWN fields are frozen.", code: "notice_already_issued" });
       }
-      const access = await requireStaffOnLearner(db, claims, pwn.learnerId, "iep_pwn_update", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: pwn.learnerId });
+      if (!access) return;
 
       const patch: Record<string, unknown> = { updatedBy: claims.sub, updatedAt: new Date() };
       for (const key of [
@@ -288,8 +284,8 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       const { id } = req.params as { id: string };
       const [pwn] = await db.select().from(spedPriorWrittenNotices).where(and(eq(spedPriorWrittenNotices.id, id), eq(spedPriorWrittenNotices.tenantId, claims.tenantId ?? "")));
       if (!pwn) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, pwn.learnerId, "iep_pwn_narrative", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: pwn.learnerId });
+      if (!access) return;
 
       const contractPwn = toContractPwn(pwn);
       const issues = pwnBlockingIssues(contractPwn);
@@ -318,8 +314,8 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       const [pwn] = await db.select().from(spedPriorWrittenNotices).where(and(eq(spedPriorWrittenNotices.id, id), eq(spedPriorWrittenNotices.tenantId, claims.tenantId ?? "")));
       if (!pwn) return reply.status(404).send({ error: "Not found" });
       if (!claims.sub || claims.sub === "service") return reply.status(403).send({ error: "Countersign requires a human reviewer.", code: "human_actor_required" });
-      const access = await requireStaffOnLearner(db, claims, pwn.learnerId, "iep_pwn_countersign", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: pwn.learnerId });
+      if (!access) return;
       if (claims.sub === pwn.authorId) {
         return reply.status(409).send({ error: "The reviewer must differ from the author.", code: "reviewer_equals_author" });
       }
@@ -343,11 +339,8 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       const { id } = req.params as { id: string };
       const [notice] = await db.select().from(spedNotices).where(and(eq(spedNotices.id, id), eq(spedNotices.tenantId, claims.tenantId ?? "")));
       if (!notice) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, notice.learnerId, "iep_notice_issue", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
-      if (!isHumanNoticeAuthority(claims, access.relationships)) {
-        return reply.status(403).send({ error: "Notice issuance requires a human staff member with notice authority.", code: "notice_authority_required" });
-      }
+      const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: notice.learnerId });
+      if (!access) return;
       if (notice.deliveryState !== "draft") {
         return reply.status(409).send({ error: `Notice already ${notice.deliveryState}.`, code: "already_issued" });
       }
@@ -413,8 +406,8 @@ export function registerNoticesRoutes(app: FastifyInstance, db: Database): void 
       const body = req.body as { state: "delivered" | "viewed" | "acknowledged" | "delivery_failed"; method?: string };
       const [notice] = await db.select().from(spedNotices).where(and(eq(spedNotices.id, id), eq(spedNotices.tenantId, claims.tenantId ?? "")));
       if (!notice) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, notice.learnerId, "iep_notice_deliver", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "notice.issue", { learnerId: notice.learnerId });
+      if (!access) return;
       if (notice.deliveryState === "draft") {
         return reply.status(409).send({ error: "Notice has not been issued yet.", code: "not_issued" });
       }

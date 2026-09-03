@@ -2,7 +2,7 @@
   "schemaVersion": 2,
   "generator": "scripts/generate-journey-inventory.mjs",
   "summary": {
-    "routes": 314,
+    "routes": 316,
     "personas": {
       "any_authenticated": 2,
       "caregiver": 15,
@@ -14,19 +14,19 @@
       "public": 91,
       "school_admin": 15,
       "staff": 30,
-      "teacher": 18,
+      "teacher": 20,
       "therapist": 11
     },
-    "controls": 666,
-    "serviceWired": 458,
+    "controls": 634,
+    "serviceWired": 426,
     "nextLocal": 208,
     "unwired": 0,
     "auditedNextLocalHandlers": 28,
     "perApp": {
       "web": {
-        "routes": 314,
+        "routes": 316,
         "apis": 244,
-        "controls": 666
+        "controls": 634
       },
       "platform-admin": {
         "routes": 53,
@@ -39,16 +39,16 @@
         "controls": 70
       },
       "mobile": {
-        "screens": 82,
-        "registered": 82,
+        "screens": 83,
+        "registered": 83,
         "controls": 305
       }
     },
     "repo": {
-      "routes": 381,
+      "routes": 383,
       "apis": 268,
-      "screens": 82,
-      "controls": 1496
+      "screens": 83,
+      "controls": 1464
     }
   },
   "routes": [
@@ -1108,253 +1108,25 @@
       "route": "/admin/school/sped",
       "file": "apps/web/src/app/admin/school/sped/page.tsx",
       "persona": "school_admin",
-      "controls": [
-        {
-          "name": "escalateIepDeadline",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getBaselinePolicyLocks",
-          "wire": "service",
-          "store": "services/assessment-svc",
-          "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolTherapistCaseload",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "listSchoolTherapists",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/school/therapists",
-          "auditWired": null
-        },
-        {
-          "name": "reassignCaseload",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
-          "auditWired": null
-        },
-        {
-          "name": "requestPolicyException",
-          "wire": "service",
-          "store": "services/assessment-svc",
-          "path": "/api/assessments/baseline-policy-exceptions",
-          "auditWired": null
-        },
-        {
-          "name": "resendConsentRequest",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/admin/school/sped/caseload",
       "file": "apps/web/src/app/admin/school/sped/caseload/page.tsx",
       "persona": "school_admin",
-      "controls": [
-        {
-          "name": "escalateIepDeadline",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getBaselinePolicyLocks",
-          "wire": "service",
-          "store": "services/assessment-svc",
-          "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolTherapistCaseload",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "listSchoolTherapists",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/school/therapists",
-          "auditWired": null
-        },
-        {
-          "name": "reassignCaseload",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
-          "auditWired": null
-        },
-        {
-          "name": "requestPolicyException",
-          "wire": "service",
-          "store": "services/assessment-svc",
-          "path": "/api/assessments/baseline-policy-exceptions",
-          "auditWired": null
-        },
-        {
-          "name": "resendConsentRequest",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/admin/school/sped/interventions",
       "file": "apps/web/src/app/admin/school/sped/interventions/page.tsx",
       "persona": "school_admin",
-      "controls": [
-        {
-          "name": "escalateIepDeadline",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getBaselinePolicyLocks",
-          "wire": "service",
-          "store": "services/assessment-svc",
-          "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolTherapistCaseload",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "listSchoolTherapists",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/school/therapists",
-          "auditWired": null
-        },
-        {
-          "name": "reassignCaseload",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
-          "auditWired": null
-        },
-        {
-          "name": "requestPolicyException",
-          "wire": "service",
-          "store": "services/assessment-svc",
-          "path": "/api/assessments/baseline-policy-exceptions",
-          "auditWired": null
-        },
-        {
-          "name": "resendConsentRequest",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/admin/school/sped/reviews",
       "file": "apps/web/src/app/admin/school/sped/reviews/page.tsx",
       "persona": "school_admin",
-      "controls": [
-        {
-          "name": "escalateIepDeadline",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getBaselinePolicyLocks",
-          "wire": "service",
-          "store": "services/assessment-svc",
-          "path": "/api/assessments/baseline-policy-locks${locksQs(opts)}",
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolOverview",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "getSchoolTherapistCaseload",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        },
-        {
-          "name": "listSchoolTherapists",
-          "wire": "service",
-          "store": "services/identity-svc",
-          "path": "/api/school/therapists",
-          "auditWired": null
-        },
-        {
-          "name": "reassignCaseload",
-          "wire": "service",
-          "store": "services/family-svc",
-          "path": "/api/access/caseload/${encodeURIComponent(assignmentId)}/reassign",
-          "auditWired": null
-        },
-        {
-          "name": "requestPolicyException",
-          "wire": "service",
-          "store": "services/assessment-svc",
-          "path": "/api/assessments/baseline-policy-exceptions",
-          "auditWired": null
-        },
-        {
-          "name": "resendConsentRequest",
-          "wire": "service",
-          "store": "services/admin-svc",
-          "path": null,
-          "auditWired": null
-        }
-      ]
+      "controls": []
     },
     {
       "route": "/admin/school/staff",
@@ -6031,6 +5803,18 @@
           "auditWired": null
         }
       ]
+    },
+    {
+      "route": "/teacher/implementation",
+      "file": "apps/web/src/app/teacher/implementation/page.tsx",
+      "persona": "teacher",
+      "controls": []
+    },
+    {
+      "route": "/teacher/implementation/[learnerId]",
+      "file": "apps/web/src/app/teacher/implementation/[learnerId]/page.tsx",
+      "persona": "teacher",
+      "controls": []
     },
     {
       "route": "/teacher/learners/provision",
@@ -13558,6 +13342,12 @@
             "path": "/api/family/teacher/students"
           }
         ]
+      },
+      {
+        "screen": "TeacherImplementation",
+        "file": "apps/mobile/src/screens/TeacherImplementation.tsx",
+        "registered": true,
+        "controls": []
       },
       {
         "screen": "TeacherQuizzes",

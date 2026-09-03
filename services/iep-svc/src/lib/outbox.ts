@@ -36,7 +36,19 @@ const SOURCE = "iep-svc";
 export type IepLocalEventName =
   | "iep.team_membership.created"
   | "iep.team_membership.revoked"
-  | "iep.idea_event.recorded";
+  | "iep.idea_event.recorded"
+  // District-to-classroom journey (design handoff 2026-09): case-manager
+  // bootstrap, the implementation-responsibility loop, blocker escalation,
+  // and access supersession — ids/enums/timestamps only, never narrative.
+  | "iep.case_manager.assigned"
+  | "iep.case_manager.reassigned"
+  | "iep.responsibility.assigned"
+  | "iep.responsibility.acknowledged"
+  | "iep.responsibility.reassigned"
+  | "iep.responsibility.superseded"
+  | "iep.blocker.raised"
+  | "iep.blocker.responded"
+  | "iep.access.superseded";
 
 export interface EnqueueOutboxInput {
   eventType: EventName | IepLocalEventName;

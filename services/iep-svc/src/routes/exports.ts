@@ -54,7 +54,8 @@ import {
 } from "@aivo/db";
 import { IEP_CONTRACTS_VERSION } from "@aivo/iep-contracts";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
-import { requireDistrictScope, requireGuardianOnLearner, requireStaffOnLearner } from "../lib/authz.js";
+import { requireDistrictScope, requireGuardianOnLearner } from "../lib/authz.js";
+import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit, type IepAuditEventType } from "../lib/audit.js";
 import { assembleVersionContent } from "../lib/version-content.js";
 import { wordedProgressStatus } from "../domain/read-models.js";
@@ -203,8 +204,8 @@ export function registerExportsRoutes(app: FastifyInstance, db: Database): void 
       const { planId } = req.params as { planId: string };
       const [plan] = await db.select().from(spedIepPlans).where(and(eq(spedIepPlans.id, planId), eq(spedIepPlans.tenantId, claims.tenantId ?? "")));
       if (!plan) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, plan.learnerId, "iep_export_plan_json", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "export.admin", { learnerId: plan.learnerId, planId: planId, supportReason: supportReasonFrom(req) });
+      if (!access) return;
 
       const bundle = await buildPlanExportBundle(db, plan);
       const receiptId = await recordExportReceipt(db, req, reply, "IEP_EXPORT_PLAN_JSON", plan.tenantId, plan.learnerId, planId, "iep_export_plan_json");
@@ -219,8 +220,8 @@ export function registerExportsRoutes(app: FastifyInstance, db: Database): void 
     async (req, reply) => {
       const claims = req.auth!;
       const { learnerId } = req.params as { learnerId: string };
-      const access = await requireStaffOnLearner(db, claims, learnerId, "iep_export_transfer_packet", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "export.admin", { learnerId: learnerId, supportReason: supportReasonFrom(req) });
+      if (!access) return;
 
       const plans = await db.select().from(spedIepPlans).where(eq(spedIepPlans.learnerId, learnerId)).orderBy(desc(spedIepPlans.createdAt));
       if (plans.length === 0) return reply.status(404).send({ error: "Not found" });

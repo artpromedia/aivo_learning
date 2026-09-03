@@ -9,11 +9,11 @@ this contract — drift means an unreviewed surface shipped.
 
 | App | Routes/Screens | API handlers | Traced controls |
 |---|---|---|---|
-| apps/web | 314 | 244 | 666 |
+| apps/web | 316 | 244 | 634 |
 | apps/platform-admin | 53 | 14 | 455 |
 | apps/help-center | 14 | 10 | 70 |
-| apps/mobile | 82 (82 registered) | — | 305 |
-| **Repo** | **381 + 82 screens** | **268** | **1496** |
+| apps/mobile | 83 (83 registered) | — | 305 |
+| **Repo** | **383 + 83 screens** | **268** | **1464** |
 
 ## apps/web
 
@@ -75,10 +75,10 @@ this contract — drift means an unreviewed surface shipped.
 | `/admin/school/learners/provision` | school_admin | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | `/admin/school/notifications` | school_admin | getSchoolNotifications (service → services/admin-svc)<br>saveSchoolNotifications (service → services/admin-svc) |
 | `/admin/school/reports` | school_admin | getSchoolReports (service → services/admin-svc)<br>runSchoolReport (service → services/admin-svc) |
-| `/admin/school/sped` | school_admin | escalateIepDeadline (service → services/admin-svc)<br>getBaselinePolicyLocks (service → services/assessment-svc)<br>getSchoolOverview (service → services/admin-svc)<br>getSchoolTherapistCaseload (service → services/admin-svc)<br>listSchoolTherapists (service → services/identity-svc)<br>reassignCaseload (service → services/family-svc)<br>requestPolicyException (service → services/assessment-svc)<br>resendConsentRequest (service → services/admin-svc) |
-| `/admin/school/sped/caseload` | school_admin | escalateIepDeadline (service → services/admin-svc)<br>getBaselinePolicyLocks (service → services/assessment-svc)<br>getSchoolOverview (service → services/admin-svc)<br>getSchoolTherapistCaseload (service → services/admin-svc)<br>listSchoolTherapists (service → services/identity-svc)<br>reassignCaseload (service → services/family-svc)<br>requestPolicyException (service → services/assessment-svc)<br>resendConsentRequest (service → services/admin-svc) |
-| `/admin/school/sped/interventions` | school_admin | escalateIepDeadline (service → services/admin-svc)<br>getBaselinePolicyLocks (service → services/assessment-svc)<br>getSchoolOverview (service → services/admin-svc)<br>getSchoolTherapistCaseload (service → services/admin-svc)<br>listSchoolTherapists (service → services/identity-svc)<br>reassignCaseload (service → services/family-svc)<br>requestPolicyException (service → services/assessment-svc)<br>resendConsentRequest (service → services/admin-svc) |
-| `/admin/school/sped/reviews` | school_admin | escalateIepDeadline (service → services/admin-svc)<br>getBaselinePolicyLocks (service → services/assessment-svc)<br>getSchoolOverview (service → services/admin-svc)<br>getSchoolTherapistCaseload (service → services/admin-svc)<br>listSchoolTherapists (service → services/identity-svc)<br>reassignCaseload (service → services/family-svc)<br>requestPolicyException (service → services/assessment-svc)<br>resendConsentRequest (service → services/admin-svc) |
+| `/admin/school/sped` | school_admin | — |
+| `/admin/school/sped/caseload` | school_admin | — |
+| `/admin/school/sped/interventions` | school_admin | — |
+| `/admin/school/sped/reviews` | school_admin | — |
 | `/admin/school/staff` | school_admin | createSchoolTeacherInviteLink (service → services/identity-svc)<br>deleteSchoolSavedView (service → services/identity-svc)<br>fetchSchoolSavedViews (service → services/identity-svc)<br>inviteSchoolTeacher (service → services/identity-svc)<br>resendSchoolTeacherInvite (service → services/identity-svc)<br>revokeSchoolTeacherInvite (service → services/identity-svc)<br>saveSchoolSavedView (service → services/identity-svc) |
 | `/admin/settings` | org_admin | getAdminSettings (service → services/admin-svc)<br>getAdminSystemHealth (service → services/admin-svc)<br>getAdminTenant (service → services/admin-svc)<br>setAdminMfaRequired (service → services/admin-svc)<br>updateProfile (service → services/identity-svc) |
 | `/aivo-pad` | public | — |
@@ -297,6 +297,8 @@ this contract — drift means an unreviewed surface shipped.
 | `/teacher/classroom-sync` | teacher | — |
 | `/teacher/gradebook` | teacher | getTeacherGradebook (service → services/family-svc) |
 | `/teacher/iep` | teacher | createIepDraft (next-local → web-bff)<br>listAuthorableLearners (next-local → web-bff)<br>listIepPeople (next-local → web-bff)<br>listStudentsForTeacher (service → services/family-svc) |
+| `/teacher/implementation` | teacher | — |
+| `/teacher/implementation/[learnerId]` | teacher | — |
 | `/teacher/learners/provision` | teacher | listDistrictSchools (service → services/identity-svc)<br>previewCurriculum (service → services/identity-svc)<br>provisionLearner (service → services/identity-svc) |
 | `/teacher/messages` | teacher | listConversations (service → services/comms-svc)<br>listMessages (service → services/comms-svc)<br>sendMessage (service → services/comms-svc) |
 | `/teacher/quizzes` | teacher | createQuiz (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>listQuizzes (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
@@ -516,6 +518,7 @@ this contract — drift means an unreviewed surface shipped.
 | TeacherGradebook | yes | getPointsGradebook (service → services/family-svc)<br>getTeacherGradebook (service → services/family-svc) |
 | TeacherHome | yes | listConversations (service → services/comms-svc)<br>listStudentsForTeacher (service → services/family-svc)<br>listTeacherRoster (service → services/family-svc) |
 | TeacherIep | yes | listStudentsForTeacher (service → services/family-svc) |
+| TeacherImplementation | yes | — |
 | TeacherQuizzes | yes | addQuizQuestion (service → services/family-svc)<br>createQuiz (service → services/family-svc)<br>deleteQuiz (service → services/family-svc)<br>deleteQuizQuestion (service → services/family-svc)<br>getQuiz (service → services/family-svc)<br>getQuizImpact (service → services/family-svc)<br>getQuizResults (service → services/family-svc)<br>listQuizzes (service → services/family-svc)<br>updateQuiz (service → services/family-svc) |
 | TeacherSyllabus | yes | actOnCurriculumRequest (service → services/family-svc)<br>archiveCurriculumVersion (service → services/family-svc)<br>getCurriculumVersion (service → services/family-svc)<br>listAssignableCurriculumTargets (service → services/family-svc)<br>listCurriculumDocuments (service → services/family-svc)<br>listCurriculumVersions (service → services/family-svc)<br>listTeacherCurriculumRequests (service → services/family-svc)<br>publishCurriculumVersion (service → services/family-svc)<br>retryCurriculumParse (service → services/family-svc)<br>saveCurriculumVersionUnits (service → services/family-svc)<br>updateCurriculumVersionMeta (service → services/family-svc)<br>uploadCurriculumDocument (service → services/family-svc)<br>validateCurriculumStandards (service → services/family-svc) |
 | TherapistCalendar | yes | listTherapySessions (service → services/family-svc) |

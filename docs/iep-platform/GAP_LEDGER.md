@@ -59,10 +59,35 @@
 | G-27 | Legacy `iep_proposals`/`iep_proposal_votes` frozen rows | Migrate as historical decisions with provenance |
 | G-28 | `packages/db/migrations/` legacy parallel set (ends 0055) invites wrong-journal mistakes | Documented (drizzle/ is live); flagged for README note in packages/db |
 
+## Red-team ledger — district-to-classroom journey (2026-09-03)
+
+Source: `AIVO_IEP_E2E_Red_Team_20260903.md` + the design handoff
+`design_handoff_iep_journey/` (IMPLEMENTATION_PLAN.md waves 1–5). Status
+legend as above; `CLOSED(branch)` = fixed on this branch with a negative test.
+
+| # | Gap | Fix on this branch | Proof |
+| --- | --- | --- | --- |
+| P0-01 | Any staff relationship (incl. classroom teacher) could author, transition, activate | `services/iep-svc/src/lib/iep-actions.ts`: versioned action enum (`IEP_ACTION_POLICY_VERSION`), `assertIepAction` / `authorizeIepAction` on every legal mutation; classroom teachers hold `read`/`ack`/`observe`/`blocker.raise` only; stable denial `IEP_CAPABILITY_REQUIRED`, one message, no existence leak | `lib/iep-actions.test.ts` persona×action table; `e2e/tests/iep-canonical.e2e.spec.ts` classroomTeacher negatives | CLOSED(branch) |
+| P0-02 | Web BFF re-granted the role baseline when a token carried a narrowed/empty permission bag | `apps/web/src/server/core/rbac.ts` `effectiveProductPermissions`: explicit `[]` grants nothing; named bag replaces the baseline; wildcard only restores it | `rbac-grant-aware.test.ts` (undefined / null / `[]` / narrowed / wildcard) | CLOSED(branch) |
+| P0-03 | Provider access survived expired, future, draft-only or superseded prescriptions | `lib/authz.ts`: prescription ⨝ ACTIVE version, start ≤ today ≤ end → `activePrescriptionIds`; service records require it | `authz.test.ts`, `service-deliveries.test.ts` (draft / superseded / expired denied) | CLOSED(branch) |
+| P0-04 | School queues trusted the role name over a campus assignment | `requireDurableSchoolScope` (DB-backed `school_admin_assignments`) on every school endpoint incl. aggregates; district reads need `x-support-reason` | `read-models-wave2.test.ts` wrong-campus 403; e2e S4 | CLOSED(branch) |
+| P0-05 | Teacher roster/IEP reads composed from family-svc + legacy store | `routes/teacher-projection.ts` — canonical projection (`GET /api/iep/teachers/me/implementation[/:learnerId]`), active version only, dates from the plan; `/teacher/implementation` UI reads it | `implementation-loop.test.ts`; `TeacherImplementation.test.tsx` | CLOSED(branch) |
+| P0-06 | Legacy create/import writers still reachable | `assertLegacyIepWritesAllowed` (web) + assessment-svc `registerLegacyIepWriteGate` → typed 410 naming the canonical route under `iep_canonical_cutover`; rule H in `check-iep-canonical-plane.mjs` pins every remaining legacy writer in `scripts/iep-legacy-writers.allowlist.json` | `iep-legacy-write-gate.test.ts`; `pnpm iep:canonical` | CLOSED(branch) — writers removed at cutover |
+| P0-07 | Accommodations / services / placement / transition read-only in the canonical UI | version-scoped section authoring behind `section.author` (`version-sections.ts`, `service-prescriptions.ts`) | route tests | PARTIAL — editors for placement/transition remain on the legacy authoring page until S9 |
+| P0-08 | No responsibility assignment, acknowledgment or evidence path | `routes/responsibilities.ts` (assign / ack / reassign / supersede / blockers), activation blocks on `JOURNEY-RESPONSIBILITIES-ASSIGNED`, delivery events, receipt-not-consent acknowledgment | `implementation-loop.test.ts`; `StaffActivationReadiness.test.tsx` blocked / review / receipt | CLOSED(branch) |
+| P0-09 | assessment-svc second authoring stack wrote legal records with no cutover gate | assessment-svc write gate (above); assessment-svc keeps evaluation evidence only | `iep-legacy-write-gate.test.ts` | CLOSED(branch) for writes; route deletion at cutover |
+| P1-10 | No referral → evaluation → eligibility journey in product | — | — | OPEN (Surface C, slice S13; blocked on the eligibility decision record contract) |
+| P1-11 | Two competing school SPED workspaces | the legacy `/admin/school/sped/*` pages render nothing: each is a permanent (308) redirect page to `/admin/school/[schoolId]/sped?tab=` preserving campus and filters, so the nav registry and destination audits keep a real route behind their hrefs while exactly one workspace serves data; a native `TeacherImplementation` twin keeps mobile parity for the new teacher routes | `sped-redirect.test.ts`; `sped-workspace-seam.test.ts` | CLOSED(branch) |
+| P1-12 | Case-manager identity unmodeled; no way to name the first case manager | `routes/case-manager.ts` (`team.bootstrap_case_manager`, school-scoped, effective-dated, supersedes, audited, outbox); Surface B assign dialog; no `SPED_TEACHER` role | `case-manager.test.ts`; `SchoolSpedWorkspaceCanonical.test.tsx` | CLOSED(branch) |
+| P1-13 | No progress-report due-date engine; school queue returns "unavailable" | — (honest unavailable state kept) | queue tile renders `unavailableReason` | OPEN (slice S11; needs pack cadence) |
+| P1-14 | No cross-persona browser proof | `e2e/iep-canonical` real-service Playwright lane: bootstrap by SPED lead, classroom-teacher negatives, provider window, wrong-campus | `e2e/tests/iep-canonical.e2e.spec.ts` | CLOSED(branch) for the covered journeys; CI wiring on real infra is an external gate |
+
 ## Enforcement
 
 `pnpm iep:canonical` (scripts/check-iep-canonical-plane.mjs) blocks: new
 `sped_*` writers outside iep-svc, new substring goal mapping, new
 engagement-as-progress, fixed reimbursement math, universal percent bands,
-chain-of-thought persistence, IEP training-data paths. The legacy burn-down
+chain-of-thought persistence, IEP training-data paths, and (rule H) any
+write verb against a legacy IEP table outside
+`scripts/iep-legacy-writers.allowlist.json`. The legacy burn-down
 list is pinned in the script and must never grow; cutover empties it.

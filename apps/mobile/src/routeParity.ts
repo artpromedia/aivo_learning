@@ -228,6 +228,13 @@ export const WEB_TO_MOBILE_ROUTE_PARITY: Record<AppRole, Record<string, MobileRo
     "classroom-sync": { mobileScreen: "classroom-sync", component: "TeacherClassroomSync" },
     gradebook: { mobileScreen: "gradebook", component: "TeacherGradebook" },
     iep: { mobileScreen: "iep", component: "TeacherIep" },
+    // Classroom implementation (design handoff 2026-09, Surface F): the
+    // teacher's priority inbox and the per-learner class-context view, both
+    // composed over the canonical teacher projection. The learner view
+    // consumes intent.params.learnerId, so a link to one learner opens THAT
+    // learner, never the generic inbox.
+    implementation: { mobileScreen: "implementation", component: "TeacherImplementation" },
+    "implementation/[learnerId]": { mobileScreen: "implementation", component: "TeacherImplementation" },
     "learners/provision": { mobileScreen: "provision", component: "ProvisionLearner" },
     messages: { mobileScreen: "messages", component: "Messages" },
     quizzes: { mobileScreen: "quizzes", component: "TeacherQuizzes" },

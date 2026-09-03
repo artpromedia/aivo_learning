@@ -20,7 +20,7 @@ retirement.
 | Owner | Owns (authoritative) | Explicitly does NOT own |
 | --- | --- | --- |
 | **iep-svc** | IDEA event timeline; referrals; evaluation-workflow references; human-entered eligibility decisions; IEP plans; immutable versions; active version; PLAAFP; strengths/needs; goals + objectives; measurement plans; accommodations; modifications; supplementary aids; assistive technology; program modifications & personnel supports; service prescriptions; service delivery; assessment participation; alternate-assessment rationale; placement/LRE statements; transition plans; age-of-majority notices; behavior supports; ESY; transportation; meetings/participants/attendance/excusals; parent-participation attempts; notices; PWN; consents; signatures; progress reports; recommendations; decisions; amendments; compliance checks; tasks; record-delivery receipts; audit + version lineage; agent sessions/turns | assessments themselves; mastery state; family relationships; people/orgs; external sync; message delivery; model inference |
-| assessment-svc | assessments + evaluation **evidence** | the IEP |
+| assessment-svc | assessments + evaluation **evidence** | the IEP (its `/api/iep/drafts*` and `/api/iep/amendments*` writers 410 under the cutover flag) |
 | brain-svc | governed learner state; may SUBMIT evidence/typed recommendations via iep-svc APIs | editing the IEP; progress sync writes |
 | mastery-svc | mastery state + observations | goal progress (submits observations through explicit goal-skill links) |
 | family-svc | family relationships + invitations | IEP truth (reads canonical APIs) |
@@ -46,7 +46,9 @@ retirement.
 ```
 services/iep-svc/src/
   index.ts                 Fastify boot, route registration, worker start
-  lib/authz.ts             tenant/district/school/relationship/caseload/purpose scope
+  lib/authz.ts             tenant/district/durable-school/relationship/provider-window scope
+  lib/iep-actions.ts       versioned action enum + policy matrix, assertIepAction
+  lib/implementation.ts    responsibility subjects, coverage rule, receipt statements
   lib/audit.ts             audit event append (@aivo/audit-client)
   lib/outbox.ts            transactional outbox writer + publisher worker
   lib/consumers.ts         durable consumers (sped_event_consumers dedupe)
@@ -59,7 +61,10 @@ services/iep-svc/src/
   routes/notices.ts        notices, typed PWN builder, delivery receipts
   routes/consents.ts       consent requests/decisions/revocations
   routes/signatures.ts     version-hash-bound signatures, invalidation
-  routes/team.ts           team membership, implementation responsibilities
+  routes/team.ts           team membership (case_manager only via case-manager.ts)
+  routes/case-manager.ts   team.bootstrap_case_manager (school-scoped, effective-dated)
+  routes/responsibilities.ts assign / acknowledge / reassign / supersede / blockers
+  routes/teacher-projection.ts classroom-teacher implementation projection
   routes/recommendations.ts typed-patch proposals, decisions, apply saga
   routes/compliance.ts     packs, evaluation, findings, legal-review gate
   routes/timeline.ts       IDEA events, deadlines
@@ -83,8 +88,12 @@ services/iep-svc/src/
 1. Only iep-svc constructs writes to `sped_*` tables
    (`scripts/ci/check-iep-canonical-writer.mjs`).
 2. Legacy IEP write routes flip to typed `410` (naming the canonical
-   replacement) under the per-tenant cutover flag; after the migration
-   window they are removed.
+   replacement) under the per-tenant cutover flag — apps/web
+   (`assertLegacyIepWritesAllowed`) AND assessment-svc
+   (`registerLegacyIepWriteGate`, code `IEP_LEGACY_WRITER_RETIRED`); after
+   the migration window they are removed. Every remaining legacy writer is
+   pinned in `scripts/iep-legacy-writers.allowlist.json` (rule H of
+   `check-iep-canonical-plane.mjs`); the list may only shrink.
 3. Evidence producers (assessment/brain/mastery/family, tutors) submit via
    iep-svc ingestion APIs or the event spine with explicit goal-skill links;
    iep-svc's durable consumers are the only writers of observations.
