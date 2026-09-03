@@ -1,0 +1,179 @@
+{
+  "$id": "aivo:normalize:ReferenceGraphNode:1.2.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "contractVersion": "1.2.0",
+  "definitions": {
+    "Locator": {
+      "additionalProperties": false,
+      "properties": {
+        "charEnd": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "charStart": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "itemPath": {
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "page",
+        "itemPath",
+        "charStart",
+        "charEnd"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "AIVO normalized-record schema ReferenceGraphNode (CC-25), generated from aivo_ml.corpus.normalize.schemas; do not edit by hand.",
+  "properties": {
+    "authorityId": {
+      "type": "string"
+    },
+    "authorityVersion": {
+      "type": "string"
+    },
+    "code": {
+      "type": "string"
+    },
+    "derivedVersionId": {
+      "pattern": "^dv-[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "effectiveFrom": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "effectiveUntil": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "gradeOrPhase": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hierarchyPath": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "label": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "language": {
+      "type": "string"
+    },
+    "licenceClassification": {
+      "enum": [
+        "TRAINING_CANDIDATE",
+        "REFERENCE_OR_RAG_ONLY",
+        "KT_POLICY_RESEARCH_CANDIDATE",
+        "EVALUATION_ONLY",
+        "HOLD_RIGHTS_UNCLEAR",
+        "REJECTED",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "locator": {
+      "$ref": "#/definitions/Locator"
+    },
+    "nodeId": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "nodeKind": {
+      "enum": [
+        "standard"
+      ],
+      "type": "string"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "objectiveText": {
+      "type": "string"
+    },
+    "pipelineVersion": {
+      "type": "string"
+    },
+    "rawObjectSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "sourceCardId": {
+      "type": "string"
+    },
+    "sourceCardVersion": {
+      "type": "string"
+    },
+    "strand": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "subjectOrDomain": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unitId": {
+      "pattern": "^nu-[0-9a-f]{24}$",
+      "type": "string"
+    }
+  },
+  "required": [
+    "nodeId",
+    "nodeKind",
+    "authorityId",
+    "authorityVersion",
+    "code",
+    "label",
+    "hierarchyPath",
+    "gradeOrPhase",
+    "subjectOrDomain",
+    "strand",
+    "objectiveText",
+    "notes",
+    "effectiveFrom",
+    "effectiveUntil",
+    "unitId",
+    "sourceCardId",
+    "sourceCardVersion",
+    "rawObjectSha256",
+    "locator",
+    "licenceClassification",
+    "language",
+    "pipelineVersion",
+    "derivedVersionId"
+  ],
+  "type": "object"
+}

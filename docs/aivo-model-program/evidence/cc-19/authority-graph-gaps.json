@@ -1,0 +1,279 @@
+{
+  "mission": "CC-19",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T22:56:22Z",
+  "graphVersionSeen": "cag-f75e67554498d8f4",
+  "existingAuthoritiesUsed": [
+    "br-mec",
+    "mx-sep"
+  ],
+  "proposedAuthorities": [
+    {
+      "proposedId": "br-cne",
+      "displayName": "Conselho Nacional de Educação (CNE)",
+      "authorityType": "regulator",
+      "jurisdictionPath": [
+        "BR"
+      ],
+      "parentAuthorityId": "br-mec",
+      "languages": [
+        "pt-BR"
+      ],
+      "selectable": false,
+      "reason": "Issues the normative resolutions that institute the BNCC (Resoluções CNE/CP 2/2017, 4/2018; CNE/CEB 1/2022 computing complement). Needed to attach edition evidence.",
+      "evidence": "UNRETRIEVED official copies (portal.mec.gov.br CONNECT 502); existence cited in discovery-aid knowledge only."
+    },
+    {
+      "proposedId": "br-consed",
+      "displayName": "Conselho Nacional de Secretários de Educação (CONSED)",
+      "authorityType": "coordination",
+      "jurisdictionPath": [
+        "BR"
+      ],
+      "parentAuthorityId": null,
+      "languages": [
+        "pt-BR"
+      ],
+      "selectable": false,
+      "reason": "Co-partner named on the BNCC edition front matter; coordination body of state secretariats.",
+      "evidence": "br-bncc-pdf-eief-get front matter ('PARCERIA ... CONSED'); br-consed-home retrieved."
+    },
+    {
+      "proposedId": "br-undime",
+      "displayName": "União Nacional dos Dirigentes Municipais de Educação (UNDIME)",
+      "authorityType": "coordination",
+      "jurisdictionPath": [
+        "BR"
+      ],
+      "parentAuthorityId": null,
+      "languages": [
+        "pt-BR"
+      ],
+      "selectable": false,
+      "reason": "Co-partner named on the BNCC edition; municipal networks deliver Educação Infantil and anos iniciais.",
+      "evidence": "br-bncc-pdf-eief-get front matter; br-undime-home retrieved."
+    },
+    {
+      "proposedId": "br-sp-seduc",
+      "displayName": "Secretaria da Educação do Estado de São Paulo (SEDUC-SP) — Currículo Paulista",
+      "authorityType": "state",
+      "jurisdictionPath": [
+        "BR",
+        "BR-SP"
+      ],
+      "parentAuthorityId": "br-mec",
+      "frameworkFamilyId": "br-sp-curriculo-paulista",
+      "languages": [
+        "pt-BR"
+      ],
+      "gradeSchemeId": "BR-ANOS",
+      "selectable": true,
+      "reason": "State currículo de referência that materially shapes delivery in the largest state network; carded.",
+      "evidence": "cards br-sp-seduc-curriculo-paulista, br-sp-seduc-curriculo-paulista-em-2020",
+      "proposedEditions": [
+        {
+          "edition": "2020-em-1a-edicao",
+          "effectiveFrom": null,
+          "sourceCardIds": [
+            "br-sp-seduc-curriculo-paulista-em-2020"
+          ],
+          "evidence": "source_discovered"
+        },
+        {
+          "edition": "ei-ef-isbn-2023-upload",
+          "effectiveFrom": null,
+          "sourceCardIds": [],
+          "evidence": "registered_only (HEAD-only lead)"
+        }
+      ]
+    },
+    {
+      "proposedId": "br-mg-see",
+      "displayName": "Secretaria de Estado de Educação de Minas Gerais — Currículo Referência de Minas Gerais",
+      "authorityType": "state",
+      "jurisdictionPath": [
+        "BR",
+        "BR-MG"
+      ],
+      "parentAuthorityId": "br-mec",
+      "languages": [
+        "pt-BR"
+      ],
+      "gradeSchemeId": "BR-ANOS",
+      "selectable": true,
+      "reason": "State currículo; site answered 403.",
+      "evidence": "card br-mg-see-curriculo-referencia (HOLD)."
+    },
+    {
+      "proposedId": "br-pr-seed",
+      "displayName": "Secretaria de Estado da Educação do Paraná — Referencial Curricular do Paraná",
+      "authorityType": "state",
+      "jurisdictionPath": [
+        "BR",
+        "BR-PR"
+      ],
+      "parentAuthorityId": "br-mec",
+      "languages": [
+        "pt-BR"
+      ],
+      "selectable": true,
+      "reason": "Lead only (404 on guessed URLs).",
+      "evidence": "none retrieved"
+    },
+    {
+      "proposedId": "br-ce-seduc",
+      "displayName": "Secretaria da Educação do Ceará — DCRC",
+      "authorityType": "state",
+      "jurisdictionPath": [
+        "BR",
+        "BR-CE"
+      ],
+      "parentAuthorityId": "br-mec",
+      "languages": [
+        "pt-BR"
+      ],
+      "selectable": true,
+      "reason": "Lead only (TLS failure through proxy).",
+      "evidence": "none retrieved"
+    },
+    {
+      "proposedId": "br-rs-seduc",
+      "displayName": "Secretaria da Educação do Rio Grande do Sul — Referencial Curricular Gaúcho",
+      "authorityType": "state",
+      "jurisdictionPath": [
+        "BR",
+        "BR-RS"
+      ],
+      "parentAuthorityId": "br-mec",
+      "languages": [
+        "pt-BR"
+      ],
+      "selectable": true,
+      "reason": "Lead only (404).",
+      "evidence": "none retrieved"
+    },
+    {
+      "proposedId": "mx-aefcm",
+      "displayName": "Autoridad Educativa Federal en la Ciudad de México (AEFCM)",
+      "authorityType": "state",
+      "jurisdictionPath": [
+        "MX",
+        "MX-CMX"
+      ],
+      "parentAuthorityId": "mx-sep",
+      "languages": [
+        "es-MX"
+      ],
+      "gradeSchemeId": "MX-GRADOS",
+      "selectable": true,
+      "reason": "Named in Acuerdo 08/08/23 transitional article as the federal authority acting for CDMX ('las Autoridades Educativas de los Estados y la Autoridad Educativa Federal en la Ciudad de México'); state-level delivery context. Note: the national plan is mandatory nationwide (Acuerdo 14/08/22 Art. Segundo), so state authorities are delivery context, not curriculum owners.",
+      "evidence": "mx-dof-acuerdo-080823 (measured text); mx-aefcm-home (JS shell)."
+    },
+    {
+      "proposedId": "mx-sep-ems",
+      "displayName": "SEP — Subsecretaría de Educación Media Superior (MCCEMS)",
+      "authorityType": "national",
+      "jurisdictionPath": [
+        "MX"
+      ],
+      "parentAuthorityId": "mx-sep",
+      "languages": [
+        "es-MX"
+      ],
+      "selectable": true,
+      "reason": "Upper-secondary (media superior) framework is separate from básica; DGB site 403; MCCEMS acuerdo not located.",
+      "evidence": "card mx-sep-dgb-site (HOLD)."
+    }
+  ],
+  "proposedEditionsOnExistingAuthorities": {
+    "br-mec": [
+      {
+        "edition": "bncc-2018-12-consolidada-ei-ef-em",
+        "effectiveFrom": null,
+        "sourceCardIds": [
+          "br-mec-bncc-2018-consolidada"
+        ],
+        "evidence": "source_discovered — PDF CreationDate 2018-12-13; front matter states inclusion of Ensino Médio; homologation act dates UNVERIFIED"
+      },
+      {
+        "edition": "bncc-2017-ei-ef",
+        "effectiveFrom": null,
+        "sourceCardIds": [],
+        "evidence": "registered_only — Resolução CNE/CP 2/2017 UNRETRIEVED"
+      },
+      {
+        "edition": "bncc-2018-em",
+        "effectiveFrom": null,
+        "sourceCardIds": [],
+        "evidence": "registered_only — Resolução CNE/CP 4/2018 UNRETRIEVED"
+      },
+      {
+        "edition": "bncc-2022-computacao-complemento",
+        "effectiveFrom": null,
+        "sourceCardIds": [],
+        "evidence": "registered_only — not fetched"
+      }
+    ],
+    "mx-sep": [
+      {
+        "edition": "plan-2022-nem (Acuerdo 14/08/22)",
+        "effectiveFrom": "2022-08-20",
+        "sourceCardIds": [
+          "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022"
+        ],
+        "evidence": "source_discovered — DOF text measured ('entrará en vigor al día siguiente de su publicación', DOF 19/08/2022)"
+      },
+      {
+        "edition": "programas-sinteticos-2023-fases-2-6 (Acuerdo 08/08/23)",
+        "effectiveFrom": "2023-08-16",
+        "sourceCardIds": [
+          "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6"
+        ],
+        "evidence": "source_discovered — DOF text measured"
+      },
+      {
+        "edition": "programa-sintetico-fase-1-inicial-2023 (Acuerdo 07/08/23)",
+        "effectiveFrom": null,
+        "sourceCardIds": [],
+        "evidence": "registered_only — DOF index listing measured, nota not fetched"
+      },
+      {
+        "edition": "plan-2017-aprendizajes-clave (Acuerdo 12/10/17)",
+        "effectiveFrom": null,
+        "sourceCardIds": [],
+        "evidence": "registered_only — DOF index listing measured (11/10/2017); nota exceeded size cap"
+      },
+      {
+        "edition": "plan-2011-articulacion (Acuerdo 592)",
+        "effectiveFrom": null,
+        "sourceCardIds": [],
+        "evidence": "registered_only — cited by the 2022 Acuerdo transitional article"
+      },
+      {
+        "edition": "plan-y-programas-2025-sep-hosted (UNVERIFIED)",
+        "effectiveFrom": null,
+        "sourceCardIds": [
+          "mx-sep-programas-sinteticos-2025-index"
+        ],
+        "evidence": "source_discovered index page only; PDFs HEAD-only; edition status unverified"
+      }
+    ]
+  },
+  "gradeSchemeGaps": [
+    {
+      "gradeSchemeId": "BR-ANOS",
+      "status": "declared-but-unmapped in CC-12",
+      "proposal": "Band table as crosswalk QUESTIONS XQ-BR-02 (creche 0-3; pré-escola 4-5; EF anos iniciais 1º-5º; anos finais 6º-9º; EM 1ª-3ª série) — ages are discovery-aid knowledge, to be evidenced from the LDB (UNRETRIEVED)."
+    },
+    {
+      "gradeSchemeId": "MX-GRADOS",
+      "status": "declared-but-unmapped in CC-12",
+      "proposal": "Band table as crosswalk QUESTIONS XQ-MX-02 with the NEM-evidenced fase mapping (Fase 3 = 1°-2° primaria; Fase 4 = 3°-4°; Fase 5 = 5°-6°; Fase 6 = secundaria 1°-3°; Fase 1 = inicial; Fase 2 = preescolar per the Acuerdo 08/08/23 scope 'preescolar, primaria y secundaria: Fases 2 a 6' — preescolar=Fase 2 inferred, UNVERIFIED)."
+    }
+  ],
+  "vocabularyGapsInCardContract": [
+    "licence.identifier has CC-BY-ND-4.0 but not CC-BY-ND-3.0 (gov.br uses CC BY-ND 3.0 Unported) — recorded as custom-terms",
+    "authority.kind has no value for a legislature or official gazette (Câmara dos Deputados, Cámara de Diputados, DOF) — recorded as national_ministry with an explanatory name",
+    "retrievalEvidence.evidenceObjectRef and licence.snapshot are required even when the evidence store is BLOCKED_REAL_ENV or the terms page was UNRETRIEVED — planned content-addressed URIs used; see evidence-store-status.json"
+  ]
+}

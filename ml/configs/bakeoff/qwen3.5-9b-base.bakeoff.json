@@ -9,8 +9,7 @@
   "snapshotId": null,
   "weightsDigest": null,
   "precisionVariants": [
-    "bf16",
-    "int8"
+    "bf16"
   ],
   "operationalProbe": {
     "contextLengths": [

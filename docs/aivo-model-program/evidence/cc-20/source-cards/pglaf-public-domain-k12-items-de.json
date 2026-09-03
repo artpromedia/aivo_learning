@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "pglaf-public-domain-k12-items-de",
+  "version": "items-2026-09-01",
+  "level": "collection",
+  "title": "Project Gutenberg — bounded German-language K-12 item list (4 eBooks carded: #17161 Max und Moritz: Eine Bubengeschichte in sieben Streichen; #21148 Max und Moritz [Sound: audiobook, no text asset]; #7500 Heidis Lehr- und Wanderjahre; #7512 Heidi kann brauchen, was es gelernt hat); each bibrec states 'Public domain in the USA.'; ROOT collection per TRAINING_SOURCE_CARD.md §3 (custom-terms 'Browse by language' wrapper has no children); PG boilerplate stripped, attribution retained",
+  "authority": {
+    "name": "Project Gutenberg Literary Archive Foundation",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Public domain in the USA per item (no rights holder); Project Gutenberg trademark and licence boilerplate © Project Gutenberg Literary Archive Foundation (excluded)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "de",
+  "sourceUrl": "https://www.gutenberg.org/help/copyright.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:01Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gutenberg.org/help/copyright.html",
+    "contentSha256": "6b6e294d202f62a02159152db093dcad38cadc1f22cf6f6498331709791235ad",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/6b6e294d202f62a02159152db093dcad38cadc1f22cf6f6498331709791235ad",
+      "sha256": "6b6e294d202f62a02159152db093dcad38cadc1f22cf6f6498331709791235ad"
+    },
+    "contentLength": 43546,
+    "mediaType": "text/html",
+    "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "url": "https://www.gutenberg.org/policy/license.html",
+    "snapshot": {
+      "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+      "retrievedAtUtc": "2026-09-01T23:09:01Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.gutenberg.org/robots.txt",
+      "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; gutenberg.org robots.txt disallows only /ebooks/search for User-agent *; policy/terms_of_use.html and policy/robot_access.html state the website is for human users and that automated retrieval must use the /robot/harvest endpoint (wget -w 2, 2-second wait) or an rsync mirror; catalog data (pg_catalog.csv) is granted to the public domain; use of the Project Gutenberg name/trademark in redistributed ebooks requires verbatim copies and royalties for paid copies; termsEffectiveFrom basis: the latest 'Release Date' among the 4 enumerated member bibliographic records (#17161 2005-11-26, #21148 2007-04-24, #7500 2005-02-01, #7512 2005-02-01) = the date from which every listed item has been offered by PG under the PG License; CC-13 uses the same Release-Date convention (its broader collection carries PG #1's 1971-12-01)"
+    },
+    "name": "PG License page snapshot; PD basis = bibrec 'Public domain in the USA.' + PG Copyright How-To Rule 1; termsEffectiveFrom = latest member Release Date (2007-04-24, derived from the member bibrecs; licence page undated)",
+    "termsEffectiveFrom": "2007-04-24",
+    "attributionText": "Text from Project Gutenberg eBook #<id> (German; public domain in the USA); Project Gutenberg name and licence removed from the payload as required by the PG License; attribution evidence retained in the acquisition ledger"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Project Gutenberg License text and trademark header/footer boilerplate (*** START/END OF THE PROJECT GUTENBERG EBOOK *** blocks and every reference to Project Gutenberg) is not public domain; it must be stripped from the training payload at fetch time (ml/scripts/acquire_licensed_corpus.py strip_pg_boilerplate) and retained only as attribution evidence (see CC-13 card pg-licence-trademark-boilerplate)",
+      "status": "excluded",
+      "scope": "header/footer per ebook",
+      "licenceIdentifier": "custom-terms"
+    },
+    {
+      "description": "Items whose bibliographic record 'Copyright' status is anything other than 'Public domain in the USA.' are excluded by rule and never fetched",
+      "status": "excluded",
+      "scope": "copyrighted PG items"
+    },
+    {
+      "description": "Public-domain status is asserted for the USA only (PG bibliographic record); status in other jurisdictions is determined per work from the author/translator death year on the item card and is not claimed by this collection",
+      "status": "excluded",
+      "scope": "non-US jurisdictions"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T02:30:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

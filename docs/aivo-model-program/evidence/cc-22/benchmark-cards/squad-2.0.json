@@ -1,0 +1,84 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-squad-2.0",
+  "version": "SQuAD v2.0 (2018): train 130,319 / dev 11,873",
+  "level": "collection",
+  "title": "SQuAD 2.0 — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Stanford NLP (Pranav Rajpurkar et al.)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Stanford NLP (Pranav Rajpurkar et al.)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://rajpurkar.github.io/SQuAD-explorer/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:53Z",
+    "httpStatus": 200,
+    "finalUrl": "https://rajpurkar.github.io/SQuAD-explorer/",
+    "etag": "\"6529af84-2287c\"",
+    "lastModified": "Fri, 13 Oct 2023 20:58:44 GMT",
+    "contentSha256": "989f7e43f27faa490ed9fc8fb440e6f0aa791c49131346a27b8361deb4a18baf",
+    "contentLength": 141436,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/squad-2.0.json",
+      "sha256": "72f18356685defe351e5463aa0b9e6aed40a04a74072a0a9dddc563c294679bd"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "name": "Creative Commons Attribution-ShareAlike 4.0 International (stated on the dataset page)",
+    "url": "https://rajpurkar.github.io/SQuAD-explorer/",
+    "snapshot": {
+      "sha256": "989f7e43f27faa490ed9fc8fb440e6f0aa791c49131346a27b8361deb4a18baf",
+      "retrievedAtUtc": "2026-09-01T23:11:53Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/squad-2.0.json",
+        "sha256": "72f18356685defe351e5463aa0b9e6aed40a04a74072a0a9dddc563c294679bd"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://rajpurkar.github.io/SQuAD-explorer/"
+    },
+    "attributionText": "SQuAD 2.0 — Rajpurkar et al. 2018, Know What You Don't Know: Unanswerable Questions for SQuAD (ACL 2018); licensed under Creative Commons Attribution-ShareAlike 4.0 International (stated on the dataset page)."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Passages are Wikipedia paragraphs (CC BY-SA 3.0/4.0); compatible with the dataset licence, attribution and share-alike apply",
+      "scope": "context passages",
+      "licenceIdentifier": "CC-BY-SA-4.0",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

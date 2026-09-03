@@ -1,0 +1,73 @@
+{
+  "artifactDigest": "sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3",
+  "config": {
+    "architecture": "bag-of-hashed-ngrams/1",
+    "base_model": null,
+    "buckets": 4096,
+    "dim": 32,
+    "hidden": 64,
+    "ngram_max": 5,
+    "ngram_min": 3,
+    "normalize": true,
+    "seed": 20260901,
+    "track": "track-b",
+    "word_unigrams": true
+  },
+  "configDigest": "sha256:bb842421a645ff8368c003ea15b4f44a71ef4c46ce6594c705b6c52b11ba56ee",
+  "embeddingDim": 32,
+  "kind": "aivo.embed-model/1",
+  "modelId": "aivo-embed",
+  "modelVersion": "0.1.0-fixture",
+  "normalized": true,
+  "tensors": [
+    {
+      "dtype": "float32",
+      "length": 1048576,
+      "name": "bag.weight",
+      "offset": 0,
+      "shape": [
+        4096,
+        64
+      ]
+    },
+    {
+      "dtype": "float32",
+      "length": 256,
+      "name": "norm.weight",
+      "offset": 1048576,
+      "shape": [
+        64
+      ]
+    },
+    {
+      "dtype": "float32",
+      "length": 256,
+      "name": "norm.bias",
+      "offset": 1048832,
+      "shape": [
+        64
+      ]
+    },
+    {
+      "dtype": "float32",
+      "length": 8192,
+      "name": "proj.weight",
+      "offset": 1049088,
+      "shape": [
+        32,
+        64
+      ]
+    },
+    {
+      "dtype": "float32",
+      "length": 128,
+      "name": "proj.bias",
+      "offset": 1057280,
+      "shape": [
+        32
+      ]
+    }
+  ],
+  "tokenizerDigest": "sha256:939cb1e944b506f6c31ffed01fe3aafe035b6341eacf05edee15f6a3a2765dce",
+  "trainerVersion": "1.2.0"
+}

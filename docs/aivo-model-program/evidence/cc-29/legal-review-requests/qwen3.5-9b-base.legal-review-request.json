@@ -1,0 +1,165 @@
+{
+  "candidateSlug": "qwen3.5-9b-base",
+  "checkpointFacts": {
+    "architectures": [
+      "Qwen3_5ForConditionalGeneration"
+    ],
+    "chatTemplateLocation": "tokenizer_config.json",
+    "modelType": "qwen3_5",
+    "tokenizerClass": "Qwen2Tokenizer",
+    "upstreamQuantization": null,
+    "visionTowerPresent": true
+  },
+  "decision": null,
+  "decisionPath": "Author ml/approvals/<slug>/02-legal.json as a DISTINCT legal reviewer; sign with ml/scripts/sign_approval.py in your own shell; apply with `python3 ml/scripts/acquire_base_model.py approve` (governed: separation of duties).",
+  "decisionRequired": true,
+  "existingLegalRung": {
+    "decidedAt": "2026-08-28T22:30:00Z",
+    "issues": [
+      "reviewer-not-distinct:security->legal",
+      "signature-unverifiable: no keyring configured"
+    ],
+    "reviewerDigest": "7d97844a3d9a7bd2",
+    "signatureVerified": false,
+    "structurallyValid": false,
+    "toState": "license_reviewed"
+  },
+  "licenseEvidence": {
+    "frozenSnapshot": {
+      "acceptableUsePolicyDigest": null,
+      "licenseDeclaration": null,
+      "licenseTextDigest": "sha256:e9fae279b4ed4ba862213b8648c5813868e81a9907e857c866776691ed1ca660",
+      "modelCardDigest": "sha256:bc390d61a89c6ce5b7fe9a6601309078a7830abb60ea394712e499890219ffb9",
+      "noticeDigest": null,
+      "snapshotId": "snap-70c5dc93c740cafc"
+    },
+    "licenseFile": {
+      "byteSize": 11343,
+      "canonicalNormalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "canonicalUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+      "copyrightLine": "Copyright 2026 Alibaba Cloud",
+      "matchesCanonicalApache2": true,
+      "normalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "path": "LICENSE",
+      "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+    },
+    "licenseRoleSatisfiedBy": "LICENSE-file",
+    "modelCardFrontMatter": {
+      "library_name": "transformers",
+      "license": "apache-2.0",
+      "license_link": "https://huggingface.co/Qwen/Qwen3.5-9B-Base/blob/main/LICENSE"
+    },
+    "modelCardLicenseStatements": [],
+    "modelCardSha256": "e5fb9a49c5b5eea08839180eef484c97743be241189ccb4a1f4d830514c1f0cb",
+    "noticeFile": null,
+    "upstreamDeclaredLicense": "apache-2.0",
+    "upstreamLicenseLink": "https://huggingface.co/Qwen/Qwen3.5-9B-Base/blob/main/LICENSE"
+  },
+  "modelRef": "hf:Qwen/Qwen3.5-9B-Base",
+  "obligationsChecklist": {
+    "acceptableUse": "No acceptable-use policy ships with the licence; record any vendor policy found on the frozen card.",
+    "attribution": "Retain the copyright line and licence name in every AIVO model card that names this base (\u00a74(c)); reproduce NOTICE content only if a NOTICE file exists (\u00a74(d)).",
+    "redistribution": "Ship the licence text and a change notice with any redistributed adapter or derived weights (\u00a74(a),(b)); internal serving is not distribution.",
+    "trademark": "Use the upstream product name only to describe origin (\u00a76); AIVO artefacts keep the closed aivo-* family names.",
+    "warranty": "AS IS (\u00a77); AIVO's own safety gates are the only safety assurance."
+  },
+  "openFindings": [
+    "no-NOTICE-file-upstream: \u00a74(d) does not attach unless one appears",
+    "ladder-reviewers-not-distinct: the existing legal rung was signed by the security reviewer; a DISTINCT legal reviewer must sign for license_reviewed to stand",
+    "ladder-signatures-unverifiable-here: BLOCKED_REAL_ENV (no program key in this environment)"
+  ],
+  "operativeTerms": [
+    {
+      "aivoRelevance": "Fine-tuning (QLoRA adapters, merged weights) and hosted inference are 'prepare Derivative Works of' and 'publicly perform' \u2014 covered by the grant.",
+      "quote": "each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable copyright license to reproduce, prepare Derivative Works of, publicly display, publicly perform, sublicense, and distribute the Work and such Derivative Works in Source or Object form.",
+      "section": "2",
+      "title": "Grant of Copyright License"
+    },
+    {
+      "aivoRelevance": "Patent grant terminates on patent litigation against the Work.",
+      "quote": "each Contributor hereby grants to You a perpetual, worldwide, non-exclusive, no-charge, royalty-free, irrevocable (except as stated in this section) patent license to make, have made, use, offer to sell, sell, import, and otherwise transfer the Work",
+      "section": "3",
+      "title": "Grant of Patent License"
+    },
+    {
+      "aivoRelevance": "Any redistribution of adapters or merged weights must ship the licence text.",
+      "quote": "You must give any other recipients of the Work or Derivative Works a copy of this License",
+      "section": "4(a)",
+      "title": "Redistribution \u2014 copy of the License"
+    },
+    {
+      "aivoRelevance": "A redistributed derived checkpoint must state that it was modified.",
+      "quote": "You must cause any modified files to carry prominent notices stating that You changed the files",
+      "section": "4(b)",
+      "title": "Redistribution \u2014 notice of changes"
+    },
+    {
+      "aivoRelevance": "Copyright line of the frozen LICENSE / model card must be retained in any redistributed derivative and its model card.",
+      "quote": "You must retain, in the Source form of any Derivative Works that You distribute, all copyright, patent, trademark, and attribution notices from the Source form of the Work",
+      "section": "4(c)",
+      "title": "Redistribution \u2014 retain notices"
+    },
+    {
+      "aivoRelevance": "Applies only when the upstream repository ships a NOTICE file (recorded per candidate below).",
+      "quote": "If the Work includes a \"NOTICE\" text file as part of its distribution, then any Derivative Works that You distribute must include a readable copy of the attribution notices contained within such NOTICE file",
+      "section": "4(d)",
+      "title": "Redistribution \u2014 NOTICE file"
+    },
+    {
+      "aivoRelevance": "AIVO artefacts are named aivo-* (closed family, model-serving-svc contract); the upstream product name may appear only in origin statements.",
+      "quote": "This License does not grant permission to use the trade names, trademarks, service marks, or product names of the Licensor, except as required for reasonable and customary use in describing the origin of the Work and reproducing the content of the NOTICE file.",
+      "section": "6",
+      "title": "Trademarks"
+    },
+    {
+      "aivoRelevance": "No upstream warranty of safety or fitness for a product serving minors.",
+      "quote": "Licensor provides the Work (and each Contributor provides its Contributions) on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND",
+      "section": "7",
+      "title": "Disclaimer of Warranty"
+    },
+    {
+      "aivoRelevance": "AIVO's customer commitments are AIVO's alone.",
+      "quote": "in accepting such obligations, You may act only on Your own behalf and on Your sole responsibility, not on behalf of any other Contributor",
+      "section": "9",
+      "title": "Accepting Warranty or Additional Liability"
+    }
+  ],
+  "pinnedRevision": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+  "requestDigest": "sha256:4174b945cb8d9aff3ac68cce3bc331fdac623d38418858d206b3f9c45a62625c",
+  "requestKind": "base-model-legal-review-request",
+  "requestVersion": "1.0.0",
+  "requestedAtUtc": "2026-09-02T07:42:57Z",
+  "reviewQuestions": [
+    {
+      "id": "fine-tuned-adapters",
+      "reviewQuestion": "Are adapters 'Derivative Works' under \u00a71/\u00a72, and which \u00a74 conditions attach if an adapter is ever redistributed (customer-hosted deployment)?",
+      "use": "Shared task/domain QLoRA adapters (aivo-ali-<task>-v<semver>) trained over the base snapshot; adapters stored as separate safetensors, never merged by default."
+    },
+    {
+      "id": "derived-weights",
+      "reviewQuestion": "Confirm \u00a74(a)-(d) obligations for any redistribution and that internal deployment (no distribution) creates no notice obligation.",
+      "use": "Merged or re-quantized derived weights (nf4/int8/fp8) produced for serving."
+    },
+    {
+      "id": "hosted-service-use",
+      "reviewQuestion": "Apache-2.0 has no network-use or field-of-use clause \u2014 confirm no additional upstream terms (model card, vendor terms page, privacy-policy reference) apply to hosted use.",
+      "use": "Inference behind model-serving-svc for learners, families, educators (commercial)."
+    },
+    {
+      "id": "downstream-model-cards",
+      "reviewQuestion": "Required origin statement wording under \u00a74(c)/\u00a76 (copyright line, licence name, no implied endorsement); trademark use limited to describing origin.",
+      "use": "AIVO model cards / scorecards naming the base checkpoint and its licence."
+    },
+    {
+      "id": "acceptable-use-and-minors",
+      "reviewQuestion": "Confirm the frozen model card and licence carry no acceptable-use policy or restriction that conflicts with the intended use; record any vendor policy that does.",
+      "use": "Product serving minors under FERPA/COPPA-style obligations."
+    },
+    {
+      "id": "export-and-jurisdiction",
+      "reviewQuestion": "Any export-control or jurisdictional constraint on the checkpoint's origin (Alibaba Cloud / Mistral AI) relevant to AIVO's storage and serving regions.",
+      "use": "Weights stored in the authoritative object store and RunPod Secure Cloud (US)."
+    }
+  ],
+  "trainingStage": "base"
+}

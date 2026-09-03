@@ -291,6 +291,8 @@ async function callPresentItem(input: {
   learner: {
     gradeLevel?: string | null;
     functioningLevel?: string | null;
+    /** CC-07 follow-up: ai-svc attributes hosted spend to the learner's verified tenant. */
+    tenantId?: string | null;
   };
   interests: string[];
   locale: string;
@@ -328,6 +330,7 @@ async function callPresentItem(input: {
       readingSupport: input.readingSupport,
     },
     promptVersion: BASELINE_PRESENTATION_PROMPT_VERSION,
+    tenantId: input.learner.tenantId ?? null,
   };
 
   const doFetch = input.fetchImpl ?? fetch;
@@ -446,6 +449,8 @@ export interface PrepareServingInput {
     gradeLevel?: string | null;
     functioningLevel?: string | null;
     communicationMode?: string | null;
+    /** CC-07 follow-up: ai-svc attributes hosted presentation spend to the verified tenant. */
+    tenantId?: string | null;
   };
   snapshot: BankSnapshot;
   /** The blueprint (measurement-authority) item being served. */

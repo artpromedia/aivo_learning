@@ -40,6 +40,7 @@ SBOM + receipt (Prompt 02 hardened pipeline):
      and the refusal reasons while DELETING any staged payload bytes
      (evidence is kept, prohibited payloads are not).
 """
+
 from __future__ import annotations
 
 import fnmatch
@@ -47,11 +48,12 @@ import hashlib
 import os
 import shutil
 import subprocess
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+from aivo_ml.acquisition.approvals import verify_ladder
 from aivo_ml.acquisition.cache import (
     CONFIG_FILENAME,
     LICENSE_FILE_PATTERNS,
@@ -181,6 +183,10 @@ def acquire(
     keyring: SigningKeyring | None = None,
     allow_unsigned: bool = False,
     freeze: bool = True,
+    registry_record: Mapping[str, Any] | None = None,
+    operator: str | None = None,
+    registry_issues: Iterable[str] = (),
+    prior_snapshot: Mapping[str, Any] | None = None,
 ) -> tuple[dict[str, Any], AcquisitionReceipt]:
     """Acquire one candidate revision. Returns (snapshot_doc, receipt).
 
@@ -188,6 +194,22 @@ def acquire(
     refusal raises :class:`AcquisitionRefused` with the failed receipt
     attached (staged payload bytes are deleted, refusal reasons kept);
     success returns the snapshot document at ``metadata_unverified``.
+
+    CC-29: ``registry_record`` is the candidate's canonical registry record
+    (``ml/acquisition-candidates/<slug>.json``) when one exists. A record
+    at ``approvalState: rejected`` refuses the acquisition BEFORE any byte
+    moves — a rejected candidate is never re-acquired through this or any
+    other path — and a revision that is not the record's pinned revision
+    is refused likewise. ``operator`` (the human who ran the acquisition)
+    is recorded as ``acquiredByOperator`` inside the signed snapshot so the
+    ladder can refuse that person's own approval (self-approval).
+    ``registry_issues`` are the refusals the caller's registry resolution
+    produced (:func:`candidate_registry.resolve_registry_record`: a rejected
+    record reached through ANOTHER slug / revision / repository spelling, or
+    no record at all); ``prior_snapshot`` is an existing
+    ``ml/approvals/<slug>/00-snapshot.json`` whose ladder is recomputed —
+    a signed rejection rung there refuses the re-acquisition too. Every
+    one of these is checked BEFORE a listing is requested.
     """
     cache_root = Path(cache_root)
     started_at = now()
@@ -198,9 +220,7 @@ def acquire(
     # actually be acquired. Accept either on input — `candidateId` wins
     # when both are present — and keep emitting `candidateId`, which is
     # the signed field downstream verifiers read.
-    candidate_id = str(
-        candidate.get("candidateId") or candidate.get("candidateSlug") or ""
-    )
+    candidate_id = str(candidate.get("candidateId") or candidate.get("candidateSlug") or "")
     provider_name = str(candidate.get("provider") or "")
     model_ref = str(candidate.get("modelRef") or "")
     repo, ref_revision = parse_model_ref(model_ref)
@@ -241,13 +261,36 @@ def acquire(
     issues = policy.validate()
     if not candidate_id.strip():
         issues.append(
-            "missing:candidateId: the record carries neither candidateId nor "
-            "candidateSlug"
+            "missing:candidateId: the record carries neither candidateId nor candidateSlug"
         )
     if not repo.strip() or "/" not in repo:
         issues.append(f"malformed-repo-in-modelRef:{repo!r}: expected org/name")
     issues.extend(policy.check_provider(provider_name))
     issues.extend(policy.check_revision(effective_revision))
+    if registry_record is not None:
+        if registry_record.get("approvalState") == "rejected":
+            issues.append(
+                f"candidate-rejected:{candidate_id}: the canonical registry records a "
+                "signed rejection — a rejected candidate is never acquired again"
+            )
+        pinned = registry_record.get("revision")
+        if pinned and effective_revision and pinned != effective_revision:
+            issues.append(
+                f"revision-not-the-registry-pin:{effective_revision}!={pinned}: acquisition "
+                "fetches only the revision the registry record pins"
+            )
+        if registry_record.get("modelRef") and registry_record.get("modelRef") != model_ref:
+            issues.append("modelRef-differs-from-registry-record")
+    for problem in registry_issues:
+        if problem not in issues:
+            issues.append(str(problem))
+    if prior_snapshot is not None:
+        ladder = verify_ladder(prior_snapshot, keyring)
+        if ladder.rejected:
+            issues.append(
+                f"candidate-rejected-by-ladder:{candidate_id}: the existing snapshot document "
+                "carries a signed rejection rung — terminal; never re-acquired"
+            )
     if issues:
         raise _fail(issues)
     assert effective_revision is not None  # check_revision guarantees it
@@ -267,9 +310,7 @@ def acquire(
         raise _fail([f"listing-failed:{exc}"]) from None
 
     if len(listing) > policy.max_file_count:
-        raise _fail(
-            [f"file-count-exceeds-limit:{len(listing)}>{policy.max_file_count}"]
-        )
+        raise _fail([f"file-count-exceeds-limit:{len(listing)}>{policy.max_file_count}"])
 
     acquirable: list[Any] = []
     skipped: list[str] = []
@@ -290,10 +331,7 @@ def acquire(
     # sharded HF weights): acquiring both doubles the transfer and the
     # immutable cache for zero verification value. Skipped with a note; a
     # repo whose ONLY weights are consolidated still acquires them.
-    redundant = [
-        e for e in acquirable
-        if _matches_any(e.name, REDUNDANT_WEIGHT_PATTERNS)
-    ]
+    redundant = [e for e in acquirable if _matches_any(e.name, REDUNDANT_WEIGHT_PATTERNS)]
     if redundant and any(
         _matches_any(e.name, WEIGHT_FILE_PATTERNS)
         and not _matches_any(e.name, REDUNDANT_WEIGHT_PATTERNS)
@@ -329,8 +367,12 @@ def acquire(
                 probe_dest = Path(probe_dir) / card_entry.name
                 try:
                     fetch_with_retries(
-                        provider, repo, effective_revision, card_entry.name,
-                        probe_dest, policy.max_file_bytes,
+                        provider,
+                        repo,
+                        effective_revision,
+                        card_entry.name,
+                        probe_dest,
+                        policy.max_file_bytes,
                         max_retries=policy.max_retries,
                         base_delay_seconds=policy.retry_base_delay_seconds,
                         sleep=sleep,
@@ -463,6 +505,9 @@ def acquire(
         # bottom and only signed human ApprovalRecords advance it.
         "approvalState": "metadata_unverified",
     }
+    if operator and operator.strip():
+        # CC-29: the operator who ran the acquisition may never approve it.
+        snapshot["acquiredByOperator"] = operator.strip()
     if "aupDigest" in digests:
         snapshot["acceptableUsePolicyDigest"] = digests["aupDigest"]
 
@@ -483,8 +528,10 @@ def acquire(
         if not allow_unsigned:
             receipt.signature = None
             raise _fail(
-                ["signing-unavailable: no AIVO_TRAINING_RECEIPT_KEY_V<N> configured "
-                 "and unsigned output was not permitted"]
+                [
+                    "signing-unavailable: no AIVO_TRAINING_RECEIPT_KEY_V<N> configured "
+                    "and unsigned output was not permitted"
+                ]
             ) from None
         notes.append("unsigned-output-allowed-by-caller")
         receipt.issues = notes

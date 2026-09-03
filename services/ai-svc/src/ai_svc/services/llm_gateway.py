@@ -4,7 +4,7 @@ import os
 
 import litellm
 
-from .budget_caps import get_ledger
+from .budget_caps import TenantBudgetRequired, get_ledger, require_tenant_budget
 from .routing_receipts import emit_routing_receipt
 from .self_hosted_route import (
     default_self_hosted_model,
@@ -14,6 +14,16 @@ from .self_hosted_route import (
 )
 
 logger = logging.getLogger("ai-svc.llm_gateway")
+
+__all__ = [
+    "COST_PER_1K_TOKENS",
+    "MODEL_PRIORITY",
+    "VISION_MODEL_PRIORITY",
+    "TenantBudgetRequired",
+    "generate_chat_completion",
+    "generate_completion",
+    "require_tenant_budget",
+]
 
 litellm.set_verbose = False
 
@@ -51,6 +61,35 @@ def _upstream_timeout_seconds() -> float:
                 "AIVO_LLM_UPSTREAM_TIMEOUT_SECONDS=%s is not a number; using default", raw
             )
     return 45.0
+
+
+def _tenant_budget_strict() -> bool:
+    """CC-07 follow-up: when ``AIVO_LLM_REQUIRE_TENANT_BUDGET`` is on, the
+    gateway itself refuses any completion that arrives with no tenant to
+    attribute spend to (typed :class:`TenantBudgetRequired`), instead of the
+    ledger's historical "no tenant context — caller's risk" pass-through.
+
+    There is no system/service budget in this ledger, so an empty tenant is
+    never mapped onto an invented one. Default off: every call site now
+    names ``tenant_id=`` (enforced by tests/test_tenant_budget_call_sites.py)
+    and the remediated routes refuse at their boundary, but routes whose
+    tenant is a caller-asserted body field may still see ``None`` at runtime
+    from an un-updated caller; operators flip this on once those callers are
+    audited, and the switch is documented in the CC-07 follow-up evidence.
+    """
+    return os.getenv("AIVO_LLM_REQUIRE_TENANT_BUDGET", "").strip().lower() in {
+        "1",
+        "true",
+        "yes",
+        "on",
+    }
+
+
+def _preflight_tenant_budget(tenant_id: str | None, *, purpose: str) -> None:
+    """Budget pre-flight shared by both completion entry points."""
+    if _tenant_budget_strict():
+        require_tenant_budget(tenant_id, purpose=purpose)
+
 
 MODEL_PRIORITY = [
     "anthropic/claude-opus-5",
@@ -230,7 +269,8 @@ async def generate_completion(
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability). Pre-flight
     # check: if the tenant has already burned through their daily cap, fail
     # fast with a structured error rather than spending more money on the
-    # outbound LLM call.
+    # outbound LLM call. In strict mode an EMPTY tenant is itself refused.
+    _preflight_tenant_budget(tenant_id, purpose="llm_gateway.generate_completion")
     if tenant_id:
         await get_ledger().check(tenant_id)
 
@@ -255,6 +295,7 @@ async def generate_completion(
     try:
         from .moderation_client import is_model_disabled
     except Exception:
+
         def is_model_disabled(_m: str) -> bool:  # type: ignore
             return False
 
@@ -272,9 +313,7 @@ async def generate_completion(
         # the hosted cascade below — a degraded self-hosted plane is a
         # routing fallback, never a learner-visible outage.
         if should_try_self_hosted(model, tenant_id):
-            self_hosted = await try_self_hosted(
-                model, {"prompt": user_prompt}, tenant_id=tenant_id
-            )
+            self_hosted = await try_self_hosted(model, {"prompt": user_prompt}, tenant_id=tenant_id)
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
                 content = str(self_hosted.get("output", ""))
@@ -349,9 +388,7 @@ async def generate_completion(
 
             prompt_tokens = usage.prompt_tokens if usage else 0
             completion_tokens = usage.completion_tokens if usage else 0
-            cost_cents = (
-                _calculate_cost(model, prompt_tokens, completion_tokens) if usage else 0
-            )
+            cost_cents = _calculate_cost(model, prompt_tokens, completion_tokens) if usage else 0
             cache_read_tokens, cache_hit = _extract_cache_metrics(usage)
             _log_completion(
                 model=model,
@@ -390,7 +427,7 @@ async def generate_completion(
                 "receipt_id": receipt_id,
             }
         except Exception as e:
-            logger.warning(f"Model {model} failed: {e}")
+            logger.warning("Model %s failed: %s", model, e)
             route.append({"model": model, "outcome": "error", "error": type(e).__name__})
             last_error = e
             continue
@@ -403,11 +440,21 @@ async def generate_chat_completion(
     temperature: float = 0.7,
     max_tokens: int = 2000,
     preferred_model: str | None = None,
-    stream: bool = False,
     tenant_id: str | None = None,
     prompt_version: str | None = None,
 ):
+    """Multi-turn completion. Request/response ONLY.
+
+    CC-07 follow-up (NEW-AI-SVC-STREAM-PATH-UNRECEIPTED): the former
+    ``stream=True`` branch handed the caller the raw provider stream before
+    any routing decision was recorded — no receipt, no ledger charge, and it
+    skipped self-hosted-first routing. No caller ever used it, so it is
+    removed rather than instrumented: a future streaming caller must go
+    through a receipted path, and ``stream`` is deliberately NOT a parameter
+    (``TypeError`` on use — tests/test_tenant_budget_call_sites.py pins this).
+    """
     # Per-tenant daily budget cap (§5 ai-svc cost/reliability).
+    _preflight_tenant_budget(tenant_id, purpose="llm_gateway.generate_chat_completion")
     if tenant_id:
         await get_ledger().check(tenant_id)
 
@@ -419,17 +466,15 @@ async def generate_chat_completion(
         else list(MODEL_PRIORITY)
     )
 
-    # AIVO-engine-first (see generate_completion). Not applied to streaming
-    # requests: the self-hosted invoke surface is request/response, and
-    # serving a stream caller a non-stream body would break its contract —
-    # honest skip, not a shimmed stream.
-    default_self_hosted = None if stream else default_self_hosted_model()
+    # AIVO-engine-first (see generate_completion).
+    default_self_hosted = default_self_hosted_model()
     if default_self_hosted and default_self_hosted not in models_to_try:
         models_to_try = [default_self_hosted, *models_to_try]
 
     try:
         from .moderation_client import is_model_disabled
     except Exception:
+
         def is_model_disabled(_m: str) -> bool:  # type: ignore
             return False
 
@@ -442,10 +487,8 @@ async def generate_chat_completion(
             logger.warning("Skipping model %s (disabled by safety circuit breaker)", model)
             route.append({"model": model, "outcome": "skipped_breaker"})
             continue
-        if not stream and should_try_self_hosted(model, tenant_id):
-            self_hosted = await try_self_hosted(
-                model, {"messages": messages}, tenant_id=tenant_id
-            )
+        if should_try_self_hosted(model, tenant_id):
+            self_hosted = await try_self_hosted(model, {"messages": messages}, tenant_id=tenant_id)
             if self_hosted is not None:
                 route.append({"model": model, "outcome": "served_self_hosted"})
                 content = str(self_hosted.get("output", ""))
@@ -503,59 +546,54 @@ async def generate_chat_completion(
             chat_thinking = _thinking_config(model)
             if chat_thinking is not None:
                 chat_kwargs["thinking"] = chat_thinking
-            if stream:
-                return litellm.acompletion(**chat_kwargs, stream=True), model
-            else:
-                response = await litellm.acompletion(**chat_kwargs)
-                content = response.choices[0].message.content
-                usage = response.usage
-                prompt_tokens = usage.prompt_tokens if usage else 0
-                completion_tokens = usage.completion_tokens if usage else 0
-                cost_cents = (
-                    _calculate_cost(model, prompt_tokens, completion_tokens) if usage else 0
-                )
-                cache_read_tokens, cache_hit = _extract_cache_metrics(usage)
-                _log_completion(
-                    model=model,
-                    prompt_tokens=prompt_tokens,
-                    completion_tokens=completion_tokens,
-                    cost_cents=cost_cents,
-                    cache_hit=cache_hit,
-                    cache_read_tokens=cache_read_tokens,
-                )
-                if tenant_id and cost_cents > 0:
-                    await get_ledger().record(tenant_id, cost_cents)
-                route.append({"model": model, "outcome": "served"})
-                system_text = next(
-                    (str(m.get("content", "")) for m in messages if m.get("role") == "system"),
-                    "",
-                )
-                receipt_id = emit_routing_receipt(
-                    tenant_id=tenant_id,
-                    requested_model=preferred_model,
-                    served_model=model,
-                    route=route,
-                    system_prompt=system_text,
-                    response_content=content or "",
-                    prompt_tokens=prompt_tokens,
-                    completion_tokens=completion_tokens,
-                    cost_cents=cost_cents,
-                    cache_hit=cache_hit,
-                    prompt_version=prompt_version,
-                )
-                return {
-                    "content": content,
-                    "model": model,
-                    "prompt_tokens": prompt_tokens,
-                    "completion_tokens": completion_tokens,
-                    "total_tokens": prompt_tokens + completion_tokens,
-                    "cost_cents": cost_cents,
-                    "cache_hit": cache_hit,
-                    "cache_read_tokens": cache_read_tokens,
-                    "receipt_id": receipt_id,
-                }, model
+            response = await litellm.acompletion(**chat_kwargs)
+            content = response.choices[0].message.content
+            usage = response.usage
+            prompt_tokens = usage.prompt_tokens if usage else 0
+            completion_tokens = usage.completion_tokens if usage else 0
+            cost_cents = _calculate_cost(model, prompt_tokens, completion_tokens) if usage else 0
+            cache_read_tokens, cache_hit = _extract_cache_metrics(usage)
+            _log_completion(
+                model=model,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                cost_cents=cost_cents,
+                cache_hit=cache_hit,
+                cache_read_tokens=cache_read_tokens,
+            )
+            if tenant_id and cost_cents > 0:
+                await get_ledger().record(tenant_id, cost_cents)
+            route.append({"model": model, "outcome": "served"})
+            system_text = next(
+                (str(m.get("content", "")) for m in messages if m.get("role") == "system"),
+                "",
+            )
+            receipt_id = emit_routing_receipt(
+                tenant_id=tenant_id,
+                requested_model=preferred_model,
+                served_model=model,
+                route=route,
+                system_prompt=system_text,
+                response_content=content or "",
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                cost_cents=cost_cents,
+                cache_hit=cache_hit,
+                prompt_version=prompt_version,
+            )
+            return {
+                "content": content,
+                "model": model,
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "total_tokens": prompt_tokens + completion_tokens,
+                "cost_cents": cost_cents,
+                "cache_hit": cache_hit,
+                "cache_read_tokens": cache_read_tokens,
+                "receipt_id": receipt_id,
+            }, model
         except Exception as e:
-            logger.warning(f"Model {model} failed: {e}")
+            logger.warning("Model %s failed: %s", model, e)
             route.append({"model": model, "outcome": "error", "error": type(e).__name__})
             last_error = e
             continue
@@ -576,5 +614,7 @@ def _calculate_cost(model: str, prompt_tokens: int, completion_tokens: int) -> i
             model,
         )
         costs = {"prompt": 0.001, "completion": 0.002}
-    cost_dollars = (prompt_tokens / 1000 * costs["prompt"]) + (completion_tokens / 1000 * costs["completion"])
+    cost_dollars = (prompt_tokens / 1000 * costs["prompt"]) + (
+        completion_tokens / 1000 * costs["completion"]
+    )
     return int(cost_dollars * 100)

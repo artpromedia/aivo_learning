@@ -1,0 +1,101 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ccss-2010-ela-ada-pdf",
+  "version": "2010-06-02",
+  "level": "document",
+  "title": "Common Core State Standards for English Language Arts & Literacy — ADA-compliant PDF edition served by corestandards.org (upload dated 2023-09-21; standards text 2010)",
+  "authority": {
+    "name": "National Governors Association Center for Best Practices and Council of Chief State School Officers (Common Core State Standards Initiative)",
+    "kind": "standards_consortium"
+  },
+  "rightsOwner": "National Governors Association Center for Best Practices and Council of Chief State School Officers",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://corestandards.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:37:13Z",
+    "httpStatus": 200,
+    "finalUrl": "https://corestandards.org/wp-content/uploads/2023/09/ADA-Compliant-ELA-Standards.pdf",
+    "contentSha256": "789ceff56b51d4f60aa93cfa840e2c695fd8d54309cda0484c3b1c4611f32724",
+    "contentLength": 2691685,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/789ceff56b51d4f60aa93cfa840e2c695fd8d54309cda0484c3b1c4611f32724",
+      "sha256": "789ceff56b51d4f60aa93cfa840e2c695fd8d54309cda0484c3b1c4611f32724"
+    },
+    "etag": "\"291265-605e19bf9e92a\"",
+    "lastModified": "Thu, 21 Sep 2023 17:13:22 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "CCSS Public License TEXT UNRETRIEVED (thecorestandards.org HTTP 403 challenge; corestandards.org/public-license/ 404) — snapshot = corestandards.org landing page, sole rights statement '© 2026 Common Core State Standards Initiative'",
+    "url": "https://corestandards.org/",
+    "snapshot": {
+      "sha256": "2ad9cd23655b052ea6a0687106e5efebbb141ffa1084d4f1ba1e7e6cd6bb636e",
+      "retrievedAtUtc": "2026-09-01T22:26:57Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/2ad9cd23655b052ea6a0687106e5efebbb141ffa1084d4f1ba1e7e6cd6bb636e",
+        "sha256": "2ad9cd23655b052ea6a0687106e5efebbb141ffa1084d4f1ba1e7e6cd6bb636e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "robots.txt carries an explicit machine-readable content signal 'search=yes,ai-train=no,use=reference' (Cloudflare Content Signals; ai-train=no) plus per-agent Disallow: / rules for AI crawlers",
+      "url": "https://www.thecorestandards.org/robots.txt",
+      "snapshotSha256": "627920b648e4700b15b4edc6e17a856a9993fad61c9aea62be252a820556adc2"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Appendix B text exemplars and sample performance tasks reproduce copyrighted third-party literary and informational excerpts (publisher permissions granted to NGA/CCSSO only)",
+      "scope": "ELA Appendix B; ELA Appendix C student samples",
+      "status": "excluded"
+    },
+    {
+      "description": "'Common Core State Standards' and the CCSS logo are marks of the copyright holders; purpose-limited public licence terms (unretrieved) and the commercial-use licence programme require legal review before any reuse of the marks",
+      "scope": "marks/logos",
+      "status": "excluded"
+    },
+    {
+      "description": "Public-licence text could not be retrieved (thecorestandards.org/public-license/ HTTP 403 Cloudflare challenge; corestandards.org/public-license/ HTTP 404); any purpose limitation or example-excluding clause is unverified",
+      "scope": "whole collection",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "assetUrl": "https://corestandards.org/wp-content/uploads/2023/09/ADA-Compliant-ELA-Standards.pdf",
+  "parentSourceId": "us-ccss-2010",
+  "parentVersion": "2010-06-02"
+}

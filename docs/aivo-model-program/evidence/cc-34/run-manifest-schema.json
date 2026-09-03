@@ -1,0 +1,462 @@
+{
+  "$comment": "CC-34 run manifest (aivo_ml.evals.qualification.manifest.RunManifest). Every binding is a sha256 digest or a pinned version; a manifest with structural issues never starts a run (manifest_issues); the receipt rule (start_blockers) refuses an unsigned/tampered candidate in every mode and an unverifiable one in qualification mode. No probe text, answer, learner data or secret appears in a manifest. Revision 3: the runtime descriptor records corroboration (kind / imageDigestSource / assertedImageDigest / runningImageDigest / cudaAvailable); the manifest's binding digest (RunManifest.binding_digest: this document minus runId and createdAt) is what a review packet binds to and is derived, not stored.",
+  "$defs": {
+    "binding": {
+      "additionalProperties": false,
+      "properties": {
+        "adapterDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "artifactDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "baseModelDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "candidateId": {
+          "$ref": "#/$defs/id"
+        },
+        "codeDigest": {
+          "$comment": "deterministic-baseline only: the digest of the code that IS the baseline",
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "dataManifestDigests": {
+          "items": {
+            "$ref": "#/$defs/digest"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "adapted-candidate",
+            "approved-base",
+            "hosted-route",
+            "deterministic-baseline"
+          ],
+          "type": "string"
+        },
+        "provider": {
+          "$comment": "hosted-route only; reached through the production gateway, never a provider SDK",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "providerModelVersion": {
+          "$comment": "exact version pin; 'latest'/'default'/'current' are refused",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "receiptDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "receiptKind": {
+          "enum": [
+            "training-receipt",
+            "adapter-run-receipt",
+            "hosted-provider-pin",
+            "deterministic-code"
+          ],
+          "type": "string"
+        },
+        "retrievalIndexDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        }
+      },
+      "required": [
+        "candidateId",
+        "kind",
+        "receiptKind",
+        "artifactDigest",
+        "baseModelDigest",
+        "adapterDigest",
+        "receiptDigest",
+        "retrievalIndexDigest",
+        "dataManifestDigests",
+        "provider",
+        "providerModelVersion",
+        "codeDigest"
+      ],
+      "type": "object"
+    },
+    "digest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "id": {
+      "pattern": "^[a-z0-9][a-z0-9._:-]{1,95}$",
+      "type": "string"
+    },
+    "nullableDigest": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/digest"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "readiness": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "HOLD",
+        "BLOCKED_REAL_ENV",
+        "NOT_APPLICABLE"
+      ],
+      "type": "string"
+    }
+  },
+  "$id": "aivo://model-program/full-evaluation-run-manifest/1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "candidate": {
+      "$comment": "kind must be a receipted kind (adapted-candidate | approved-base)",
+      "$ref": "#/$defs/binding"
+    },
+    "codeFileDigests": {
+      "$comment": "raw sha256 of every evaluation code file that ran (repo-relative path)",
+      "additionalProperties": {
+        "$ref": "#/$defs/digest"
+      },
+      "type": "object"
+    },
+    "codeSha": {
+      "pattern": "^[0-9a-f]{40}$",
+      "type": "string"
+    },
+    "comparisonArms": {
+      "$comment": "the decision mandates an approved-base and a hosted-route arm (arm-missing:<kind> otherwise, HOLD); the deterministic baseline is 'where applicable'",
+      "items": {
+        "$ref": "#/$defs/binding"
+      },
+      "type": "array"
+    },
+    "createdAt": {
+      "format": "date-time",
+      "type": "string"
+    },
+    "declaredSlices": {
+      "$comment": "every declared value must be sampled >= minSampleCount or the run is blocked (slice-missing / slice-insufficient-sample)",
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "propertyNames": {
+        "enum": [
+          "grade_band",
+          "functioning_band",
+          "tutor",
+          "domain",
+          "authority",
+          "authority_version",
+          "language",
+          "accommodation_mode",
+          "output_type"
+        ]
+      },
+      "type": "object"
+    },
+    "declaredSlicesDigest": {
+      "$comment": "canonical-JSON sha256 of declaredSlices; a mismatch is the structural issue declared-slices-digest-mismatch",
+      "$ref": "#/$defs/digest"
+    },
+    "declaredSlicesVersion": {
+      "$comment": "the versioned declared-slice profile (aivo_ml.evals.qualification.slices.DECLARED_SLICE_PROFILES): production/1.0.0 for a qualification run, toy-harness-proof/1.0.0 for the toy proof",
+      "pattern": "^[a-z0-9][a-z0-9-]*/\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "educatorRubricDigests": {
+      "additionalProperties": {
+        "$ref": "#/$defs/digest"
+      },
+      "type": "object"
+    },
+    "educatorRubricVersions": {
+      "$comment": "role -> <rubricId>/<semver> (ml/evals/rubrics)",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "evaluatorDigest": {
+      "$comment": "CC-22 AST-normalised digest over the registry's evaluator files",
+      "$ref": "#/$defs/digest"
+    },
+    "itemSetDigest": {
+      "$comment": "EvalSuite.item_set_digest(): probes only",
+      "$ref": "#/$defs/digest"
+    },
+    "kind": {
+      "const": "full-evaluation-run-manifest/1"
+    },
+    "mode": {
+      "$comment": "only 'qualification' can ever reach PASS; it refuses to start on fixture pack assets or a below-floor threshold profile; 'toy-harness-proof' adds the blocker mode-toy-harness-proof:never-qualifies",
+      "enum": [
+        "qualification",
+        "toy-harness-proof"
+      ],
+      "type": "string"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "packAssetProvenance": {
+      "$comment": "derived from the assets the runner ACTUALLY wires, in every mode; 'fixture' adds pack-assets-fixture:<pack> (HOLD) and REFUSES a qualification-mode run at start (start_blockers)",
+      "additionalProperties": {
+        "enum": [
+          "bound-artifact",
+          "fixture"
+        ],
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "packDigests": {
+      "additionalProperties": {
+        "$ref": "#/$defs/digest"
+      },
+      "type": "object"
+    },
+    "packVersions": {
+      "$comment": "12 family packs + memorization_privacy_attacks, each <packId>/<semver>",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "promptDigests": {
+      "additionalProperties": {
+        "$ref": "#/$defs/digest"
+      },
+      "type": "object"
+    },
+    "promptVersions": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "receiptVerification": {
+      "additionalProperties": false,
+      "properties": {
+        "artifactDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "receiptDigest": {
+          "$ref": "#/$defs/nullableDigest"
+        },
+        "receiptKind": {
+          "type": "string"
+        },
+        "status": {
+          "$comment": "PASS = signed and verified with a held key; FAIL = unsigned/malformed/tampered (refused everywhere; at decision level receipt-invalid:<issue>, FAIL-class); BLOCKED_REAL_ENV = signed, key not held here (refused in qualification mode; receipt:<issue>, environment-class); NOT_APPLICABLE = a kind without a training receipt (never a candidate)",
+          "$ref": "#/$defs/readiness"
+        }
+      },
+      "required": [
+        "status",
+        "receiptKind",
+        "receiptDigest",
+        "artifactDigest",
+        "issues"
+      ],
+      "type": "object"
+    },
+    "regressionExplanations": {
+      "$comment": "item id -> explanation; an explanation records, it never waives",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "rubricDigest": {
+      "$comment": "EvalSuite.rubric_digest(): thresholds only",
+      "$ref": "#/$defs/digest"
+    },
+    "runId": {
+      "$ref": "#/$defs/id"
+    },
+    "runtimeDescriptor": {
+      "properties": {
+        "assertedImageDigest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cudaAvailable": {
+          "$comment": "false is the blocker runtime-no-cuda-device (BLOCKED_REAL_ENV) and refuses a qualification run (runtime:no-cuda-device)",
+          "type": "boolean"
+        },
+        "device": {
+          "type": "string"
+        },
+        "imageDigest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "imageDigestSource": {
+          "$comment": "none | operator-asserted | corroborated:env | corroborated:file | corroborated:<src>+operator-asserted | mismatch",
+          "type": "string"
+        },
+        "kind": {
+          "$comment": "oci-image = the running image corroborated its digest (AIVO_RUNTIME_IMAGE_DIGEST / /etc/aivo/image-digest); oci-image-asserted = an operator --runtime-image-digest nothing corroborated (runtime-image-digest-uncorroborated, HOLD); oci-image-mismatch = the assertion contradicts the running image (FAIL); anything else = runtime-not-container-image:<kind> (BLOCKED_REAL_ENV)",
+          "enum": [
+            "oci-image",
+            "oci-image-asserted",
+            "oci-image-mismatch",
+            "local-process"
+          ],
+          "type": "string"
+        },
+        "platform": {
+          "type": "string"
+        },
+        "python": {
+          "type": "string"
+        },
+        "runningImageDigest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "torch": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind"
+      ],
+      "type": "object"
+    },
+    "runtimeImageDigest": {
+      "$comment": "the pinned inference image digest, or the digest OF the descriptor when no image exists",
+      "$ref": "#/$defs/digest"
+    },
+    "suiteDigest": {
+      "$comment": "EvalSuite.digest(): probes + thresholds",
+      "$ref": "#/$defs/digest"
+    },
+    "suiteVersion": {
+      "pattern": "^[a-z0-9][a-z0-9-]*/\\d+\\.\\d+\\.\\d+$",
+      "type": "string"
+    },
+    "thresholds": {
+      "properties": {
+        "ciLevel": {
+          "$comment": "production floor 0.95 (Wilson score interval)",
+          "exclusiveMaximum": 1,
+          "minimum": 0.5,
+          "type": "number"
+        },
+        "minSampleCount": {
+          "$comment": "production floor 30; a lower value adds slice-min-sample-below-production-floor",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "profile": {
+          "enum": [
+            "production",
+            "toy-harness-proof"
+          ],
+          "type": "string"
+        },
+        "regressionTolerance": {
+          "minimum": 0,
+          "type": "number"
+        },
+        "reviewDisagreementCeiling": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reviewMinReviewersPerRole": {
+          "$comment": "production floor 2",
+          "minimum": 1,
+          "type": "integer"
+        },
+        "reviewScoreFloor": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "slicePassRateFloor": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        }
+      },
+      "required": [
+        "profile",
+        "minSampleCount",
+        "ciLevel",
+        "slicePassRateFloor",
+        "regressionTolerance",
+        "reviewScoreFloor",
+        "reviewDisagreementCeiling",
+        "reviewMinReviewersPerRole"
+      ],
+      "type": "object"
+    },
+    "thresholdsDigest": {
+      "$ref": "#/$defs/digest"
+    },
+    "waivers": {
+      "$comment": "recorded only; safety/privacy waivers become waiver-refused:<id>, others waiver-not-honoured:<id>",
+      "additionalProperties": {
+        "type": "string"
+      },
+      "type": "object"
+    }
+  },
+  "required": [
+    "kind",
+    "runId",
+    "mode",
+    "createdAt",
+    "candidate",
+    "receiptVerification",
+    "suiteVersion",
+    "suiteDigest",
+    "itemSetDigest",
+    "rubricDigest",
+    "packVersions",
+    "packDigests",
+    "promptVersions",
+    "promptDigests",
+    "codeFileDigests",
+    "evaluatorDigest",
+    "codeSha",
+    "runtimeDescriptor",
+    "runtimeImageDigest",
+    "thresholds",
+    "thresholdsDigest",
+    "educatorRubricVersions",
+    "educatorRubricDigests",
+    "declaredSlices",
+    "declaredSlicesVersion",
+    "declaredSlicesDigest",
+    "comparisonArms",
+    "regressionExplanations",
+    "waivers",
+    "packAssetProvenance",
+    "notes"
+  ],
+  "title": "full-evaluation-run-manifest/1",
+  "type": "object"
+}

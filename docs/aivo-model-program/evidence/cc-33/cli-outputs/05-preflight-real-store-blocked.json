@@ -1,0 +1,31 @@
+{
+  "args": [
+    "preflight",
+    "--release",
+    "<redacted-path>/release/releases/aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+    "--store",
+    "s3://authoritative-bucket"
+  ],
+  "exit": 2,
+  "expectedExit": 2,
+  "name": "05-preflight-real-store-blocked",
+  "ok": true,
+  "output": {
+    "checks": [
+      {
+        "check": "signing-key",
+        "detail": "AIVO_TRAINING_RECEIPT_KEY_V<N> present",
+        "status": "PASS"
+      },
+      {
+        "check": "release-store",
+        "detail": "authoritative object store 's3://authoritative-bucket' is BLOCKED_REAL_ENV here: it requires the per-store credentials ['AIVO_EVALUATION_OBJECT_STORE_ACCESS_KEY', 'AIVO_EVALUATION_OBJECT_STORE_SECRET_KEY', 'AIVO_GENERATION_OBJECT_STORE_ACCESS_KEY', 'AIVO_GENERATION_OBJECT_STORE_SECRET_KEY', 'AIVO_INTERACTION_OBJECT_STORE_ACCESS_KEY', 'AIVO_INTERACTION_OBJECT_STORE_SECRET_KEY', 'AIVO_RETRIEVAL_OBJECT_STORE_ACCESS_KEY', 'AIVO_RETRIEVAL_OBJECT_STORE_SECRET_KEY', 'AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY', 'AIVO_TRAINING_OBJECT_STORE_SECRET_KEY'] and the RunPod object-store endpoint; run the release from the operator workstation that holds them",
+        "status": "BLOCKED_REAL_ENV"
+      }
+    ],
+    "cli": "train_policy/1.0.0",
+    "modelId": "aivo-policy",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "stderrTail": ""
+}

@@ -1,0 +1,15 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "fingerprint",
+    "--items",
+    "ml/tests/fixtures/eval-assets/heldout-documents.jsonl",
+    "--out",
+    "<scratch>/never.json"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 2,
+  "stderr": "REFUSED: /home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/tests/fixtures/eval-assets/heldout-documents.jsonl is inside the repository \u2014 evaluation items live in the evaluation object store, never in Git (use --allow-repo-items only for synthetic harness fixtures)",
+  "stdout": ""
+}

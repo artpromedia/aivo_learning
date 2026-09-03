@@ -1,0 +1,16 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 1,
+  "invocation": "python ml/scripts/train_kt.py train --release <redacted-path>/release/releases/aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0 --store local:<redacted-path>/release/store --out <redacted-path>/run/x --cutoff 2026-06-15 --kinds rnn",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "issues": [
+      "unknown-model-kind:rnn"
+    ],
+    "modelId": "aivo-kt",
+    "status": "REFUSED"
+  },
+  "stderrTail": ""
+}

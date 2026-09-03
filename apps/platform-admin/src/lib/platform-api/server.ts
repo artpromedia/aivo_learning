@@ -3,6 +3,7 @@ import { readPlatformSession } from "@/lib/auth/session";
 import { validatePlatformClaims } from "@/lib/auth/claims";
 import { isJwtExpired, mintPlatformServiceToken } from "@/lib/auth/mint";
 import { serviceBaseUrl } from "./service-registry";
+import { modelServingAuthorization } from "./model-serving-identity";
 import { SESSION } from "@/lib/env";
 import type {
   PlatformKpi, PlatformHealthRow, TenantRow, BillingRow, FeatureFlagRow, AuditRow,
@@ -115,6 +116,17 @@ export async function svcJsonMeta(svc: SvcName, path: string): Promise<SvcMeta> 
   if (!base) return { ok: false, reason: "unconfigured" };
   const headers = await authHeaders();
   if (!headers) return { ok: false, reason: "no_session" };
+  if (svc === "model-serving") {
+    // CC-05: the gateway authenticates WORKLOAD identity — the projected
+    // `model-serving:read` token, re-read from its file on every request
+    // (kubelet rotation) and never logged. The session-derived x-aivo-*
+    // headers still name the human operator. Without the mount the session
+    // bearer goes instead: ignored on open reads in `static` mode (local),
+    // rejected (401 audience-foreign) in `dual` / `identity` — a visible
+    // "unavailable" rather than a silently working misconfiguration.
+    const workload = modelServingAuthorization("read");
+    if (workload) headers.authorization = workload;
+  }
   try {
     const res = await fetch(`${base}${path}`, { headers, cache: "no-store", signal: AbortSignal.timeout(15000) });
     if (res.status === 403) return { ok: false, reason: "forbidden", status: 403 };

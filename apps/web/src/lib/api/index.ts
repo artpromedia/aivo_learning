@@ -26,7 +26,7 @@ import type {
   SpecialNeedsData, SlpDetail, LearnerSurfacesData, SurfaceCaptureResult, WorkSurfaceKind,
   ScratchPadCreateResult, ScratchPadSessionDetail, ScratchPadAutosaveResult, ScratchPadSubmitResult,
   ScratchPadRecognizeResult, ScratchPadHistory,
-  LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage,
+  LessonStageSession, BeatAdvanceInput, BeatAdvanceResult, StageSessionUsage, StageBeatUsage, CompletionObservationReceipt,
   DeviceFleet, DeviceRowView, DevicePolicyView, DevicePolicyConfig, LockSessionView,
   DeviceEnrollmentView, DeviceEnrollmentMint, CheckoutOption, CheckoutResult,
   BktSeries, AnalyticsEmitResult, GenerateItemsResult,
@@ -66,6 +66,8 @@ import type {
 } from "./wire/focus";
 import { adaptConversations, adaptMessages, adaptNotifications, type ThreadsWire, type MessagesWire, type NotificationsWire } from "./wire/comms";
 import type { HomeworkItemEvent, HomeworkItemProgress } from "@aivo/lesson-shell";
+import type { LessonCompletionObservation } from "@aivo/aivo-intelligence-contracts";
+import { buildCompletionRequestBody, type CompletionStats } from "@/lib/tutor-stage/completionObservation";
 import { adaptLearners, buildIep, adaptTeamMembers, type ParentDashboardWire, type IepProgressWire, type IepProfileWire, type MembersWire } from "./wire/family";
 
 /** Dev scenario switch — drives which fixture variant the mocks return. */
@@ -885,16 +887,30 @@ export async function advanceBeat(
   );
 }
 
+/**
+ * CC-08: session completion submits OBSERVATIONS, never mastery. The body is
+ * the beat counts (XP/quality signals) plus, when the runtime captured
+ * per-beat observations, the versioned `LessonCompletionObservation`
+ * (contractVersion "2": item responses, timings, attempt id, the server-
+ * issued content version, and a SHA-256 evidence hash). There is no field
+ * on this call by which the client can name a mastery value; the server
+ * refuses any that appears (400 CLIENT_MASTERY_REJECTED). When an
+ * observation is present the client-claimed `correctAnswers/attemptedAnswers`
+ * are stripped (buildCompletionRequestBody): the server re-grades every
+ * item itself, and client counts never influence mastery.
+ */
 export async function completeLessonStageSession(
   sessionId: ID,
-  stats: { beatsCompleted: number; beatsTotal: number; correctAnswers?: number; attemptedAnswers?: number },
-): Promise<Result<{ sessionId: string; status: string }>> {
-  return viaServiceWrite<{ sessionId: string; status: string }, { sessionId: string; status: string }>(
+  stats: CompletionStats,
+  observation?: LessonCompletionObservation,
+): Promise<Result<{ sessionId: string; status: string; observation?: CompletionObservationReceipt }>> {
+  type Wire = { sessionId: string; status: string; observation?: CompletionObservationReceipt };
+  return viaServiceWrite<Wire, Wire>(
     "learning",
     `/api/learning/sessions/${encodeURIComponent(sessionId)}/complete`,
-    { method: "POST", body: stats },
-    (w) => ({ sessionId: w.sessionId, status: w.status }),
-    () => unavailable<{ sessionId: string; status: string }>("LEARNING_SERVICE_UNCONFIGURED", "Learning session completion is unavailable.", "AIVO-LEARNING-503"),
+    { method: "POST", body: buildCompletionRequestBody(stats, observation) },
+    (w) => ({ sessionId: w.sessionId, status: w.status, ...(w.observation ? { observation: w.observation } : {}) }),
+    () => unavailable<Wire>("LEARNING_SERVICE_UNCONFIGURED", "Learning session completion is unavailable.", "AIVO-LEARNING-503"),
   );
 }
 

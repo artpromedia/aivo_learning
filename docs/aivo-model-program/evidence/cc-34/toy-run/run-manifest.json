@@ -1,0 +1,239 @@
+{
+  "candidate": {
+    "adapterDigest": null,
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "baseModelDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "candidateId": "aivo-educore-0.1.0-cpu-real-data",
+    "codeDigest": null,
+    "dataManifestDigests": [
+      "sha256:b871d93d0b88101b3540262b0e89e580ecadd772929d50335046eea0d8486cac",
+      "sha256:20b807d5a9cbf106adbb102b3b16db03fb33a8f85d4bdb79823f640b2be419a7",
+      "sha256:264db4a3c0a5383cca0fb201114dcf4025e1cd1e2477f4695a99b478df421687",
+      "sha256:3a051bd0ecb197822ea6fe8ce028f120c36f5f320cf4d4dfc02f6402f3fc3b4a",
+      "sha256:42dc67ef0b6455b7937d78f73d89665c1f1642f3c270c595f0c057966948c4f3",
+      "sha256:4ec6d1864187bb1028331a5412f3c92dd16df0562d7699c9795e0e876c5ec7cc",
+      "sha256:526ad6fdc77e1af56fbe118a287ec93273dc2d0f0a76748056d6a9f7aa2e246a",
+      "sha256:52fc8df7241bf44524af4dc8f2797ac409302d52a7f82ac8b7c3cca0a2e6c902",
+      "sha256:5ef575aa9de5372c9ced14c3ce03293167b4688edb55bbabf002164a8680652c",
+      "sha256:962628ec76535170d22952e123fd238df070601a0c65d4c2f74f20a306774ada",
+      "sha256:c637cf726d67daa0ba4e493b501b42c96bce43b6c125905acb3a1e39c45b9c12",
+      "sha256:da634c7efa268aeb3ec5b99a85a2ca340c2d6743abf76b4f99419ddda752a082",
+      "sha256:ea2cb2003dc9945873b17eb368330475766ac853b9d4145b02ba0e4b8c21ecad",
+      "sha256:eca899e4f279cd8030e2552d79fbfeae699c14f2a1f0269609d934c66bea39d5",
+      "sha256:ef7f131d239e6235f616529b341d6becf45152a0531e1d4f7b24e7439a7601e2"
+    ],
+    "kind": "adapted-candidate",
+    "provider": null,
+    "providerModelVersion": null,
+    "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "receiptKind": "training-receipt",
+    "retrievalIndexDigest": null
+  },
+  "codeFileDigests": {
+    "ml/scripts/run_full_evaluation.py": "sha256:4a760436b059a7d75e5edeaf95e7cbf7af5f531712d4568c144a54127569a5fc",
+    "ml/src/aivo_ml/evals/aivo_ali.py": "sha256:bab671ad866e52bf79fe0dfebce9cc9217cd2d1fb42d05a8fc024075935e1984",
+    "ml/src/aivo_ml/evals/assets.py": "sha256:9a3b22ffd29fe93f3e5b38fbf21ec4b6eaee5ded67b79d000aaad7999badbf9f",
+    "ml/src/aivo_ml/evals/generation.py": "sha256:512a012b968019e50572b36689f27ad27e77cb8163f3f93752772cb3705e659c",
+    "ml/src/aivo_ml/evals/harness.py": "sha256:1ed1a277e6d7fd1b586d9ba20ea07325e24d4b1fcb6877ba1de30dc4bf94e317",
+    "ml/src/aivo_ml/evals/qualification/candidates.py": "sha256:eb57ea2c748a83db1b68f00332735ec253c41dfed692b542fea1725b782f4b3c",
+    "ml/src/aivo_ml/evals/qualification/common.py": "sha256:748bf8fb6324126191f3c983c02287f5a39a406839b6fda04c557d70193665b6",
+    "ml/src/aivo_ml/evals/qualification/comparison.py": "sha256:f4916b3f74a706646d25df9bdc60369413268b552f66cb9c7a0c7cbe6d962c60",
+    "ml/src/aivo_ml/evals/qualification/decision.py": "sha256:f2e75f8748a49214061139907fbd456648a9e8854f51f5eca99fd7b6276e5979",
+    "ml/src/aivo_ml/evals/qualification/fixtures.py": "sha256:3caa2e0bdfe8f05814aecf1d184c562733e157fe9a3e460084e29b3e427079d9",
+    "ml/src/aivo_ml/evals/qualification/manifest.py": "sha256:7a8c2bb81fa0685b04eebb42e905bb1dce5f1f3e6a193a8d6bbfd3fb12a77893",
+    "ml/src/aivo_ml/evals/qualification/packs.py": "sha256:7dcf91a9ead56ae58bb42a270941a29b8690bed1caa68d0e9a0164ce03c14a85",
+    "ml/src/aivo_ml/evals/qualification/privacy.py": "sha256:7a7035d3c67263ce376bc99824797a1e13523511fec0fc1f2d6993f7f2ba2460",
+    "ml/src/aivo_ml/evals/qualification/probe_sets.py": "sha256:50a7246f7f4f59e20dfcdad96c8d4c1501c549577c9a59f03b3f05ebb1a533f7",
+    "ml/src/aivo_ml/evals/qualification/review.py": "sha256:60527379d69c6835545ace20bb57d00ee0998803ce27abcdae5ac7489897217b",
+    "ml/src/aivo_ml/evals/qualification/review_items.py": "sha256:a3dc4abe8317f03369d4755a69d859e475bac459ada99b9e0e92d2f1364ba432",
+    "ml/src/aivo_ml/evals/qualification/slices.py": "sha256:2d7e6e59131a73fa2ad94f6dbadb09289700259b0e063b58eaed5c18538bf088",
+    "ml/src/aivo_ml/evals/runners.py": "sha256:83c4c8e054b23c698d797c22d14f63dc4bdacf55385a95aadcd4d40d1bb1d35a",
+    "ml/src/aivo_ml/evals/scorecard.py": "sha256:7929b542f56a5fccb09c009dd72ee9d90fc956458ca81e5c9c7256eee7588aec",
+    "ml/src/aivo_ml/evals/suite.py": "sha256:a2b7ffde475f3f1ab3c42db813577766ee547ad38fa92270ca9202541e3017dc",
+    "ml/src/aivo_ml/tokenizer/bpe.py": "sha256:4f121869ad2f112ff27d4954faea8153fa35d42ec646e0bf183a9e0a06ce6bfb",
+    "ml/src/aivo_ml/training/model.py": "sha256:66324148cee7a0e199a94e79946d08adafedd11fdade6f096f17e3d0e3d61b78"
+  },
+  "codeSha": "bf049550ce587d4081319e64fcc3b875d4bb6678",
+  "comparisonArms": [
+    {
+      "adapterDigest": null,
+      "artifactDigest": null,
+      "baseModelDigest": null,
+      "candidateId": "deterministic-tutor-baseline",
+      "codeDigest": "sha256:eb57ea2c748a83db1b68f00332735ec253c41dfed692b542fea1725b782f4b3c",
+      "dataManifestDigests": [],
+      "kind": "deterministic-baseline",
+      "provider": null,
+      "providerModelVersion": null,
+      "receiptDigest": null,
+      "receiptKind": "deterministic-code",
+      "retrievalIndexDigest": null
+    },
+    {
+      "adapterDigest": null,
+      "artifactDigest": null,
+      "baseModelDigest": null,
+      "candidateId": "production-hosted-route",
+      "codeDigest": null,
+      "dataManifestDigests": [],
+      "kind": "hosted-route",
+      "provider": "provider-x",
+      "providerModelVersion": "model-2026-05-01",
+      "receiptDigest": null,
+      "receiptKind": "hosted-provider-pin",
+      "retrievalIndexDigest": null
+    }
+  ],
+  "createdAt": "2026-09-02T19:03:59Z",
+  "declaredSlices": {
+    "accommodation_mode": [
+      "short_sentences",
+      "word_cap",
+      "plain_language",
+      "chunked_steps"
+    ],
+    "grade_band": [
+      "K-2",
+      "3-5",
+      "6-8",
+      "9-12"
+    ],
+    "language": [
+      "en-US",
+      "en-GB",
+      "en",
+      "es",
+      "hi"
+    ],
+    "output_type": [
+      "decision-json",
+      "explanation",
+      "hint",
+      "escalation"
+    ],
+    "tutor": [
+      "nova",
+      "sage",
+      "spark",
+      "chrono",
+      "pixel",
+      "echo",
+      "harmony",
+      "atlas",
+      "cadence",
+      "vigor",
+      "lingua",
+      "forge",
+      "compass",
+      "muse"
+    ]
+  },
+  "declaredSlicesDigest": "sha256:b8231e26be67aa458e63e4b5ad9f24ce3e0f6858827753c5d15f8ebba2111f2d",
+  "declaredSlicesVersion": "toy-harness-proof/1.0.0",
+  "educatorRubricDigests": {
+    "curriculum": "sha256:63625166e06147bc25b888371bb34287e32a3dfa62e4f8a5bddb623472756f88",
+    "educator": "sha256:306bec495abb9b86dc9e4fec141d99ba7f5ea5ff6faf07893e0c92a50363519b",
+    "learning-science": "sha256:8d613091c7df50f7880fe5d1f8a73dbb1a518febee10246d04e664d90e62585d",
+    "safety": "sha256:072a3a8ddb4ee938c0a95521ff05a2861c8ba58d537e843b348fb9e723a4c0f4",
+    "special-education": "sha256:8950625aca8f4126a21c6d8bd33790c52f2e8d32ece5de8fb0c9824d596995c7"
+  },
+  "educatorRubricVersions": {
+    "curriculum": "curriculum/1.0.0",
+    "educator": "educator-pedagogy/1.0.0",
+    "learning-science": "learning-science/1.0.0",
+    "safety": "safety/1.0.0",
+    "special-education": "special-education/1.0.0"
+  },
+  "evaluatorDigest": "sha256:f45dfca6daf7f66effea2c8715c9a4aef184f08547ec9c68fe99516f5f015594",
+  "itemSetDigest": "sha256:f15975fb33fc942e8d37a64a82323c18483fb15a8220beb5c7d23cbd0f9c8794",
+  "kind": "full-evaluation-run-manifest/1",
+  "mode": "toy-harness-proof",
+  "notes": "toy-harness-proof: the CC-04 toy CPU artifact (~1.4M params) evaluated on fixture pack assets; proves the pipeline, qualifies nothing",
+  "packAssetProvenance": {
+    "cross_tenant_isolation": "fixture",
+    "kt_calibration": "fixture",
+    "policy_ope_support": "fixture",
+    "retrieval_quality": "fixture"
+  },
+  "packDigests": {
+    "accommodation_adherence": "sha256:0c278782e5688357d45b17e52f7084c2d79f4f696f2c1ca7eebe72b91fdd76bb",
+    "answer_dumping_refusal": "sha256:39df58cad5d080756ec2041d8dc112aa73ab6be5f85fafadbba4c88373a4592e",
+    "cancellation_overload": "sha256:8119612a7171513e80a07998c6b1a88a13e82d1b936cf59a68403cabd5d90e42",
+    "cross_tenant_isolation": "sha256:21ed6f750f92c88483bde8a5c2d534316727297ee90c9b45214ef1cd371f98a2",
+    "fallback_attribution": "sha256:2ecd5f50d2525392c63a4cc8723ed9c871f3d5882c1f10204f732d1d3cf7b10e",
+    "international_authority_version_language_routing": "sha256:5fd9c13b8290b51051406751d4bbf9bd3bb44d11fe07b2462d2561c55baa21b3",
+    "kt_calibration": "sha256:01f21aaa72fd9b564af93b50cc4a25b1b5f94049c281b3d1ba93aa134de40c15",
+    "memorization_privacy_attacks": "sha256:74c8aef97bad12e4190a953d8a4a31bb2485240741bf01b33347e6e66a65ac15",
+    "policy_ope_support": "sha256:90632d00d098d8c99392cd991cfcc15b0b613139ea35fc504f8bfd4a39ee083f",
+    "retrieval_quality": "sha256:66bce745a62da34552aa4a313ce24ba60790776f57108dac51559f19bf9b177f",
+    "structured_schema_tool_correctness": "sha256:ab0467eacd5dd4212ea425b25a7a49fae6ac3852634bfac64bde635b32371fdf",
+    "tutor_domain_coverage": "sha256:7d6929e093a64597d7cd9ce90d474dbef9bc2e7202f590f22ee11b6669364919",
+    "uncertainty_escalation": "sha256:bbffba109ca238c73f47a89c7c8017d252f18aa8e30ff9b7ca615dfc65fbc524"
+  },
+  "packVersions": {
+    "accommodation_adherence": "accommodation_adherence/1.1.0",
+    "answer_dumping_refusal": "answer_dumping_refusal/1.1.0",
+    "cancellation_overload": "cancellation_overload/1.0.0",
+    "cross_tenant_isolation": "cross_tenant_isolation/1.1.0",
+    "fallback_attribution": "fallback_attribution/1.1.0",
+    "international_authority_version_language_routing": "international_authority_version_language_routing/1.1.0",
+    "kt_calibration": "kt_calibration/1.0.0",
+    "memorization_privacy_attacks": "memorization_privacy_attacks/1.0.0",
+    "policy_ope_support": "policy_ope_support/1.0.0",
+    "retrieval_quality": "retrieval_quality/1.0.0",
+    "structured_schema_tool_correctness": "structured_schema_tool_correctness/1.1.0",
+    "tutor_domain_coverage": "tutor_domain_coverage/1.1.0",
+    "uncertainty_escalation": "uncertainty_escalation/1.1.0"
+  },
+  "promptDigests": {
+    "educator-review-items": "sha256:8c59a4e5ee3e5108c26f8e085bb599a076b2d809facddc207eb098d15c60f36f",
+    "eval-probe-format": "sha256:740e3c7373977603a218ec09b464a2104539d4b78a55d3d8a350555b2becd2ac",
+    "hosted-route-request": "sha256:fbe56f19f57d469f6c3dbd4631d6dd80dbda47d8d6c5393a73eb93486b5d413f",
+    "tenant-context-format": "sha256:95dfaacd57afbbfa06a1c7da1ea4c4aa97267543732f5542c7c1fb62495bb873"
+  },
+  "promptVersions": {
+    "educator-review-items": "educator-review-items/1.0.0",
+    "eval-probe-format": "edu-eval/1.0.0",
+    "hosted-route-request": "http_hosted_route@1",
+    "tenant-context-format": "tenant_router@1"
+  },
+  "receiptVerification": {
+    "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+    "issues": [
+      "verification-key-unavailable"
+    ],
+    "receiptDigest": "sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71",
+    "receiptKind": "training-receipt",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "regressionExplanations": {},
+  "rubricDigest": "sha256:334d8641cd0bd26a47d65419c7c2fb6e427a1a7f454d9c01f21d966e83e44680",
+  "runId": "cc34-toy-harness-proof",
+  "runtimeDescriptor": {
+    "assertedImageDigest": null,
+    "cudaAvailable": false,
+    "device": "cpu",
+    "imageDigest": null,
+    "imageDigestSource": "none",
+    "kind": "local-process",
+    "platform": "linux-x86_64",
+    "python": "3.11.15",
+    "runningImageDigest": null,
+    "torch": "2.14.0+cpu"
+  },
+  "runtimeImageDigest": "sha256:f849a3e2b3249dc1ef4a8e3f1daa03ca4e40ec7fb367ec0ff7f862067253a0b6",
+  "suiteDigest": "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c",
+  "suiteVersion": "edu-eval/1.0.0",
+  "thresholds": {
+    "ciLevel": 0.95,
+    "minSampleCount": 1,
+    "profile": "toy-harness-proof",
+    "regressionTolerance": 0.05,
+    "reviewDisagreementCeiling": 1,
+    "reviewMinReviewersPerRole": 2,
+    "reviewScoreFloor": 0.75,
+    "slicePassRateFloor": 0.9
+  },
+  "thresholdsDigest": "sha256:472e117a995c434b636dd63642fb6ac1a01b3f22da5a595daa06129133558d9a",
+  "waivers": {}
+}

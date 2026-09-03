@@ -1,0 +1,120 @@
+{
+  "chainMode": "first-ledger",
+  "command": "consolidate",
+  "files": {
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/first-ledger/authority-outreach/index.json": "sha256:18e7261508900653f0c74a437b56aac5f1f379fa8a627e845fbf2faca98a02eb",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/first-ledger/coverage-budget.csv": "sha256:c3208d9d5ff3a93cdf8454a727f16683f215ee4f4c6f2e4fe149a1544d86acfe",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/first-ledger/review-signatures/README.md": "sha256:9639fb407d459af2bca13c48b52541aa29c9d50c7683bacbe94832182209d523",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/first-ledger/review-signatures/signed/.gitkeep": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/first-ledger/source-card-registry.json": "sha256:4155b13818c0b1b49789a1c897ccf5d35ddc4e8dde7e9b85be199a55a300009a",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/first-ledger/source-decision-ledger.json": "sha256:66bb219a88ce9f127e007711474ba23f759eb4db8af0ee787a48b04a75957967"
+  },
+  "nowIso": "2026-09-02T04:30:00Z",
+  "out": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/first-ledger",
+  "pinnedDigest": null,
+  "planPayloadDigest": null,
+  "planStatus": "NO_PLAN",
+  "previousLedger": null,
+  "registryDigest": "sha256:5f8faa156d42bfc7ad5323702a3d7ec2bc49da0581cc947adc760ff9876fdc97",
+  "requiredApprovalRoles": [
+    "legal-compliance",
+    "platform-admin",
+    "curriculum",
+    "ml-data"
+  ],
+  "sourceDecisionLedgerDigest": "sha256:34d5383d912da639d6e67a79e333b9882e8bcac3bf09e77212bb5efdd2c82e2d",
+  "summary": {
+    "approvedForAnyUse": 0,
+    "byAutomationSuggestion": {
+      "TRAINING_CANDIDATE": 1
+    },
+    "byDecisionStatus": {
+      "PENDING_HUMAN_REVIEW": 1
+    },
+    "byMission": {
+      "cc-15": 1
+    },
+    "byProposedClassification": {
+      "TRAINING_CANDIDATE": 1
+    },
+    "byProposedOption": {
+      "generative_training": 1
+    },
+    "byRiskTier": {
+      "medium": 1
+    },
+    "cardsDuplicateOnImport": 0,
+    "cardsImported": 1,
+    "cardsRejected": 0,
+    "cardsSeen": 1,
+    "checkStatusCounts": {
+      "contamination": {
+        "PASS": 1
+      },
+      "coverage": {
+        "HOLD": 1
+      },
+      "duplication": {
+        "PASS": 1
+      },
+      "language": {
+        "PASS": 1
+      },
+      "maintenance": {
+        "PASS": 1
+      },
+      "privacy": {
+        "PASS": 1
+      },
+      "quality": {
+        "HOLD": 1
+      },
+      "rights": {
+        "PASS": 1
+      },
+      "thirdParty": {
+        "PASS": 1
+      },
+      "trademark": {
+        "PASS": 1
+      }
+    },
+    "conflictsByKind": {
+      "matrix-vs-evidence": 0,
+      "mission-vs-automation": 0,
+      "retry-of-held-source": 0,
+      "sibling-claims": 0,
+      "wrapper-vs-item": 0
+    },
+    "coverageDigest": "sha256:b57c3ff4f9f33b7dda30aa259054adeb9833f844c091db65aa68a7cc95afab9c",
+    "deferred": 1,
+    "deferredReasons": {
+      "collection-landing-page-not-corpus-bytes": 1
+    },
+    "duplicateGroups": 0,
+    "entryGate": {
+      "blocked": 0,
+      "blockerKinds": {},
+      "entries": 0,
+      "evaluatedAtUtc": "2026-09-02T04:30:00Z",
+      "fetchable": 0
+    },
+    "firstWaveEntries": 0,
+    "humanDecisionsRecorded": 0,
+    "requiredRoleCounts": {
+      "curriculum": 1,
+      "legal-compliance": 1,
+      "ml-data": 1,
+      "platform-admin": 1
+    },
+    "retryIndexHeldSources": 0,
+    "retryLinks": {
+      "hard": 0,
+      "previousLedger": 0,
+      "rows": 0,
+      "soft": 0
+    },
+    "rows": 1,
+    "sharedAssetGroups": 0
+  }
+}

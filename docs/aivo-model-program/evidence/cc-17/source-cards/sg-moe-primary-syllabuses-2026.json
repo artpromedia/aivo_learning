@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "sg-moe-primary-syllabuses-2026",
+  "version": "page-updated-2026-08-14",
+  "level": "collection",
+  "title": "MOE 'Primary school subjects and syllabuses' (moe.gov.sg/primary/curriculum/syllabus, Last Updated 14 Aug 2026): English Language, Mother Tongue Language, Mathematics, Science, Art, Music, Physical Education, Social Studies, Character & Citizenship Education — syllabus PDFs served from moe.gov.sg/media/files/primary/... and cms.moe.gov.sg assets",
+  "authority": {
+    "name": "Singapore Ministry of Education (MOE)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Government of Singapore — Ministry of Education (Curriculum Planning and Development Division)",
+  "jurisdictionPath": [
+    "SG"
+  ],
+  "language": "en-SG",
+  "sourceUrl": "https://www.moe.gov.sg/primary/curriculum/syllabus",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:47:54Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.moe.gov.sg/primary/curriculum/syllabus",
+    "contentSha256": "47738ce35dd3419208378bbd14d6a821bc8a0419d6029daa2090ea6f4794cd6e",
+    "contentLength": 119093,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/sg-moe-primary-syllabus",
+      "sha256": "47738ce35dd3419208378bbd14d6a821bc8a0419d6029daa2090ea6f4794cd6e"
+    },
+    "etag": "\"rritd8mj3l2jta\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "MOE Terms of Use: 'All rights, title and interest in the Contents are owned by, licensed to or controlled by MOE ... no part of The Website may be reproduced or reused for any commercial purposes whatsoever without our prior written permission. The modifi",
+    "url": "https://www.moe.gov.sg/terms-of-use",
+    "snapshot": {
+      "sha256": "b1e6bb1ab30f6cf879fcfbb3ab0eab02a872be354685b3fce1d265527b9fe7b4",
+      "retrievedAtUtc": "2026-09-01T23:47:53Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/sg-moe-terms",
+        "sha256": "b1e6bb1ab30f6cf879fcfbb3ab0eab02a872be354685b3fce1d265527b9fe7b4"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.moe.gov.sg/robots.txt",
+      "snapshotSha256": "2c86b340ab0b585edb08e79cc106dd2ef5b5d1ada9fbbc977c415a777e86484c",
+      "note": "robots.txt (HTTP 200): 'User-Agent: * / Allow: /' — crawling allowed; no API terms; the Terms of Use govern reuse"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-subject syllabus PDFs carry their own CPDD notice (see sg-moe-primary-science-syllabus-2023); only one was retrieved",
+      "status": "unresolved",
+      "scope": "linked PDFs"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

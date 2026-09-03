@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-qc-meq-qep-en",
+  "version": "quebec.ca-en-2026-09-01",
+  "level": "collection",
+  "title": "Québec Education Program (QEP) — Québec.ca English hub (Preschool Education Cycle Program, Elementary, Secondary); English edition of the PFEQ published by the Ministère",
+  "authority": {
+    "name": "Ministère de l'Éducation du Québec",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Gouvernement du Québec",
+  "jurisdictionPath": [
+    "CA",
+    "CA-QC"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://www.quebec.ca/en/education/preschool-elementary-and-secondary-schools/programs-training-evaluation/quebec-education-program",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:10:46Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.quebec.ca/en/education/preschool-elementary-and-secondary-schools/programs-training-evaluation/quebec-education-program",
+    "contentSha256": "dfc0f00609570e4bf63b5895ffb151a1fbafbc84b9b6650067bae71a50829f1c",
+    "contentLength": 30139,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/qc-pfeq-en2",
+      "sha256": "dfc0f00609570e4bf63b5895ffb151a1fbafbc84b9b6650067bae71a50829f1c"
+    },
+    "etag": "\"3bd6225d1b67378db9f2ed0b2975b3d6\"",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Copyright — Gouvernement du Québec: 'It is prohibited to reproduce, download, store, translate, adapt, publish or represent in public the copyrighted materials of the Gouvernement du Québec without prior authorization'",
+    "url": "https://www.quebec.ca/en/copyright",
+    "snapshot": {
+      "sha256": "d86d992cff8826867d052a7e18bca4c4c7fe937f92b571d4edffbd5f3029ec32",
+      "retrievedAtUtc": "2026-09-01T23:07:04Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/qc-copyright-en",
+        "sha256": "d86d992cff8826867d052a7e18bca4c4c7fe937f92b571d4edffbd5f3029ec32"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.quebec.ca/robots.txt",
+      "snapshotSha256": "23749905f0853aad4c22263011e0778aedee685b262dc7b0ad8fd762197b68d2",
+      "note": "quebec.ca/robots.txt disallows only parameterised/typo3 paths; the PFEQ pages and cdn-contenu PDFs are not disallowed. The copyright policy itself (not robots) prohibits download/storage without prior authorisation."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Item-level rights of each English QEP PDF not individually carded",
+      "status": "unresolved",
+      "scope": "all PDFs"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

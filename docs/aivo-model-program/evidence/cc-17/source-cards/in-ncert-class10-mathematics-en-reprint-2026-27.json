@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-ncert-class10-mathematics-en-reprint-2026-27",
+  "version": "isbn-81-7450-634-9-reprint-2026-27",
+  "level": "document",
+  "parentSourceId": "in-ncert-textbooks-2026-27",
+  "parentVersion": "reprint-2026-27",
+  "title": "NCERT Mathematics — Textbook for Class X (English), ISBN 81-7450-634-9, First Edition December 2006, © NCERT 2006, 2022 (rationalised), 'Reprint 2026-27' — prelims PDF jemh1ps.pdf (14 pages) retrieved as the terms-bearing sample",
+  "authority": {
+    "name": "National Council of Educational Research and Training (NCERT)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "National Council of Educational Research and Training",
+  "jurisdictionPath": [
+    "IN"
+  ],
+  "language": "en-IN",
+  "sourceUrl": "https://ncert.nic.in/textbook.php",
+  "assetUrl": "https://ncert.nic.in/textbook/pdf/jemh1ps.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:55:21Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ncert.nic.in/textbook/pdf/jemh1ps.pdf",
+    "contentSha256": "62867d1b27b42e110948ee1301446a15e89ed386e04bb5b29dc6e301fa679f94",
+    "contentLength": 1969484,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-ncert-class10-maths-en-prelims",
+      "sha256": "62867d1b27b42e110948ee1301446a15e89ed386e04bb5b29dc6e301fa679f94"
+    },
+    "lastModified": "Tue, 24 Mar 2026 06:38:09 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "NCERT textbook in-book notice (Class 10 Mathematics prelims, Reprint 2026-27): '© National Council of Educational Research and Training, 2006, 2022 ... ALL RIGHTS RESERVED — No part of this publication may be reproduced, stored in a retrieval system or tr",
+    "url": "https://ncert.nic.in/textbook/pdf/jemh1ps.pdf",
+    "snapshot": {
+      "sha256": "62867d1b27b42e110948ee1301446a15e89ed386e04bb5b29dc6e301fa679f94",
+      "retrievedAtUtc": "2026-09-01T23:55:21Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-ncert-class10-maths-en-prelims",
+        "sha256": "62867d1b27b42e110948ee1301446a15e89ed386e04bb5b29dc6e301fa679f94"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://ncert.nic.in/robots.txt",
+      "snapshotSha256": "60d82442ee82001c4f5684ccdf9969e1aef99f31e6d48b9e63b2d81bec5f84a4",
+      "note": "robots.txt HTTP 404 — no crawl directives"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Illustrations/photographs credited on the acknowledgement page; not enumerated",
+      "status": "unresolved",
+      "scope": "prelims"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

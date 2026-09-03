@@ -6,6 +6,7 @@ document, chunking large documents without truncation, the LLM path
 
 Run with:  pytest services/ai-svc/tests/test_term_syllabus_parser.py -v
 """
+
 from __future__ import annotations
 
 import pytest
@@ -30,9 +31,18 @@ def _build_term_doc(weeks: int = 12) -> str:
         "Bar graphs and data",
     ]
     std = [
-        "3.NBT.A.1", "3.NBT.A.1", "3.NBT.A.2", "3.NBT.A.2",
-        "3.OA.C.7", "3.OA.C.7", "3.OA.A.2", "3.NF.A.2",
-        "3.NF.A.3", "3.MD.C.7", "3.MD.A.1", "3.MD.B.3",
+        "3.NBT.A.1",
+        "3.NBT.A.1",
+        "3.NBT.A.2",
+        "3.NBT.A.2",
+        "3.OA.C.7",
+        "3.OA.C.7",
+        "3.OA.A.2",
+        "3.NF.A.2",
+        "3.NF.A.3",
+        "3.MD.C.7",
+        "3.MD.A.1",
+        "3.MD.B.3",
     ]
     parts = ["Grade 3 Mathematics — Fall Term Syllabus\nTeacher: Ms. Rivera\n\n"]
     for i in range(weeks):
@@ -119,7 +129,11 @@ class TestLLMPath:
         # Force >1 chunk so we prove per-chunk merge.
         doc = _build_term_doc(12) + ("\nfiller" * 4000)
         scope = await tsp.parse_term_syllabus(
-            doc, subject="math", generate_completion=fake_completion, max_chars_per_chunk=6000
+            doc,
+            subject="math",
+            generate_completion=fake_completion,
+            max_chars_per_chunk=6000,
+            tenant_id="tenant-term-test",
         )
         units = [u for t in scope["terms"] for u in t["units"]]
         assert calls["n"] >= 2
@@ -132,10 +146,30 @@ class TestLLMPath:
             raise RuntimeError("model down")
 
         scope = await tsp.parse_term_syllabus(
-            _build_term_doc(12), subject="math", generate_completion=boom
+            _build_term_doc(12),
+            subject="math",
+            generate_completion=boom,
+            tenant_id="tenant-term-test",
         )
         units = [u for t in scope["terms"] for u in t["units"]]
         assert len(units) == 12  # heuristic fallback ran
+        assert scope["parser"] == "heuristic"
+
+    @pytest.mark.asyncio
+    async def test_no_tenant_skips_the_llm_and_says_so(self):
+        calls = {"n": 0}
+
+        async def fake_completion(**kwargs):
+            calls["n"] += 1
+            return {"content": '{"units": []}'}
+
+        scope = await tsp.parse_term_syllabus(
+            _build_term_doc(12), subject="math", generate_completion=fake_completion
+        )
+        assert calls["n"] == 0, "no hosted call without a tenant to charge"
+        assert scope["parser"] == "heuristic"
+        assert scope["llm_skipped_reason"] == "tenant-budget-required"
+        assert sum(len(t["units"]) for t in scope["terms"]) == 12
 
     @pytest.mark.asyncio
     async def test_use_llm_false_runs_heuristic(self):

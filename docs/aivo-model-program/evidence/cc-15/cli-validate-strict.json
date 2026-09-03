@@ -1,0 +1,1090 @@
+{
+  "cards": [
+    {
+      "cardDigest": "sha256:7d918aeea014c4dc2b6df0c55c9b44138e41399f03a27ff2cf42356f80a1a5f3",
+      "evidenceDigest": "sha256:fccde32e556806fd73ad479cd0d2ae7b55e4b5a51e9745958fd174ef7ffbdb65",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-acara-australian-curriculum-v8-4.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:c04aea85ce96bed634a9d53940c05b2e92b32dffb6a825a68bfb2b3d3aa6bc2f",
+      "evidenceDigest": "sha256:c268edf03186595a8c5a4839f375880a7ad2e178b661e27c3f58595e674b5b61",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-acara-australian-curriculum-v9-0.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:8ec6d72e80efedf69c755f6ecfbb335b01dc73785c17457c9e120ab6ab27218a",
+      "evidenceDigest": "sha256:f0485759f95d286c25ff9ec7ea3b9b7a23fe4fa679654ed239c1ff888189c7a6",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "robots.unclear",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-acara-machine-readable-australian-curriculum-v9-0.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:7b92c6d7ff4e9990481dcc26d7dcf707fb71b3f8142456d0da56c7aeb7ba63e4",
+      "evidenceDigest": "sha256:6e523f5f8a9d4fb06395b215654e66b95dfe2b8d8b0b87275e0aa510df95c7db",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-acara-v9-0-downloads.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:b275871f3d817465dec0c43e66ea523600fe1579c9fe467cdad1292cdd05af4c",
+      "evidenceDigest": "sha256:2970904ca3c9cca56324e147f49b06aaa25512229fddad55836506abf5b8908a",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-acara-v9-0-mathematics-foundation-year.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:35447c43ad0acdda5abfecbe0318a69e777604e0d94a918d189c20f4c09b25c3",
+      "evidenceDigest": "sha256:7d9d91014d85ef84087d09e298c8dcc7d4777baa434af4eecf321a6916a79d37",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-act-education-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:fc6ac84b9681b2d416d575c5ce2b6397f20d53f28dd85ed086652f768622b017",
+      "evidenceDigest": "sha256:d54de299f832f4b2f3b6e22e010e7069495453f0439c850fc409ffa7f9e70a44",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-esa-mathematics-hub.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:60c71fb4aea5b0a766742914d44f75c930bbecae02017cf15c6d15b1adfa9111",
+      "evidenceDigest": "sha256:a8825d7f2cb8f4b7d04acd65351f79ce9a21439fcbe33751a3481b4374648415",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-esa-scootle.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:7ffc9fd1efc3a6691b2efff8f43db2c49a246eb8cd4a8acbb81b967fd7d28c18",
+      "evidenceDigest": "sha256:d5451ab0c51d1d9ddc63537261a66d07ea734280c5f7a4ff5c74b2060312d8dc",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-nsw-nesa-nsw-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:e31ce0a0d25d9ed7dfbe0278803698d2bbd36d7c644ffbf713a72d0e1314c703",
+      "evidenceDigest": "sha256:6be921785bdb2716fe4b09d35d7e97f2649ccb4d3ee722b10fab0d277c516ecf",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-nt-education-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:f87c7c8593f31181ce0b979013c21dd50079d1ca2635df5d6b012b68233a6f84",
+      "evidenceDigest": "sha256:b42d002879fb22f97baeedd173c48a5023a9aa155d61fbbb1247c4d805d8c7ef",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-qld-qcaa-p-10-australian-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:2dccf6bd8cd8be7e9d985e36a2b6901ba573d51dbdb00db5b4b8aaf8588b60e3",
+      "evidenceDigest": "sha256:dbfc27b09aaaed0e6ecb6e4a74d8755ab7b82e767d08c7aa5ea67767d988f2e5",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-sa-education-curriculum-early-years-to-year-12.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:f811302077f079698d31e2762ed1cc0b15735fa6fcea3856f57cccecfff32fbe",
+      "evidenceDigest": "sha256:89bb644376d4840094badf202ba4d4e3be7d5362bf5eef08ba893f34b287c3e6",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-sa-sace-board-publications.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:d3444cde2419b3c3f2eb0a4e717b64d5f5454ee9d425aa7abc26196043f19a6d",
+      "evidenceDigest": "sha256:964b25e63f8b5ef422b204a4311a90b5031c60ccc65d4167442bafe38e3207ff",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "TRAINING_CANDIDATE",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-tas-decyp-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:e6d03e0a98404a2926d03db760a06288c9a8b9d5e8be1462c21bf57973acc759",
+      "evidenceDigest": "sha256:08354d1493349a4dd01f0a75fbd3e9916ffaf2b09dce62f10ae88f7f4914cd6c",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-tas-tasc-senior-secondary-courses.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:d6d1b0b5ea0a6bb09015c3887a03f30a7d6e10ad1dc1936f26707d1e1d1d0807",
+      "evidenceDigest": "sha256:da1ab63246bef1f0b06d8e965f72cc9d5f18c4a4ae0b1976b0b278b1591ef43f",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-vic-vcaa-victorian-curriculum-f10-v1-0.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:cde6e7f9424c1298557a7b8222a6b6dbb865922fefb41f8250753b6a88285b6d",
+      "evidenceDigest": "sha256:a363693a76aecc1eee2d07def2c95800848e41a8143821c8df2fa90e3030dda6",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-vic-vcaa-victorian-curriculum-f10-v2-0.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:3e0fa426e500cbba565dede83930fb719345b6759d99d89e0e6e393d24e6b72f",
+      "evidenceDigest": "sha256:057a0b5576918f906de66f29af6b178dc56d7f2a10f95d2ca631d256df0ae053",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/au-wa-scsa-k-10-outline.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:e6185a7675439883cd31201e2ab9a5dc08d281c9f4e39ad173bc83160badeb26",
+      "evidenceDigest": "sha256:b423bfec6cb8f8a048666e7e136493d4916ed8161818b63d2aa50a7ed4c3063e",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-ab-education-guiding-framework-k12-curriculum-2024.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:e0626699e6605ad99138648bd0e72f01dcc3af899cb0696dfe0edf27bf3ed3b1",
+      "evidenceDigest": "sha256:04b87d8ee4d1d4bc83b7914e0cc2b6bef8b84aae292bd9000080606ef9a81433",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-ab-education-new-curriculum-learnalberta.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:d339d2cb49cbf48a20db136e6595e8b547b15bb308ab070a59a81953afa5dacf",
+      "evidenceDigest": "sha256:c78a6722544de974e4c253d0138acde7cc2a38746fd6c392fd08b264beec32b9",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-ab-education-open-government-publications-ogla.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:0f5b931ec39d98f4d998f90892409aa05cb0893796a15da03c065fb4766b7d97",
+      "evidenceDigest": "sha256:caf32301227decd7cbedc2c53f526088cf246cf6276f8fdea53aaacf36af564b",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-ab-education-programs-of-study-albertaca.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:21ed4fe49b3639ceda6e9b419c88274d06a6c3e0951a12ef2291a2d4cb83a888",
+      "evidenceDigest": "sha256:f8c2bf0ecbf78c4ea40ba98dc735e1d46a7857ce991009b64ca8c0033f027e3b",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-bc-moe-curriculum-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:94ebfe531d0f7152999d31d93588e498e4299aa22da525381c351819953a24f6",
+      "evidenceDigest": "sha256:a707cd606a6a2202daa4e801201e352ac7263930b4711d3863b384415fe59d80",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-bc-moe-curriculum-fr.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:505b9b4675ce5c449403ff42ac497b46838f72ff0d8938203ce020d82e3ff27b",
+      "evidenceDigest": "sha256:6aff96e568defb613cfcaa6021e7c04dce5c158b9f98fa82c564ae7ac41576f1",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-bc-moe-curriculum-mathematics-k-core.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:8a449eb5b05dd25e9e3897522d99e797bb1a81ad2be2a0a8c20742b03f234228",
+      "evidenceDigest": "sha256:e9804f38fcfaead49df7664e7e7842ee34839ae66e51864373c8ee8e9e2d50ce",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-bccampus-open-collection.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:bfc01607e3f64fef6eef1bbc5235287106e5742adcf108595874a5a11377c11b",
+      "evidenceDigest": "sha256:bc737c5625acec0fd2cf1a004cb3255b64e86bfb08e35b3d9293b85a65be44c3",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.model_training_unclear",
+        "licence.share_alike",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-ecampusontario-open-library.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:44c6a3fe404544b7ea55f5eba842d0910c8c967edc69068518c4edebe15bb139",
+      "evidenceDigest": "sha256:6ff14e6f9ed6551f46d5b41c800832f0a89fc3373fe09018a18331cd1aa440ca",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-mb-education-curriculum-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:e053602ccc3aadb061721f638a96bb01039b2386198b3a8be514ef376d443e4e",
+      "evidenceDigest": "sha256:49ec8905e3afa27713834009009d1f213a1fa92864426102969c4cfc94125c92",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-mb-education-curriculum-fr.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:f224bb52e95ded92302f96213f57a6fe800a05c0f283d77484f9f010959a63dd",
+      "evidenceDigest": "sha256:76847644b62105373056013deae1b9653f45a97e8a58a3e0010ea071dce10460",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-mb-education-framework-for-learning-overview-pdf.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:80f9c778b7aa70d9b5d133780a87cea497936a83ff883b0234824562df1c4252",
+      "evidenceDigest": "sha256:7e66da9678ffd561141746cad5ca3076855b1319c27dc605c3263c0672ac91f9",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-nb-eecd-curriculum-anglophone.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:2210c12c10734e11c1a64d068d167633d50a4d0acab6505369a65022c444ea14",
+      "evidenceDigest": "sha256:2e119d4b2fc97cb8e2e6fa75e1955ab150a81dc4efd16de8ddf00f2563970746",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-nb-eecd-curriculum-francophone.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:473a4e0170c0f5f87aca437a06d19bd948d396b6206003a5a7443256cc0bcc70",
+      "evidenceDigest": "sha256:c1b7e0ac1f747707e061f170dd18642a5c9e302ca8d077a1fd5bef2a5308a9c7",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-nl-education-k12-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:cbe7dfc8ca15f9ffa0a26e08156284a4a180fb0140bce5949ea55c0a43e13564",
+      "evidenceDigest": "sha256:f807d9f49e810c78cc58f6095ca933f08d1c95de1062663c0be26b67364b5405",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-ns-eecd-curriculum-english-programs.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:a56ee7dacee812aaf9c7bd7cff30313cff4a55871a28ae962e299db0e6a15c7d",
+      "evidenceDigest": "sha256:6a845db353a25da49108a71f02da673cc6e12e79090af9860f5b34981e85052f",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-ns-eecd-curriculum-fr.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:7073816348ff9dd4925bdc62ba8c46522d5372034e3afe3ccc1748b3060289f5",
+      "evidenceDigest": "sha256:67a1c1e45418abd840633374ad4b2022f6cc02ff6fbef649c222d55341ab7aa4",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-ns-eecd-curriculum-french-first-language-csap.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:7c98b8d89dd48dedbf80328edec7fef2156c642250751732e1f97fff1309915c",
+      "evidenceDigest": "sha256:1e1b4bd605cafff126e3819e182e711b98a0299777ebe9a37115c3c7f1942cb7",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-ns-eecd-mathematics-pathways-2021-pdf.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:b21b7faced4829655163542ab359e79b084101901d7d597c0398914741bfa6ba",
+      "evidenceDigest": "sha256:472bd17440672160443e158451948d6391074cdfc685ba56d1a83411ebdbe010",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-nt-ece-curriculum-k12-fr.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:b872ae05b22bdf3be35928b7f3c079643c4461805748e63b7cefa42498c335ba",
+      "evidenceDigest": "sha256:71e736ba0f6c11664ac91743f1600dc38db540d2329d3f135d6e4a459b04a25b",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-nt-ece-jk12-school-curriculum-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:56707612a548ddb68492e41c456a7bb86f7413444ded61601f19019e3362233a",
+      "evidenceDigest": "sha256:bc7579cdc262f1f669da312478cac789089dd0fdde18f06688ba1047f38820ba",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-nu-education-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:baf6cb08b391eb5c5bfce5f7ef1ca34b16976f0e0837d77cfe08909f2f2d61a0",
+      "evidenceDigest": "sha256:ed8bbfc0d587da428b365dcf9fff9ebe281cdb33d107bca62948a77fe34d0908",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.unclear",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-on-moe-curriculum-resources-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:23bf381c9dcc96986dcae1007c0fcff33c863e141e672eabc88bf1a8ea24c451",
+      "evidenceDigest": "sha256:421f371ebb95595f562440e5ec4b9cd9252066af1f7df4399e520af73e27db8f",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.unclear",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-on-moe-curriculum-resources-fr.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:e58674006707b5bacb4fa5da20043528c98388cf2d8daeb880802969d2dc0dd9",
+      "evidenceDigest": "sha256:941314495f1637fd11aaf080e1ff3f513a4bba60d5c7c7235a8a4885c40d912b",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-openschoolbc-resources.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:db86d06f5187edb354b97b01b7ca5da6725781b7a245f93b2d9eafcaac1bfda7",
+      "evidenceDigest": "sha256:521f44a9e4324eaca77fa7fa7cae44a77554d75f0d12fea100009468f7701e99",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-pe-education-curriculum-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:b51ec482c09517089c9856a98bb45bee73b420bf434d89af60aeaeb8da6d735a",
+      "evidenceDigest": "sha256:b27a15c99d209e92b73ad262cb0a8ba5f3497a6193fe1ec4a96cd2617c951fce",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-pe-education-curriculum-fr.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:6144a0f08e7a47aa586aa5fe8c8f4317daf303d71004b554ce6d35e0926f6ca9",
+      "evidenceDigest": "sha256:fee79baa296a2ed5363137c8de2ea8acf68200892b3278a9b0eae5a637495ea1",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-qc-meq-pfeq-fr.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:1089e7059006bc1faf7960905d5ec55e43d1a1611fdf6e74d763e7a3ae53be6d",
+      "evidenceDigest": "sha256:87583d49ddfd35bcec23df387de5ae9683788bc94bbb597a15a6891a180d0a62",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-qc-meq-pfeq-presentation-primaire-pdf.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:c296f73a7ba854295cd9b663e96c8043cf50e0e2ed5781897397a021263b1c97",
+      "evidenceDigest": "sha256:23fd45e4bccb0c1fbf13acaec844aa936218918878917f99c0453ec549f805d5",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-qc-meq-qep-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:afa628bee8965a8037467331137548211f7bd96ebd4f3b5729025f06e5b7e0c8",
+      "evidenceDigest": "sha256:9380c703e927da6c8538080b6b4f0d25ccdbca39809b9ce079aa7c89cea98c81",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-sk-moe-curriculum-en.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:9178027a16fe07cfe6f71845fa9875a7b08db19953063ec377fba40b2a6ac465",
+      "evidenceDigest": "sha256:9060dd06797c6ec7e44143494b9363057418014097b102ead5a09c4d68a505dd",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-tvo-learn.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:8000e9cf49eddcc3a3a81c4a1ac9f7b6a875ba6d070ac7e73ab45d51b33174f8",
+      "evidenceDigest": "sha256:15d19044e4cec01858f077ff1f1c678f9ad37d147239dfafad3ad574cc189bfe",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/ca-yt-education-school-curriculum.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:49dce856fff3babf62c4a87773c08bb39cbc4c0b30b6481fd518e5fa7f909003",
+      "evidenceDigest": "sha256:6ff4a10307d371467e959ed24725bed78fd548d2c0c1331214b71663283024cb",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/nz-moe-education-govt-nz.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:9b6d673f23613d5026934e7506e8750966f3770de1d691d3ec433ee8ed676b81",
+      "evidenceDigest": "sha256:6b232fc14527e8118d6d3535696ab8440c44cc1b316ea1c87ab5dfb5aa1cad20",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/nz-moe-kauwhata-reo-te-marautanga-o-aotearoa-collection.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:d52aece2992e70bb8706548f3940c28b268298251c1d541c5722e830e5eaa495",
+      "evidenceDigest": "sha256:b0f0be090b8fd467d64a31788c33c1aac1959aec9883c682d6b175fd2facaf60",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/nz-moe-kauwhata-reo.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:87f0377344d1bdae6576bfefb6d3985c8216e74ce4b7498fa6a0a9eeea7792dc",
+      "evidenceDigest": "sha256:6af372105cd7969cac0af248c2fce2e253bfc175481655f677f9bb55a9310f96",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/nz-moe-new-zealand-curriculum-2007-nzc-online.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:23ec732f8e71ba801db60f864ba6a716e438e3d331a159b90211ace0e58935f9",
+      "evidenceDigest": "sha256:a8f4c3a0466cb1ddf9b8e582eaa4dcafd3da90d59503e564c8ce2e2680b5a178",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/nz-moe-te-marautanga-o-aotearoa-tahurangi.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:4ff84f78a78dd525ad8c4989b779506e1c73aa2af2deb192a992e95399a44718",
+      "evidenceDigest": "sha256:9670bd5d59cfc585ab497e7526064ce189316170a46cc84251a0bdd6822af3e4",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/nz-moe-te-mataiaho-nzc-refresh-tahurangi.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:7c9cec66f6de6677e008431456b06fae1269fbb47ea11ea2b96a2a58309646e5",
+      "evidenceDigest": "sha256:57dea25a8d025927abc1b968bc48a9f71e42cfa9e35761d098c9d33c375dbd0b",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-15/source-cards/nz-nzqa-ncea-materials.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    }
+  ],
+  "command": "validate",
+  "nowIso": "2026-09-02T00:45:16Z",
+  "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json",
+  "summary": {
+    "failed": 0,
+    "ok": 58
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "outcome": "activated",
+  "result": {
+    "activated": false,
+    "idempotent": true,
+    "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+  }
+}

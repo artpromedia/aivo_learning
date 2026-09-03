@@ -1,0 +1,164 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 0,
+  "invocation": "python ml/scripts/train_kt.py train --release <redacted-path>/release/releases/aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0 --store local:<redacted-path>/release/store --out <redacted-path>/run/dry --cutoff 2026-06-15 --min-learners-per-tenant 2",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "datasetSummary": {
+      "byGradeBand": {
+        "3-5": 24,
+        "6-8": 24
+      },
+      "bySubject": {
+        "math": 24,
+        "science": 24
+      },
+      "byTenant": {
+        "tn-00": 12,
+        "tn-01": 12,
+        "tn-02": 12,
+        "tn-03": 12
+      },
+      "containsDeletedRecords": false,
+      "containsRevokedSource": false,
+      "dataOrigin": "synthetic",
+      "datasetDigest": "sha256:80a6168105b29a82b340c6aed77394af629b40278e33b60fd67903c04292d5d2",
+      "datasetManifestDigest": "sha256:09e038f5e9e53e210dfc969e72b197624666049da609b9d53c7b2538262caa0b",
+      "datasetVersion": "1.0.0",
+      "eventCount": 2345,
+      "family": "aivo_kt_event_sequences",
+      "featureSchemaVersion": "kt-features/1",
+      "featureVocabularyDigest": "sha256:30a099d07854aff0910b3148ad157d6c6f61578d078ca527890bccfb4848ce96",
+      "learnerCount": 24,
+      "releaseId": "aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0",
+      "releaseManifestDigest": "sha256:87989d9fecd88d512c7b703822977799333fb6a6ebb844043c2e1eec9381dd0a",
+      "releasePurpose": "kt_policy_research",
+      "sequenceCount": 48,
+      "skillGraphVersion": "sha256:abababababababababababababababababababababababababababababababab",
+      "supportedEventCount": 605,
+      "tenantCount": 4
+    },
+    "modelId": "aivo-kt",
+    "note": "nothing trained; pass --execute to run the CPU loop",
+    "plan": {
+      "dataOrigin": "synthetic",
+      "datasetDigest": "sha256:80a6168105b29a82b340c6aed77394af629b40278e33b60fd67903c04292d5d2",
+      "device": {
+        "cudaAvailable": false,
+        "deviceName": null,
+        "requested": "cpu",
+        "threads": 4,
+        "used": "cpu"
+      },
+      "diversityIssues": [
+        "min-learners-per-tenant-overridden:2<contract:50"
+      ],
+      "execute": false,
+      "kind": "aivo.kt-train-plan/1",
+      "kinds": [
+        "baseline_logistic",
+        "attention"
+      ],
+      "modelConfigs": {
+        "attention": {
+          "base_model": null,
+          "dim": 32,
+          "ffn": 64,
+          "heads": 2,
+          "kind": "attention",
+          "max_len": 64,
+          "modelId": "aivo-kt",
+          "modelsVersion": "1.0.0",
+          "seed": 20260901
+        },
+        "baseline_logistic": {
+          "base_model": null,
+          "dim": 32,
+          "ffn": 64,
+          "heads": 2,
+          "kind": "baseline_logistic",
+          "max_len": 64,
+          "modelId": "aivo-kt",
+          "modelsVersion": "1.0.0",
+          "seed": 20260901
+        }
+      },
+      "modelId": "aivo-kt",
+      "plannedAt": "2026-09-02T12:49:41Z",
+      "releaseId": "aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0",
+      "releaseManifestDigest": "sha256:87989d9fecd88d512c7b703822977799333fb6a6ebb844043c2e1eec9381dd0a",
+      "splitConfig": {
+        "contractMinLearnersPerTenant": 50,
+        "cutoffDay": 20619,
+        "evalTenantShare": 0.34,
+        "gapDays": 7,
+        "honourReleaseAssignment": true,
+        "maxSingleTenantShare": 0.6,
+        "minLearnersPerTenant": 2,
+        "minTenants": 3,
+        "scheme": "tenant-isolated-learner-disjoint-temporal/1"
+      },
+      "splitDigest": "sha256:152cf74e4f2e260481f443bf865e066f86663cd9b2861f2d1babbc56d441f389",
+      "trainConfig": {
+        "batch_size": 64,
+        "calibration_learner_fraction": 0.2,
+        "device": "cpu",
+        "environment": "fixture",
+        "epochs": 8,
+        "grad_clip": 1.0,
+        "learning_rate": 0.005,
+        "max_steps": 0,
+        "objective": "masked-next-step-bce/1",
+        "seed": 20260901,
+        "trainerVersion": "1.1.0",
+        "weight_decay": 0.0001,
+        "window_len": 64
+      }
+    },
+    "splitReport": {
+      "config": {
+        "contractMinLearnersPerTenant": 50,
+        "cutoffDay": 20619,
+        "evalTenantShare": 0.34,
+        "gapDays": 7,
+        "honourReleaseAssignment": true,
+        "maxSingleTenantShare": 0.6,
+        "minLearnersPerTenant": 2,
+        "minTenants": 3,
+        "scheme": "tenant-isolated-learner-disjoint-temporal/1"
+      },
+      "droppedEmptyTrainSequences": 0,
+      "droppedEvalSequencesWithoutLabels": 0,
+      "droppedFutureEvents": 386,
+      "evalEvents": 498,
+      "evalLabels": 319,
+      "evalLearnerDigest": "sha256:354b355df597393da83aecb2ce1accb992fa04bd066ea6d17e88076061ff22ed",
+      "evalLearners": 6,
+      "evalSequences": 12,
+      "evalTenants": [
+        "tn-03"
+      ],
+      "excludedSmallTenants": {},
+      "issues": [],
+      "maxSingleTenantShare": 0.333333,
+      "notes": [
+        "min-learners-per-tenant-overridden:2<contract:50"
+      ],
+      "scheme": "tenant-isolated-learner-disjoint-temporal/1",
+      "trainEvents": 1461,
+      "trainLabels": 1461,
+      "trainLearnerDigest": "sha256:69f0e2535817b871f70aa93ca83fc2dfb5cb1eee77e2caf323fc22932eddcc10",
+      "trainLearners": 18,
+      "trainSequences": 36,
+      "trainTenants": [
+        "tn-00",
+        "tn-01",
+        "tn-02"
+      ]
+    },
+    "status": "DRY_RUN"
+  },
+  "stderrTail": ""
+}

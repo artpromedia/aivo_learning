@@ -1,0 +1,41 @@
+{
+  "note": "synthetic fixtures; test signing key; loopback fixture server; raw payload bytes omitted (zone/raw/README.md lists the keys)",
+  "runs": {
+    "run-completed": {
+      "outcome": "completed",
+      "receiptDigest": "sha256:876514ec198546a1444ec2e7ed98403e6d717250dc4d21de6ce1a308a908bdca",
+      "snapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6"
+    },
+    "run-diverged": {
+      "divergence": [
+        "content-sha256-changed:asset",
+        "differs-from-approved-snapshot:raw-224878d67081aed8f9fe03bd3e71f5a6",
+        "etag-changed:asset"
+      ],
+      "outcome": "partial",
+      "reviewState": "awaiting_review",
+      "snapshotId": "raw-acf3934407e54a4f4141bf3c292fb6f1",
+      "supersedesSnapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6"
+    },
+    "run-refused": {
+      "entries": {
+        "e-budget": "failed",
+        "e-good": "landed_review_required",
+        "e-hold": "refused",
+        "e-reference-only-for-training": "refused",
+        "e-unapproved-version": "refused"
+      },
+      "exclusions": [
+        "source-card-gate:classification-not-admitted-for-purpose:model_training:REFERENCE_OR_RAG_ONLY",
+        "source-card-gate:raw-zone:self:classification-forbids-download:HOLD_RIGHTS_UNCLEAR",
+        "source-card-gate:source-card-missing-or-ambiguous:gb-dfe-nc-2014@2020-01-01",
+        "fetch:body_too_large"
+      ],
+      "outcome": "partial",
+      "requestsForRefusedEntries": {
+        "/ccss": 0,
+        "/oak": 0
+      }
+    }
+  }
+}

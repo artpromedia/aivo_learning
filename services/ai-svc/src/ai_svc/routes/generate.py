@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException
 from pydantic import BaseModel
 
 from ..audit import emit_ai_audit
+from ..log_redaction import content_digest
 from ..prompts.versions import prompt_version
 from ..services.baseline_generator import build_baseline_generation_prompt
 from ..services.baseline_schemas import (
@@ -48,9 +49,7 @@ logger = logging.getLogger("ai-svc.generate")
 # burn LLM budget, so they must not be reachable without a credential even
 # from inside the cluster.
 _INTERNAL_TOKEN = os.environ.get("INTERNAL_AI_TOKEN") or (
-    "dev-tutor-svc-internal"
-    if os.environ.get("NODE_ENV", "development") != "production"
-    else None
+    "dev-tutor-svc-internal" if os.environ.get("NODE_ENV", "development") != "production" else None
 )
 if _INTERNAL_TOKEN is None:
     raise RuntimeError(
@@ -61,7 +60,11 @@ if _INTERNAL_TOKEN is None:
 async def _require_internal(
     x_internal_auth: str | None = Header(default=None, alias="X-Internal-Auth"),
 ) -> None:
-    if x_internal_auth is None or _INTERNAL_TOKEN is None or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN):
+    if (
+        x_internal_auth is None
+        or _INTERNAL_TOKEN is None
+        or not hmac.compare_digest(x_internal_auth, _INTERNAL_TOKEN)
+    ):
         raise HTTPException(status_code=401, detail="Invalid internal auth token")
 
 
@@ -200,7 +203,9 @@ async def generate_content(req: ContentRequest):
         allowed = readability["details"].get("max_allowed_grade")
         logger.info(
             "generate: readability retry (fk=%s allowed=%s delivery_level=%s)",
-            fk, allowed, req.delivery_level,
+            fk,
+            allowed,
+            req.delivery_level,
         )
         system_prompt += (
             f"\n\n## READABILITY CORRECTION (previous attempt rejected)\n"
@@ -387,6 +392,9 @@ async def tutor_chat(req: TutorChatRequest):
 class BaselineRequest(BaseModel):
     parent_assessment: dict
     functioning_level: str = "STANDARD"
+    # CC-07 follow-up: tenant for the per-tenant budget cap (service-asserted
+    # under X-Internal-Auth, like IEPDraftRequest.tenant_id).
+    tenant_id: str | None = None
     iep: dict | None = None
     district: dict | None = None
     interest_profile: dict | None = None
@@ -431,6 +439,26 @@ def _district_location(district: dict | None) -> tuple[str | None, str | None]:
     )
 
 
+def _district_pins(district: dict | None) -> tuple[str | None, str | None, str | None]:
+    """Explicit curriculum evidence in the district-context payload (CC-12):
+    ``districtId`` is the curriculum-catalogue district identity-svc persisted
+    from the resolver (assessment-svc's buildDistrictContext carries it);
+    ``schoolId`` and ``language`` (or ``curriculumLanguage``) are forwarded
+    only when the caller supplies them. Absent means ``None`` — never a
+    tenant id, never invented."""
+    if not isinstance(district, dict):
+        return None, None, None
+
+    def _text(*keys: str) -> str | None:
+        for key in keys:
+            value = district.get(key)
+            if isinstance(value, str) and value.strip():
+                return value.strip()
+        return None
+
+    return _text("districtId"), _text("schoolId"), _text("language", "curriculumLanguage")
+
+
 @router.post("/generate-baseline", response_model=BaselineResponse)
 async def generate_baseline(req: BaselineRequest):
     from ..services.baseline_generator import SUBJECTS
@@ -457,16 +485,18 @@ async def generate_baseline(req: BaselineRequest):
     # prompt. Best-effort: returns an empty grounding when ZIP / grade /
     # curriculum-svc are unavailable, so the existing prompt still fires.
     grade_for_grounding = (
-        (req.district or {}).get("gradeLevel")
-        if isinstance(req.district, dict)
-        else None
+        (req.district or {}).get("gradeLevel") if isinstance(req.district, dict) else None
     ) or (req.parent_assessment or {}).get("gradeLevel")
     country, region = _district_location(req.district)
+    district_id, school_id, language = _district_pins(req.district)
     curriculum_grounding = await load_curriculum_grounding(
         zip_code=req.zip_code,
         grade_level=grade_for_grounding,
         country=country,
         region=region,
+        district_id=district_id,
+        school_id=school_id,
+        language=language,
     )
 
     system_prompt, user_prompt = build_baseline_generation_prompt(
@@ -496,6 +526,7 @@ async def generate_baseline(req: BaselineRequest):
             max_tokens=8000,
             temperature=0.6,
             response_format=response_format,
+            tenant_id=req.tenant_id,
         )
 
     try:
@@ -532,8 +563,7 @@ async def generate_baseline(req: BaselineRequest):
             "\n\n## REPAIR REQUEST\nYour previous output failed validation. "
             "Fix EVERY error below and return a corrected JSON object that "
             "matches the Output Schema above. Do not include any field not "
-            "listed in the schema.\n\n"
-            + "\n".join(f"- {e}" for e in errors[:25])
+            "listed in the schema.\n\n" + "\n".join(f"- {e}" for e in errors[:25])
         )
         try:
             result = await _call(extra_user=repair_addendum)
@@ -541,7 +571,7 @@ async def generate_baseline(req: BaselineRequest):
             if parsed is not None:
                 baseline_payload, errors = validate_baseline_payload(parsed)
         except Exception as e:
-            logger.warning(f"baseline repair retry failed: {e}")
+            logger.warning("baseline repair retry failed: %s", e)
 
     # Sprint 2 — partial-success salvage. If full validation still
     # fails, accept every individually-valid question rather than 502-ing
@@ -552,7 +582,8 @@ async def generate_baseline(req: BaselineRequest):
         valid_items, item_errors = validate_questions_subset(parsed or {})
         logger.info(
             "baseline structured-output salvage: %d valid items, %d errors",
-            len(valid_items), len(item_errors),
+            len(valid_items),
+            len(item_errors),
         )
         if len(valid_items) < 14:
             raise HTTPException(
@@ -583,7 +614,9 @@ async def generate_baseline(req: BaselineRequest):
     if rejected:
         logger.info(
             "baseline scaffold enforcement (%s): %d allowed, %d rejected",
-            functioning_level, len(allowed), len(rejected),
+            functioning_level,
+            len(allowed),
+            len(rejected),
         )
     if len(allowed) >= 14:
         questions_out = allowed
@@ -610,6 +643,7 @@ class DiscoveryChapterRequest(BaseModel):
     parent_assessment: dict
     chapter: dict
     functioning_level: str = "STANDARD"
+    tenant_id: str | None = None
     iep: dict | None = None
     district: dict | None = None
     interest_profile: dict | None = None
@@ -637,16 +671,18 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
     from ..services.baseline_generator import build_discovery_adventure_prompt
 
     grade_for_grounding = (
-        (req.district or {}).get("gradeLevel")
-        if isinstance(req.district, dict)
-        else None
+        (req.district or {}).get("gradeLevel") if isinstance(req.district, dict) else None
     ) or (req.parent_assessment or {}).get("gradeLevel")
     country, region = _district_location(req.district)
+    district_id, school_id, language = _district_pins(req.district)
     curriculum_grounding = await load_curriculum_grounding(
         zip_code=req.zip_code,
         grade_level=grade_for_grounding,
         country=country,
         region=region,
+        district_id=district_id,
+        school_id=school_id,
+        language=language,
         # Discovery chapters scope to one domain at a time — only fetch
         # anchors for that domain (cheaper, sharper prompt).
         subjects=(str(req.chapter["domain"]),) if req.chapter.get("domain") else (),
@@ -672,9 +708,12 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
             user_prompt=user_prompt,
             max_tokens=8000,
             temperature=0.7,
+            tenant_id=req.tenant_id,
         )
     except Exception as e:
-        raise HTTPException(status_code=503, detail=f"LLM discovery generation failed: {e!s}") from e
+        raise HTTPException(
+            status_code=503, detail=f"LLM discovery generation failed: {e!s}"
+        ) from e
 
     raw = result["content"].strip()
     if raw.startswith("```"):
@@ -686,8 +725,13 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
         parsed = json.loads(raw)
         activities = parsed.get("activities", {})
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse discovery chapter JSON: {raw[:300]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for discovery chapter") from err
+        logger.error(
+            "Failed to parse discovery chapter JSON",
+            extra={"raw_sha256": content_digest(raw), "raw_bytes": len(raw)},
+        )
+        raise HTTPException(
+            status_code=502, detail="AI returned invalid JSON for discovery chapter"
+        ) from err
 
     for tier in ("easy", "medium", "hard"):
         tier_acts = activities.get(tier, [])
@@ -706,7 +750,9 @@ async def generate_discovery_chapter(req: DiscoveryChapterRequest):
 
     total_valid = sum(len(activities.get(t, [])) for t in ("easy", "medium", "hard"))
     if total_valid < 2:
-        raise HTTPException(status_code=502, detail=f"AI generated too few valid activities ({total_valid})")
+        raise HTTPException(
+            status_code=502, detail=f"AI generated too few valid activities ({total_valid})"
+        )
 
     return DiscoveryChapterResponse(
         chapter_id=req.chapter.get("id", "unknown"),
@@ -721,6 +767,7 @@ class IEPParseRequest(BaseModel):
     document_text: str
     learner_name: str = ""
     learner_age: int | None = None
+    tenant_id: str | None = None
 
 
 class IEPParseResponse(BaseModel):
@@ -780,9 +827,10 @@ Return ONLY valid JSON, no markdown formatting."""
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             max_tokens=2000,
+            tenant_id=request.tenant_id,
         )
     except Exception as e:
-        logger.error(f"IEP parse LLM error: {e}")
+        logger.error("IEP parse LLM error: %s", e)
         raise HTTPException(status_code=502, detail="AI service unavailable for IEP parsing") from e
 
     raw = result["content"].strip()
@@ -794,8 +842,13 @@ Return ONLY valid JSON, no markdown formatting."""
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse IEP JSON: {raw[:200]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for IEP parsing") from err
+        logger.error(
+            "Failed to parse IEP JSON",
+            extra={"raw_sha256": content_digest(raw), "raw_bytes": len(raw)},
+        )
+        raise HTTPException(
+            status_code=502, detail="AI returned invalid JSON for IEP parsing"
+        ) from err
 
     return IEPParseResponse(
         goals=parsed.get("goals", []),
@@ -841,6 +894,7 @@ class EvaluationEvidenceSummaryRequest(BaseModel):
     assessment_areas: list = []
     observations: str = ""
     parent_input: str = ""
+    tenant_id: str | None = None
 
 
 class EvaluationEvidenceSummaryResponse(BaseModel):
@@ -882,7 +936,9 @@ _FORBIDDEN_ELIGIBILITY_RE = re.compile(
 def _assert_no_eligibility_language(*texts: str) -> None:
     for t in texts:
         if t and _FORBIDDEN_ELIGIBILITY_RE.search(t):
-            logger.error("evaluation-evidence-summary guard tripped: eligibility/diagnosis language in output")
+            logger.error(
+                "evaluation-evidence-summary guard tripped: eligibility/diagnosis language in output"
+            )
             raise HTTPException(
                 status_code=502,
                 detail="AI output contained eligibility/diagnosis language and was refused (safety guard)",
@@ -941,10 +997,13 @@ Parent input:
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             max_tokens=1100,
+            tenant_id=request.tenant_id,
         )
     except Exception as e:
-        logger.error(f"Evaluation evidence summary LLM error: {e}")
-        raise HTTPException(status_code=502, detail="AI service unavailable for evaluation evidence summary") from e
+        logger.error("Evaluation evidence summary LLM error: %s", e)
+        raise HTTPException(
+            status_code=502, detail="AI service unavailable for evaluation evidence summary"
+        ) from e
 
     raw = result["content"].strip()
     if raw.startswith("```"):
@@ -955,8 +1014,13 @@ Parent input:
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse evidence-summary JSON: {raw[:200]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for evaluation evidence summary") from err
+        logger.error(
+            "Failed to parse evidence-summary JSON",
+            extra={"raw_sha256": content_digest(raw), "raw_bytes": len(raw)},
+        )
+        raise HTTPException(
+            status_code=502, detail="AI returned invalid JSON for evaluation evidence summary"
+        ) from err
 
     def str_list(key: str) -> list:
         val = parsed.get(key) or []
@@ -995,6 +1059,7 @@ class DraftGoalRequest(BaseModel):
     domain: str = "academic"
     grade_level: str | None = None
     sub_domain: str | None = None
+    tenant_id: str | None = None
 
 
 class DraftGoalResponse(BaseModel):
@@ -1054,10 +1119,13 @@ Rules:
             system_prompt=system_prompt,
             user_prompt=user_prompt,
             max_tokens=600,
+            tenant_id=req.tenant_id,
         )
     except Exception as e:
-        logger.error(f"Goal drafter LLM error: {e}")
-        raise HTTPException(status_code=502, detail="AI service unavailable for goal drafting") from e
+        logger.error("Goal drafter LLM error: %s", e)
+        raise HTTPException(
+            status_code=502, detail="AI service unavailable for goal drafting"
+        ) from e
 
     raw = result["content"].strip()
     if raw.startswith("```"):
@@ -1068,8 +1136,13 @@ Rules:
     try:
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
-        logger.error(f"Failed to parse goal JSON: {raw[:200]}")
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for goal drafting") from err
+        logger.error(
+            "Failed to parse goal JSON",
+            extra={"raw_sha256": content_digest(raw), "raw_bytes": len(raw)},
+        )
+        raise HTTPException(
+            status_code=502, detail="AI returned invalid JSON for goal drafting"
+        ) from err
 
     if not isinstance(parsed, dict):
         raise HTTPException(status_code=502, detail="AI returned invalid shape for goal drafting")
@@ -1204,7 +1277,10 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
     if injection_hits:
         raise HTTPException(
             status_code=422,
-            detail={"message": "input flagged by the prompt-injection screen", "markers": injection_hits[:5]},
+            detail={
+                "message": "input flagged by the prompt-injection screen",
+                "markers": injection_hits[:5],
+            },
         )
 
     pv = req.prompt_version or prompt_version("iep_draft")
@@ -1234,7 +1310,9 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
     except BudgetExceeded as e:
         raise HTTPException(status_code=429, detail=quota_exhausted_envelope(e)) from e
     except TimeoutError as e:
-        raise HTTPException(status_code=504, detail=f"IEP draft timed out after {timeout_s:.0f}s") from e
+        raise HTTPException(
+            status_code=504, detail=f"IEP draft timed out after {timeout_s:.0f}s"
+        ) from e
     except Exception as e:
         raise HTTPException(status_code=503, detail=f"LLM IEP draft failed: {e!s}") from e
 
@@ -1247,7 +1325,9 @@ async def draft_iep_from_baseline(req: IEPDraftRequest):
         parsed = json.loads(raw)
     except json.JSONDecodeError as err:
         logger.error("iep draft failed to parse JSON: %s", raw[:300])
-        raise HTTPException(status_code=502, detail="AI returned invalid JSON for IEP draft") from err
+        raise HTTPException(
+            status_code=502, detail="AI returned invalid JSON for IEP draft"
+        ) from err
     if not isinstance(parsed, dict):
         raise HTTPException(status_code=502, detail="AI returned non-object for IEP draft")
 

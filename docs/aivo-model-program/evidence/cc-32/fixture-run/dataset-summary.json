@@ -1,0 +1,34 @@
+{
+  "byGradeBand": {
+    "3-5": 24,
+    "6-8": 24
+  },
+  "bySubject": {
+    "math": 24,
+    "science": 24
+  },
+  "byTenant": {
+    "tn-00": 12,
+    "tn-01": 12,
+    "tn-02": 12,
+    "tn-03": 12
+  },
+  "containsDeletedRecords": false,
+  "containsRevokedSource": false,
+  "dataOrigin": "synthetic",
+  "datasetDigest": "sha256:80a6168105b29a82b340c6aed77394af629b40278e33b60fd67903c04292d5d2",
+  "datasetManifestDigest": "sha256:09e038f5e9e53e210dfc969e72b197624666049da609b9d53c7b2538262caa0b",
+  "datasetVersion": "1.0.0",
+  "eventCount": 2345,
+  "family": "aivo_kt_event_sequences",
+  "featureSchemaVersion": "kt-features/1",
+  "featureVocabularyDigest": "sha256:30a099d07854aff0910b3148ad157d6c6f61578d078ca527890bccfb4848ce96",
+  "learnerCount": 24,
+  "releaseId": "aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0",
+  "releaseManifestDigest": "sha256:87989d9fecd88d512c7b703822977799333fb6a6ebb844043c2e1eec9381dd0a",
+  "releasePurpose": "kt_policy_research",
+  "sequenceCount": 48,
+  "skillGraphVersion": "sha256:abababababababababababababababababababababababababababababababab",
+  "supportedEventCount": 605,
+  "tenantCount": 4
+}

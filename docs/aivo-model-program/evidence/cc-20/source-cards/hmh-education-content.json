@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "hmh-education-content",
+  "version": "terms-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — HMH (Houghton Mifflin Harcourt) K-12 curricula (Into Math, Into Reading, Go Math!, Science Dimensions, assessments): policy/terms page body is client-rendered — only the footer '© 2026 HMH Education Company. All rights reserved.' was retrieved as text; commercial publisher, no licence",
+  "authority": {
+    "name": "HMH Education Company",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "HMH Education Company (all rights reserved)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.hmhco.com/policy/terms",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:11Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.hmhco.com/policy/terms",
+    "contentSha256": "b2b6de29a244dd68389761ca2274306809f024c84d54b61cb5d73a842d088f02",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b2b6de29a244dd68389761ca2274306809f024c84d54b61cb5d73a842d088f02",
+      "sha256": "b2b6de29a244dd68389761ca2274306809f024c84d54b61cb5d73a842d088f02"
+    },
+    "contentLength": 436969,
+    "mediaType": "text/html; charset=utf-8",
+    "etag": "W/\"6aae9-4BwCNmT56F8YJJQJWW4zkyMNwYA\""
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "url": "https://www.hmhco.com/policy/terms",
+    "snapshot": {
+      "sha256": "b2b6de29a244dd68389761ca2274306809f024c84d54b61cb5d73a842d088f02",
+      "retrievedAtUtc": "2026-09-01T23:09:11Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/b2b6de29a244dd68389761ca2274306809f024c84d54b61cb5d73a842d088f02",
+        "sha256": "b2b6de29a244dd68389761ca2274306809f024c84d54b61cb5d73a842d088f02"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.hmhco.com/robots.txt",
+      "snapshotSha256": "06595e0c1f493191d98495e3ec436f686440ec39c09b1052e2aad6dc5fdb79c7",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; hmhco.com robots.txt retrieved"
+    },
+    "name": "Terms text not retrievable (JavaScript-rendered); footer 'All rights reserved'"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_restricted",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

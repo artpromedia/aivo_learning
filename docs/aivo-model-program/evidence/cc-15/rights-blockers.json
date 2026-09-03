@@ -1,0 +1,1082 @@
+{
+  "mission": "CC-15",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-02T00:41:55Z",
+  "rule": "Every entry is a blocker or a pending human decision; nothing here is an approval. TRAINING_CANDIDATE is a suggestion queued for two-person human review (CC-11 §4), never eligibility. Government publication, public availability, an open-licence notice on a landing page or 'aligned to' a standard never implies training permission.",
+  "contactChannelsPolicy": "Only channel TYPES are recorded (no e-mail addresses, names or phone numbers).",
+  "summary": {
+    "REJECTED": 26,
+    "HOLD_RIGHTS_UNCLEAR": 31,
+    "TRAINING_CANDIDATE": 1
+  },
+  "blockers": {
+    "au-acara-australian-curriculum-v8-4": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ROBOTS_OR_CONTENT_SIGNAL_FORBIDS_COLLECTION",
+      "detail": "ACARA Copyright and terms of use (v8.4 site): CC BY 4.0 with the same section-3 exclusions; termsEffectiveFrom = observed HTTP Last-Modified of the v8.4 terms page, not an authority-stated effective date",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 64066 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "ACARA online enquiry form — enquiry type 'copyright' (organisational channel)",
+      "reviewerFlags": [
+        "Review fix 2026-09-02: inline third-party class set to `unresolved` (markers unobserved on client-rendered pages); termsEffectiveFrom 2026-08-27 = observed HTTP Last-Modified of the v8-host terms page (acara-v8-copyright), replacing the inferred edition date 2018-10-26."
+      ]
+    },
+    "au-acara-australian-curriculum-v9-0": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "THIRD_PARTY_MARKERS_UNOBSERVED_CLIENT_RENDERED_CONTENT",
+      "detail": "ACARA Copyright and terms of use §2: CC BY 4.0 'unless indicated otherwise (including in section 3)'; page states 'Last updated: April 2021'; termsEffectiveFrom = observed HTTP Last-Modified of the terms page, not an authority-stated effective date",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 82485 bytes)",
+      "exactGrantNeeded": "A machine-readable list of third-party elements and Excluded Materials for Version 9.0 — or the MRAC RDF/JSON-LD files — obtained through an ACARA channel, plus retrieval of the rendered curriculum content so that contentSha256 identifies curriculum text (a new evidence revision); then a two-person TRAINING_CANDIDATE decision (CC-11 §4) with legal confirming that CC BY 4.0 covers generative-model training and confirming the termsEffectiveFrom basis with ACARA.",
+      "authorityContactChannelType": "ACARA online enquiry form — enquiry type 'copyright' (organisational channel)",
+      "reviewerFlags": [
+        "Review fix 2026-09-02: the retrieved bytes are client-rendered shells (NOT observable in the retrieved bytes: the server responses are client-rendered shells (home page 82,485 bytes; Mathematics Foundation page 52,480 bytes with 0 'AC9' content-description codes and ~2.8 KB of navigation/footer text after stripping markup)); the inline third-party class is `unresolved`, not `excluded` — nothing on these pages can be excluded by id yet.",
+        "termsEffectiveFrom 2026-09-01 = observed HTTP Last-Modified of the terms page (page text: 'Last updated: April 2021'); the earlier endorsement-date inference (2022-05-10) was withdrawn."
+      ]
+    },
+    "au-acara-machine-readable-australian-curriculum-v9-0": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "robots.unclear",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "RIGHTS_UNCLEAR",
+      "detail": "ACARA Copyright and terms of use §2: CC BY 4.0 'unless indicated otherwise (including in section 3)'; page states 'Last updated: April 2021'; termsEffectiveFrom = observed HTTP Last-Modified of the terms page, not an authority-stated effective date",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 56332 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "ACARA online enquiry form — enquiry type 'copyright' (organisational channel)",
+      "reviewerFlags": [
+        "Review fix 2026-09-02: inline third-party class set to `unresolved` (markers unobserved on client-rendered pages); termsEffectiveFrom replaced by the observed HTTP Last-Modified of the terms page."
+      ]
+    },
+    "au-acara-v9-0-downloads": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ROBOTS_OR_CONTENT_SIGNAL_FORBIDS_COLLECTION",
+      "detail": "ACARA Copyright and terms of use §2: CC BY 4.0 'unless indicated otherwise (including in section 3)'; page states 'Last updated: April 2021'; termsEffectiveFrom = observed HTTP Last-Modified of the terms page, not an authority-stated effective date",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 70258 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "ACARA online enquiry form — enquiry type 'copyright' (organisational channel)",
+      "reviewerFlags": [
+        "Review fix 2026-09-02: inline third-party class set to `unresolved` (markers unobserved on client-rendered pages); termsEffectiveFrom replaced by the observed HTTP Last-Modified of the terms page."
+      ]
+    },
+    "au-acara-v9-0-mathematics-foundation-year": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "THIRD_PARTY_MARKERS_UNOBSERVED_CLIENT_RENDERED_CONTENT",
+      "detail": "ACARA Copyright and terms of use §2: CC BY 4.0 'unless indicated otherwise (including in section 3)'; page states 'Last updated: April 2021'; termsEffectiveFrom = observed HTTP Last-Modified of the terms page, not an authority-stated effective date",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 52480 bytes) — client-rendered shell: 0 'AC9' codes, ~2.8 KB navigation/footer text; no curriculum content in the bytes",
+      "exactGrantNeeded": "A machine-readable list of third-party elements and Excluded Materials for Version 9.0 — or the MRAC RDF/JSON-LD files — obtained through an ACARA channel, plus retrieval of the rendered curriculum content so that contentSha256 identifies curriculum text (a new evidence revision); then a two-person TRAINING_CANDIDATE decision (CC-11 §4) with legal confirming that CC BY 4.0 covers generative-model training and confirming the termsEffectiveFrom basis with ACARA.",
+      "authorityContactChannelType": "ACARA online enquiry form — enquiry type 'copyright' (organisational channel)",
+      "reviewerFlags": [
+        "Review fix 2026-09-02: the retrieved bytes are client-rendered shells (NOT observable in the retrieved bytes: the server responses are client-rendered shells (home page 82,485 bytes; Mathematics Foundation page 52,480 bytes with 0 'AC9' content-description codes and ~2.8 KB of navigation/footer text after stripping markup)); the inline third-party class is `unresolved`, not `excluded` — nothing on these pages can be excluded by id yet.",
+        "termsEffectiveFrom 2026-09-01 = observed HTTP Last-Modified of the terms page (page text: 'Last updated: April 2021'); the earlier endorsement-date inference (2022-05-10) was withdrawn."
+      ]
+    },
+    "au-act-education-curriculum": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved: every URL on the host answered HTTP 403 'Just a moment...' (Cloudflare challenge) with the mission User-Agent and with curl's default User-Agent; not circumvented",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 5565 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "ACT Education Directorate / BSSS (organisational channel; sites blocked)"
+    },
+    "au-esa-mathematics-hub": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "RIGHTS_UNCLEAR",
+      "detail": "Mathematics Hub Terms of Use: 'Commonwealth Material may be used in accordance with the Creative Commons Attribution 4.0 (CC BY 4.0) licence'; exclusions: logos, trade marks, any Material owned by a third party; no effective date stated",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 38141 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Education Services Australia (Scootle / Mathematics Hub) — organisational channel"
+    },
+    "au-esa-scootle": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "Scootle terms not retrieved; esa.edu.au Terms of use: 'Unless otherwise indicated the material ... is owned by or licensed to Education Services Australia Limited (ESA) ... and may not be used without express permission'",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 5408 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Education Services Australia (Scootle / Mathematics Hub) — organisational channel"
+    },
+    "au-nsw-nesa-nsw-curriculum": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "NESA Copyright: material may not be 'reproduced ... transmitted to any other person or stored electronically in any form without the written permission of NESA except as permitted by the Copyright Act 1968'; 'use the material for information purposes only",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 1045748 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "NESA Copyright Officer (organisational channel)"
+    },
+    "au-nt-education-curriculum": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved: every URL on the host answered HTTP 403 'Just a moment...' (Cloudflare challenge) with the mission User-Agent and with curl's default User-Agent; not circumvented",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 5545 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "NT Department of Education (organisational channel; site blocked)"
+    },
+    "au-qld-qcaa-p-10-australian-curriculum": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved: every URL on the host answered HTTP 403 'Just a moment...' (Cloudflare challenge) with the mission User-Agent and with curl's default User-Agent; not circumvented",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 5443 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "QCAA (organisational channel; site blocked)"
+    },
+    "au-sa-education-curriculum-early-years-to-year-12": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved: every URL on the host answered HTTP 403 'Just a moment...' (Cloudflare challenge) with the mission User-Agent and with curl's default User-Agent; not circumvented",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 5800 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "SA Department for Education (site blocked) / SACE Board askSACE copyright application (organisational)"
+    },
+    "au-sa-sace-board-publications": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "SACE Board Copyright: 'Written permission is required if you wish to reproduce its material'; SA Government Copyright Policy: licence 'for private use or use within your organisation, for non-commercial purposes only. No licence to publish, communicate, m",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 189053 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "SA Department for Education (site blocked) / SACE Board askSACE copyright application (organisational)"
+    },
+    "au-tas-decyp-curriculum": {
+      "suggestedClassification": "TRAINING_CANDIDATE",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded"
+      ],
+      "blocker": "HUMAN_APPROVAL_PENDING",
+      "detail": "DECYP Copyright and Disclaimer: 'Copyright material available on this website is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence unless indicated otherwise (Excluded Material)'",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 125386 bytes)",
+      "exactGrantNeeded": "Two-person TRAINING_CANDIDATE decision by authorised rights reviewers (CC-11 §4) on the CC BY 4.0 evidence; legal to confirm CC BY 4.0 covers generative-model training of the curriculum text and to approve the item-level exclusion list (third-party elements, Excluded Materials) before any manifest entry; no external grant needed unless legal requires ACARA/DECYP confirmation.",
+      "authorityContactChannelType": "DECYP / TASC (organisational channels)",
+      "reviewerFlags": [
+        "Review fix 2026-09-02: termsEffectiveFrom 2026-07-13 is the observed JSON-LD dateModified of the Copyright and Disclaimer page, NOT an authority-stated effective date — confirm with DECYP before any decision; the earlier curriculum-page 'Published' date (2026-06-04) was an inference and was withdrawn.",
+        "Observed on the retrieved page: the only two images are Tasmanian Government logos (Excluded Material); no indicated Excluded Material, third-party credit or embedded video was observed — reviewers should confirm on a rendered view.",
+        "TRAINING_CANDIDATE remains a suggestion for two-person review (CC-11 §4), never approval."
+      ]
+    },
+    "au-tas-tasc-senior-secondary-courses": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "RIGHTS_UNCLEAR",
+      "detail": "TASC Copyright notice: 'Copyright material available on the TASC website is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence unless indicated otherwise (Excluded Material)' — no effective date stated on the page",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 47225 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "DECYP / TASC (organisational channels)"
+    },
+    "au-vic-vcaa-victorian-curriculum-f10-v1-0": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Victorian Curriculum F-10 (v1.0) Copyright statement: CC-BY-NC 3.0 Australia except logos, trademarks or other content as indicated; commercial use requires VCAA permission",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 21771 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "VCAA Copyright Manager (organisational channel; VCAA Copyright Permission Request Form)"
+    },
+    "au-vic-vcaa-victorian-curriculum-f10-v2-0": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Victorian Curriculum F-10 Copyright statement: 'Except for logos, trademarks, resources or other content as indicated, the Victorian Curriculum F–10 as published through this site is licensed under the Creative Commons Attribution-Non-Commercial licence (",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 196309 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "VCAA Copyright Manager (organisational channel; VCAA Copyright Permission Request Form)"
+    },
+    "au-wa-scsa-k-10-outline": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved: every URL on the host answered HTTP 403 'Just a moment...' (Cloudflare challenge) with the mission User-Agent and with curl's default User-Agent; not circumvented",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 5437 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "SCSA (organisational channel; site blocked)"
+    },
+    "ca-ab-education-guiding-framework-k12-curriculum-2024": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "Open Government Licence - Alberta (open.alberta.ca/licence) — worldwide, royalty-free, perpetual, non-exclusive, including commercial purposes; exemptions: personal information, records not accessible under law, third-party rights, names/crests/logos/offi",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 62008 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Government of Alberta Communications and Public Engagement general-inquiries form ('Copyright permission' topic) / Alberta Education Curriculum Division (organisational)"
+    },
+    "ca-ab-education-new-curriculum-learnalberta": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "No terms on curriculum.learnalberta.ca (SPA). Nearest published terms: Alberta.ca 'Disclaimer and copyright' — non-commercial copying without modification; commercial reproduction only with permission — applicability to this host unverified",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 9200 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Government of Alberta Communications and Public Engagement general-inquiries form ('Copyright permission' topic) / Alberta Education Curriculum Division (organisational)"
+    },
+    "ca-ab-education-open-government-publications-ogla": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "Open Government Licence - Alberta (open.alberta.ca/licence) — worldwide, royalty-free, perpetual, non-exclusive, including commercial purposes; exemptions: personal information, records not accessible under law, third-party rights, names/crests/logos/offi",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 107426 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Government of Alberta Communications and Public Engagement general-inquiries form ('Copyright permission' topic) / Alberta Education Curriculum Division (organisational)"
+    },
+    "ca-ab-education-programs-of-study-albertaca": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Alberta.ca Disclaimer and copyright: 'may be copied and distributed for non-commercial use ... the materials not be modified ... may not be copied and/or distributed for commercial purposes without' permission",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 44182 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Government of Alberta Communications and Public Engagement general-inquiries form ('Copyright permission' topic) / Alberta Education Curriculum Division (organisational)"
+    },
+    "ca-bc-moe-curriculum-en": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Copyright — Province of British Columbia (gov.bc.ca copyright page linked from the curriculum site footer): 'All rights reserved ... may not be reproduced or redistributed without the prior written permission of the Province'; OGL-BC applies ONLY to B.C. ",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 67711 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Province of BC Intellectual Property Program — Copyright Permission Request Form (organisational channel)"
+    },
+    "ca-bc-moe-curriculum-fr": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Copyright — Province of British Columbia (gov.bc.ca copyright page linked from the curriculum site footer): 'All rights reserved ... may not be reproduced or redistributed without the prior written permission of the Province'; OGL-BC applies ONLY to B.C. ",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 65642 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Province of BC Intellectual Property Program — Copyright Permission Request Form (organisational channel)"
+    },
+    "ca-bc-moe-curriculum-mathematics-k-core": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Copyright — Province of British Columbia (gov.bc.ca copyright page linked from the curriculum site footer): 'All rights reserved ... may not be reproduced or redistributed without the prior written permission of the Province'; OGL-BC applies ONLY to B.C. ",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 93521 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Province of BC Intellectual Property Program — Copyright Permission Request Form (organisational channel)"
+    },
+    "ca-bccampus-open-collection": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "ROBOTS_OR_CONTENT_SIGNAL_FORBIDS_COLLECTION",
+      "detail": "Item-level licences not retrieved; host forbids AI-training collection via robots Content-Signal",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 5412 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "BCcampus open-education team (organisational channel) — item authors for item-level rights"
+    },
+    "ca-ecampusontario-open-library": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_unclear",
+        "licence.share_alike",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "RIGHTS_UNCLEAR",
+      "detail": "eCampusOntario Licensing page: 'Except where otherwise noted, the content on this site is licensed under a Creative Commons Attribution Sharealike International 4.0'; Ontario Commons License / OCL-No Derivatives govern many library items",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 90665 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "eCampusOntario (organisational channel) — item authors/institutions for item-level rights"
+    },
+    "ca-mb-education-curriculum-en": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "OpenMB Information and Data Use Licence (Manitoba Crown copyright; copyright page linked from the curriculum footer states most publicly available Crown-copyright material is covered; commercial and non-commercial use; identifier NOT in the CC-11 enum)",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 23887 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "King's Printer for Manitoba — Communications and Engagement Division (OpenMB licence clarification / Permission Request Form)"
+    },
+    "ca-mb-education-curriculum-fr": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "OpenMB Information and Data Use Licence (Manitoba Crown copyright; copyright page linked from the curriculum footer states most publicly available Crown-copyright material is covered; commercial and non-commercial use; identifier NOT in the CC-11 enum)",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 29313 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "King's Printer for Manitoba — Communications and Engagement Division (OpenMB licence clarification / Permission Request Form)"
+    },
+    "ca-mb-education-framework-for-learning-overview-pdf": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "OpenMB Information and Data Use Licence (Manitoba Crown copyright; copyright page linked from the curriculum footer states most publicly available Crown-copyright material is covered; commercial and non-commercial use; identifier NOT in the CC-11 enum)",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 2036379 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "King's Printer for Manitoba — Communications and Engagement Division (OpenMB licence clarification / Permission Request Form)"
+    },
+    "ca-nb-eecd-curriculum-anglophone": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Footer notice on curriculum.nbed.ca: 'All content © Government of New Brunswick. All rights reserved.' — no licence grant; gnb.ca disclaimer contains no copyright permission",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 124551 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Government of New Brunswick / EECD (anglophone and francophone sectors) — organisational channel"
+    },
+    "ca-nb-eecd-curriculum-francophone": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Avis en pied de page: 'Tout le contenu © Le gouvernement du Nouveau-Brunswick. Tous droits réservés.' — aucune licence; la décharge gnb.ca ne contient aucune permission de reproduction",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 37686 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Government of New Brunswick / EECD (anglophone and francophone sectors) — organisational channel"
+    },
+    "ca-nl-education-k12-curriculum": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "Conflicting notices: education page footer 'all rights reserved' vs gov.nl.ca Disclaimer/Copyright 'government hereby grants permission for the information of this web site to be used by the public and non-government organizations' (no commercial/modifica",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 201469 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Government of Newfoundland and Labrador — Department of Education (organisational channel)"
+    },
+    "ca-ns-eecd-curriculum-english-programs": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Crown copyright — Government of Nova Scotia (linked from the curriculum site footer): non-commercial reproduction without modification; 'must not be reproduced for commercial purposes unless a license for the reproduction is obtained'",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 17837 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Executive Council Office, Government of Nova Scotia (commercial reproduction licence)"
+    },
+    "ca-ns-eecd-curriculum-fr": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Crown copyright — Government of Nova Scotia (linked from the curriculum site footer): non-commercial reproduction without modification; 'must not be reproduced for commercial purposes unless a license for the reproduction is obtained'",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 18314 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Executive Council Office, Government of Nova Scotia (commercial reproduction licence)"
+    },
+    "ca-ns-eecd-curriculum-french-first-language-csap": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Crown copyright — Government of Nova Scotia (linked from the curriculum site footer): non-commercial reproduction without modification; 'must not be reproduced for commercial purposes unless a license for the reproduction is obtained'",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 14311 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Executive Council Office, Government of Nova Scotia (commercial reproduction licence)"
+    },
+    "ca-ns-eecd-mathematics-pathways-2021-pdf": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Crown copyright — Government of Nova Scotia (linked from the curriculum site footer): non-commercial reproduction without modification; 'must not be reproduced for commercial purposes unless a license for the reproduction is obtained'",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 39942 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Executive Council Office, Government of Nova Scotia (commercial reproduction licence)"
+    },
+    "ca-nt-ece-curriculum-k12-fr": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Government of the Northwest Territories Terms of Use §2 (Last modified April 5, 2023): 'Material may not be used or reproduced for commercial purposes without the prior written consent ... If it is reproduced or redistributed for non-commercial purposes, ",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 35353 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "GNWT Department of Education, Culture and Employment — Communications Unit (prior written consent) / Education System Services Division"
+    },
+    "ca-nt-ece-jk12-school-curriculum-en": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Government of the Northwest Territories Terms of Use §2 (Last modified April 5, 2023): 'Material may not be used or reproduced for commercial purposes without the prior written consent ... If it is reproduced or redistributed for non-commercial purposes, ",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 32676 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "GNWT Department of Education, Culture and Employment — Communications Unit (prior written consent) / Education System Services Division"
+    },
+    "ca-nu-education-curriculum": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.disallows",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "ROBOTS_OR_CONTENT_SIGNAL_FORBIDS_COLLECTION",
+      "detail": "No terms retrieved (HTTP 403 challenge); robots.txt Content-Signal ai-train=no applies to the whole host",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 5439 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Government of Nunavut — Department of Education (organisational channel; site blocked; robots ai-train=no)"
+    },
+    "ca-on-moe-curriculum-resources-en": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.unclear",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "Crown copyright — King's Printer for Ontario: non-commercial reproduction only, no changes; commercial reproduction only under a King's Printer licence (ontario.ca default; DCP host terms not retrieved)",
+      "retrievalStatus": "UNRETRIEVED (HTTP 200 HEAD; body above the 5 MB per-page cap — 0 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "King's Printer for Ontario / Publications Ontario copyright licensing channel (Senior Copyright Advisor role) — organisational channel, not recorded here",
+      "reviewerFlags": [
+        "Review fix 2026-09-02: retrievalEvidence is NOT content evidence — httpStatus 200 is the header response only; contentLength 0 and contentSha256 e3b0c442… (sha256 of zero bytes) record that no body was retrieved; the HEAD probe (status, Content-Length, ETag) is recorded in licence.robotsOrApiTerms.note. CC-11: schema needs an explicit 'not retrieved / over cap' retrieval state."
+      ]
+    },
+    "ca-on-moe-curriculum-resources-fr": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.unclear",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "Droits d'auteur de la Couronne (Imprimeur du Roi pour l'Ontario): reproduction non commerciale sans modification; usage commercial seulement avec autorisation (ontario.ca; conditions propres au site DCP non récupérées)",
+      "retrievalStatus": "UNRETRIEVED (HTTP 200 HEAD; body above the 5 MB per-page cap — 0 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "King's Printer for Ontario / Publications Ontario copyright licensing channel (Senior Copyright Advisor role) — organisational channel, not recorded here",
+      "reviewerFlags": [
+        "Review fix 2026-09-02: retrievalEvidence is NOT content evidence — httpStatus 200 is the header response only; contentLength 0 and contentSha256 e3b0c442… (sha256 of zero bytes) record that no body was retrieved; the HEAD probe (status, Content-Length, ETag) is recorded in licence.robotsOrApiTerms.note. CC-11: schema needs an explicit 'not retrieved / over cap' retrieval state."
+      ]
+    },
+    "ca-openschoolbc-resources": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "gov.bc.ca Copyright: 'All rights reserved ... may not be reproduced or redistributed without the prior written permission of the Province of British Columbia'",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 12702 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Open School BC / Province of BC Copyright Permission Request Form"
+    },
+    "ca-pe-education-curriculum-en": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved (bot-verification interstitial returned for the curriculum page and for /en/information/copyright)",
+      "retrievalStatus": "UNRETRIEVED (HTTP 200 Radware bot-verification interstitial, not the page)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Government of Prince Edward Island — Department of Education and Early Years (organisational channel; site blocked)"
+    },
+    "ca-pe-education-curriculum-fr": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved (bot-verification interstitial)",
+      "retrievalStatus": "UNRETRIEVED (HTTP 200 Radware bot-verification interstitial, not the page)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Government of Prince Edward Island — Department of Education and Early Years (organisational channel; site blocked)"
+    },
+    "ca-qc-meq-pfeq-fr": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Droit d'auteur — Gouvernement du Québec: interdiction de reproduire, télécharger, stocker, traduire, adapter, publier sans autorisation préalable (page mise à jour 2025-02-10)",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 32932 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Québec.ca online copyright-authorisation request form (Ministère de la Culture et des Communications / Services Québec copyright role) — organisational channel"
+    },
+    "ca-qc-meq-pfeq-presentation-primaire-pdf": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "In-document notice (p.3): 'Les établissements d'enseignement sont autorisés à procéder pour leurs besoins à une reproduction totale ou partielle du présent document' — educational institutions only; AIVO is not one; Québec.ca copyright policy prohibits do",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 918549 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Québec.ca online copyright-authorisation request form (Ministère de la Culture et des Communications / Services Québec copyright role) — organisational channel"
+    },
+    "ca-qc-meq-qep-en": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "Copyright — Gouvernement du Québec: 'It is prohibited to reproduce, download, store, translate, adapt, publish or represent in public the copyrighted materials of the Gouvernement du Québec without prior authorization'",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 30139 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "Québec.ca online copyright-authorisation request form (Ministère de la Culture et des Communications / Services Québec copyright role) — organisational channel"
+    },
+    "ca-sk-moe-curriculum-en": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "LICENCE_IDENTIFIER_OUTSIDE_CC11_ENUM_OR_TERMS_INFERRED",
+      "detail": "No copyright notice on curriculum.gov.sk.ca. Nearest published terms: saskatchewan.ca Copyright — non-commercial reproduction; 'Reproduction of any materials for commercial purposes requires the advance written permission of the Government of Saskatchewan",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 103000 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Office of the King's Printer for Saskatchewan, Ministry of Justice (organisational channel)"
+    },
+    "ca-tvo-learn": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.no_derivatives",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "TVO Learn Terms of Use: personal, non-commercial use only; no modification; TVO LEARN Sites' IP 'may not be reproduced or distributed without the express authorization of TVO'",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 178444 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "TVO (Ontario Educational Communications Authority) licensing channel"
+    },
+    "ca-yt-education-school-curriculum": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved (HTTP 403 challenge on every yukon.ca URL)",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 5437 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "Government of Yukon — Department of Education (organisational channel; site blocked)"
+    },
+    "nz-moe-education-govt-nz": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.excluded"
+      ],
+      "blocker": "LICENCE_PROHIBITS_COMMERCIAL_USE_OR_REPRODUCTION",
+      "detail": "education.govt.nz Copyright: 'Material on this website is licensed for re-use under the Creative Commons Attribution -Non Commercial 4.0 New Zealand licence, unless otherwise indicated for specific items'; excludes logos, emblems, trademarks, design eleme",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 269319 bytes)",
+      "exactGrantNeeded": "A written commercial licence / grant (commercial-grant with agreementReference) from the rights owner covering: commercial generative-model training, adaptation, derived weights, evaluation, storage/retention, attribution, revocation, governing law, the exact editions and language editions listed on the card — recorded as a NEW evidence version; automation's REJECTED suggestion stands until then.",
+      "authorityContactChannelType": "New Zealand Ministry of Education copyright permissions channel (organisational)"
+    },
+    "nz-moe-kauwhata-reo-te-marautanga-o-aotearoa-collection": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "RIGHTS_UNCLEAR",
+      "detail": "Kauwhata Reo Copyright: 'Material on this website is licensed for re-use under the Creative Commons Attribution 3.0 New Zealand licence, unless otherwise indicated for specific items' — CC BY 3.0 NZ (not the 4.0 allowlist entry); no effective date stated",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 589894 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "New Zealand Ministry of Education copyright permissions channel (organisational)"
+    },
+    "nz-moe-kauwhata-reo": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "RIGHTS_UNCLEAR",
+      "detail": "Kauwhata Reo Copyright: 'Material on this website is licensed for re-use under the Creative Commons Attribution 3.0 New Zealand licence, unless otherwise indicated for specific items' — CC BY 3.0 NZ (not the 4.0 allowlist entry); no effective date stated",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 619326 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "New Zealand Ministry of Education copyright permissions channel (organisational)"
+    },
+    "nz-moe-new-zealand-curriculum-2007-nzc-online": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved (Tāhūrangi/TKI blocked; tki.org.nz Copyright-and-privacy also blocked)",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 204868 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "New Zealand Ministry of Education copyright permissions channel (organisational)"
+    },
+    "nz-moe-te-marautanga-o-aotearoa-tahurangi": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved (Tāhūrangi blocked; temarautanga host unreachable through the proxy)",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 204868 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "New Zealand Ministry of Education copyright permissions channel (organisational)"
+    },
+    "nz-moe-te-mataiaho-nzc-refresh-tahurangi": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "TERMS_UNRETRIEVED_HOST_BLOCKED",
+      "detail": "No terms retrieved (Tāhūrangi blocked)",
+      "retrievalStatus": "UNRETRIEVED (HTTP 403, 204868 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "New Zealand Ministry of Education copyright permissions channel (organisational)"
+    },
+    "nz-nzqa-ncea-materials": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.trademark_restricted",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "RIGHTS_UNCLEAR",
+      "detail": "NZQA Copyright: CC BY 4.0 for NZQA materials except restricted circumstances; commercial use requires application to NZQA; NCEA/Scholarship exam material commercial use attracts fees — contradiction between the CC BY grant and the commercial-permission re",
+      "retrievalStatus": "RETRIEVED (HTTP 200, 67663 bytes)",
+      "exactGrantNeeded": "Retrieve or obtain the authority's terms for the exact source (or a written statement that the published open licence covers generative-model training and identifies excluded third-party items), then a two-person TRAINING_CANDIDATE decision (CC-11 §4); where the identifier is an open licence outside the CC-11 enum (OGL-Alberta, OpenMB, CC BY 3.0 NZ), CC-11 must first add the identifier or legal must map it — never widen the card by hand.",
+      "authorityContactChannelType": "NZQA Communications team / commercial-use application (organisational)"
+    }
+  },
+  "reviewFixRound": {
+    "date": "2026-09-02",
+    "trigger": "independent review returned FIX_REQUIRED (P1: ACARA v9.0 TRAINING_CANDIDATE on client-rendered shell bytes with unobserved inline third-party markers; P2: Ontario zero-byte retrieval presented as 2xx evidence; P2: inferred termsEffectiveFrom on the TRAINING_CANDIDATE cards; P2: authority.kind for ACARA)",
+    "cardsChanged": [
+      "au-acara-australian-curriculum-v9-0",
+      "au-acara-v9-0-mathematics-foundation-year",
+      "au-acara-v9-0-downloads",
+      "au-acara-machine-readable-australian-curriculum-v9-0",
+      "au-acara-australian-curriculum-v8-4",
+      "au-tas-decyp-curriculum",
+      "ca-on-moe-curriculum-resources-en",
+      "ca-on-moe-curriculum-resources-fr"
+    ],
+    "classificationChanges": {
+      "au-acara-australian-curriculum-v9-0": "TRAINING_CANDIDATE -> HOLD_RIGHTS_UNCLEAR",
+      "au-acara-v9-0-mathematics-foundation-year": "TRAINING_CANDIDATE -> HOLD_RIGHTS_UNCLEAR"
+    },
+    "blockerLabelAdded": "THIRD_PARTY_MARKERS_UNOBSERVED_CLIENT_RENDERED_CONTENT"
+  }
+}

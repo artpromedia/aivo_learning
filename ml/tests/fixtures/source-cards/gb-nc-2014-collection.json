@@ -1,0 +1,74 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-dfe-nc-2014",
+  "version": "2014-09-01",
+  "level": "collection",
+  "title": "National curriculum in England (2014 programmes of study)",
+  "authority": {
+    "name": "Fixture Authority (synthetic)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "GB",
+    "ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/gb-nc-2014",
+    "etag": "\"fx-gb-nc-20\"",
+    "contentSha256": "7ad3bf3868d424e68992f0736d4e6d1f6b66926c6b5d7afb99d577ccf3018e54",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/gb-nc-2014",
+      "sha256": "ab715e3d86c8c777c287ea33ee681ac22e2c09a8772e1cf649ec8e4edb04b3e9"
+    }
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/ogl3",
+        "sha256": "5d43bdffe82a2134be623042b622b0b7cbc07e4ce12d5b42131412813941d717"
+      }
+    },
+    "termsEffectiveFrom": "2014-09-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

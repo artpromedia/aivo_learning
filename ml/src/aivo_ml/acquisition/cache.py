@@ -24,6 +24,7 @@ authoritative object-store copy.
 
 Stdlib-only.
 """
+
 from __future__ import annotations
 
 import fnmatch
@@ -39,7 +40,12 @@ SBOM_FILENAME = "sbom.json"
 
 #: File-role classification used for the contract's role digests.
 WEIGHT_FILE_PATTERNS: tuple[str, ...] = ("*.safetensors",)
-TOKENIZER_FILE_PATTERNS: tuple[str, ...] = ("tokenizer*", "vocab*", "merges.txt", "special_tokens_map.json")
+TOKENIZER_FILE_PATTERNS: tuple[str, ...] = (
+    "tokenizer*",
+    "vocab*",
+    "merges.txt",
+    "special_tokens_map.json",
+)
 PROCESSOR_FILE_PATTERNS: tuple[str, ...] = ("processor_config.json", "preprocessor_config.json")
 CONFIG_FILENAME = "config.json"
 MODEL_CARD_PATTERNS: tuple[str, ...] = ("README*",)
@@ -63,7 +69,12 @@ def sha256_file(path: Path, chunk_bytes: int = 1 << 20) -> str:
 
 def snapshot_dir(cache_root: Path, provider: str, org: str, name: str, revision: str) -> Path:
     """models/<provider>/<org>/<name>/<revision>/ — refuses path tricks."""
-    for label, part in (("provider", provider), ("org", org), ("name", name), ("revision", revision)):
+    for label, part in (
+        ("provider", provider),
+        ("org", org),
+        ("name", name),
+        ("revision", revision),
+    ):
         if not part or "/" in part or "\\" in part or part in (".", ".."):
             raise ValueError(f"unsafe path component for {label}: {part!r}")
     return Path(cache_root) / "models" / provider / org / name / revision
@@ -78,7 +89,9 @@ def _role_digest(entries: list[dict[str, Any]]) -> str | None:
     """sha256 over the ORDERED (by path) per-file digests of one role."""
     if not entries:
         return None
-    ordered = [{"path": e["path"], "sha256": e["sha256"]} for e in sorted(entries, key=lambda e: e["path"])]
+    ordered = [
+        {"path": e["path"], "sha256": e["sha256"]} for e in sorted(entries, key=lambda e: e["path"])
+    ]
     return "sha256:" + hashlib.sha256(canonicalize(ordered).encode("utf-8")).hexdigest()
 
 
@@ -147,28 +160,42 @@ def read_manifest(directory: Path) -> dict[str, Any]:
 _SIDECAR_FILENAMES = (MANIFEST_FILENAME, SBOM_FILENAME)
 
 
-def verify_cache(directory: Path, max_total_bytes: int | None = None) -> list[str]:
+def verify_cache(
+    directory: Path,
+    max_total_bytes: int | None = None,
+    expected_manifest_digest: str | None = None,
+) -> list[str]:
     """Recompute every digest from bytes; issue list (house convention).
 
     Empty list = every manifested file present, byte-identical to its
     recorded sha256 and size, no unmanifested strays, no symlinks or
-    special files anywhere, role digests consistent, and (when a quota is
-    given) total bytes within it. This is the OFFLINE trust path: a
-    verified cache needs no re-fetch.
+    special files anywhere (directories included), role digests
+    consistent, (when a quota is given) total bytes within it, and (when
+    a pin is given) the manifest's own digest equal to it — CC-10: a
+    re-written manifest that re-blesses different bytes is refused. This
+    is the OFFLINE trust path: a verified cache needs no re-fetch.
     """
     directory = Path(directory)
     issues: list[str] = []
     manifest_path = directory / MANIFEST_FILENAME
+    if manifest_path.is_symlink():
+        return [f"special-file-in-cache:{MANIFEST_FILENAME}"]
     if not manifest_path.is_file():
         return [f"missing-manifest:{MANIFEST_FILENAME}"]
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         return [f"unreadable-manifest:{exc}"]
+    if not isinstance(manifest, dict):
+        return ["unreadable-manifest:not an object"]
+    if expected_manifest_digest is not None:
+        actual_digest = manifest_digest(manifest)
+        if actual_digest != expected_manifest_digest:
+            issues.append(f"manifest-digest-mismatch:{actual_digest}!={expected_manifest_digest}")
 
     rows = manifest.get("files")
     if not isinstance(rows, list) or not rows:
-        return ["manifest-lists-no-files"]
+        return [*issues, "manifest-lists-no-files"]
 
     total = 0
     seen: set[str] = set()
@@ -195,10 +222,16 @@ def verify_cache(directory: Path, max_total_bytes: int | None = None) -> list[st
             issues.append(f"sha256-mismatch:{rel}")
 
     for path in sorted(directory.rglob("*")):
-        if path.is_file() and path.name not in _SIDECAR_FILENAMES:
-            rel = path.relative_to(directory).as_posix()
+        rel = path.relative_to(directory).as_posix()
+        if path.is_symlink():
+            # A symlinked directory would otherwise be walked as if it were
+            # part of the mirror; a symlinked file is caught above only when
+            # it is manifested. Either way: refused.
             if rel not in seen:
-                issues.append(f"unmanifested-file:{rel}")
+                issues.append(f"special-file-in-cache:{rel}")
+            continue
+        if path.is_file() and path.name not in _SIDECAR_FILENAMES and rel not in seen:
+            issues.append(f"unmanifested-file:{rel}")
 
     expected = build_manifest(
         files=rows,

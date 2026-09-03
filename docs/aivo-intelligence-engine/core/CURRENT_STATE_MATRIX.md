@@ -6,6 +6,18 @@
   learner-state, curriculum, learning/next-action, AI/model plane, data/events
   backbone, privacy/tenancy, explainer server-side, contract conventions).
 
+> **STALE SNAPSHOT (CC-37 certification, 2026-09-03, HEAD
+> `feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f`):** this matrix is pinned at base
+> `11b3d513` (2026-08-10) and its "outranks stale documentation" rule no longer holds for
+> the model plane. For model-plane facts,
+> `docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json` (CI-verified by
+> `scripts/ci/check-model-program-truth.mjs`) is authoritative. Statements proven false at
+> HEAD include: "Self-hosted inference exists ONLY as the apps/web per-student LoRA path"
+> (model-serving-svc is the live governed gateway; the per-student adapter SERVING path was
+> deleted at CC-06 — `apps/web/src/server/services/brain/personalization.ts`), and
+> "Journaled Drizzle chain (0000→0197)" (the chain now runs to 0258, every forward
+> migration with a reviewed down file). Non-model-plane rows were not re-audited by CC-37.
+
 This matrix records what is REAL in main — the current-repository rule: this
 document outranks historical branch names, old SHAs, prior gap claims, and
 stale documentation. The companion `GAP_LEDGER.md` records what is verified

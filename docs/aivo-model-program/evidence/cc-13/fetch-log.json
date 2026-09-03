@@ -1,0 +1,158 @@
+{
+ "generatedAtUtc": "2026-09-02T01:39:56Z",
+ "method": "curl -sSL --max-time 30 --max-filesize 5000000 -D <headers> -o <body> <url> (single-page fetches through the egress proxy; ≤ 3 parallel; Project Gutenberg bibrec pages sequential with a 3 s wait); sha256sum over the received bytes. Fix pass 2026-09-02: the 30 PG bibliographic records were re-fetched and each item's canonical UTF-8 text file was fetched ONCE (sequential, 3 s wait between every request, single worker) to establish content fingerprints; two translation-evidence pages fetched; three PDFs HEAD-checked",
+ "userAgents": [
+  "aivo-cc13-rights-discovery/1 (single-page terms fetch; contact: platform operator)",
+  "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 aivo-cc13-rights-discovery/1 (retries of challenge-blocked hosts only)"
+ ],
+ "evidenceStoreStatus": "BLOCKED_REAL_ENV — the rights-evidence object store (planned s3://aivo-rights-evidence/cc-13/{retrieval,licence}/<sha256>) is not provisioned; fetched bytes were NOT committed and exist only in the discovery session's scratchpad. Every card's evidenceObjectRef.uri uses the self-describing scheme blocked-real-env://aivo-rights-evidence/cc-13/{retrieval,licence}/<sha256> (same path as the planned store; same convention as cc-19/cc-20/cc-21) so a certifier can see from the card alone that no object was stored; evidenceObjectRef.sha256 is the measured digest of the retrieved bytes. Per-fetch records carry cardEvidenceObjectRef (what the card says) and plannedEvidenceObjectRef (the s3 location once provisioned)",
+ "evidenceUriConvention": {
+  "cards": "blocked-real-env://aivo-rights-evidence/cc-13/{retrieval|licence}/<sha256>",
+  "plannedStore": "s3://aivo-rights-evidence/cc-13/{retrieval|licence}/<sha256>",
+  "rule": "a blocked-real-env:// URI is never a stored-object claim; provisioning + upload + digest comparison re-issues the cards with s3:// URIs as a new evidence revision"
+ },
+ "fixPass2026-09-02": {
+  "reason": "independent review: PG item cards fingerprinted the volatile bibliographic page and pinned the release date, so no acquired text could bind to them",
+  "gutenbergTextFiles": {
+   "count": 30,
+   "totalBytes": 14993651,
+   "over1MB": [
+    "pg-ebook-1257",
+    "pg-ebook-1400",
+    "pg-ebook-2701",
+    "pg-ebook-514"
+   ],
+   "largest": {
+    "url": "https://www.gutenberg.org/cache/epub/1257/pg1257.txt",
+    "fetchKey": "pg-text-1257",
+    "sha256": "1682d060845717283d22462d1d884f79c2741ecdba3cfe5ceed700602ccf0e75",
+    "bytes": 1388843,
+    "lastModified": "Tue, 01 Sep 2026 13:04:38 GMT",
+    "etag": null,
+    "retrievedAtUtc": "2026-09-02T01:36:12Z",
+    "pgMarkersFound": true,
+    "titleMarkerFound": true,
+    "headerReleaseDate": "March 1, 1998",
+    "headerMostRecentlyUpdated": "July 15, 2026"
+   },
+   "profile": "30 single-file GETs of https://www.gutenberg.org/cache/epub/<id>/pg<id>.txt (the exact URL ml/scripts/acquire_licensed_corpus.py fetches), sequential, 3 s wait, identified User-Agent, one pass; bytes NOT committed",
+   "guidanceNote": "items over 1,000,000 B exceed the ~1 MB per-source validation-sample guidance; recorded honestly, not repeated"
+  },
+  "bibrecRefetch": "30 bibliographic records re-fetched (keys pg-bibrec-<id>-r2); the 2026-09-01 records (keys pg-ebook-<id>) are kept as superseded rights-record evidence",
+  "translationEvidence": "keys tr-* (2 pages) + HEAD-only PDFs in headOnlyAssets; no translation card issued — scope gap recorded"
+ },
+ "bytesCommitted": false,
+ "unretrievableAuthoritiesWithoutCards": {
+  "AR": {
+   "authorityId": "us-ar-dese",
+   "name": "Arkansas Department of Education",
+   "reason": "dese.ade.arkansas.gov — TLS verification failed through the egress proxy (curl 60: unable to get local issuer certificate) on two attempts; no bytes"
+  },
+  "KS": {
+   "authorityId": "us-ks-ksde",
+   "name": "Kansas State Department of Education",
+   "reason": "ksde.gov — TLS verification failed through the egress proxy (curl 60) on two attempts; no bytes"
+  },
+  "NY": {
+   "authorityId": "us-ny-nysed",
+   "name": "New York State Education Department",
+   "reason": "nysed.gov — TLS verification failed through the egress proxy (curl 60) on four attempts (home, two standards URLs, terms); engageny.org certificate expired; no bytes"
+  }
+ },
+ "headOnlyAssets": {
+  "https://corestandards.org/wp-content/uploads/2023/09/ELA_Standards1.pdf": {
+   "httpStatus": 200,
+   "contentLength": 1663111,
+   "lastModified": "Thu, 21 Sep 2023 17:13:24 GMT",
+   "etag": "\"196087-605e19c16db58\"",
+   "note": "HEAD only; bytes not retrieved"
+  },
+  "https://corestandards.org/wp-content/uploads/2023/09/Math_Standards1.pdf": {
+   "httpStatus": 200,
+   "contentLength": 1242082,
+   "lastModified": "Thu, 21 Sep 2023 17:13:25 GMT",
+   "etag": "\"12f3e2-605e19c264c7b\"",
+   "note": "HEAD only; bytes not retrieved"
+  },
+  "https://corestandards.org/wp-content/uploads/2023/09/ADA-Compliant-Math-Standards.pdf": {
+   "httpStatus": 200,
+   "contentLength": 666113,
+   "lastModified": "Thu, 21 Sep 2023 17:13:23 GMT",
+   "etag": "\"a2a01-605e19c09bbf5\"",
+   "note": "HEAD only; bytes not retrieved"
+  },
+  "https://doe.louisiana.gov/docs/default-source/teacher-toolbox-resources/k-12-louisiana-student-standards-for-ela-(spanish-translation).pdf": {
+   "key": "tr-la-ela-spanish-pdf",
+   "httpStatus": 200,
+   "checkedAtUtc": "2026-09-02T01:32:19Z",
+   "note": "HEAD only; bytes not retrieved",
+   "mediaType": "application/pdf",
+   "contentLength": 737136,
+   "lastModified": "Sat, 20 Jul 2024 15:03:10 GMT",
+   "role": "translation-evidence (official Spanish translation of the Louisiana ELA standards, linked from the fetched LDOE page)"
+  },
+  "https://doe.louisiana.gov/docs/default-source/teacher-toolbox-resources/k-12-louisiana-student-standards-for-math-(spanish-translation).pdf": {
+   "key": "tr-la-math-spanish-pdf",
+   "httpStatus": 200,
+   "checkedAtUtc": "2026-09-02T01:32:19Z",
+   "note": "HEAD only; bytes not retrieved",
+   "mediaType": "application/pdf",
+   "contentLength": 929293,
+   "lastModified": "Sat, 20 Jul 2024 15:03:10 GMT",
+   "role": "translation-evidence (official Spanish translation of the Louisiana Math standards)"
+  },
+  "https://www.cde.ca.gov/sp/el/er/documents/eldspan.pdf": {
+   "key": "tr-ca-eld-spanish-pdf",
+   "httpStatus": 404,
+   "checkedAtUtc": "2026-09-02T01:32:19Z",
+   "note": "HEAD only; bytes not retrieved",
+   "mediaType": "text/html",
+   "contentLength": 35702,
+   "role": "translation-evidence attempt (CDE 'Desarrollo de inglés (Spanish)' link from the fetched standards page — HEAD 404)"
+  }
+ },
+ "fieldNote": "per-fetch records omit fields that are null/empty/false (evidence_object_ref is null and bytesCommitted is false for every record — see evidenceStoreStatus)",
+ "shards": {
+  "ccss-ngss": {
+   "file": "fetch-log/ccss-ngss.json",
+   "count": 26
+  },
+  "federal": {
+   "file": "fetch-log/federal.json",
+   "count": 62
+  },
+  "gutenberg": {
+   "file": "fetch-log/gutenberg.json",
+   "count": 107
+  },
+  "illustrative-mathematics": {
+   "file": "fetch-log/illustrative-mathematics.json",
+   "count": 15
+  },
+  "licence-texts": {
+   "file": "fetch-log/licence-texts.json",
+   "count": 10
+  },
+  "national-frameworks": {
+   "file": "fetch-log/national-frameworks.json",
+   "count": 33
+  },
+  "open-publishers": {
+   "file": "fetch-log/open-publishers.json",
+   "count": 42
+  },
+  "states": {
+   "file": "fetch-log/states.json",
+   "count": 144
+  },
+  "translations": {
+   "file": "fetch-log/translations.json",
+   "count": 2
+  }
+ },
+ "totals": {
+  "attempts": 441,
+  "retrieved2xx": 313,
+  "unretrieved": 128
+ }
+}

@@ -1,0 +1,94 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/acquire_base_model.py",
+    "acquire",
+    "--candidate",
+    "<scratch>/cand-tiny-4.json",
+    "--revision",
+    "cccccccccccccccccccccccccccccccccccccccc",
+    "--cache-root",
+    "<scratch>/cache-acquire-registered-clean-completed",
+    "--provider",
+    "localdir",
+    "--local-root",
+    "<scratch>/repos",
+    "--registry-dir",
+    "<scratch>/registry-clean",
+    "--approvals-dir",
+    "<scratch>/approvals"
+  ],
+  "exitCode": 0,
+  "note": "control: the same registered, unrejected record acquires (synthetic repo, synthetic key) \u2014 the fail-closed path is not a dead path",
+  "payloadBytesWritten": true,
+  "refusalReceiptsWritten": 1,
+  "result": {
+    "outcome": "completed",
+    "snapshot": {
+      "approvalState": "metadata_unverified",
+      "candidateId": "tiny",
+      "capturedAt": "2026-09-02T11:56:49Z",
+      "capturedBy": "ml/src/aivo_ml/acquisition/service.py",
+      "capturedByCommit": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+      "configDigest": "sha256:16a9ada018b9dbe11470d17f7f0a49ab88b162acd4f8e4814c025072db9649bf",
+      "containerDigest": "not-recorded:bare-host-run",
+      "fileManifest": [
+        {
+          "byteSize": 31,
+          "path": "LICENSE",
+          "sha256": "bd4a6318257b449c877c5d2dd81fd9bf3b82b50ee7f94eef734e1bd306150acd"
+        },
+        {
+          "byteSize": 47,
+          "path": "README.md",
+          "sha256": "8bb57320fc6965fa2b80656275b21ccd96be158e3a19cf59eaa5286261cb8412"
+        },
+        {
+          "byteSize": 41,
+          "path": "config.json",
+          "sha256": "988a053b772c8a2504db2f5db560f3883cdf22bf604b0f0ff88dd150e6888f3f"
+        },
+        {
+          "byteSize": 88,
+          "path": "model.safetensors",
+          "sha256": "644d5bee6775ff7de02421c6a323fe1caf3c011cd55123f27446267bac8e61a6"
+        },
+        {
+          "byteSize": 18,
+          "path": "tokenizer.json",
+          "sha256": "4e3043229142b64d998563bc543ce034e0a2251af5d404995e3afcb8ce8850df"
+        },
+        {
+          "byteSize": 41,
+          "path": "tokenizer_config.json",
+          "sha256": "99052383e9c7a431e0884073e8f7852afc077403dad8b951eba66fac2bdf209d"
+        }
+      ],
+      "fileManifestDigest": "sha256:13b35413726e843d2bb050b73e31006d0631846d23116a8c098d58fedcc61c2b",
+      "immutableRevision": "cccccccccccccccccccccccccccccccccccccccc",
+      "licenseDeclaration": null,
+      "licenseTextDigest": "sha256:4caa43984e2ef0f6e4dfbf5e280d5544868010365c39c1084333c9cd2d3cd196",
+      "modelCardDigest": "sha256:7b3008dcfd2b3c4cba991dba400bd57fd7ed8c1d8a2ab6734ca7521170444214",
+      "modelRef": "hf:Acme/Tiny",
+      "noticeDigest": null,
+      "policyDigest": "sha256:e6f1ce393ac73c289a08c67d4168342d47855736bbd94705c4d06396d5f13ed1",
+      "processorDigest": null,
+      "provider": "huggingface",
+      "sbomDigest": "sha256:63a7cc1ed86c01046e3490bf059b66b673c68cadb62254688c365e6cbca1c422",
+      "signature": {
+        "alg": "hmac-sha256",
+        "keyVersion": 1,
+        "payloadSha256": "sha256:34069637f858602591803cb56d0e328f39488962f7c63672118c2885e33e0bc3",
+        "signature": "6fefb12fbe78ea8bbdb9e473396c289a5d91eecffb4bf907cee1ea84e691cbb8",
+        "signedAt": "2026-09-02T11:56:49Z",
+        "signer": "ml/src/aivo_ml/acquisition/service.py"
+      },
+      "snapshotId": "snap-9f11648f58f4078c",
+      "tokenizerDigest": "sha256:c7d1093b8f50039a65a5e5f6dfeab900f9b8db0a7693af9272782bb7fde7fa28",
+      "upstreamCommit": "cccccccccccccccccccccccccccccccccccccccc",
+      "weightsDigest": "sha256:490ec17f02cb37082bbdd3a788407a2f383640c10f65acc24232de598491a589"
+    }
+  },
+  "signingKey": "SYNTHETIC test key in the evidence shell (not the program key); the ladder rungs it signs are fixtures",
+  "stderr": ""
+}

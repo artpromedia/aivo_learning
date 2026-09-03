@@ -3,9 +3,16 @@
 - **Starting commit (Prompt 03 branch base):** `40a4a45b2e4608006a5083b8aedecae150ab0a2d`
 - **Code:** `infra/runpod/` (typed config, official-SDK client + local fake,
   fail-closed lifecycle, cache synchronizer), `infra/k8s/model-serving/`
-- **Status:** implemented and proven against local fakes (45 tests). **No
-  RunPod resource has been created** — no API key, no object-store
-  credentials, no GPU in this environment (`BLOCKED_REAL_ENV`).
+- **Status:** implemented and proven against local fakes (45 + 87 tests
+  after CC-02/CC-03). **No RunPod resource has been created** — no API key,
+  no object-store credentials, no GPU in this environment
+  (`BLOCKED_REAL_ENV`).
+- **CC-02 / CC-03 (2026-09-01):** four separate workload principals,
+  immutable content-addressed object keys, execute-mode digest refusals,
+  idempotent `verify` / `sync`, the training image and its supply-chain
+  lane, and the executable Pod qualification — see
+  [`RUNPOD_IDENTITIES_AND_STORAGE.md`](./RUNPOD_IDENTITIES_AND_STORAGE.md)
+  and [`RUNPOD_POD_QUALIFICATION.md`](./RUNPOD_POD_QUALIFICATION.md).
 
 ## 1. Product decision (enforced in types, not prose)
 
@@ -52,14 +59,25 @@ python3 infra/runpod/scripts/deploy.py plan \
   --config infra/runpod/deployments/aivo-ali-inference-a.json
 
 # Create (idempotent by idempotencyKey; cost ceiling + replica cap enforced first)
+unset HISTFILE; set +o history          # secrets and Pod ids never enter shell history
 export AIVO_RUNPOD_API_KEY=…            # never committed, never logged
+export AIVO_PRIVATE_EVIDENCE_DIR=<outside-the-repo>   # signed lifecycle receipts land in $AIVO_PRIVATE_EVIDENCE_DIR/runpod-receipts;
+                                                       # a receipts dir inside the repository, or a real operation without one, is refused (exit 4)
 python3 infra/runpod/scripts/deploy.py create   --config …/aivo-ali-inference-a.json
-python3 infra/runpod/scripts/deploy.py inspect  --config …/aivo-ali-inference-a.json --pod-id <id>
-python3 infra/runpod/scripts/deploy.py drain    --config …/aivo-ali-inference-a.json --pod-id <id>
-python3 infra/runpod/scripts/deploy.py terminate --config …/aivo-ali-inference-a.json --pod-id <id>
+python3 infra/runpod/scripts/deploy.py inspect  --config …/aivo-ali-inference-a.json --pod-id "$AIVO_POD_ID"
+python3 infra/runpod/scripts/deploy.py drain    --config …/aivo-ali-inference-a.json --pod-id "$AIVO_POD_ID"
+python3 infra/runpod/scripts/deploy.py terminate --config …/aivo-ali-inference-a.json --pod-id "$AIVO_POD_ID"
+# Output and receipts carry the ALLOWLIST projection of the Pod record (name, statuses, cloud type,
+# data center, GPU, hourly cost, image digest) — never the Pod id, public IP, SSH/public ports or endpoints.
 
 # Rehearse the whole lifecycle with the in-memory control plane
 python3 infra/runpod/scripts/deploy.py create --config … --fake
+
+# CC-03: verify (pure) and idempotent sync
+python3 infra/runpod/scripts/deploy.py verify --all --allow-unpinned \
+  --expected-digests docs/aivo-model-program/evidence/cc-03/rendered-config-digests.json
+python3 infra/runpod/scripts/deploy.py sync --config …/aivo-ali-training-a100.json            # diff only
+python3 infra/runpod/scripts/deploy.py sync --config …/aivo-ali-training-a100.json --execute  # refused unless pinned + credentialed; no-op when in sync
 
 # Model cache: sync (the ONE writer) and verify (every hash from bytes)
 python3 infra/runpod/scripts/sync_model_cache.py sync \
@@ -72,16 +90,27 @@ python3 infra/runpod/scripts/sync_model_cache.py verify \
 Exit codes: `0` ok · `1` refused/failed · `2` `BLOCKED_REAL_ENV` (with the
 exact operator command in the output).
 
-## 5. Secrets (names only — never values)
+`create` and `sync --execute` are **execute mode**: a null, placeholder
+(all-zero), `latest` or tag-only image/model digest, a snapshot outside the
+approved object-key layout, or an image outside the approved registry is
+refused before any control-plane call.
 
-`AIVO_RUNPOD_API_KEY` · `AIVO_MODEL_OBJECT_STORE_ACCESS_KEY` ·
-`AIVO_MODEL_OBJECT_STORE_SECRET_KEY` · `AIVO_RUNTIME_PROXY_TOKEN` ·
-`AIVO_SERVICE_ASSERTION_KEY_V1` · `AIVO_CACHE_SALT_SECRET` ·
-`AIVO_TRAINING_RECEIPT_KEY_V1`.
+## 5. Secrets (names only — never values) and principals (CC-03)
 
-A config carrying a secret VALUE is refused (`secret-value-in-env`), every
-returned control-plane record is scrubbed of key-shaped material, and no
-receipt or evidence file may contain a credential.
+| Principal | Secret names |
+|---|---|
+| `aivo-deploy-control` (operator/CI only, never a Pod) | `AIVO_RUNPOD_API_KEY` |
+| `aivo-model-training-rw` (training Pod) | `AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY` · `AIVO_TRAINING_OBJECT_STORE_SECRET_KEY` · `HF_TOKEN` |
+| `aivo-receipt-signing` (training Pod + operator host) | `AIVO_TRAINING_RECEIPT_KEY_V<N>` |
+| `aivo-model-inference-ro` (cache synchronizer + replicas) | `AIVO_MODEL_OBJECT_STORE_ACCESS_KEY` · `AIVO_MODEL_OBJECT_STORE_SECRET_KEY` · `AIVO_RUNTIME_PROXY_TOKEN` · `AIVO_SERVICE_ASSERTION_KEY_V<N>` · `AIVO_CACHE_SALT_SECRET` · `AIVO_SERVING_RECEIPT_KEY_V<N>` |
+
+A deployment names ONE principal and may reference only its secrets
+(training may add the receipt-signing key); training and serving can never
+share a principal, an object-store credential or a signing key. A config
+carrying a secret VALUE is refused (`secret-value-in-env`,
+`plaintext-secret-in-template`), every returned control-plane record is
+scrubbed of key-shaped material, and no receipt or evidence file may
+contain a credential.
 
 ## 6. Storage
 
@@ -98,6 +127,17 @@ readiness, and the restore path is outside RunPod.
 
 No Pod created, no image built, no GPU measured. To unblock:
 `gh secret set AIVO_RUNPOD_API_KEY`, `gh secret set
-AIVO_MODEL_OBJECT_STORE_ACCESS_KEY` / `_SECRET_KEY`, `gh variable set
-AIVO_GPU_RUNNER_AVAILABLE --body true`, then run the plan/create commands
-above and the qualification workflow.
+AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY` / `_SECRET_KEY` (training),
+`gh secret set AIVO_MODEL_OBJECT_STORE_ACCESS_KEY` / `_SECRET_KEY`
+(serving read), `gh secret set AIVO_REGISTRY_TOKEN` + `gh variable set
+AIVO_TRAINING_BASE_IMAGE_DIGEST --body sha256:<reviewed>` (image supply
+chain), `gh variable set AIVO_GPU_RUNNER_AVAILABLE --body true`, then run
+the plan/verify/sync commands above, the qualification workflows, and
+`infra/runpod/scripts/run_pod_qualification.sh` on the Pod
+(`RUNPOD_POD_QUALIFICATION.md` §3).
+
+## 8. Rotation / revocation, backup, disaster recovery, termination
+
+See `RUNPOD_IDENTITIES_AND_STORAGE.md` §5 (rotation and revocation with the
+running-job window), §6 (backup), §7 (disaster recovery) and §8 (Pod
+termination runbook: final artifact sync → drain → terminate → revoke).

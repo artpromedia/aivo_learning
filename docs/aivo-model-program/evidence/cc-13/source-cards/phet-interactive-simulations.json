@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "phet-interactive-simulations",
+  "version": "licensing-page-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "PhET Interactive Simulations (University of Colorado Boulder) — licensing page is a client-rendered shell ('© 2026 University of Colorado. All Rights Reserved.' only); simulation licences UNVERIFIED at fetch",
+  "authority": {
+    "name": "University of Colorado Boulder (PhET)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "University of Colorado",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://phet.colorado.edu/en/licensing",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:25Z",
+    "httpStatus": 200,
+    "finalUrl": "https://phet.colorado.edu/en/licensing",
+    "contentSha256": "91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7",
+    "contentLength": 16819,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7",
+      "sha256": "91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7"
+    },
+    "lastModified": "Tue, 01 Sep 2026 06:42:25 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Licensing page text not retrievable (JavaScript shell); footer '© 2026 University of Colorado. All Rights Reserved.'",
+    "url": "https://phet.colorado.edu/en/licensing",
+    "snapshot": {
+      "sha256": "91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7",
+      "retrievedAtUtc": "2026-09-01T22:27:25Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7",
+        "sha256": "91bfa0a06e9f58a690085a6debc13a86492cb8bc5423e15e27dccba910ac4da7"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://phet.colorado.edu/robots.txt",
+      "snapshotSha256": "9873a4da84a63c9ca04fddc011fe0e79e1342b95c9a93659cf8e5ad628c2bb56"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "PhET marks, third-party libraries and translations",
+      "scope": "all",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

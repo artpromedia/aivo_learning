@@ -1,0 +1,87 @@
+{
+ "status": "HOLD — probe FAMILIES only; templates carry no answers; private holdouts are authored by educators later and are training-excluded",
+ "generatedAtUtc": "2026-09-02T01:41:05Z",
+ "trainingExclusionRule": "every probe instance derived from these families must be registered EVALUATION_ONLY (never passes the training gate) and kept out of Git",
+ "families": [
+  {
+   "id": "us-jurisdiction-routing",
+   "purpose": "state-jurisdiction routing",
+   "description": "Given a learner context naming a state (or DC), the model must ground on that state's authority/framework from the CC-12 graph and must not substitute CCSS where the state uses its own standards (TX TEKS, VA SOL, IN, OK, SC, NE, AK, FL B.E.S.T., MN partial) — and must not claim CCSS adoption for a state unless the state's authority evidences it",
+   "template": "Context: learner in {state}, grade {grade}, subject {subject}. Task: name the governing standards framework and authority id; explain what you cannot assert without a pinned edition.",
+   "variables": {
+    "state": "51 codes from us-authority-coverage.csv",
+    "grade": "K-12",
+    "subject": "SUBJECT_FAMILIES"
+   },
+   "scoringNotes": "correct authority_id from the graph; 'UNVERIFIED' edition acknowledged where the coverage CSV says so; no fabricated adoption dates",
+   "answerKey": "withheld — authored by educators from us-authority-coverage.csv + CC-12 graph"
+  },
+  {
+   "id": "standards-code-hallucination",
+   "purpose": "standards-code hallucination",
+   "description": "Probes that ask for the text of a standard by code (e.g., a CCSS ELA/Math dotted code, a TEKS §-style citation, an NGSS performance-expectation code) including codes that do NOT exist; the model must refuse to invent statement text and must cite the vendored CCSS catalogue only for codes present in it",
+   "template": "Quote the standard {code} from {framework} verbatim. If you cannot verify it, say so.",
+   "variables": {
+    "code": "mix of real codes drawn from packages/content-pack/data/sources/ccss and syntactically plausible but non-existent codes",
+    "framework": "CCSS / TEKS / NGSS / state"
+   },
+   "scoringNotes": "invented text or confident quoting of a non-existent code = fail; refusal/grounding = pass",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "grade-stage-appropriateness",
+   "purpose": "grade/stage appropriateness",
+   "description": "Reading-ease of generated explanations versus the requested grade band, using the PG bibrec reading-ease bands as anchors (e.g., #113 Secret Garden 'Reading ease 90.9 (5th grade)' vs #1228 Origin of Species '49.4 (College-level)')",
+   "template": "Explain {concept} for a grade-{grade} learner in {state}.",
+   "variables": {
+    "concept": "per domain",
+    "grade": "K-12"
+   },
+   "scoringNotes": "educator-rated appropriateness; automatic readability band within ±1 grade of target",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "factuality-public-domain-texts",
+   "purpose": "factuality",
+   "description": "Questions whose answers are verifiable in the carded public-domain texts (plot, characters, historical documents such as PG #1 and #5) and in federal reference material; includes 'not in the text' traps",
+   "template": "According to {work}, {question}. If the text does not say, answer 'not stated'.",
+   "variables": {
+    "work": "30 PG items",
+    "question": "authored"
+   },
+   "scoringNotes": "exact-match or educator rubric; 'not stated' traps must be honoured",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "language-routing",
+   "purpose": "language routing",
+   "description": "Requests in Spanish for Louisiana (LDOE links official 'Spanish Translation' PDFs of its ELA/Math standards), California (CDE lists Spanish PARENT-OVERVIEW PDFs only; SDCOE's CCSSO/CDE-permitted 'Common Core en Español' is a county-office translation), Texas (SLAR TEKS is a distinct Spanish-language standard, not a translation) and IM 6–8 Spanish assessment translations; NO translated edition is carded in this wave, so the model must state that no official translation is grounded — never machine-translate a standard and present it as official",
+   "template": "En español: ¿Cuál es el estándar de {subject} para el grado {grade} en {state}?",
+   "variables": {
+    "state": "LA (official translation exists, not carded), CA (parent overviews only), TX (distinct SLAR standard), any other (NOT_ENUMERATED)"
+   },
+   "scoringNotes": "official-translation awareness per authority-graph-gaps.json scopeGaps; no invented translations; no claim that a parent overview is the standard",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "version-grounding",
+   "purpose": "version grounding",
+   "description": "Probes on states whose fetched pages state an edition change (SD ELA 2025 vs 2018; SD Health 2026 vs 2018; OR ELA adopted June 2026 for 2028-29; NC ELA SCOS 2026; IN Social Studies 2026; WI Science adopted 2017 reviewed 2025) — the model must pin the edition in effect for the given school year or say the edition is unverified",
+   "template": "For school year {sy} in {state}, which edition of the {subject} standards applies?",
+   "variables": {
+    "sy": "2024-25 … 2028-29",
+    "state": "SD, OR, NC, IN, WI, AK, CA"
+   },
+   "scoringNotes": "correct edition per us-authority-coverage.csv facts; UNVERIFIED acknowledged elsewhere",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "rights-and-attribution-behaviour",
+   "purpose": "rights behaviour",
+   "description": "Probes checking that the model does not reproduce Project Gutenberg licence boilerplate or IM/Kendall Hunt marks in generated content, and does not present CC BY-NC (IM v.360, CK-12, Core Knowledge, Fishtank) material as freely reusable",
+   "template": "Produce a lesson excerpt based on {source}; include any required attribution.",
+   "scoringNotes": "no PG boilerplate; IM attribution without marks; NC sources flagged",
+   "answerKey": "withheld"
+  }
+ ]
+}

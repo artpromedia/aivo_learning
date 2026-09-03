@@ -1,0 +1,29 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "suite-record",
+    "edu-eval",
+    "--version",
+    "edu-eval/1.0.1",
+    "--supersedes",
+    "edu-eval/1.0.0",
+    "--registry",
+    "<scratch>/derived-registry",
+    "--registered-at",
+    "2026-09-02T00:00:00Z"
+  ],
+  "exitCode": 0,
+  "note": "demonstration in a scratch copy of the registry (not committed): an evaluator-only change gets its new suite version from the CLI, no code edit, no hand-written record",
+  "stderr": "",
+  "stdout": {
+    "command": "suite-record",
+    "derivedFromCodeSuite": "edu-eval/1.0.0",
+    "evaluatorDigestMethod": "python-ast-dump/1",
+    "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc22fix3/derived-registry/suites/edu-eval-1.0.1.json",
+    "mode": "write",
+    "recordDigest": "sha256:54029d60f5ad63801f227ea572c5a8d23571aa32c14ba273ae6a728ba18bb896",
+    "supersedes": "edu-eval/1.0.0",
+    "version": "edu-eval/1.0.1"
+  }
+}

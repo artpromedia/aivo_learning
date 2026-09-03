@@ -1,0 +1,479 @@
+{
+  "acquiredBy": "ml/src/aivo_ml/acquisition/corpus_downloader.py",
+  "acquiringCommit": "8a2ee98538cc2505257d4ba515e8d2fe60e5a8c9",
+  "budgetsConsumed": {
+    "bytes": 1640,
+    "documents": 2,
+    "requests": 4,
+    "spendUnits": 0.0
+  },
+  "budgetsPlanned": {
+    "maxTotalBytes": 268435456,
+    "maxTotalDocuments": 1000,
+    "maxTotalRequests": 2000
+  },
+  "cancelled": false,
+  "checkpointSha256": "005afceb220de14a2508fefc67c5a688d2a825f3f98912e6d60d008a5706e86a",
+  "containerDigest": "not-recorded:bare-host-run",
+  "downloaderVersion": "1.0.0",
+  "entries": [
+    {
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "budgetsConsumed": {
+        "bytes": 1640,
+        "documents": 1,
+        "requests": 2,
+        "spendUnits": 0.0
+      },
+      "connector": {
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "counts": {
+        "excluded": 0,
+        "landed": 1,
+        "planned": 1
+      },
+      "divergence": [
+        "differs-from-approved-snapshot:raw-224878d67081aed8f9fe03bd3e71f5a6"
+      ],
+      "entryId": "e-good",
+      "exclusions": [],
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "network": {
+        "allowedContentTypes": [
+          "text/plain",
+          "text/html",
+          "application/json",
+          "application/gzip",
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "allowedHosts": [
+          "fixture.test:8443"
+        ],
+        "allowedMethods": [
+          "GET"
+        ],
+        "allowedPathPrefixes": [
+          "/"
+        ],
+        "allowedSchemes": [
+          "https"
+        ],
+        "auth": null,
+        "connectTimeoutSeconds": 5.0,
+        "fixtureOverrides": {
+          "allowInsecureHttp": true,
+          "allowedAddressCount": 1,
+          "resolverStub": true
+        },
+        "maxObjectBytes": 8388608,
+        "maxRedirects": 3,
+        "readTimeoutSeconds": 10.0,
+        "totalTimeoutSeconds": 60.0,
+        "urlPolicyVersion": "1.1.0",
+        "userAgent": "AIVO-corpus-acquisition/2.0 (rights-gated; plan-bound)"
+      },
+      "notes": [],
+      "objects": [
+        {
+          "archiveInspection": {
+            "bounds": {
+              "archiveGuardVersion": "1.1.0",
+              "maxDecompressedBytes": 1073741824,
+              "maxMembers": 100000,
+              "maxNestingDepth": 1,
+              "maxRatio": 100.0
+            },
+            "guardVersion": "1.1.0"
+          },
+          "attempts": 1,
+          "byteSize": 1640,
+          "checksumVerification": {
+            "method": "none",
+            "status": "not-declared"
+          },
+          "connectorVersion": "1.0.0",
+          "declaredContentLength": 1640,
+          "declaredLanguage": null,
+          "etag": "\"fx-a\"",
+          "finalUrl": "https://fixture.test:8443/asset",
+          "headers": {
+            "content-length": "1640",
+            "content-type": "text/plain",
+            "date": "Wed, 02 Sep 2026 05:57:27 GMT",
+            "etag": "\"fx-a\""
+          },
+          "httpStatus": 200,
+          "isCardAsset": true,
+          "items": 1,
+          "kindHint": null,
+          "lastModified": null,
+          "mediaType": "text/plain",
+          "objectKey": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "objectRef": "asset",
+          "parserHints": {},
+          "parserVersion": null,
+          "path": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "queryDigest": null,
+          "redirectHosts": [],
+          "requestedUrl": "https://fixture.test:8443/asset",
+          "resumed": false,
+          "retrievedAtUtc": "2026-09-02T05:57:27Z",
+          "retryHistory": [],
+          "sha256": "3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+          "signatureVerification": {
+            "status": "not-declared"
+          },
+          "structurallyImportant": false,
+          "tlsPeerCertSha256": null
+        }
+      ],
+      "outcome": "landed_review_required",
+      "purpose": "model_training",
+      "reviewState": "awaiting_review",
+      "robots": {
+        "fixture.test:8443": {
+          "sha256": null,
+          "status": "allow-all-absent"
+        }
+      },
+      "robotsSnapshotSha256": null,
+      "snapshotId": "raw-a4f5314581c2f6461977249a9a9ecf05",
+      "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01",
+      "supersedesSnapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6",
+      "termsLiveCheck": {
+        "checked": false
+      },
+      "termsSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4"
+    },
+    {
+      "blockers": [
+        "classification-not-admitted-for-purpose:model_training:REFERENCE_OR_RAG_ONLY",
+        "training-gate:self:classification-never-passes-training-gate:REFERENCE_OR_RAG_ONLY",
+        "training-gate:self:licence.model_training_prohibited",
+        "training-gate:self:licence.noncommercial",
+        "training-gate:effective:model-training-prohibited",
+        "training-gate:effective:commercial-use-prohibited"
+      ],
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "budgetsConsumed": {
+        "bytes": 0,
+        "documents": 0,
+        "requests": 0,
+        "spendUnits": 0.0
+      },
+      "connector": {
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "counts": {
+        "excluded": 1,
+        "landed": 0,
+        "planned": 0
+      },
+      "divergence": [],
+      "entryId": "e-reference-only-for-training",
+      "exclusions": [
+        {
+          "atUtc": "2026-09-02T05:57:27Z",
+          "detail": "classification-not-admitted-for-purpose:model_training:REFERENCE_OR_RAG_ONLY; training-gate:self:classification-never-passes-training-gate:REFERENCE_OR_RAG_ONLY; training-gate:self:licence.model_training_prohibited; training-gate:self:licence.noncommercial; training-gate:effective:model-training-prohibited; training-gate:effective:commercial-use-prohibited",
+          "entryId": "e-reference-only-for-training",
+          "kind": "refused",
+          "objectRef": null,
+          "reason": "source-card-gate:classification-not-admitted-for-purpose:model_training:REFERENCE_OR_RAG_ONLY",
+          "runId": "acqrun-ab8899db45ebfecf",
+          "sourceCardId": "oak-pre-2022-lesson-y4-fractions",
+          "sourceCardVersion": "2021-03-15"
+        }
+      ],
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "notes": [],
+      "objects": [],
+      "outcome": "refused",
+      "purpose": "model_training",
+      "reviewState": null,
+      "robotsSnapshotSha256": null,
+      "snapshotId": null,
+      "sourceCardDigest": "sha256:0804bdc4d8edf2d1fc179fa548e59eb497a7a6b74f21aeafa98324136b41dd34",
+      "sourceCardId": "oak-pre-2022-lesson-y4-fractions",
+      "sourceCardVersion": "2021-03-15",
+      "supersedesSnapshotId": null,
+      "termsSnapshotSha256": "a6b7dd04ce3fdd8246640a917046713d0a671158eb415342ce76f454eb47f363"
+    },
+    {
+      "blockers": [
+        "raw-zone:self:classification-forbids-download:HOLD_RIGHTS_UNCLEAR",
+        "classification-not-admitted-for-purpose:reference_retrieval:HOLD_RIGHTS_UNCLEAR"
+      ],
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "budgetsConsumed": {
+        "bytes": 0,
+        "documents": 0,
+        "requests": 0,
+        "spendUnits": 0.0
+      },
+      "connector": {
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "counts": {
+        "excluded": 1,
+        "landed": 0,
+        "planned": 0
+      },
+      "divergence": [],
+      "entryId": "e-hold",
+      "exclusions": [
+        {
+          "atUtc": "2026-09-02T05:57:27Z",
+          "detail": "raw-zone:self:classification-forbids-download:HOLD_RIGHTS_UNCLEAR; classification-not-admitted-for-purpose:reference_retrieval:HOLD_RIGHTS_UNCLEAR",
+          "entryId": "e-hold",
+          "kind": "refused",
+          "objectRef": null,
+          "reason": "source-card-gate:raw-zone:self:classification-forbids-download:HOLD_RIGHTS_UNCLEAR",
+          "runId": "acqrun-ab8899db45ebfecf",
+          "sourceCardId": "ccss-standards-2010",
+          "sourceCardVersion": "2010-06-02"
+        }
+      ],
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "notes": [],
+      "objects": [],
+      "outcome": "refused",
+      "purpose": "reference_retrieval",
+      "reviewState": null,
+      "robotsSnapshotSha256": null,
+      "snapshotId": null,
+      "sourceCardDigest": "sha256:fceb4d9e0c3a4e05c5f42b7d40159a73d86267d2517dc70f82e9e846df5e02b3",
+      "sourceCardId": "ccss-standards-2010",
+      "sourceCardVersion": "2010-06-02",
+      "supersedesSnapshotId": null,
+      "termsSnapshotSha256": "05086e829bc85fcab7548503202985e7b48631eb158dea3eff6614283051dbe5"
+    },
+    {
+      "blockers": [
+        "source-card-missing-or-ambiguous:gb-dfe-nc-2014@2020-01-01"
+      ],
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "budgetsConsumed": {
+        "bytes": 0,
+        "documents": 0,
+        "requests": 0,
+        "spendUnits": 0.0
+      },
+      "connector": {
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "counts": {
+        "excluded": 1,
+        "landed": 0,
+        "planned": 0
+      },
+      "divergence": [],
+      "entryId": "e-unapproved-version",
+      "exclusions": [
+        {
+          "atUtc": "2026-09-02T05:57:27Z",
+          "detail": "source-card-missing-or-ambiguous:gb-dfe-nc-2014@2020-01-01",
+          "entryId": "e-unapproved-version",
+          "kind": "refused",
+          "objectRef": null,
+          "reason": "source-card-gate:source-card-missing-or-ambiguous:gb-dfe-nc-2014@2020-01-01",
+          "runId": "acqrun-ab8899db45ebfecf",
+          "sourceCardId": "gb-dfe-nc-2014",
+          "sourceCardVersion": "2020-01-01"
+        }
+      ],
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "notes": [],
+      "objects": [],
+      "outcome": "refused",
+      "purpose": "model_training",
+      "reviewState": null,
+      "robotsSnapshotSha256": null,
+      "snapshotId": null,
+      "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2020-01-01",
+      "supersedesSnapshotId": null,
+      "termsSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4"
+    },
+    {
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 16,
+        "maxDocuments": 100,
+        "maxObjectBytes": 16,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "budgetsConsumed": {
+        "bytes": 0,
+        "documents": 1,
+        "requests": 2,
+        "spendUnits": 0.0
+      },
+      "connector": {
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "counts": {
+        "excluded": 1,
+        "landed": 0,
+        "planned": 1
+      },
+      "divergence": [],
+      "entryId": "e-budget",
+      "exclusions": [
+        {
+          "atUtc": "2026-09-02T05:57:27Z",
+          "detail": "cap=16,declared=1640,host=fixture.test:8443",
+          "entryId": "e-budget",
+          "kind": "failed",
+          "objectRef": "b",
+          "reason": "fetch:body_too_large",
+          "runId": "acqrun-ab8899db45ebfecf",
+          "sourceCardId": "gb-dfe-nc-2014",
+          "sourceCardVersion": "2014-09-01"
+        }
+      ],
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "network": {
+        "allowedContentTypes": [
+          "text/plain",
+          "text/html",
+          "application/json",
+          "application/gzip",
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "allowedHosts": [
+          "fixture.test:8443"
+        ],
+        "allowedMethods": [
+          "GET"
+        ],
+        "allowedPathPrefixes": [
+          "/"
+        ],
+        "allowedSchemes": [
+          "https"
+        ],
+        "auth": null,
+        "connectTimeoutSeconds": 5.0,
+        "fixtureOverrides": {
+          "allowInsecureHttp": true,
+          "allowedAddressCount": 1,
+          "resolverStub": true
+        },
+        "maxObjectBytes": 16,
+        "maxRedirects": 3,
+        "readTimeoutSeconds": 10.0,
+        "totalTimeoutSeconds": 60.0,
+        "urlPolicyVersion": "1.1.0",
+        "userAgent": "AIVO-corpus-acquisition/2.0 (rights-gated; plan-bound)"
+      },
+      "notes": [],
+      "objects": [],
+      "outcome": "failed",
+      "purpose": "reference_retrieval",
+      "reviewState": null,
+      "robots": {
+        "fixture.test:8443": {
+          "sha256": null,
+          "status": "allow-all-absent"
+        }
+      },
+      "robotsSnapshotSha256": null,
+      "snapshotId": null,
+      "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01",
+      "supersedesSnapshotId": null,
+      "termsLiveCheck": {
+        "checked": false
+      },
+      "termsSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4"
+    }
+  ],
+  "exclusionCount": 4,
+  "exclusionLedgerSha256": "3080bb17140309ce10a7881cde9878653bba3431d9d286ee99c35912da508147",
+  "finishedAt": "2026-09-02T05:57:27Z",
+  "fixtureMode": true,
+  "issues": [],
+  "landingZone": {
+    "authoritative": false,
+    "encryptionAtRest": "none",
+    "kind": "local",
+    "landingZoneVersion": "1.0.0",
+    "objectLock": false,
+    "versioned": false,
+    "writeOnce": true
+  },
+  "notes": [],
+  "outcome": "partial",
+  "planDigest": "sha256:930181bbb4f038e42641d3d6c2040eb6e4c20694845fd7777b9c51b0aab46110",
+  "planId": "acq-plan-sample-refusals",
+  "receiptKind": "corpus-acquisition",
+  "receiptVersion": "1.0.0",
+  "resumed": false,
+  "runId": "acqrun-ab8899db45ebfecf",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:f8f3defc7748e8f98ac8293f20b2bd3d27d5fc5d50ced4e726b23f3f6e0a8d66",
+    "signature": "d5bf56eb57c35e6041a0e0c2ba7a5d85a203867686e9f5f342804d59bb769399",
+    "signedAt": "2026-09-02T05:57:27Z",
+    "signer": "ml/src/aivo_ml/acquisition/corpus_downloader.py"
+  },
+  "startedAt": "2026-09-02T05:57:27Z",
+  "unsignedAllowed": false
+}

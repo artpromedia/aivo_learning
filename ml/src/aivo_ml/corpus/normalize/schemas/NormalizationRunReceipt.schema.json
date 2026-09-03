@@ -1,0 +1,439 @@
+{
+  "$id": "aivo:normalize:NormalizationRunReceipt:1.2.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "contractVersion": "1.2.0",
+  "definitions": {
+    "Detector": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "LanguageDetection": {
+      "additionalProperties": false,
+      "properties": {
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "type": "number"
+        },
+        "declared": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "detected": {
+          "type": "string"
+        },
+        "method": {
+          "type": "string"
+        },
+        "mismatch": {
+          "type": "boolean"
+        },
+        "script": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "declared",
+        "detected",
+        "script",
+        "method",
+        "confidence",
+        "mismatch"
+      ],
+      "type": "object"
+    },
+    "ObjectSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "authorityId": {
+          "type": "string"
+        },
+        "authorityVersion": {
+          "type": "string"
+        },
+        "classification": {
+          "enum": [
+            "TRAINING_CANDIDATE",
+            "REFERENCE_OR_RAG_ONLY",
+            "KT_POLICY_RESEARCH_CANDIDATE",
+            "EVALUATION_ONLY",
+            "HOLD_RIGHTS_UNCLEAR",
+            "REJECTED",
+            null
+          ],
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "documentAfterSha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "documentBeforeSha256": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "excludedSourceIds": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "exclusions": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "issues": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "language": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LanguageDetection"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "normalized",
+            "refused"
+          ],
+          "type": "string"
+        },
+        "parser": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/ParserIdentity"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rawObjectKey": {
+          "type": "string"
+        },
+        "rawObjectSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "registryState": {
+          "type": "string"
+        },
+        "removedSpans": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sourceCardId": {
+          "type": "string"
+        },
+        "sourceCardVersion": {
+          "type": "string"
+        },
+        "trainingEligible": {
+          "type": "boolean"
+        },
+        "units": {
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "rawObjectKey",
+        "rawObjectSha256",
+        "mediaType",
+        "sourceCardId",
+        "sourceCardVersion",
+        "authorityId",
+        "authorityVersion",
+        "classification",
+        "registryState",
+        "trainingEligible",
+        "parser",
+        "outcome",
+        "issues",
+        "units",
+        "exclusions",
+        "removedSpans",
+        "excludedSourceIds",
+        "documentBeforeSha256",
+        "documentAfterSha256",
+        "language"
+      ],
+      "type": "object"
+    },
+    "OutputFile": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "records": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "path",
+        "sha256",
+        "records"
+      ],
+      "type": "object"
+    },
+    "ParserIdentity": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "RunCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "exactDuplicates": {
+          "type": "integer"
+        },
+        "exclusions": {
+          "type": "integer"
+        },
+        "nearDuplicates": {
+          "type": "integer"
+        },
+        "objects": {
+          "type": "integer"
+        },
+        "objectsRefused": {
+          "type": "integer"
+        },
+        "ocrHooks": {
+          "type": "integer"
+        },
+        "quarantine": {
+          "type": "integer"
+        },
+        "referenceGraphEdges": {
+          "type": "integer"
+        },
+        "referenceGraphNodes": {
+          "type": "integer"
+        },
+        "referenceText": {
+          "type": "integer"
+        },
+        "removedSpans": {
+          "type": "integer"
+        },
+        "reviewQueue": {
+          "type": "integer"
+        },
+        "training": {
+          "type": "integer"
+        },
+        "units": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "objects",
+        "objectsRefused",
+        "units",
+        "training",
+        "referenceText",
+        "referenceGraphNodes",
+        "referenceGraphEdges",
+        "quarantine",
+        "exclusions",
+        "removedSpans",
+        "reviewQueue",
+        "ocrHooks",
+        "exactDuplicates",
+        "nearDuplicates"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "AIVO normalized-record schema NormalizationRunReceipt (CC-25), generated from aivo_ml.corpus.normalize.schemas; do not edit by hand.",
+  "properties": {
+    "acquisitionPlanDigest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "acquisitionReceiptDigest": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "configDigest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "counts": {
+      "$ref": "#/definitions/RunCounts"
+    },
+    "dedupReportDigest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "derivedVersionId": {
+      "pattern": "^dv-[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "detectorVersions": {
+      "items": {
+        "$ref": "#/definitions/Detector"
+      },
+      "type": "array"
+    },
+    "finishedAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "type": "string"
+    },
+    "issues": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "normalizedBy": {
+      "type": "string"
+    },
+    "objects": {
+      "items": {
+        "$ref": "#/definitions/ObjectSummary"
+      },
+      "type": "array"
+    },
+    "outcome": {
+      "enum": [
+        "completed",
+        "refused"
+      ],
+      "type": "string"
+    },
+    "outputs": {
+      "items": {
+        "$ref": "#/definitions/OutputFile"
+      },
+      "type": "array"
+    },
+    "parserVersions": {
+      "items": {
+        "$ref": "#/definitions/ParserIdentity"
+      },
+      "type": "array"
+    },
+    "pipelineVersion": {
+      "type": "string"
+    },
+    "receiptVersion": {
+      "type": "string"
+    },
+    "schemaVersion": {
+      "type": "string"
+    },
+    "signature": {
+      "anyOf": [
+        {
+          "additionalProperties": {},
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "snapshotId": {
+      "type": "string"
+    },
+    "snapshotManifestDigest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "sourceCardLedgerDigest": {
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "startedAt": {
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$",
+      "type": "string"
+    },
+    "unsignedAllowed": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "receiptVersion",
+    "pipelineVersion",
+    "schemaVersion",
+    "derivedVersionId",
+    "snapshotId",
+    "snapshotManifestDigest",
+    "acquisitionPlanDigest",
+    "acquisitionReceiptDigest",
+    "sourceCardLedgerDigest",
+    "configDigest",
+    "parserVersions",
+    "detectorVersions",
+    "startedAt",
+    "finishedAt",
+    "outcome",
+    "issues",
+    "counts",
+    "outputs",
+    "objects",
+    "dedupReportDigest",
+    "normalizedBy",
+    "unsignedAllowed",
+    "signature"
+  ],
+  "type": "object"
+}

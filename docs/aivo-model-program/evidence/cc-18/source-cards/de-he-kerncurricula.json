@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-he-kerncurricula",
+  "version": "kerncurricula-current",
+  "level": "collection",
+  "title": "Hessen — Kerncurricula und Lehrpläne (kultus.hessen.de/unterricht/kerncurricula): Primarstufe, Sek I (Hauptschule/Realschule/Gymnasium), gymnasiale Oberstufe",
+  "authority": {
+    "name": "Hessisches Ministerium für Kultus, Bildung und Chancen (kultus.hessen.de)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Hessen — Hessisches Kultusministerium",
+  "jurisdictionPath": [
+    "DE",
+    "DE-HE"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://kultus.hessen.de/unterricht/kerncurricula",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:55Z",
+    "httpStatus": 200,
+    "finalUrl": "https://kultus.hessen.de/unterricht/kerncurricula",
+    "contentSha256": "d8147cfac0a107d1f5d37864250d5eba3aad9adadc6add58c573f73b33e9ae23",
+    "contentLength": 464804,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-he-home",
+      "sha256": "d8147cfac0a107d1f5d37864250d5eba3aad9adadc6add58c573f73b33e9ae23"
+    },
+    "etag": "\"1788290594-gzip\"",
+    "lastModified": "Tue, 01 Sep 2026 19:23:14 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "kultus.hessen.de Impressum – Urheberrecht: content protected; changes not permitted; reproduction/republication only with prior consent; downloadable documents may be reproduced and distributed in physical form",
+    "url": "https://kultus.hessen.de/impressum",
+    "snapshot": {
+      "sha256": "04c551d5db591115e2cb7da5a4bd9a291d6b7a4d1c3290a1eba0bfef7d4ae2cd",
+      "retrievedAtUtc": "2026-09-01T22:33:04Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-he-impressum",
+        "sha256": "04c551d5db591115e2cb7da5a4bd9a291d6b7a4d1c3290a1eba0bfef7d4ae2cd"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://kultus.hessen.de/robots.txt",
+      "note": "Drupal default disallows (core/, admin/, user/ …); content paths allowed.",
+      "snapshotSha256": "d9a458f9bd6fd81a09c9d9dca746405e2beac6af59406c4ed906a870811f4900"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.no_derivatives",
+      "licence.redistribution_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

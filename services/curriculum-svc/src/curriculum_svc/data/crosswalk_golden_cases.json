@@ -1,0 +1,5590 @@
+{
+ "schemaVersion": 1,
+ "algorithmVersion": "lexical-structural/1.0.0",
+ "graphVersionBefore": "cag-crosswalkgold00",
+ "graphVersionAfter": "cag-crosswalkgold01",
+ "curriculumVersion": "cv-0123456789abcdef",
+ "generator": "svc:candidate-generator",
+ "reviewers": [
+  "reviewer-a",
+  "reviewer-b"
+ ],
+ "reviewerRole": "curriculum_expert",
+ "steps": [
+  {
+   "step": "generate_candidates",
+   "source": "xx-moe:2014",
+   "target": "zz-moe:2016",
+   "candidates": [
+    "cw-4f38bd7296f0ef440fbfb8a07da9125e",
+    "cw-f57f58183a512661eec50db20abe2b80",
+    "cw-0026fbbb2034ca1f319d3b67b83ee746",
+    "cw-f88047dd0e58045438bcdc7132273119",
+    "cw-33519eb1dd6b13dcae2d219e48de48ae",
+    "cw-d90ed8d08739287a863fc6fd2c3f64ca",
+    "cw-99c783b8ab69c264d752e35cc1c60ba4",
+    "cw-978cac55a209d016215c1967bc060c24",
+    "cw-e51a4645acedc159b4e78d79ce1c3101",
+    "cw-6e79427058ca9ec6e83067cfe87a145f",
+    "cw-59cfadc2346179c2be87296b18c67c90"
+   ],
+   "embeddingHook": {
+    "enabled": false,
+    "approvedModels": [],
+    "modelVersion": null,
+    "reason": "no embedding model is approved for crosswalk candidate generation (HOLD); candidates are produced by the deterministic lexical/structural rules only"
+   },
+   "skippedNoSignal": 0,
+   "skippedBelowThreshold": 5
+  },
+  {
+   "step": "generate_candidates",
+   "source": "xx-moe:2014",
+   "target": "yy-men:2020",
+   "candidates": [
+    "cw-61a5923671a046ea0ff8c3e63eeb8a8e",
+    "cw-fb1bd63a5572d730a1807677c0873b09",
+    "cw-d949fccdff3ec22b0a7a72ea99eb97df"
+   ],
+   "embeddingHook": {
+    "enabled": false,
+    "approvedModels": [],
+    "modelVersion": null,
+    "reason": "no embedding model is approved for crosswalk candidate generation (HOLD); candidates are produced by the deterministic lexical/structural rules only"
+   },
+   "skippedNoSignal": 0,
+   "skippedBelowThreshold": 1
+  },
+  {
+   "step": "review",
+   "of": "cw-4f38bd7296f0ef440fbfb8a07da9125e",
+   "by": "reviewer-a",
+   "verdict": "approve",
+   "relation": "equivalent",
+   "result": "cw-0ad947df6b6bcf8c5fd0a88bce798655",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified"
+  },
+  {
+   "step": "review",
+   "of": "cw-0ad947df6b6bcf8c5fd0a88bce798655",
+   "by": "reviewer-b",
+   "verdict": "approve",
+   "relation": "broader",
+   "result": "cw-c978e2db3f1b3d275a96cfc065183cb2",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_disputed"
+  },
+  {
+   "step": "review",
+   "of": "cw-c978e2db3f1b3d275a96cfc065183cb2",
+   "by": "reviewer-a",
+   "verdict": "approve",
+   "relation": "broader",
+   "result": "cw-63d15629ef196e2f486f58e6ae56ac1e",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified"
+  },
+  {
+   "step": "review",
+   "of": "cw-99c783b8ab69c264d752e35cc1c60ba4",
+   "by": "reviewer-a",
+   "verdict": "approve",
+   "relation": "narrower",
+   "result": "cw-fa9b0a43c84d60d30bc0f02d57253aef",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified"
+  },
+  {
+   "step": "review",
+   "of": "cw-978cac55a209d016215c1967bc060c24",
+   "by": "reviewer-b",
+   "verdict": "abstain",
+   "relation": null,
+   "result": "cw-c2edd3de881d5b11dc6b9d5ccc992ba2",
+   "status": "candidate",
+   "confidenceBand": "candidate_strong"
+  },
+  {
+   "step": "review",
+   "of": "cw-c2edd3de881d5b11dc6b9d5ccc992ba2",
+   "by": "reviewer-a",
+   "verdict": "approve",
+   "relation": "broader",
+   "result": "cw-90d77585cba8ca3cb059c0f4a7898764",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified"
+  },
+  {
+   "step": "review",
+   "of": "cw-6e79427058ca9ec6e83067cfe87a145f",
+   "by": "reviewer-a",
+   "verdict": "reject",
+   "relation": null,
+   "result": "cw-98485477d4b34e6c7748ded01d2a9d66",
+   "status": "reviewed_rejected",
+   "confidenceBand": "reviewed_rejected"
+  },
+  {
+   "step": "review",
+   "of": "cw-61a5923671a046ea0ff8c3e63eeb8a8e",
+   "by": "reviewer-a",
+   "verdict": "approve",
+   "relation": "equivalent",
+   "result": "cw-c0722d8175c54333f1eb97c85698ecce",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified"
+  },
+  {
+   "step": "mark_stale",
+   "graph": "cag-crosswalkgold01",
+   "written": [
+    "cw-6fff8da65ba32726fd7f0d355f266415",
+    "cw-2371c79a24e4de01d5f508b22ca2b623",
+    "cw-4e6d45a3a5a7dc546e91cde70b6dee0d",
+    "cw-80fb363feb71e9b1f30cd0bc66e7818d",
+    "cw-abd48d36fa9680c51bba6b3530a728b3",
+    "cw-1d6cf4d830429c74c07e25e5e2c68296",
+    "cw-4d3162b5e90600ac0750dd16d36e6c8f",
+    "cw-e379bae990238edde96a897afa3e7377",
+    "cw-e4ade840f8893da0917c3e9bf6cfffde",
+    "cw-5a9709246c5a5a9d2d43e36fcecb66f4",
+    "cw-839c67dd902df445a56e74033d011563",
+    "cw-c906d7deeb2592d5d74d15a398eb6a4a",
+    "cw-6d3cd3f5d0234de2bf4ec22ffbcada94"
+   ]
+  }
+ ],
+ "refusals": [
+  {
+   "case": "dispute_self_concurrence",
+   "error": "curriculum experts disagree on this lineage; a disagreement is resolved only by a DIFFERENT expert concurring — reviewer-b already asserted approve/broader and cannot concur with their own verdict (2 distinct reviewers are required)"
+  },
+  {
+   "case": "translation_unverified",
+   "error": "source and target languages differ or are unknown; approving a learner-facing relation requires translationVerified with a rationale"
+  },
+  {
+   "case": "differences_unassessed",
+   "error": "approving a learner-facing relation requires an explicit statement for: sequence, depth, terminology, jurisdictionSpecific (use 'none' to assert none)"
+  },
+  {
+   "case": "reviewer_role_not_authorized",
+   "error": "role 'admin' may not review crosswalks; required: ['curriculum_expert']"
+  },
+  {
+   "case": "reviewer_is_generator",
+   "error": "the reviewer must be a distinct human identity from the candidate generator"
+  },
+  {
+   "case": "stale_record_reviewed_in_place",
+   "error": "cw-6fff8da65ba32726fd7f0d355f266415 is stale_needs_review (edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01); regenerate candidates under the current editions instead of reviewing it"
+  }
+ ],
+ "records": [
+  {
+   "crosswalkId": "cw-4f38bd7296f0ef440fbfb8a07da9125e",
+   "recordDigest": "sha256:4f38bd7296f0ef440fbfb8a07da9125e543a8e49bf2c0866f94f649da74193dc",
+   "schemaVersion": 1,
+   "lineageId": "cwl-05819725244b4974",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.count-100",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to and across 100, forwards and backwards, from any given number.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and counting",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_strong",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8364,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.3636,
+     "strand": 1.0,
+     "structural": 0.6364
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.364 x weight 0.200",
+     "structural=0.636 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.count-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:62ca83c885a556c91000cc8ded8c77699c8cabfc60b8f71d83cf220ccd3b4d9b"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-0ad947df6b6bcf8c5fd0a88bce798655",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-f57f58183a512661eec50db20abe2b80",
+   "recordDigest": "sha256:f57f58183a512661eec50db20abe2b80b840ed00d99f46cf475e3fc7ca867655",
+   "schemaVersion": 1,
+   "lineageId": "cwl-f3d72bef98b1e1d5",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.place-value",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Recognise the place value of each digit in a two-digit number and partition numbers to 100.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_moderate",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.3452,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.3077,
+     "strand": 0.25,
+     "structural": 0.4615
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.308 x weight 0.200",
+     "structural=0.462 x weight 0.100",
+     "strand=0.250 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.place-value",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:b5d549e9226a1b8a7b074e91b7b5942773e1dd3c8bd3f21212b1ebe27b3fa37b"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-6fff8da65ba32726fd7f0d355f266415",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-0026fbbb2034ca1f319d3b67b83ee746",
+   "recordDigest": "sha256:0026fbbb2034ca1f319d3b67b83ee7468d3fd0870ba58a007cb592a3d0f0f887",
+   "schemaVersion": 1,
+   "lineageId": "cwl-7eae1d5723abfbe2",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.place-value-20",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Number and place value",
+    "label": "Place value within 20",
+    "summary": "Read, write and represent numbers to 20 as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.242,
+    "components": {
+     "grade_proximity": 0.5,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.2308,
+     "strand": 0.25,
+     "structural": 0.5833
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.231 x weight 0.200",
+     "structural=0.583 x weight 0.100",
+     "strand=0.250 x weight 0.150",
+     "grade_proximity=0.500 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.place-value-20",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:6a47311c4df7ebf94242af02ee4c866d6a2e91ec33a51ff6a0e96eb7985422d6"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 1,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-2371c79a24e4de01d5f508b22ca2b623",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-f88047dd0e58045438bcdc7132273119",
+   "recordDigest": "sha256:f88047dd0e58045438bcdc71322731196cecf0668d09d89c2c10634b59f091c9",
+   "schemaVersion": 1,
+   "lineageId": "cwl-e12cf2551fbd56f2",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.fractions-intro",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Fractions",
+    "label": "Fractions: halves and quarters",
+    "summary": "Recognise a half and a quarter of a shape.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y4.fractions",
+    "standardCode": "ZZ NC Mathematics Year 4 — Strand: Fractions",
+    "label": "Fractions: halves, quarters and thirds",
+    "summary": "Add and subtract fractions with the same denominator within one whole; recognise equivalent fractions.",
+    "subject": "math",
+    "gradeBand": "Year 4",
+    "normalizedGradeBands": [
+     "3"
+    ],
+    "language": "en-ZZ",
+    "strand": "Fractions",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_moderate",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.5252,
+    "components": {
+     "grade_proximity": 0.0,
+     "lexical_label": 0.75,
+     "lexical_summary": 0.2857,
+     "strand": 1.0,
+     "structural": 0.5556
+    },
+    "explanation": [
+     "lexical_label=0.750 x weight 0.350",
+     "lexical_summary=0.286 x weight 0.200",
+     "structural=0.556 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 4' (GB-KS): 2 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.fractions-intro",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y4.fractions",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:0de8383a9ee6848cf1c0cae4bb02b7334cbed77fcf277992d6c32916eb32ce87"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 4",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "3"
+     ],
+     "sameBand": false,
+     "bandDistance": 2,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 4' (GB-KS): 2 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-4e6d45a3a5a7dc546e91cde70b6dee0d",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-33519eb1dd6b13dcae2d219e48de48ae",
+   "recordDigest": "sha256:33519eb1dd6b13dcae2d219e48de48ae8998eb991a1f091a0a1c8542811a0842",
+   "schemaVersion": 1,
+   "lineageId": "cwl-c3158be399cf06a2",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.fractions-intro",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Fractions",
+    "label": "Fractions: halves and quarters",
+    "summary": "Recognise a half and a quarter of a shape.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.fractions-half",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Fractions",
+    "label": "Recognise a half",
+    "summary": "Find half of an object, shape or quantity.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Fractions",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_moderate",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.3917,
+    "components": {
+     "grade_proximity": 0.5,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.3333,
+     "strand": 1.0,
+     "structural": 0.75
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.333 x weight 0.200",
+     "structural=0.750 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.500 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.fractions-intro",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.fractions-half",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:f51f6e6b40216b3424b4657b9c1aa9c66dd566a1404ba70d7121ed8e85b899b0"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 1,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-80fb363feb71e9b1f30cd0bc66e7818d",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-d90ed8d08739287a863fc6fd2c3f64ca",
+   "recordDigest": "sha256:d90ed8d08739287a863fc6fd2c3f64ca0ba33427dacf43e434f897a41a134525",
+   "schemaVersion": 1,
+   "lineageId": "cwl-5f104671ab75b3a0",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.fractions-intro",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Fractions",
+    "label": "Fractions: halves and quarters",
+    "summary": "Recognise a half and a quarter of a shape.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.place-value",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Recognise the place value of each digit in a two-digit number and partition numbers to 100.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.2441,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0667,
+     "strand": 0.0,
+     "structural": 0.3077
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.067 x weight 0.200",
+     "structural=0.308 x weight 0.100",
+     "strand=0.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.fractions-intro",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.place-value",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:110b9faeb6fd20ff30f32dacc00a234413b7d9491a2fd646c21c180ba1cacd00"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-abd48d36fa9680c51bba6b3530a728b3",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-99c783b8ab69c264d752e35cc1c60ba4",
+   "recordDigest": "sha256:99c783b8ab69c264d752e35cc1c60ba45aeb4149cdea4858530e137a0e75884c",
+   "schemaVersion": 1,
+   "lineageId": "cwl-faaa5a24dd49bbe1",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.place-value",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Recognise the place value of each digit in a two-digit number and partition numbers to 100.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_strong",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8939,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.6364,
+     "strand": 1.0,
+     "structural": 0.6667
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.636 x weight 0.200",
+     "structural=0.667 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.place-value",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:5e6a0ea5470970a260624dd0d4f0e9c78e66669e0a3d6632649948442c452d06"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-fa9b0a43c84d60d30bc0f02d57253aef",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-978cac55a209d016215c1967bc060c24",
+   "recordDigest": "sha256:978cac55a209d016215c1967bc060c245b50bbc456451549f6a64941384ea514",
+   "schemaVersion": 1,
+   "lineageId": "cwl-42d409d651c0c046",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.place-value-20",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Number and place value",
+    "label": "Place value within 20",
+    "summary": "Read, write and represent numbers to 20 as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_strong",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.5809,
+    "components": {
+     "grade_proximity": 0.5,
+     "lexical_label": 0.4,
+     "lexical_summary": 0.5455,
+     "strand": 1.0,
+     "structural": 0.8182
+    },
+    "explanation": [
+     "lexical_label=0.400 x weight 0.350",
+     "lexical_summary=0.545 x weight 0.200",
+     "structural=0.818 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.500 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.place-value-20",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:2c193718fc154a19c689812723e9fa4ca269ec7db764d571c3248e9250f2d7bc"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 1,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-c2edd3de881d5b11dc6b9d5ccc992ba2",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-e51a4645acedc159b4e78d79ce1c3101",
+   "recordDigest": "sha256:e51a4645acedc159b4e78d79ce1c31017e476e01dea0d794d24205e79b321544",
+   "schemaVersion": 1,
+   "lineageId": "cwl-19a22abbd251d19f",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.count-100",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to and across 100, forwards and backwards, from any given number.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and counting",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.297,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0667,
+     "strand": 0.25,
+     "structural": 0.4615
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.067 x weight 0.200",
+     "structural=0.462 x weight 0.100",
+     "strand=0.250 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.count-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:e89ae643ca9d84f624547c35e1404e77c6dcef4a6afb81a1664e506d2e5f2683"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-1d6cf4d830429c74c07e25e5e2c68296",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-6e79427058ca9ec6e83067cfe87a145f",
+   "recordDigest": "sha256:6e79427058ca9ec6e83067cfe87a145fa0d60e9e0aa48e17f53644bd337777c2",
+   "schemaVersion": 1,
+   "lineageId": "cwl-e71fe627f60955f7",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g3.fractions",
+    "standardCode": "XX NC Mathematics Grade 3 — Strand: Fractions",
+    "label": "Fractions: halves, quarters and thirds",
+    "summary": "Identify and compare simple fractions 1/2, 1/3 and 1/4 of shapes and sets.",
+    "subject": "math",
+    "gradeBand": "Grade 3",
+    "normalizedGradeBands": [
+     "3"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y4.fractions",
+    "standardCode": "ZZ NC Mathematics Year 4 — Strand: Fractions",
+    "label": "Fractions: halves, quarters and thirds",
+    "summary": "Add and subtract fractions with the same denominator within one whole; recognise equivalent fractions.",
+    "subject": "math",
+    "gradeBand": "Year 4",
+    "normalizedGradeBands": [
+     "3"
+    ],
+    "language": "en-ZZ",
+    "strand": "Fractions",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_strong",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8026,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.2353,
+     "strand": 1.0,
+     "structural": 0.5556
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.235 x weight 0.200",
+     "structural=0.556 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 3' (US-K12) vs 'Year 4' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g3.fractions",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y4.fractions",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:8d0d29d39053439f993c3890975ffa0b24e831c3f49c59e9ad6c4ddc01623ce1"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 3",
+     "targetGradeBand": "Year 4",
+     "sourceNormalizedBands": [
+      "3"
+     ],
+     "targetNormalizedBands": [
+      "3"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 3' (US-K12) vs 'Year 4' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-98485477d4b34e6c7748ded01d2a9d66",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-59cfadc2346179c2be87296b18c67c90",
+   "recordDigest": "sha256:59cfadc2346179c2be87296b18c67c904aa1cf385a7450369d4f62d54995c65d",
+   "schemaVersion": 1,
+   "lineageId": "cwl-dae4d644ab4ef24f",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g3.fractions",
+    "standardCode": "XX NC Mathematics Grade 3 — Strand: Fractions",
+    "label": "Fractions: halves, quarters and thirds",
+    "summary": "Identify and compare simple fractions 1/2, 1/3 and 1/4 of shapes and sets.",
+    "subject": "math",
+    "gradeBand": "Grade 3",
+    "normalizedGradeBands": [
+     "3"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.fractions-half",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Fractions",
+    "label": "Recognise a half",
+    "summary": "Find half of an object, shape or quantity.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Fractions",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.2198,
+    "components": {
+     "grade_proximity": 0.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0714,
+     "strand": 1.0,
+     "structural": 0.5556
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.071 x weight 0.200",
+     "structural=0.556 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.000 x weight 0.200",
+     "native 'Grade 3' (US-K12) vs 'Year 1' (GB-KS): 3 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g3.fractions",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.fractions-half",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:8e4f4f28c922c00d86cfb89bdf39fbb6ead0f436b923e43e228086b2e9655976"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 3",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "3"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 3,
+     "note": "native 'Grade 3' (US-K12) vs 'Year 1' (GB-KS): 3 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-4d3162b5e90600ac0750dd16d36e6c8f",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-61a5923671a046ea0ff8c3e63eeb8a8e",
+   "recordDigest": "sha256:61a5923671a046ea0ff8c3e63eeb8a8e59822265fac72ab8b9c9be0ab216f852",
+   "schemaVersion": 1,
+   "lineageId": "cwl-2669fe3e86fc0123",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "yy-men",
+    "authorityVersionId": "yy-men:2020",
+    "standardId": "yy.math.cp.compter-100",
+    "standardCode": "YY Programmes Mathématiques CP — Strand: Nombres et calculs",
+    "label": "Compter jusqu'à 100",
+    "summary": "Dénombrer, constituer et comparer des collections jusqu'à 100.",
+    "subject": "math",
+    "gradeBand": "CP",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": null,
+    "strand": "Nombres et calculs",
+    "gradeSchemeId": "US-K12"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.3175,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.25,
+     "lexical_summary": 0.0833,
+     "strand": 0.0,
+     "structural": 0.1333
+    },
+    "explanation": [
+     "lexical_label=0.250 x weight 0.350",
+     "lexical_summary=0.083 x weight 0.200",
+     "structural=0.133 x weight 0.100",
+     "strand=0.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "languages differ or are unknown (en-XX vs ?): translation uncertain — band capped at candidate_weak; a reviewer must verify the translation",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:yy.math.cp.compter-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:49ea2e1f34c38c34c3063b84fe7a739cab68843bc7653d62227e6b2cb2c596e7"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "CP",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": null,
+     "mismatch": false,
+     "uncertain": true,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-c0722d8175c54333f1eb97c85698ecce",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-fb1bd63a5572d730a1807677c0873b09",
+   "recordDigest": "sha256:fb1bd63a5572d730a1807677c0873b09928f1fbdebf0959414097c02e023d02b",
+   "schemaVersion": 1,
+   "lineageId": "cwl-ad7753b4b5cfd931",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.fractions-intro",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Fractions",
+    "label": "Fractions: halves and quarters",
+    "summary": "Recognise a half and a quarter of a shape.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "yy-men",
+    "authorityVersionId": "yy-men:2020",
+    "standardId": "yy.math.cp.compter-100",
+    "standardCode": "YY Programmes Mathématiques CP — Strand: Nombres et calculs",
+    "label": "Compter jusqu'à 100",
+    "summary": "Dénombrer, constituer et comparer des collections jusqu'à 100.",
+    "subject": "math",
+    "gradeBand": "CP",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": null,
+    "strand": "Nombres et calculs",
+    "gradeSchemeId": "US-K12"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.2154,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0,
+     "strand": 0.0,
+     "structural": 0.1538
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.000 x weight 0.200",
+     "structural=0.154 x weight 0.100",
+     "strand=0.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "languages differ or are unknown (en-XX vs ?): translation uncertain — band capped at candidate_weak; a reviewer must verify the translation",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.fractions-intro",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:yy.math.cp.compter-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:a725a5a7aa5de1ed6853aa8f1be84ff6a8aeb5ba41d78ec2d1bdf9cfb30ca3f6"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "CP",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": null,
+     "mismatch": false,
+     "uncertain": true,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-e379bae990238edde96a897afa3e7377",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-d949fccdff3ec22b0a7a72ea99eb97df",
+   "recordDigest": "sha256:d949fccdff3ec22b0a7a72ea99eb97dfb417b9adc43570932e941873646085a7",
+   "schemaVersion": 1,
+   "lineageId": "cwl-eb47dbf283bfa7a6",
+   "recordVersion": 1,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "yy-men",
+    "authorityVersionId": "yy-men:2020",
+    "standardId": "yy.math.cp.compter-100",
+    "standardCode": "YY Programmes Mathématiques CP — Strand: Nombres et calculs",
+    "label": "Compter jusqu'à 100",
+    "summary": "Dénombrer, constituer et comparer des collections jusqu'à 100.",
+    "subject": "math",
+    "gradeBand": "CP",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": null,
+    "strand": "Nombres et calculs",
+    "gradeSchemeId": "US-K12"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.2125,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0,
+     "strand": 0.0,
+     "structural": 0.125
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.000 x weight 0.200",
+     "structural=0.125 x weight 0.100",
+     "strand=0.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "languages differ or are unknown (en-XX vs ?): translation uncertain — band capped at candidate_weak; a reviewer must verify the translation",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:yy.math.cp.compter-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:161ea23c79192670b12595769790936067a4687c5fb981b1012a111f7b9484d1"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "CP",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": null,
+     "mismatch": false,
+     "uncertain": true,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": null,
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-e4ade840f8893da0917c3e9bf6cfffde",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-0ad947df6b6bcf8c5fd0a88bce798655",
+   "recordDigest": "sha256:0ad947df6b6bcf8c5fd0a88bce79865525096f4ac8abe94afacd82f219d29ae1",
+   "schemaVersion": 1,
+   "lineageId": "cwl-05819725244b4974",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.count-100",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to and across 100, forwards and backwards, from any given number.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and counting",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "equivalent",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8364,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.3636,
+     "strand": 1.0,
+     "structural": 0.6364
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.364 x weight 0.200",
+     "structural=0.636 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.count-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:62ca83c885a556c91000cc8ded8c77699c8cabfc60b8f71d83cf220ccd3b4d9b"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "approve",
+     "relationAsserted": "equivalent",
+     "rationale": "Both expect counting to 100 in ones; the ZZ standard adds counting backwards."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": "none",
+    "depth": "none",
+    "terminology": "'count to and across 100' (ZZ) vs 'count to 100 by ones and tens' (XX)",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-4f38bd7296f0ef440fbfb8a07da9125e",
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:05:00Z"
+   },
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-c978e2db3f1b3d275a96cfc065183cb2",
+   "learnerFacingEligible": true
+  },
+  {
+   "crosswalkId": "cw-c978e2db3f1b3d275a96cfc065183cb2",
+   "recordDigest": "sha256:c978e2db3f1b3d275a96cfc065183cb224cac6c1d87f8c44d7c9b7c1dad33fd8",
+   "schemaVersion": 1,
+   "lineageId": "cwl-05819725244b4974",
+   "recordVersion": 3,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.count-100",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to and across 100, forwards and backwards, from any given number.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and counting",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "broader",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_disputed",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8364,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.3636,
+     "strand": 1.0,
+     "structural": 0.6364
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.364 x weight 0.200",
+     "structural=0.636 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.count-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:62ca83c885a556c91000cc8ded8c77699c8cabfc60b8f71d83cf220ccd3b4d9b"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "approve",
+     "relationAsserted": "equivalent",
+     "rationale": "Both expect counting to 100 in ones; the ZZ standard adds counting backwards."
+    },
+    {
+     "reviewer": "reviewer-b",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:10:00Z",
+     "verdict": "approve",
+     "relationAsserted": "broader",
+     "rationale": "Counting backwards across 100 is not required by XX; XX is broader only in tens counting — ZZ is the broader expectation."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": "none",
+    "depth": "ZZ requires counting backwards and across 100; XX does not",
+    "terminology": "'count to and across 100' (ZZ) vs 'count to 100 by ones and tens' (XX)",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-0ad947df6b6bcf8c5fd0a88bce798655",
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-b",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:10:00Z"
+   },
+   "reviewerDisagreement": true,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-63d15629ef196e2f486f58e6ae56ac1e",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-63d15629ef196e2f486f58e6ae56ac1e",
+   "recordDigest": "sha256:63d15629ef196e2f486f58e6ae56ac1e4bddaf7584459154c8709812c11e3f37",
+   "schemaVersion": 1,
+   "lineageId": "cwl-05819725244b4974",
+   "recordVersion": 4,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.count-100",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to and across 100, forwards and backwards, from any given number.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and counting",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "broader",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8364,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.3636,
+     "strand": 1.0,
+     "structural": 0.6364
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.364 x weight 0.200",
+     "structural=0.636 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.count-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:62ca83c885a556c91000cc8ded8c77699c8cabfc60b8f71d83cf220ccd3b4d9b"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "approve",
+     "relationAsserted": "equivalent",
+     "rationale": "Both expect counting to 100 in ones; the ZZ standard adds counting backwards."
+    },
+    {
+     "reviewer": "reviewer-b",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:10:00Z",
+     "verdict": "approve",
+     "relationAsserted": "broader",
+     "rationale": "Counting backwards across 100 is not required by XX; XX is broader only in tens counting — ZZ is the broader expectation."
+    },
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:15:00Z",
+     "verdict": "approve",
+     "relationAsserted": "broader",
+     "rationale": "Concur with reviewer-b: ZZ Year 2 is broader than XX Grade 1."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": "none",
+    "depth": "ZZ requires counting backwards and across 100; XX does not",
+    "terminology": "'count to and across 100' (ZZ) vs 'count to 100 by ones and tens' (XX)",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-c978e2db3f1b3d275a96cfc065183cb2",
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:15:00Z"
+   },
+   "reviewerDisagreement": true,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-5a9709246c5a5a9d2d43e36fcecb66f4",
+   "learnerFacingEligible": true
+  },
+  {
+   "crosswalkId": "cw-fa9b0a43c84d60d30bc0f02d57253aef",
+   "recordDigest": "sha256:fa9b0a43c84d60d30bc0f02d57253aef3ee8239ea1fdaa6106dac425699a73db",
+   "schemaVersion": 1,
+   "lineageId": "cwl-faaa5a24dd49bbe1",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.place-value",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Recognise the place value of each digit in a two-digit number and partition numbers to 100.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "narrower",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8939,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.6364,
+     "strand": 1.0,
+     "structural": 0.6667
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.636 x weight 0.200",
+     "structural=0.667 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.place-value",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:5e6a0ea5470970a260624dd0d4f0e9c78e66669e0a3d6632649948442c452d06"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "approve",
+     "relationAsserted": "narrower",
+     "rationale": "Same label; ZZ additionally requires partitioning numbers to 100."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": "none",
+    "depth": "XX stops at representing two-digit numbers; ZZ requires partitioning to 100",
+    "terminology": "none",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-99c783b8ab69c264d752e35cc1c60ba4",
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:05:00Z"
+   },
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-839c67dd902df445a56e74033d011563",
+   "learnerFacingEligible": true
+  },
+  {
+   "crosswalkId": "cw-c2edd3de881d5b11dc6b9d5ccc992ba2",
+   "recordDigest": "sha256:c2edd3de881d5b11dc6b9d5ccc992ba28cedc02dbc15ee519f382b5ea3cc04a7",
+   "schemaVersion": 1,
+   "lineageId": "cwl-42d409d651c0c046",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.place-value-20",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Number and place value",
+    "label": "Place value within 20",
+    "summary": "Read, write and represent numbers to 20 as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "candidate",
+   "confidenceBand": "candidate_strong",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.5809,
+    "components": {
+     "grade_proximity": 0.5,
+     "lexical_label": 0.4,
+     "lexical_summary": 0.5455,
+     "strand": 1.0,
+     "structural": 0.8182
+    },
+    "explanation": [
+     "lexical_label=0.400 x weight 0.350",
+     "lexical_summary=0.545 x weight 0.200",
+     "structural=0.818 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.500 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.place-value-20",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:2c193718fc154a19c689812723e9fa4ca269ec7db764d571c3248e9250f2d7bc"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-b",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "abstain",
+     "relationAsserted": null,
+     "rationale": "Outside my phase expertise (early years); abstaining."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 1,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-978cac55a209d016215c1967bc060c24",
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 1,
+   "supersededByCrosswalkId": "cw-90d77585cba8ca3cb059c0f4a7898764",
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-90d77585cba8ca3cb059c0f4a7898764",
+   "recordDigest": "sha256:90d77585cba8ca3cb059c0f4a78987648c7798edb79c9a2cdba08e5a31a7056e",
+   "schemaVersion": 1,
+   "lineageId": "cwl-42d409d651c0c046",
+   "recordVersion": 3,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.place-value-20",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Number and place value",
+    "label": "Place value within 20",
+    "summary": "Read, write and represent numbers to 20 as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "broader",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.5809,
+    "components": {
+     "grade_proximity": 0.5,
+     "lexical_label": 0.4,
+     "lexical_summary": 0.5455,
+     "strand": 1.0,
+     "structural": 0.8182
+    },
+    "explanation": [
+     "lexical_label=0.400 x weight 0.350",
+     "lexical_summary=0.545 x weight 0.200",
+     "structural=0.818 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.500 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.place-value-20",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:2c193718fc154a19c689812723e9fa4ca269ec7db764d571c3248e9250f2d7bc"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-b",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "abstain",
+     "relationAsserted": null,
+     "rationale": "Outside my phase expertise (early years); abstaining."
+    },
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:10:00Z",
+     "verdict": "approve",
+     "relationAsserted": "broader",
+     "rationale": "XX Grade 1 place value covers numbers to 99; ZZ Year 1 stops at 20."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 1,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": "ZZ teaches this a year earlier (Year 1 ≈ K)",
+    "depth": "ZZ within 20 only",
+    "terminology": "none",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-c2edd3de881d5b11dc6b9d5ccc992ba2",
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:10:00Z"
+   },
+   "reviewerDisagreement": false,
+   "abstentions": 1,
+   "supersededByCrosswalkId": "cw-c906d7deeb2592d5d74d15a398eb6a4a",
+   "learnerFacingEligible": true
+  },
+  {
+   "crosswalkId": "cw-98485477d4b34e6c7748ded01d2a9d66",
+   "recordDigest": "sha256:98485477d4b34e6c7748ded01d2a9d66e0b0b0c2ce837f316ff1d32823bdc188",
+   "schemaVersion": 1,
+   "lineageId": "cwl-e71fe627f60955f7",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g3.fractions",
+    "standardCode": "XX NC Mathematics Grade 3 — Strand: Fractions",
+    "label": "Fractions: halves, quarters and thirds",
+    "summary": "Identify and compare simple fractions 1/2, 1/3 and 1/4 of shapes and sets.",
+    "subject": "math",
+    "gradeBand": "Grade 3",
+    "normalizedGradeBands": [
+     "3"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y4.fractions",
+    "standardCode": "ZZ NC Mathematics Year 4 — Strand: Fractions",
+    "label": "Fractions: halves, quarters and thirds",
+    "summary": "Add and subtract fractions with the same denominator within one whole; recognise equivalent fractions.",
+    "subject": "math",
+    "gradeBand": "Year 4",
+    "normalizedGradeBands": [
+     "3"
+    ],
+    "language": "en-ZZ",
+    "strand": "Fractions",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "no_match",
+   "status": "reviewed_rejected",
+   "confidenceBand": "reviewed_rejected",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8026,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.2353,
+     "strand": 1.0,
+     "structural": 0.5556
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.235 x weight 0.200",
+     "structural=0.556 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 3' (US-K12) vs 'Year 4' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g3.fractions",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y4.fractions",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:8d0d29d39053439f993c3890975ffa0b24e831c3f49c59e9ad6c4ddc01623ce1"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "reject",
+     "relationAsserted": "no_match",
+     "rationale": "Same label, different concept: XX identifies and compares unit fractions; ZZ adds and subtracts fractions with the same denominator."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 3",
+     "targetGradeBand": "Year 4",
+     "sourceNormalizedBands": [
+      "3"
+     ],
+     "targetNormalizedBands": [
+      "3"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 3' (US-K12) vs 'Year 4' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-6e79427058ca9ec6e83067cfe87a145f",
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:05:00Z"
+   },
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-c0722d8175c54333f1eb97c85698ecce",
+   "recordDigest": "sha256:c0722d8175c54333f1eb97c85698ecce87dde5822d2d4c18440feaefaf0b67f3",
+   "schemaVersion": 1,
+   "lineageId": "cwl-2669fe3e86fc0123",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "yy-men",
+    "authorityVersionId": "yy-men:2020",
+    "standardId": "yy.math.cp.compter-100",
+    "standardCode": "YY Programmes Mathématiques CP — Strand: Nombres et calculs",
+    "label": "Compter jusqu'à 100",
+    "summary": "Dénombrer, constituer et comparer des collections jusqu'à 100.",
+    "subject": "math",
+    "gradeBand": "CP",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": null,
+    "strand": "Nombres et calculs",
+    "gradeSchemeId": "US-K12"
+   },
+   "relation": "equivalent",
+   "status": "reviewed_approved",
+   "confidenceBand": "reviewed_qualified",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.3175,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.25,
+     "lexical_summary": 0.0833,
+     "strand": 0.0,
+     "structural": 0.1333
+    },
+    "explanation": [
+     "lexical_label=0.250 x weight 0.350",
+     "lexical_summary=0.083 x weight 0.200",
+     "structural=0.133 x weight 0.100",
+     "strand=0.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "languages differ or are unknown (en-XX vs ?): translation uncertain — band capped at candidate_weak; a reviewer must verify the translation",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:yy.math.cp.compter-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:49ea2e1f34c38c34c3063b84fe7a739cab68843bc7653d62227e6b2cb2c596e7"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:10:00Z",
+     "verdict": "approve",
+     "relationAsserted": "equivalent",
+     "rationale": "'Compter jusqu'à 100' — count up to 100; verified against the French programme text."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "CP",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": null,
+     "mismatch": false,
+     "uncertain": true,
+     "translationVerified": true
+    },
+    "sequence": "none",
+    "depth": "YY also expects building and comparing collections",
+    "terminology": "French 'dénombrer' covers counting a collection, not counting by tens",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-61a5923671a046ea0ff8c3e63eeb8a8e",
+   "staleReason": null,
+   "graphVersion": "cag-crosswalkgold00",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:10:00Z"
+   },
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": "cw-6d3cd3f5d0234de2bf4ec22ffbcada94",
+   "learnerFacingEligible": true
+  },
+  {
+   "crosswalkId": "cw-6fff8da65ba32726fd7f0d355f266415",
+   "recordDigest": "sha256:6fff8da65ba32726fd7f0d355f266415c9a488181afbd34e020c467cdb983dd3",
+   "schemaVersion": 1,
+   "lineageId": "cwl-f3d72bef98b1e1d5",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.place-value",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Recognise the place value of each digit in a two-digit number and partition numbers to 100.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "stale_needs_review",
+   "confidenceBand": "candidate_moderate",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.3452,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.3077,
+     "strand": 0.25,
+     "structural": 0.4615
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.308 x weight 0.200",
+     "structural=0.462 x weight 0.100",
+     "strand=0.250 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.place-value",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:b5d549e9226a1b8a7b074e91b7b5942773e1dd3c8bd3f21212b1ebe27b3fa37b"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-f57f58183a512661eec50db20abe2b80",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-2371c79a24e4de01d5f508b22ca2b623",
+   "recordDigest": "sha256:2371c79a24e4de01d5f508b22ca2b62353868d975642cbec56640ea9de0577f0",
+   "schemaVersion": 1,
+   "lineageId": "cwl-7eae1d5723abfbe2",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.place-value-20",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Number and place value",
+    "label": "Place value within 20",
+    "summary": "Read, write and represent numbers to 20 as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "stale_needs_review",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.242,
+    "components": {
+     "grade_proximity": 0.5,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.2308,
+     "strand": 0.25,
+     "structural": 0.5833
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.231 x weight 0.200",
+     "structural=0.583 x weight 0.100",
+     "strand=0.250 x weight 0.150",
+     "grade_proximity=0.500 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.place-value-20",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:6a47311c4df7ebf94242af02ee4c866d6a2e91ec33a51ff6a0e96eb7985422d6"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 1,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-0026fbbb2034ca1f319d3b67b83ee746",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-4e6d45a3a5a7dc546e91cde70b6dee0d",
+   "recordDigest": "sha256:4e6d45a3a5a7dc546e91cde70b6dee0d06e8157b20651529e886cda82a40581f",
+   "schemaVersion": 1,
+   "lineageId": "cwl-e12cf2551fbd56f2",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.fractions-intro",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Fractions",
+    "label": "Fractions: halves and quarters",
+    "summary": "Recognise a half and a quarter of a shape.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y4.fractions",
+    "standardCode": "ZZ NC Mathematics Year 4 — Strand: Fractions",
+    "label": "Fractions: halves, quarters and thirds",
+    "summary": "Add and subtract fractions with the same denominator within one whole; recognise equivalent fractions.",
+    "subject": "math",
+    "gradeBand": "Year 4",
+    "normalizedGradeBands": [
+     "3"
+    ],
+    "language": "en-ZZ",
+    "strand": "Fractions",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "stale_needs_review",
+   "confidenceBand": "candidate_moderate",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.5252,
+    "components": {
+     "grade_proximity": 0.0,
+     "lexical_label": 0.75,
+     "lexical_summary": 0.2857,
+     "strand": 1.0,
+     "structural": 0.5556
+    },
+    "explanation": [
+     "lexical_label=0.750 x weight 0.350",
+     "lexical_summary=0.286 x weight 0.200",
+     "structural=0.556 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 4' (GB-KS): 2 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.fractions-intro",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y4.fractions",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:0de8383a9ee6848cf1c0cae4bb02b7334cbed77fcf277992d6c32916eb32ce87"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 4",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "3"
+     ],
+     "sameBand": false,
+     "bandDistance": 2,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 4' (GB-KS): 2 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-f88047dd0e58045438bcdc7132273119",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-80fb363feb71e9b1f30cd0bc66e7818d",
+   "recordDigest": "sha256:80fb363feb71e9b1f30cd0bc66e7818da5a6bb27f0cde0bd5f412d16b98a50ee",
+   "schemaVersion": 1,
+   "lineageId": "cwl-c3158be399cf06a2",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.fractions-intro",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Fractions",
+    "label": "Fractions: halves and quarters",
+    "summary": "Recognise a half and a quarter of a shape.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.fractions-half",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Fractions",
+    "label": "Recognise a half",
+    "summary": "Find half of an object, shape or quantity.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Fractions",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "stale_needs_review",
+   "confidenceBand": "candidate_moderate",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.3917,
+    "components": {
+     "grade_proximity": 0.5,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.3333,
+     "strand": 1.0,
+     "structural": 0.75
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.333 x weight 0.200",
+     "structural=0.750 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.500 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.fractions-intro",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.fractions-half",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:f51f6e6b40216b3424b4657b9c1aa9c66dd566a1404ba70d7121ed8e85b899b0"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 1,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-33519eb1dd6b13dcae2d219e48de48ae",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-abd48d36fa9680c51bba6b3530a728b3",
+   "recordDigest": "sha256:abd48d36fa9680c51bba6b3530a728b341a5f87f36e982d7d5406c9b0c6a3a19",
+   "schemaVersion": 1,
+   "lineageId": "cwl-5f104671ab75b3a0",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.fractions-intro",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Fractions",
+    "label": "Fractions: halves and quarters",
+    "summary": "Recognise a half and a quarter of a shape.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.place-value",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Recognise the place value of each digit in a two-digit number and partition numbers to 100.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "stale_needs_review",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.2441,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0667,
+     "strand": 0.0,
+     "structural": 0.3077
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.067 x weight 0.200",
+     "structural=0.308 x weight 0.100",
+     "strand=0.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.fractions-intro",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.place-value",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:110b9faeb6fd20ff30f32dacc00a234413b7d9491a2fd646c21c180ba1cacd00"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-d90ed8d08739287a863fc6fd2c3f64ca",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-1d6cf4d830429c74c07e25e5e2c68296",
+   "recordDigest": "sha256:1d6cf4d830429c74c07e25e5e2c682963c1aebc690730328226cabe51ea6fc24",
+   "schemaVersion": 1,
+   "lineageId": "cwl-19a22abbd251d19f",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.count-100",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to and across 100, forwards and backwards, from any given number.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and counting",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "stale_needs_review",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.297,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0667,
+     "strand": 0.25,
+     "structural": 0.4615
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.067 x weight 0.200",
+     "structural=0.462 x weight 0.100",
+     "strand=0.250 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.count-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:e89ae643ca9d84f624547c35e1404e77c6dcef4a6afb81a1664e506d2e5f2683"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-e51a4645acedc159b4e78d79ce1c3101",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-4d3162b5e90600ac0750dd16d36e6c8f",
+   "recordDigest": "sha256:4d3162b5e90600ac0750dd16d36e6c8fcaf6b04eee53421d2b1321b219f5681e",
+   "schemaVersion": 1,
+   "lineageId": "cwl-dae4d644ab4ef24f",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g3.fractions",
+    "standardCode": "XX NC Mathematics Grade 3 — Strand: Fractions",
+    "label": "Fractions: halves, quarters and thirds",
+    "summary": "Identify and compare simple fractions 1/2, 1/3 and 1/4 of shapes and sets.",
+    "subject": "math",
+    "gradeBand": "Grade 3",
+    "normalizedGradeBands": [
+     "3"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.fractions-half",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Fractions",
+    "label": "Recognise a half",
+    "summary": "Find half of an object, shape or quantity.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Fractions",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "needs_review",
+   "status": "stale_needs_review",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.2198,
+    "components": {
+     "grade_proximity": 0.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0714,
+     "strand": 1.0,
+     "structural": 0.5556
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.071 x weight 0.200",
+     "structural=0.556 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.000 x weight 0.200",
+     "native 'Grade 3' (US-K12) vs 'Year 1' (GB-KS): 3 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g3.fractions",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.fractions-half",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:8e4f4f28c922c00d86cfb89bdf39fbb6ead0f436b923e43e228086b2e9655976"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 3",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "3"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 3,
+     "note": "native 'Grade 3' (US-K12) vs 'Year 1' (GB-KS): 3 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-59cfadc2346179c2be87296b18c67c90",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-e379bae990238edde96a897afa3e7377",
+   "recordDigest": "sha256:e379bae990238edde96a897afa3e737704d42d536821f4ae0c7b9e52a52b67e1",
+   "schemaVersion": 1,
+   "lineageId": "cwl-ad7753b4b5cfd931",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.fractions-intro",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Fractions",
+    "label": "Fractions: halves and quarters",
+    "summary": "Recognise a half and a quarter of a shape.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Fractions",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "yy-men",
+    "authorityVersionId": "yy-men:2020",
+    "standardId": "yy.math.cp.compter-100",
+    "standardCode": "YY Programmes Mathématiques CP — Strand: Nombres et calculs",
+    "label": "Compter jusqu'à 100",
+    "summary": "Dénombrer, constituer et comparer des collections jusqu'à 100.",
+    "subject": "math",
+    "gradeBand": "CP",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": null,
+    "strand": "Nombres et calculs",
+    "gradeSchemeId": "US-K12"
+   },
+   "relation": "needs_review",
+   "status": "stale_needs_review",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.2154,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0,
+     "strand": 0.0,
+     "structural": 0.1538
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.000 x weight 0.200",
+     "structural=0.154 x weight 0.100",
+     "strand=0.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "languages differ or are unknown (en-XX vs ?): translation uncertain — band capped at candidate_weak; a reviewer must verify the translation",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.fractions-intro",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:yy.math.cp.compter-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:a725a5a7aa5de1ed6853aa8f1be84ff6a8aeb5ba41d78ec2d1bdf9cfb30ca3f6"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "CP",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": null,
+     "mismatch": false,
+     "uncertain": true,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-fb1bd63a5572d730a1807677c0873b09",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-e4ade840f8893da0917c3e9bf6cfffde",
+   "recordDigest": "sha256:e4ade840f8893da0917c3e9bf6cfffde1fd2819addbc78e1ea39d8514143a348",
+   "schemaVersion": 1,
+   "lineageId": "cwl-eb47dbf283bfa7a6",
+   "recordVersion": 2,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "yy-men",
+    "authorityVersionId": "yy-men:2020",
+    "standardId": "yy.math.cp.compter-100",
+    "standardCode": "YY Programmes Mathématiques CP — Strand: Nombres et calculs",
+    "label": "Compter jusqu'à 100",
+    "summary": "Dénombrer, constituer et comparer des collections jusqu'à 100.",
+    "subject": "math",
+    "gradeBand": "CP",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": null,
+    "strand": "Nombres et calculs",
+    "gradeSchemeId": "US-K12"
+   },
+   "relation": "needs_review",
+   "status": "stale_needs_review",
+   "confidenceBand": "candidate_weak",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.2125,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.0,
+     "lexical_summary": 0.0,
+     "strand": 0.0,
+     "structural": 0.125
+    },
+    "explanation": [
+     "lexical_label=0.000 x weight 0.350",
+     "lexical_summary=0.000 x weight 0.200",
+     "structural=0.125 x weight 0.100",
+     "strand=0.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "languages differ or are unknown (en-XX vs ?): translation uncertain — band capped at candidate_weak; a reviewer must verify the translation",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:yy.math.cp.compter-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:161ea23c79192670b12595769790936067a4687c5fb981b1012a111f7b9484d1"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "CP",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": null,
+     "mismatch": false,
+     "uncertain": true,
+     "translationVerified": false
+    },
+    "sequence": null,
+    "depth": null,
+    "terminology": null,
+    "jurisdictionSpecific": null
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-d949fccdff3ec22b0a7a72ea99eb97df",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": null,
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-5a9709246c5a5a9d2d43e36fcecb66f4",
+   "recordDigest": "sha256:5a9709246c5a5a9d2d43e36fcecb66f4aa9365c217302bd0b3cd78aa74c6e6c1",
+   "schemaVersion": 1,
+   "lineageId": "cwl-05819725244b4974",
+   "recordVersion": 5,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.count-100",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to and across 100, forwards and backwards, from any given number.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and counting",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "broader",
+   "status": "stale_needs_review",
+   "confidenceBand": "reviewed_qualified",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8364,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.3636,
+     "strand": 1.0,
+     "structural": 0.6364
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.364 x weight 0.200",
+     "structural=0.636 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.count-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:62ca83c885a556c91000cc8ded8c77699c8cabfc60b8f71d83cf220ccd3b4d9b"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "approve",
+     "relationAsserted": "equivalent",
+     "rationale": "Both expect counting to 100 in ones; the ZZ standard adds counting backwards."
+    },
+    {
+     "reviewer": "reviewer-b",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:10:00Z",
+     "verdict": "approve",
+     "relationAsserted": "broader",
+     "rationale": "Counting backwards across 100 is not required by XX; XX is broader only in tens counting — ZZ is the broader expectation."
+    },
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:15:00Z",
+     "verdict": "approve",
+     "relationAsserted": "broader",
+     "rationale": "Concur with reviewer-b: ZZ Year 2 is broader than XX Grade 1."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": "none",
+    "depth": "ZZ requires counting backwards and across 100; XX does not",
+    "terminology": "'count to and across 100' (ZZ) vs 'count to 100 by ones and tens' (XX)",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-63d15629ef196e2f486f58e6ae56ac1e",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:15:00Z"
+   },
+   "reviewerDisagreement": true,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-839c67dd902df445a56e74033d011563",
+   "recordDigest": "sha256:839c67dd902df445a56e74033d0115639e8500194a1200c619562b8ff2c2ffdc",
+   "schemaVersion": 1,
+   "lineageId": "cwl-faaa5a24dd49bbe1",
+   "recordVersion": 3,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y2.place-value",
+    "standardCode": "ZZ NC Mathematics Year 2 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Recognise the place value of each digit in a two-digit number and partition numbers to 100.",
+    "subject": "math",
+    "gradeBand": "Year 2",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "narrower",
+   "status": "stale_needs_review",
+   "confidenceBand": "reviewed_qualified",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.8939,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 1.0,
+     "lexical_summary": 0.6364,
+     "strand": 1.0,
+     "structural": 0.6667
+    },
+    "explanation": [
+     "lexical_label=1.000 x weight 0.350",
+     "lexical_summary=0.636 x weight 0.200",
+     "structural=0.667 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y2.place-value",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:5e6a0ea5470970a260624dd0d4f0e9c78e66669e0a3d6632649948442c452d06"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "approve",
+     "relationAsserted": "narrower",
+     "rationale": "Same label; ZZ additionally requires partitioning numbers to 100."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 2",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 2' (GB-KS): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": "none",
+    "depth": "XX stops at representing two-digit numbers; ZZ requires partitioning to 100",
+    "terminology": "none",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-fa9b0a43c84d60d30bc0f02d57253aef",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:05:00Z"
+   },
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-c906d7deeb2592d5d74d15a398eb6a4a",
+   "recordDigest": "sha256:c906d7deeb2592d5d74d15a398eb6a4a2208f1151b5c1b6f0538c3267884a48b",
+   "schemaVersion": 1,
+   "lineageId": "cwl-42d409d651c0c046",
+   "recordVersion": 4,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.place-value",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and place value",
+    "label": "Place value: tens and ones",
+    "summary": "Represent two-digit numbers as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and place value",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "zz-moe",
+    "authorityVersionId": "zz-moe:2016",
+    "standardId": "zz.math.y1.place-value-20",
+    "standardCode": "ZZ NC Mathematics Year 1 — Strand: Number and place value",
+    "label": "Place value within 20",
+    "summary": "Read, write and represent numbers to 20 as tens and ones.",
+    "subject": "math",
+    "gradeBand": "Year 1",
+    "normalizedGradeBands": [
+     "K"
+    ],
+    "language": "en-ZZ",
+    "strand": "Number and place value",
+    "gradeSchemeId": "GB-KS"
+   },
+   "relation": "broader",
+   "status": "stale_needs_review",
+   "confidenceBand": "reviewed_qualified",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.5809,
+    "components": {
+     "grade_proximity": 0.5,
+     "lexical_label": 0.4,
+     "lexical_summary": 0.5455,
+     "strand": 1.0,
+     "structural": 0.8182
+    },
+    "explanation": [
+     "lexical_label=0.400 x weight 0.350",
+     "lexical_summary=0.545 x weight 0.200",
+     "structural=0.818 x weight 0.100",
+     "strand=1.000 x weight 0.150",
+     "grade_proximity=0.500 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.place-value",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:zz.math.y1.place-value-20",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:2c193718fc154a19c689812723e9fa4ca269ec7db764d571c3248e9250f2d7bc"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-b",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:05:00Z",
+     "verdict": "abstain",
+     "relationAsserted": null,
+     "rationale": "Outside my phase expertise (early years); abstaining."
+    },
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:10:00Z",
+     "verdict": "approve",
+     "relationAsserted": "broader",
+     "rationale": "XX Grade 1 place value covers numbers to 99; ZZ Year 1 stops at 20."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "Year 1",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "K"
+     ],
+     "sameBand": false,
+     "bandDistance": 1,
+     "note": "native 'Grade 1' (US-K12) vs 'Year 1' (GB-KS): 1 band(s) apart by typical entry age; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": "en-ZZ",
+     "mismatch": false,
+     "uncertain": false,
+     "translationVerified": false
+    },
+    "sequence": "ZZ teaches this a year earlier (Year 1 ≈ K)",
+    "depth": "ZZ within 20 only",
+    "terminology": "none",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     },
+     {
+      "sourceCardId": "zz-moe-2016-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-90d77585cba8ca3cb059c0f4a7898764",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:10:00Z"
+   },
+   "reviewerDisagreement": false,
+   "abstentions": 1,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  },
+  {
+   "crosswalkId": "cw-6d3cd3f5d0234de2bf4ec22ffbcada94",
+   "recordDigest": "sha256:6d3cd3f5d0234de2bf4ec22ffbcada94e86b139d472e320ed23af8605a8c06c9",
+   "schemaVersion": 1,
+   "lineageId": "cwl-2669fe3e86fc0123",
+   "recordVersion": 3,
+   "source": {
+    "authorityId": "xx-moe",
+    "authorityVersionId": "xx-moe:2014",
+    "standardId": "xx.math.g1.count-100",
+    "standardCode": "XX NC Mathematics Grade 1 — Strand: Number and counting",
+    "label": "Count to 100",
+    "summary": "Count to 100 by ones and by tens starting from any number.",
+    "subject": "math",
+    "gradeBand": "Grade 1",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": "en-XX",
+    "strand": "Number and counting",
+    "gradeSchemeId": "US-K12"
+   },
+   "target": {
+    "authorityId": "yy-men",
+    "authorityVersionId": "yy-men:2020",
+    "standardId": "yy.math.cp.compter-100",
+    "standardCode": "YY Programmes Mathématiques CP — Strand: Nombres et calculs",
+    "label": "Compter jusqu'à 100",
+    "summary": "Dénombrer, constituer et comparer des collections jusqu'à 100.",
+    "subject": "math",
+    "gradeBand": "CP",
+    "normalizedGradeBands": [
+     "1"
+    ],
+    "language": null,
+    "strand": "Nombres et calculs",
+    "gradeSchemeId": "US-K12"
+   },
+   "relation": "equivalent",
+   "status": "stale_needs_review",
+   "confidenceBand": "reviewed_qualified",
+   "candidateScore": {
+    "algorithmVersion": "lexical-structural/1.0.0",
+    "score": 0.3175,
+    "components": {
+     "grade_proximity": 1.0,
+     "lexical_label": 0.25,
+     "lexical_summary": 0.0833,
+     "strand": 0.0,
+     "structural": 0.1333
+    },
+    "explanation": [
+     "lexical_label=0.250 x weight 0.350",
+     "lexical_summary=0.083 x weight 0.200",
+     "structural=0.133 x weight 0.100",
+     "strand=0.000 x weight 0.150",
+     "grade_proximity=1.000 x weight 0.200",
+     "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence",
+     "languages differ or are unknown (en-XX vs ?): translation uncertain — band capped at candidate_weak; a reviewer must verify the translation",
+     "this is a similarity score over a candidate pair; it asserts no relation — the relation is needs_review until a curriculum expert records one"
+    ],
+    "embeddingModelVersion": null
+   },
+   "evidenceLocators": [
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:xx.math.g1.count-100",
+     "digest": null
+    },
+    {
+     "kind": "catalogue_skill",
+     "locator": "catalogue:cv-0123456789abcdef:skill:yy.math.cp.compter-100",
+     "digest": null
+    },
+    {
+     "kind": "algorithm_trace",
+     "locator": "lexical-structural/1.0.0:components",
+     "digest": "sha256:49ea2e1f34c38c34c3063b84fe7a739cab68843bc7653d62227e6b2cb2c596e7"
+    }
+   ],
+   "algorithmVersion": "lexical-structural/1.0.0",
+   "modelVersion": null,
+   "generatedBy": "svc:candidate-generator",
+   "generatedAtUtc": "2026-09-01T20:00:00Z",
+   "reviewEvents": [
+    {
+     "reviewer": "reviewer-a",
+     "reviewerRole": "curriculum_expert",
+     "reviewedAtUtc": "2026-09-01T20:10:00Z",
+     "verdict": "approve",
+     "relationAsserted": "equivalent",
+     "rationale": "'Compter jusqu'à 100' — count up to 100; verified against the French programme text."
+    }
+   ],
+   "differences": {
+    "gradePhase": {
+     "sourceGradeBand": "Grade 1",
+     "targetGradeBand": "CP",
+     "sourceNormalizedBands": [
+      "1"
+     ],
+     "targetNormalizedBands": [
+      "1"
+     ],
+     "sameBand": true,
+     "bandDistance": 0,
+     "note": "native 'Grade 1' (US-K12) vs 'CP' (US-K12): same age-anchored band; the projection is age-anchored, not a content equivalence"
+    },
+    "language": {
+     "sourceLanguage": "en-XX",
+     "targetLanguage": null,
+     "mismatch": false,
+     "uncertain": true,
+     "translationVerified": true
+    },
+    "sequence": "none",
+    "depth": "YY also expects building and comparing collections",
+    "terminology": "French 'dénombrer' covers counting a collection, not counting by tens",
+    "jurisdictionSpecific": "none"
+   },
+   "rights": {
+    "sourceCardDecisionRefs": [
+     {
+      "sourceCardId": "xx-moe-2014-maths",
+      "sourceCardVersion": null,
+      "decisionEventId": null
+     }
+    ],
+    "independence": "crosswalk_permission_is_not_a_training_right"
+   },
+   "supersedesCrosswalkId": "cw-c0722d8175c54333f1eb97c85698ecce",
+   "staleReason": {
+    "kind": "source_edition_superseded",
+    "authorityVersionId": "xx-moe:2014",
+    "supersededByVersionId": "xx-moe:2027",
+    "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+   },
+   "graphVersion": "cag-crosswalkgold01",
+   "curriculumVersion": "cv-0123456789abcdef",
+   "review": {
+    "reviewer": "reviewer-a",
+    "reviewerRole": "curriculum_expert",
+    "reviewedAtUtc": "2026-09-01T20:10:00Z"
+   },
+   "reviewerDisagreement": false,
+   "abstentions": 0,
+   "supersededByCrosswalkId": null,
+   "learnerFacingEligible": false
+  }
+ ],
+ "namedRecords": {
+  "countEquivalentThenDisputed": "cw-c978e2db3f1b3d275a96cfc065183cb2",
+  "countConcurred": "cw-63d15629ef196e2f486f58e6ae56ac1e",
+  "sameLabelDifferentDepthNarrower": "cw-fa9b0a43c84d60d30bc0f02d57253aef",
+  "oneToManySecondTarget": "cw-90d77585cba8ca3cb059c0f4a7898764",
+  "falseFriendRejected": "cw-98485477d4b34e6c7748ded01d2a9d66",
+  "translationVerifiedEquivalent": "cw-c0722d8175c54333f1eb97c85698ecce"
+ },
+ "learnerFacingBefore": [
+  "cw-63d15629ef196e2f486f58e6ae56ac1e",
+  "cw-fa9b0a43c84d60d30bc0f02d57253aef",
+  "cw-90d77585cba8ca3cb059c0f4a7898764",
+  "cw-c0722d8175c54333f1eb97c85698ecce"
+ ],
+ "reviewQueueBefore": [
+  "cw-f57f58183a512661eec50db20abe2b80",
+  "cw-0026fbbb2034ca1f319d3b67b83ee746",
+  "cw-f88047dd0e58045438bcdc7132273119",
+  "cw-33519eb1dd6b13dcae2d219e48de48ae",
+  "cw-d90ed8d08739287a863fc6fd2c3f64ca",
+  "cw-e51a4645acedc159b4e78d79ce1c3101",
+  "cw-59cfadc2346179c2be87296b18c67c90",
+  "cw-fb1bd63a5572d730a1807677c0873b09",
+  "cw-d949fccdff3ec22b0a7a72ea99eb97df"
+ ],
+ "learnerFacingAfterGraphChangeBeforeApply": [],
+ "impactBeforeApply": {
+  "asOf": "2027-10-01",
+  "graphVersion": "cag-crosswalkgold01",
+  "authorityVersionId": "xx-moe:2014",
+  "affectedEditions": [
+   "xx-moe:2014"
+  ],
+  "affectedCrosswalks": 13,
+  "alreadyStale": 0,
+  "invalidatedPins": [
+   {
+    "kind": "authority_pin",
+    "id": "district:xx-d1:xx-moe:",
+    "scopeType": "district",
+    "scopeId": "xx-d1",
+    "authorityVersionId": "xx-moe:2014"
+   },
+   {
+    "kind": "content_pack",
+    "id": "xx-math-2014",
+    "authorityVersionId": "xx-moe:2014"
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-f57f58183a512661eec50db20abe2b80",
+    "lineageId": "cwl-f3d72bef98b1e1d5",
+    "status": "candidate",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-0026fbbb2034ca1f319d3b67b83ee746",
+    "lineageId": "cwl-7eae1d5723abfbe2",
+    "status": "candidate",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-f88047dd0e58045438bcdc7132273119",
+    "lineageId": "cwl-e12cf2551fbd56f2",
+    "status": "candidate",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-33519eb1dd6b13dcae2d219e48de48ae",
+    "lineageId": "cwl-c3158be399cf06a2",
+    "status": "candidate",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-d90ed8d08739287a863fc6fd2c3f64ca",
+    "lineageId": "cwl-5f104671ab75b3a0",
+    "status": "candidate",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-e51a4645acedc159b4e78d79ce1c3101",
+    "lineageId": "cwl-19a22abbd251d19f",
+    "status": "candidate",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-59cfadc2346179c2be87296b18c67c90",
+    "lineageId": "cwl-dae4d644ab4ef24f",
+    "status": "candidate",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-fb1bd63a5572d730a1807677c0873b09",
+    "lineageId": "cwl-ad7753b4b5cfd931",
+    "status": "candidate",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-d949fccdff3ec22b0a7a72ea99eb97df",
+    "lineageId": "cwl-eb47dbf283bfa7a6",
+    "status": "candidate",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-63d15629ef196e2f486f58e6ae56ac1e",
+    "lineageId": "cwl-05819725244b4974",
+    "status": "reviewed_approved",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": true
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-fa9b0a43c84d60d30bc0f02d57253aef",
+    "lineageId": "cwl-faaa5a24dd49bbe1",
+    "status": "reviewed_approved",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": true
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-90d77585cba8ca3cb059c0f4a7898764",
+    "lineageId": "cwl-42d409d651c0c046",
+    "status": "reviewed_approved",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": true
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-c0722d8175c54333f1eb97c85698ecce",
+    "lineageId": "cwl-2669fe3e86fc0123",
+    "status": "reviewed_approved",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": true
+   }
+  ],
+  "pinsMutated": false,
+  "downstreamPinOwner": "CC-12 authority graph (authority pins, content packs)",
+  "note": "Records listed under affectedCrosswalks are current mappings whose source or target edition is superseded, expired or unknown in the current graph; they are excluded from learner-facing reads immediately and become stale_needs_review rows when the impact is applied. Pins and packs are CC-12 downstream references to the affected editions, enumerated here for their owners: this analysis never writes to curriculum_authority_pins or curriculum_content_packs — re-pinning is the pin owner's explicit act (pinsMutated is always false)."
+ },
+ "staleWritten": [
+  "cw-6fff8da65ba32726fd7f0d355f266415",
+  "cw-2371c79a24e4de01d5f508b22ca2b623",
+  "cw-4e6d45a3a5a7dc546e91cde70b6dee0d",
+  "cw-80fb363feb71e9b1f30cd0bc66e7818d",
+  "cw-abd48d36fa9680c51bba6b3530a728b3",
+  "cw-1d6cf4d830429c74c07e25e5e2c68296",
+  "cw-4d3162b5e90600ac0750dd16d36e6c8f",
+  "cw-e379bae990238edde96a897afa3e7377",
+  "cw-e4ade840f8893da0917c3e9bf6cfffde",
+  "cw-5a9709246c5a5a9d2d43e36fcecb66f4",
+  "cw-839c67dd902df445a56e74033d011563",
+  "cw-c906d7deeb2592d5d74d15a398eb6a4a",
+  "cw-6d3cd3f5d0234de2bf4ec22ffbcada94"
+ ],
+ "learnerFacingAfterApply": [],
+ "impactAfterApply": {
+  "asOf": "2027-10-01",
+  "graphVersion": "cag-crosswalkgold01",
+  "authorityVersionId": "xx-moe:2014",
+  "affectedEditions": [
+   "xx-moe:2014"
+  ],
+  "affectedCrosswalks": 0,
+  "alreadyStale": 13,
+  "invalidatedPins": [
+   {
+    "kind": "authority_pin",
+    "id": "district:xx-d1:xx-moe:",
+    "scopeType": "district",
+    "scopeId": "xx-d1",
+    "authorityVersionId": "xx-moe:2014"
+   },
+   {
+    "kind": "content_pack",
+    "id": "xx-math-2014",
+    "authorityVersionId": "xx-moe:2014"
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-6fff8da65ba32726fd7f0d355f266415",
+    "lineageId": "cwl-f3d72bef98b1e1d5",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-2371c79a24e4de01d5f508b22ca2b623",
+    "lineageId": "cwl-7eae1d5723abfbe2",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-4e6d45a3a5a7dc546e91cde70b6dee0d",
+    "lineageId": "cwl-e12cf2551fbd56f2",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-80fb363feb71e9b1f30cd0bc66e7818d",
+    "lineageId": "cwl-c3158be399cf06a2",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-abd48d36fa9680c51bba6b3530a728b3",
+    "lineageId": "cwl-5f104671ab75b3a0",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-1d6cf4d830429c74c07e25e5e2c68296",
+    "lineageId": "cwl-19a22abbd251d19f",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-4d3162b5e90600ac0750dd16d36e6c8f",
+    "lineageId": "cwl-dae4d644ab4ef24f",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-e379bae990238edde96a897afa3e7377",
+    "lineageId": "cwl-ad7753b4b5cfd931",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-e4ade840f8893da0917c3e9bf6cfffde",
+    "lineageId": "cwl-eb47dbf283bfa7a6",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-5a9709246c5a5a9d2d43e36fcecb66f4",
+    "lineageId": "cwl-05819725244b4974",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-839c67dd902df445a56e74033d011563",
+    "lineageId": "cwl-faaa5a24dd49bbe1",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-c906d7deeb2592d5d74d15a398eb6a4a",
+    "lineageId": "cwl-42d409d651c0c046",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   },
+   {
+    "kind": "crosswalk",
+    "crosswalkId": "cw-6d3cd3f5d0234de2bf4ec22ffbcada94",
+    "lineageId": "cwl-2669fe3e86fc0123",
+    "status": "stale_needs_review",
+    "staleReason": {
+     "kind": "source_edition_superseded",
+     "authorityVersionId": "xx-moe:2014",
+     "supersededByVersionId": "xx-moe:2027",
+     "detail": "edition xx-moe:2014 is superseded by xx-moe:2027 in graph cag-crosswalkgold01"
+    },
+    "learnerFacingBefore": false
+   }
+  ],
+  "pinsMutated": false,
+  "downstreamPinOwner": "CC-12 authority graph (authority pins, content packs)",
+  "note": "Records listed under affectedCrosswalks are current mappings whose source or target edition is superseded, expired or unknown in the current graph; they are excluded from learner-facing reads immediately and become stale_needs_review rows when the impact is applied. Pins and packs are CC-12 downstream references to the affected editions, enumerated here for their owners: this analysis never writes to curriculum_authority_pins or curriculum_content_packs — re-pinning is the pin owner's explicit act (pinsMutated is always false)."
+ }
+}

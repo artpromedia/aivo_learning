@@ -1,0 +1,107 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-acara-v9-0-mathematics-foundation-year",
+  "version": "9.0-endorsed-2022-05-10",
+  "level": "document",
+  "parentSourceId": "au-acara-australian-curriculum-v9-0",
+  "parentVersion": "9.0-endorsed-2022-05-10",
+  "title": "Australian Curriculum v9.0 — Mathematics, Foundation Year (F-10 learning-area page; footer 'Copyright © 2026 ACARA' linking the CC BY terms; content descriptions rendered client-side); RETRIEVED BYTES ARE A CLIENT-RENDERED SHELL (52,480 bytes, 0 'AC9' codes, ~2.8 KB navigation/footer text) — contentSha256 does not identify curriculum text",
+  "authority": {
+    "name": "Australian Curriculum, Assessment and Reporting Authority (ACARA)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "ACARA",
+  "jurisdictionPath": [
+    "AU"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://v9.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/foundation-year",
+  "assetUrl": "https://www.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/foundation-year",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:08:33Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.australiancurriculum.edu.au/f-10-curriculum/learning-areas/mathematics/foundation-year",
+    "contentSha256": "5954b67d8546c5427a29dd5007d4c59c5cfd0785e58b53d154384f5da8b9a99d",
+    "contentLength": 52480,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/acara-v9-math-f",
+      "sha256": "5954b67d8546c5427a29dd5007d4c59c5cfd0785e58b53d154384f5da8b9a99d"
+    },
+    "etag": "\"cd00-65a6d19827171\"",
+    "lastModified": "Tue, 01 Sep 2026 14:54:46 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "ACARA Copyright and terms of use §2: CC BY 4.0 'unless indicated otherwise (including in section 3)'; page states 'Last updated: April 2021'; termsEffectiveFrom = observed HTTP Last-Modified of the terms page, not an authority-stated effective date",
+    "url": "https://www.australiancurriculum.edu.au/copyright-and-terms-of-use",
+    "snapshot": {
+      "sha256": "472821e241149e7167fc0e2feba2150ef14cb4d42b15db75c0b09ac23d0b0b3a",
+      "retrievedAtUtc": "2026-09-01T23:08:31Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/acara-v9-copyright",
+        "sha256": "472821e241149e7167fc0e2feba2150ef14cb4d42b15db75c0b09ac23d0b0b3a"
+      }
+    },
+    "termsEffectiveFrom": "2026-09-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "© Australian Curriculum, Assessment and Reporting Authority (ACARA) 2010 to present, unless otherwise indicated. This material was downloaded from the Australian Curriculum website (www.australiancurriculum.edu.au) (accessed [insert date]) and [was][was not] modified.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.australiancurriculum.edu.au/robots.txt",
+      "snapshotSha256": "7ddb3b46ac077327e71e7225d85ba2b5ec1de91bd189d0e1f5e3302974abe451",
+      "note": "australiancurriculum.edu.au/robots.txt: 'Allow: /content/acara-curriculum/au/en/'; Disallow: /download, /search/, /*?, /*pdf$, /etc.clientlibs/*, /libs/* and CMS paths; 'LLMs: https://www.australiancurriculum.edu.au/llms.txt' (an AI-agent content index with no additional restrictions). HTML curriculum pages are permitted; PDF and /download resources are disallowed for crawlers. | termsEffectiveFrom basis (review fix 2026-09-02): HTTP Last-Modified 'Tue, 01 Sep 2026 14:59:43 GMT' of the retrieved copyright page (sha256 472821e24114…), an OBSERVED date; the page text states 'Last updated: April 2021' (day not stated) and '© 2010 to present'. The earlier value 2022-05-10 (Version 9.0 endorsement date from the version-history page) was an inference and has been withdrawn; two-person reviewers must confirm the effective date with ACARA before any decision."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Logos (ACARA, Australian Curriculum, Australian Government, ESA), other trade-mark protected material and the website design — 'must not be used for any purpose'",
+      "status": "excluded",
+      "scope": "logos/marks/design"
+    },
+    {
+      "description": "Material owned by third parties reproduced with their permission — the terms say such material is 'indicated' inline per element, but the markers are NOT observable in the retrieved bytes: the server responses are client-rendered shells (home page 82,485 bytes; Mathematics Foundation page 52,480 bytes with 0 'AC9' content-description codes and ~2.8 KB of navigation/footer text after stripping markup); an item-level list (MRAC RDF/JSON-LD files or rendered curriculum content obtained through an ACARA channel) is required before any element can be excluded by id (review fix 2026-09-02)",
+      "status": "unresolved",
+      "scope": "elements indicated as third-party — unobserved; item-level list required from MRAC/rendered content"
+    },
+    {
+      "description": "National Literacy Learning Progressions — CC BY-NC 4.0",
+      "status": "excluded",
+      "scope": "NLLP",
+      "licenceIdentifier": "CC-BY-NC-4.0"
+    },
+    {
+      "description": "Excluded Materials: all photographs on the website; videos hosted on the website; photographs in reports/documents; all resources used to support teachers implementing the Australian Curriculum — personal/organisational non-commercial educational use only, unaltered",
+      "status": "excluded",
+      "scope": "photographs; videos; reports' photographs; teacher-support resources"
+    },
+    {
+      "description": "Australian Curriculum videos hosted on YouTube — governed by that platform's terms",
+      "status": "excluded",
+      "scope": "YouTube-hosted videos"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:41:55Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

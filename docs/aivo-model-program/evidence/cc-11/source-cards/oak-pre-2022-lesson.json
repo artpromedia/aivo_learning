@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "oak-pre-2022-lesson-y4-fractions",
+  "version": "2021-03-15",
+  "level": "document",
+  "title": "Oak lesson (published before 2022-09-01)",
+  "authority": {
+    "name": "Oak National Academy (fixture)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "GB",
+    "ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "assetUrl": "https://fixture.example.invalid/asset",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/oak-pre-2022",
+    "etag": "\"fx-oak-pre-\"",
+    "contentSha256": "6efc946f768f787529a7136e840b9af17acdccf909c46efb31ab3381f8b91f67",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/oak-pre-2022",
+      "sha256": "a09b132c47adf6c17975f0cc2c332cf702c4bab9d2c3a1f9b3665e1cdd0b0097"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-4.0",
+    "name": "CC BY-NC 4.0",
+    "url": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "snapshot": {
+      "sha256": "a6b7dd04ce3fdd8246640a917046713d0a671158eb415342ce76f454eb47f363",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/cc-by-nc-4",
+        "sha256": "2bb800175237d44dd1d0c4484b591ea77f31d390b0ad606436b908953b5d96de"
+      }
+    },
+    "termsEffectiveFrom": "2021-03-15",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

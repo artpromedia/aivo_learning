@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-kl-kite-samagra-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "Samagra resource portal (samagra.kite.kerala.gov.in; KITE — Kerala Infrastructure and Technology for Education) hosting SCERT Kerala textbooks — Angular application shell (9,432 bytes; no legible terms); no robots.txt fetched",
+  "authority": {
+    "name": "KITE — Kerala Infrastructure and Technology for Education (hosts SCERT Kerala textbooks)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "SCERT Kerala / Government of Kerala (textbooks); KITE (platform)",
+  "jurisdictionPath": [
+    "IN",
+    "IN-KL"
+  ],
+  "language": "ml-IN",
+  "additionalLanguages": [
+    "en-IN"
+  ],
+  "sourceUrl": "https://samagra.kite.kerala.gov.in/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:45:44Z",
+    "httpStatus": 200,
+    "finalUrl": "https://samagra.kite.kerala.gov.in/",
+    "contentSha256": "3a724b638cb75767780a8404bef1c6df4839aab9a86de42353bce23050b41632",
+    "contentLength": 9432,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-kl-samagra-home",
+      "sha256": "3a724b638cb75767780a8404bef1c6df4839aab9a86de42353bce23050b41632"
+    },
+    "etag": "\"6a968f40-24d8\"",
+    "lastModified": "Tue, 01 Sep 2026 08:39:28 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms located (application shell)",
+    "url": "https://samagra.kite.kerala.gov.in/",
+    "snapshot": {
+      "sha256": "3a724b638cb75767780a8404bef1c6df4839aab9a86de42353bce23050b41632",
+      "retrievedAtUtc": "2026-09-01T23:45:44Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-kl-samagra-home",
+        "sha256": "3a724b638cb75767780a8404bef1c6df4839aab9a86de42353bce23050b41632"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt not fetched; textbook pages are client-rendered"
+    }
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "none",
+    "note": "Portal serves teacher/student resources; login areas exist"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Textbook in-book notices unverified",
+      "status": "unresolved",
+      "scope": "all textbooks"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "privacy.child_data_possible",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

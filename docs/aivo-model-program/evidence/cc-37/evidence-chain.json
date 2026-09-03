@@ -1,0 +1,54 @@
+{
+  "$comment": "CC-37 — state of the artifact -> receipt -> scorecard -> binding -> runtime evidence chain per model family at HEAD. A GO at any traffic stage requires every link present, reproducible, and real (not fixture/toy). Digests recomputed first-hand by the certifier.",
+  "headSha": "feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f",
+  "generatedAtUtc": "2026-09-03T07:15:36Z",
+  "families": {
+    "aivo-educore": {
+      "artifact": {
+        "status": "TOY_ONLY",
+        "detail": "aivo-educore v0.1.0-cpu-real-data (track-b, ~1.4M params, CPU): kind toy-cpu-engineering-proof; artifactDigest sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666. Proves machinery only; provesProductionReadiness=false. No production-grade artifact exists (BLOCKED_REAL_ENV — no GPU)."
+      },
+      "receipt": {
+        "status": "SIGNED_TOY",
+        "detail": "pretrain receipt sha256:6ac31fcfe307b15f8507ab470ca1913dad8fd5e65d5fba4a052752e47a54056f (1200 steps) + sft receipt sha256:5d16e12facca474bf2ec2f7f629a6eed6919b0811aaef80d876cb9fc4e2ce7eb (800 steps); HMAC-signed, verified by the real verify path; scorecard receiptDigest sha256:7d4f2657d2d9d8e637142ea4c488da755be66190b881a365d5077c0c168afe71."
+      },
+      "scorecard": {
+        "status": "TOY_HARNESS_PROOF",
+        "detail": "sc-aivo-educore-0.1.0-cpu-real-data-r2 (sha256:12bc92704b566fc2e8dc51befc3322735b0b112c98174dda356ff973e6a645aa): 14/14 categories run, 10 passed / 4 failed / 0 not_run, dataOrigin=real (toy corpus). 5 qualification blockers (qualification_blockers.json sha256:9f97dad5e514c317b122c0c5838ab31b892b9b5813962d0877a9348ae6c859ab) make qualification impossible by construction. NOT a baseline evaluation."
+      },
+      "binding": { "status": "NONE", "detail": "Zero deployment bindings at any stage; infra binding ConfigMaps pin the all-zero placeholder manifestDigest, which the render gate treats as BLOCKED." },
+      "runtime": { "status": "BLOCKED_REAL_ENV", "detail": "No built/signed inference image, no RunPod pod, no vLLM under load; startup weight-tamper gate proven locally (107 tests) and wired in the checked-in manifest, unproven on a real pod." },
+      "chainComplete": false
+    },
+    "aivo-embed": {
+      "artifact": { "status": "NONE", "detail": "No artifact, campaign, or receipt exists for this family (PLANNED)." },
+      "receipt": { "status": "NONE" },
+      "scorecard": { "status": "NONE" },
+      "binding": { "status": "NONE" },
+      "runtime": { "status": "BLOCKED_REAL_ENV" },
+      "chainComplete": false
+    },
+    "aivo-kt": {
+      "artifact": { "status": "NONE", "detail": "No aivo-kt artifact in the registry. In-process mastery-svc DKT is flag-gated off and its scorecard gate requires verification_state=verified AND data_origin=real (none exist); routing decision through model-serving-svc unrecorded (NEW-MASTERY-SVC-INPROCESS-DKT HOLD)." },
+      "receipt": { "status": "NONE" },
+      "scorecard": { "status": "NONE", "detail": "KT shadow machinery (AIVO_KT_SHADOW fail-closed kill switch, no write path) proven on fixtures: ml/tests/test_kt_shadow.py 24/24." },
+      "binding": { "status": "NONE" },
+      "runtime": { "status": "BLOCKED_REAL_ENV" },
+      "chainComplete": false
+    },
+    "aivo-policy": {
+      "artifact": { "status": "NONE", "detail": "Served shadow ranker is a versioned heuristic prior (RANKER_VERSION 'heuristic'), not a trained artifact; trainer + promotion workflow exist and are tested; no artifact has passed promotion on real adaptive_policy_outcomes volume." },
+      "receipt": { "status": "NONE" },
+      "scorecard": { "status": "NONE", "detail": "Promotion scorecard verdict tops out at promote_to_canary by construction; 'serve' unrepresentable. Shadow-only proven: learning-svc tests/shadow-ranker.test.ts 16/16 (never changes the served decision; AIVO_POLICY_RANKER kill switch honored)." },
+      "binding": { "status": "NONE" },
+      "runtime": { "status": "BLOCKED_REAL_ENV" },
+      "chainComplete": false
+    }
+  },
+  "dataChain": {
+    "sourceCards": "551 discovery (cc-13..21) + 37 benchmark (cc-22) + 12 registry (cc-11) validate via the real CC-11 validator; every card decisions:[] — 0 human rights decisions",
+    "acquisitionPlan": "cc-23 plan NOT_APPROVED / unsigned / unpinned; consolidation verifier independently REFUSES it (exit 1, 13 issues); 588 ledger rows all PENDING_HUMAN_REVIEW",
+    "datasetReleases": "realReleasesSeeded=0; the only complete release chain is the labelled cc-28 fixture (testkit HMAC key), fully reproducible byte-for-byte and never presented as human-approved",
+    "revocationFailClosed": "Planted revoked + ambiguous sources refused at every layer through real code paths (CC-11 ledger, CC-24 entry_card_blockers, CC-28 release CLI + canonical store tombstone; 7/7 refusals, control released) — lens 3, scratch-only, nothing committed"
+  }
+}

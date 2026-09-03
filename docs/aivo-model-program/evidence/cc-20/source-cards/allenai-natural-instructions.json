@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "allenai-natural-instructions",
+  "version": "github-master-2026-09-01",
+  "level": "collection",
+  "title": "Natural Instructions / Super-NaturalInstructions (github.com/allenai/natural-instructions): 'All the data here (except the instances of each task) are released under Apache-2.0 license. The instances of each tasks are subject to the license under which the original dataset was released'; tasks/README.md: 'the tasks that are part of this benchmark'; splits/default: 119 test tasks, 756 train tasks — task-level original licences govern; test tasks are an evaluation benchmark (EVALUATION_ONLY recomm",
+  "authority": {
+    "name": "Allen Institute for AI (AI2) and community contributors",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Task instructions: contributors under Apache-2.0; instances: original dataset publishers per task (Instance License field)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://github.com/allenai/natural-instructions",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:10Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/README.md",
+    "contentSha256": "bd5c0768d317f0184c00afd3233d166672aa63a6fee52fa368f3aa117111ccd7",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/bd5c0768d317f0184c00afd3233d166672aa63a6fee52fa368f3aa117111ccd7",
+      "sha256": "bd5c0768d317f0184c00afd3233d166672aa63a6fee52fa368f3aa117111ccd7"
+    },
+    "contentLength": 8809,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"7330b615b5a16ca56d0fd2b2daf485e4405a04329a6f8e32f23bb3d5e432625d\""
+  },
+  "licence": {
+    "identifier": "Apache-2.0",
+    "url": "https://raw.githubusercontent.com/allenai/natural-instructions/master/LICENSE",
+    "snapshot": {
+      "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+      "retrievedAtUtc": "2026-09-01T23:09:10Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+        "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://raw.githubusercontent.com/robots.txt",
+      "note": "robots.txt HTTP 404 (RETRIEVED_NON_OK); robots.txt has no rule groups (empty or non-robots body); raw.githubusercontent.com has no robots.txt (404); github.com HTML answered 403 through the proxy; raw files retrieved"
+    },
+    "name": "Apache-2.0 for task definitions only; instances per original dataset licence (per-task Instance License field)"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "instances derived from web/QA datasets may contain names"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-task instance licences (many NC, CC BY-SA, custom) and benchmark test-split membership (119 tasks in splits/default/test_tasks.txt) must be resolved per task; benchmark tasks are never training data",
+      "status": "unresolved",
+      "scope": "per task (instances)"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_unclear",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

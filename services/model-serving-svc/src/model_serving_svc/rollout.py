@@ -29,6 +29,7 @@ Stage-advance gates (every one must hold):
   schema regression · latency within SLO · cost within budget · rollback
   target healthy · human release-authority approval.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -62,6 +63,160 @@ ROLLBACK_TRIGGERS: tuple[str, ...] = (
     "cost_budget_breach",
     "error_rate_breach",
 )
+
+#: CC-36 — additional AUTOMATIC halt triggers for the guarded allowlisted
+#: canary (canary.py). A halt, like a rollback, never needs a human;
+#: resuming/widening always does.
+CANARY_EXTRA_HALT_TRIGGERS: tuple[str, ...] = (
+    "quality_regression",
+    "fallback_rate_breach",
+    "hosted_fallback_unavailable",
+    "kill_switch",
+)
+
+#: The closed halt vocabulary of the guarded canary: every automatic
+#: rollback trigger plus the canary-specific ones above.
+CANARY_HALT_TRIGGERS: tuple[str, ...] = ROLLBACK_TRIGGERS + CANARY_EXTRA_HALT_TRIGGERS
+
+# ── Sustained shadow evaluation (CC-35) ───────────────────────────────
+#
+# The shadow stage is the ONLY place a candidate sees learner traffic before
+# a human promotes it, and it sees that traffic with ZERO authority: the
+# comparison is asynchronous, the candidate output is never returned to any
+# caller, never persisted raw, and never feeds Brain / mastery / planner
+# state. What a shadow campaign measures is a closed vocabulary
+# (:data:`SHADOW_METRICS`); what stops it is a closed vocabulary too
+# (:data:`SHADOW_STOP_TRIGGERS`) — a predeclared sample target, a predeclared
+# duration and the thresholds in :class:`ShadowStopPolicy`. A stop is
+# automatic; resuming is never automatic (a new campaign is declared).
+
+#: What every shadow comparison records (labels/counts only — never text).
+SHADOW_METRICS: tuple[str, ...] = (
+    "quality",
+    "safety",
+    "schema_validity",
+    "tool_validity",
+    "latency",
+    "fallback",
+    "cost",
+    "cross_tenant_isolation",
+    "retrieval_grounding",
+    "coverage",
+    "disagreement",
+)
+
+#: Why a shadow campaign stops. Every trigger is automatic except
+#: ``manual_stop`` (the operator's kill switch, ``kill-switch`` scope).
+SHADOW_STOP_TRIGGERS: tuple[str, ...] = (
+    "sample_target_reached",
+    "duration_elapsed",
+    "safety_flag_rate_breach",
+    "schema_failure_rate_breach",
+    "latency_p95_breach",
+    "candidate_error_rate_breach",
+    "isolation_violation",
+    "kill_switch",
+    "candidate_binding_inactive",
+    "candidate_revoked",
+    "attribution_drift",
+    "manual_stop",
+)
+
+
+@dataclass(frozen=True)
+class ShadowStopPolicy:
+    """The predeclared thresholds of one shadow campaign. Rates are
+    evaluated only once ``min_samples_for_rates`` comparisons exist (a
+    single flagged sample in a tiny window is still a single sample — it
+    is recorded, and the isolation violation stops regardless)."""
+
+    max_safety_flag_rate: float = 0.01
+    max_schema_failure_rate: float = 0.05
+    max_latency_p95_ms: int = 5000
+    max_candidate_error_rate: float = 0.20
+    min_samples_for_rates: int = 20
+
+    def validate(self) -> list[str]:
+        issues: list[str] = []
+        for name in ("max_safety_flag_rate", "max_schema_failure_rate", "max_candidate_error_rate"):
+            value = getattr(self, name)
+            if not isinstance(value, int | float) or not 0.0 <= float(value) <= 1.0:
+                issues.append(f"stop-policy-rate-out-of-range:{name}")
+        if not isinstance(self.max_latency_p95_ms, int) or self.max_latency_p95_ms <= 0:
+            issues.append("stop-policy-latency-not-positive")
+        if not isinstance(self.min_samples_for_rates, int) or self.min_samples_for_rates < 1:
+            issues.append("stop-policy-min-samples-not-positive")
+        return issues
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "maxSafetyFlagRate": self.max_safety_flag_rate,
+            "maxSchemaFailureRate": self.max_schema_failure_rate,
+            "maxLatencyP95Ms": self.max_latency_p95_ms,
+            "maxCandidateErrorRate": self.max_candidate_error_rate,
+            "minSamplesForRates": self.min_samples_for_rates,
+        }
+
+    @classmethod
+    def from_dict(cls, raw: dict[str, Any]) -> ShadowStopPolicy:
+        return cls(
+            max_safety_flag_rate=raw.get("maxSafetyFlagRate", 0.01),
+            max_schema_failure_rate=raw.get("maxSchemaFailureRate", 0.05),
+            max_latency_p95_ms=raw.get("maxLatencyP95Ms", 5000),
+            max_candidate_error_rate=raw.get("maxCandidateErrorRate", 0.20),
+            min_samples_for_rates=raw.get("minSamplesForRates", 20),
+        )
+
+
+def evaluate_shadow_stop(
+    policy: ShadowStopPolicy,
+    *,
+    samples: int,
+    sample_target: int,
+    elapsed_seconds: float,
+    max_duration_seconds: int,
+    safety_flagged: int,
+    schema_invalid: int,
+    schema_applicable: int,
+    latency_p95_ms: int | None,
+    candidate_errors: int,
+    isolation_violations: int,
+    kill_switch_engaged: bool,
+    candidate_binding_active: bool,
+    candidate_revoked: bool,
+    attribution_drift: bool,
+) -> list[str]:
+    """Every stop trigger that holds right now (closed vocabulary)."""
+    triggers: list[str] = []
+    if samples >= sample_target:
+        triggers.append("sample_target_reached")
+    if elapsed_seconds >= max_duration_seconds:
+        triggers.append("duration_elapsed")
+    attempts = samples + candidate_errors
+    if samples >= policy.min_samples_for_rates:
+        if safety_flagged / samples > policy.max_safety_flag_rate:
+            triggers.append("safety_flag_rate_breach")
+        if schema_applicable >= policy.min_samples_for_rates and (
+            schema_invalid / schema_applicable > policy.max_schema_failure_rate
+        ):
+            triggers.append("schema_failure_rate_breach")
+        if latency_p95_ms is not None and latency_p95_ms > policy.max_latency_p95_ms:
+            triggers.append("latency_p95_breach")
+    if attempts >= policy.min_samples_for_rates and (
+        candidate_errors / attempts > policy.max_candidate_error_rate
+    ):
+        triggers.append("candidate_error_rate_breach")
+    if isolation_violations > 0:
+        triggers.append("isolation_violation")
+    if kill_switch_engaged:
+        triggers.append("kill_switch")
+    if not candidate_binding_active:
+        triggers.append("candidate_binding_inactive")
+    if candidate_revoked:
+        triggers.append("candidate_revoked")
+    if attribution_drift:
+        triggers.append("attribution_drift")
+    return triggers
 
 
 def canary_bucket(tenant_boundary: str, deployment_id: str, salt: str) -> int:
@@ -115,9 +270,7 @@ def shadow_comparison_record(
         ),
         "shadowAvailable": shadow_output is not None,
         "shadowError": shadow_error,
-        "agrees": (
-            shadow_output == production_output if shadow_output is not None else None
-        ),
+        "agrees": (shadow_output == production_output if shadow_output is not None else None),
         # quality/safety/schema/latency/cost classifications — labels only.
         "classifications": dict(classifications),
         "latencyMs": dict(latency_ms),
@@ -180,7 +333,9 @@ class CanaryState:
             elif not row.passed:
                 blockers.append(f"gate-failed:{gate}:{row.detail}")
         if not human_approval:
-            blockers.append("human-approval-missing: promotion always requires the release authority")
+            blockers.append(
+                "human-approval-missing: promotion always requires the release authority"
+            )
         else:
             for fieldname in ("approver", "decidedAt", "rationale"):
                 if not str(human_approval.get(fieldname, "")).strip():

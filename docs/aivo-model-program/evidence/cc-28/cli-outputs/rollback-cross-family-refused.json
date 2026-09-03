@@ -1,0 +1,7 @@
+{
+  "issues": [
+    "previous-release-not-the-same-family-and-dataset:aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+    "previous-release-status-not-activatable:active:aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+  ],
+  "outcome": "refused"
+}

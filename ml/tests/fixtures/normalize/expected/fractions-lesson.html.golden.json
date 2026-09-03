@@ -1,0 +1,540 @@
+{
+  "$comment": "Golden parser + boilerplate output for a CC-25 fixture. Regenerate ONLY with a reviewed parser/boilerplate change: python ml/tests/fixtures/normalize/build_fixtures.py (test_normalize_parsers / test_normalize_boilerplate pin it).",
+  "rawSha256": "a8221da245b3c8f7b60ab9c49c5b9dd9ed3ceee9de76fcbf8359e15b83975865",
+  "parserName": "html",
+  "mediaType": "text/html",
+  "title": "Fractions: parts of a whole — Fixture OER",
+  "pageCount": null,
+  "beforeTextSha256": "470d80e567b22e2c5cad7968a6839151b7979b510e0cbb2f92e415d9edb46b37",
+  "blocks": [
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/header[1]/nav[1]",
+      "charStart": 0,
+      "charEnd": 21,
+      "text": "Home Lessons About us",
+      "attrs": {
+        "boilerplate_class": "site-header",
+        "links": "/ /lessons /about",
+        "region": "navigation"
+      }
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/div[1]",
+      "charStart": 23,
+      "charEnd": 98,
+      "text": "We use cookies to improve your experience. Accept all cookies Cookie policy",
+      "attrs": {
+        "boilerplate_class": "banner",
+        "id": "cookie-banner",
+        "links": "/cookies",
+        "region": "cookie_banner"
+      }
+    },
+    {
+      "kind": "heading",
+      "level": 1,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h1[1]",
+      "charStart": 100,
+      "charEnd": 127,
+      "text": "Fractions: parts of a whole",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[1]",
+      "charStart": 129,
+      "charEnd": 303,
+      "text": "A fraction names part of a whole. The bottom number tells how many equal parts the whole is split into, and the top number tells how many of those parts we are talking about.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[1]",
+      "charStart": 305,
+      "charEnd": 324,
+      "text": "Learning objectives",
+      "attrs": {}
+    },
+    {
+      "kind": "list_item",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/ul[1]/li[1]",
+      "charStart": 326,
+      "charEnd": 416,
+      "text": "Recognise, find and name a half as one of two equal parts of an object, shape or quantity.",
+      "attrs": {}
+    },
+    {
+      "kind": "list_item",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/ul[1]/li[2]",
+      "charStart": 418,
+      "charEnd": 512,
+      "text": "Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[2]",
+      "charStart": 514,
+      "charEnd": 524,
+      "text": "Vocabulary",
+      "attrs": {}
+    },
+    {
+      "kind": "term",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/dl[1]/dt[1]",
+      "charStart": 526,
+      "charEnd": 535,
+      "text": "Numerator",
+      "attrs": {}
+    },
+    {
+      "kind": "definition",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/dl[1]/dd[1]",
+      "charStart": 537,
+      "charEnd": 595,
+      "text": "The top number of a fraction; it counts the parts we have.",
+      "attrs": {}
+    },
+    {
+      "kind": "term",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/dl[1]/dt[2]",
+      "charStart": 597,
+      "charEnd": 608,
+      "text": "Denominator",
+      "attrs": {}
+    },
+    {
+      "kind": "definition",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/dl[1]/dd[2]",
+      "charStart": 610,
+      "charEnd": 682,
+      "text": "The bottom number of a fraction; it counts the equal parts in the whole.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[3]",
+      "charStart": 684,
+      "charEnd": 698,
+      "text": "Worked example",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[2]",
+      "charStart": 700,
+      "charEnd": 884,
+      "text": "Example 1: A pizza is cut into four equal slices and one slice is eaten. What fraction of the pizza was eaten? One of four equal parts was eaten, so one quarter of the pizza was eaten.",
+      "attrs": {}
+    },
+    {
+      "kind": "caption",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/figure[1]/figcaption[1]",
+      "charStart": 886,
+      "charEnd": 929,
+      "text": "Bread rolls can be shared into equal parts.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[4]",
+      "charStart": 931,
+      "charEnd": 950,
+      "text": "A poem about halves",
+      "attrs": {}
+    },
+    {
+      "kind": "quote",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/blockquote[1]",
+      "charStart": 952,
+      "charEnd": 1145,
+      "text": "Half a loaf is better than none, half a sky still holds the sun; share the loaf and share the light, half for morning, half for night.\nLicensed under CC BY-NC 4.0 by the Fixture Poetry Society.",
+      "attrs": {
+        "quoted": "1"
+      }
+    },
+    {
+      "kind": "heading",
+      "level": 3,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h3[1]",
+      "charStart": 1147,
+      "charEnd": 1157,
+      "text": "Guest poem",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[3]",
+      "charStart": 1159,
+      "charEnd": 1259,
+      "text": "Two halves make a whole, said the bowl to the roll; four quarters make one, said the bun to the sun.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[5]",
+      "charStart": 1261,
+      "charEnd": 1284,
+      "text": "A proverb about sharing",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/blockquote[2]/p[1]",
+      "charStart": 1286,
+      "charEnd": 1388,
+      "text": "Many hands make light work, and many halves make many wholes; share the loaf before the sun goes down.",
+      "attrs": {
+        "quoted": "1"
+      }
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/blockquote[2]/p[2]",
+      "charStart": 1390,
+      "charEnd": 1447,
+      "text": "From the Fixture Proverb Collection, all rights reserved.",
+      "attrs": {
+        "quoted": "1"
+      }
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[6]",
+      "charStart": 1449,
+      "charEnd": 1457,
+      "text": "Practice",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[4]",
+      "charStart": 1459,
+      "charEnd": 1635,
+      "text": "Exercise 1: Shade one half of the rectangle and explain how you know the two parts are equal. Answer: Either of the two equal parts shaded, with the parts matching when folded.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[5]",
+      "charStart": 1637,
+      "charEnd": 1752,
+      "text": "Exercise 2: Which picture shows a quarter?\n(a) one of four equal parts\n(b) one of three parts\n(c) two of four parts",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[6]",
+      "charStart": 1754,
+      "charEnd": 1950,
+      "text": "Q3. A ribbon is cut into four equal pieces and three of the pieces are used for a bow. What fraction of the ribbon is left? The answer is one quarter, because one of the four equal pieces remains.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[7]",
+      "charStart": 1952,
+      "charEnd": 2052,
+      "text": "Answers: 1. either half of the rectangle 2. (a) one of four equal parts 3. one quarter of the ribbon",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[8]",
+      "charStart": 2054,
+      "charEnd": 2247,
+      "text": "Solutions to the practice questions: fold the rectangle along either line of symmetry to show two equal parts; the quarter is the picture with four equal parts; one piece of the ribbon remains.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[9]",
+      "charStart": 2249,
+      "charEnd": 2361,
+      "text": "Marking scheme: award one mark for a correct fraction and one mark for an explanation that mentions equal parts.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[7]",
+      "charStart": 2363,
+      "charEnd": 2373,
+      "text": "Answer key",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[10]",
+      "charStart": 2375,
+      "charEnd": 2439,
+      "text": "1. Either half of the rectangle. 2. (a) one of four equal parts.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[8]",
+      "charStart": 2441,
+      "charEnd": 2454,
+      "text": "Teacher notes",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[11]",
+      "charStart": 2456,
+      "charEnd": 2605,
+      "text": "Teacher only: pupils who confuse halves and quarters benefit from folding paper strips before the written task, so keep strips ready for the plenary.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[9]",
+      "charStart": 2607,
+      "charEnd": 2618,
+      "text": "Lesson flow",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[12]",
+      "charStart": 2620,
+      "charEnd": 2751,
+      "text": "Begin with the pizza picture, then move to the paper strips so that every pupil folds a half and a quarter before any written work.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[13]",
+      "charStart": 2753,
+      "charEnd": 3139,
+      "text": "Pairs take turns folding a paper strip and naming the fraction shown, while a quick tally on the board keeps everyone involved as the strips are passed around the room; the game runs for about five minutes before the written task begins. Teacher only: the tally is also a quick check of who still confuses halves and quarters, so pull those pupils into a small group before the plenary.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 2,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/h2[10]",
+      "charStart": 3141,
+      "charEnd": 3150,
+      "text": "Resources",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[14]",
+      "charStart": 3152,
+      "charEnd": 3257,
+      "text": "Watch the introduction clip intro-halves.mp4 before the lesson so the vocabulary is familiar to everyone.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[15]",
+      "charStart": 3259,
+      "charEnd": 3374,
+      "text": "Contact the author at jane.doe@example.com or call 555-867-5309 to request the editable version of these materials.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[16]",
+      "charStart": 3376,
+      "charEnd": 3501,
+      "text": "Fixture Blocks™ manipulatives are shown in the photographs; any set of equal-sized blocks works just as well for this lesson.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/main[1]/p[17]",
+      "charStart": 3503,
+      "charEnd": 3611,
+      "text": "See also: https://fixture.example.invalid/lessons/quarters?ref=1 (the next lesson) and standard FX.M.1.NF.1.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/footer[1]/p[1]",
+      "charStart": 3613,
+      "charEnd": 3759,
+      "text": "© 2026 Fixture OER Collective. Except where otherwise noted, this work is licensed under a Creative Commons Attribution 4.0 International licence.",
+      "attrs": {
+        "region": "site_chrome"
+      }
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/footer[1]/p[2]",
+      "charStart": 3761,
+      "charEnd": 3800,
+      "text": "Privacy policy | Terms of use | Sitemap",
+      "attrs": {
+        "links": "/privacy /terms /sitemap",
+        "region": "site_chrome"
+      }
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "html[1]/body[1]/footer[1]/p[3]",
+      "charStart": 3802,
+      "charEnd": 3906,
+      "text": "Contact the webmaster: sam.jones@example.com or 555-123-4567 for accessibility requests about this page.",
+      "attrs": {
+        "region": "site_chrome"
+      }
+    }
+  ],
+  "structuredRecords": [],
+  "assetRefs": [
+    {
+      "kind": "logo",
+      "reference": "/static/fixture-oer-logo.svg",
+      "altText": "Fixture OER logo",
+      "itemPath": "html[1]/body[1]/header[1]/img[1]",
+      "page": null
+    },
+    {
+      "kind": "image",
+      "reference": "https://fixture.example.invalid/assets/bakery.jpg",
+      "altText": "A tray of bread rolls at a bakery",
+      "itemPath": "html[1]/body[1]/main[1]/figure[1]/img[1]",
+      "page": null
+    }
+  ],
+  "ocrNeeds": [],
+  "warnings": [],
+  "boilerplate": {
+    "cardLicence": "CC-BY-4.0",
+    "afterTextSha256": "812450c9c649be569cdd4515e098d3cd7fde839e1264ef75399523d7c2e6423c",
+    "keptBlocks": 39,
+    "removals": [
+      {
+        "kind": "navigation",
+        "page": null,
+        "itemPath": "html[1]/body[1]/header[1]/nav[1]",
+        "charStart": 0,
+        "charEnd": 23,
+        "removedSha256": "4b84ef8867d89786085514c36258c7028b3b1da3687e8c805208dd4adac08dec"
+      },
+      {
+        "kind": "cookie_banner",
+        "page": null,
+        "itemPath": "html[1]/body[1]/div[1]",
+        "charStart": 23,
+        "charEnd": 100,
+        "removedSha256": "c0f9554eb13aac61632b9b63cbb11110e09a79f94818c66880093cb95344b5f9"
+      },
+      {
+        "kind": "site_chrome",
+        "page": null,
+        "itemPath": "html[1]/body[1]/footer[1]/p[1]",
+        "charStart": 3611,
+        "charEnd": 3759,
+        "removedSha256": "1ac5674e66060529b2d98fe02f225df705214b8eedf607d8b33892738d4416dd"
+      },
+      {
+        "kind": "site_chrome",
+        "page": null,
+        "itemPath": "html[1]/body[1]/footer[1]/p[2]",
+        "charStart": 3759,
+        "charEnd": 3800,
+        "removedSha256": "705b5ff631ae3115274ba0df256b486cb2272e222d8013bfbdf5898dfd210ccb"
+      },
+      {
+        "kind": "site_chrome",
+        "page": null,
+        "itemPath": "html[1]/body[1]/footer[1]/p[3]",
+        "charStart": 3800,
+        "charEnd": 3906,
+        "removedSha256": "af35b1bd91d9cb40744e9a5f125f90309a9e6c991495f4e696406a82bebfe572"
+      }
+    ],
+    "restores": true
+  }
+}

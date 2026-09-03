@@ -44,6 +44,7 @@ deliberately NO runtime loader for trained weights yet — it lands only
 with the first real passing scorecard, so "promoted" can never quietly
 mean "serving" (no invented readiness).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -131,9 +132,7 @@ class RankerPromotionScorecard:
 
     @property
     def digest(self) -> str:
-        return hashlib.sha256(
-            json.dumps(self.to_dict(), sort_keys=True).encode()
-        ).hexdigest()
+        return hashlib.sha256(json.dumps(self.to_dict(), sort_keys=True).encode()).hexdigest()
 
     def save(self, path: str | Path) -> None:
         payload = self.to_dict()
@@ -154,7 +153,9 @@ def dataset_digest(events: list[PolicyEvent]) -> str:
 def _check(
     checks: list[PromotionCheck], check_id: str, passed: bool, observed: str, threshold: str
 ) -> bool:
-    checks.append(PromotionCheck(check_id=check_id, passed=passed, observed=observed, threshold=threshold))
+    checks.append(
+        PromotionCheck(check_id=check_id, passed=passed, observed=observed, threshold=threshold)
+    )
     return passed
 
 
@@ -192,19 +193,23 @@ def evaluate_promotion(
     except ValueError:
         eval_events, split_matches = [], False
     ok &= _check(
-        checks, "temporal_holdout_reproducible", split_matches,
+        checks,
+        "temporal_holdout_reproducible",
+        split_matches,
         observed="match" if split_matches else "mismatch",
         threshold="artifact split == re-computed split of the pinned dataset",
     )
 
     ok &= _check(
-        checks, "train_volume",
+        checks,
+        "train_volume",
         artifact.split.train_events >= thresholds.min_train_events,
         observed=str(artifact.split.train_events),
         threshold=f">= {thresholds.min_train_events}",
     )
     ok &= _check(
-        checks, "eval_volume",
+        checks,
+        "eval_volume",
         artifact.split.eval_events >= thresholds.min_eval_events,
         observed=str(artifact.split.eval_events),
         threshold=f">= {thresholds.min_eval_events}",
@@ -216,13 +221,15 @@ def evaluate_promotion(
         tenant_counts[e.tenant_key] = tenant_counts.get(e.tenant_key, 0) + 1
     max_share = (max(tenant_counts.values()) / len(events)) if events else 1.0
     ok &= _check(
-        checks, "tenant_diversity",
+        checks,
+        "tenant_diversity",
         len(tenant_counts) >= thresholds.min_tenants,
         observed=str(len(tenant_counts)),
         threshold=f">= {thresholds.min_tenants} distinct tenant surrogates",
     )
     ok &= _check(
-        checks, "tenant_concentration",
+        checks,
+        "tenant_concentration",
         max_share <= thresholds.max_single_tenant_share,
         observed=f"{max_share:.3f}",
         threshold=f"<= {thresholds.max_single_tenant_share}",
@@ -233,13 +240,15 @@ def evaluate_promotion(
     in_range = all(thresholds.reward_lo <= r <= thresholds.reward_hi for r in rewards)
     non_constant = len({round(r, 8) for r in rewards}) > 1 if rewards else False
     ok &= _check(
-        checks, "reward_range",
+        checks,
+        "reward_range",
         in_range,
         observed="in-range" if in_range else "out-of-range values present",
         threshold=f"[{thresholds.reward_lo}, {thresholds.reward_hi}] (mastery-gain vocabulary)",
     )
     ok &= _check(
-        checks, "reward_signal_varies",
+        checks,
+        "reward_signal_varies",
         non_constant,
         observed="varies" if non_constant else "constant",
         threshold="non-constant (a flat reward column indicates a broken extract)",
@@ -248,7 +257,8 @@ def evaluate_promotion(
     # Fairness floor: the artifact's feature space is exactly the allowlist.
     features_ok = set(artifact.feature_names) <= set(ALLOWED_FEATURES)
     ok &= _check(
-        checks, "feature_allowlist",
+        checks,
+        "feature_allowlist",
         features_ok,
         observed=",".join(sorted(artifact.feature_names)),
         threshold="subset of " + ",".join(sorted(ALLOWED_FEATURES)),
@@ -257,14 +267,16 @@ def evaluate_promotion(
     # Off-policy uplift + calibration, from the artifact's holdout metrics.
     uplift = artifact.metrics.get("snipsValue", 0.0) - artifact.metrics.get("behaviorValue", 0.0)
     ok &= _check(
-        checks, "snips_uplift",
+        checks,
+        "snips_uplift",
         uplift >= thresholds.min_snips_uplift,
         observed=f"{uplift:.4f}",
         threshold=f">= {thresholds.min_snips_uplift} over behavior value",
     )
     ece = artifact.metrics.get("ece", 1.0)
     ok &= _check(
-        checks, "calibration_ece",
+        checks,
+        "calibration_ece",
         ece <= thresholds.max_ece,
         observed=f"{ece:.4f}",
         threshold=f"<= {thresholds.max_ece}",
@@ -290,7 +302,8 @@ def evaluate_promotion(
         "disagreementSample": disagreements,
     }
     ok &= _check(
-        checks, "behavior_agreement",
+        checks,
+        "behavior_agreement",
         bool(eval_events) and agreement_rate >= thresholds.min_agreement,
         observed=f"{agreement_rate:.4f}",
         threshold=f">= {thresholds.min_agreement} top-1 agreement on the holdout",

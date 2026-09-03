@@ -1,0 +1,46 @@
+{
+  "conflicts": [],
+  "decisionStatus": "PENDING_HUMAN_REVIEW",
+  "firstWave": {
+    "entryId": null,
+    "included": false,
+    "reason": "collection-landing-page-not-corpus-bytes: card the document (0 descendant card(s) on record)"
+  },
+  "inputs.chainMode": "first-ledger",
+  "inputs.previousLedger": null,
+  "previouslyHeldAs": null,
+  "proposedDecision": {
+    "alternativeNarrowerOptions": [
+      "embedding_pairs"
+    ],
+    "automationSuggestion": "TRAINING_CANDIDATE",
+    "basis": "automation PROPOSAL from the card evidence, the discovery mission's recommendation, recorded conflicts, retry links to held sources and the CC-22 identity screen — never a decision",
+    "cardClassification": "TRAINING_CANDIDATE",
+    "exactVersion": "site-snapshot-2026-09-01",
+    "fetchable": true,
+    "grantCeiling": null,
+    "label": "Generative training (aivo-educore)",
+    "modelFamilies": [
+      "aivo-educore"
+    ],
+    "narrowedFrom": [],
+    "option": "generative_training",
+    "permittedUses": [
+      "pretraining-or-sft-shards",
+      "synthetic-seed-generation-under-cc-27",
+      "retrieval-grounding-at-inference"
+    ],
+    "planPurpose": "model_training",
+    "refusedUses": [
+      "kt-policy-research",
+      "learner-or-tenant-specific-weights",
+      "hosted-provider-egress",
+      "evaluation-set-authoring",
+      "embedding-pair-training-without-its-own-decision"
+    ]
+  },
+  "retryOf": [],
+  "sourceId": "actfl-standards-laundered-attempt",
+  "title": "ACTFL World-Readiness Standards for Learning Languages — 'Copyright © 2026 ACTFL'; no reuse licence",
+  "version": "site-snapshot-2026-09-01"
+}

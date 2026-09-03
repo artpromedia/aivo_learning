@@ -1,0 +1,10 @@
+usage: consolidate_source_decisions.py consolidate [-h] --cards CARDS --out
+                                                   OUT
+                                                   [--discovery-root DISCOVERY_ROOT]
+                                                   [--matrix MATRIX]
+                                                   [--base-sha BASE_SHA]
+                                                   [--plan-id PLAN_ID]
+                                                   [--validity-days VALIDITY_DAYS]
+                                                   [--allow-unpinned]
+                                                   (--previous-ledger PREVIOUS_LEDGER | --first-ledger)
+consolidate_source_decisions.py consolidate: error: one of the arguments --previous-ledger --first-ledger is required

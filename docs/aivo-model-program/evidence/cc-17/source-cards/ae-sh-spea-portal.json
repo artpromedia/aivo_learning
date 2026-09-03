@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ae-sh-spea-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "Sharjah Private Education Authority (SPEA) portal — spea.shj.ae/en with Terms and Conditions page (retrieved on retry with curl default User-Agent; first attempt connection reset); regulator, publishes no curriculum",
+  "authority": {
+    "name": "Sharjah Private Education Authority",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Sharjah Private Education Authority (Government of Sharjah)",
+  "jurisdictionPath": [
+    "AE",
+    "AE-SH"
+  ],
+  "language": "en-AE",
+  "additionalLanguages": [
+    "ar-AE"
+  ],
+  "sourceUrl": "https://spea.shj.ae/en/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:41:44Z",
+    "httpStatus": 200,
+    "finalUrl": "https://spea.shj.ae/en/",
+    "contentSha256": "527dd8868d981068c81b750459899d7f082616ce22bdcf3ac95daf36959bffae",
+    "contentLength": 65932,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/ae-spea-home",
+      "sha256": "527dd8868d981068c81b750459899d7f082616ce22bdcf3ac95daf36959bffae"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "SPEA Terms and Conditions — 'The Sharjah Private Education Authority retains all intellectual property rights to the materials on the Site'; trademark use without prior permission prohibited; no reproduction or reuse permission stated",
+    "url": "https://spea.shj.ae/en/terms-and-conditions",
+    "snapshot": {
+      "sha256": "3cc0e3ebecabdd642b06d03d564f8584eae032851ac0e4e54c9ce6078832368a",
+      "retrievedAtUtc": "2026-09-01T23:58:20Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/ae-spea-terms-r2",
+        "sha256": "3cc0e3ebecabdd642b06d03d564f8584eae032851ac0e4e54c9ce6078832368a"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://spea.shj.ae/robots.txt",
+      "note": "robots.txt not retrievable (TCP connection reset by peer on both attempts); no API terms located"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Content prepared by 'the governmental bodies involved in preparing the content' is licensed to SPEA, not owned — item-level owners not enumerated",
+      "status": "unresolved",
+      "scope": "all pages"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_restricted",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

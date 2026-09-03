@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fishtank-learning-curriculum",
+  "version": "terms-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Fishtank Learning free curriculum — 'made available to you pursuant to the Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International license' (Fishtank Plus content excluded); NONCOMMERCIAL",
+  "authority": {
+    "name": "Fishtank Learning",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Fishtank Learning",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.fishtanklearning.org/terms/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:31:04Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.fishtanklearning.org/terms/",
+    "contentSha256": "77dea461281ad62791fbdce5695d4f29bf0a253c066cb8f63a9219444786f3e2",
+    "contentLength": 336027,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/77dea461281ad62791fbdce5695d4f29bf0a253c066cb8f63a9219444786f3e2",
+      "sha256": "77dea461281ad62791fbdce5695d4f29bf0a253c066cb8f63a9219444786f3e2"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-SA-4.0",
+    "name": "Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International — fishtanklearning.org Terms §4.1",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode",
+    "snapshot": {
+      "sha256": "b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27",
+      "retrievedAtUtc": "2026-09-01T22:28:42Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27",
+        "sha256": "b0eb998818431962b58eab36c2d8c475ab0300945be2af833492b5bc45895c27"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.fishtanklearning.org/robots.txt",
+      "snapshotSha256": "ea330c2363b88ad6e10fea19f8f1e2ed9348c232dcba1837b4f92a352728e696"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Fishtank Plus subscription content and Fishtank trademarks excluded",
+      "scope": "Plus content / marks",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.share_alike",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

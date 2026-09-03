@@ -2,7 +2,7 @@ import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { intelRoleFor } from "@/lib/rbac/intel";
-import { getIntelSources } from "@/lib/platform-api/intel";
+import { getIntelSourceCards, getIntelSources } from "@/lib/platform-api/intel";
 import { SourcesClient } from "./SourcesClient";
 
 /**
@@ -14,7 +14,7 @@ import { SourcesClient } from "./SourcesClient";
 export default async function IntelSourcesPage() {
   const view = await requireConsole("intel-sources");
   const canManage = mayManage(view, "intel-sources");
-  const sources = await getIntelSources();
+  const [sources, cards] = await Promise.all([getIntelSources(), getIntelSourceCards()]);
   const rows = sources.data ?? [];
   const failing = rows.filter((r) => r.state === "sync_failing").length;
   const licenseRisk = rows.filter((r) => r.state === "license_expiring").length;
@@ -49,6 +49,9 @@ export default async function IntelSourcesPage() {
       />
       <SourcesClient
         initial={rows}
+        cards={cards.data}
+        cardsState={cards.state}
+        cardsReasonCode={cards.reasonCode ?? null}
         readState={sources.state}
         reasonCode={sources.reasonCode ?? null}
         intelRole={intelRoleFor(view.role)}

@@ -1,0 +1,31 @@
+{
+  "affectedReleases": [
+    "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+  ],
+  "outcome": "tombstoned",
+  "results": [
+    {
+      "affectedConsumers": [
+        {
+          "boundAt": "2026-09-02T04:26:37Z",
+          "consumerKind": "training_campaign",
+          "consumerRef": "campaign:aivo-educore-fx",
+          "containsDeletedRecords": true,
+          "containsRevokedSource": true,
+          "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+        }
+      ],
+      "affectedReleases": [
+        "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+      ],
+      "sourceCardId": "fx-rel-oer-lessons-a",
+      "version": "*"
+    }
+  ],
+  "targets": [
+    {
+      "sourceCardId": "fx-rel-oer-lessons-a",
+      "version": "*"
+    }
+  ]
+}

@@ -1,0 +1,83 @@
+{
+  "$comment": "CC-24: 0255_acquisition_ledger applied on a THROWAWAY PostgreSQL 16 database (aivo_cc24_acq) after the full drizzle journal (0000..0254); S0 = journal only, S1 = +0255 up, S2 = after the hand-written down, S3 = up again. Schema snapshots are pg_dump --schema-only with comments, blank lines and pg_dump 16's random \\restrict/\\unrestrict guard lines removed. Reproduce with `bash docs/aivo-model-program/evidence/cc-24/migration-cycle.sh` (AIVO_PG_ADMIN_URL / AIVO_PG_BASE_URL from the environment; the database is dropped afterwards).",
+  "mission": "CC-24",
+  "migration": "0255_acquisition_ledger",
+  "upFile": "packages/db/drizzle/0255_acquisition_ledger.sql",
+  "downFile": "packages/db/drizzle/down/0255_acquisition_ledger.down.sql",
+  "script": "docs/aivo-model-program/evidence/cc-24/migration-cycle.sh",
+  "plantedDefects": "docs/aivo-model-program/evidence/cc-24/migration-planted-defects.sql",
+  "plantedDefectsLog": "docs/aivo-model-program/evidence/cc-24/migration-planted-defects.log",
+  "database": "aivo_cc24_acq (throwaway, dropped after the run)",
+  "postgres": "PostgreSQL 16 (local)",
+  "journaledEntriesApplied": 255,
+  "journalIncludes0255": false,
+  "results": {
+    "S0equalsS2": "PASS",
+    "S1equalsS3": "PASS",
+    "plantedDefectsRefused": "17 of 17",
+    "objectsAddedByUp": {
+      "functions": [
+        "acquisition_ledger_append_only()",
+        "acquisition_ledger_has_content_key(jsonb)",
+        "acquisition_run_outcome_honest()",
+        "raw_objects_key_guard()",
+        "raw_snapshot_approvals_guard()",
+        "raw_snapshot_tombstone(text, text, text)",
+        "raw_snapshots_review_guard()"
+      ],
+      "tables": [
+        "acquisition_plans",
+        "acquisition_runs",
+        "raw_snapshots",
+        "raw_objects",
+        "raw_snapshot_approvals",
+        "acquisition_exclusions"
+      ],
+      "triggers": [
+        "acquisition_plans_append_only_trg",
+        "acquisition_runs_outcome_honest_trg",
+        "acquisition_runs_append_only_trg",
+        "raw_snapshots_review_guard_trg",
+        "raw_objects_key_guard_trg",
+        "raw_objects_append_only_trg",
+        "raw_snapshot_approvals_guard_trg",
+        "raw_snapshot_approvals_append_only_trg",
+        "acquisition_exclusions_append_only_trg"
+      ]
+    },
+    "objectsTouchedByDownNotAddedByUp": []
+  },
+  "schemaSnapshotDigests": {
+    "S0": "sha256:54b88ab330cc54135bb9a922a6930605889b649687b5cf49d433827273a8ac25",
+    "S1": "sha256:282d616725388dc9b6a4bfcf48290ac29708c74ff294fe4e07562b6a787d166e",
+    "S2": "sha256:54b88ab330cc54135bb9a922a6930605889b649687b5cf49d433827273a8ac25",
+    "S3": "sha256:282d616725388dc9b6a4bfcf48290ac29708c74ff294fe4e07562b6a787d166e"
+  },
+  "plantedDefectNames": [
+    "overstated-completed",
+    "overstated-partial",
+    "completed-unsigned",
+    "non-authoritative-without-fixture-mode",
+    "authoritative-unencrypted",
+    "content-key-in-receipt",
+    "run-update",
+    "plan-update",
+    "snapshot-facts-update",
+    "approval-same-person-both-kinds",
+    "approval-wrong-digest",
+    "approver-email",
+    "approved-then-demoted",
+    "object-key-mismatch",
+    "exclusion-delete",
+    "tombstone-hook",
+    "outcome-column-disagrees"
+  ],
+  "journalEntryForOrchestrator": {
+    "idx": 255,
+    "version": "7",
+    "when": 1788000200021,
+    "tag": "0255_acquisition_ledger",
+    "breakpoints": true,
+    "note": "idx follows the journaled convention (0248→248 … 0254→254); the MISSION_BRIEF formula (0248→246) would give idx 253 — the orchestrator picks whichever matches the journal at merge time; `when` is 1788000200014 + (255-248) either way."
+  }
+}

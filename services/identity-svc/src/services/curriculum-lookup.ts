@@ -1054,7 +1054,51 @@ export interface CurriculumResult {
    * learner's `jurisdiction` column.
    */
   jurisdiction?: string;
+  /**
+   * CC-12 authority pins from curriculum-svc's versioned authority graph
+   * (`/jurisdictions/resolve`): the exact authority and edition that govern
+   * this learner, and how far the served catalogue has proven its coverage.
+   * `coverageState === "registered"` means the authority exists in the
+   * registry and NOTHING more — never read it as seeded curriculum.
+   */
+  authorityId?: string;
+  authorityVersionId?: string;
+  coverageState?: string;
+  /**
+   * Set on a pending result when curriculum-svc answered with an explicit
+   * unresolved body: the closed reason (`selection_required`,
+   * `postal_code_not_mapped`, …) and the candidate authorities a reviewer
+   * or parent must choose between. Nothing was inferred from the location.
+   */
+  unresolvedReason?: string;
+  candidateAuthorityIds?: string[];
 }
+
+/**
+ * Countries whose curriculum is set sub-nationally (states, nations,
+ * provinces, Länder, boards, emirates). The warm-start cache's single
+ * `country_match` row for these ("UK National Curriculum" for all of GB,
+ * "CBSE/ICSE" for all of India) is a GUESS that curriculum-svc's authority
+ * graph refuses to make; when the service is unreachable the fallback must
+ * route such learners to manual review rather than persist the guess.
+ *
+ * This is a copy of the LOSSY aliases in curriculum-svc's committed graph
+ * (`services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json`,
+ * `aliases[].lossy`, also served by `GET /jurisdictions/aliases`). It is
+ * only consulted when that service is unreachable, so it cannot be fetched
+ * at that moment; `tests/curriculum-review-routing.test.ts` asserts the two
+ * sets are identical so a graph change cannot silently leave this behind.
+ */
+export const SUBNATIONAL_AUTHORITY_COUNTRIES: ReadonlySet<string> = new Set([
+  "US",
+  "GB",
+  "CA",
+  "CA_INT",
+  "AU",
+  "DE",
+  "IN",
+  "AE",
+]);
 
 /**
  * Build the manual-review placeholder returned when a jurisdiction cannot be
@@ -1235,30 +1279,71 @@ export async function resolveJurisdictionViaCurriculumSvc(opts: {
       `${CURRICULUM_SVC_URL}/api/curriculum/jurisdictions/resolve?${params.toString()}`,
       { headers: { "X-Service-Token": token } },
     );
-    if (!res.ok) return null;
+    if (!res.ok) {
+      // CC-12: curriculum-svc answers an EXPLICIT unresolved body (409 when a
+      // selection is required, 404/400 otherwise) instead of guessing. That
+      // is an authoritative "cannot resolve" — route the learner to manual
+      // review with the reason and candidates; never fall back to the
+      // country-level cache, which would reintroduce the guess.
+      type UnresolvedBody = {
+        status?: string;
+        reason?: string;
+        candidates?: Array<{ authorityId?: string }>;
+      };
+      let unresolved: UnresolvedBody | null;
+      try {
+        unresolved = (await res.json()) as UnresolvedBody;
+      } catch {
+        unresolved = null;
+      }
+      if (unresolved && unresolved.status === "unresolved" && unresolved.reason) {
+        const pending = pendingReviewCurriculum({
+          country: opts.country,
+          region: opts.region,
+          zipCode: opts.postalCode,
+        });
+        pending.unresolvedReason = unresolved.reason;
+        pending.candidateAuthorityIds = (unresolved.candidates ?? [])
+          .map((c) => c.authorityId)
+          .filter((id): id is string => typeof id === "string" && id.length > 0);
+        return pending;
+      }
+      return null;
+    }
     const body = (await res.json()) as {
-      country: string;
+      country: string | null;
       region?: string | null;
-      districtId: string;
-      districtName: string;
+      districtId: string | null;
+      districtName: string | null;
       frameworkCode: string;
       frameworkName: string;
+      authority?: { authorityId?: string; authorityVersionId?: string } | null;
+      coverage?: { state?: string } | null;
     };
-    const state = body.country === "US" ? (body.region ?? undefined) : undefined;
+    const country = (body.country ?? opts.country).toUpperCase();
+    // `region` is the legacy CODE ("MN") — curriculum-svc keeps it as the
+    // district's state / ISO-3166-2 suffix; the subdivision's display name
+    // is `resolvedJurisdiction.subdivisionName` and is never persisted here.
+    const state = country === "US" ? (body.region ?? undefined) : undefined;
+    const districtId = body.districtId ?? undefined;
+    const districtName = body.districtName ?? undefined;
     return {
-      country: body.country,
+      country,
       region: body.region ?? undefined,
       state,
-      districtId: body.districtId,
-      districtName: body.districtName,
+      districtId,
+      districtName,
       curriculumFramework: body.frameworkName,
       standards: body.frameworkCode,
+      authorityId: body.authority?.authorityId,
+      authorityVersionId: body.authority?.authorityVersionId,
+      coverageState: body.coverage?.state,
       curriculumAlignment: {
         framework: body.frameworkName,
         standards: body.frameworkCode,
         state,
-        districtId: body.districtId,
-        districtName: body.districtName,
+        districtId,
+        districtName,
         source: "curriculum_svc",
       },
     };
@@ -1320,14 +1405,25 @@ export async function lookupCurriculumAsync(opts: {
     });
     if (svc) return svc;
     const result = lookupCurriculumByCountry(opts.country);
-    // F-43: `country_match` is a real, jurisdiction-specific framework (a known
-    // international curriculum) — keep it. But `country_default` (US → CCSS with
-    // NO location specificity) and `country_fallback` (unknown country →
-    // generic "International Curriculum") are guesses, not resolutions: when
-    // curriculum-svc 404s for an unseeded jurisdiction these are all we can
-    // produce, and silently persisting them assigns a possibly-wrong
-    // curriculum. Route those to manual review instead.
-    if (result && !UNRESOLVED_SOURCES.has(result.curriculumAlignment.source)) {
+    // F-43: `country_match` is a real, jurisdiction-specific framework for a
+    // GENUINELY NATIONAL system (Nigeria → NERDC) — keep it. But
+    // `country_default` (US → CCSS with NO location specificity) and
+    // `country_fallback` (unknown country → generic "International
+    // Curriculum") are guesses, not resolutions: when curriculum-svc is
+    // unreachable these are all we can produce, and silently persisting them
+    // assigns a possibly-wrong curriculum. Route those to manual review.
+    //
+    // CC-12: a `country_match` for a country whose curriculum is set
+    // sub-nationally (GB → "UK National Curriculum" for a Scottish learner,
+    // IN → "CBSE/ICSE" for a Maharashtra state-board learner) is the same
+    // kind of guess — the authority graph refuses it, and so does this
+    // fallback.
+    const source = result?.curriculumAlignment.source;
+    const guessed =
+      !result ||
+      UNRESOLVED_SOURCES.has(source ?? "") ||
+      (source === "country_match" && SUBNATIONAL_AUTHORITY_COUNTRIES.has(opts.country.toUpperCase()));
+    if (result && !guessed) {
       return result;
     }
   }

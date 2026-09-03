@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "jp-mext-cos-2017-2018",
+  "version": "2017-2018-kokuji",
+  "level": "collection",
+  "title": "平成29・30年改訂 学習指導要領（幼稚園教育要領・小学校・中学校・高等学校・特別支援学校）— MEXT Course of Study, 2017/2018 revision (landing collection)",
+  "authority": {
+    "name": "文部科学省 (MEXT — Ministry of Education, Culture, Sports, Science and Technology)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Government of Japan — 文部科学省 (MEXT)",
+  "jurisdictionPath": [
+    "JP"
+  ],
+  "language": "ja-JP",
+  "sourceUrl": "https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:24Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.mext.go.jp/a_menu/shotou/new-cs/1384661.htm",
+    "contentSha256": "47fa7740b0dda39e7b974897af95830a9223c4fcf97126c0f18ff2a02ec36f62",
+    "contentLength": 11999,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/jp-mext-cos-landing",
+      "sha256": "47fa7740b0dda39e7b974897af95830a9223c4fcf97126c0f18ff2a02ec36f62"
+    },
+    "etag": "\"2edf-5fd8321873175\"",
+    "lastModified": "Wed, 07 Jun 2023 05:08:48 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "文部科学省ウェブサイト利用規約 (MEXT Website Terms of Use; conforms to 公共データ利用規約 第1.0版; declared CC BY 4.0-compatible; last amended 令和8年8月17日)",
+    "url": "https://www.mext.go.jp/b_menu/1351168.htm",
+    "snapshot": {
+      "sha256": "0c24077cadf72db608f9e16b9914caa121957a4c4db87acf5210880096c28f80",
+      "retrievedAtUtc": "2026-09-01T22:26:22Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/jp-mext-terms",
+        "sha256": "0c24077cadf72db608f9e16b9914caa121957a4c4db87acf5210880096c28f80"
+      }
+    },
+    "termsEffectiveFrom": "2026-08-17",
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "出典：文部科学省ホームページ（https://www.mext.go.jp/）— edited/adapted content must additionally state that it was edited (利用規約 1）イ).",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.mext.go.jp/robots.txt",
+      "note": "No robots.txt (HTTP 404); no API terms. Single-page fetches only.",
+      "snapshotSha256": "1c0c32c65016d7b0725502ce9f2a0ec114a853267f5d7b2270f93e484c727660"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Symbol marks, logos and character designs (利用規約 3）ア) and any content explicitly placed under other terms (3）イ) are outside the MEXT terms; third-party-owned material embedded in pages must be cleared by the user (2）).",
+      "scope": "site-wide carve-outs; the 告示 text of the Course of Study itself carries no identified third-party material",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_restricted",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

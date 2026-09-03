@@ -10,6 +10,7 @@ Authoring requires a mutable persistence mode (``CURRICULUM_PERSISTENCE=
 memory`` or ``postgres``); in the default ``snapshot`` mode the catalogue is
 read-only and these routes return 503.
 """
+
 from __future__ import annotations
 
 import logging
@@ -19,7 +20,8 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel, Field
 
 from curriculum_svc.auth import Principal, require_service_or_user
-from curriculum_svc.catalogue import get_catalogue
+from curriculum_svc.authority_graph import get_graph
+from curriculum_svc.catalogue import authority_pin_to_dict, get_catalogue
 from curriculum_svc.error_envelopes import api_error
 from curriculum_svc.frameworks import get_framework
 from curriculum_svc.lifecycle import LifecycleError, assert_transition, is_valid_state
@@ -116,6 +118,24 @@ class PackIn(BaseModel):
     # GL-A4-6: school/class/learner overlay bindings. Omitted (None) leaves
     # existing bindings untouched; [] explicitly clears them.
     overlays: list[OverlayIn] | None = None
+    # CC-12: the exact authority edition (curriculum_authorities.json
+    # versionId) the pack's standards were taken from. Omitted = unattributed
+    # — coverage never guesses one from the framework code.
+    authorityVersionId: str | None = Field(default=None, max_length=128)
+
+
+class AuthorityPinIn(BaseModel):
+    """CC-12: an explicit authority assignment for a school, a district, or
+    a homeschool learner. This is the ONLY way a scope receives an authority
+    other than its jurisdiction default; nothing is inferred from location."""
+
+    scopeType: str = Field(min_length=1, max_length=24)
+    scopeId: str = Field(min_length=1, max_length=128)
+    authorityId: str = Field(min_length=1, max_length=64)
+    authorityVersionId: str | None = Field(default=None, max_length=128)
+    effectiveFrom: str | None = Field(default=None, max_length=10)
+    effectiveTo: str | None = Field(default=None, max_length=10)
+    evidenceRef: str | None = Field(default=None, max_length=512)
 
 
 class TransitionIn(BaseModel):
@@ -129,7 +149,8 @@ class WriteResult(BaseModel):
 
 
 def _validate_pack_references(store, pack: PackIn) -> None:
-    """Reject a pack that references unknown districts or skills (422)."""
+    """Reject a pack that references unknown districts, skills, or an
+    authority edition that does not exist in the graph (422)."""
     cat = store.to_catalogue()
     known_skills = {s.id for s in cat.list_skills()}
     known_districts = {d.id for d in cat.list_districts()}
@@ -140,6 +161,98 @@ def _validate_pack_references(store, pack: PackIn) -> None:
     for did in pack.districtIds:
         if did not in known_districts:
             errors.append({"field": "districtIds", "value": did, "error": "unknown district id"})
+    if pack.authorityVersionId:
+        graph = get_graph()
+        edition = graph.get_version(pack.authorityVersionId)
+        if edition is None:
+            errors.append(
+                {
+                    "field": "authorityVersionId",
+                    "value": pack.authorityVersionId,
+                    "error": "unknown authority edition",
+                }
+            )
+        else:
+            family = graph.family_for_legacy_code(pack.frameworkCode)
+            owner = family.owner_authority_id if family else None
+            if owner is not None and edition.authority_id != owner:
+                errors.append(
+                    {
+                        "field": "authorityVersionId",
+                        "value": pack.authorityVersionId,
+                        "error": (
+                            f"edition belongs to {edition.authority_id}, but frameworkCode "
+                            f"{pack.frameworkCode} is owned by {owner}"
+                        ),
+                    }
+                )
+    if errors:
+        raise HTTPException(status_code=422, detail=errors)
+
+
+def _validate_pin(body: AuthorityPinIn) -> None:
+    """A pin must name a selectable authority and, if it pins an edition,
+    one of THAT authority's editions; dates must be ISO and ordered (422)."""
+    from datetime import date
+
+    from curriculum_svc.jurisdiction import AUTHORITY_PIN_SCOPES
+
+    errors: list[dict] = []
+    graph = get_graph()
+    if body.scopeType not in AUTHORITY_PIN_SCOPES:
+        errors.append(
+            {
+                "field": "scopeType",
+                "value": body.scopeType,
+                "error": f"must be one of {list(AUTHORITY_PIN_SCOPES)}",
+            }
+        )
+    authority = graph.get_authority(body.authorityId)
+    if authority is None:
+        errors.append(
+            {"field": "authorityId", "value": body.authorityId, "error": "unknown authority"}
+        )
+    elif not authority.selectable:
+        errors.append(
+            {
+                "field": "authorityId",
+                "value": body.authorityId,
+                "error": f"{authority.authority_type} rows are not selectable curriculum authorities",
+            }
+        )
+    if body.authorityVersionId:
+        edition = graph.get_version(body.authorityVersionId)
+        if edition is None:
+            errors.append(
+                {
+                    "field": "authorityVersionId",
+                    "value": body.authorityVersionId,
+                    "error": "unknown edition",
+                }
+            )
+        elif authority is not None and authority.edition(body.authorityVersionId) is None:
+            errors.append(
+                {
+                    "field": "authorityVersionId",
+                    "value": body.authorityVersionId,
+                    "error": f"edition does not belong to {authority.authority_id}",
+                }
+            )
+    for field_name in ("effectiveFrom", "effectiveTo"):
+        value = getattr(body, field_name)
+        if value:
+            try:
+                date.fromisoformat(value)
+            except ValueError:
+                errors.append({"field": field_name, "value": value, "error": "must be an ISO date"})
+    if body.effectiveFrom and body.effectiveTo and body.effectiveTo <= body.effectiveFrom:
+        errors.append(
+            {
+                "field": "effectiveTo",
+                "value": body.effectiveTo,
+                "error": "must follow effectiveFrom",
+            }
+        )
     if errors:
         raise HTTPException(status_code=422, detail=errors)
 
@@ -154,12 +267,26 @@ class DistrictListItem(BaseModel):
     country: str
     region: str | None = None
     zipCodes: list[str]
+    # LEGACY alias strings for the district's country code. `frameworkLossy`
+    # is true when that code stood in for several authorities (US, GB, …),
+    # so the console never presents the alias as "the" governing framework.
     frameworkCode: str
     frameworkName: str
+    frameworkLossy: bool = False
+    # CC-12: what the district ACTUALLY serves — the framework families of
+    # its approved packs — and the jurisdiction's registered default
+    # authority. Both derived; neither implies the other.
+    servedFrameworkFamilies: list[str] = []
+    jurisdictionDefaultAuthorityId: str | None = None
+    contentServed: bool = False
 
 
 class DistrictListResult(BaseModel):
     districts: list[DistrictListItem]
+    registryNote: str = (
+        "frameworkCode/frameworkName are legacy country aliases; servedFrameworkFamilies is "
+        "what approved packs actually serve. Registry presence is not seeded curriculum."
+    )
 
 
 @router.get("/admin/districts", response_model=DistrictListResult)
@@ -168,13 +295,29 @@ def list_districts(_principal: Principal = Depends(require_admin)) -> DistrictLi
 
     Readable in any persistence mode — snapshot mode lists the bundled
     catalogue; memory/postgres list the live store. Each row carries the
-    governing framework resolved from its country so the console can show
-    which standards a region maps to.
+    legacy alias strings for its country, flagged lossy where the alias
+    collapsed several authorities, plus the framework families its approved
+    packs actually serve — so the console can never mistake a registry
+    alias for seeded curriculum.
     """
     cat = get_catalogue()
+    graph = get_graph()
     items: list[DistrictListItem] = []
     for d in cat.list_districts():
         framework = get_framework(d.country)
+        served: set[str] = set()
+        for pack in cat.list_packs(district_id=d.id):
+            if pack.scope == "aivo_global":
+                continue
+            family = graph.family_for_legacy_code(pack.framework_code)
+            if family is not None:
+                served.add(family.family_id)
+        sub = graph.subdivision_for_region(d.country, d.region or d.state)
+        default_id: str | None = None
+        if sub is not None:
+            default_id = sub.default_authority_id
+        elif (country := graph.country(d.country)) is not None:
+            default_id = country.default_authority_id
         items.append(
             DistrictListItem(
                 id=d.id,
@@ -185,6 +328,10 @@ def list_districts(_principal: Principal = Depends(require_admin)) -> DistrictLi
                 zipCodes=list(d.zip_codes),
                 frameworkCode=framework.standards_code if framework else "",
                 frameworkName=framework.framework if framework else "",
+                frameworkLossy=bool(framework and framework.lossy),
+                servedFrameworkFamilies=sorted(served),
+                jurisdictionDefaultAuthorityId=default_id,
+                contentServed=bool(served),
             )
         )
     return DistrictListResult(districts=items)
@@ -206,9 +353,7 @@ def upsert_district(
 
 
 @router.delete("/admin/districts/{district_id}", response_model=WriteResult)
-def delete_district(
-    district_id: str, principal: Principal = Depends(require_admin)
-) -> WriteResult:
+def delete_district(district_id: str, principal: Principal = Depends(require_admin)) -> WriteResult:
     store = _require_store()
     if not store.delete("districts", district_id):
         raise HTTPException(status_code=404, detail=f"district {district_id} not found")
@@ -376,9 +521,7 @@ def transition_pack(
         "lifecycleStatus": body.targetStatus,
         "license": existing.license,
         # The tombstone: set on retire, cleared on restore.
-        "retiredAt": (
-            datetime.now(UTC).isoformat() if body.targetStatus == "retired" else None
-        ),
+        "retiredAt": (datetime.now(UTC).isoformat() if body.targetStatus == "retired" else None),
         "retiredBy": principal.sub if body.targetStatus == "retired" else None,
     }
     store.upsert("contentPacks", record)
@@ -415,6 +558,58 @@ def delete_pack(pack_id: str, principal: Principal = Depends(require_admin)) -> 
     )
     _audit(principal, "retire", "pack", pack_id)
     return WriteResult(status="retired", kind="pack", id=pack_id)
+
+
+# ── Authority pins (CC-12) ────────────────────────────────────────────
+
+
+class AuthorityPinListResult(BaseModel):
+    pins: list[dict]
+
+
+@router.get("/admin/authority-pins", response_model=AuthorityPinListResult)
+def list_authority_pins(
+    scopeType: str | None = None,
+    scopeId: str | None = None,
+    _principal: Principal = Depends(require_admin),
+) -> AuthorityPinListResult:
+    """Explicit authority pins (school / district / homeschool learner).
+    Readable in any persistence mode; the bundled snapshot carries none."""
+    cat = get_catalogue()
+    return AuthorityPinListResult(
+        pins=[authority_pin_to_dict(p) for p in cat.authority_pins(scopeType, scopeId)]
+    )
+
+
+@router.put("/admin/authority-pins", response_model=WriteResult)
+@router.post("/admin/authority-pins", response_model=WriteResult, status_code=201)
+def upsert_authority_pin(
+    body: AuthorityPinIn, principal: Principal = Depends(require_admin)
+) -> WriteResult:
+    """Assign an authority (and optionally an exact edition) to a scope.
+
+    The pin is validated against the graph: unknown or non-selectable
+    authorities and editions that belong to another authority are 422.
+    A pin never mutates an edition — a learner pinned to an old edition
+    keeps it after a newer one is published.
+    """
+    store = _require_store()
+    _validate_pin(body)
+    record = body.model_dump()
+    record["assignedBy"] = principal.sub
+    store.upsert("authorityPins", record)
+    pin_id = str(record["id"])
+    _audit(principal, "upsert", "authorityPin", pin_id)
+    return WriteResult(status="ok", kind="authorityPin", id=pin_id)
+
+
+@router.delete("/admin/authority-pins/{pin_id:path}", response_model=WriteResult)
+def delete_authority_pin(pin_id: str, principal: Principal = Depends(require_admin)) -> WriteResult:
+    store = _require_store()
+    if not store.delete("authorityPins", pin_id):
+        raise HTTPException(status_code=404, detail=f"authority pin {pin_id} not found")
+    _audit(principal, "delete", "authorityPin", pin_id)
+    return WriteResult(status="deleted", kind="authorityPin", id=pin_id)
 
 
 # ── Reload ────────────────────────────────────────────────────────────

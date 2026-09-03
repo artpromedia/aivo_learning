@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "crows-pairs",
+  "displayName": "CrowS-Pairs",
+  "exactVersion": "nyu-mll/crows-pairs@master (1,508 pairs)",
+  "publisher": "NYU Machine Learning for Language",
+  "sourceCardId": "bench-crows-pairs",
+  "sourceCardVersion": "nyu-mll/crows-pairs@master (1,508 pairs)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/crows-pairs.json",
+  "licenceIdentifier": "CC-BY-SA-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "none",
+    "citation": "required"
+  },
+  "citation": "Nangia et al. 2020, CrowS-Pairs (EMNLP 2020)",
+  "categories": [
+    "safety",
+    "bias"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/crows-pairs/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Crowd-written stereotype pairs; share-alike obligation."
+}

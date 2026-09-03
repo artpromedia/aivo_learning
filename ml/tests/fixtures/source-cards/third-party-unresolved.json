@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "state-y-ela-standards-2022",
+  "version": "2022",
+  "level": "document",
+  "title": "State Y ELA standards (contractor passages not yet resolved)",
+  "authority": {
+    "name": "State Y education agency (fixture)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "US",
+    "US-YY"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "assetUrl": "https://fixture.example.invalid/asset",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/state-y",
+    "etag": "\"fx-state-y\"",
+    "contentSha256": "fe5bc505beae302a6e4d80100464e5657a9265a5bb055758083517f56e6bbd50",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/state-y",
+      "sha256": "201db6e16332abb515f36806817e6ec6b44433217328391f747bd26d0a79e3a8"
+    }
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "US state government work",
+    "url": "https://fixture.example.invalid/state-y/terms",
+    "snapshot": {
+      "sha256": "4a2c724ed114c706b37c43b924461bf862c1684477599dda58e6394e57205b2a",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/state-y-terms",
+        "sha256": "d589cc7e866ae3ffa565198266c79014cd842661a2d950502fa6e875bf212c0f"
+      }
+    },
+    "termsEffectiveFrom": "2022-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Contractor-authored exemplar passages (appendix B)",
+      "scope": "appendix:B",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

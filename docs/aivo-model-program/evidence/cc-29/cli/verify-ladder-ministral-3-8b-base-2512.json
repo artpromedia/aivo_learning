@@ -1,0 +1,175 @@
+{
+  "exitCode": 1,
+  "result": {
+    "bakeoffAdmission": {
+      "admitted": false,
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "issues": [
+        "ladder:snapshot-document-unsigned",
+        "ladder:approval[1]:reviewer-not-distinct:security->legal",
+        "ladder:declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'",
+        "ladder-signatures-unverifiable: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this environment \u2014 the ladder state cannot be trusted here (BLOCKED_REAL_ENV)",
+        "approval-insufficient:metadata_unverified<license_reviewed"
+      ],
+      "ladder": {
+        "declaredState": "license_reviewed",
+        "distinctReviewers": false,
+        "provisionalState": "security_reviewed",
+        "rejected": false,
+        "rungs": [
+          {
+            "decidedAt": "2026-08-29T00:00:00Z",
+            "fromState": "metadata_unverified",
+            "index": 0,
+            "issues": [
+              "signature-unverifiable: no keyring configured"
+            ],
+            "reviewKind": "security",
+            "reviewerDigest": "7d97844a3d9a7bd2",
+            "signatureVerified": false,
+            "structurallyValid": true,
+            "toState": "security_reviewed"
+          },
+          {
+            "decidedAt": "2026-08-29T00:00:00Z",
+            "fromState": "security_reviewed",
+            "index": 1,
+            "issues": [
+              "reviewer-not-distinct:security->legal",
+              "signature-unverifiable: no keyring configured"
+            ],
+            "reviewKind": "legal",
+            "reviewerDigest": "7d97844a3d9a7bd2",
+            "signatureVerified": false,
+            "structurallyValid": false,
+            "toState": "license_reviewed"
+          }
+        ],
+        "selfApproval": false,
+        "signatureIssues": [
+          "approval[0]:signature-unverifiable: no keyring configured"
+        ],
+        "signatureVerifiable": false,
+        "structuralIssues": [
+          "snapshot-document-unsigned",
+          "approval[1]:reviewer-not-distinct:security->legal",
+          "declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'"
+        ],
+        "verifiedState": "metadata_unverified"
+      },
+      "purpose": "bakeoff",
+      "requiredState": "license_reviewed",
+      "status": "HOLD"
+    },
+    "command": "verify-ladder",
+    "keyringPresent": false,
+    "ladder": {
+      "declaredState": "license_reviewed",
+      "distinctReviewers": false,
+      "provisionalState": "security_reviewed",
+      "rejected": false,
+      "rungs": [
+        {
+          "decidedAt": "2026-08-29T00:00:00Z",
+          "fromState": "metadata_unverified",
+          "index": 0,
+          "issues": [
+            "signature-unverifiable: no keyring configured"
+          ],
+          "reviewKind": "security",
+          "reviewerDigest": "7d97844a3d9a7bd2",
+          "signatureVerified": false,
+          "structurallyValid": true,
+          "toState": "security_reviewed"
+        },
+        {
+          "decidedAt": "2026-08-29T00:00:00Z",
+          "fromState": "security_reviewed",
+          "index": 1,
+          "issues": [
+            "reviewer-not-distinct:security->legal",
+            "signature-unverifiable: no keyring configured"
+          ],
+          "reviewKind": "legal",
+          "reviewerDigest": "7d97844a3d9a7bd2",
+          "signatureVerified": false,
+          "structurallyValid": false,
+          "toState": "license_reviewed"
+        }
+      ],
+      "selfApproval": false,
+      "signatureIssues": [
+        "approval[0]:signature-unverifiable: no keyring configured"
+      ],
+      "signatureVerifiable": false,
+      "structuralIssues": [
+        "snapshot-document-unsigned",
+        "approval[1]:reviewer-not-distinct:security->legal",
+        "declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'"
+      ],
+      "verifiedState": "metadata_unverified"
+    },
+    "snapshotId": "snap-abe1f074b331f4f5",
+    "trainingAdmission": {
+      "admitted": false,
+      "candidateSlug": "ministral-3-8b-base-2512",
+      "issues": [
+        "ladder:snapshot-document-unsigned",
+        "ladder:approval[1]:reviewer-not-distinct:security->legal",
+        "ladder:declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'",
+        "ladder-signatures-unverifiable: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this environment \u2014 the ladder state cannot be trusted here (BLOCKED_REAL_ENV)",
+        "approval-insufficient:metadata_unverified<approved_for_adaptation"
+      ],
+      "ladder": {
+        "declaredState": "license_reviewed",
+        "distinctReviewers": false,
+        "provisionalState": "security_reviewed",
+        "rejected": false,
+        "rungs": [
+          {
+            "decidedAt": "2026-08-29T00:00:00Z",
+            "fromState": "metadata_unverified",
+            "index": 0,
+            "issues": [
+              "signature-unverifiable: no keyring configured"
+            ],
+            "reviewKind": "security",
+            "reviewerDigest": "7d97844a3d9a7bd2",
+            "signatureVerified": false,
+            "structurallyValid": true,
+            "toState": "security_reviewed"
+          },
+          {
+            "decidedAt": "2026-08-29T00:00:00Z",
+            "fromState": "security_reviewed",
+            "index": 1,
+            "issues": [
+              "reviewer-not-distinct:security->legal",
+              "signature-unverifiable: no keyring configured"
+            ],
+            "reviewKind": "legal",
+            "reviewerDigest": "7d97844a3d9a7bd2",
+            "signatureVerified": false,
+            "structurallyValid": false,
+            "toState": "license_reviewed"
+          }
+        ],
+        "selfApproval": false,
+        "signatureIssues": [
+          "approval[0]:signature-unverifiable: no keyring configured"
+        ],
+        "signatureVerifiable": false,
+        "structuralIssues": [
+          "snapshot-document-unsigned",
+          "approval[1]:reviewer-not-distinct:security->legal",
+          "declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'"
+        ],
+        "verifiedState": "metadata_unverified"
+      },
+      "purpose": "training",
+      "requiredState": "approved_for_adaptation",
+      "status": "HOLD"
+    }
+  },
+  "stderr": ""
+}

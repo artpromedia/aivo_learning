@@ -1,0 +1,18 @@
+# 2026-09-02T06:40:56Z cd ml && python -m pytest tests -q (full ml suite; run concurrently with other missions' work on shared CPUs)
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+  /usr/local/lib/python3.11/dist-packages/torch/_utils.py:466: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+    device=storage.device,
+
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+  /home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/src/aivo_ml/training/quantize.py:138: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+  For migrations of users: 
+  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+  see https://github.com/pytorch/ao/issues/2259 for more details
+    quantized = torch.ao.quantization.quantize_dynamic(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1614 passed, 8 warnings in 337.20s (0:05:37)
+exit 0
+# finished 2026-09-02T06:46:35Z

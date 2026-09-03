@@ -1,0 +1,21 @@
+docs/aivo-model-program/evidence/cc-21/source-cards/aivo-kt-interaction-extract.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/aivo-policy-decision-outcome-extract.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-1198-junyi-math-practicing-log-to-2015-01.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-507-oli-engineering-statics-fall-2011.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-kddcup-2010-algebra-i-2008-2009.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-kddcup-2010-bridge-to-algebra-2008-2009.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-kddcup-2010.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/duolingo-hlr-2016-learning-traces-dataverse.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/duolingo-slam-2018-dataverse.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/eedi-kaggle-2024-mining-misconceptions-in-mathematics.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/eedi-neurips-2020-education-challenge.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/junyi-academy-kaggle-2020-learning-activity.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/ou-oulad-2017-sci-data-4-170171.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/riiid-ednet-kt1-kt4.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/tal-ai4ed-xes3g5m-2023.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2009-2010-skill-builder.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2012-2013-school-data-with-affect.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2015-skill-builder.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2017-data-mining-competition.json: valid
+docs/aivo-model-program/evidence/cc-21/source-cards/wpi-etrials-public-data-sets-index.json: valid
+20 ok, 0 failed (schema: /home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json)

@@ -1,0 +1,36 @@
+{
+  "artifactDigest": "sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3",
+  "inputs": {
+    "base_model": null,
+    "base_model_license": null,
+    "config_digest": "sha256:42fb413d799b698291913e518dae9bd471351b88e4db588879a8a83ed0aeeb02",
+    "contamination_report_digest": null,
+    "corpus_manifest_digest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+    "data_origin": "synthetic",
+    "dedup_report_digest": null,
+    "tokenizer_digest": "sha256:939cb1e944b506f6c31ffed01fe3aafe035b6341eacf05edee15f6a3a2765dce"
+  },
+  "modelId": "aivo-embed",
+  "modelVersion": "0.1.0-fixture",
+  "notes": "aivo-embed telemetry sha256:8ea615f0f0e91ff38ab99edec9df57b9300b17fee3399e1acaf3bddd3d1084e1; environment cpu-fixture; released split superseded by group-disjoint/1 (95 released-validation rows trained on); hard negatives used 944 distinct across 6 kinds, 38 dropped as held-out",
+  "run": {
+    "failure_reason": null,
+    "final_loss": 0.21488770237192512,
+    "finished_at": "2026-09-02T12:21:44Z",
+    "started_at": "2026-09-02T12:21:38Z",
+    "status": "completed",
+    "steps_completed": 96,
+    "steps_planned": 96,
+    "tokens_seen": 4011304,
+    "world_size": 1
+  },
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_version": 1,
+    "payload_sha256": "968aae83f445a85cd1578c47e95b263107c2074ac50fc5bf0e7efb2a00932df5",
+    "signature": "bbfe518ec4bdb14d367d1409f3d4c3cdaf4696a360b4d648624ba5eedd352a9b",
+    "signed_at": "2026-09-02T12:21:44Z",
+    "signer": "aivo_ml.embed.trainer"
+  },
+  "track": "track-b"
+}

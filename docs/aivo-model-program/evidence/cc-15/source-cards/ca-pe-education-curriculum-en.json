@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-pe-education-curriculum-en",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "Prince Edward Island — Curriculum topic page (princeedwardisland.ca/en/topic/curriculum) — NOT retrieved: HTTP 200 body is a Radware 'Verifying your browser' interstitial (identical 125,534-byte body on all three PEI URLs)",
+  "authority": {
+    "name": "Prince Edward Island Department of Education and Early Years",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Prince Edward Island (Crown copyright) — terms not retrieved",
+  "jurisdictionPath": [
+    "CA",
+    "CA-PE"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://www.princeedwardisland.ca/en/topic/curriculum",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:42Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.princeedwardisland.ca/en/topic/curriculum",
+    "contentSha256": "94e7eae57868193b11b9a20094d664aa4996e0612b76fa654268930c8b9a395e",
+    "contentLength": 125534,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/pe-curriculum",
+      "sha256": "94e7eae57868193b11b9a20094d664aa4996e0612b76fa654268930c8b9a395e"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No terms retrieved (bot-verification interstitial returned for the curriculum page and for /en/information/copyright)",
+    "url": "https://www.princeedwardisland.ca/en/information/copyright",
+    "snapshot": {
+      "sha256": "c2e4769584b0cdf8414ee4fe2f28c0255dba830bf75263ff9ff148b540aedd73",
+      "retrievedAtUtc": "2026-09-01T23:03:42Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/pe-copyright",
+        "sha256": "c2e4769584b0cdf8414ee4fe2f28c0255dba830bf75263ff9ff148b540aedd73"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.princeedwardisland.ca/robots.txt",
+      "snapshotSha256": "4576e59632308c65a4678c25defcca4cf45e8f42f3f700da56ce817904e61c1a",
+      "note": "princeedwardisland.ca/robots.txt (standard Drupal disallows) was retrieved, but every content page answered HTTP 200 with a Radware bot-verification interstitial ('Verifying your browser before proceeding') instead of the page — the requested content was NOT retrieved (also with curl's default User-Agent)."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Page not retrieved (Radware interstitial); provincial copyright terms and curriculum documents unverified",
+      "status": "unresolved",
+      "scope": "all"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

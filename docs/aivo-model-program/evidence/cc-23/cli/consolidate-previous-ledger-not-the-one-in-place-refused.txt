@@ -1,0 +1,1 @@
+REFUSED: docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json exists and is not the ledger passed as --previous-ledger (sha256:76c39c2c0d7add799b28e7084c32bf2ca0eaf0cd19b7b5612f95d0bd6e48fbb7 != sha256:7a6e9463bc320bee4803b934ac18a4c381fa71c9986f0a7e3edc6fc7d0a2c4cb); chain from the ledger you are about to overwrite, or write to another --out. Nothing was written.

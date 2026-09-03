@@ -1,0 +1,54 @@
+{
+  "acquisitionPlanDigest": "sha256:930181bbb4f038e42641d3d6c2040eb6e4c20694845fd7777b9c51b0aab46110",
+  "acquisitionReceiptDigest": "sha256:75d5be1225e8a44126310b8b780490b82b0c4f9cc4737f23b1dce2836453ee0b",
+  "authorityId": "gb-dfe-nc-2014",
+  "authorityVersion": "2014-09-01",
+  "connector": {
+    "kind": "http_bulk",
+    "version": "1.0.0"
+  },
+  "createdAtUtc": "2026-09-02T05:57:27Z",
+  "divergence": [
+    "differs-from-approved-snapshot:raw-224878d67081aed8f9fe03bd3e71f5a6"
+  ],
+  "modelFamilies": [
+    "aivo-educore"
+  ],
+  "objects": [
+    {
+      "authorityId": "gb-dfe-nc-2014",
+      "authorityVersion": "2014-09-01",
+      "byteSize": 1640,
+      "declaredLanguage": null,
+      "etag": "\"fx-a\"",
+      "finalUrl": "https://fixture.test:8443/asset",
+      "httpStatus": 200,
+      "kindHint": null,
+      "lastModified": null,
+      "mediaType": "text/plain",
+      "objectKey": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+      "objectRef": "asset",
+      "parserHints": {},
+      "path": "raw/gb-dfe-nc-2014/2014-09-01/3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+      "retrievedAtUtc": "2026-09-02T05:57:27Z",
+      "sha256": "3b3f4aaf7aa1bdffa8953f696fdeb1a308ad2707258647796d9ded07c47bda9d",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01",
+      "structurallyImportant": false
+    }
+  ],
+  "purpose": "model_training",
+  "rawZoneManifestVersion": "1.0.0",
+  "reviewState": "awaiting_review",
+  "robotsSnapshotSha256": null,
+  "snapshotId": "raw-a4f5314581c2f6461977249a9a9ecf05",
+  "snapshotManifestVersion": "1.0.0",
+  "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+  "sourceCardId": "gb-dfe-nc-2014",
+  "sourceCardVersion": "2014-09-01",
+  "supersedesSnapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6",
+  "termsLiveCheck": {
+    "checked": false
+  },
+  "termsSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4"
+}

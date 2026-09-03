@@ -1,6 +1,6 @@
 {
-  "$comment": "Declared requirements for the AUTHORITATIVE model-artifact store (Prompt 03, WS4). RunPod network storage is a serving cache only; these properties belong to the object store outside RunPod. Values marked null are provisioned by the infra owner — a null does NOT mean the property is optional, it means it is not yet provisioned (BLOCKED_REAL_ENV).",
-  "policyVersion": 1,
+  "$comment": "Declared requirements for the AUTHORITATIVE model-artifact store (Prompt 03 WS4; CC-03 v2). RunPod network storage is a cache / active workspace only; these properties belong to the object store outside RunPod. Values marked null are provisioned by the infra owner — a null does NOT mean the property is optional, it means it is not yet provisioned (BLOCKED_REAL_ENV). The `principals` and `objectKeyLayout` blocks are VERIFIED against infra/runpod/aivo_runpod/config.py (validate_object_storage_policy) by ml/tests/test_runpod_qualification.py: a drift between this document and the enforced identity model fails CI.",
+  "policyVersion": 2,
   "authoritativeStore": {
     "provider": null,
     "bucket": "aivo-model-artifacts",
@@ -15,35 +15,176 @@
     "serverSideEncryption": { "required": true, "algorithm": "aws:kms-or-equivalent", "enabled": null },
     "contentAddressedPaths": {
       "required": true,
-      "layout": "snapshots/<modelId>/<immutableRevision>/<files>  +  adapters/<adapterName>/<adapterDigest>/"
+      "layout": "see objectKeyLayout — every key embeds a sha256 (or immutable 40/64-hex revision); write-once; mutable segments (latest/current/main/…) refused"
+    },
+    "objectKeyLayout": {
+      "raw-sources": {
+        "template": "raw-sources/{source_id}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": ["aivo-model-training-rw"],
+        "readers": ["aivo-model-training-rw"]
+      },
+      "released-shards": {
+        "template": "released-shards/{dataset}/{manifest_sha256}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": ["aivo-model-training-rw"],
+        "readers": ["aivo-model-training-rw"]
+      },
+      "base-snapshots": {
+        "template": "snapshots/{model_id}/{revision}/{filename}",
+        "writeOnce": true,
+        "writers": ["aivo-model-training-rw"],
+        "readers": ["aivo-model-training-rw", "aivo-model-inference-ro"]
+      },
+      "checkpoints": {
+        "template": "checkpoints/{campaign_id}/{run_id}/step-{step}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": ["aivo-model-training-rw"],
+        "readers": ["aivo-model-training-rw"]
+      },
+      "adapters": {
+        "template": "adapters/{adapter_name}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": ["aivo-model-training-rw"],
+        "readers": ["aivo-model-training-rw", "aivo-model-inference-ro"]
+      },
+      "export-bundles": {
+        "template": "export-bundles/{model_id}/{version}/{sha256}/{filename}",
+        "writeOnce": true,
+        "writers": ["aivo-model-training-rw"],
+        "readers": ["aivo-model-training-rw", "aivo-model-inference-ro"]
+      },
+      "receipts": {
+        "template": "receipts/{kind}/{sha256}.json",
+        "writeOnce": true,
+        "writers": ["aivo-model-training-rw"],
+        "readers": ["aivo-model-training-rw", "aivo-model-inference-ro"]
+      },
+      "scorecards": {
+        "template": "scorecards/{scorecard_id}/{sha256}.json",
+        "writeOnce": true,
+        "writers": ["aivo-model-training-rw"],
+        "readers": ["aivo-model-training-rw", "aivo-model-inference-ro"]
+      },
+      "rollback-targets": {
+        "template": "rollback-targets/{deployment}/{sha256}.json",
+        "writeOnce": true,
+        "writers": ["aivo-model-training-rw"],
+        "readers": ["aivo-model-training-rw", "aivo-model-inference-ro"]
+      }
     },
     "immutableManifests": { "required": true, "manifest": "acquisition_manifest.json (Prompt 02)" },
-    "signedReceipts": { "required": true, "signer": "AIVO_TRAINING_RECEIPT_KEY_V<N>" },
+    "signedReceipts": { "required": true, "signer": "AIVO_TRAINING_RECEIPT_KEY_V<N> (aivo-receipt-signing principal)" },
     "accessLogging": { "required": true, "enabled": null },
     "separateIdentities": {
       "required": true,
-      "training": {
-        "principal": "aivo-model-training",
-        "permissions": ["s3:PutObject", "s3:GetObject", "s3:ListBucket"],
-        "secretNames": ["AIVO_MODEL_OBJECT_STORE_ACCESS_KEY", "AIVO_MODEL_OBJECT_STORE_SECRET_KEY"]
-      },
-      "serving": {
-        "principal": "aivo-model-serving",
-        "permissions": ["s3:GetObject", "s3:ListBucket"],
-        "note": "READ-ONLY: the serving identity can never write an artifact",
-        "secretNames": ["AIVO_MODEL_OBJECT_STORE_ACCESS_KEY", "AIVO_MODEL_OBJECT_STORE_SECRET_KEY"]
+      "note": "Four principals, never shared. Training and serving hold DIFFERENT object-store credentials (AIVO_TRAINING_OBJECT_STORE_* vs AIVO_MODEL_OBJECT_STORE_*), DIFFERENT receipt keys (AIVO_TRAINING_RECEIPT_KEY_V<N> vs AIVO_SERVING_RECEIPT_KEY_V<N>); the serving principal has NO write permission; the deployment-control principal never enters a Pod.",
+      "principals": {
+        "aivo-model-training-rw": {
+          "purpose": "training Pod: read released shards + base snapshots; write checkpoints, adapters, export bundles, receipts, scorecards, rollback-target records (write-once)",
+          "permissions": ["s3:PutObject", "s3:GetObject", "s3:ListBucket"],
+          "deniedPermissions": ["s3:DeleteObject", "s3:PutObjectRetention", "s3:BypassGovernanceRetention"],
+          "secretNames": ["AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY", "HF_TOKEN"],
+          "objectAccess": {
+            "raw-sources": "rw",
+            "released-shards": "rw",
+            "base-snapshots": "rw",
+            "checkpoints": "rw",
+            "adapters": "rw",
+            "export-bundles": "rw",
+            "receipts": "rw",
+            "scorecards": "rw",
+            "rollback-targets": "rw"
+          }
+        },
+        "aivo-model-inference-ro": {
+          "purpose": "the ONE cache synchronizer and the inference replicas: READ-ONLY on released artifacts; can never write a model or data bucket",
+          "permissions": ["s3:GetObject", "s3:ListBucket"],
+          "deniedPermissions": ["s3:PutObject", "s3:DeleteObject"],
+          "secretNames": [
+            "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY",
+            "AIVO_MODEL_OBJECT_STORE_SECRET_KEY",
+            "AIVO_RUNTIME_PROXY_TOKEN",
+            "AIVO_SERVICE_ASSERTION_KEY_V*",
+            "AIVO_CACHE_SALT_SECRET",
+            "AIVO_SERVING_RECEIPT_KEY_V*"
+          ],
+          "objectAccess": {
+            "raw-sources": "none",
+            "released-shards": "none",
+            "base-snapshots": "ro",
+            "checkpoints": "none",
+            "adapters": "ro",
+            "export-bundles": "ro",
+            "receipts": "ro",
+            "scorecards": "ro",
+            "rollback-targets": "ro"
+          }
+        },
+        "aivo-receipt-signing": {
+          "purpose": "holds the training-receipt MAC keyring; signs training/dry-run/smoke/lifecycle/qualification receipts; no object-store access of its own",
+          "permissions": [],
+          "secretNames": ["AIVO_TRAINING_RECEIPT_KEY_V*"],
+          "objectAccess": {
+            "raw-sources": "none",
+            "released-shards": "none",
+            "base-snapshots": "none",
+            "checkpoints": "none",
+            "adapters": "none",
+            "export-bundles": "none",
+            "receipts": "none",
+            "scorecards": "none",
+            "rollback-targets": "none"
+          }
+        },
+        "aivo-deploy-control": {
+          "purpose": "RunPod control plane (plan/create/inspect/drain/terminate); operator/CI only; never inside a Pod; no object-store access",
+          "permissions": [],
+          "secretNames": ["AIVO_RUNPOD_API_KEY"],
+          "objectAccess": {
+            "raw-sources": "none",
+            "released-shards": "none",
+            "base-snapshots": "none",
+            "checkpoints": "none",
+            "adapters": "none",
+            "export-bundles": "none",
+            "receipts": "none",
+            "scorecards": "none",
+            "rollback-targets": "none"
+          }
+        }
       }
     }
   },
   "servingCache": {
     "location": "RunPod network volume / k8s PVC aivo-model-cache",
     "role": "cache-only",
-    "writers": ["aivo-model-cache-sync (the ONE controlled synchronizer)"],
+    "writers": ["aivo-model-cache-sync (the ONE controlled synchronizer; principal aivo-model-inference-ro)"],
     "readers": ["aivo-ali-inference-a", "aivo-ali-inference-b"],
     "readOnlyToInferenceReplicas": true,
     "revalidateHashesBeforeLoad": true,
     "corruptCacheBlocksReadiness": true,
     "automaticCrossRegionSync": false
+  },
+  "trainingWorkspace": {
+    "location": "RunPod network volume mounted at /workspace on the training Pod",
+    "role": "active-workspace-and-cache (never the only authoritative copy)",
+    "checkpointPath": "/workspace/checkpoints/<campaign>/<run>/",
+    "replication": "every checkpoint, adapter, export bundle and receipt is uploaded to the authoritative store under its content-addressed key BEFORE Pod termination (infra/runpod/aivo_runpod/storage.py)",
+    "persistenceTest": "infra/runpod/scripts/storage_persistence_test.py (write → restart → post-restart → round-trip; corrupted/truncated/wrong-digest refused)"
+  },
+  "rotationAndRevocation": {
+    "credentialLifetime": "short-lived; rotate per campaign at minimum",
+    "procedure": "docs/aivo-model-program/RUNPOD_IDENTITIES_AND_STORAGE.md §5",
+    "runningJobBehaviour": "a running job reads credentials at call time (storage.py); a rotation within the designed window is picked up on the next object-store call; a revoked key makes the next checkpoint upload FAIL with a receipt — never a silent skip",
+    "tested": null
+  },
+  "backupAndDisasterRecovery": {
+    "authoritativeCopy": "object store (versioned, retained ≥365 days, SSE)",
+    "podStorageIsRecoverable": "yes — reconstructable from the store; a lost network volume loses at most the work since the last uploaded checkpoint",
+    "restoreDrillOwner": "ml-platform-engineer",
+    "restoreDrill": "python3 infra/runpod/scripts/storage_persistence_test.py --phase round-trip … into a clean directory on a DIFFERENT host; digest must match",
+    "lastDrill": null
   },
   "restorePath": {
     "testedOutsideRunPod": null,

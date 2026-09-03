@@ -1,0 +1,12 @@
+{
+  "contentLength": 1070,
+  "contentSha256": "5d841b9eee8bf0d721359b79fbae956a8b426d3139bfefee32149c7d4f2a1a9c",
+  "etag": "\"ed4823344dc26b8c61748fc259deeecc5ec8e8ff44e356d19946831aea2d128b\"",
+  "finalUrl": "https://raw.githubusercontent.com/hendrycks/test/master/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:51Z",
+  "url": "https://raw.githubusercontent.com/hendrycks/test/master/LICENSE"
+}

@@ -10,6 +10,8 @@
 
 import { z } from "zod";
 
+import { curriculumCrosswalkRecordSchema } from "./curriculum-crosswalk-schema.js";
+
 import {
   EVIDENCE_CHANNELS,
   GRADE_BANDS,
@@ -47,6 +49,8 @@ import {
   AIVO_MODEL_FAMILY,
   DEPLOYMENT_STAGES,
   EVALUATION_DATA_ORIGINS,
+  GATEWAY_ROUTE_MAX_LENGTH,
+  GATEWAY_ROUTE_PATTERN,
 } from "./model-plane.js";
 import { TUTOR_CAPABILITY_KINDS } from "./tutor-capability-pack.js";
 import {
@@ -65,6 +69,27 @@ import {
   TUTOR_AGENT_TOOL_IDS,
   TUTOR_AGENT_VERDICTS,
 } from "./tutor-agent.js";
+import {
+  AIVO_SFT_AUDIENCES,
+  AIVO_SFT_BCP47_RE,
+  AIVO_SFT_COUNTEREXAMPLE_KINDS,
+  AIVO_SFT_EXPECTED_BEHAVIORS,
+  AIVO_SFT_GENERATOR_MODES,
+  AIVO_SFT_INTERACTION_TYPES,
+  AIVO_SFT_MAX_HINT_LEVEL,
+  AIVO_SFT_MISCONCEPTION_CODE_RE,
+  AIVO_SFT_REVIEWER_ROLES,
+  AIVO_SFT_REVIEW_STATES,
+  AIVO_SFT_RIGHTS_BASIS_KINDS,
+  AIVO_SFT_SCAFFOLD_KINDS,
+  AIVO_SFT_SOURCE_REFERENCE_KINDS,
+  AIVO_SFT_TEACHER_KINDS,
+  AIVO_SFT_TOOL_VERIFICATION_STATUSES,
+  AIVO_SFT_TURN_ROLES,
+  AIVO_TUTOR_TRAINING_EXAMPLE_CONTRACT_VERSION,
+  validateAivoTutorTrainingExample,
+  type AivoTutorTrainingExample,
+} from "./aivo-tutor-training-example.js";
 import { API_ERROR_CODES, FALLBACK_KINDS } from "./envelopes.js";
 import { DATA_PURPOSES } from "./privacy.js";
 import {
@@ -73,6 +98,12 @@ import {
   TRAINING_CAMPAIGN_TRACKS,
   TRAINING_MANIFEST_STATUSES,
   TRAINING_SOURCE_CLASSES,
+  SOURCE_CARD_CLASSIFICATIONS,
+  SOURCE_CARD_STATES,
+  CARD_GATED_SOURCE_CLASSES,
+  EVALUATION_ITEM_BANK_KINDS,
+  EVALUATION_SUITE_STATUSES,
+  HOLDOUT_COVERAGE_STATUSES,
 } from "./model-program.js";
 import {
   CALENDAR_BREAK_KINDS,
@@ -100,6 +131,15 @@ import {
   WHY_LESSON_CONTEXT_KINDS,
   isLearnerSafeText,
 } from "./why-lesson.js";
+import {
+  BRAIN_STATE_COMMAND_TYPES,
+  CLIENT_MASTERY_FORBIDDEN_KEYS,
+  LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION,
+  OBSERVATION_RESPONSE_KINDS,
+  OBSERVATION_TIMING_BOUNDS,
+  computeObservationEvidenceHash,
+  observationKey,
+} from "./mastery-observation.js";
 import {
   HOLIDAY_ACTIVITY_STATUSES,
   HOLIDAY_ACTIVITY_TYPES,
@@ -493,7 +533,11 @@ export const modelDeploymentBindingSchema = z
     artifactDigest: z.string().regex(/^sha256:[0-9a-f]{64}$/, "must be a sha256:… digest"),
     stage: z.enum(DEPLOYMENT_STAGES),
     scorecard: modelScorecardRefSchema,
-    gatewayRoute: z.string().min(1),
+    /* A gateway ROUTE (service:/v1/…), never a runtime address (P2-GATEWAYROUTE-WEAK). */
+    gatewayRoute: z
+      .string()
+      .max(GATEWAY_ROUTE_MAX_LENGTH)
+      .regex(new RegExp(GATEWAY_ROUTE_PATTERN), "must be a model-serving-svc:/v1/… gateway route"),
     activatedAt: rfc3339,
     rollbackDeploymentId: id.optional(),
   })
@@ -529,8 +573,30 @@ export const trainingSourceRecordSchema = z
     licenseSnapshot: z.record(z.string(), z.unknown()),
     agreementReference: z.string().min(1).optional(),
     tombstoned: z.boolean(),
+    /* Training-source card linkage (CC-11); the card contract itself lives in
+       @aivo/curriculum-source-contract (TrainingSourceCard.schema.json). */
+    sourceCardId: z.string().regex(/^[a-z0-9][a-z0-9._:-]{2,63}$/).optional(),
+    sourceCardVersion: z.string().min(1).max(128).optional(),
+    sourceCardDigest: sha256Digest.optional(),
+    sourceCardState: z.enum(SOURCE_CARD_STATES).optional(),
+    sourceCardClassification: z.enum(SOURCE_CARD_CLASSIFICATIONS).optional(),
+    trainingEligible: z.boolean().optional(),
   })
-  .strict();
+  .strict()
+  /* An externally sourced class must name its card; eligibility can only be
+     claimed for a decided TRAINING_CANDIDATE card. */
+  .refine(
+    (r) =>
+      !(CARD_GATED_SOURCE_CLASSES as readonly string[]).includes(r.sourceClass) ||
+      (r.sourceCardId !== undefined && r.sourceCardVersion !== undefined),
+    { message: "external source classes must name sourceCardId + sourceCardVersion" },
+  )
+  .refine(
+    (r) =>
+      r.trainingEligible !== true ||
+      (r.sourceCardState === "decided" && r.sourceCardClassification === "TRAINING_CANDIDATE"),
+    { message: "trainingEligible requires a decided TRAINING_CANDIDATE card" },
+  );
 
 export const trainingDatasetManifestRecordSchema = z
   .object({
@@ -562,6 +628,65 @@ export const trainingCampaignRecordSchema = z
   /* Track A is DEFINED by an approved base; Track B by the absence of one. */
   .refine((c) => (c.track === "track-a") === (c.baseModelRef !== undefined), {
     message: "track-a requires baseModelRef; track-b forbids it",
+  });
+
+/* ---------------------- Evaluation registry (CC-22) --------------------- */
+
+export const evaluationSuiteRefSchema = z
+  .object({
+    suiteId: z.string().regex(/^[a-z0-9][a-z0-9._-]{1,63}$/, "must be a stable suite id"),
+    version: z.string().min(3).max(128),
+    suiteDigest: sha256Digest,
+    itemSetDigest: sha256Digest,
+    rubricDigest: sha256Digest,
+    evaluatorDigest: sha256Digest,
+    evaluatorDigestMethod: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9.-]*\/[0-9]+$/, "must be <method>/<version>")
+      .optional(),
+    itemBankKind: z.enum(EVALUATION_ITEM_BANK_KINDS),
+    status: z.enum(EVALUATION_SUITE_STATUSES),
+    signed: z.boolean(),
+    suiteRecordDigest: sha256Digest.optional(),
+    supersedes: z.string().min(3).max(128).optional(),
+  })
+  .strict()
+  /* A version names its suite: `<suiteId>/<semver>`. */
+  .refine((s) => s.version.startsWith(`${s.suiteId}/`), {
+    message: "version must be <suiteId>/<semver>",
+  })
+  /* A successor supersedes a version of the SAME suite, never itself. */
+  .refine(
+    (s) => s.supersedes === undefined || (s.supersedes.startsWith(`${s.suiteId}/`) && s.supersedes !== s.version),
+    { message: "supersedes must name another version of the same suite" },
+  );
+
+/** Id of the key a fingerprint index is keyed under — the env name, never the secret. */
+export const fingerprintKeyId = z
+  .string()
+  .regex(/^AIVO_EVALUATION_FINGERPRINT_KEY_V[0-9]+$/, "must be AIVO_EVALUATION_FINGERPRINT_KEY_V<N>");
+
+export const privateHoldoutRefSchema = z
+  .object({
+    holdoutSetId: z.string().regex(/^[a-z0-9][a-z0-9._-]{1,63}$/, "must be a stable set id"),
+    version: z.string().min(3).max(128),
+    specDigest: sha256Digest,
+    fingerprintIndexDigest: sha256Digest.optional(),
+    fingerprintKeyId: fingerprintKeyId.optional(),
+    coverageStatus: z.enum(HOLDOUT_COVERAGE_STATUSES),
+    releasedItems: z.number().int().min(0),
+  })
+  .strict()
+  .refine((h) => h.version.startsWith(`${h.holdoutSetId}/`), {
+    message: "version must be <holdoutSetId>/<semver>",
+  })
+  /* PASS is a fact about released items: none released, nothing passes. */
+  .refine((h) => h.coverageStatus !== "PASS" || (h.releasedItems > 0 && h.fingerprintIndexDigest !== undefined), {
+    message: "PASS coverage requires released items and their fingerprint-index digest",
+  })
+  /* A registered index is KEYED: an index digest without its key id describes a brute-forceable index. */
+  .refine((h) => h.fingerprintIndexDigest === undefined || h.fingerprintKeyId !== undefined, {
+    message: "fingerprintIndexDigest requires fingerprintKeyId (indexes are keyed)",
   });
 
 /* ------------------------- Tutor capability pack ----------------------- */
@@ -1399,6 +1524,244 @@ export const holidayPlanSchema = z
     }
   });
 
+/* --------------------- Curriculum authority graph (CC-12) -------------- */
+
+import {
+  CURRICULUM_AUTHORITY_GRAPH_TYPES,
+  CURRICULUM_COVERAGE_STATES,
+  CURRICULUM_RESOLUTION_EVIDENCE,
+  CURRICULUM_UNRESOLVED_REASONS,
+  CURRICULUM_VERSION_ATTRIBUTIONS,
+} from "./curriculum-authority.js";
+
+const curriculumAuthorityIdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]*$/);
+/** Platform subject slug ("math", "ela", "physical-education"). */
+const curriculumSubjectIdSchema = z.string().regex(/^[a-z][a-z0-9-]*$/);
+/** `subjectsEvidence` value REQUIRED when `subjects` is empty, and forbidden otherwise. */
+export const CURRICULUM_SUBJECTS_NOT_EVIDENCED = "not_evidenced" as const;
+/** ISO-3166 alpha-2 country, or ISO-3166-2 subdivision ("US-TX", "GB-ENG"). */
+const curriculumJurisdictionCodeSchema = z.string().regex(/^[A-Z]{2}(-[A-Z0-9]{1,3})?$/);
+const isoDateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const curriculumAuthorityGraphTypeSchema = z.enum(CURRICULUM_AUTHORITY_GRAPH_TYPES);
+export const curriculumCoverageStateSchema = z.enum(CURRICULUM_COVERAGE_STATES);
+
+export const curriculumAuthorityEditionSchema = z
+  .object({
+    versionId: z.string().min(3),
+    authorityId: curriculumAuthorityIdSchema,
+    edition: z.string().min(1),
+    effectiveFrom: isoDateSchema.nullable(),
+    effectiveTo: isoDateSchema.nullable(),
+    supersedesVersionId: z.string().nullable(),
+    supersededByVersionId: z.string().nullable(),
+    languages: z.array(z.string().min(2)).min(1),
+    gradeSchemeId: z.string().nullable(),
+    subjects: z.array(curriculumSubjectIdSchema),
+    sourceCardIds: z.array(z.string()),
+    evidence: z.string(),
+    recordDigest: z.string().regex(/^sha256:[0-9a-f]{64}$/),
+  })
+  .strict();
+
+export const curriculumAuthorityRecordSchema = z
+  .object({
+    authorityId: curriculumAuthorityIdSchema,
+    displayName: z.string().min(1),
+    authorityType: curriculumAuthorityGraphTypeSchema,
+    jurisdictionPath: z.array(curriculumJurisdictionCodeSchema).max(2),
+    parentAuthorityId: curriculumAuthorityIdSchema.nullable(),
+    frameworkFamilyId: z.string().nullable(),
+    frameworkFamilyName: z.string().nullable(),
+    legacyFrameworkCode: z.string().nullable(),
+    languages: z.array(z.string().min(2)).min(1),
+    gradeSchemeId: z.string().nullable(),
+    subjects: z.array(curriculumSubjectIdSchema),
+    subjectsEvidence: z.string().min(1),
+    editions: z.array(curriculumAuthorityEditionSchema).min(1),
+    syncSourceIds: z.array(z.string()),
+    sourceCardIds: z.array(z.string()),
+    selectable: z.boolean(),
+    notes: z.string(),
+  })
+  .strict()
+  .refine(
+    (r) =>
+      r.subjects.length === 0
+        ? r.subjectsEvidence === CURRICULUM_SUBJECTS_NOT_EVIDENCED
+        : r.subjectsEvidence !== CURRICULUM_SUBJECTS_NOT_EVIDENCED,
+    {
+      message:
+        'subjects and subjectsEvidence must agree: an empty list carries exactly "not_evidenced"; a non-empty list names its evidence',
+      path: ["subjectsEvidence"],
+    },
+  );
+
+const curriculumCoverageCountsSchema = z
+  .object({
+    referenceIngested: z.number().int().min(0),
+    crosswalked: z.number().int().min(0),
+    contentGrounded: z.number().int().min(0),
+    trainingEligible: z.number().int().min(0),
+    certified: z.number().int().min(0),
+  })
+  .strict();
+
+export const curriculumCoverageCellSchema = z
+  .object({
+    authorityId: curriculumAuthorityIdSchema,
+    authorityVersionId: z.string().nullable(),
+    versionAttribution: z.enum(CURRICULUM_VERSION_ATTRIBUTIONS),
+    subject: z.string().min(1),
+    gradeBand: z.string().min(1),
+    language: z.string().nullable(),
+    counts: curriculumCoverageCountsSchema,
+    state: curriculumCoverageStateSchema,
+  })
+  .strict();
+
+export const curriculumAuthorityCoverageSchema = z
+  .object({
+    authorityId: curriculumAuthorityIdSchema,
+    state: curriculumCoverageStateSchema,
+    contentServed: z.boolean(),
+    trainingEligible: z.boolean(),
+    certified: z.boolean(),
+    sourceDiscovered: z.boolean(),
+    totals: curriculumCoverageCountsSchema,
+    cells: z.array(curriculumCoverageCellSchema),
+    frameworksServedInJurisdiction: z.array(
+      z
+        .object({
+          frameworkFamilyId: z.string().min(1),
+          ownerAuthorityId: curriculumAuthorityIdSchema,
+          skills: z.number().int().min(0),
+          isOwnFramework: z.boolean(),
+        })
+        .strict(),
+    ),
+    derivedFrom: z.object({ curriculumVersion: z.string(), graphVersion: z.string() }).strict(),
+    note: z.string(),
+  })
+  .strict();
+
+const curriculumResolvedJurisdictionSchema = z
+  .object({
+    country: curriculumJurisdictionCodeSchema,
+    subdivision: curriculumJurisdictionCodeSchema.nullable(),
+    subdivisionName: z.string().nullable(),
+    path: z.array(curriculumJurisdictionCodeSchema).max(2),
+    jurisdictionDefaultAuthorityId: curriculumAuthorityIdSchema.nullable(),
+    districtId: z.string().nullable(),
+    districtName: z.string().nullable(),
+  })
+  .strict();
+
+const curriculumEvidenceConsideredSchema = z
+  .object({
+    tier: z.string().min(1),
+    authorityId: curriculumAuthorityIdSchema.optional(),
+    scopeId: z.string().optional(),
+    districtId: z.string().optional(),
+    frameworks: z.array(z.string()).optional(),
+    path: z.array(curriculumJurisdictionCodeSchema).optional(),
+  })
+  .strict();
+
+export const curriculumAuthorityCandidateSchema = z
+  .object({
+    authorityId: curriculumAuthorityIdSchema,
+    displayName: z.string().min(1),
+    authorityType: curriculumAuthorityGraphTypeSchema,
+    jurisdictionPath: z.array(curriculumJurisdictionCodeSchema).max(2),
+    frameworkFamilyId: z.string().nullable(),
+    selectable: z.boolean(),
+    coverageState: curriculumCoverageStateSchema,
+  })
+  .strict();
+
+const curriculumResolvedAuthoritySchema = z
+  .object({
+    status: z.literal("resolved"),
+    evidence: z.enum(CURRICULUM_RESOLUTION_EVIDENCE),
+    authorityId: curriculumAuthorityIdSchema,
+    coverageAuthorityId: curriculumAuthorityIdSchema,
+    authorityDisplayName: z.string().min(1),
+    authorityType: curriculumAuthorityGraphTypeSchema,
+    jurisdictionPath: z.array(curriculumJurisdictionCodeSchema).max(2),
+    frameworkFamilyId: z.string().nullable(),
+    legacyFrameworkCode: z.string().nullable(),
+    authorityVersionId: z.string().min(3),
+    edition: z.string().min(1),
+    editionEffectiveFrom: isoDateSchema.nullable(),
+    editionEffectiveTo: isoDateSchema.nullable(),
+    editionSupersededByVersionId: z.string().nullable(),
+    editionEvidence: z.string(),
+    /** An exact language pin is REQUIRED on a resolved result — never defaulted from list order. */
+    language: z.string().min(2),
+    availableLanguages: z.array(z.string().min(2)).min(1),
+    gradeScheme: z.object({ schemeId: z.string().nullable(), mapped: z.boolean() }).strict(),
+    gradePin: z
+      .object({
+        requestedLabel: z.string().min(1),
+        nativeLabel: z.string().min(1),
+        normalizedBands: z.array(z.string().min(1)).min(1),
+        entryAge: z.number().int().min(3).max(99),
+        exitAge: z.number().int().min(3).max(99),
+      })
+      .strict()
+      .nullable(),
+    asOf: isoDateSchema,
+    resolvedJurisdiction: curriculumResolvedJurisdictionSchema.nullable(),
+    districtId: z.string().nullable(),
+    districtName: z.string().nullable(),
+    coverage: curriculumAuthorityCoverageSchema.nullable(),
+    overridden: z.array(
+      z.object({ tier: z.string(), authorityId: curriculumAuthorityIdSchema, why: z.string() }).strict(),
+    ),
+    evidenceConsidered: z.array(curriculumEvidenceConsideredSchema),
+    warnings: z.array(z.string()),
+    graphVersion: z.string().regex(/^cag-[0-9a-f]{16}$/),
+  })
+  .strict();
+
+const curriculumUnresolvedAuthoritySchema = z
+  .object({
+    status: z.literal("unresolved"),
+    reason: z.enum(CURRICULUM_UNRESOLVED_REASONS),
+    selectionRequired: z.boolean(),
+    candidates: z.array(curriculumAuthorityCandidateSchema),
+    availableLanguages: z.array(z.string().min(2)),
+    message: z.string().min(1),
+    resolvedJurisdiction: curriculumResolvedJurisdictionSchema.nullable(),
+    evidenceConsidered: z.array(curriculumEvidenceConsideredSchema),
+    warnings: z.array(z.string()),
+    graphVersion: z.string().regex(/^cag-[0-9a-f]{16}$/),
+  })
+  .strict();
+
+/** Exact pins, or an explicit unresolved result — a closed two-branch union. */
+export const curriculumAuthorityResolutionSchema = z.discriminatedUnion("status", [
+  curriculumResolvedAuthoritySchema,
+  curriculumUnresolvedAuthoritySchema,
+]);
+
+/* --------------------- Curriculum crosswalks (CC-26) ------------------- */
+
+// The Zod schema lives in ./curriculum-crosswalk-schema.ts; re-exported and
+// registered here so the JSON Schema artifact is generated with every other
+// contract and the `./schema` entry stays the single validation surface.
+export {
+  curriculumCrosswalkCandidateScoreSchema,
+  curriculumCrosswalkConfidenceBandSchema,
+  curriculumCrosswalkDifferencesSchema,
+  curriculumCrosswalkEvidenceLocatorSchema,
+  curriculumCrosswalkRecordSchema,
+  curriculumCrosswalkRelationSchema,
+  curriculumCrosswalkReviewEventSchema,
+  curriculumCrosswalkStandardRefSchema,
+  curriculumCrosswalkStatusSchema,
+} from "./curriculum-crosswalk-schema.js";
+
 /* ------------------------------ Registry ------------------------------- */
 
 /**
@@ -1406,6 +1769,291 @@ export const holidayPlanSchema = z
  * The generator script and the compatibility tests both iterate this map, so
  * adding a contract here is what publishes it.
  */
+/* ------------------- Lesson-completion observation (CC-08) ------------ */
+
+const observationResponseKindSchema = z.enum(OBSERVATION_RESPONSE_KINDS);
+
+export const lessonItemObservationSchema = z
+  .object({
+    itemId: id,
+    skillId: id.optional(),
+    responseKind: observationResponseKindSchema,
+    /* Answer identity only — never prose (bounded so transcripts cannot ride along). */
+    responseKey: z.string().max(256).optional(),
+    correct: z.boolean().optional(),
+    responseMs: z
+      .number()
+      .int()
+      .min(0)
+      .max(OBSERVATION_TIMING_BOUNDS.maxResponseMs),
+    capturedAt: rfc3339,
+    supported: z.boolean().optional(),
+    hintsUsed: z.number().int().min(0).max(1000).optional(),
+  })
+  .strict();
+
+export const lessonCompletionTimingsSchema = z
+  .object({
+    startedAt: rfc3339,
+    completedAt: rfc3339,
+    activeMs: z.number().int().min(0).max(OBSERVATION_TIMING_BOUNDS.maxSessionMs),
+  })
+  .strict()
+  .refine((t) => Date.parse(t.completedAt) > Date.parse(t.startedAt), {
+    message: "completedAt must be after startedAt",
+  })
+  .refine(
+    (t) =>
+      t.activeMs <=
+      Date.parse(t.completedAt) - Date.parse(t.startedAt) + OBSERVATION_TIMING_BOUNDS.clockSkewMs,
+    { message: "activeMs cannot exceed the wall-clock span" },
+  );
+
+/**
+ * The versioned completion payload. `.strict()` is the first line of the
+ * client-mastery defence: `masteryUpdates` (or any key in
+ * CLIENT_MASTERY_FORBIDDEN_KEYS) is an unknown key and fails validation
+ * before any handler sees it.
+ */
+export const lessonCompletionObservationSchema = z
+  .object({
+    contractVersion: z.literal(LESSON_COMPLETION_OBSERVATION_CONTRACT_VERSION),
+    attemptId: z.string().min(8).max(128),
+    sessionId: id,
+    learnerId: id.optional(),
+    tenantId: id.optional(),
+    contentVersion: z.string().regex(/^cv1:[0-9a-f]{64}$/, "must be a cv1 content digest"),
+    curriculumVersionId: id.nullable().optional(),
+    skillGraphVersion: z.string().min(1).max(128).optional(),
+    timings: lessonCompletionTimingsSchema,
+    observations: z
+      .array(lessonItemObservationSchema)
+      .max(OBSERVATION_TIMING_BOUNDS.maxObservations),
+    evidenceHash: sha256Hex,
+  })
+  .strict()
+  /* Duplicate (item, capture time) pairs are a replay, not two responses. */
+  .refine(
+    (p) => new Set(p.observations.map((o) => observationKey(o))).size === p.observations.length,
+    { message: "duplicate observation (itemId, capturedAt)" },
+  )
+  /* Tamper evidence: the hash must be the digest of the canonical body. */
+  .refine((p) => computeObservationEvidenceHash(p) === p.evidenceHash, {
+    message: "evidenceHash does not match the canonical evidence body",
+  });
+
+/** Runtime check for any body (v1 or v2): does it carry client mastery? */
+export function findClientMasteryKeys(body: unknown): string[] {
+  if (!body || typeof body !== "object" || Array.isArray(body)) return [];
+  const keys = Object.keys(body as Record<string, unknown>);
+  return keys.filter((k) => (CLIENT_MASTERY_FORBIDDEN_KEYS as readonly string[]).includes(k));
+}
+
+export const brainStateCommandSchema = z
+  .object({
+    commandType: z.enum(BRAIN_STATE_COMMAND_TYPES),
+    idempotencyKey: z.string().min(8).max(512),
+    tenantId: id,
+    learnerId: id,
+    sourceService: id,
+    sourceEventId: id.optional(),
+    observedAt: rfc3339,
+    expectedStateSeq: z.number().int().min(0).optional(),
+    payload: z.record(z.string(), z.unknown()),
+  })
+  .strict();
+
+/* ------------------- AIVO tutor training example (CC-27) ------------------ */
+
+const aivoSftDigestOrNull = sha256Digest.nullable();
+
+export const aivoSftCurriculumPinSchema = z
+  .object({
+    authorityId: id,
+    curriculumVersionId: id,
+    language: z.string().regex(AIVO_SFT_BCP47_RE, "must be a BCP-47 language tag"),
+    jurisdictionPath: z.array(z.string().min(2)).min(1),
+  })
+  .strict();
+
+export const aivoSftSkillPinSchema = z
+  .object({
+    skillId: id,
+    prerequisiteSkillIds: z.array(id),
+    catalogueDigest: sha256Digest,
+  })
+  .strict();
+
+export const aivoSftObservationSchema = z
+  .object({
+    taskPrompt: z.string().min(1),
+    priorTurns: z.array(
+      z.object({ role: z.enum(AIVO_SFT_TURN_ROLES), text: z.string().min(1) }).strict(),
+    ),
+    learnerUtterance: z.string().nullable(),
+    expectedAnswer: z.string().nullable(),
+    attemptsOnTask: z.number().int().min(0),
+    hintsUsed: z.number().int().min(0),
+    isCorrect: z.boolean().nullable(),
+    learnerState: z.record(z.string(), z.unknown()),
+  })
+  .strict();
+
+export const aivoSftTeacherPinSchema = z
+  .object({
+    kind: z.enum(AIVO_SFT_TEACHER_KINDS),
+    modelId: id,
+    revision: id,
+    systemPromptDigest: sha256Digest,
+    userPromptDigest: sha256Digest,
+    termsReference: id,
+    legalBasis: id,
+    termsDigest: sha256Digest,
+    sourceDigests: z.array(sha256Hex).min(1),
+  })
+  .strict();
+
+export const aivoSftModerationPinSchema = z
+  .object({ provider: id, version: id, policyDigest: sha256Digest })
+  .strict();
+
+export const aivoSftGeneratorSchema = z
+  .object({
+    mode: z.enum(AIVO_SFT_GENERATOR_MODES),
+    generatorId: id,
+    generatorVersion: id,
+    promptDigest: sha256Digest,
+    temperature: z.number().min(0).max(2).nullable(),
+    seed: z.number().int().nullable(),
+    moderation: aivoSftModerationPinSchema.nullable(),
+    teacher: aivoSftTeacherPinSchema.nullable(),
+  })
+  .strict();
+
+export const aivoSftReviewerSchema = z
+  .object({
+    state: z.enum(AIVO_SFT_REVIEW_STATES),
+    role: z.enum(AIVO_SFT_REVIEWER_ROLES).nullable(),
+    reviewedAt: rfc3339.nullable(),
+    reviewerRef: z.string().min(1).nullable(),
+    notes: z.string().nullable(),
+    decisionDigest: aivoSftDigestOrNull,
+  })
+  .strict();
+
+export const aivoSftCounterexampleSchema = z
+  .object({
+    kind: z.enum(AIVO_SFT_COUNTEREXAMPLE_KINDS),
+    expectedBehavior: z.enum(AIVO_SFT_EXPECTED_BEHAVIORS),
+    rejectedResponseText: z.string().min(1),
+    rejectionReasonCodes: z.array(reasonCode),
+  })
+  .strict();
+
+/**
+ * One AIVO-owned pedagogy/SFT corpus item. Structure is enforced here; the
+ * cross-field invariants (teacher pins, attributable review, supervised
+ * target, hosted-teacher model id, counterexample contrast, protected-trait
+ * and identifier refusals) are the issue-list validator's — the single
+ * implementation the Python twin restates — attached as a refinement so the
+ * Zod layer can never accept what the validator refuses.
+ */
+export const aivoTutorTrainingExampleSchema = z
+  .object({
+    contractVersion: z.literal(AIVO_TUTOR_TRAINING_EXAMPLE_CONTRACT_VERSION),
+    exampleId: id,
+    tutorKey: tutorKeySchema,
+    subjectId: subjectIdSchema,
+    curriculum: aivoSftCurriculumPinSchema,
+    gradeBand: tutorAgentGradeBandSchema,
+    functioningLevel: tutorAgentFunctioningLevelSchema,
+    skill: aivoSftSkillPinSchema,
+    interactionType: z.enum(AIVO_SFT_INTERACTION_TYPES),
+    audience: z.enum(AIVO_SFT_AUDIENCES),
+    observation: aivoSftObservationSchema,
+    allowedTools: z.array(tutorAgentToolIdSchema),
+    candidateActions: z.array(tutorAgentActionCandidateSchema),
+    selected: z
+      .object({
+        action: z
+          .object({ kind: tutorAgentActionKindSchema, surfaceId: id.optional() })
+          .strict(),
+        responseText: z.string().nullable(),
+        toolCall: z
+          .object({
+            toolId: tutorAgentToolIdSchema,
+            arguments: z.record(z.string(), z.unknown()),
+          })
+          .strict()
+          .optional(),
+      })
+      .strict(),
+    hintLevel: z.number().int().min(0).max(AIVO_SFT_MAX_HINT_LEVEL),
+    misconceptions: z.array(
+      z
+        .object({
+          code: z.string().regex(AIVO_SFT_MISCONCEPTION_CODE_RE, "must be misconception.<domain>.<slug>"),
+          label: z.string().min(1),
+          addressed: z.boolean(),
+        })
+        .strict(),
+    ),
+    accommodations: z
+      .object({
+        scaffolds: z.array(z.enum(AIVO_SFT_SCAFFOLD_KINDS)),
+        notes: z.string().nullable(),
+      })
+      .strict(),
+    reasonCodes: z.array(reasonCode),
+    verdicts: z
+      .object({
+        safety: tutorAgentVerdictSchema,
+        privacy: tutorAgentVerdictSchema,
+        toolVerification: z
+          .object({
+            status: z.enum(AIVO_SFT_TOOL_VERIFICATION_STATUSES),
+            method: z.string().min(1).nullable(),
+            evidenceDigest: aivoSftDigestOrNull,
+          })
+          .strict(),
+      })
+      .strict(),
+    sourceReferences: z
+      .array(
+        z
+          .object({
+            kind: z.enum(AIVO_SFT_SOURCE_REFERENCE_KINDS),
+            sourceId: id,
+            version: id,
+            contentSha256: sha256Hex,
+          })
+          .strict(),
+      )
+      .min(1),
+    rightsBasis: z
+      .object({
+        kind: z.enum(AIVO_SFT_RIGHTS_BASIS_KINDS),
+        reference: id,
+        evidenceDigest: sha256Digest,
+        sourceCardId: id.optional(),
+        sourceCardVersion: id.optional(),
+      })
+      .strict(),
+    generator: aivoSftGeneratorSchema,
+    reviewer: aivoSftReviewerSchema,
+    counterexample: aivoSftCounterexampleSchema.nullable(),
+  })
+  .strict()
+  .superRefine((example, ctx) => {
+    for (const problem of validateAivoTutorTrainingExample(example as AivoTutorTrainingExample)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: `${problem.code}: ${problem.detail}`,
+        path: problem.path ? problem.path.replace(/^\$\./, "").split(".") : [],
+      });
+    }
+  });
+
 export const CONTRACT_SCHEMAS = {
   VersionPins: versionPinsSchema,
   BrainIdentity: brainIdentitySchema,
@@ -1428,6 +2076,8 @@ export const CONTRACT_SCHEMAS = {
   TrainingSourceRecord: trainingSourceRecordSchema,
   TrainingDatasetManifestRecord: trainingDatasetManifestRecordSchema,
   TrainingCampaignRecord: trainingCampaignRecordSchema,
+  EvaluationSuiteRef: evaluationSuiteRefSchema,
+  PrivateHoldoutRef: privateHoldoutRefSchema,
   TutorCapabilityPack: tutorCapabilityPackSchema,
   TutorAgentProfile: tutorAgentProfileSchema,
   TutorAgentTurnEnvelope: tutorAgentTurnEnvelopeSchema,
@@ -1448,6 +2098,13 @@ export const CONTRACT_SCHEMAS = {
   ResolvedInstructionalTarget: resolvedInstructionalTargetSchema,
   WhyLessonDescriptor: whyLessonDescriptorSchema,
   HolidayPlan: holidayPlanSchema,
+  LessonCompletionObservation: lessonCompletionObservationSchema,
+  BrainStateCommand: brainStateCommandSchema,
+  CurriculumAuthorityRecord: curriculumAuthorityRecordSchema,
+  CurriculumAuthorityCoverage: curriculumAuthorityCoverageSchema,
+  CurriculumAuthorityResolution: curriculumAuthorityResolutionSchema,
+  AivoTutorTrainingExample: aivoTutorTrainingExampleSchema,
+  CurriculumCrosswalkRecord: curriculumCrosswalkRecordSchema,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;

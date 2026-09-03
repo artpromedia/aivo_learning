@@ -1,0 +1,45 @@
+{
+  "$comment": "CC-07 artifact digests. No secrets, endpoints, learner data.",
+  "missionId": "CC-07",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T21:21:33Z",
+  "fileDigests": {
+    "services/brain-svc/src/brain_svc/services/ai_svc_client.py": "sha256:e5c7e65edfb2839a4279146c6b53484f71710867a0247d035851a669edb5dfdf",
+    "services/brain-svc/src/brain_svc/services/llm_gateway.py": "sha256:6c909d2035933480bf4db4b7f6bebc734cf9289fc8b673c096905902ca4d0f61",
+    "services/brain-svc/src/brain_svc/services/access_control.py": "sha256:356063dd54503c16092518b2690160671466eab60ce7cdf66f3065b2d65679d4",
+    "services/brain-svc/src/brain_svc/routes/analysis.py": "sha256:1789dcfa7563c82d48d0fe33dbdcfa9f12971c71386cfeb61a790f801cfd8d8d",
+    "services/brain-svc/src/brain_svc/routes/playground.py": "sha256:32902990957d6830d36e14d54fd9a9306a5fc6ed666e9c5c329b16a2fb565d4a",
+    "services/brain-svc/src/brain_svc/main.py": "sha256:449ecc21b7a9bfda7c7d0d4c44ddae29290e87cc0b81045f9559ede382f8ac8d",
+    "services/brain-svc/requirements.txt": "sha256:9bc83e678d4148d659b3a9db5aa379aa131be7580245df343cbabc5d93698740",
+    "services/brain-svc/tests/conftest.py": "sha256:893161eefb19ef5717cfaec2ef379597e9d58c454d4f15a7e61b85c9702827aa",
+    "services/brain-svc/tests/_governed_fakes.py": "sha256:0bef02a83a294301ab234114549034625c3bdbdbceaf2d84bae45bf5e023d39e",
+    "services/brain-svc/tests/test_ai_svc_client.py": "sha256:2890c0688eb465aa8a5abc499f483c405a96035d6a1d7a1c47cd3607ddba9ed9",
+    "services/brain-svc/tests/test_llm_gateway.py": "sha256:e59c7e9f4f71068819707f47800581fac8c182cb3ce2931a3f455d64bc86a04e",
+    "services/brain-svc/tests/test_llm_gateway_parity.py": "sha256:0cfe94c0c655923775cc32a7ea2114a2b6aae68b7f6e2865385eff411457b749",
+    "services/brain-svc/tests/test_generation_failure_isolation.py": "sha256:a23beb421fc8bbb6b6532d4347c2351c5c9abf51ab75326b3a1e7f610e635f5d",
+    "services/brain-svc/tests/test_generation_determinism.py": "sha256:7e4476a0067a1f08eb22f6fdce16518cc9b36750d6ecd35adc7d673ee211664b",
+    "services/brain-svc/tests/test_playground_governed.py": "sha256:b0f6489736a26970c8de97fd84cb3f91845d6c92451db69fc92e88bb7de19145",
+    "services/brain-svc/tests/test_analysis_governed.py": "sha256:cb379eacf5ff19781a031961d0c583deeb9b512e0bfa30bd0f78ed091aa5cd19",
+    "docs/aivo-model-program/ARCHITECTURE_OWNERSHIP_MAP.md": "sha256:b7b16663b03c62f7973612f62ec36191375122f7544b0c1b0d540d4f94a66aec",
+    "docs/aivo-model-program/evidence/cc-07/call-classification.json": "sha256:2b10fb284b74eb45c12bd6930fde581eb4d0f7b15d535b0df3c7a6322b2fa7ac",
+    "docs/aivo-model-program/evidence/cc-07/verification.md": "sha256:c7130980db242bafc0e9c4c66be8f491120668ed72809c9fc19ecc9b8af1d092"
+  },
+  "contractDigests": {
+    "ai-svc routes/brain_generate.py (twin-literal source, unchanged by CC-07)": "sha256:5a45bb180eacddca0f1d1ada36697336f7be00f8e5dc5aed570f4c447e8a46fc",
+    "ai-svc services/routing_receipts.py (FALLBACK_CLASSES twin, unchanged by CC-07)": "sha256:feadfd2345ef5b40c4dcc12ad5716ad8be4d59b01f0dbebe7831f2f1db87c9b6"
+  },
+  "testTotals": {
+    "brainSvcFull": {
+      "passed": 637,
+      "failed": 0,
+      "skipped": 19,
+      "xfailed": 1
+    },
+    "baselineBeforeCC07": {
+      "passed": 431,
+      "failed": 9,
+      "skipped": 15,
+      "collectionErrors": 5
+    }
+  }
+}

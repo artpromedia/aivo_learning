@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-mh-balbharati-content-licensing-policy-2020",
+  "version": "revised-2020-10-26",
+  "level": "collection",
+  "title": "Balbharati textbook content under the 'Revised Licensing (Copyright) Policy published on 26-10-2020' (services.ebalbharati.in/copyright): 'Apart from Authorized users no other agencies/companies/entities are allowed to reproduce Balbharati content in any form'; annual paid licence available for 'reproduction or adaptation of parts of Balbharati's Physical Contents and Digital Contents ... including preparation of educational software comprising Balbharati's Contents'",
+  "authority": {
+    "name": "Maharashtra State Bureau of Textbook Production and Curriculum Research (Balbharati)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Maharashtra State Bureau of Textbook Production and Curriculum Research (Balbharati), Pune",
+  "jurisdictionPath": [
+    "IN",
+    "IN-MH"
+  ],
+  "language": "mr-IN",
+  "additionalLanguages": [
+    "en-IN",
+    "hi-IN"
+  ],
+  "sourceUrl": "https://services.ebalbharati.in/copyright/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:55:35Z",
+    "httpStatus": 200,
+    "finalUrl": "https://services.ebalbharati.in/copyright/",
+    "contentSha256": "ef0393b8d3c43c7f5f1e02caddcf2972c4b1cfef10d8bdaff35a2ac2acf4e828",
+    "contentLength": 130724,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-mh-balbharati-services-copyright",
+      "sha256": "ef0393b8d3c43c7f5f1e02caddcf2972c4b1cfef10d8bdaff35a2ac2acf4e828"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Balbharati Licensing (Copyright) Policy, revised 2020-10-26: reproduction of Balbharati content in any form restricted to Authorized Users holding an annual licence (valid 1 May-30 April; renewal 15 Oct-30 Jun); 'No License Fee ... for educational institu",
+    "url": "https://services.ebalbharati.in/copyright/",
+    "snapshot": {
+      "sha256": "ef0393b8d3c43c7f5f1e02caddcf2972c4b1cfef10d8bdaff35a2ac2acf4e828",
+      "retrievedAtUtc": "2026-09-01T23:55:35Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-mh-balbharati-services-copyright",
+        "sha256": "ef0393b8d3c43c7f5f1e02caddcf2972c4b1cfef10d8bdaff35a2ac2acf4e828"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://ebalbharati.in/robots.txt",
+      "snapshotSha256": "3273fbc5b0b3f10fa0e78ac5de8c397606fae0068583b671c8c695f71f2446e4",
+      "note": "robots.txt HTTP 404; licence application is an online registration on services.ebalbharati.in"
+    },
+    "termsEffectiveFrom": "2020-10-26"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Third-party material inside textbooks (illustrations, excerpts) is outside Balbharati's licence to grant; not enumerated",
+      "status": "unresolved",
+      "scope": "all textbooks"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

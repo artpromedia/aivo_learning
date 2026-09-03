@@ -1,0 +1,7 @@
+{
+  "issues": [
+    "gate-failed:provenance_digests:6-finding(s)"
+  ],
+  "outcome": "refused",
+  "stage": "gates"
+}

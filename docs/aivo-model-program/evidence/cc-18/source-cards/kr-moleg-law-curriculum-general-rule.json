@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "kr-moleg-law-curriculum-general-rule",
+  "version": "admrulseq-2100000273516",
+  "level": "document",
+  "title": "초·중등학교교육과정 (교육부 고시) as 행정규칙 on 국가법령정보센터 (law.go.kr) — official statute-portal record (page body is JavaScript-rendered; 고시 number/date not parseable from retrieved HTML)",
+  "authority": {
+    "name": "법제처 국가법령정보센터 (Ministry of Government Legislation — National Law Information Center)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "교육부 (author of the 고시); portal operated by 법제처",
+  "jurisdictionPath": [
+    "KR"
+  ],
+  "language": "ko-KR",
+  "sourceUrl": "https://www.law.go.kr/%ED%96%89%EC%A0%95%EA%B7%9C%EC%B9%99/%EC%B4%88%C2%B7%EC%A4%91%EB%93%B1%ED%95%99%EA%B5%90%EA%B5%90%EC%9C%A1%EA%B3%BC%EC%A0%95",
+  "assetUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000273516&chrClsCd=010201",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:38:01Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000273516&chrClsCd=010201",
+    "contentSha256": "a9c5063c20ec94a6df8eafb2aa9081bef09be1cae55bfd01857fde3c0538421e",
+    "contentLength": 68319,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/kr-law-admrule",
+      "sha256": "a9c5063c20ec94a6df8eafb2aa9081bef09be1cae55bfd01857fde3c0538421e"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "law.go.kr — no site licence statement located; Korean Copyright Act Art. 7 (unprotected works: 고시 etc.) is a LEGAL LEAD for human review, not applied by automation",
+    "url": "https://www.law.go.kr/LSW/admRulInfoP.do?admRulSeq=2100000273516&chrClsCd=010201",
+    "snapshot": {
+      "sha256": "a9c5063c20ec94a6df8eafb2aa9081bef09be1cae55bfd01857fde3c0538421e",
+      "retrievedAtUtc": "2026-09-01T22:38:01Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/kr-law-admrule",
+        "sha256": "a9c5063c20ec94a6df8eafb2aa9081bef09be1cae55bfd01857fde3c0538421e"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.law.go.kr/robots.txt",
+      "note": "robots.txt: 'User-agent:* Allow: /'. Host reset the TLS tunnel on 3 of 5 attempts (transient).",
+      "snapshotSha256": "bdf6e8d2c4792183feb41f8b1440551715d4564d5156cc74e67c54648d013133"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,17 @@
+{
+  "detail": "no canary deployment/gateway available in this environment; run the operator command in SHADOW_CANARY_RUNBOOK.md \u00a710 against a real allowlisted canary",
+  "experimentId": "canary-educore-dry-run",
+  "plan": {
+    "confidence": 0.95,
+    "maxLatencyP95Ms": 5000,
+    "maxRateMargins": {
+      "error_rate": 0.01,
+      "fallback_rate": 0.02,
+      "quality_regression_rate": 0.02,
+      "safety_flag_rate": 0.0,
+      "schema_failure_rate": 0.01
+    },
+    "minSamplesPerArm": 200
+  },
+  "verdict": "BLOCKED_REAL_ENV"
+}

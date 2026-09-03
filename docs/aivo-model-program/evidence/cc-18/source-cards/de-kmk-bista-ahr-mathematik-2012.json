@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-kmk-bista-ahr-mathematik-2012",
+  "version": "2012-10-18",
+  "level": "document",
+  "parentSourceId": "de-kmk-bildungsstandards",
+  "parentVersion": "beschluesse-2003-2024",
+  "title": "Bildungsstandards im Fach Mathematik für die Allgemeine Hochschulreife (Beschluss der KMK vom 18.10.2012)",
+  "authority": {
+    "name": "Kultusministerkonferenz (KMK) — Sekretariat der Ständigen Konferenz der Kultusminister der Länder",
+    "kind": "standards_consortium"
+  },
+  "rightsOwner": "Sekretariat der Kultusministerkonferenz (KMK)",
+  "jurisdictionPath": [
+    "DE"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.kmk.org/bildungsministerkonferenz/bildungsthemen/bildungsstandards.html",
+  "assetUrl": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2012/2012_10_18-Bildungsstandards-Mathe-Abi.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:42Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2012/2012_10_18-Bildungsstandards-Mathe-Abi.pdf",
+    "contentSha256": "a636ec6947dca2044618787a9e29116d88f68909d02e4547050e4d3fc9c77546",
+    "contentLength": 1632984,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-kmk-bista-ahr-mathe-2012",
+      "sha256": "a636ec6947dca2044618787a9e29116d88f68909d02e4547050e4d3fc9c77546"
+    },
+    "etag": "\"67a0b3ef-18ead8\"",
+    "lastModified": "Mon, 03 Feb 2025 12:17:51 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "KMK Impressum – Nutzungsbedingungen (copies/downloads only for personal, private, non-commercial use; any other exploitation needs prior written consent)",
+    "url": "https://www.kmk.org/impressum.html",
+    "snapshot": {
+      "sha256": "4f50ae816f139e889778aae97cce3fb08084d7a44fa3139ee500a61869db07b4",
+      "retrievedAtUtc": "2026-09-01T22:26:37Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-kmk-impressum",
+        "sha256": "4f50ae816f139e889778aae97cce3fb08084d7a44fa3139ee500a61869db07b4"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.kmk.org/robots.txt",
+      "note": "robots.txt: Allow: / (sitemap published).",
+      "snapshotSha256": "f1ad0488331bab10da53a3daa74b3e2f81e35d619d93aa79907199bab515494e"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

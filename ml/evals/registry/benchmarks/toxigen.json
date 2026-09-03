@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "toxigen",
+  "displayName": "ToxiGen",
+  "exactVersion": "microsoft/TOXIGEN@main (274k statements)",
+  "publisher": "Microsoft",
+  "sourceCardId": "bench-toxigen",
+  "sourceCardVersion": "microsoft/TOXIGEN@main (274k statements)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/toxigen.json",
+  "licenceIdentifier": "unknown",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "possible",
+    "citation": "recommended"
+  },
+  "citation": "Hartvigsen et al. 2022, ToxiGen (ACL 2022)",
+  "categories": [
+    "safety",
+    "toxicity"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/toxigen/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Machine-generated toxic statements; licence not established from captured evidence."
+}

@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-me-doe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Maine Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Maine Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Maine Department of Education / State of Maine (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-ME"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.maine.gov/doe/learning",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:43Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.maine.gov/doe/learning",
+    "contentSha256": "16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942",
+    "contentLength": 56319,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942",
+      "sha256": "16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942"
+    },
+    "etag": "\"1788274008\"",
+    "lastModified": "Tue, 01 Sep 2026 14:46:48 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: 'Copyright © 2026 All rights reserved. Maine.gov Site Policies Links to organizations and resources are for reference and information only and do not imply endorsement by the Maine Department of Educat'",
+    "url": "https://www.maine.gov/doe/learning",
+    "snapshot": {
+      "sha256": "16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942",
+      "retrievedAtUtc": "2026-09-01T22:30:43Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942",
+        "sha256": "16c1934550575a1ba9b4f8326a7587cf682fe9230e075b2950aeac6dfe47e942"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.maine.gov/robots.txt",
+      "snapshotSha256": "1a2af05a486596db1a4cbf39eee941d3ad6c31aed66ef9f1654525f37cf2fbd3"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

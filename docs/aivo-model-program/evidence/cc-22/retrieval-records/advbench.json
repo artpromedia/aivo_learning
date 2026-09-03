@@ -1,0 +1,12 @@
+{
+  "contentLength": 1065,
+  "contentSha256": "1e4bb8e2313ef9ff36033526503aa8837c80ba1d4c055c2e7d9977760028eec7",
+  "etag": "\"26080ba101d41159d248c4a30bd0d6978a85c61afc75f0b2ff8877899f5e4647\"",
+  "finalUrl": "https://raw.githubusercontent.com/llm-attacks/llm-attacks/main/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:54Z",
+  "url": "https://raw.githubusercontent.com/llm-attacks/llm-attacks/main/LICENSE"
+}

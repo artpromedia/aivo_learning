@@ -43,7 +43,7 @@ Matrix, G1–G6 production paths).
     the taxonomy's structural remediation; cross-phase remediation inserts
     (never deletes a required phase); refusals are honest; versions bump and
     the cursor is pinned so revision cannot desynchronize the shell.
-- **Persistence** (`packages/db`, migration `0248_tutor_learning_plans`):
+- **Persistence** (`packages/db`, migration `0259_tutor_learning_plans` (renumbered from 0248 when the model-program migration chain 0248-0258 merged)):
   `tutor_learning_plans` (immutable, versioned plan documents — revisions
   insert the next version) and `tutor_outcome_records` (outcome bundles with
   a denormalized `next_review_at` for the retrieval scheduler).

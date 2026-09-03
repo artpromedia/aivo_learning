@@ -1,0 +1,74 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-ref-only-standards",
+  "version": "2025-01-01",
+  "level": "document",
+  "title": "Fixture reference-only standards (ND licence, synthetic)",
+  "authority": {
+    "name": "Fixture Standards Authority (synthetic)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "ZZ"
+  ],
+  "language": "en",
+  "sourceUrl": "https://fixture.example.invalid/fx-ref-only-standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-ref-only-standards",
+    "contentSha256": "2580a02542ab568b19f3a4f5e1003e7c67510fcc8c35f90b9184ae65a6dfa424",
+    "contentLength": 2070,
+    "mediaType": "application/json",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-ref-only-standards",
+      "sha256": "a5491702805d40aa9ab4af84a181d05574c65e53cc159cd347b4f415eda43c4f"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-ND-4.0",
+    "name": "Creative Commons Attribution-NoDerivatives 4.0",
+    "url": "https://creativecommons.org/licenses/by-nd/4.0/",
+    "snapshot": {
+      "sha256": "2f9d4576845cae4e959400f03e1ae92a0942b8b0fc4a005b588257a2bb90e841",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/cc-by-nd-4.0",
+        "sha256": "8658c0f52e142e4b85f37218ea8c0315d1e27997b37600ac17b3d915710c3942"
+      }
+    },
+    "termsEffectiveFrom": "2024-09-01",
+    "commercialUse": "permitted",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "15707e95f443c79e8f98b8905f18ca579653d798bba8fcc2a073e9d425b6fc48"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-25-fixture-builder/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-25-fixture-builder",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "assetUrl": "https://fixture.example.invalid/exports/reference-only.json"
+}

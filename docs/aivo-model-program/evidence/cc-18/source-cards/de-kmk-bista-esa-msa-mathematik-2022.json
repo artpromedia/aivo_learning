@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-kmk-bista-esa-msa-mathematik-2022",
+  "version": "2022-06-23",
+  "level": "document",
+  "parentSourceId": "de-kmk-bildungsstandards",
+  "parentVersion": "beschluesse-2003-2024",
+  "title": "Bildungsstandards im Fach Mathematik für den Ersten Schulabschluss und den Mittleren Schulabschluss (Beschluss der KMK vom 15.10.2004 und 04.12.2003, i.d.F. vom 23.06.2022)",
+  "authority": {
+    "name": "Kultusministerkonferenz (KMK) — Sekretariat der Ständigen Konferenz der Kultusminister der Länder",
+    "kind": "standards_consortium"
+  },
+  "rightsOwner": "Sekretariat der Kultusministerkonferenz (KMK)",
+  "jurisdictionPath": [
+    "DE"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.kmk.org/bildungsministerkonferenz/bildungsthemen/bildungsstandards.html",
+  "assetUrl": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:38Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.kmk.org/fileadmin/Dateien/veroeffentlichungen_beschluesse/2022/2022_06_23-Bista-ESA-MSA-Mathe.pdf",
+    "contentSha256": "917c49535e646c27596be1d138df025213690af2b7a299e2852ac5eeda90d79a",
+    "contentLength": 472474,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-kmk-bista-esa-msa-mathe-2022",
+      "sha256": "917c49535e646c27596be1d138df025213690af2b7a299e2852ac5eeda90d79a"
+    },
+    "etag": "\"6a60aac5-7359a\"",
+    "lastModified": "Wed, 22 Jul 2026 11:34:29 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "KMK Impressum – Nutzungsbedingungen (copies/downloads only for personal, private, non-commercial use; any other exploitation needs prior written consent)",
+    "url": "https://www.kmk.org/impressum.html",
+    "snapshot": {
+      "sha256": "4f50ae816f139e889778aae97cce3fb08084d7a44fa3139ee500a61869db07b4",
+      "retrievedAtUtc": "2026-09-01T22:26:37Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-kmk-impressum",
+        "sha256": "4f50ae816f139e889778aae97cce3fb08084d7a44fa3139ee500a61869db07b4"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.kmk.org/robots.txt",
+      "note": "robots.txt: Allow: / (sitemap published).",
+      "snapshotSha256": "f1ad0488331bab10da53a3daa74b3e2f81e35d619d93aa79907199bab515494e"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "sa-moe-portal-en",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "Saudi Ministry of Education portal (English translation — non-authoritative per the terms) — moe.gov.sa/en; first attempt to /en was reset, /en/Pages/default.aspx retrieved",
+  "authority": {
+    "name": "Saudi Arabia Ministry of Education (وزارة التعليم)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Saudi Arabia Ministry of Education (Kingdom of Saudi Arabia)",
+  "jurisdictionPath": [
+    "SA"
+  ],
+  "language": "en-SA",
+  "sourceUrl": "https://www.moe.gov.sa/en/Pages/default.aspx",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:55:09Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.moe.gov.sa/en/Pages/default.aspx",
+    "contentSha256": "fe503c8dc44652aed9ec38a7aac6b75492ad7ff67b706d701384a89c4c3790df",
+    "contentLength": 55613,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/sa-moe-en-home-retry",
+      "sha256": "fe503c8dc44652aed9ec38a7aac6b75492ad7ff67b706d701384a89c4c3790df"
+    },
+    "lastModified": "Tue, 01 Sep 2026 23:55:10 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "MoE portal Terms, Conditions and Policies (English translation — Arabic text is authoritative): 'All materials, information, and services available on the e-Portal ... are only dedicated to educational purposes. They are not for profit.' and 'any public o",
+    "url": "https://www.moe.gov.sa/en/aboutus/Portal/Pages/TermsandConditions.aspx",
+    "snapshot": {
+      "sha256": "621a4157ebf19558cfd1bb88e5d2ff17e4a34d4996e6cbaea38702efe3a8dd58",
+      "retrievedAtUtc": "2026-09-01T23:55:02Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/sa-moe-en-terms",
+        "sha256": "621a4157ebf19558cfd1bb88e5d2ff17e4a34d4996e6cbaea38702efe3a8dd58"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.moe.gov.sa/robots.txt",
+      "snapshotSha256": "48b840bcfc37da92a1fa6771faaeb4f9daf478638c2b324e75649d1e6d0a9cd8",
+      "note": "robots.txt (HTTP 200): 'User-Agent: * / Disallow:/Lists/'; the terms state 'The Arabic language is the primary medium ... the reference to the available translation shall not be reliable and is not an authoritative basis'"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "English pages are translations 'meant to be an added service' — not an authoritative text; any English-language item must be traced to its Arabic original",
+      "status": "unresolved",
+      "scope": "all pages"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "za-dbe-digital-content-ltsm",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "DBE 'Digital Content to promote e-learning': Grade 4–6 Natural Sciences & Technology learner books/teacher guides (English and Afrikaans, 7–31 MB each), Grade 10 Technical Mathematics and Technical Science (32–105 MB), 'Thunderbolt Kids Extras' concept maps — mixed provenance (Siyavula/Thunderbolt Kids-derived NST content republished on the DBE site under DBE terms); per-file licences not stated on the page",
+  "authority": {
+    "name": "South Africa Department of Basic Education (DBE) — authority_id za-dbe",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Department of Basic Education and/or its suppliers (Siyavula-derived material for NST Grades 4–6 is asserted by the DBE Siyavula page, licence on these copies not stated)",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "additionalLanguages": [
+    "af"
+  ],
+  "sourceUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/DigitalContent.aspx",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:46Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education.gov.za/Curriculum/LearningandTeachingSupportMaterials(LTSM)/DigitalContent.aspx",
+    "contentSha256": "e160f86d5e5daac6fd94f30a6ddffe7d4fb02e982d3fb1598da9e1a74a199a74",
+    "contentLength": 85924,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/e160f86d5e5daac6fd94f30a6ddffe7d4fb02e982d3fb1598da9e1a74a199a74",
+      "sha256": "e160f86d5e5daac6fd94f30a6ddffe7d4fb02e982d3fb1598da9e1a74a199a74"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "DBE website Terms Of Use: 'All contents … are: Copyright: Department of Basic Education 2026 and/or its suppliers. All rights reserved.' 'Any rights not expressly granted herein are reserved.' No open licence; state copyright (Copyright Act 98 of 1978 s.5",
+    "url": "https://www.education.gov.za/terms.aspx",
+    "snapshot": {
+      "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+      "retrievedAtUtc": "2026-09-01T23:05:30Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+        "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education.gov.za/robots.txt",
+      "snapshotSha256": "48eb17bc91de9df8f94be7112eb4736d30016f101bb2596f3b0b288810f531f1",
+      "note": "education.gov.za/robots.txt answered HTTP 404 (IIS detailed error page); no robots file published; only single-page fetches were made"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Thunderbolt Kids / Siyavula-derived NST Grades 4–6 books and concept maps — original CC licence not stated on the DBE copies; thunderboltkids.co.za UNRETRIEVED (TLS certificate name mismatch)",
+      "scope": "NST Gr 4-6 files; Thunderbolt Kids Extras",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

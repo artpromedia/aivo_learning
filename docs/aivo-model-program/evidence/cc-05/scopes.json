@@ -1,0 +1,42 @@
+{
+  "invoke": {
+    "audience": "model-serving:invoke",
+    "singleUse": false,
+    "description": "learner-traffic inference: POST /v1/{model}/invoke and /shadow-invoke"
+  },
+  "binding.register": {
+    "audience": "model-serving:binding.register",
+    "singleUse": true,
+    "description": "register a deployment binding at a NON-traffic stage (offline/shadow/staging)"
+  },
+  "promote": {
+    "audience": "model-serving:promote",
+    "singleUse": true,
+    "description": "register a deployment binding at a TRAFFIC stage (canary/production)"
+  },
+  "rollback": {
+    "audience": "model-serving:rollback",
+    "singleUse": true,
+    "description": "POST /internal/deployments/{id}/rollback"
+  },
+  "kill-switch": {
+    "audience": "model-serving:kill-switch",
+    "singleUse": true,
+    "description": "engage/release the gateway kill switch for a model"
+  },
+  "campaign.run": {
+    "audience": "model-serving:campaign.run",
+    "singleUse": false,
+    "description": "training-runner protocol: claim / heartbeat / suspend / complete / fail"
+  },
+  "program.govern": {
+    "audience": "model-serving:program.govern",
+    "singleUse": false,
+    "description": "human-proxied model-program governance (sources, grants, manifests, base models, campaign create/transition) \u2014 the proxy forwards the human actorId"
+  },
+  "read": {
+    "audience": "model-serving:read",
+    "singleUse": false,
+    "description": "read-only registry, readiness and model-program GET routes"
+  }
+}

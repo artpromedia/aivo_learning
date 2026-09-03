@@ -1,0 +1,301 @@
+{
+  "acquirableFiles": [
+    "README.md",
+    "SYSTEM_PROMPT.txt",
+    "config.json",
+    "generation_config.json",
+    "model-00001-of-00003.safetensors",
+    "model-00002-of-00003.safetensors",
+    "model-00003-of-00003.safetensors",
+    "model.safetensors.index.json",
+    "params.json",
+    "processor_config.json",
+    "tekken.json",
+    "tokenizer.json",
+    "tokenizer_config.json"
+  ],
+  "candidateSlug": "ministral-3-8b-instruct-2512",
+  "config": {
+    "architectures": [
+      "Mistral3ForConditionalGeneration"
+    ],
+    "available": true,
+    "dtype": "bfloat16",
+    "hiddenSize": 4096,
+    "maxPositionEmbeddings": 262144,
+    "modelType": "mistral3",
+    "numAttentionHeads": 32,
+    "numHiddenLayers": 34,
+    "numKeyValueHeads": 8,
+    "quantizationConfig": {
+      "activationScheme": "static",
+      "modulesToNotConvert": [
+        "lm_head",
+        "model.multi_modal_projector",
+        "model.vision_tower"
+      ],
+      "quantMethod": "fp8"
+    },
+    "ropeFactor": 16.0,
+    "ropeOriginalMaxPositionEmbeddings": 16384,
+    "ropeType": "yarn",
+    "transformersVersionDeclared": "5.0.0.dev0",
+    "visionConfigPresent": true,
+    "visionModelType": "pixtral",
+    "vocabSize": 131072
+  },
+  "declaredAcquirableBytes": 10454637267,
+  "disabled": false,
+  "driftFindings": [],
+  "fileManifestPinned": [
+    {
+      "byteSize": 1618,
+      "digestSource": "not-obtainable-without-download",
+      "gitBlobOid": "0d4cb185280917cac60ef7195f2a6250b2b90d83",
+      "lfsSize": null,
+      "path": ".gitattributes",
+      "policyDisposition": "not-allowlisted",
+      "sha256": null
+    },
+    {
+      "byteSize": 20311,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "97ec6d4d889b0a9f28e167a02540268de953b964",
+      "lfsSize": null,
+      "path": "README.md",
+      "policyDisposition": "acquirable",
+      "sha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044"
+    },
+    {
+      "byteSize": 2361,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "da078c6086b8f368c371b05670a6741942bd7b32",
+      "lfsSize": null,
+      "path": "SYSTEM_PROMPT.txt",
+      "policyDisposition": "acquirable",
+      "sha256": "0a735af35f974ddfc9fc87c6cb64ee096e833a22deeba131b84463d7efc23544"
+    },
+    {
+      "byteSize": 11912,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "53d9d80c00c32bcf67ff5f66f85203cfd4f7a696",
+      "lfsSize": null,
+      "path": "chat_template.jinja",
+      "policyDisposition": "not-allowlisted",
+      "sha256": "74eeb55fd3341286ec3fd44e902b7120721acc81cd394e96b431f85e93a1ea56"
+    },
+    {
+      "byteSize": 1903,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "36213937e8136752ee35c1b82f0b254cf99c104d",
+      "lfsSize": null,
+      "path": "config.json",
+      "policyDisposition": "acquirable",
+      "sha256": "196c38570bb4bc8168a59cc0189c9a9b9974be8dcca6b46dfc109dbd250c01aa"
+    },
+    {
+      "byteSize": 10420633176,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "89fc0a061ac1e3fa8c970d4ba87032f1626bc70c",
+      "lfsSize": 10420633176,
+      "path": "consolidated.safetensors",
+      "policyDisposition": "redundant-not-acquired",
+      "sha256": "ab5e41c341ac8331e653f572218e6bf29082b2360c0207c1f84d9a3c963b27fe"
+    },
+    {
+      "byteSize": 131,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "add11cbc06647495098ee6dd5c9cbc96841a445a",
+      "lfsSize": null,
+      "path": "generation_config.json",
+      "policyDisposition": "acquirable",
+      "sha256": "e0923390059f84a9180b00e5501778acc45ea9856cd7f2fd68208b360927c677"
+    },
+    {
+      "byteSize": 4983094790,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "b30a8afceecef277395bdba1b4e7ef96b1e18eaa",
+      "lfsSize": 4983094790,
+      "path": "model-00001-of-00003.safetensors",
+      "policyDisposition": "acquirable",
+      "sha256": "5a4d6e02534a2a10ce9b54ee1d91020617429d348f09de4cf912bcae362a9fc9"
+    },
+    {
+      "byteSize": 4992892530,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "8df3c4f0c31ceb8a058514a187aa0933c81f24b9",
+      "lfsSize": 4992892530,
+      "path": "model-00002-of-00003.safetensors",
+      "policyDisposition": "acquirable",
+      "sha256": "ca3b3df6c15e1f1e19977b1bb3e1bb8ec77798c2687f0dd87337b0737002f619"
+    },
+    {
+      "byteSize": 444667504,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "4022c7d90e4ec4ef368dfd660e708ab863e685e2",
+      "lfsSize": 444667504,
+      "path": "model-00003-of-00003.safetensors",
+      "policyDisposition": "acquirable",
+      "sha256": "ee2a5e33fe9dfdc8c013aa856fbafcb1bb9b4168f96ddef9484baa23adcb5d35"
+    },
+    {
+      "byteSize": 103195,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "74e4b50cb153a75aea5d9b3dc4a3388a9ffdabaa",
+      "lfsSize": null,
+      "path": "model.safetensors.index.json",
+      "policyDisposition": "acquirable",
+      "sha256": "91360719f4ce9383f46bb5750cd0b8cb4aec070dd8804c11ed94585a9924409b"
+    },
+    {
+      "byteSize": 1185,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "e92c37e9d6645e9fe0f031a29d90a82e8950acf7",
+      "lfsSize": null,
+      "path": "params.json",
+      "policyDisposition": "acquirable",
+      "sha256": "3d7e9a056d06e624e5b2fa81c74c4c58640cd8449f4f864c5da8133118a0b96d"
+    },
+    {
+      "byteSize": 976,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "a37d728b12fd27ac60a437894bd51de83449bf30",
+      "lfsSize": null,
+      "path": "processor_config.json",
+      "policyDisposition": "acquirable",
+      "sha256": "ece2373c2ae391bce18785a1810543bc6173a1f28b6767cffab2c35dbea5f002"
+    },
+    {
+      "byteSize": 16753784,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "c55fbb6fb6cf3cd29569533c9109ced0a30ffc42",
+      "lfsSize": 16753784,
+      "path": "tekken.json",
+      "policyDisposition": "acquirable",
+      "sha256": "600bb27946565481ecf51ba8aee252e49b9a68507866080ac9c30185bb312843"
+    },
+    {
+      "byteSize": 17077420,
+      "digestSource": "lfs-pointer",
+      "gitBlobOid": "7f700173e5369842fed6db9a8c727106b2917a41",
+      "lfsSize": 17077420,
+      "path": "tokenizer.json",
+      "policyDisposition": "acquirable",
+      "sha256": "99cf274236c60277fcfad861a5a1007518687ad06ba8938760f50b55ffa0b1ef"
+    },
+    {
+      "byteSize": 21177,
+      "digestSource": "fetched-metadata-file",
+      "gitBlobOid": "2b58a126f960d39faf6d80a62d24f5f8499c39a1",
+      "lfsSize": null,
+      "path": "tokenizer_config.json",
+      "policyDisposition": "acquirable",
+      "sha256": "4a05af595aa11c3436d3b68a616219ae99b303426f708a12b31bc9ce32530728"
+    }
+  ],
+  "gated": false,
+  "headCommitAtRecheck": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+  "issues": [],
+  "lastModifiedUpstream": "2026-07-15T12:22:08.000Z",
+  "libraryName": "vllm",
+  "license": {
+    "licenseFile": null,
+    "licenseRoleSatisfiedBy": "model-card-front-matter-declaration",
+    "modelCardDeclaresExtraGatedDescription": true,
+    "modelCardFrontMatter": {
+      "base_model": "",
+      "library_name": "vllm",
+      "license": "apache-2.0"
+    },
+    "modelCardLicenseStatements": [
+      "- **Apache 2.0 License**: Open-source license allowing usage and modification for both commercial and non-commercial purposes.",
+      "This model is licensed under the [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0.txt)."
+    ],
+    "modelCardSha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044",
+    "noticeFile": null
+  },
+  "metadataFilesFetched": [
+    "README.md",
+    "SYSTEM_PROMPT.txt",
+    "chat_template.jinja",
+    "config.json",
+    "generation_config.json",
+    "model.safetensors.index.json",
+    "params.json",
+    "processor_config.json",
+    "tokenizer_config.json"
+  ],
+  "paramsJson": {
+    "maxPositionEmbeddings": 262144,
+    "quantization": {
+      "qformat_weight": "fp8_e4m3",
+      "qscheme_act": "TENSOR"
+    }
+  },
+  "pinnedManifestDigest": "sha256:5b65a1318e4f724cf142dfa4f99a2b44cbc46b26bf00092b980da66273381fc9",
+  "pinnedRevision": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+  "pinnedRevisionIsHead": true,
+  "pipelineTag": null,
+  "private": false,
+  "recheckVersion": "1.0.0",
+  "recheckedAtUtc": "2026-09-02T07:33:47Z",
+  "repo": "mistralai/Ministral-3-8B-Instruct-2512",
+  "safetensorsIndex": {
+    "available": true,
+    "shards": [
+      "model-00001-of-00003.safetensors",
+      "model-00002-of-00003.safetensors",
+      "model-00003-of-00003.safetensors"
+    ],
+    "targetModuleCoverage": {
+      "auxiliaryModulesExcluded": 0,
+      "issues": [],
+      "languageLayersTotal": 34,
+      "layersWithAttentionTargets": 34,
+      "layersWithoutAttentionTargets": [],
+      "layersWithoutMlpTargets": [],
+      "linearAttentionLayers": [],
+      "modelType": "mistral3",
+      "targetModuleCount": 238,
+      "targetModuleLeaves": [
+        "down_proj",
+        "gate_proj",
+        "k_proj",
+        "o_proj",
+        "q_proj",
+        "up_proj",
+        "v_proj"
+      ],
+      "unadaptedLanguageProjectionKinds": [],
+      "verdict": "full",
+      "visionModulesExcluded": 168,
+      "visionTowerAdapted": false
+    },
+    "tensors": 1007,
+    "totalSizeBytes": 10420523960,
+    "visionTensors": 222,
+    "weightScaleTensors": 238
+  },
+  "safetensorsParameterTotal": 8918026716,
+  "safetensorsParameters": {
+    "BF16": 1502496768,
+    "F8_E4M3": 7415529472
+  },
+  "status": "PASS",
+  "tokenizer": {
+    "chatTemplateFileAcquirableUnderPolicy": false,
+    "chatTemplateIdenticalInBothLocations": null,
+    "chatTemplateLocation": "chat_template.jinja",
+    "mistralNativeTokenizerPresent": true,
+    "modelMaxLength": 1000000000000000019884624838656,
+    "tokenizerClass": "TokenizersBackend",
+    "tokenizerClassReviewed": true
+  },
+  "upstreamDeclaredLicense": "apache-2.0",
+  "upstreamLicenseLink": null,
+  "upstreamLicenseTags": [
+    "license:apache-2.0"
+  ],
+  "weightFilesDigestPinned": true,
+  "weightsDownloaded": false
+}

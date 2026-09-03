@@ -1,0 +1,16 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "check-release",
+    "--index",
+    "<scratch>/synthetic-index.json",
+    "--documents",
+    "<scratch>/synthetic-docs.jsonl"
+  ],
+  "environment": "no fingerprint / signing key in the environment",
+  "exitCode": 2,
+  "note": "a keyed index without its key is sealed: BLOCKED_REAL_ENV, never a partial scan",
+  "stderr": "BLOCKED_REAL_ENV: fingerprint key AIVO_EVALUATION_FINGERPRINT_KEY_V1 is not available in this environment (BLOCKED_REAL_ENV): the index cannot be scanned against",
+  "stdout": ""
+}

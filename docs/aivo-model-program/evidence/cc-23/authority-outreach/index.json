@@ -1,0 +1,1038 @@
+{
+  "generatedAtUtc": "2026-09-02T04:00:00Z",
+  "kind": "authority-outreach-index",
+  "notRegenerated": {
+    "single-card-state-agency-packets": [
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-acara.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-esa.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-sa-education.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-tas-education.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-vic-vcaa.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-ab-education.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-bc-moe.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-mb-education.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-nb-eecd.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-ns-eecd.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-nt-ece.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-on-moe.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-pe-education.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-qc-meq.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/nz-moe.md",
+      "docs/aivo-model-program/evidence/cc-15/authority-outreach/nz-nzqa.md",
+      "docs/aivo-model-program/evidence/cc-19/authority-outreach/br-sp-seduc.md",
+      "docs/aivo-model-program/evidence/cc-19/authority-outreach/mx-conaliteg.md",
+      "docs/aivo-model-program/evidence/cc-19/authority-outreach/mx-sep.md"
+    ]
+  },
+  "packets": [
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-19/authority-outreach/br-mec.md"
+      ],
+      "authority": "Ministério da Educação (Brazil)",
+      "blockedCards": 4,
+      "cards": [
+        "br-mec-bncc-2018-consolidada@2018-12-versao-final-homologada-ei-ef-em",
+        "br-mec-bncc-portal@site-2026-09-01",
+        "br-mec-dominio-publico@site-2026-09-01",
+        "br-mec-govbr-portal@site-2026-09-01"
+      ],
+      "file": "br-mec.md",
+      "jurisdiction": "BR",
+      "named": true,
+      "packetId": "br-mec"
+    },
+    {
+      "antecedents": [],
+      "authority": "KMK and the Länder (Germany)",
+      "blockedCards": 7,
+      "cards": [
+        "de-kmk-bildungsstandards@beschluesse-2003-2024",
+        "de-kmk-bista-ahr-mathematik-2012@2012-10-18",
+        "de-kmk-bista-esa-msa-deutsch-2022@2022-06-23",
+        "de-kmk-bista-esa-msa-erste-fremdsprache-2023@2023-06-22",
+        "de-kmk-bista-esa-msa-mathematik-2022@2022-06-23",
+        "de-kmk-bista-primarbereich-deutsch-2022@2022-06-23",
+        "de-kmk-bista-primarbereich-mathematik-2022@2022-06-23"
+      ],
+      "file": "de-kmk.md",
+      "jurisdiction": "DE",
+      "named": true,
+      "packetId": "de-kmk"
+    },
+    {
+      "antecedents": [],
+      "authority": "Ministère de l'Éducation nationale / Éduscol (France)",
+      "blockedCards": 8,
+      "cards": [
+        "fr-men-bulletin-officiel@unretrieved-2026-09-01",
+        "fr-men-eduscol-programmes@unretrieved-2026-09-01",
+        "fr-men-programme-cycle-1-2021@bo-2021-25",
+        "fr-men-programmes-cycle-2-2020@bo-2020-31",
+        "fr-men-programmes-cycle-3-2020@bo-2020-31",
+        "fr-men-programmes-cycle-4-2020@bo-2020-31",
+        "fr-men-programmes-lycee-gt-2019@bo-2019-special-1-and-8",
+        "fr-men-programmes-lycee-pro-2019@bo-2019-lycee-pro"
+      ],
+      "file": "fr-men-eduscol.md",
+      "jurisdiction": "FR",
+      "named": true,
+      "packetId": "fr-men-eduscol"
+    },
+    {
+      "antecedents": [],
+      "authority": "CBSE (India)",
+      "blockedCards": 4,
+      "cards": [
+        "in-cbse-academic-curriculum-2025-26@2025-26",
+        "in-cbse-academic-curriculum-2026-27@2026-27",
+        "in-cbse-ctai-curriculum-classes-3-8-2026-27@2026-27",
+        "in-cbse-portal@2026-09-01"
+      ],
+      "file": "in-cbse.md",
+      "jurisdiction": "IN",
+      "named": true,
+      "packetId": "in-cbse"
+    },
+    {
+      "antecedents": [],
+      "authority": "NCERT (India)",
+      "blockedCards": 5,
+      "cards": [
+        "in-diksha-platform@2026-09-01",
+        "in-ncert-class10-ganit-hi-reprint-2026-27@isbn-81-7450-646-2-reprint-2026-27",
+        "in-ncert-class10-mathematics-en-reprint-2026-27@isbn-81-7450-634-9-reprint-2026-27",
+        "in-ncert-portal@2026-09-01",
+        "in-ncert-textbooks-2026-27@reprint-2026-27"
+      ],
+      "file": "in-ncert.md",
+      "jurisdiction": "IN",
+      "named": true,
+      "packetId": "in-ncert"
+    },
+    {
+      "antecedents": [],
+      "authority": "MEXT (Japan)",
+      "blockedCards": 11,
+      "cards": [
+        "jp-mext-cos-2008-2009-en-provisional@2008-2009-kokuji-en-provisional",
+        "jp-mext-cos-2017-2018@2017-2018-kokuji",
+        "jp-mext-cos-2017-elementary-en-prov-general-provisions@2017-kokuji-en-provisional",
+        "jp-mext-cos-2017-elementary-en-provisional@2017-kokuji-en-provisional",
+        "jp-mext-cos-2017-kindergarten-ja@2017-kokuji",
+        "jp-mext-cos-2017-lower-secondary-en-prov-general-provisions@2017-kokuji-en-provisional",
+        "jp-mext-cos-2017-lower-secondary-en-provisional@2017-kokuji-en-provisional",
+        "jp-mext-cos-2017-lower-secondary-ja@2017-kokuji",
+        "jp-mext-cos-2018-upper-secondary-en-prov-foreign-languages@2018-kokuji-en-provisional",
+        "jp-mext-cos-2018-upper-secondary-en-provisional@2018-kokuji-en-provisional",
+        "jp-mext-cos-2018-upper-secondary-ja@2018-kokuji"
+      ],
+      "file": "jp-mext.md",
+      "jurisdiction": "JP",
+      "named": true,
+      "packetId": "jp-mext"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-16/authority-outreach/ke-kicd.md"
+      ],
+      "authority": "KICD (Kenya)",
+      "blockedCards": 10,
+      "cards": [
+        "ke-kec-kenya-education-cloud@site-2026-09-01",
+        "ke-kicd-approved-course-materials-orange-book@orange-book-2017-addendum-2025-10-13-g10-2026-03",
+        "ke-kicd-basic-education-curriculum-framework-2019@2019",
+        "ke-kicd-cbc-curriculum-designs-index@designs-2026-09-01",
+        "ke-kicd-cbc-designs-grade-10-senior-school@designs-2026-09-01",
+        "ke-kicd-cbc-designs-grade-11-senior-school@designs-2026-09-01",
+        "ke-kicd-cbc-designs-grade-4@designs-2026-09-01",
+        "ke-kicd-national-curriculum-policy-2017@2017-10",
+        "ke-kicd-national-curriculum-policy-2019@revised-2019-05-09",
+        "ke-kicd-website@site-2026-09-01"
+      ],
+      "file": "ke-kicd.md",
+      "jurisdiction": "KE",
+      "named": true,
+      "packetId": "ke-kicd"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-19/authority-outreach/mx-sep.md"
+      ],
+      "authority": "Secretaría de Educación Pública (Mexico)",
+      "blockedCards": 7,
+      "cards": [
+        "mx-sep-dgb-site@site-2026-09-01",
+        "mx-sep-educacion-basica-site@site-2026-09-01",
+        "mx-sep-gobmx-site@site-2026-09-01",
+        "mx-sep-nem-plataforma@site-2026-09-01",
+        "mx-sep-nem-primaria-plan-2022@page-2026-09-01",
+        "mx-sep-nem-telesecundaria-plan-2022@page-2026-09-01",
+        "mx-sep-programas-sinteticos-2025-index@page-2026-09-01"
+      ],
+      "file": "mx-sep.md",
+      "jurisdiction": "MX",
+      "named": true,
+      "packetId": "mx-sep"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-16/authority-outreach/ng-nerdc.md"
+      ],
+      "authority": "NERDC (Nigeria)",
+      "blockedCards": 10,
+      "cards": [
+        "ng-nerdc-9-year-bec-jss1-3-subject-curricula@9-year-bec-listing-2026-09-01",
+        "ng-nerdc-curriculum-offerings-2025@2025-09-08",
+        "ng-nerdc-ecurriculum-portal@2014-2025",
+        "ng-nerdc-lmis-curriculum-portal@2026-09-01",
+        "ng-nerdc-press-release-new-fg-curriculum-2025@2025-09-08",
+        "ng-nerdc-publications-index@2026-09-01",
+        "ng-nerdc-revised-9-year-bec-implementation-strategy@2025-09-10",
+        "ng-nerdc-revised-bec-2025-index@2025-revised",
+        "ng-nerdc-revised-ssec-2025-index@2025-revised",
+        "ng-nerdc-website@site-2026-09-01"
+      ],
+      "file": "ng-nerdc.md",
+      "jurisdiction": "NG",
+      "named": true,
+      "packetId": "ng-nerdc"
+    },
+    {
+      "antecedents": [],
+      "authority": "Philippines Department of Education (DepEd)",
+      "blockedCards": 4,
+      "cards": [
+        "ph-deped-k-to-12-basic-education-curriculum@k-to-12-2013",
+        "ph-deped-lrmds-learning-portal@2026",
+        "ph-deped-matatag-curriculum@matatag-2024",
+        "ph-deped-portal@2026-09-01"
+      ],
+      "file": "ph-deped.md",
+      "jurisdiction": "PH",
+      "named": true,
+      "packetId": "ph-deped"
+    },
+    {
+      "antecedents": [],
+      "authority": "Saudi Arabia Ministry of Education",
+      "blockedCards": 3,
+      "cards": [
+        "sa-moe-portal-ar@2026-09-01",
+        "sa-moe-portal-en@2026-09-01",
+        "sa-moe-study-plans-1442h-phase1@1442H-S2-phase1"
+      ],
+      "file": "sa-moe.md",
+      "jurisdiction": "SA",
+      "named": true,
+      "packetId": "sa-moe"
+    },
+    {
+      "antecedents": [],
+      "authority": "Singapore Ministry of Education",
+      "blockedCards": 6,
+      "cards": [
+        "sg-moe-a-level-syllabuses-2026@2026-09-01",
+        "sg-moe-portal@2026-09-01",
+        "sg-moe-primary-mother-tongue-languages@2026-09-01",
+        "sg-moe-primary-science-syllabus-2023@2023-cohort-updated-2026-01",
+        "sg-moe-primary-syllabuses-2026@page-updated-2026-08-14",
+        "sg-moe-secondary-courses-2026@2026-09-01"
+      ],
+      "file": "sg-moe.md",
+      "jurisdiction": "SG",
+      "named": true,
+      "packetId": "sg-moe"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ccss.md"
+      ],
+      "authority": "Common Core State Standards (NGA Center / CCSSO)",
+      "blockedCards": 2,
+      "cards": [
+        "us-ccss-2010@2010-06-02",
+        "us-ccss-2010-ela-ada-pdf@2010-06-02"
+      ],
+      "file": "us-ccss.md",
+      "jurisdiction": "US",
+      "named": true,
+      "packetId": "us-ccss"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-13/authority-outreach/us-ngss.md"
+      ],
+      "authority": "Next Generation Science Standards (NGSS Lead States)",
+      "blockedCards": 5,
+      "cards": [
+        "de-mv-rahmenplaene@rahmenplaene-current",
+        "de-sl-lehrplaene@unretrieved-2026-09-01",
+        "de-st-bildungsserver-grundschule-grundsatzband-2026@2026-08-01",
+        "de-st-lisa-lehrplaene@lisa-portal-2026",
+        "us-ngss-2013@2013-04"
+      ],
+      "file": "us-ngss.md",
+      "jurisdiction": "DE",
+      "named": true,
+      "packetId": "us-ngss"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-16/authority-outreach/za-dbe.md"
+      ],
+      "authority": "Department of Basic Education (South Africa)",
+      "blockedCards": 16,
+      "cards": [
+        "za-dbe-caps-fet-phase@ncs-caps-2012",
+        "za-dbe-caps-foundation-phase@ncs-caps-2012",
+        "za-dbe-caps-fp-coding-and-robotics-2025@final-2025",
+        "za-dbe-caps-fp-english-home-language@2011-file-2015-01-27",
+        "za-dbe-caps-intermediate-phase@ncs-caps-2012",
+        "za-dbe-caps-ncs-grades-r-12@ncs-caps-2012",
+        "za-dbe-caps-senior-phase@ncs-caps-2012",
+        "za-dbe-digital-content-ltsm@2026-09-01",
+        "za-dbe-graded-readers-big-books-hl@2026-09-01",
+        "za-dbe-mind-the-gap-study-guides@2nd-edition",
+        "za-dbe-national-circulars@2026-09-01",
+        "za-dbe-ncf-birth-to-four@ncf-2015-page-2026-09-01",
+        "za-dbe-nsc-past-examination-papers@2026-09-01",
+        "za-dbe-rainbow-workbooks@2026",
+        "za-dbe-siyavula-ltsm-endorsement-page@2026-09-01",
+        "za-dbe-website-terms-of-use@terms-2026-09-01"
+      ],
+      "file": "za-dbe.md",
+      "jurisdiction": "ZA",
+      "named": true,
+      "packetId": "za-dbe"
+    },
+    {
+      "antecedents": [],
+      "authority": "Telecommunications and Digital Government Regulatory Authority (TDRA), UAE",
+      "blockedCards": 1,
+      "cards": [
+        "ae-tdra-u-ae-portal@2025"
+      ],
+      "file": "ae-telecommunications-and-digital-government-regula.md",
+      "jurisdiction": "AE",
+      "named": false,
+      "packetId": "ae-telecommunications-and-digital-government-regula"
+    },
+    {
+      "antecedents": [],
+      "authority": "United Arab Emirates Ministry of Education",
+      "blockedCards": 2,
+      "cards": [
+        "ae-moe-portal-ar@2026-09-01",
+        "ae-moe-portal-en@2026-09-01"
+      ],
+      "file": "ae-united-arab-emirates-ministry-of-education.md",
+      "jurisdiction": "AE",
+      "named": false,
+      "packetId": "ae-united-arab-emirates-ministry-of-education"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-acara.md",
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-esa.md"
+      ],
+      "authority": "Australian Curriculum, Assessment and Reporting Authority (ACARA)",
+      "blockedCards": 5,
+      "cards": [
+        "au-acara-australian-curriculum-v8-4@8.4-2018-10-26",
+        "au-acara-australian-curriculum-v9-0@9.0-endorsed-2022-05-10",
+        "au-acara-machine-readable-australian-curriculum-v9-0@mrac-files-updated-2024-06-07",
+        "au-acara-v9-0-downloads@9.0-endorsed-2022-05-10",
+        "au-acara-v9-0-mathematics-foundation-year@9.0-endorsed-2022-05-10"
+      ],
+      "file": "au-australian-curriculum-assessment-and-reporting-a.md",
+      "jurisdiction": "AU",
+      "named": false,
+      "packetId": "au-australian-curriculum-assessment-and-reporting-a"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-tas-education.md"
+      ],
+      "authority": "Office of Tasmanian Assessment, Standards and Certification (TASC)",
+      "blockedCards": 1,
+      "cards": [
+        "au-tas-tasc-senior-secondary-courses@copyright-page-2026-09-01"
+      ],
+      "file": "au-office-of-tasmanian-assessment-standards-and-cer.md",
+      "jurisdiction": "AU",
+      "named": false,
+      "packetId": "au-office-of-tasmanian-assessment-standards-and-cer"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-sa-education.md"
+      ],
+      "authority": "SACE Board of South Australia",
+      "blockedCards": 1,
+      "cards": [
+        "au-sa-sace-board-publications@policy-page-2026-09-01"
+      ],
+      "file": "au-sace-board-of-south-australia.md",
+      "jurisdiction": "AU",
+      "named": false,
+      "packetId": "au-sace-board-of-south-australia"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/au-vic-vcaa.md"
+      ],
+      "authority": "Victorian Curriculum and Assessment Authority (VCAA)",
+      "blockedCards": 2,
+      "cards": [
+        "au-vic-vcaa-victorian-curriculum-f10-v1-0@1.0-site-2026-09-01",
+        "au-vic-vcaa-victorian-curriculum-f10-v2-0@2.0-2024-06"
+      ],
+      "file": "au-victorian-curriculum-and-assessment-authority-vc.md",
+      "jurisdiction": "AU",
+      "named": false,
+      "packetId": "au-victorian-curriculum-and-assessment-authority-vc"
+    },
+    {
+      "antecedents": [],
+      "authority": "Câmara dos Deputados (Brazil) — national legislature (card vocabulary has no 'legislature' kind)",
+      "blockedCards": 2,
+      "cards": [
+        "br-camara-lei-13415-2017@publicacao-original-2017-02-16",
+        "br-camara-lei-9610-1998@publicacao-original-1998-02-19"
+      ],
+      "file": "br-c-mara-dos-deputados-brazil-national-legislature.md",
+      "jurisdiction": "BR",
+      "named": false,
+      "packetId": "br-c-mara-dos-deputados-brazil-national-legislature"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-19/authority-outreach/br-sp-seduc.md"
+      ],
+      "authority": "Secretaria da Educação do Estado de São Paulo (SEDUC-SP)",
+      "blockedCards": 2,
+      "cards": [
+        "br-sp-seduc-curriculo-paulista@site-2026-09-01",
+        "br-sp-seduc-curriculo-paulista-em-2020@1a-edicao-2020-isbn-978-65-89101-02-4"
+      ],
+      "file": "br-secretaria-da-educa-o-do-estado-de-s-o-paulo-sed.md",
+      "jurisdiction": "BR",
+      "named": false,
+      "packetId": "br-secretaria-da-educa-o-do-estado-de-s-o-paulo-sed"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-ab-education.md"
+      ],
+      "authority": "Alberta Education",
+      "blockedCards": 4,
+      "cards": [
+        "ca-ab-education-guiding-framework-k12-curriculum-2024@2024-04-26-isbn-9781460160121",
+        "ca-ab-education-new-curriculum-learnalberta@site-2026-09-01",
+        "ca-ab-education-open-government-publications-ogla@search-2026-09-01",
+        "ca-ab-education-programs-of-study-albertaca@page-2026-09-01"
+      ],
+      "file": "ca-alberta-education.md",
+      "jurisdiction": "CA",
+      "named": false,
+      "packetId": "ca-alberta-education"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-bc-moe.md"
+      ],
+      "authority": "British Columbia Ministry of Education and Child Care",
+      "blockedCards": 3,
+      "cards": [
+        "ca-bc-moe-curriculum-en@site-2026-09-01",
+        "ca-bc-moe-curriculum-fr@site-2026-09-01",
+        "ca-bc-moe-curriculum-mathematics-k-core@site-2026-09-01"
+      ],
+      "file": "ca-british-columbia-ministry-of-education-and-child.md",
+      "jurisdiction": "CA",
+      "named": false,
+      "packetId": "ca-british-columbia-ministry-of-education-and-child"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-mb-education.md"
+      ],
+      "authority": "Manitoba Education and Early Childhood Learning",
+      "blockedCards": 3,
+      "cards": [
+        "ca-mb-education-curriculum-en@site-2026-09-01",
+        "ca-mb-education-curriculum-fr@site-2026-09-01",
+        "ca-mb-education-framework-for-learning-overview-pdf@site-2026-09-01"
+      ],
+      "file": "ca-manitoba-education-and-early-childhood-learning.md",
+      "jurisdiction": "CA",
+      "named": false,
+      "packetId": "ca-manitoba-education-and-early-childhood-learning"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-qc-meq.md"
+      ],
+      "authority": "Ministère de l'Éducation du Québec",
+      "blockedCards": 3,
+      "cards": [
+        "ca-qc-meq-pfeq-fr@quebec.ca-2026-02-24",
+        "ca-qc-meq-pfeq-presentation-primaire-pdf@2006-isbn-2-550-46697-7",
+        "ca-qc-meq-qep-en@quebec.ca-en-2026-09-01"
+      ],
+      "file": "ca-minist-re-de-l-ducation-du-qu-bec.md",
+      "jurisdiction": "CA",
+      "named": false,
+      "packetId": "ca-minist-re-de-l-ducation-du-qu-bec"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-nb-eecd.md"
+      ],
+      "authority": "New Brunswick Department of Education and Early Childhood Development",
+      "blockedCards": 2,
+      "cards": [
+        "ca-nb-eecd-curriculum-anglophone@site-2026-09-01",
+        "ca-nb-eecd-curriculum-francophone@site-2026-09-01"
+      ],
+      "file": "ca-new-brunswick-department-of-education-and-early-.md",
+      "jurisdiction": "CA",
+      "named": false,
+      "packetId": "ca-new-brunswick-department-of-education-and-early-"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-nt-ece.md"
+      ],
+      "authority": "Northwest Territories Department of Education, Culture and Employment",
+      "blockedCards": 2,
+      "cards": [
+        "ca-nt-ece-curriculum-k12-fr@page-2026-09-01",
+        "ca-nt-ece-jk12-school-curriculum-en@page-2026-09-01"
+      ],
+      "file": "ca-northwest-territories-department-of-education-cu.md",
+      "jurisdiction": "CA",
+      "named": false,
+      "packetId": "ca-northwest-territories-department-of-education-cu"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-ns-eecd.md"
+      ],
+      "authority": "Nova Scotia Department of Education and Early Childhood Development",
+      "blockedCards": 4,
+      "cards": [
+        "ca-ns-eecd-curriculum-english-programs@site-2025-10-08",
+        "ca-ns-eecd-curriculum-fr@site-2025",
+        "ca-ns-eecd-curriculum-french-first-language-csap@site-2025",
+        "ca-ns-eecd-mathematics-pathways-2021-pdf@2021-redirect-notice-2025-12"
+      ],
+      "file": "ca-nova-scotia-department-of-education-and-early-ch.md",
+      "jurisdiction": "CA",
+      "named": false,
+      "packetId": "ca-nova-scotia-department-of-education-and-early-ch"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-on-moe.md"
+      ],
+      "authority": "Ontario Ministry of Education",
+      "blockedCards": 2,
+      "cards": [
+        "ca-on-moe-curriculum-resources-en@site-2026-09-01-unretrieved",
+        "ca-on-moe-curriculum-resources-fr@site-2026-09-01-unretrieved"
+      ],
+      "file": "ca-ontario-ministry-of-education.md",
+      "jurisdiction": "CA",
+      "named": false,
+      "packetId": "ca-ontario-ministry-of-education"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/ca-pe-education.md"
+      ],
+      "authority": "Prince Edward Island Department of Education and Early Years",
+      "blockedCards": 2,
+      "cards": [
+        "ca-pe-education-curriculum-en@unretrieved-2026-09-01",
+        "ca-pe-education-curriculum-fr@unretrieved-2026-09-01"
+      ],
+      "file": "ca-prince-edward-island-department-of-education-and.md",
+      "jurisdiction": "CA",
+      "named": false,
+      "packetId": "ca-prince-edward-island-department-of-education-and"
+    },
+    {
+      "antecedents": [],
+      "authority": "Behörde für Schule, Familie und Berufsbildung Hamburg (BSFB)",
+      "blockedCards": 2,
+      "cards": [
+        "de-hh-bildungsplaene@bsfb-portal-2026",
+        "de-hh-bildungsplan-gymnasium-seki-mathematik-2022@2022"
+      ],
+      "file": "de-beh-rde-f-r-schule-familie-und-berufsbildung-ham.md",
+      "jurisdiction": "DE",
+      "named": false,
+      "packetId": "de-beh-rde-f-r-schule-familie-und-berufsbildung-ham"
+    },
+    {
+      "antecedents": [],
+      "authority": "Ministerium für Schule und Bildung Nordrhein-Westfalen / QUA-LiS NRW (Lehrplannavigator)",
+      "blockedCards": 2,
+      "cards": [
+        "de-nw-lehrplan-primarstufe-mathematik@primarstufe-neu",
+        "de-nw-lehrplannavigator@lehrplannavigator-2026"
+      ],
+      "file": "de-ministerium-f-r-schule-und-bildung-nordrhein-wes.md",
+      "jurisdiction": "DE",
+      "named": false,
+      "packetId": "de-ministerium-f-r-schule-und-bildung-nordrhein-wes"
+    },
+    {
+      "antecedents": [],
+      "authority": "Staatsinstitut für Schulqualität und Bildungsforschung (ISB) München — publishing LehrplanPLUS for the Bayerisches Staatsministerium für Unterricht und Kultus",
+      "blockedCards": 2,
+      "cards": [
+        "de-by-lehrplanplus-grundschule-mathematik-4@lehrplanplus-current",
+        "de-by-lehrplanplus-portal@lehrplanplus-current"
+      ],
+      "file": "de-staatsinstitut-f-r-schulqualit-t-und-bildungsfor.md",
+      "jurisdiction": "DE",
+      "named": false,
+      "packetId": "de-staatsinstitut-f-r-schulqualit-t-und-bildungsfor"
+    },
+    {
+      "antecedents": [],
+      "authority": "Council for the Curriculum, Examinations and Assessment (Northern Ireland)",
+      "blockedCards": 3,
+      "cards": [
+        "gb-nir-ccea-curriculum@nic-2007",
+        "gb-nir-ccea-curriculum-ks3@nic-2007",
+        "gb-nir-ccea-curriculum-primary@nic-2007"
+      ],
+      "file": "gb-council-for-the-curriculum-examinations-and-asse.md",
+      "jurisdiction": "GB",
+      "named": false,
+      "packetId": "gb-council-for-the-curriculum-examinations-and-asse"
+    },
+    {
+      "antecedents": [],
+      "authority": "Department for Education (England)",
+      "blockedCards": 20,
+      "cards": [
+        "gb-eng-dfe-ai-content-store@2026-04-16",
+        "gb-eng-dfe-eyfs-statutory-framework@2026-09-01",
+        "gb-eng-dfe-nc-2014@2014-09-01",
+        "gb-eng-dfe-nc-2014-art-and-design-pos@2013-09-11",
+        "gb-eng-dfe-nc-2014-citizenship-pos@2013-09-11",
+        "gb-eng-dfe-nc-2014-computing-pos@2013-09-11",
+        "gb-eng-dfe-nc-2014-design-and-technology-pos@2013-09-11",
+        "gb-eng-dfe-nc-2014-english-pos@2014-07-16",
+        "gb-eng-dfe-nc-2014-framework-ks1-4@2014-12-02",
+        "gb-eng-dfe-nc-2014-geography-pos@2013-09-11",
+        "gb-eng-dfe-nc-2014-history-pos@2013-09-11",
+        "gb-eng-dfe-nc-2014-languages-pos@2013-09-11",
+        "gb-eng-dfe-nc-2014-maths-ks1-2-pdf@DFE-00180-2013.2014-07-22",
+        "gb-eng-dfe-nc-2014-maths-pos@2021-09-28",
+        "gb-eng-dfe-nc-2014-music-pos@2021-03-26",
+        "gb-eng-dfe-nc-2014-physical-education-pos@2013-09-11",
+        "gb-eng-dfe-nc-2014-primary-ks1-2@2015-05-06",
+        "gb-eng-dfe-nc-2014-science-ks1-2-pdf@DFE-00182-2013.2015-05-05",
+        "gb-eng-dfe-nc-2014-science-pos@2015-05-06",
+        "gb-eng-dfe-nc-2014-secondary-ks3-4@2014-12-02"
+      ],
+      "file": "gb-department-for-education-england.md",
+      "jurisdiction": "GB",
+      "named": false,
+      "packetId": "gb-department-for-education-england"
+    },
+    {
+      "antecedents": [],
+      "authority": "Department of Education (Northern Ireland)",
+      "blockedCards": 2,
+      "cards": [
+        "gb-nir-deni-curriculum-2028-consultation@draft-2026-06",
+        "gb-nir-deni-curriculum-pages@2026-09-01"
+      ],
+      "file": "gb-department-of-education-northern-ireland.md",
+      "jurisdiction": "GB",
+      "named": false,
+      "packetId": "gb-department-of-education-northern-ireland"
+    },
+    {
+      "antecedents": [],
+      "authority": "Education Scotland (Scottish Government executive agency)",
+      "blockedCards": 4,
+      "cards": [
+        "gb-sct-es-cfe-benchmarks@2017-01-01.rev2026-02-10",
+        "gb-sct-es-cfe-eos@2017-01-01.rev2026-04-27",
+        "gb-sct-es-cfe-eos-numeracy-maths-en@2009-05-14",
+        "gb-sct-es-cfe-eos-numeracy-maths-gd@2010-08-18"
+      ],
+      "file": "gb-education-scotland-scottish-government-executive.md",
+      "jurisdiction": "GB",
+      "named": false,
+      "packetId": "gb-education-scotland-scottish-government-executive"
+    },
+    {
+      "antecedents": [],
+      "authority": "Welsh Government (Curriculum for Wales)",
+      "blockedCards": 10,
+      "cards": [
+        "gb-wls-hwb-cfw-guidance-cy@2022-09-01",
+        "gb-wls-hwb-cfw-guidance-en@2022-09-01",
+        "gb-wls-hwb-cfw-languages-literacy-communication-cy@2021-09-30",
+        "gb-wls-hwb-cfw-languages-literacy-communication-en@2021-09-30",
+        "gb-wls-hwb-cfw-maths-numeracy-cy@2020-01-28",
+        "gb-wls-hwb-cfw-maths-numeracy-en@2020-01-28",
+        "gb-wls-wg-cfw-progression-code-cy@2021-11-15",
+        "gb-wls-wg-cfw-progression-code-en@2021-11-15",
+        "gb-wls-wg-cfw-statements-of-what-matters-code-cy@2023-06-02",
+        "gb-wls-wg-cfw-statements-of-what-matters-code-en@2023-06-02"
+      ],
+      "file": "gb-welsh-government-curriculum-for-wales.md",
+      "jurisdiction": "GB",
+      "named": false,
+      "packetId": "gb-welsh-government-curriculum-for-wales"
+    },
+    {
+      "antecedents": [],
+      "authority": "Department of Education (Ireland)",
+      "blockedCards": 1,
+      "cards": [
+        "ie-doe-govie-department-of-education@edition-unverified-2026-09-01"
+      ],
+      "file": "ie-department-of-education-ireland.md",
+      "jurisdiction": "IE",
+      "named": false,
+      "packetId": "ie-department-of-education-ireland"
+    },
+    {
+      "antecedents": [],
+      "authority": "National Council for Curriculum and Assessment (Ireland)",
+      "blockedCards": 3,
+      "cards": [
+        "ie-ncca-curriculumonline-en@edition-unverified-2026-09-01",
+        "ie-ncca-curriculumonline-ga@edition-unverified-2026-09-01",
+        "ie-ncca-website-en@edition-unverified-2026-09-01"
+      ],
+      "file": "ie-national-council-for-curriculum-and-assessment-i.md",
+      "jurisdiction": "IE",
+      "named": false,
+      "packetId": "ie-national-council-for-curriculum-and-assessment-i"
+    },
+    {
+      "antecedents": [],
+      "authority": "Board of Secondary Education, Rajasthan (RBSE)",
+      "blockedCards": 2,
+      "cards": [
+        "in-rj-rbse-portal@2026-09-01",
+        "in-rj-rbse-syllabus-2027@exam-year-2027"
+      ],
+      "file": "in-board-of-secondary-education-rajasthan-rbse.md",
+      "jurisdiction": "IN",
+      "named": false,
+      "packetId": "in-board-of-secondary-education-rajasthan-rbse"
+    },
+    {
+      "antecedents": [],
+      "authority": "Council for the Indian School Certificate Examinations (CISCE)",
+      "blockedCards": 1,
+      "cards": [
+        "in-cisce-portal@2026-09-01"
+      ],
+      "file": "in-council-for-the-indian-school-certificate-examin.md",
+      "jurisdiction": "IN",
+      "named": false,
+      "packetId": "in-council-for-the-indian-school-certificate-examin"
+    },
+    {
+      "antecedents": [],
+      "authority": "Gujarat Secondary and Higher Secondary Education Board (GSHSEB)",
+      "blockedCards": 1,
+      "cards": [
+        "in-gj-gseb-portal@2025"
+      ],
+      "file": "in-gujarat-secondary-and-higher-secondary-education.md",
+      "jurisdiction": "IN",
+      "named": false,
+      "packetId": "in-gujarat-secondary-and-higher-secondary-education"
+    },
+    {
+      "antecedents": [],
+      "authority": "Maharashtra State Board of Secondary and Higher Secondary Education",
+      "blockedCards": 1,
+      "cards": [
+        "in-mh-msbshse-portal@2026-09-01"
+      ],
+      "file": "in-maharashtra-state-board-of-secondary-and-higher-.md",
+      "jurisdiction": "IN",
+      "named": false,
+      "packetId": "in-maharashtra-state-board-of-secondary-and-higher-"
+    },
+    {
+      "antecedents": [],
+      "authority": "Maharashtra State Bureau of Textbook Production and Curriculum Research (Balbharati)",
+      "blockedCards": 2,
+      "cards": [
+        "in-mh-balbharati-content-licensing-policy-2020@revised-2020-10-26",
+        "in-mh-balbharati-portal@2026-09-01"
+      ],
+      "file": "in-maharashtra-state-bureau-of-textbook-production-.md",
+      "jurisdiction": "IN",
+      "named": false,
+      "packetId": "in-maharashtra-state-bureau-of-textbook-production-"
+    },
+    {
+      "antecedents": [],
+      "authority": "State Council of Educational Research and Training (SCERT) Kerala",
+      "blockedCards": 2,
+      "cards": [
+        "in-kl-scert-portal@2026-09-01",
+        "in-kl-scert-textbooks-2024@2024"
+      ],
+      "file": "in-state-council-of-educational-research-and-traini.md",
+      "jurisdiction": "IN",
+      "named": false,
+      "packetId": "in-state-council-of-educational-research-and-traini"
+    },
+    {
+      "antecedents": [],
+      "authority": "Uttar Pradesh Madhyamik Shiksha Parishad (UP Board)",
+      "blockedCards": 3,
+      "cards": [
+        "in-up-upmsp-portal@2026-09-01",
+        "in-up-upmsp-syllabus-2026-27@2026-27",
+        "in-up-upmsp-syllabus-class11-general-foundation-2026-27@2026-27"
+      ],
+      "file": "in-uttar-pradesh-madhyamik-shiksha-parishad-up-boar.md",
+      "jurisdiction": "IN",
+      "named": false,
+      "packetId": "in-uttar-pradesh-madhyamik-shiksha-parishad-up-boar"
+    },
+    {
+      "antecedents": [],
+      "authority": "Ministry of Education, Kenya (proposed authority_id ke-moe)",
+      "blockedCards": 1,
+      "cards": [
+        "ke-moe-website@site-2026-09-01"
+      ],
+      "file": "ke-ministry-of-education-kenya-proposed-authority-i.md",
+      "jurisdiction": "KE",
+      "named": false,
+      "packetId": "ke-ministry-of-education-kenya-proposed-authority-i"
+    },
+    {
+      "antecedents": [],
+      "authority": "교육부 (Ministry of Education, Republic of Korea)",
+      "blockedCards": 2,
+      "cards": [
+        "kr-moe-national-curriculum-2015-rev@2015-rev",
+        "kr-moe-national-curriculum-2022-rev@2022-rev"
+      ],
+      "file": "kr-ministry-of-education-republic-of-korea.md",
+      "jurisdiction": "KR",
+      "named": false,
+      "packetId": "kr-ministry-of-education-republic-of-korea"
+    },
+    {
+      "antecedents": [],
+      "authority": "법제처 국가법령정보센터 (Ministry of Government Legislation — National Law Information Center)",
+      "blockedCards": 1,
+      "cards": [
+        "kr-moleg-law-curriculum-general-rule@admrulseq-2100000273516"
+      ],
+      "file": "kr-ministry-of-government-legislation-national-law-.md",
+      "jurisdiction": "KR",
+      "named": false,
+      "packetId": "kr-ministry-of-government-legislation-national-law-"
+    },
+    {
+      "antecedents": [],
+      "authority": "Cámara de Diputados del H. Congreso de la Unión (Mexico) — national legislature (card vocabulary has no 'legislature' kind)",
+      "blockedCards": 2,
+      "cards": [
+        "mx-diputados-lfda-texto-vigente@ultima-reforma-dof-2026-05-14",
+        "mx-diputados-lge-texto-vigente@ultima-reforma-dof-2026-01-15"
+      ],
+      "file": "mx-c-mara-de-diputados-del-h-congreso-de-la-uni-n-m.md",
+      "jurisdiction": "MX",
+      "named": false,
+      "packetId": "mx-c-mara-de-diputados-del-h-congreso-de-la-uni-n-m"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-19/authority-outreach/mx-conaliteg.md"
+      ],
+      "authority": "Comisión Nacional de Libros de Texto Gratuitos (CONALITEG) — SEP sectorised body",
+      "blockedCards": 2,
+      "cards": [
+        "mx-conaliteg-libros-de-texto-gratuitos@site-2026-09-01",
+        "mx-conaliteg-primaria-ciclo-2026-2027@ciclo-escolar-2026-2027"
+      ],
+      "file": "mx-comisi-n-nacional-de-libros-de-texto-gratuitos-c.md",
+      "jurisdiction": "MX",
+      "named": false,
+      "packetId": "mx-comisi-n-nacional-de-libros-de-texto-gratuitos-c"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-19/authority-outreach/mx-sep.md"
+      ],
+      "authority": "Diario Oficial de la Federación (Secretaría de Gobernación) — official gazette publishing SEP Acuerdos",
+      "blockedCards": 2,
+      "cards": [
+        "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6@dof-2023-08-15-en-vigor-2023-08-16",
+        "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022@dof-2022-08-19-en-vigor-2022-08-20"
+      ],
+      "file": "mx-diario-oficial-de-la-federaci-n-secretar-a-de-go.md",
+      "jurisdiction": "MX",
+      "named": false,
+      "packetId": "mx-diario-oficial-de-la-federaci-n-secretar-a-de-go"
+    },
+    {
+      "antecedents": [],
+      "authority": "Federal Ministry of Education, Nigeria (proposed authority_id ng-fme)",
+      "blockedCards": 1,
+      "cards": [
+        "ng-fme-website-and-policies@site-2026-09-01"
+      ],
+      "file": "ng-federal-ministry-of-education-nigeria-proposed-a.md",
+      "jurisdiction": "NG",
+      "named": false,
+      "packetId": "ng-federal-ministry-of-education-nigeria-proposed-a"
+    },
+    {
+      "antecedents": [],
+      "authority": "National Examinations Council, Nigeria (proposed authority_id ng-neco)",
+      "blockedCards": 1,
+      "cards": [
+        "ng-neco-website@site-2026-09-01"
+      ],
+      "file": "ng-national-examinations-council-nigeria-proposed-a.md",
+      "jurisdiction": "NG",
+      "named": false,
+      "packetId": "ng-national-examinations-council-nigeria-proposed-a"
+    },
+    {
+      "antecedents": [],
+      "authority": "Universal Basic Education Commission (UBEC), Nigeria — federal parastatal (proposed authority_id ng-ubec)",
+      "blockedCards": 1,
+      "cards": [
+        "ng-ubec-website@site-2026-09-01"
+      ],
+      "file": "ng-universal-basic-education-commission-ubec-nigeri.md",
+      "jurisdiction": "NG",
+      "named": false,
+      "packetId": "ng-universal-basic-education-commission-ubec-nigeri"
+    },
+    {
+      "antecedents": [],
+      "authority": "West African Examinations Council, Nigeria National Office (proposed authority_id ng-waec)",
+      "blockedCards": 1,
+      "cards": [
+        "ng-waec-nigeria-website@site-2026-09-01"
+      ],
+      "file": "ng-west-african-examinations-council-nigeria-nation.md",
+      "jurisdiction": "NG",
+      "named": false,
+      "packetId": "ng-west-african-examinations-council-nigeria-nation"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/nz-moe.md"
+      ],
+      "authority": "New Zealand Ministry of Education",
+      "blockedCards": 6,
+      "cards": [
+        "nz-moe-education-govt-nz@copyright-published-2024-05-15",
+        "nz-moe-kauwhata-reo@site-2026-09-01",
+        "nz-moe-kauwhata-reo-te-marautanga-o-aotearoa-collection@site-2026-09-01",
+        "nz-moe-new-zealand-curriculum-2007-nzc-online@2007-unverified-blocked",
+        "nz-moe-te-marautanga-o-aotearoa-tahurangi@unverified-blocked-2026-09-01",
+        "nz-moe-te-mataiaho-nzc-refresh-tahurangi@unverified-blocked-2026-09-01"
+      ],
+      "file": "nz-new-zealand-ministry-of-education.md",
+      "jurisdiction": "NZ",
+      "named": false,
+      "packetId": "nz-new-zealand-ministry-of-education"
+    },
+    {
+      "antecedents": [
+        "docs/aivo-model-program/evidence/cc-15/authority-outreach/nz-nzqa.md"
+      ],
+      "authority": "New Zealand Qualifications Authority (NZQA)",
+      "blockedCards": 1,
+      "cards": [
+        "nz-nzqa-ncea-materials@copyright-page-2026-09-01"
+      ],
+      "file": "nz-new-zealand-qualifications-authority-nzqa.md",
+      "jurisdiction": "NZ",
+      "named": false,
+      "packetId": "nz-new-zealand-qualifications-authority-nzqa"
+    },
+    {
+      "antecedents": [],
+      "authority": "National Planning Council (State of Qatar) — Open Data Platform",
+      "blockedCards": 1,
+      "cards": [
+        "qa-npc-open-data-platform-licence@2025"
+      ],
+      "file": "qa-national-planning-council-state-of-qatar-open-da.md",
+      "jurisdiction": "QA",
+      "named": false,
+      "packetId": "qa-national-planning-council-state-of-qatar-open-da"
+    },
+    {
+      "antecedents": [],
+      "authority": "Government of Singapore — Open Government Products (GovTech), data.gov.sg",
+      "blockedCards": 1,
+      "cards": [
+        "sg-govtech-open-data-licence-v1@1.0"
+      ],
+      "file": "sg-government-of-singapore-open-government-products.md",
+      "jurisdiction": "SG",
+      "named": false,
+      "packetId": "sg-government-of-singapore-open-government-products"
+    },
+    {
+      "antecedents": [],
+      "authority": "Singapore Examinations and Assessment Board (SEAB)",
+      "blockedCards": 1,
+      "cards": [
+        "sg-seab-portal@2026-09-01"
+      ],
+      "file": "sg-singapore-examinations-and-assessment-board-seab.md",
+      "jurisdiction": "SG",
+      "named": false,
+      "packetId": "sg-singapore-examinations-and-assessment-board-seab"
+    },
+    {
+      "antecedents": [],
+      "authority": "U.S. Department of Education",
+      "blockedCards": 1,
+      "cards": [
+        "us-ed-gov-website-content@copyright-status-notice-snapshot-2026-09-01"
+      ],
+      "file": "us-u-s-department-of-education.md",
+      "jurisdiction": "US",
+      "named": false,
+      "packetId": "us-u-s-department-of-education"
+    },
+    {
+      "antecedents": [],
+      "authority": "Umalusi — Council for Quality Assurance in General and Further Education and Training (proposed authority_id za-umalusi, regulator)",
+      "blockedCards": 1,
+      "cards": [
+        "za-umalusi-website@site-2026-09-01"
+      ],
+      "file": "za-umalusi-council-for-quality-assurance-in-general.md",
+      "jurisdiction": "ZA",
+      "named": false,
+      "packetId": "za-umalusi-council-for-quality-assurance-in-general"
+    }
+  ],
+  "sourceDecisionLedgerDigest": "sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197",
+  "status": "DRAFT — no packet has been sent; no reply or grant exists"
+}

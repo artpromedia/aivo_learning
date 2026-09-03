@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-ab-education-guiding-framework-k12-curriculum-2024",
+  "version": "2024-04-26-isbn-9781460160121",
+  "level": "document",
+  "parentSourceId": "ca-ab-education-open-government-publications-ogla",
+  "parentVersion": "search-2026-09-01",
+  "title": "The guiding framework for the design and development of kindergarten to Grade 12 curriculum [2024] — open.alberta.ca publication page: Licence 'Open Government Licence - Alberta'; ISBN (pdf) 9781460160121; Date Issued 2024-04-26 (originally released December 2020, reissued February 2021)",
+  "authority": {
+    "name": "Alberta Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Alberta (Crown copyright) — Alberta Education, Curriculum Division",
+  "jurisdictionPath": [
+    "CA",
+    "CA-AB"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://open.alberta.ca/publications/guiding-framework-design-development-k-12-curriculum",
+  "assetUrl": "https://open.alberta.ca/dataset/76eb4fac-62e3-408e-bcd8-f367a8a698fd/resource/5ad5e64c-d4a6-4ac4-a821-84704237c893/download/educ-guiding-framework-design-development-k-12-curriculum-2024.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:15:13Z",
+    "httpStatus": 200,
+    "finalUrl": "https://open.alberta.ca/publications/guiding-framework-design-development-k-12-curriculum",
+    "contentSha256": "a2ae4c42b85f6763989b9568d9cee5bedbdf6c84e84377e18017fea7cc709680",
+    "contentLength": 62008,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/ab-open-pub-guiding-framework",
+      "sha256": "a2ae4c42b85f6763989b9568d9cee5bedbdf6c84e84377e18017fea7cc709680"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Open Government Licence - Alberta (open.alberta.ca/licence) — worldwide, royalty-free, perpetual, non-exclusive, including commercial purposes; exemptions: personal information, records not accessible under law, third-party rights, names/crests/logos/offi",
+    "url": "https://open.alberta.ca/licence",
+    "snapshot": {
+      "sha256": "fbda5a2c82279288d94d348a30b1d5c303b57e6718e65b7f2df229c4d9324818",
+      "retrievedAtUtc": "2026-09-01T23:03:39Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/ab-ogl",
+        "sha256": "fbda5a2c82279288d94d348a30b1d5c303b57e6718e65b7f2df229c4d9324818"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains information licensed under the Open Government Licence – Alberta.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://open.alberta.ca/robots.txt",
+      "snapshotSha256": "e5692a133e1e9afafb7ce555a0d4cb8807a4895537c21028661835e8b3c9bb77",
+      "note": "open.alberta.ca/robots.txt: Disallow /dataset/rate/, /revision/, /dataset/*/history, /api/; Crawl-Delay 10; /publications pages and /dataset/.../download resources are not disallowed."
+    },
+    "termsEffectiveFrom": "2024-04-26"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Names, crests, logos and official symbols of the Government of Alberta",
+      "status": "excluded",
+      "scope": "logos/symbols"
+    },
+    {
+      "description": "PDF body (educ-guiding-framework-design-development-k-12-curriculum-2024.pdf) not fetched; embedded third-party images/quotations unverified",
+      "status": "unresolved",
+      "scope": "PDF"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_restricted",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

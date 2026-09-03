@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "iste-standards",
+  "version": "site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "ISTE Standards (students/educators) — '© 2026 International Society for Technology in Education (ISTE). All rights reserved.'; no reuse licence",
+  "authority": {
+    "name": "International Society for Technology in Education",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "ISTE",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://iste.org/standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:21Z",
+    "httpStatus": 200,
+    "finalUrl": "https://iste.org/standards",
+    "contentSha256": "01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a",
+    "contentLength": 156741,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a",
+      "sha256": "01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a"
+    },
+    "etag": "\"6a969732-26445\"",
+    "lastModified": "Tue, 01 Sep 2026 09:13:22 GMT",
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "© 2026 ISTE. All rights reserved. — no licence",
+    "url": "https://iste.org/standards",
+    "snapshot": {
+      "sha256": "01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a",
+      "retrievedAtUtc": "2026-09-01T22:27:21Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a",
+        "sha256": "01a8391c521ecd288d2b9a47405d25da832113522d7f47428e423bfdc0d8db7a"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://iste.org/robots.txt",
+      "snapshotSha256": "dcb86a07c282e177bd6b355b845ff3671aeeadcff59cc632d65662c41ce78eb3"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -22,8 +22,10 @@ What the adapter does:
 
 Stdlib + httpx (already a model-serving dependency).
 """
+
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import dataclass
 from typing import Any
@@ -76,6 +78,92 @@ class RuntimeBounds:
     max_images: int = 4
     default_temperature: float = 0.2
     default_top_p: float = 0.9
+
+
+# ── CC-35: version attribution on EVERY response ─────────────────────────
+
+_ATTRIBUTION_DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
+ATTRIBUTION_ENV: dict[str, str] = {
+    "model_id": "AIVO_SERVED_MODEL_ID",
+    "model_version": "AIVO_SERVED_MODEL_VERSION",
+    "artifact_digest": "AIVO_SERVED_MODEL_DIGEST",
+    "bundle_digest": "AIVO_SERVED_BUNDLE_DIGEST",
+    "deployment_id": "AIVO_DEPLOYMENT_ID",
+}
+
+
+@dataclass(frozen=True)
+class RuntimeAttribution:
+    """What every runtime result must name: the exact model, version,
+    artifact, bundle and deployment that produced it. The gateway adds its
+    routing receipt; nothing here is optional at serve time."""
+
+    model_id: str
+    model_version: str
+    artifact_digest: str
+    bundle_digest: str
+    deployment_id: str
+
+    def validate(self) -> list[str]:
+        issues: list[str] = []
+        for name in ("model_id", "model_version", "deployment_id"):
+            if not str(getattr(self, name) or "").strip():
+                issues.append(f"attribution-missing:{name}")
+        for name in ("artifact_digest", "bundle_digest"):
+            if not _ATTRIBUTION_DIGEST_RE.match(str(getattr(self, name) or "")):
+                issues.append(f"attribution-digest-invalid:{name}")
+        return issues
+
+    def to_dict(self) -> dict[str, str]:
+        return {
+            "modelId": self.model_id,
+            "modelVersion": self.model_version,
+            "artifactDigest": self.artifact_digest,
+            "bundleDigest": self.bundle_digest,
+            "deploymentId": self.deployment_id,
+        }
+
+
+def attribution_from_env(env: dict[str, str] | None = None) -> RuntimeAttribution | None:
+    """The attribution the replica's environment pins (``vllm_config.to_env``),
+    or None when any field is absent — a partial identity is never stamped."""
+    source = dict(env) if env is not None else dict(os.environ)
+    values = {
+        field_name: source.get(var, "").strip() for field_name, var in ATTRIBUTION_ENV.items()
+    }
+    if not all(values.values()):
+        return None
+    attribution = RuntimeAttribution(**values)
+    return attribution if not attribution.validate() else None
+
+
+def attribute_response(
+    result: dict[str, Any],
+    attribution: RuntimeAttribution,
+    routing_receipt_id: str | None = None,
+) -> dict[str, Any]:
+    """Stamp the identity on a normalized result. A result that already
+    names a DIFFERENT artifact or bundle (the runtime's own healthz/identity
+    echo) is refused rather than silently relabelled."""
+    issues = attribution.validate()
+    if issues:
+        raise AdapterRefused(issues)
+    for key, expected in (
+        ("artifactDigest", attribution.artifact_digest),
+        ("bundleDigest", attribution.bundle_digest),
+        ("modelVersion", attribution.model_version),
+        ("modelId", attribution.model_id),
+    ):
+        declared = result.get(key)
+        if declared not in (None, "") and declared != expected:
+            raise AdapterRefused([f"attribution-drift:{key}:{declared}!={expected}"])
+    stamped = dict(result)
+    stamped.update(attribution.to_dict())
+    stamped["attribution"] = {
+        **attribution.to_dict(),
+        "routingReceiptId": routing_receipt_id,
+    }
+    return stamped
 
 
 def assert_no_identity_leak(payload: dict[str, Any]) -> None:
@@ -164,8 +252,14 @@ def build_runtime_payload(
     return endpoint, payload
 
 
-def normalize_runtime_response(raw: dict[str, Any]) -> dict[str, Any]:
-    """vLLM response → the gateway's shape. The prompt is never echoed."""
+def normalize_runtime_response(
+    raw: dict[str, Any],
+    attribution: RuntimeAttribution | None = None,
+    routing_receipt_id: str | None = None,
+) -> dict[str, Any]:
+    """vLLM response → the gateway's shape. The prompt is never echoed.
+    With an ``attribution`` (CC-35) every result is stamped with the exact
+    model / version / artifact / bundle / deployment and routing receipt."""
     choices = raw.get("choices") or []
     first = choices[0] if choices else {}
     text = ""
@@ -176,7 +270,7 @@ def normalize_runtime_response(raw: dict[str, Any]) -> dict[str, Any]:
         elif first.get("text") is not None:
             text = str(first.get("text"))
     usage = raw.get("usage") or {}
-    return {
+    result: dict[str, Any] = {
         "text": text,
         "finishReason": (first or {}).get("finish_reason"),
         "usage": {
@@ -185,6 +279,9 @@ def normalize_runtime_response(raw: dict[str, Any]) -> dict[str, Any]:
             "totalTokens": int(usage.get("total_tokens") or 0),
         },
     }
+    if attribution is not None:
+        return attribute_response(result, attribution, routing_receipt_id)
+    return result
 
 
 async def invoke_runtime(
@@ -195,12 +292,14 @@ async def invoke_runtime(
     bounds: RuntimeBounds,
     runtime_context: dict[str, str],
     api_key: str | None = None,
+    attribution: RuntimeAttribution | None = None,
 ) -> dict[str, Any]:
     """Call the private runtime once. The caller (the gateway) owns
     retries, attribution and schema validation.
 
     The API key is ONE control among several (loopback binding, proxy
-    auth, NetworkPolicy) — never the sole security control.
+    auth, NetworkPolicy) — never the sole security control. With an
+    ``attribution`` (CC-35) the result is stamped before it is returned.
     """
     endpoint, payload = build_runtime_payload(body, served_model_name, bounds, runtime_context)
     headers = {"x-aivo-request-id": runtime_context.get("requestId", "")}
@@ -211,4 +310,6 @@ async def invoke_runtime(
     )
     if response.status_code != 200:
         raise AdapterRefused([f"runtime-http-{response.status_code}"])
-    return normalize_runtime_response(response.json())
+    return normalize_runtime_response(
+        response.json(), attribution, runtime_context.get("routingReceiptId")
+    )

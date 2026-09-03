@@ -1,0 +1,338 @@
+{
+ "$comment": "CC-26 migration 0254 cycle on a THROWAWAY local PostgreSQL 16 database (created and dropped by this run; name randomised). Every 'refused' step is a planted defect the database must reject. Review-fix round 2: adds the curriculum_crosswalks_chain_link BEFORE INSERT row trigger (a successor continues its predecessor's lineage and version).",
+ "database": "aivo_cc26_xwalk_0d6aac",
+ "postgres": "PostgreSQL 16.13 (Ubuntu 16.13-0ubuntu0.24.04.1) on x86_64-p",
+ "generatedAtUtc": "2026-09-02T00:06:23Z",
+ "forwardDigest": "sha256:f2c5c729c8c387507b32a304b8506906a82da44df0440821b1518df940e4a8e8",
+ "downDigest": "sha256:5bb1ae1660ba27518441ce70269509608662d755f465cfceef8c6f72708f123e",
+ "overall": "PASS",
+ "stepCount": 39,
+ "steps": [
+  {
+   "step": "apply 0067_curriculum_catalogue.sql",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "step": "apply 0209_curriculum_lifecycle.sql",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "step": "apply 0210_curriculum_pack_overlays.sql",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "step": "apply 0211_curriculum_misconceptions.sql",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "step": "apply 0251_curriculum_authority_graph.sql",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": "psql:<repo>/packages/db/drizzle/0251_curriculum_authority_graph.sql:114: NOTICE:  trigger \"curriculum_authority_versions_no_mutate\" for relation \"curriculum_authority_versions\" does not exist, skipping"
+  },
+  {
+   "step": "import authority graph (CC-12 SQL)",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "step": "apply 0254_curriculum_crosswalks.sql",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": "psql:<repo>/packages/db/drizzle/0254_curriculum_crosswalks.sql:196: NOTICE:  trigger \"curriculum_crosswalks_no_mutate\" for relation \"curriculum_crosswalks\" does not exist, skipping\npsql:<repo>/packages/db/drizzle/0254_curriculum_crosswalks.sql:237: NOTICE:  trigger \"curriculum_crosswalks_chain_link\" for relation \"curriculum_crosswalks\" does not exist, skipping"
+  },
+  {
+   "step": "apply 0254 again (idempotent)",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": "psql:<repo>/packages/db/drizzle/0254_curriculum_crosswalks.sql:167: NOTICE:  relation \"curriculum_crosswalks\" already exists, skipping\npsql:<repo>/packages/db/drizzle/0254_curriculum_crosswalks.sql:170: NOTICE:  relation \"curriculum_crosswalks_lineage_idx\" already exists, skipping\npsql:<repo>/packages/db/drizzle/0254_curriculum_crosswalks.sql:173: NOTICE:  relation \"curriculum_crosswalks_source_idx\" already exists, skipping\npsql:<repo>/packages/db/drizzle/0254_curriculum_crosswalks.sql:176: NOTICE:  relation \"curriculum_crosswalks_target_idx\" already exists, skipping\npsql:<repo>/packages/db/dr"
+  },
+  {
+   "step": "both triggers present",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "curriculum_crosswalks_chain_link,curriculum_crosswalks_no_mutate",
+   "stderr": "",
+   "mustContain": "curriculum_crosswalks_chain_link,curriculum_crosswalks_no_mutate"
+  },
+  {
+   "step": "insert real candidate record",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "step": "insert same candidate again (ON CONFLICT DO NOTHING)",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "step": "insert reviewed_approved successor",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "step": "row counts",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "candidates=1 learner_facing=1 total=2",
+   "stderr": "",
+   "mustContain": "candidates=1 learner_facing=1 total=2"
+  },
+  {
+   "step": "stored record reads back byte-equal to the domain wire shape",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "(record json omitted)",
+   "stderr": ""
+  },
+  {
+   "step": "refused: second successor of the same predecessor",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  duplicate key value violates unique constraint \"curriculum_crosswalks_supersedes_uq\"\nDETAIL:  Key (supersedes_crosswalk_id)=(cw-67889d956cfdeb8192c9644a715046d9) already exists.",
+   "mustContain": "curriculum_crosswalks_supersedes_uq"
+  },
+  {
+   "step": "refused: candidate dressed as an equivalence",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  new row for relation \"curriculum_crosswalks\" violates check constraint \"curriculum_crosswalks_candidate_check\"\nDETAIL:  Failing row contains (cw-67889d956cfdeb8192c9644a715046d9, cwl-73cad60ae35004b0, 1, gb-eng-dfe, gb-eng-dfe:nc-2014, uk-nc.math.y1.number-to-100, us-ccss, us-ccss:2010, ccss.math.k.cc.a.1, equivalent, candidate, candidate_weak, manual-proposal/1.0.0, null, svc:generator, 2026-09-01 20:00:00+00, null, null, null, null, null, f, {\"review\": null, \"rights\": {\"independence\": \"crosswalk_permissio..., sha256:67889d956cfdeb8192c9644a715046d96f77c14c66f6fd70afc0a59c3..., 2026-0"
+  },
+  {
+   "step": "refused: reviewed band on a candidate",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  new row for relation \"curriculum_crosswalks\" violates check constraint \"curriculum_crosswalks_candidate_check\"\nDETAIL:  Failing row contains (cw-67889d956cfdeb8192c9644a715046d9, cwl-73cad60ae35004b0, 1, gb-eng-dfe, gb-eng-dfe:nc-2014, uk-nc.math.y1.number-to-100, us-ccss, us-ccss:2010, ccss.math.k.cc.a.1, needs_review, candidate, reviewed_confirmed, manual-proposal/1.0.0, null, svc:generator, 2026-09-01 20:00:00+00, null, null, null, null, null, f, {\"review\": null, \"rights\": {\"independence\": \"crosswalk_permissio..., sha256:67889d956cfdeb8192c9644a715046d96f77c14c66f6fd70afc0a59c3..., "
+  },
+  {
+   "step": "refused: learner-facing candidate",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  new row for relation \"curriculum_crosswalks\" violates check constraint \"curriculum_crosswalks_candidate_check\"\nDETAIL:  Failing row contains (cw-67889d956cfdeb8192c9644a715046d9, cwl-73cad60ae35004b0, 1, gb-eng-dfe, gb-eng-dfe:nc-2014, uk-nc.math.y1.number-to-100, us-ccss, us-ccss:2010, ccss.math.k.cc.a.1, needs_review, candidate, candidate_weak, manual-proposal/1.0.0, null, svc:generator, 2026-09-01 20:00:00+00, null, null, null, null, null, t, {\"review\": null, \"rights\": {\"independence\": \"crosswalk_permissio..., sha256:67889d956cfdeb8192c9644a715046d96f77c14c66f6fd70afc0a59c3..., 2026"
+  },
+  {
+   "step": "refused: reviewer on a candidate",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  new row for relation \"curriculum_crosswalks\" violates check constraint \"curriculum_crosswalks_candidate_check\"\nDETAIL:  Failing row contains (cw-67889d956cfdeb8192c9644a715046d9, cwl-73cad60ae35004b0, 1, gb-eng-dfe, gb-eng-dfe:nc-2014, uk-nc.math.y1.number-to-100, us-ccss, us-ccss:2010, ccss.math.k.cc.a.1, needs_review, candidate, candidate_weak, manual-proposal/1.0.0, null, svc:generator, 2026-09-01 20:00:00+00, expert-1, curriculum_expert, 2026-09-01 20:05:00+00, null, null, f, {\"review\": null, \"rights\": {\"independence\": \"crosswalk_permissio..., sha256:67889d956cfdeb8192c9644a715046d"
+  },
+  {
+   "step": "refused: training flag in the record",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  new row for relation \"curriculum_crosswalks\" violates check constraint \"curriculum_crosswalks_no_training_flag_check\"\nDETAIL:  Failing row contains (cw-67889d956cfdeb8192c9644a715046d9, cwl-73cad60ae35004b0, 1, gb-eng-dfe, gb-eng-dfe:nc-2014, uk-nc.math.y1.number-to-100, us-ccss, us-ccss:2010, ccss.math.k.cc.a.1, needs_review, candidate, candidate_weak, manual-proposal/1.0.0, null, svc:generator, 2026-09-01 20:00:00+00, null, null, null, null, null, f, {\"review\": null, \"rights\": {\"independence\": \"crosswalk_permissio..., sha256:67889d956cfdeb8192c9644a715046d96f77c14c66f6fd70afc0a59c3.."
+  },
+  {
+   "step": "refused: id is not the content address",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  new row for relation \"curriculum_crosswalks\" violates check constraint \"curriculum_crosswalks_content_address_check\"\nDETAIL:  Failing row contains (cw-00000000000000000000000000000000, cwl-73cad60ae35004b0, 1, gb-eng-dfe, gb-eng-dfe:nc-2014, uk-nc.math.y1.number-to-100, us-ccss, us-ccss:2010, ccss.math.k.cc.a.1, needs_review, candidate, candidate_weak, manual-proposal/1.0.0, null, svc:generator, 2026-09-01 20:00:00+00, null, null, null, null, null, f, {\"review\": null, \"rights\": {\"independence\": \"crosswalk_permissio..., sha256:67889d956cfdeb8192c9644a715046d96f77c14c66f6fd70afc0a59c3..."
+  },
+  {
+   "step": "refused: unknown status",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  new row for relation \"curriculum_crosswalks\" violates check constraint \"curriculum_crosswalks_status_check\"\nDETAIL:  Failing row contains (cw-67889d956cfdeb8192c9644a715046d9, cwl-73cad60ae35004b0, 1, gb-eng-dfe, gb-eng-dfe:nc-2014, uk-nc.math.y1.number-to-100, us-ccss, us-ccss:2010, ccss.math.k.cc.a.1, needs_review, approved, candidate_weak, manual-proposal/1.0.0, null, svc:generator, 2026-09-01 20:00:00+00, null, null, null, null, null, f, {\"review\": null, \"rights\": {\"independence\": \"crosswalk_permissio..., sha256:67889d956cfdeb8192c9644a715046d96f77c14c66f6fd70afc0a59c3..., 2026-09-"
+  },
+  {
+   "step": "refused: unknown target edition (FK)",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  insert or update on table \"curriculum_crosswalks\" violates foreign key constraint \"curriculum_crosswalks_target_authority_version_id_fkey\"\nDETAIL:  Key (target_authority_version_id)=(us-ccss:2099) is not present in table \"curriculum_authority_versions\".",
+   "mustContain": "curriculum_crosswalks_target_authority_version_id_fkey"
+  },
+  {
+   "step": "refused: reviewer == generator on a reviewed row",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  new row for relation \"curriculum_crosswalks\" violates check constraint \"curriculum_crosswalks_content_address_check\"\nDETAIL:  Failing row contains (cw-11111111111111111111111111111111, cwl-73cad60ae35004b0, 2, gb-eng-dfe, gb-eng-dfe:nc-2014, uk-nc.math.y1.number-to-100, us-ccss, us-ccss:2010, ccss.math.k.cc.a.1, equivalent, reviewed_approved, reviewed_qualified, manual-proposal/1.0.0, null, svc:generator, 2026-09-01 20:00:00+00, svc:generator, curriculum_expert, 2026-09-01 20:05:00+00, cw-67889d956cfdeb8192c9644a715046d9, null, t, {\"review\": {\"reviewer\": \"expert-1\", \"reviewerRole\": \"cu"
+  },
+  {
+   "step": "refused: non-expert reviewer on a reviewed row",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  new row for relation \"curriculum_crosswalks\" violates check constraint \"curriculum_crosswalks_content_address_check\"\nDETAIL:  Failing row contains (cw-22222222222222222222222222222222, cwl-73cad60ae35004b0, 2, gb-eng-dfe, gb-eng-dfe:nc-2014, uk-nc.math.y1.number-to-100, us-ccss, us-ccss:2010, ccss.math.k.cc.a.1, equivalent, reviewed_approved, reviewed_qualified, manual-proposal/1.0.0, null, svc:generator, 2026-09-01 20:00:00+00, expert-1, admin, 2026-09-01 20:05:00+00, cw-67889d956cfdeb8192c9644a715046d9, null, t, {\"review\": {\"reviewer\": \"expert-1\", \"reviewerRole\": \"curriculum_..., sha"
+  },
+  {
+   "step": "refused: successor from a DIFFERENT lineage (chain-link row trigger)",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  curriculum_crosswalks_chain_link: cw-22655174d9679faf216d2407dec7ccb3 (lineage cwl-1d00760928e34a7a) cannot supersede cw-da566f645e5911f4ef63f472c80a679a (lineage cwl-73cad60ae35004b0) — a successor continues its own chain\nCONTEXT:  PL/pgSQL function curriculum_crosswalks_chain_link() line 15 at RAISE",
+   "mustContain": "curriculum_crosswalks_chain_link"
+  },
+  {
+   "step": "refused: successor that skips a record version (chain-link row trigger)",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  curriculum_crosswalks_chain_link: cw-9016207649d6ffa792ae4f6bc93a0043 (recordVersion 4) does not continue cw-da566f645e5911f4ef63f472c80a679a (recordVersion 2)\nCONTEXT:  PL/pgSQL function curriculum_crosswalks_chain_link() line 21 at RAISE",
+   "mustContain": "does not continue"
+  },
+  {
+   "step": "chain-link trigger raises SQLSTATE 23000 (integrity_constraint_violation)",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": "NOTICE:  sqlstate=23000",
+   "mustContain": "sqlstate=23000"
+  },
+  {
+   "step": "row count unchanged after planted defects",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "2",
+   "stderr": "",
+   "mustContain": "2"
+  },
+  {
+   "step": "refused: UPDATE (append-only trigger)",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  curriculum_crosswalks is append-only — UPDATE blocked (changes are new records that supersede the old one)\nCONTEXT:  PL/pgSQL function curriculum_crosswalks_no_mutate() line 3 at RAISE",
+   "mustContain": "append-only"
+  },
+  {
+   "step": "refused: DELETE (append-only trigger)",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  curriculum_crosswalks is append-only — DELETE blocked (changes are new records that supersede the old one)\nCONTEXT:  PL/pgSQL function curriculum_crosswalks_no_mutate() line 3 at RAISE",
+   "mustContain": "append-only"
+  },
+  {
+   "step": "refused: TRUNCATE (append-only trigger)",
+   "expected": "refused",
+   "result": "PASS",
+   "rc": 1,
+   "stdout": "",
+   "stderr": "ERROR:  curriculum_crosswalks is append-only — TRUNCATE blocked (changes are new records that supersede the old one)\nCONTEXT:  PL/pgSQL function curriculum_crosswalks_no_mutate() line 3 at RAISE",
+   "mustContain": "append-only"
+  },
+  {
+   "step": "reload read order (record_version, created_at, crosswalk_id)",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "cw-67889d956cfdeb8192c9644a715046d9,cw-da566f645e5911f4ef63f472c80a679a",
+   "stderr": "",
+   "mustContain": "cw-67889d956cfdeb8192c9644a715046d9,cw-da566f645e5911f4ef63f472c80a679a"
+  },
+  {
+   "step": "apply down/0254_curriculum_crosswalks.down.sql",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  },
+  {
+   "step": "table gone after down",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "tables=0",
+   "stderr": "",
+   "mustContain": "tables=0"
+  },
+  {
+   "step": "both trigger functions gone after down",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "functions=0",
+   "stderr": "",
+   "mustContain": "functions=0"
+  },
+  {
+   "step": "CC-12 graph tables untouched by down (> 100 editions remain)",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "132",
+   "stderr": ""
+  },
+  {
+   "step": "re-apply 0254 after down",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": "psql:<repo>/packages/db/drizzle/0254_curriculum_crosswalks.sql:196: NOTICE:  trigger \"curriculum_crosswalks_no_mutate\" for relation \"curriculum_crosswalks\" does not exist, skipping\npsql:<repo>/packages/db/drizzle/0254_curriculum_crosswalks.sql:237: NOTICE:  trigger \"curriculum_crosswalks_chain_link\" for relation \"curriculum_crosswalks\" does not exist, skipping"
+  },
+  {
+   "step": "insert real candidate after re-up",
+   "expected": "success",
+   "result": "PASS",
+   "rc": 0,
+   "stdout": "",
+   "stderr": ""
+  }
+ ]
+}

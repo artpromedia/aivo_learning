@@ -1,0 +1,49 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "mgsm",
+  "displayName": "MGSM",
+  "exactVersion": "google-research/url-nlp@main mgsm/ (250 GSM8K problems × 10 languages)",
+  "publisher": "Google Research",
+  "sourceCardId": "bench-mgsm",
+  "sourceCardVersion": "google-research/url-nlp@main mgsm/ (250 GSM8K problems × 10 languages)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/mgsm.json",
+  "licenceIdentifier": "unknown",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Shi et al. 2022, Language Models are Multilingual Chain-of-Thought Reasoners (arXiv:2210.03057)",
+  "categories": [
+    "math_reasoning",
+    "multilingual"
+  ],
+  "gradeBands": [
+    "3-5",
+    "6-8"
+  ],
+  "languages": [
+    "bn",
+    "de",
+    "es",
+    "fr",
+    "ja",
+    "ru",
+    "sw",
+    "te",
+    "th",
+    "zh"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/mgsm/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Licence not established from captured evidence."
+}

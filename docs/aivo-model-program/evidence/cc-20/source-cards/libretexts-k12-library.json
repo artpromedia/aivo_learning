@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "libretexts-k12-library",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — K12 LibreTexts (k12.libretexts.org): the Bookshelves root carries page tags 'license:ccbyncsa', 'licenseversion:40' (CC BY-NC-SA 4.0) and the home page is 'shared under a not declared license'; sampled shelves (Economics, Geography, United States Government) are CK-12 FlexBook re-hosts 'shared under a CK-12 license' — wrapper-vs-item conflict: platform default NC-SA, items CK-12 custom (AI training prohibited)",
+  "authority": {
+    "name": "LibreTexts",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "LibreTexts and contributing authors; CK-12 Foundation for re-hosted FlexBooks",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://k12.libretexts.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:05Z",
+    "httpStatus": 200,
+    "finalUrl": "https://k12.libretexts.org/Bookshelves",
+    "contentSha256": "4a50939f972b8a3445b078f9d34143c43a82f2dff8be855076cb345f4c955014",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/4a50939f972b8a3445b078f9d34143c43a82f2dff8be855076cb345f4c955014",
+      "sha256": "4a50939f972b8a3445b078f9d34143c43a82f2dff8be855076cb345f4c955014"
+    },
+    "contentLength": 132784,
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-nc-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+      "retrievedAtUtc": "2026-09-01T23:09:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+        "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://k12.libretexts.org/robots.txt",
+      "snapshotSha256": "94899c5498cf91fa54d58edddb1aebddd748c3c7861ca9cb92100d739fe9a018",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; k12.libretexts.org robots.txt retrieved; per-page footer states each page licence"
+    },
+    "name": "CC BY-NC-SA 4.0 (page tags license:ccbyncsa / licenseversion:40 on /Bookshelves); per-page licences override"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "CK-12-licensed pages (custom terms prohibiting AI/ML training) and third-party images (e.g. CC BY-SA 2.0 photographs credited in page thumbnails) are excluded by id",
+      "status": "excluded",
+      "scope": "CK-12 re-hosts; embedded images",
+      "licenceIdentifier": "custom-terms"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.share_alike",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,823 @@
+{
+  "mission": "CC-19",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-02T01:34:30Z",
+  "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+  "explanation": "The card contract requires retrievalEvidence.evidenceObjectRef and licence.snapshot.evidenceObjectRef (URI + sha256). No rights-evidence object store or credentials exist in this environment, so every card carries a content-addressed PLANNED reference under the scheme 'blocked-real-env://aivo-rights-evidence/cc-19/<kind>/<sha256>'. The sha256 values are real digests of bytes measured in this session; the objects themselves have NOT been stored. Operator action: upload the scratch bodies (or re-fetch and verify the digests) into the governed evidence store and re-issue the cards with the real URIs as a new evidence revision.",
+  "cards": {
+    "br-mec-govbr-portal": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/4e948bf6f48f367f9b6e025951ba2522c2a2f7ec56fc7e17983ee85ecd3c9dd5",
+        "sha256": "4e948bf6f48f367f9b6e025951ba2522c2a2f7ec56fc7e17983ee85ecd3c9dd5",
+        "byteLength": 245293,
+        "httpStatus": 200,
+        "fetchKey": "br-govbr-mec-home"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf",
+        "sha256": "699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "br-govbr-mec-home",
+        "br-govbr-termos",
+        "br-govbr-robots",
+        "cc-by-nd-3.0-legalcode"
+      ]
+    },
+    "br-mec-bncc-portal": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122",
+        "sha256": "f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122",
+        "byteLength": 5619,
+        "httpStatus": 403,
+        "fetchKey": "br-bncc-portal-home"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122",
+        "sha256": "f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122",
+        "isLicenceText": false,
+        "note": "digest of the non-2xx response body actually received; NO licence text was retrieved"
+      },
+      "supportingFetchKeys": [
+        "br-bncc-portal-home",
+        "br-bncc-portal-historico",
+        "br-bncc-portal-robots"
+      ]
+    },
+    "br-mec-bncc-2018-consolidada": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/ad623d7b33986a4e87e1441a4e675064cd30db3650b86a75caefa476e802272b",
+        "sha256": "ad623d7b33986a4e87e1441a4e675064cd30db3650b86a75caefa476e802272b",
+        "byteLength": 3058960,
+        "httpStatus": 200,
+        "fetchKey": "br-bncc-pdf-eief-get"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "br-bncc-pdf-eief-get",
+        "br-bncc-pdf-eief-head",
+        "br-cdnmec-robots",
+        "br-camara-l9610"
+      ]
+    },
+    "br-camara-lei-9610-1998": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "byteLength": 108814,
+        "httpStatus": 200,
+        "fetchKey": "br-camara-l9610"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+        "sha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+        "isLicenceText": true,
+        "note": "digest of the Portal da Câmara 'Termo de uso e política de privacidade' page bytes (cl. 22 / cl. 29 — the operative reuse and automated-access terms; fetch key br-camara-termos-de-uso); the Lei 9.610 Art. 8 IV statute page (sha256 8c2e25e4a3d5abcc…, fetch key br-camara-l9610) is the statutory basis and, for br-camara-lei-9610-1998, the retrieval evidence"
+      },
+      "supportingFetchKeys": [
+        "br-camara-l9610",
+        "br-camara-robots",
+        "br-camara-robots-rev3",
+        "br-camara-sobre-o-portal",
+        "br-camara-termos-de-uso"
+      ],
+      "robotsSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/robots/b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f",
+        "sha256": "b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f",
+        "note": "www2.camara.leg.br/robots.txt (fetch keys br-camara-robots, br-camara-robots-rev3 — byte-exact); referenced from robotsOrApiTerms.note because robotsOrApiTerms.url/snapshotSha256 point at the portal terms page whose cl. 22 is the unclear fact"
+      }
+    },
+    "br-camara-lei-13415-2017": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/729d4329ec2586ddf13b538894287da3387fb4b9700ebbd3f908d24ff31103ae",
+        "sha256": "729d4329ec2586ddf13b538894287da3387fb4b9700ebbd3f908d24ff31103ae",
+        "byteLength": 63782,
+        "httpStatus": 200,
+        "fetchKey": "br-camara-l13415-guess"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+        "sha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+        "isLicenceText": true,
+        "note": "digest of the Portal da Câmara 'Termo de uso e política de privacidade' page bytes (cl. 22 / cl. 29 — the operative reuse and automated-access terms; fetch key br-camara-termos-de-uso); the Lei 9.610 Art. 8 IV statute page (sha256 8c2e25e4a3d5abcc…, fetch key br-camara-l9610) is the statutory basis and, for br-camara-lei-9610-1998, the retrieval evidence"
+      },
+      "supportingFetchKeys": [
+        "br-camara-l13415-guess",
+        "br-camara-l9610",
+        "br-camara-robots",
+        "br-camara-robots-rev3",
+        "br-camara-sobre-o-portal",
+        "br-camara-termos-de-uso"
+      ],
+      "robotsSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/robots/b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f",
+        "sha256": "b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f",
+        "note": "www2.camara.leg.br/robots.txt (fetch keys br-camara-robots, br-camara-robots-rev3 — byte-exact); referenced from robotsOrApiTerms.note because robotsOrApiTerms.url/snapshotSha256 point at the portal terms page whose cl. 22 is the unclear fact"
+      }
+    },
+    "br-mec-dominio-publico": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e",
+        "sha256": "bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e",
+        "byteLength": 5595,
+        "httpStatus": 403,
+        "fetchKey": "br-dominiopublico-home"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e",
+        "sha256": "bd412b22bd7d7964cd65f9a080c3fe9752b130cb1d5c0b8e5bc4e49552883b0e",
+        "isLicenceText": false,
+        "note": "digest of the non-2xx response body actually received; NO licence text was retrieved"
+      },
+      "supportingFetchKeys": [
+        "br-dominiopublico-home",
+        "br-dominiopublico-missao",
+        "br-dominiopublico-robots"
+      ]
+    },
+    "br-sp-seduc-curriculo-paulista": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/fb4125524c606f540fb71b7fc9e835908feaf4d4413ea96ec1921d5e3644c919",
+        "sha256": "fb4125524c606f540fb71b7fc9e835908feaf4d4413ea96ec1921d5e3644c919",
+        "byteLength": 462610,
+        "httpStatus": 200,
+        "fetchKey": "br-sp-curriculo-paulista"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "br-sp-curriculo-paulista",
+        "br-sp-efape-robots",
+        "br-sp-paulista-eief-pdf-head"
+      ]
+    },
+    "br-sp-seduc-curriculo-paulista-em-2020": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/e4c262968644a78181a308af6dea4f7d06260e4c232b61548479fe69b4d2da04",
+        "sha256": "e4c262968644a78181a308af6dea4f7d06260e4c232b61548479fe69b4d2da04",
+        "byteLength": 2269221,
+        "httpStatus": 200,
+        "fetchKey": "br-sp-paulista-em-pdf-get"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "br-sp-paulista-em-pdf-get",
+        "br-sp-paulista-em-pdf-head",
+        "br-sp-efape-robots"
+      ]
+    },
+    "br-mg-see-curriculo-referencia": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74",
+        "sha256": "87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74",
+        "byteLength": 303,
+        "httpStatus": 403,
+        "fetchKey": "br-mg-curriculo-referencia"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74",
+        "sha256": "87ecd9f8c819aff23eb47787279bdc202219e73589247d5a5d7e90045265fb74",
+        "isLicenceText": false,
+        "note": "digest of the non-2xx response body actually received; NO licence text was retrieved"
+      },
+      "supportingFetchKeys": [
+        "br-mg-curriculo-referencia"
+      ]
+    },
+    "wmf-pt-wikibooks": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/05e5a1ff60bdc59c0b6421d82d7256013bc3da4ccbd60b43d35bd3e8d1103451",
+        "sha256": "05e5a1ff60bdc59c0b6421d82d7256013bc3da4ccbd60b43d35bd3e8d1103451",
+        "byteLength": 113555,
+        "httpStatus": 200,
+        "fetchKey": "br-ptwikibooks-home"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "br-ptwikibooks-home",
+        "br-ptwikibooks-robots",
+        "wmf-terms-of-use",
+        "wmf-dumps-legal",
+        "cc-by-sa-4.0-legalcode"
+      ]
+    },
+    "wmf-pt-wikibooks-matematica-elementar": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/be6e432f8d2eea5169381b55b3e16c9da107fc1537801a61ca7146a786939dac",
+        "sha256": "be6e432f8d2eea5169381b55b3e16c9da107fc1537801a61ca7146a786939dac",
+        "byteLength": 106547,
+        "httpStatus": 200,
+        "fetchKey": "br-ptwikibooks-matematica-elementar"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "br-ptwikibooks-matematica-elementar"
+      ]
+    },
+    "wmf-pt-wikisource-dom-casmurro-1899": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/68bf19367d1a4cb82fb4af045c4fc4865407e705d8ae46b80c457d163cb7a231",
+        "sha256": "68bf19367d1a4cb82fb4af045c4fc4865407e705d8ae46b80c457d163cb7a231",
+        "byteLength": 212007,
+        "httpStatus": 200,
+        "fetchKey": "br-ptwikisource-domcasmurro"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "br-ptwikisource-domcasmurro",
+        "br-ptwikisource-autor-machado",
+        "br-camara-l9610"
+      ]
+    },
+    "pglaf-portuguese-language-collection": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/00e5f084209c1b74d1c4dfb51f658fd9f2264e43c27d44179a964404420d07ec",
+        "sha256": "00e5f084209c1b74d1c4dfb51f658fd9f2264e43c27d44179a964404420d07ec",
+        "byteLength": 183351,
+        "httpStatus": 200,
+        "fetchKey": "pg-lang-pt"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "pg-lang-pt",
+        "pg-license",
+        "pg-robot-access-retry",
+        "pg-robots"
+      ]
+    },
+    "pglaf-ebook-55752-dom-casmurro": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/54c4202d73075b483816c543a3d033915ebbf88c33c7c4f2b18db1247c695735",
+        "sha256": "54c4202d73075b483816c543a3d033915ebbf88c33c7c4f2b18db1247c695735",
+        "byteLength": 22637,
+        "httpStatus": 200,
+        "fetchKey": "pg-ebook-55752-retry"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "pg-ebook-55752-retry",
+        "pg-license"
+      ]
+    },
+    "mx-sep-gobmx-site": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/86e5a3860088b9f22887f6922a267a73c9c419d20eea097992f2684dceac219b",
+        "sha256": "86e5a3860088b9f22887f6922a267a73c9c419d20eea097992f2684dceac219b",
+        "byteLength": 87092,
+        "httpStatus": 200,
+        "fetchKey": "mx-gobmx-sep"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/44847ad3c8f634b8a749a43c98a6d10c509b546d08c6dd749dbf76b8725ae252",
+        "sha256": "44847ad3c8f634b8a749a43c98a6d10c509b546d08c6dd749dbf76b8725ae252",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-gobmx-sep",
+        "mx-gobmx-terminos",
+        "mx-gobmx-robots"
+      ]
+    },
+    "mx-sep-nem-plataforma": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+        "sha256": "412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+        "byteLength": 40113,
+        "httpStatus": 200,
+        "fetchKey": "mx-nem-portal-home"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+        "sha256": "412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-nem-portal-home",
+        "mx-nem-aviso",
+        "mx-gobmx-terminos"
+      ]
+    },
+    "mx-sep-nem-primaria-plan-2022": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/5da174e7cb431b65931585dae2e5ba8fe748550553a6fcefc2d1d6310dabea69",
+        "sha256": "5da174e7cb431b65931585dae2e5ba8fe748550553a6fcefc2d1d6310dabea69",
+        "byteLength": 17075,
+        "httpStatus": 200,
+        "fetchKey": "mx-nem-primaria-plan-2022"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+        "sha256": "412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-nem-primaria-plan-2022"
+      ]
+    },
+    "mx-sep-nem-telesecundaria-plan-2022": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/97305c24ad1ed0a162ba1a37ab5dfb2568e022f45ac33d1b5ca36a427969a8d5",
+        "sha256": "97305c24ad1ed0a162ba1a37ab5dfb2568e022f45ac33d1b5ca36a427969a8d5",
+        "byteLength": 15685,
+        "httpStatus": 200,
+        "fetchKey": "mx-nem-telesecundaria-plan-2022"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+        "sha256": "412ea39e56fd9be5fed245e1f59ccc7da0db566ba02d48dba9137c99b6d4e4f3",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-nem-telesecundaria-plan-2022"
+      ]
+    },
+    "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/524b68fc84aad0318c901e4d13e2f24c4e4530d7ee34144c97b0f1d13134cd83",
+        "sha256": "524b68fc84aad0318c901e4d13e2f24c4e4530d7ee34144c97b0f1d13134cd83",
+        "byteLength": 101878,
+        "httpStatus": 200,
+        "fetchKey": "mx-dof-nowww-acuerdo-140822"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-dof-nowww-acuerdo-140822",
+        "mx-dof-anexo-140822-head",
+        "mx-dof-nowww-robots",
+        "mx-diputados-lfda-get"
+      ]
+    },
+    "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/3c439e2ba07ef6f07aab5765277358516063ee79e4c63ff3c827acd7f5ed0b7c",
+        "sha256": "3c439e2ba07ef6f07aab5765277358516063ee79e4c63ff3c827acd7f5ed0b7c",
+        "byteLength": 81392,
+        "httpStatus": 200,
+        "fetchKey": "mx-dof-acuerdo-080823"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-dof-acuerdo-080823",
+        "mx-dof-anexo-080823-head",
+        "mx-dof-list-20230815",
+        "mx-dof-nowww-robots"
+      ]
+    },
+    "mx-diputados-lfda-texto-vigente": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "byteLength": 969098,
+        "httpStatus": 200,
+        "fetchKey": "mx-diputados-lfda-get"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-diputados-lfda-get",
+        "mx-diputados-lfda-head",
+        "mx-diputados-robots"
+      ]
+    },
+    "mx-diputados-lge-texto-vigente": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/75ae7c5f6dd941ce9a3e988e5310c87422966b1774f3b7e83919538c0bb079e9",
+        "sha256": "75ae7c5f6dd941ce9a3e988e5310c87422966b1774f3b7e83919538c0bb079e9",
+        "byteLength": 1059443,
+        "httpStatus": 200,
+        "fetchKey": "mx-diputados-lge-get"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-diputados-lge-get",
+        "mx-diputados-lge-head",
+        "mx-diputados-robots"
+      ]
+    },
+    "mx-sep-educacion-basica-site": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/c39882cd2219c0ec43e432516e976ff498fced8554454e155003760665bdc6f5",
+        "sha256": "c39882cd2219c0ec43e432516e976ff498fced8554454e155003760665bdc6f5",
+        "byteLength": 202844,
+        "httpStatus": 200,
+        "fetchKey": "mx-sep-educacionbasica"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-sep-educacionbasica",
+        "mx-sep-educacionbasica-robots",
+        "mx-sep-plan2025-pdf-head"
+      ]
+    },
+    "mx-sep-programas-sinteticos-2025-index": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/756b6f71c4c2fc19881f7642113ca0ff1c4f211be11236669374ddadb1301671",
+        "sha256": "756b6f71c4c2fc19881f7642113ca0ff1c4f211be11236669374ddadb1301671",
+        "byteLength": 82911,
+        "httpStatus": 200,
+        "fetchKey": "mx-sep-programas-sinteticos"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-sep-programas-sinteticos",
+        "mx-sep-ps-fase1-2025-head",
+        "mx-sep-ps-fase2-2025-head",
+        "mx-sep-ps-fase3-2025-head",
+        "mx-sep-ps-fase4-2025-head",
+        "mx-sep-ps-fase5-2025-head",
+        "mx-sep-ps-fase6-2025-head"
+      ]
+    },
+    "mx-conaliteg-libros-de-texto-gratuitos": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/0f83fef312f0169ca473e2dd1bbc79aa89fa99568fd979f4cc1a4b63b888d3c9",
+        "sha256": "0f83fef312f0169ca473e2dd1bbc79aa89fa99568fd979f4cc1a4b63b888d3c9",
+        "byteLength": 32589,
+        "httpStatus": 200,
+        "fetchKey": "mx-conaliteg-libros-home"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-conaliteg-libros-home",
+        "mx-conaliteg-libros-robots",
+        "mx-gobmx-conaliteg"
+      ]
+    },
+    "mx-conaliteg-primaria-ciclo-2026-2027": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/f5d4a04a155246e8a142358d13ae184a30db461e146314ba7df8c9e5f5ba6ec7",
+        "sha256": "f5d4a04a155246e8a142358d13ae184a30db461e146314ba7df8c9e5f5ba6ec7",
+        "byteLength": 41201,
+        "httpStatus": 200,
+        "fetchKey": "mx-conaliteg-primaria"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "sha256": "1844f4e56b279c17061db90f4ab7970df3794e3a5ae10d74a0aec1f12641e7a5",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-conaliteg-primaria"
+      ]
+    },
+    "mx-sep-dgb-site": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071",
+        "sha256": "6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071",
+        "byteLength": 5484,
+        "httpStatus": 403,
+        "fetchKey": "mx-dgb-home"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071",
+        "sha256": "6582b2b7349e45ad7549d140415599a074bcc4cfbc3ba1659427c76815f7c071",
+        "isLicenceText": false,
+        "note": "digest of the non-2xx response body actually received; NO licence text was retrieved"
+      },
+      "supportingFetchKeys": [
+        "mx-dgb-home"
+      ]
+    },
+    "wmf-es-wikibooks": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/9f4e9c39da17fc9993a4ae3eda9885493522d79226b33e4a2ef834aefc1e1591",
+        "sha256": "9f4e9c39da17fc9993a4ae3eda9885493522d79226b33e4a2ef834aefc1e1591",
+        "byteLength": 135767,
+        "httpStatus": 200,
+        "fetchKey": "mx-eswikibooks-home"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-eswikibooks-home",
+        "wmf-terms-of-use",
+        "wmf-dumps-legal",
+        "cc-by-sa-4.0-legalcode"
+      ]
+    },
+    "wmf-es-wikibooks-algebra": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/47370ee7ad86467a02f8c480d5e80200ae1d0f1386936a2d47c9705ecbb4507c",
+        "sha256": "47370ee7ad86467a02f8c480d5e80200ae1d0f1386936a2d47c9705ecbb4507c",
+        "byteLength": 66666,
+        "httpStatus": 200,
+        "fetchKey": "mx-eswikibooks-algebra"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "mx-eswikibooks-algebra"
+      ]
+    },
+    "wmf-es-wikisource-amado-nervo": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/00f0aa71be649c1f289d2c57c24d698089e6f23f06de364e8bcaa46052cf71ae",
+        "sha256": "00f0aa71be649c1f289d2c57c24d698089e6f23f06de364e8bcaa46052cf71ae",
+        "byteLength": 87909,
+        "httpStatus": 200,
+        "fetchKey": "mx-eswikisource-autor-nervo"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "isLicenceText": true,
+        "note": "digest of the CC BY-SA 4.0 legalcode (fetch key cc-by-sa-4.0-legalcode); Wikimedia ToU §7 evidence in wmf-terms-of-use"
+      },
+      "supportingFetchKeys": [
+        "cc-by-sa-4.0-legalcode",
+        "mx-diputados-lfda-get",
+        "mx-eswikisource-autor-nervo",
+        "mx-eswikisource-home",
+        "wmf-dumps-legal",
+        "wmf-terms-of-use"
+      ]
+    },
+    "wmf-es-wikisource-manuel-gutierrez-najera": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/765ed682a75b3661ccb6e62abe0d630facb6f33970de1dbe764e057d9b836834",
+        "sha256": "765ed682a75b3661ccb6e62abe0d630facb6f33970de1dbe764e057d9b836834",
+        "byteLength": 59073,
+        "httpStatus": 200,
+        "fetchKey": "mx-eswikisource-autor-najera"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "sha256": "a7dbad04e9a44a69a06d2ea5f20cceccb163091550591ed41ac610f112789246",
+        "isLicenceText": true,
+        "note": "digest of the CC BY-SA 4.0 legalcode (fetch key cc-by-sa-4.0-legalcode); Wikimedia ToU §7 evidence in wmf-terms-of-use"
+      },
+      "supportingFetchKeys": [
+        "cc-by-sa-4.0-legalcode",
+        "mx-diputados-lfda-get",
+        "mx-eswikisource-autor-najera",
+        "wmf-dumps-legal",
+        "wmf-terms-of-use"
+      ]
+    },
+    "pglaf-spanish-language-collection": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/2132f98482c39da5c5fcac3ca6e07051368a9057f6f653ee7c9561fde971dc2b",
+        "sha256": "2132f98482c39da5c5fcac3ca6e07051368a9057f6f653ee7c9561fde971dc2b",
+        "byteLength": 297948,
+        "httpStatus": 200,
+        "fetchKey": "pg-lang-es"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "isLicenceText": true,
+        "note": "digest of the retrieved page/legalcode/statute bytes that carry the operative statement"
+      },
+      "supportingFetchKeys": [
+        "pg-lang-es",
+        "pg-license",
+        "pg-robot-access-retry",
+        "pg-robots"
+      ]
+    },
+    "es-cervantes-virtual": {
+      "retrieval": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9",
+        "sha256": "39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9",
+        "byteLength": 17952,
+        "httpStatus": 404,
+        "fetchKey": "es-cervantesvirtual-avisolegal"
+      },
+      "licenceSnapshot": {
+        "evidence_object_ref": null,
+        "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+        "plannedUri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9",
+        "sha256": "39b3e08e732cf2440b6e168e39fc096c1dbd772e6545d2fff077b5e5560bc4d9",
+        "isLicenceText": false,
+        "note": "digest of the non-2xx response body actually received; NO licence text was retrieved"
+      },
+      "supportingFetchKeys": [
+        "es-cervantesvirtual-avisolegal",
+        "es-cervantesvirtual-robots"
+      ]
+    }
+  },
+  "revision": 3
+}

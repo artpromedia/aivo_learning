@@ -19,6 +19,7 @@ import { ProfileStore, type RecommendationStore } from "./services/recommendatio
 import { createObservationConsumer } from "./services/observation-consumer.js";
 import { dedupeAgainstPending } from "./services/progression-candidates.js";
 import { evaluateLearner, registerMainBrainMonitor } from "./services/main-brain-monitor.js";
+import { deliverBrainCommandRow } from "./services/brain-command-delivery.js";
 import { getRealtimeBus } from "./realtime/bus.js";
 
 const logger = createLogger("recommendation-svc");
@@ -158,7 +159,28 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
         const stats = await drainAdaptiveOutboxOnce(db, {
           sourceService: SERVICE_NAME,
           log: app.log,
-          deliver: async (row: { eventType: string; payload: Record<string, unknown> }) => {
+          deliver: async (row: {
+            eventType: string;
+            payload: Record<string, unknown>;
+            audience: string;
+            targetPath: string | null;
+            tenantId: string | null;
+            correlationId: string | null;
+            causationId: string | null;
+            idempotencyKey: string;
+          }) => {
+            // CC-08: owner commands (brain-svc inbox) are authenticated
+            // internal HTTP calls with response inspection — 5xx/network
+            // retry, an owner refusal (422) dead-letters AND is written back
+            // onto the recommendation's receipt (never a green receipt for
+            // an effect that did not land). See brain-command-delivery.ts.
+            if (row.audience === "brain-svc") {
+              return deliverBrainCommandRow(row, {
+                db,
+                log: app.log,
+                baseUrl: process.env.BRAIN_SVC_URL,
+              });
+            }
             // recommendation-svc's own events fan out on the realtime bus;
             // the outbox row is the durable record and the bus is the
             // notification channel, so a bus hiccup retries from the row.

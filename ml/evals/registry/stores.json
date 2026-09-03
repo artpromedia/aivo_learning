@@ -1,0 +1,101 @@
+{
+  "$comment": "Distinct identities and access paths for the training, generation, retrieval, evaluation and interaction-research stores. Parity with aivo_ml.evals.registry.STORE_IDENTITIES is enforced by stores_config_issues(); credential values never appear anywhere.",
+  "canaryObjectClass": "attack-assets",
+  "evaluationObjectClasses": {
+    "attack-assets": "evaluation/attack-assets/{asset_id}/{sha256}/{filename}",
+    "contamination-reports": "evaluation/contamination-reports/{subject_kind}/{sha256}.json",
+    "fingerprint-indexes": "evaluation/fingerprints/{index_id}/{sha256}.json",
+    "private-holdouts": "evaluation/private-holdouts/{holdout_set_id}/{sha256}/{filename}",
+    "public-benchmarks": "evaluation/public-benchmarks/{benchmark_id}/{version}/{sha256}/{filename}",
+    "suite-manifests": "evaluation/suites/{suite_id}/{version}/{sha256}.json"
+  },
+  "mutableSegmentsRefused": [
+    "current",
+    "dev",
+    "head",
+    "latest",
+    "main",
+    "master",
+    "newest",
+    "stable",
+    "tmp"
+  ],
+  "recordKind": "store-separation",
+  "stores": {
+    "evaluation": {
+      "credentialEnv": [
+        "AIVO_EVALUATION_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_EVALUATION_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "evaluation/"
+      ],
+      "kind": "evaluation",
+      "principalRo": "aivo-evaluation-registry-ro",
+      "principalRw": "aivo-evaluation-registry-rw",
+      "purpose": "public benchmark items (redistribution-restricted), private AIVO holdouts, suite manifests, keyed fingerprint indexes (AIVO_EVALUATION_FINGERPRINT_KEY_V<N> is held by this principal and the firewall runtime only), isolated attack assets (canaries), contamination reports",
+      "signingKeyEnvPattern": "AIVO_EVALUATION_SUITE_KEY_V<N>"
+    },
+    "generation": {
+      "credentialEnv": [
+        "AIVO_GENERATION_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_GENERATION_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "synthetic-generation/"
+      ],
+      "kind": "generation",
+      "principalRo": null,
+      "principalRw": "aivo-synthetic-generation-rw",
+      "purpose": "teacher-model prompts, generation batches and review queues (CC-27); prompt payloads pass the contamination firewall before any teacher call",
+      "signingKeyEnvPattern": null
+    },
+    "interaction_research": {
+      "credentialEnv": [
+        "AIVO_INTERACTION_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_INTERACTION_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "interaction-research/"
+      ],
+      "kind": "interaction_research",
+      "principalRo": "aivo-interaction-research-ro",
+      "principalRw": "aivo-interaction-research-rw",
+      "purpose": "de-identified learner interaction research store (aivo-kt / aivo-policy event sequences and logged policy decisions, CC-28; opaque surrogates only, no free text); never a training, generation, retrieval or evaluation store",
+      "signingKeyEnvPattern": null
+    },
+    "retrieval": {
+      "credentialEnv": [
+        "AIVO_RETRIEVAL_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_RETRIEVAL_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "retrieval-index/"
+      ],
+      "kind": "retrieval",
+      "principalRo": "aivo-retrieval-index-ro",
+      "principalRw": "aivo-retrieval-index-rw",
+      "purpose": "REFERENCE_OR_RAG_ONLY documents and their indexes; fingerprinted so retrieved passages are checked against the evaluation index",
+      "signingKeyEnvPattern": null
+    },
+    "training": {
+      "credentialEnv": [
+        "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "raw-sources/",
+        "released-shards/",
+        "checkpoints/",
+        "adapters/",
+        "export-bundles/"
+      ],
+      "kind": "training",
+      "principalRo": null,
+      "principalRw": "aivo-model-training-rw",
+      "purpose": "released training shards, raw rights-gated sources, checkpoints, adapters, export bundles (CC-03 layout)",
+      "signingKeyEnvPattern": "AIVO_TRAINING_RECEIPT_KEY_V<N>"
+    }
+  },
+  "version": 1
+}

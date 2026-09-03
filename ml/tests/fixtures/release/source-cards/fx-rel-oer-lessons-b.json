@@ -1,0 +1,70 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-rel-oer-lessons-b",
+  "version": "2026-01",
+  "level": "collection",
+  "title": "Fixture OER lesson texts B",
+  "authority": {
+    "name": "Fixture authority fx-rel-oer-lessons-b",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Fixture owner fx-rel-oer-lessons-b",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/fx-rel-oer-lessons-b",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-rel-oer-lessons-b",
+    "etag": "\"fx-rel-oer-lessons-b\"",
+    "contentSha256": "1422d6b0b6c93856d46653df2696655ac6d6b8d2107f7380feb55b462aedd315",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-rel-oer-lessons-b",
+      "sha256": "36200a8af531e9689a2e686f8119e8205f127a6bd1e4565c474820abded74398"
+    }
+  },
+  "licence": {
+    "identifier": "CC0-1.0",
+    "name": "CC0-1.0",
+    "url": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "snapshot": {
+      "sha256": "ad1ca2e974fb68c69dcfd4ee0c3c8082ba9b1d7c848b41549e9f779b06112db7",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/fx-rel-oer-lessons-b",
+        "sha256": "375bdaeb24c794642754c073ea5820e9b09ce5d3d65ada267f02291f89a0e5bf"
+      }
+    },
+    "termsEffectiveFrom": "2026-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-28",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": []
+  },
+  "review": {},
+  "decisions": []
+}

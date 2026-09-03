@@ -1,0 +1,15 @@
+{
+  "affected": [
+    {
+      "recordCount": 2,
+      "recordHashesDigest": "sha256:7c029d35fb685a8dea8507b41d540b6b9b132c2dc39e78f35299d53190789c7c",
+      "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+    }
+  ],
+  "outcome": "propagated",
+  "result": {
+    "affectedReleases": [
+      "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+    ]
+  }
+}

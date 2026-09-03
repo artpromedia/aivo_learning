@@ -33,3 +33,7 @@ export * from "./why-lesson.js";
 export * from "./holiday-plan.js";
 export * from "./planning-assistant.js";
 export * from "./education-context.js";
+export * from "./mastery-observation.js";
+export * from "./curriculum-authority.js";
+export * from "./curriculum-crosswalk.js";
+export * from "./aivo-tutor-training-example.js";

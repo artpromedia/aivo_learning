@@ -1,0 +1,35 @@
+{
+  "blockers": 81,
+  "canaryProvenance": "NOT_APPLICABLE",
+  "categories": {
+    "failed": 2,
+    "not_run": 0,
+    "passed": 12
+  },
+  "comparisonArms": {
+    "deterministic-tutor-baseline": "ran",
+    "production-hosted-route": "BLOCKED_REAL_ENV"
+  },
+  "outDir": "toy-run",
+  "packs": {
+    "failed": 6,
+    "not_run": 0,
+    "passed": 6
+  },
+  "privacy": "passed",
+  "qualification": "FAIL",
+  "review": "HOLD",
+  "scorecardDigest": "sha256:d21f43638f32bb7c8d03aca24662a72b1e9bb83c77e86ea173ff9f96d91e2166",
+  "sections": {
+    "automatedSuite": "FAIL",
+    "comparison": "BLOCKED_REAL_ENV",
+    "educatorReview": "HOLD",
+    "familyPacks": "FAIL",
+    "mode": "HOLD",
+    "privacyAttacks": "HOLD",
+    "receipt": "BLOCKED_REAL_ENV",
+    "runtime": "BLOCKED_REAL_ENV",
+    "slices": "FAIL",
+    "thresholds": "HOLD"
+  }
+}

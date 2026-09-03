@@ -1,0 +1,12 @@
+{
+  "contentLength": 1070,
+  "contentSha256": "8f6401fb0b1fbfcac17aac8d61e4e1b0d2de9aa190d8aa655fedc5fd783b2ace",
+  "etag": "\"89b0ffe37d418ddbc2c697b4908308145163e8e8b2837e62a8cdd1366a8ebaa4\"",
+  "finalUrl": "https://raw.githubusercontent.com/hendrycks/math/main/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:51Z",
+  "url": "https://raw.githubusercontent.com/hendrycks/math/main/LICENSE"
+}

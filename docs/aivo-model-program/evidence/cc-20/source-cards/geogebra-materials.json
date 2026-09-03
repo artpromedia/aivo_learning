@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "geogebra-materials",
+  "version": "license-page-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — GeoGebra software and Materials: licence page 'You are free to copy, distribute and transmit GeoGebra for non-commercial purposes' with commercial use under separate agreement — NONCOMMERCIAL; interactive applets (not text) embedded across OER (Serlo, Siyavula, LibreTexts)",
+  "authority": {
+    "name": "GeoGebra (International GeoGebra Institute / GeoGebra GmbH)",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "GeoGebra GmbH and Materials authors (GeoGebra licence / CC BY-NC-SA for materials)",
+  "jurisdictionPath": [
+    "GLOBAL"
+  ],
+  "language": "en",
+  "sourceUrl": "https://www.geogebra.org/license",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:09Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.geogebra.org/license",
+    "contentSha256": "565c802355ab07a6db7d6df1522e72b42f783374f39dfc9bfa2aec086e4a8a32",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/565c802355ab07a6db7d6df1522e72b42f783374f39dfc9bfa2aec086e4a8a32",
+      "sha256": "565c802355ab07a6db7d6df1522e72b42f783374f39dfc9bfa2aec086e4a8a32"
+    },
+    "contentLength": 168655,
+    "mediaType": "text/html; charset=utf-8",
+    "etag": "\"WqKcjw8oLCN0RFU//QxfKFnhjjs=\""
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "url": "https://www.geogebra.org/license",
+    "snapshot": {
+      "sha256": "565c802355ab07a6db7d6df1522e72b42f783374f39dfc9bfa2aec086e4a8a32",
+      "retrievedAtUtc": "2026-09-01T23:09:09Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/565c802355ab07a6db7d6df1522e72b42f783374f39dfc9bfa2aec086e4a8a32",
+        "sha256": "565c802355ab07a6db7d6df1522e72b42f783374f39dfc9bfa2aec086e4a8a32"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.geogebra.org/robots.txt",
+      "snapshotSha256": "c262d37d530eb8bc8c0d218dcc0cd5dc391831ca38cbc4a1dbeb145914673765",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; geogebra.org robots.txt retrieved"
+    },
+    "name": "GeoGebra License (non-commercial use only; commercial licence agreement required)"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.trademark_restricted",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,9 @@
+{
+  "cli": "train_embed/1.0.0",
+  "issues": [
+    "release-not-approved:approval-missing:educational_data",
+    "release-not-approved:approval-missing:legal_rights"
+  ],
+  "modelId": "aivo-embed",
+  "status": "REFUSED"
+}

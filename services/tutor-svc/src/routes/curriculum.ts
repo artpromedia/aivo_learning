@@ -224,6 +224,9 @@ async function parseWithAI(args: {
   hintedSubject?: string;
   hintedWeekStart?: string;
   hintedWeekEnd?: string;
+  /** CC-07 follow-up: the verified tenant ai-svc charges the OCR/parse
+   *  spend to. ai-svc refuses the call without one (typed 400). */
+  tenantId?: string | null;
 }): Promise<{ parsed: ParsedFocus; rawText: string }> {
   const res = await fetch(`${AI_SVC_URL}/api/ai/curriculum/parse`, {
     method: "POST",
@@ -238,6 +241,7 @@ async function parseWithAI(args: {
       hinted_subject: args.hintedSubject || null,
       hinted_week_start: args.hintedWeekStart || null,
       hinted_week_end: args.hintedWeekEnd || null,
+      tenant_id: args.tenantId || null,
     }),
   });
   if (!res.ok) {
@@ -356,6 +360,9 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
           hintedSubject: body.subject ? normalizeSubject(body.subject) : undefined,
           hintedWeekStart: body.weekStart,
           hintedWeekEnd: body.weekEnd,
+          // The caller's verified tenant (JWT claim); service callers carry
+          // no tenant and ai-svc refuses their preview rather than guessing.
+          tenantId: authUser.tenantId ?? null,
         });
         return {
           parsed: {
@@ -465,6 +472,9 @@ export function registerCurriculumRoutes(app: FastifyInstance, db: any) {
             hintedSubject: subject !== "other" ? subject : undefined,
             hintedWeekStart: body.weekStart,
             hintedWeekEnd: body.weekEnd,
+            // The learner's tenant from the ownership check (authoritative
+            // learners.tenant_id), else the caller's verified claim.
+            tenantId: allowed.find((a) => a.tenantId)?.tenantId ?? authUser.tenantId ?? null,
           });
           parsed = result.parsed;
           rawText = result.rawText;

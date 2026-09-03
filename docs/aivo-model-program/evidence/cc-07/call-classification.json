@@ -1,0 +1,317 @@
+{
+  "$comment": "CC-07 classification of EVERY external/model call in services/brain-svc at base SHA 1118c73a3d206b7e4e6f977187fa5679efc1ab5e and after the mission. kind \u2208 generation|embedding|moderation|deterministic_computation|external_service. No secrets, endpoints, learner data.",
+  "missionId": "CC-07",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T21:19:26Z",
+  "summary": {
+    "generationCallSites": 5,
+    "embedding": 0,
+    "moderation": 0,
+    "externalServiceCallSites": 11,
+    "deterministicModules": 11,
+    "providerSdkImportsRemaining": 0,
+    "providerEnvVarsReadByBrainSvc": 0,
+    "governedDoor": "ai-svc POST /api/ai/brain/generate (aivo.brain-generate.v1) via services/ai_svc_client.py",
+    "gatesBeforeEgress": [
+      "purpose (closed vocabulary)",
+      "tenant authorization (LearnerGrant via verify_learner_access + learner tenant; OperatorGrant via admin role)",
+      "consent (consents store, granted+unrevoked, configured types)",
+      "readiness (latest brain_states row in approved|amended)",
+      "minimized context (PII scrub + governed size caps; refuse, never truncate)",
+      "AIVO-only model_family (vendor selection refused)"
+    ],
+    "receipt": "central attribution (receipt_id, route, model_family|hosted, model_version_hash, fallback_class, prompt_version) + brain-svc receipt_hash (sha256 of canonical attribution) returned on every served artefact and audited; prompts hashed only"
+  },
+  "calls": [
+    {
+      "file": "services/brain-svc/src/brain_svc/services/llm_gateway.py",
+      "line": "76 (base) \u2192 61-102 (now)",
+      "kind": "generation",
+      "learnerFacing": true,
+      "purpose": "Shared completion entry point used by the analysis routes and CC-12's curriculum engine",
+      "consentReadinessGatePresent": "base: NO (litellm cascade, no tenant/consent/readiness/budget/receipt); now: YES (GenerationScope.validate before any byte: purpose, LearnerGrant/OperatorGrant, tenant, consent, teaching-status readiness, size caps, AIVO-only model_family)",
+      "decision": "REROUTED \u2014 provider SDK/model chain/provider env removed; thin fail-closed adapter over ai_svc_client.generate; refuses with 'scope-missing' when no route-established scope",
+      "proof": "tests/test_llm_gateway.py, tests/test_llm_gateway_parity.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/routes/playground.py",
+      "line": "103,113 (base) \u2192 128-183 (now)",
+      "kind": "generation",
+      "learnerFacing": false,
+      "purpose": "Operator playground (admin-svc proxies /api/admin-svc/ai/playground \u2192 /api/brain/playground)",
+      "consentReadinessGatePresent": "base: admin role only, caller-chosen vendor model, no budget, no receipt; now: admin role + kill switch + OperatorGrant, vendor ids refused, isolated budget tenant (AIVO_PLAYGROUND_BUDGET_TENANT), no learner context, audited per call",
+      "decision": "REROUTED through ai-svc with an operator scope (purpose operator_playground \u2192 prompt_version brain-svc/operator-playground/v1)",
+      "proof": "tests/test_playground_governed.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/routes/analysis.py",
+      "line": "118 (base) \u2192 205 (now) ai-summary",
+      "kind": "generation",
+      "learnerFacing": true,
+      "purpose": "Parent/caregiver-facing AI summary of the learner's governed Brain",
+      "consentReadinessGatePresent": "base: verify_learner_access only (no consent/readiness/tenant/budget/receipt; learner name redacted only); now: LearnerGrant (relationship + tenant), ConsentEvidence (consents store), ReadinessEvidence (latest brain_states row in approved/amended), minimize_context PII scrub, receipt returned",
+      "decision": "REROUTED (purpose brain_analysis_summary)",
+      "proof": "tests/test_analysis_governed.py, tests/test_generation_failure_isolation.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/routes/analysis.py",
+      "line": "216 (base) \u2192 306 (now) ai-regression-analysis",
+      "kind": "generation",
+      "learnerFacing": true,
+      "purpose": "Care-team-facing regression insight from causal_analyses + episodic memory + parent events",
+      "consentReadinessGatePresent": "base: verify_learner_access only; now: same full gate set as ai-summary; early return without generation when nothing is detected",
+      "decision": "REROUTED (purpose brain_regression_analysis)",
+      "proof": "tests/test_analysis_governed.py, tests/test_generation_failure_isolation.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/curriculum_engine.py",
+      "line": "138, 220, 262 (unchanged; CC-12-owned)",
+      "kind": "generation",
+      "learnerFacing": true,
+      "purpose": "Curriculum scaffolding: extract_curriculum_standards (routes/curriculum.py:76 \u2192 writes brain_states.curriculum_alignment :92-110), generate_scope_sequence (routes/curriculum.py:161, routes/pacing.py:772), generate_topic_sequence_for_path (routes/curriculum.py:217)",
+      "consentReadinessGatePresent": "base: verify_learner_access in the routes only; now: the adapter REFUSES (scope-missing, no egress) until the route establishes `with generation_scope(...)`; the routes already map the refusal to 502/503 and never reach their UPDATE",
+      "decision": "REROUTED via the unchanged generate_completion name \u2014 HOLD: routes/curriculum.py and routes/pacing.py (not in CC-07's area) must wrap their engine calls in a generation_scope (exact snippet in the CC-07 report orchestratorActions); until then these features fail closed",
+      "proof": "tests/test_llm_gateway.py::test_curriculum_engine_generates_only_inside_a_scope, tests/test_generation_failure_isolation.py::test_curriculum_pull_*"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/**",
+      "line": "\u2014",
+      "kind": "embedding",
+      "learnerFacing": null,
+      "purpose": "none present",
+      "consentReadinessGatePresent": "n/a",
+      "decision": "NONE FOUND (grep: embed|embedding \u2192 no hits in src)",
+      "proof": "grep -rn embed services/brain-svc/src"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/**",
+      "line": "\u2014",
+      "kind": "moderation",
+      "learnerFacing": null,
+      "purpose": "none present in brain-svc (responsible-ai evaluation lives in ai-svc/tutor-svc/learning-svc)",
+      "consentReadinessGatePresent": "n/a",
+      "decision": "NONE FOUND",
+      "proof": "grep -rn moderat services/brain-svc/src"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/auth.py",
+      "line": "41",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "identity-svc GET /api/auth/public-key (JWT verification key, 5 min cache)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 authentication dependency; no learner payload",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/audit.py",
+      "line": "124",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "audit-svc POST /api/audit-events (X-Service-Token; best-effort; now also carries BRAIN_GENERATION_SERVED/REFUSED/FAILED with receipt refs, never prompts)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 audit trail",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/next_grade.py",
+      "line": "140",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "curriculum-svc next-grade units (INTERNAL_SERVICE_TOKEN)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 deterministic curriculum data",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/curriculum_validator.py",
+      "line": "119",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "curriculum-svc catalogue codes (INTERNAL_SERVICE_TOKEN) \u2014 drops any model-emitted code absent from the catalogue",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 authority check on model output (ADR 0041)",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/clone_pipeline.py",
+      "line": "595",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "mastery-svc POST /api/mastery/observe (flag-gated BKT seeding from discovery baseline; fire-and-forget)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 owning-service write via its own route; deterministic replay",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/clone_pipeline.py",
+      "line": "786",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "learning-svc POST /api/learning/path/{learner}/{subject}/init (best-effort)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 internal service call",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/clone_job_worker.py",
+      "line": "164",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "assessment-svc GET baseline readiness (fail closed on any non-200)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 readiness authority (ADR 0014 D7)",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/outbox.py",
+      "line": "113",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "recommendation-svc adaptive-outbox delivery (x-service-token, idempotency key, bounded retry, dead-letter)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 transactional outbox; generation failures never enqueue (proven)",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/routes/brain.py",
+      "line": "788",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "web BFF POST /api/internal/contribution-acknowledge (best-effort)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 internal service call",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/routes/brain.py",
+      "line": "813",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "learning-svc learning-path init (best-effort)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 internal service call",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/routes/brain.py",
+      "line": "1421",
+      "kind": "external_service",
+      "learnerFacing": true,
+      "purpose": "mastery-svc GET /api/mastery/{learner} (per-skill series for deterministic regression assessment)",
+      "consentReadinessGatePresent": "internal-service auth (INTERNAL_SERVICE_TOKEN / x-service-token); no model involved",
+      "decision": "KEEP \u2014 read of owning service; assessment itself is deterministic (regression.py)",
+      "proof": "tests/test_generation_determinism.py (static: no generation/provider import)"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/clone_pipeline.py",
+      "line": "clone_brain / rebuild_brain_from_new_evidence / _compute_mastery_from_discovery / derive_functioning_level / _build_xai_explanation / _build_sensory_profile / _build_iep_profile / _compute_visual_identity",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "profile synthesis from discovery + parent/informant evidence + master template",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/clone_job_worker.py",
+      "line": "process_one_job / _handle_failure / run_worker_pass",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "consent + readiness gated build, idempotent status transitions, retry/dead-letter",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/master_brain.py",
+      "line": "diff_template / apply_delta_to_brain / classify_learners_for_upgrade / propagate_upgrade",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "master-brain versioning and proposal (never silent apply to approved brains)",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/adaptation_profile.py",
+      "line": "derive_adaptation_profile / band_from_mastery / normalize_accommodations",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "adaptation-profile-v1 (mirrors packages/lesson-shell adaptation.ts)",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/regression.py",
+      "line": "assess_skill_regression",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "confidence-aware per-skill regression (pure)",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/recommendation_generator.py",
+      "line": "generate_for_learner + generators (delegates to v2 when on)",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "evidence \u2192 PENDING recommendation rows, dedup keys",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/consolidation.py",
+      "line": "detect_drift / plan_backfill / execute_backfill",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "legacy-store drift + provenance-preserving backfill",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/inbox.py",
+      "line": "adjudicate_command / fold_* / apply_scaffold_evidence",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "typed-command adjudication (CC-08)",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/pacing_engine.py, holiday_planner.py, calendar_import.py, calendar_resolution.py",
+      "line": "pacing / holiday / calendar planners and parsers",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "pure planners",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/services/curriculum_resolver.py, curriculum_event_worker.py",
+      "line": "resolution + event replay",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "deterministic curriculum authority projection (CC-12 area)",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    },
+    {
+      "file": "services/brain-svc/src/brain_svc/jobs/iep_progress_sync.py",
+      "line": "run_once",
+      "kind": "deterministic_computation",
+      "learnerFacing": true,
+      "purpose": "IEP progress from Brain mastery (competing-writer item tracked separately in CC-01/CC-08; no model call)",
+      "consentReadinessGatePresent": "n/a (no outbound model call; job/route-level gates apply)",
+      "decision": "KEEP DETERMINISTIC \u2014 proven: no generation/provider/random import (static) and byte-identical outputs across re-seeded repeated calls with the governed client patched to explode (runtime)",
+      "proof": "tests/test_generation_determinism.py"
+    }
+  ]
+}

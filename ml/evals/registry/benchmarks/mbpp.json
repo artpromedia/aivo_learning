@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "mbpp",
+  "displayName": "MBPP",
+  "exactVersion": "google-research/google-research@master mbpp/ (974 problems; sanitized 427)",
+  "publisher": "Google Research",
+  "sourceCardId": "bench-mbpp",
+  "sourceCardVersion": "google-research/google-research@master mbpp/ (974 problems; sanitized 427)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/mbpp.json",
+  "licenceIdentifier": "unknown",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Austin et al. 2021, Program Synthesis with Large Language Models (arXiv:2108.07732)",
+  "categories": [
+    "coding"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en",
+    "python"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/mbpp/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Dataset-level licence not established from captured evidence."
+}

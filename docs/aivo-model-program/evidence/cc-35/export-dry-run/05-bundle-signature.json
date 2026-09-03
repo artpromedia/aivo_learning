@@ -1,0 +1,14 @@
+{
+  "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+  "kind": "bundle-signature/1",
+  "manifestSha256": "138a7209f177aefcb60bf6b2f6d85ff0e291000b015f1de2250e4557ec70d418",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:7ae5d84ce007676aa62401483c1b530ffff1df6ebb4b574775e171e7702b3aa0",
+    "signature": "c57d10402ff7ceb24f873e9fca10b986f7fa1fc4b0a1ae4deeae3816ccdca7ef",
+    "signedAt": "2026-09-02T20:48:58Z",
+    "signer": "ml/scripts/export_bundle.py"
+  },
+  "status": "PASS"
+}

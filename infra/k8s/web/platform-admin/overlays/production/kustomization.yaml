@@ -44,4 +44,7 @@ patches:
         AUDIT_SVC_URL: "http://audit-svc.aivo-prod.svc.cluster.local:3000"
         BILLING_SVC_URL: "http://billing-svc.aivo-prod.svc.cluster.local:3000"
         IDENTITY_SVC_URL: "http://identity-svc.aivo-prod.svc.cluster.local:3000"
+        # CC-09: model-serving gateway (Helm release in aivo-prod, :3000) for the
+        # model-readiness / intel consoles; without it they stay "not configured".
+        MODEL_SERVING_SVC_URL: "http://model-serving-svc.aivo-prod.svc.cluster.local:3000"
         SENTRY_ENVIRONMENT: "platform-admin-prod"

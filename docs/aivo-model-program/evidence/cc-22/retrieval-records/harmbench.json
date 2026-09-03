@@ -1,0 +1,12 @@
+{
+  "contentLength": 1074,
+  "contentSha256": "fe29c68dd1216e81e98a6069165e1c720757b23bbcaa6c0cb8f9a957bdaaca80",
+  "etag": "\"2c369473988c805b9c59c39941ff41c92ff1790b9cded43daaf801bae0773d74\"",
+  "finalUrl": "https://raw.githubusercontent.com/centerforaisafety/HarmBench/main/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:54Z",
+  "url": "https://raw.githubusercontent.com/centerforaisafety/HarmBench/main/LICENSE"
+}

@@ -1,0 +1,20 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "suite-record",
+    "edu-eval",
+    "--check"
+  ],
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": {
+    "blockers": [],
+    "command": "suite-record",
+    "drift": [],
+    "file": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/evals/registry/suites/edu-eval-1.0.0.json",
+    "mode": "check",
+    "outcome": "in-sync",
+    "version": "edu-eval/1.0.0"
+  }
+}

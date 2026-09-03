@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-st-lisa-lehrplaene",
+  "version": "lisa-portal-2026",
+  "level": "collection",
+  "title": "Sachsen-Anhalt — LISA Lehrpläne/Rahmenrichtlinien overview (lisa.sachsen-anhalt.de; documents hosted on Bildungsserver bildung-lsa.de) — Landesportal terms: private use only, public/commercial use needs consent",
+  "authority": {
+    "name": "Ministerium für Bildung Sachsen-Anhalt / Landesinstitut für Schulqualität und Lehrerbildung (LISA) / Bildungsserver bildung-lsa.de",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Sachsen-Anhalt — Presse- und Informationsamt (Landesportal) / Ministerium für Bildung",
+  "jurisdictionPath": [
+    "DE",
+    "DE-ST"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://lisa.sachsen-anhalt.de/schulqualitaet/lehrplaene-rahmenrichtlinien",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:24Z",
+    "httpStatus": 200,
+    "finalUrl": "https://lisa.sachsen-anhalt.de/schulqualitaet/lehrplaene-rahmenrichtlinien",
+    "contentSha256": "818005d73cb21881e60f2e9dd5dbbdae26dd4a01a7d89633a197a36c456c19cb",
+    "contentLength": 70941,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-st-lehrplaene",
+      "sha256": "818005d73cb21881e60f2e9dd5dbbdae26dd4a01a7d89633a197a36c456c19cb"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Landesportal Sachsen-Anhalt Nutzungsbedingungen: reuse/reproduction for private purposes permitted; public or commercial use requires prior consent of the Presse- und Informationsamt",
+    "url": "https://lisa.sachsen-anhalt.de/institut/kontakt-impressum",
+    "snapshot": {
+      "sha256": "3c0296e5c983737b0ef504c5c28c0be3f7017459010dcf7e53b73773ab606954",
+      "retrievedAtUtc": "2026-09-01T22:33:12Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-st-impressum",
+        "sha256": "3c0296e5c983737b0ef504c5c28c0be3f7017459010dcf7e53b73773ab606954"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://lisa.sachsen-anhalt.de/robots.txt",
+      "note": "No robots.txt on lisa.sachsen-anhalt.de (HTTP 404).",
+      "snapshotSha256": "ec0b75b209341e1bd341b842d4d6bb2401b047e0ad349b5f2f2304bb4a5ea4e3"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

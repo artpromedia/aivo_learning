@@ -1,0 +1,332 @@
+{
+  "families": {
+    "aivo_educore_sft": {
+      "answerField": "referenceAnswer",
+      "familyId": "aivo_educore_sft",
+      "familyMember": "aivo-educore",
+      "freeTextAllowed": true,
+      "keyPrefix": "released-shards/aivo-educore-sft/",
+      "manifestKind": "aivo.release.aivo-educore-sft/1",
+      "passingClassifications": [
+        "TRAINING_CANDIDATE"
+      ],
+      "principalRo": null,
+      "principalRw": "aivo-model-training-rw",
+      "purposeClass": "training",
+      "recordKind": "sft_example",
+      "releasePurpose": "model_training",
+      "requiredGates": [
+        "provenance_digests",
+        "revocation_state",
+        "licence_effective_dates",
+        "pii_identifiers",
+        "child_data_policy",
+        "item_level_rights",
+        "third_party_exclusion",
+        "exact_near_dedup",
+        "language_distribution",
+        "grade_distribution",
+        "subject_distribution",
+        "jurisdiction_distribution",
+        "source_dominance",
+        "train_eval_leakage",
+        "answer_leakage",
+        "toxic_unsafe_content",
+        "memorization_risk",
+        "ocr_quality",
+        "benchmark_holdout_contamination"
+      ],
+      "sourceCardPurpose": "generative_training",
+      "splitScheme": "grouped",
+      "storeKind": "training",
+      "textFields": [
+        "prompt",
+        "response"
+      ]
+    },
+    "aivo_embed_pairs": {
+      "answerField": null,
+      "familyId": "aivo_embed_pairs",
+      "familyMember": "aivo-embed",
+      "freeTextAllowed": true,
+      "keyPrefix": "released-shards/aivo-embed-pairs/",
+      "manifestKind": "aivo.release.aivo-embed-pairs/1",
+      "passingClassifications": [
+        "TRAINING_CANDIDATE"
+      ],
+      "principalRo": null,
+      "principalRw": "aivo-model-training-rw",
+      "purposeClass": "training",
+      "recordKind": "embed_pair",
+      "releasePurpose": "model_training",
+      "requiredGates": [
+        "provenance_digests",
+        "revocation_state",
+        "licence_effective_dates",
+        "pii_identifiers",
+        "child_data_policy",
+        "item_level_rights",
+        "third_party_exclusion",
+        "exact_near_dedup",
+        "language_distribution",
+        "grade_distribution",
+        "subject_distribution",
+        "jurisdiction_distribution",
+        "source_dominance",
+        "train_eval_leakage",
+        "answer_leakage",
+        "toxic_unsafe_content",
+        "memorization_risk",
+        "ocr_quality",
+        "benchmark_holdout_contamination"
+      ],
+      "sourceCardPurpose": "generative_training",
+      "splitScheme": "grouped",
+      "storeKind": "training",
+      "textFields": [
+        "anchor",
+        "positive"
+      ]
+    },
+    "aivo_kt_event_sequences": {
+      "answerField": null,
+      "familyId": "aivo_kt_event_sequences",
+      "familyMember": "aivo-kt",
+      "freeTextAllowed": false,
+      "keyPrefix": "interaction-research/kt-event-sequences/",
+      "manifestKind": "aivo.release.aivo-kt-event-sequences/1",
+      "passingClassifications": [
+        "TRAINING_CANDIDATE",
+        "KT_POLICY_RESEARCH_CANDIDATE"
+      ],
+      "principalRo": "aivo-interaction-research-ro",
+      "principalRw": "aivo-interaction-research-rw",
+      "purposeClass": "interaction_research",
+      "recordKind": "kt_event_sequence",
+      "releasePurpose": "kt_policy_research",
+      "requiredGates": [
+        "provenance_digests",
+        "revocation_state",
+        "licence_effective_dates",
+        "pii_identifiers",
+        "child_data_policy",
+        "item_level_rights",
+        "third_party_exclusion",
+        "exact_near_dedup",
+        "language_distribution",
+        "grade_distribution",
+        "subject_distribution",
+        "jurisdiction_distribution",
+        "source_dominance",
+        "train_eval_leakage"
+      ],
+      "sourceCardPurpose": "kt_policy_research",
+      "splitScheme": "temporal_tenant",
+      "storeKind": "interaction_research",
+      "textFields": []
+    },
+    "aivo_policy_logged_decisions": {
+      "answerField": null,
+      "familyId": "aivo_policy_logged_decisions",
+      "familyMember": "aivo-policy",
+      "freeTextAllowed": false,
+      "keyPrefix": "interaction-research/policy-logged-decisions/",
+      "manifestKind": "aivo.release.aivo-policy-logged-decisions/1",
+      "passingClassifications": [
+        "TRAINING_CANDIDATE",
+        "KT_POLICY_RESEARCH_CANDIDATE"
+      ],
+      "principalRo": "aivo-interaction-research-ro",
+      "principalRw": "aivo-interaction-research-rw",
+      "purposeClass": "interaction_research",
+      "recordKind": "policy_logged_decision",
+      "releasePurpose": "kt_policy_research",
+      "requiredGates": [
+        "provenance_digests",
+        "revocation_state",
+        "licence_effective_dates",
+        "pii_identifiers",
+        "child_data_policy",
+        "item_level_rights",
+        "third_party_exclusion",
+        "exact_near_dedup",
+        "language_distribution",
+        "grade_distribution",
+        "subject_distribution",
+        "jurisdiction_distribution",
+        "source_dominance",
+        "train_eval_leakage"
+      ],
+      "sourceCardPurpose": "kt_policy_research",
+      "splitScheme": "temporal_tenant",
+      "storeKind": "interaction_research",
+      "textFields": []
+    },
+    "curriculum_reference_graph": {
+      "answerField": null,
+      "familyId": "curriculum_reference_graph",
+      "familyMember": null,
+      "freeTextAllowed": true,
+      "keyPrefix": "retrieval-index/reference-graph/",
+      "manifestKind": "aivo.release.curriculum-reference-graph/1",
+      "passingClassifications": [
+        "TRAINING_CANDIDATE",
+        "REFERENCE_OR_RAG_ONLY"
+      ],
+      "principalRo": "aivo-retrieval-index-ro",
+      "principalRw": "aivo-retrieval-index-rw",
+      "purposeClass": "reference",
+      "recordKind": "reference_graph_node",
+      "releasePurpose": "reference_retrieval",
+      "requiredGates": [
+        "provenance_digests",
+        "revocation_state",
+        "licence_effective_dates",
+        "pii_identifiers",
+        "child_data_policy",
+        "item_level_rights",
+        "third_party_exclusion",
+        "exact_near_dedup",
+        "language_distribution",
+        "grade_distribution",
+        "subject_distribution",
+        "jurisdiction_distribution",
+        "source_dominance",
+        "train_eval_leakage",
+        "answer_leakage",
+        "toxic_unsafe_content",
+        "memorization_risk",
+        "ocr_quality",
+        "benchmark_holdout_contamination"
+      ],
+      "sourceCardPurpose": null,
+      "splitScheme": "reference",
+      "storeKind": "retrieval",
+      "textFields": [
+        "label",
+        "objectiveText",
+        "notes"
+      ]
+    },
+    "evaluation_only_suites": {
+      "answerField": "answer",
+      "familyId": "evaluation_only_suites",
+      "familyMember": null,
+      "freeTextAllowed": true,
+      "keyPrefix": "evaluation/released-suites/",
+      "manifestKind": "aivo.release.evaluation-only-suite/1",
+      "passingClassifications": [
+        "EVALUATION_ONLY"
+      ],
+      "principalRo": "aivo-evaluation-registry-ro",
+      "principalRw": "aivo-evaluation-registry-rw",
+      "purposeClass": "evaluation",
+      "recordKind": "evaluation_item",
+      "releasePurpose": "evaluation",
+      "requiredGates": [
+        "provenance_digests",
+        "revocation_state",
+        "licence_effective_dates",
+        "pii_identifiers",
+        "child_data_policy",
+        "item_level_rights",
+        "third_party_exclusion",
+        "exact_near_dedup",
+        "language_distribution",
+        "grade_distribution",
+        "subject_distribution",
+        "jurisdiction_distribution",
+        "source_dominance",
+        "train_eval_leakage",
+        "answer_leakage",
+        "toxic_unsafe_content",
+        "memorization_risk",
+        "ocr_quality"
+      ],
+      "sourceCardPurpose": null,
+      "splitScheme": "evaluation",
+      "storeKind": "evaluation",
+      "textFields": [
+        "item",
+        "answer"
+      ]
+    }
+  },
+  "separationIssues": [],
+  "storeIdentities": {
+    "evaluation": {
+      "credentialEnv": [
+        "AIVO_EVALUATION_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_EVALUATION_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "evaluation/"
+      ],
+      "kind": "evaluation",
+      "principalRo": "aivo-evaluation-registry-ro",
+      "principalRw": "aivo-evaluation-registry-rw",
+      "purpose": "public benchmark items (redistribution-restricted), private AIVO holdouts, suite manifests, keyed fingerprint indexes (AIVO_EVALUATION_FINGERPRINT_KEY_V<N> is held by this principal and the firewall runtime only), isolated attack assets (canaries), contamination reports",
+      "signingKeyEnvPattern": "AIVO_EVALUATION_SUITE_KEY_V<N>"
+    },
+    "generation": {
+      "credentialEnv": [
+        "AIVO_GENERATION_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_GENERATION_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "synthetic-generation/"
+      ],
+      "kind": "generation",
+      "principalRo": null,
+      "principalRw": "aivo-synthetic-generation-rw",
+      "purpose": "teacher-model prompts, generation batches and review queues (CC-27); prompt payloads pass the contamination firewall before any teacher call",
+      "signingKeyEnvPattern": null
+    },
+    "interaction_research": {
+      "credentialEnv": [
+        "AIVO_INTERACTION_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_INTERACTION_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "interaction-research/"
+      ],
+      "kind": "interaction_research",
+      "principalRo": "aivo-interaction-research-ro",
+      "principalRw": "aivo-interaction-research-rw",
+      "purpose": "de-identified learner-interaction event sequences and logged policy decisions/outcomes for aivo-kt / aivo-policy research; opaque surrogates only, no free text; never readable by the generative training principal",
+      "signingKeyEnvPattern": null
+    },
+    "retrieval": {
+      "credentialEnv": [
+        "AIVO_RETRIEVAL_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_RETRIEVAL_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "retrieval-index/"
+      ],
+      "kind": "retrieval",
+      "principalRo": "aivo-retrieval-index-ro",
+      "principalRw": "aivo-retrieval-index-rw",
+      "purpose": "REFERENCE_OR_RAG_ONLY documents and their indexes; fingerprinted so retrieved passages are checked against the evaluation index",
+      "signingKeyEnvPattern": null
+    },
+    "training": {
+      "credentialEnv": [
+        "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+        "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY"
+      ],
+      "keyPrefixes": [
+        "raw-sources/",
+        "released-shards/",
+        "checkpoints/",
+        "adapters/",
+        "export-bundles/"
+      ],
+      "kind": "training",
+      "principalRo": null,
+      "principalRw": "aivo-model-training-rw",
+      "purpose": "released training shards, raw rights-gated sources, checkpoints, adapters, export bundles (CC-03 layout)",
+      "signingKeyEnvPattern": "AIVO_TRAINING_RECEIPT_KEY_V<N>"
+    }
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-ncert-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "NCERT portal — ncert.nic.in (home + textbook.php + policy-framework.php + rationalised-content.php retrieved); no portal terms/copyright policy page located (footer reads 'कॉपीराइट ©' only; robots.txt HTTP 404); NCERT press release of 2024-04-07 states commercial use of textbook content without NCERT copyright permission 'shall be proceeded against in accordance with the Copyright Act 1957'",
+  "authority": {
+    "name": "National Council of Educational Research and Training (NCERT)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "National Council of Educational Research and Training (autonomous organisation, Ministry of Education, Government of India)",
+  "jurisdictionPath": [
+    "IN"
+  ],
+  "language": "en-IN",
+  "additionalLanguages": [
+    "hi-IN",
+    "ur-IN"
+  ],
+  "sourceUrl": "https://ncert.nic.in/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:43:10Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ncert.nic.in/",
+    "contentSha256": "84f4a062cd3a54f7326ac0020a24eade79d8fa8c2417f95435cb683f3a20dce6",
+    "contentLength": 365489,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-ncert-home",
+      "sha256": "84f4a062cd3a54f7326ac0020a24eade79d8fa8c2417f95435cb683f3a20dce6"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No portal-level licence; rights posture evidenced by NCERT press release 'Copyright Infringement in Educational Materials developed by NCERT' (2024-04-07): 'Anyone individual or entity who publishes for commercial sale, NCERT textbooks in whole or in part",
+    "url": "https://ncert.nic.in/pdf/announcement/notices/Press_Release_Copyright_Infringement-NCERT.pdf",
+    "snapshot": {
+      "sha256": "3f5540bc4bdc0aa4a832c41fa674e9528c727ca1bb9e749e4a6a00de26fdf149",
+      "retrievedAtUtc": "2026-09-01T23:55:16Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-ncert-copyright-press",
+        "sha256": "3f5540bc4bdc0aa4a832c41fa674e9528c727ca1bb9e749e4a6a00de26fdf149"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://ncert.nic.in/robots.txt",
+      "snapshotSha256": "60d82442ee82001c4f5684ccdf9969e1aef99f31e6d48b9e63b2d81bec5f84a4",
+      "note": "robots.txt answered HTTP 404 (no crawl directives); no API terms located; NCF-SE 2023 PDF (47,030,865 bytes, Last-Modified 2024-10-25) not fetched — exceeds the 5 MB single-page cap"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "NCF-SE 2023 and NCF-FS 2022 framework PDFs not retrieved (size cap); their in-document notices unverified",
+      "status": "unresolved",
+      "scope": "pdf/NCFSE-2023-August_2023.pdf"
+    },
+    {
+      "description": "Textbook editions (see in-ncert-textbooks-2026-27) carry their own all-rights-reserved notice — narrower than the portal",
+      "status": "excluded",
+      "scope": "textbook.php",
+      "licenceIdentifier": "custom-terms"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

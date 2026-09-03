@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-ni-cuvo-kerncurricula",
+  "version": "cuvo-current",
+  "level": "collection",
+  "title": "Niedersachsen — Curriculare Vorgaben (Kerncurricula, Rahmenrichtlinien, Bildungsstandards, EPA) database cuvo.nibis.de (NLQ) for allgemein bildende Schulen und berufliche Gymnasien",
+  "authority": {
+    "name": "Niedersächsisches Kultusministerium / Niedersächsisches Landesinstitut für schulische Qualitätsentwicklung (NLQ, NiBiS)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Niedersachsen — Kultusministerium / NLQ; rights terms not stated",
+  "jurisdictionPath": [
+    "DE",
+    "DE-NI"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://cuvo.nibis.de/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:58Z",
+    "httpStatus": 200,
+    "finalUrl": "https://cuvo.nibis.de/",
+    "contentSha256": "484b2ceb98ef2792e7607df8ca916dea2b598e513b75ee57c266ac4c4cefec65",
+    "contentLength": 37336,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-ni-home",
+      "sha256": "484b2ceb98ef2792e7607df8ca916dea2b598e513b75ee57c266ac4c4cefec65"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "NiBiS Impressum (NLQ) — provider named; no licence or usage terms located",
+    "url": "https://wordpress.nibis.de/nibis/impressum-nibis/",
+    "snapshot": {
+      "sha256": "ff49a6d9ccbb0ef053205526cc73a7886877330456222a7248dce39e52402858",
+      "retrievedAtUtc": "2026-09-01T22:33:07Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-ni-impressum",
+        "sha256": "ff49a6d9ccbb0ef053205526cc73a7886877330456222a7248dce39e52402858"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://cuvo.nibis.de/robots.txt",
+      "note": "No robots.txt on cuvo.nibis.de (HTTP 404).",
+      "snapshotSha256": "8773ae9e03b0ab88e886eb1f8346bc00b947a830de6d68ee07df53b89e402a3c"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

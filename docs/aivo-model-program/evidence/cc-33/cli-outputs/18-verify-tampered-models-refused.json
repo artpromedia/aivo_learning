@@ -1,0 +1,18 @@
+{
+  "args": [
+    "verify",
+    "--artifact",
+    "<redacted-path>/a-bundle"
+  ],
+  "exit": 1,
+  "expectedExit": 1,
+  "name": "18-verify-tampered-models-refused",
+  "ok": true,
+  "output": {
+    "cli": "train_policy/1.0.0",
+    "modelId": "aivo-policy",
+    "reason": "file-digest-mismatch:models.json",
+    "status": "INTEGRITY_FAILURE"
+  },
+  "stderrTail": ""
+}

@@ -1,0 +1,4 @@
+{
+  "outcome": "BLOCKED_REAL_ENV",
+  "reason": "model-serving-svc canonical store is BLOCKED_REAL_ENV here: set AIVO_MODEL_SERVING_URL and AIVO_MODEL_SERVING_SERVICE_TOKEN (workload credential) on the operator workstation"
+}

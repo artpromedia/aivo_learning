@@ -19,7 +19,20 @@ from brain_svc._observability import inc_counter
 from brain_svc.audit import emit_brain_audit
 from brain_svc.auth import AuthClaims, require_auth
 from brain_svc.models.database import get_db
-from brain_svc.services.access_control import safe_json_parse, verify_learner_access
+from brain_svc.services.access_control import (
+    resolve_brain_readiness,
+    resolve_consent_evidence,
+    resolve_learner_generation_grant,
+    safe_json_parse,
+    verify_learner_access,
+)
+from brain_svc.services.ai_svc_client import (
+    GenerationRefused,
+    GenerationScope,
+    generation_scope,
+    http_exception_for,
+    record_refusal,
+)
 from brain_svc.services.calendar_import import (
     CalendarImportError,
     parse_calendar_import,
@@ -108,7 +121,9 @@ def _require_iso_date(value: str, field: str) -> str:
     try:
         return date.fromisoformat(value[:10]).isoformat()
     except (ValueError, TypeError) as e:
-        raise HTTPException(status_code=400, detail=f"{field} must be an ISO date (YYYY-MM-DD)") from e
+        raise HTTPException(
+            status_code=400, detail=f"{field} must be an ISO date (YYYY-MM-DD)"
+        ) from e
 
 
 def _insert_calendar(
@@ -200,22 +215,30 @@ def _load_latest_calendar(db: Session, learner_id: str) -> dict | None:
     cal = resolve_effective_calendar_row(db, learner_id)
     if not cal:
         return None
-    terms = db.execute(
-        text(
-            """SELECT term_number, title, start_date, end_date
+    terms = (
+        db.execute(
+            text(
+                """SELECT term_number, title, start_date, end_date
                FROM school_calendar_terms WHERE calendar_id = :cid
                ORDER BY term_number ASC"""
-        ),
-        {"cid": cal["id"]},
-    ).mappings().all()
-    breaks = db.execute(
-        text(
-            """SELECT kind, name, start_date, end_date
+            ),
+            {"cid": cal["id"]},
+        )
+        .mappings()
+        .all()
+    )
+    breaks = (
+        db.execute(
+            text(
+                """SELECT kind, name, start_date, end_date
                FROM school_calendar_breaks WHERE calendar_id = :cid
                ORDER BY start_date ASC"""
-        ),
-        {"cid": cal["id"]},
-    ).mappings().all()
+            ),
+            {"cid": cal["id"]},
+        )
+        .mappings()
+        .all()
+    )
     return {
         "id": str(cal["id"]),
         "name": cal["name"],
@@ -271,9 +294,11 @@ async def put_school_calendar(
     so automated pacing + holiday-prep activate without re-entering dates.
     """
     verify_learner_access(db, auth, learner_id)
-    learner = db.execute(
-        text("SELECT tenant_id FROM learners WHERE id = :lid"), {"lid": learner_id}
-    ).mappings().first()
+    learner = (
+        db.execute(text("SELECT tenant_id FROM learners WHERE id = :lid"), {"lid": learner_id})
+        .mappings()
+        .first()
+    )
     if not learner:
         raise HTTPException(status_code=404, detail="Learner not found")
 
@@ -325,7 +350,9 @@ def _scope_calendar_tenant(auth: AuthClaims, body: ScopeCalendarInput) -> str:
         return str(auth.tenant_id)
     if auth.role == "service" and body.tenant_id:
         return str(body.tenant_id)
-    raise HTTPException(status_code=403, detail="tenant context required to publish a scope calendar")
+    raise HTTPException(
+        status_code=403, detail="tenant context required to publish a scope calendar"
+    )
 
 
 @router.get("/calendars/{scope_type}/{scope_id}")
@@ -338,36 +365,50 @@ async def get_scope_calendar(
     """Latest published calendar for a district/school/classroom scope."""
     scope = scope_type.upper()
     if scope not in _SCOPE_CALENDAR_TYPES:
-        raise HTTPException(status_code=400, detail=f"scope_type must be one of {sorted(_SCOPE_CALENDAR_TYPES)}")
+        raise HTTPException(
+            status_code=400, detail=f"scope_type must be one of {sorted(_SCOPE_CALENDAR_TYPES)}"
+        )
     if auth.role not in _SCOPE_CALENDAR_ROLES:
         raise HTTPException(status_code=403, detail="admin or service credentials required")
-    cal = db.execute(
-        text(
-            """SELECT id, name, academic_year, timezone, scope_type, scope_id, created_at
+    cal = (
+        db.execute(
+            text(
+                """SELECT id, name, academic_year, timezone, scope_type, scope_id, created_at
                FROM school_calendars
                WHERE scope_type = :stype AND scope_id = :sid
                ORDER BY created_at DESC LIMIT 1"""
-        ),
-        {"stype": scope, "sid": scope_id},
-    ).mappings().first()
+            ),
+            {"stype": scope, "sid": scope_id},
+        )
+        .mappings()
+        .first()
+    )
     if not cal:
         return {"scope": {"type": scope, "id": scope_id}, "calendar": None}
-    terms = db.execute(
-        text(
-            """SELECT term_number, title, start_date, end_date
+    terms = (
+        db.execute(
+            text(
+                """SELECT term_number, title, start_date, end_date
                FROM school_calendar_terms WHERE calendar_id = :cid
                ORDER BY term_number ASC"""
-        ),
-        {"cid": cal["id"]},
-    ).mappings().all()
-    breaks = db.execute(
-        text(
-            """SELECT kind, name, start_date, end_date
+            ),
+            {"cid": cal["id"]},
+        )
+        .mappings()
+        .all()
+    )
+    breaks = (
+        db.execute(
+            text(
+                """SELECT kind, name, start_date, end_date
                FROM school_calendar_breaks WHERE calendar_id = :cid
                ORDER BY start_date ASC"""
-        ),
-        {"cid": cal["id"]},
-    ).mappings().all()
+            ),
+            {"cid": cal["id"]},
+        )
+        .mappings()
+        .all()
+    )
     return {
         "scope": {"type": scope, "id": scope_id},
         "calendar": {
@@ -438,7 +479,9 @@ def _require_scope_calendar_access(scope_type: str, auth: AuthClaims) -> str:
     """Shared gate for every scope-calendar write path (publish + import)."""
     scope = scope_type.upper()
     if scope not in _SCOPE_CALENDAR_TYPES:
-        raise HTTPException(status_code=400, detail=f"scope_type must be one of {sorted(_SCOPE_CALENDAR_TYPES)}")
+        raise HTTPException(
+            status_code=400, detail=f"scope_type must be one of {sorted(_SCOPE_CALENDAR_TYPES)}"
+        )
     if auth.role not in _SCOPE_CALENDAR_ROLES:
         raise HTTPException(status_code=403, detail="admin or service credentials required")
     allowed_scopes = _SCOPE_CALENDAR_ROLE_MATRIX.get(auth.role, frozenset())
@@ -717,7 +760,9 @@ async def ingest_curriculum_event(
             )
         await emit_brain_audit(
             event_type="PACING_CURRICULUM_EVENT_APPLIED",
-            tenant_id=(str(envelope.payload.get("tenantId")) if envelope.payload.get("tenantId") else None),
+            tenant_id=(
+                str(envelope.payload.get("tenantId")) if envelope.payload.get("tenantId") else None
+            ),
             learner_id=None,
             resource_id=str(envelope.payload.get("assignmentId") or ""),
             actor_user_id="outbox",
@@ -733,7 +778,12 @@ async def ingest_curriculum_event(
 
 
 async def _resolve_scope(
-    db: Session, learner_id: str, request: GeneratePacingRequest, framework, grade_level
+    db: Session,
+    auth: AuthClaims,
+    learner_id: str,
+    request: GeneratePacingRequest,
+    framework,
+    grade_level,
 ) -> dict | list:
     """Resolve the scope-&-sequence to pace, stamping its provenance.
 
@@ -753,13 +803,17 @@ async def _resolve_scope(
             raise HTTPException(status_code=422, detail=str(exc)) from exc
         scope_source = SCOPE_SOURCE_UPLOADED_TERM
     else:
-        brain = db.execute(
-            text(
-                """SELECT mastery_levels, active_accommodations, functioning_level_profile
+        brain = (
+            db.execute(
+                text(
+                    """SELECT mastery_levels, active_accommodations, functioning_level_profile
                    FROM brain_states WHERE learner_id = :lid ORDER BY version DESC LIMIT 1"""
-            ),
-            {"lid": learner_id},
-        ).mappings().first()
+                ),
+                {"lid": learner_id},
+            )
+            .mappings()
+            .first()
+        )
         if not brain:
             raise HTTPException(status_code=404, detail="Brain state not found — clone brain first")
 
@@ -768,22 +822,40 @@ async def _resolve_scope(
         flp = safe_json_parse(brain.get("functioning_level_profile"))
         functioning_level = flp.get("level", "STANDARD")
 
+        grant = resolve_learner_generation_grant(db, auth, learner_id)
+        gen_scope = GenerationScope(
+            purpose="curriculum_scaffold",
+            learner=grant,
+            consent=resolve_consent_evidence(db, learner_id),
+            readiness=resolve_brain_readiness(db, learner_id),
+        )
         try:
-            scope = await generate_scope_sequence(
-                framework=framework,
-                subject=request.subject,
-                grade_level=grade_level,
-                mastery_levels=mastery_levels,
-                functioning_level=functioning_level,
-                accommodations=accommodations if isinstance(accommodations, list) else [],
-                term_count=request.term_count,
-            )
+            gen_scope.validate()
+        except GenerationRefused as exc:
+            raise http_exception_for(
+                record_refusal(exc, gen_scope), request_id=gen_scope.request_id
+            ) from exc
+        try:
+            with generation_scope(gen_scope):
+                scope = await generate_scope_sequence(
+                    framework=framework,
+                    subject=request.subject,
+                    grade_level=grade_level,
+                    mastery_levels=mastery_levels,
+                    functioning_level=functioning_level,
+                    accommodations=accommodations if isinstance(accommodations, list) else [],
+                    term_count=request.term_count,
+                )
         except Exception as e:
-            logger.error(f"Scope & sequence generation failed for {learner_id}: {e}")
-            raise HTTPException(status_code=503, detail="Scope and sequence generation temporarily unavailable") from e
+            logger.error("Scope & sequence generation failed: %s", type(e).__name__)
+            raise HTTPException(
+                status_code=503, detail="Scope and sequence generation temporarily unavailable"
+            ) from e
 
         if isinstance(scope, dict) and ("error" in scope or "parse_error" in scope):
-            raise HTTPException(status_code=502, detail="Failed to generate scope and sequence from AI")
+            raise HTTPException(
+                status_code=502, detail="Failed to generate scope and sequence from AI"
+            )
         scope_source = SCOPE_SOURCE_AI
 
     # Record scope provenance on the persisted scope-&-sequence.
@@ -828,15 +900,19 @@ async def generate_pacing_plan(
     verify_learner_access(db, auth, learner_id)
     plan_start = _require_iso_date(request.plan_start, "plan_start")
 
-    learner = db.execute(
-        text(
-            """SELECT tenant_id, curriculum_framework, curriculum_alignment,
+    learner = (
+        db.execute(
+            text(
+                """SELECT tenant_id, curriculum_framework, curriculum_alignment,
                       grade_level, functioning_level, school_id, district_id,
                       affiliation_status
                FROM learners WHERE id = :lid"""
-        ),
-        {"lid": learner_id},
-    ).mappings().first()
+            ),
+            {"lid": learner_id},
+        )
+        .mappings()
+        .first()
+    )
     if not learner:
         raise HTTPException(status_code=404, detail="Learner not found")
 
@@ -847,14 +923,16 @@ async def generate_pacing_plan(
     )
     grade_level = learner.get("grade_level") or "3"
 
-    scope = await _resolve_scope(db, learner_id, request, framework, grade_level)
+    scope = await _resolve_scope(db, auth, learner_id, request, framework, grade_level)
     tenant_id = learner.get("tenant_id")
     calendar_id, breaks = _resolve_breaks(db, learner_id, request)
 
     scope_dict: dict = scope if isinstance(scope, dict) else {"units": scope}
     weeks = build_pacing_weeks(scope_dict, breaks, plan_start)
     if not weeks:
-        raise HTTPException(status_code=422, detail="Scope and sequence produced no instructional weeks")
+        raise HTTPException(
+            status_code=422, detail="Scope and sequence produced no instructional weeks"
+        )
 
     # Persist atomically: optional calendar, archive prior active plan, new plan + weeks.
     if request.calendar is not None:
@@ -984,8 +1062,12 @@ async def generate_pacing_plan(
 def _serialize_week(row) -> dict:
     return {
         "weekIndex": row["week_index"],
-        "weekStart": row["week_start"].isoformat() if hasattr(row["week_start"], "isoformat") else row["week_start"],
-        "weekEnd": row["week_end"].isoformat() if hasattr(row["week_end"], "isoformat") else row["week_end"],
+        "weekStart": row["week_start"].isoformat()
+        if hasattr(row["week_start"], "isoformat")
+        else row["week_start"],
+        "weekEnd": row["week_end"].isoformat()
+        if hasattr(row["week_end"], "isoformat")
+        else row["week_end"],
         "kind": row["kind"],
         "termNumber": row["term_number"],
         "unitTitle": row["unit_title"],
@@ -998,18 +1080,22 @@ def _serialize_week(row) -> dict:
 
 
 def _active_plan(db: Session, learner_id: str, subject: str):
-    return db.execute(
-        text(
-            """SELECT id, plan_start, framework, grade_level, calendar_id,
+    return (
+        db.execute(
+            text(
+                """SELECT id, plan_start, framework, grade_level, calendar_id,
                       opt_in_summer_bridge, curriculum_assignment_id,
                       curriculum_version_id, curriculum_authority,
                       curriculum_synced_at, rebase_state
                FROM learner_pacing_plans
                WHERE learner_id = :lid AND subject = :subj AND status = 'active'
                ORDER BY created_at DESC LIMIT 1"""
-        ),
-        {"lid": learner_id, "subj": subject},
-    ).mappings().first()
+            ),
+            {"lid": learner_id, "subj": subject},
+        )
+        .mappings()
+        .first()
+    )
 
 
 def _curriculum_sync_block(plan) -> dict:
@@ -1018,8 +1104,12 @@ def _curriculum_sync_block(plan) -> dict:
     in_sync = no published assignment governs (parent/AI scope)."""
     return {
         "state": str(plan.get("rebase_state") or "in_sync"),
-        "assignmentId": str(plan["curriculum_assignment_id"]) if plan.get("curriculum_assignment_id") else None,
-        "versionId": str(plan["curriculum_version_id"]) if plan.get("curriculum_version_id") else None,
+        "assignmentId": str(plan["curriculum_assignment_id"])
+        if plan.get("curriculum_assignment_id")
+        else None,
+        "versionId": str(plan["curriculum_version_id"])
+        if plan.get("curriculum_version_id")
+        else None,
         "authority": plan.get("curriculum_authority"),
         "syncedAt": _iso(plan.get("curriculum_synced_at")),
     }
@@ -1030,13 +1120,17 @@ def _break_kind_on(db: Session, calendar_id, on_date: str) -> str | None:
     when several overlap), or None when the calendar has no break there."""
     if not calendar_id:
         return None
-    rows = db.execute(
-        text(
-            """SELECT kind FROM school_calendar_breaks
+    rows = (
+        db.execute(
+            text(
+                """SELECT kind FROM school_calendar_breaks
                WHERE calendar_id = :cid AND start_date <= :on AND end_date >= :on"""
-        ),
-        {"cid": calendar_id, "on": on_date},
-    ).mappings().all()
+            ),
+            {"cid": calendar_id, "on": on_date},
+        )
+        .mappings()
+        .all()
+    )
     kinds = [r["kind"] for r in rows]
     if "summer" in kinds:
         return "summer"
@@ -1058,23 +1152,31 @@ async def get_current_pacing_week(
     if not plan:
         return {"learnerId": learner_id, "subject": subject, "current": None, "next": None}
 
-    current = db.execute(
-        text(
-            """SELECT * FROM learner_pacing_weeks
+    current = (
+        db.execute(
+            text(
+                """SELECT * FROM learner_pacing_weeks
                WHERE pacing_plan_id = :pid AND week_start <= :on AND week_end >= :on
                ORDER BY week_index ASC LIMIT 1"""
-        ),
-        {"pid": plan["id"], "on": on_date},
-    ).mappings().first()
+            ),
+            {"pid": plan["id"], "on": on_date},
+        )
+        .mappings()
+        .first()
+    )
 
-    nxt = db.execute(
-        text(
-            """SELECT * FROM learner_pacing_weeks
+    nxt = (
+        db.execute(
+            text(
+                """SELECT * FROM learner_pacing_weeks
                WHERE pacing_plan_id = :pid AND week_start > :on
                ORDER BY week_index ASC LIMIT 1"""
-        ),
-        {"pid": plan["id"], "on": on_date},
-    ).mappings().first()
+            ),
+            {"pid": plan["id"], "on": on_date},
+        )
+        .mappings()
+        .first()
+    )
 
     # When the current week is a break, build a holiday-prep payload (review the
     # prior units + preview the next) so the learner stays ready for resumption.
@@ -1085,14 +1187,18 @@ async def get_current_pacing_week(
     holiday_prep = None
     summer_bridge = None
     if current and current["kind"] in ("break", "holiday_prep"):
-        all_weeks = db.execute(
-            text(
-                """SELECT week_index, kind, unit_title, topics, standards, vocabulary
+        all_weeks = (
+            db.execute(
+                text(
+                    """SELECT week_index, kind, unit_title, topics, standards, vocabulary
                    FROM learner_pacing_weeks
                    WHERE pacing_plan_id = :pid ORDER BY week_index ASC"""
-            ),
-            {"pid": plan["id"]},
-        ).mappings().all()
+                ),
+                {"pid": plan["id"]},
+            )
+            .mappings()
+            .all()
+        )
         ordered = [
             {
                 "week_index": w["week_index"],
@@ -1106,23 +1212,26 @@ async def get_current_pacing_week(
         ]
         holiday_prep = build_holiday_prep(ordered, current["week_index"])
 
-        if plan.get("opt_in_summer_bridge") and _break_kind_on(
-            db, plan.get("calendar_id"), on_date
-        ) == "summer":
+        if (
+            plan.get("opt_in_summer_bridge")
+            and _break_kind_on(db, plan.get("calendar_id"), on_date) == "summer"
+        ):
             target_band = next_grade_band(plan.get("grade_level"))
             if target_band:
-                learner_row = db.execute(
-                    text("SELECT zip_code FROM learners WHERE id = :lid"),
-                    {"lid": learner_id},
-                ).mappings().first()
+                learner_row = (
+                    db.execute(
+                        text("SELECT zip_code FROM learners WHERE id = :lid"),
+                        {"lid": learner_id},
+                    )
+                    .mappings()
+                    .first()
+                )
                 units = await fetch_next_grade_units(
                     subject,
                     target_band,
                     zip_code=learner_row.get("zip_code") if learner_row else None,
                 )
-                summer_bridge = build_summer_bridge(
-                    ordered, current["week_index"], units
-                )
+                summer_bridge = build_summer_bridge(ordered, current["week_index"], units)
 
     return {
         "learnerId": learner_id,
@@ -1184,15 +1293,19 @@ async def rebase_pacing_plan(
         )
     on_date = _require_iso_date(request.on, "on") if request.on else date.today().isoformat()
 
-    plan = db.execute(
-        text(
-            """SELECT id, tenant_id, plan_start, source_scope_sequence, rebase_state
+    plan = (
+        db.execute(
+            text(
+                """SELECT id, tenant_id, plan_start, source_scope_sequence, rebase_state
                FROM learner_pacing_plans
                WHERE learner_id = :lid AND subject = :subj AND status = 'active'
                ORDER BY created_at DESC LIMIT 1"""
-        ),
-        {"lid": learner_id, "subj": request.subject},
-    ).mappings().first()
+            ),
+            {"lid": learner_id, "subj": request.subject},
+        )
+        .mappings()
+        .first()
+    )
     if not plan:
         raise HTTPException(status_code=404, detail="No active pacing plan for this subject")
     if str(plan.get("rebase_state") or "in_sync") != "rebase_required":
@@ -1204,13 +1317,17 @@ async def rebase_pacing_plan(
             "state": str(plan.get("rebase_state") or "in_sync"),
         }
 
-    learner = db.execute(
-        text(
-            """SELECT tenant_id, grade_level, school_id, district_id, affiliation_status
+    learner = (
+        db.execute(
+            text(
+                """SELECT tenant_id, grade_level, school_id, district_id, affiliation_status
                FROM learners WHERE id = :lid"""
-        ),
-        {"lid": learner_id},
-    ).mappings().first()
+            ),
+            {"lid": learner_id},
+        )
+        .mappings()
+        .first()
+    )
     if not learner:
         raise HTTPException(status_code=404, detail="Learner not found")
 
@@ -1232,23 +1349,31 @@ async def rebase_pacing_plan(
     )
     calendar_id = stored_calendar["id"] if stored_calendar else None
 
-    preserved = db.execute(
-        text(
-            """SELECT week_index, week_end, kind FROM learner_pacing_weeks
+    preserved = (
+        db.execute(
+            text(
+                """SELECT week_index, week_end, kind FROM learner_pacing_weeks
                WHERE pacing_plan_id = :pid AND week_end < :on
                ORDER BY week_index ASC"""
-        ),
-        {"pid": plan["id"], "on": on_date},
-    ).mappings().all()
+            ),
+            {"pid": plan["id"], "on": on_date},
+        )
+        .mappings()
+        .all()
+    )
     consumed = sum(1 for w in preserved if w["kind"] == "instruction")
     if preserved:
         last_end = preserved[-1]["week_end"]
-        last_end_date = last_end if isinstance(last_end, date) else date.fromisoformat(str(last_end)[:10])
+        last_end_date = (
+            last_end if isinstance(last_end, date) else date.fromisoformat(str(last_end)[:10])
+        )
         next_start = (last_end_date + timedelta(days=1)).isoformat()
         next_index = max(int(w["week_index"]) for w in preserved) + 1
     else:
         plan_start = plan["plan_start"]
-        next_start = plan_start.isoformat() if hasattr(plan_start, "isoformat") else str(plan_start)[:10]
+        next_start = (
+            plan_start.isoformat() if hasattr(plan_start, "isoformat") else str(plan_start)[:10]
+        )
         next_index = 0
 
     scope = safe_json_parse(plan.get("source_scope_sequence"))
@@ -1402,20 +1527,31 @@ async def get_summer_bridge_opt_in(
     """Current summer-bridge opt-in state: true when any active plan (or
     the learner-level default on curriculum_alignment) has opted in."""
     verify_learner_access(db, auth, learner_id)
-    plan_row = db.execute(
-        text(
-            """SELECT bool_or(opt_in_summer_bridge) AS opted
+    plan_row = (
+        db.execute(
+            text(
+                """SELECT bool_or(opt_in_summer_bridge) AS opted
                FROM learner_pacing_plans
                WHERE learner_id = :lid AND status = 'active'"""
-        ),
-        {"lid": learner_id},
-    ).mappings().first()
-    learner = db.execute(
-        text("SELECT curriculum_alignment FROM learners WHERE id = :lid"),
-        {"lid": learner_id},
-    ).mappings().first()
+            ),
+            {"lid": learner_id},
+        )
+        .mappings()
+        .first()
+    )
+    learner = (
+        db.execute(
+            text("SELECT curriculum_alignment FROM learners WHERE id = :lid"),
+            {"lid": learner_id},
+        )
+        .mappings()
+        .first()
+    )
     alignment = safe_json_parse(learner.get("curriculum_alignment") if learner else None)
-    opted = bool(plan_row.get("opted") if plan_row else False) or alignment.get("summer_bridge_opt_in") is True
+    opted = (
+        bool(plan_row.get("opted") if plan_row else False)
+        or alignment.get("summer_bridge_opt_in") is True
+    )
     return {"learnerId": learner_id, "optIn": opted}
 
 
@@ -1468,7 +1604,11 @@ async def set_summer_bridge_opt_in(
         actor_role=getattr(auth, "role", None),
         details={"optIn": body.optIn, "plansUpdated": getattr(result, "rowcount", None)},
     )
-    return {"learnerId": learner_id, "optIn": body.optIn, "plansUpdated": getattr(result, "rowcount", None)}
+    return {
+        "learnerId": learner_id,
+        "optIn": body.optIn,
+        "plansUpdated": getattr(result, "rowcount", None),
+    }
 
 
 @router.get("/{learner_id}/pacing/plan")
@@ -1483,13 +1623,17 @@ async def get_pacing_plan(
     if not plan:
         raise HTTPException(status_code=404, detail="No active pacing plan for this subject")
 
-    weeks = db.execute(
-        text(
-            """SELECT * FROM learner_pacing_weeks
+    weeks = (
+        db.execute(
+            text(
+                """SELECT * FROM learner_pacing_weeks
                WHERE pacing_plan_id = :pid ORDER BY week_index ASC"""
-        ),
-        {"pid": plan["id"]},
-    ).mappings().all()
+            ),
+            {"pid": plan["id"]},
+        )
+        .mappings()
+        .all()
+    )
 
     return {
         "learnerId": learner_id,
@@ -1537,16 +1681,20 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
     candidates = effective_calendar_candidates(db, learner_id)
     candidate_ids = {str(c["id"]) for c in candidates}
     if req.break_id:
-        row = db.execute(
-            text(
-                """SELECT b.id, b.calendar_id, b.kind, b.name, b.start_date, b.end_date,
+        row = (
+            db.execute(
+                text(
+                    """SELECT b.id, b.calendar_id, b.kind, b.name, b.start_date, b.end_date,
                           c.timezone
                    FROM school_calendar_breaks b
                    JOIN school_calendars c ON c.id = b.calendar_id
                    WHERE b.id = :bid"""
-            ),
-            {"bid": req.break_id},
-        ).mappings().first()
+                ),
+                {"bid": req.break_id},
+            )
+            .mappings()
+            .first()
+        )
         if not row or str(row["calendar_id"]) not in candidate_ids:
             raise HTTPException(status_code=404, detail="Break not found on the learner's calendar")
         return row
@@ -1558,15 +1706,19 @@ def _holiday_break_row(db: Session, learner_id: str, req: HolidayPlanRecommendRe
         cal = select_effective_calendar(candidates)
     if not cal:
         raise HTTPException(status_code=404, detail="No school calendar for this learner")
-    row = db.execute(
-        text(
-            """SELECT id, calendar_id, kind, name, start_date, end_date
+    row = (
+        db.execute(
+            text(
+                """SELECT id, calendar_id, kind, name, start_date, end_date
                FROM school_calendar_breaks
                WHERE calendar_id = :cid AND end_date >= :today
                ORDER BY start_date ASC LIMIT 1"""
-        ),
-        {"cid": cal["id"], "today": date.today().isoformat()},
-    ).mappings().first()
+            ),
+            {"cid": cal["id"], "today": date.today().isoformat()},
+        )
+        .mappings()
+        .first()
+    )
     if not row:
         raise HTTPException(status_code=404, detail="No upcoming break on the learner's calendar")
     return {**dict(row), "timezone": cal["timezone"]}
@@ -1602,13 +1754,17 @@ def _holiday_curriculum_inputs(
     mastered_codes: set[str] = set()
     mastered_skills: set[str] = set()
     try:
-        ev_rows = db.execute(
-            text(
-                """SELECT skill_id, standard_code, outcome
+        ev_rows = (
+            db.execute(
+                text(
+                    """SELECT skill_id, standard_code, outcome
                    FROM adaptive_mastery_evidence WHERE learner_id = :lid"""
-            ),
-            {"lid": learner_id},
-        ).mappings().all()
+                ),
+                {"lid": learner_id},
+            )
+            .mappings()
+            .all()
+        )
         for ev in ev_rows:
             if str(ev.get("outcome") or "") in ("mastered_independent", "mastered_with_support"):
                 if ev.get("standard_code"):
@@ -1704,9 +1860,10 @@ def _holiday_lms_items(
     external tables may be absent/empty on a tenant — degrade to none with a
     provenance note, never a guessed assignment."""
     try:
-        rows = db.execute(
-            text(
-                """SELECT ci.id AS item_id, ci.title, ea.due_at, al.subject
+        rows = (
+            db.execute(
+                text(
+                    """SELECT ci.id AS item_id, ci.title, ea.due_at, al.subject
                    FROM external_learner_assignments ea
                    JOIN external_classwork_items ci ON ci.id = ea.classwork_item_id
                    JOIN external_content_alignments al ON al.classwork_item_id = ci.id
@@ -1717,9 +1874,12 @@ def _holiday_lms_items(
                      AND ea.due_at >= CAST(:bs AS date)
                      AND ea.due_at < CAST(:be AS date) + INTERVAL '1 day'
                    ORDER BY ea.due_at ASC"""
-            ),
-            {"lid": learner_id, "bs": break_start, "be": break_end},
-        ).mappings().all()
+                ),
+                {"lid": learner_id, "bs": break_start, "be": break_end},
+            )
+            .mappings()
+            .all()
+        )
     except Exception:
         notes.append("lms_classwork_unavailable")
         return []
@@ -1727,7 +1887,9 @@ def _holiday_lms_items(
         {
             "sourceItemId": str(r["item_id"]),
             "title": r.get("title"),
-            "dueAt": r["due_at"].isoformat() if hasattr(r["due_at"], "isoformat") else str(r["due_at"]),
+            "dueAt": r["due_at"].isoformat()
+            if hasattr(r["due_at"], "isoformat")
+            else str(r["due_at"]),
             "subject": r.get("subject"),
         }
         for r in rows
@@ -1750,14 +1912,18 @@ async def recommend_holiday_plan(
     lifecycle and only saves what the parent approves.
     """
     verify_learner_access(db, auth, learner_id)
-    learner = db.execute(
-        text(
-            """SELECT tenant_id, grade_level, school_id, district_id,
+    learner = (
+        db.execute(
+            text(
+                """SELECT tenant_id, grade_level, school_id, district_id,
                       affiliation_status, curriculum_alignment
                FROM learners WHERE id = :lid"""
-        ),
-        {"lid": learner_id},
-    ).mappings().first()
+            ),
+            {"lid": learner_id},
+        )
+        .mappings()
+        .first()
+    )
     if not learner:
         raise HTTPException(status_code=404, detail="Learner not found")
 
@@ -1772,20 +1938,28 @@ async def recommend_holiday_plan(
     alignment = safe_json_parse(learner.get("curriculum_alignment"))
     bridge_opt_in = alignment.get("summer_bridge_opt_in") is True
     if not bridge_opt_in:
-        plan_row = db.execute(
-            text(
-                """SELECT bool_or(opt_in_summer_bridge) AS opted
+        plan_row = (
+            db.execute(
+                text(
+                    """SELECT bool_or(opt_in_summer_bridge) AS opted
                    FROM learner_pacing_plans
                    WHERE learner_id = :lid AND status = 'active'"""
-            ),
-            {"lid": learner_id},
-        ).mappings().first()
+                ),
+                {"lid": learner_id},
+            )
+            .mappings()
+            .first()
+        )
         bridge_opt_in = bool(plan_row.get("opted")) if plan_row else False
 
     prefs = request.preferences
     result = build_holiday_plan_days(
         {
-            "break_dates": {"start": break_start, "end": break_end, "timezone": break_row.get("timezone")},
+            "break_dates": {
+                "start": break_start,
+                "end": break_end,
+                "timezone": break_row.get("timezone"),
+            },
             "available_days": prefs.available_days,
             "preferred_time_windows": prefs.preferred_time_windows,
             "max_minutes_per_day": prefs.max_minutes_per_day,

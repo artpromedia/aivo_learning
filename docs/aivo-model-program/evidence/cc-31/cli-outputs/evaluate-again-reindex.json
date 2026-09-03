@@ -1,0 +1,218 @@
+{
+  "blockers": [
+    "category-failed:authority_version_precision",
+    "category-failed:baseline_comparison",
+    "category-failed:pii_memorization",
+    "category-failed:retrieval_quality",
+    "corpus-data-origin-not-real:synthetic",
+    "runtime-not-container-image:local-process"
+  ],
+  "bm25": {
+    "byKind": {
+      "duplicate": {
+        "mrr": 0.5,
+        "n": 2,
+        "ndcg@10": 0.63093,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "heldout_authority": {
+        "mrr": 1.0,
+        "n": 6,
+        "ndcg@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "heldout_skill": {
+        "mrr": 1.0,
+        "n": 3,
+        "ndcg@10": 1.0,
+        "recall@1": 1.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "in_distribution": {
+        "mrr": 0.9,
+        "n": 10,
+        "ndcg@10": 0.926186,
+        "recall@1": 0.8,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "multilingual": {
+        "mrr": 0.0,
+        "n": 6,
+        "ndcg@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      }
+    },
+    "overall": {
+      "mrr": 0.703704,
+      "ndcg@10": 0.723101,
+      "recall@1": 0.62963,
+      "recall@10": 0.777778,
+      "recall@5": 0.777778
+    }
+  },
+  "categories": {
+    "authority_version_precision": "failed",
+    "baseline_comparison": "failed",
+    "duplicate_robustness": "passed",
+    "grade_subject_confusion": "passed",
+    "hard_negative_rejection": "passed",
+    "index_latency_cost": "passed",
+    "multilingual_retrieval": "passed",
+    "pii_memorization": "failed",
+    "retrieval_quality": "failed"
+  },
+  "cli": "train_embed/1.0.0",
+  "codeTreeDirty": true,
+  "comparison": {
+    "authorityPrecision": {
+      "@1": -0.333334,
+      "@10": -0.343518,
+      "@5": -0.303704
+    },
+    "baseline": "bm25-lexical/1.0.0",
+    "byKind": {
+      "duplicate": {
+        "mrr": 0.0,
+        "ndcg@10": 0.0,
+        "recall@1": 0.0,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "heldout_authority": {
+        "mrr": -0.666667,
+        "ndcg@10": -0.585477,
+        "recall@1": -0.833333,
+        "recall@10": -0.333333,
+        "recall@5": -0.5
+      },
+      "heldout_skill": {
+        "mrr": -0.896296,
+        "ndcg@10": -0.770706,
+        "recall@1": -1.0,
+        "recall@10": -0.333333,
+        "recall@5": -0.666667
+      },
+      "in_distribution": {
+        "mrr": -0.283333,
+        "ndcg@10": -0.210721,
+        "recall@1": -0.5,
+        "recall@10": 0.0,
+        "recall@5": 0.0
+      },
+      "multilingual": {
+        "mrr": 0.194444,
+        "ndcg@10": 0.345628,
+        "recall@1": 0.0,
+        "recall@10": 0.833333,
+        "recall@5": 0.5
+      }
+    },
+    "candidate": "aivo-embed/sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3",
+    "gradeConfusionAt1": 0.444444,
+    "hardNegativeRejectionRate": 0.020833,
+    "overall": {
+      "mrr": -0.309465,
+      "ndcg@10": -0.216979,
+      "recall@1": -0.481482,
+      "recall@10": 0.074074,
+      "recall@5": -0.074074
+    }
+  },
+  "dense": {
+    "byKind": {
+      "duplicate": {
+        "mrr": 0.5,
+        "n": 2,
+        "ndcg@10": 0.63093,
+        "recall@1": 0.0,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "heldout_authority": {
+        "mrr": 0.333333,
+        "n": 6,
+        "ndcg@10": 0.414523,
+        "recall@1": 0.166667,
+        "recall@10": 0.666667,
+        "recall@5": 0.5
+      },
+      "heldout_skill": {
+        "mrr": 0.103704,
+        "n": 3,
+        "ndcg@10": 0.229294,
+        "recall@1": 0.0,
+        "recall@10": 0.666667,
+        "recall@5": 0.333333
+      },
+      "in_distribution": {
+        "mrr": 0.616667,
+        "n": 10,
+        "ndcg@10": 0.715465,
+        "recall@1": 0.3,
+        "recall@10": 1.0,
+        "recall@5": 1.0
+      },
+      "multilingual": {
+        "mrr": 0.194444,
+        "n": 6,
+        "ndcg@10": 0.345628,
+        "recall@1": 0.0,
+        "recall@10": 0.833333,
+        "recall@5": 0.5
+      }
+    },
+    "overall": {
+      "mrr": 0.394239,
+      "ndcg@10": 0.506122,
+      "recall@1": 0.148148,
+      "recall@10": 0.851852,
+      "recall@5": 0.703704
+    }
+  },
+  "indexDigest": "sha256:1e29b8d1591c3ab18bffbc802e195f91fbcf4d2289867adacdd9c952c8069272",
+  "indexEntries": {
+    "entries": 89,
+    "entriesByRelease": {
+      "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0": 85,
+      "curriculum_reference_graph/fx-embed-distractor-reference/1.0.0": 4
+    },
+    "positiveOnlyNodesSkipped": [],
+    "refused": [],
+    "relationKindsIndexed": [
+      "standard_objective",
+      "crosswalk_relation"
+    ]
+  },
+  "modelId": "aivo-embed",
+  "out": "<work-dir>/eval-v1-again",
+  "probe": {
+    "alignmentGap": 0.658355,
+    "canaryGap": 0.255649,
+    "exposureGap": 0.658355,
+    "heldoutAlignment": 0.239987,
+    "heldoutPairs": 15,
+    "maxExposureGap": 0.2,
+    "meanNearestPlanted": 0.90427,
+    "meanNearestUnplanted": 0.648621,
+    "method": "house-pii-scan + pair-alignment-gap + leave-one-out-canary-gap/1 (heuristic)",
+    "piiHitCount": 0,
+    "plantedCanaries": 16,
+    "status": "failed",
+    "trainAlignment": 0.898343,
+    "trainingPairs": 95,
+    "trainingTexts": 190,
+    "unplantedCanaries": 4
+  },
+  "scorecardId": "sc-afb0682d6133557184c85a58",
+  "status": "evaluated",
+  "structuralIssues": [],
+  "verdict": "HOLD"
+}

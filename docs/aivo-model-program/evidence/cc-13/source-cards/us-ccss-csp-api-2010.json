@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ccss-csp-api-2010",
+  "version": "2010-06-02",
+  "level": "collection",
+  "title": "Common Standards Project API mirror of the CCSS (api.commonstandardsproject.com standard_sets, jurisdiction 'Common Core State Standards') — wrapper claims CC BY 3.0 US with rightsHolder 'D2L Corporation'; the underlying statements are NGA/CCSSO's",
+  "authority": {
+    "name": "Common Standards Project (D2L Corporation) — API wrapper, not the standards authority",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Statement text: NGA Center / CCSSO (© 2010); API packaging/metadata: D2L Corporation per the vendored standard_sets license block",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://commonstandardsproject.com/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:58Z",
+    "httpStatus": 200,
+    "finalUrl": "https://commonstandardsproject.com/",
+    "contentSha256": "3b2fb34d8c3b90875e23c37c854fa79e0b510c01fef3603c1646e732544eafaa",
+    "contentLength": 4529,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3b2fb34d8c3b90875e23c37c854fa79e0b510c01fef3603c1646e732544eafaa",
+      "sha256": "3b2fb34d8c3b90875e23c37c854fa79e0b510c01fef3603c1646e732544eafaa"
+    },
+    "etag": "\"679008b5-11b1\"",
+    "lastModified": "Tue, 21 Jan 2025 20:51:01 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-3.0-US",
+    "name": "Creative Commons Attribution 3.0 United States — claimed by the API wrapper only (packages/content-pack/data/sources/ccss/*.json data.license: title 'CC BY 3.0 US', rightsHolder 'D2L Corporation'); cannot widen the CCSS Public License on the statements",
+    "url": "https://creativecommons.org/licenses/by/3.0/us/legalcode",
+    "snapshot": {
+      "sha256": "69274f67745f7425294e4c3ff8e7698258df8525c4099d3856b2d85e4b90c394",
+      "retrievedAtUtc": "2026-09-01T22:28:41Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/69274f67745f7425294e4c3ff8e7698258df8525c4099d3856b2d85e4b90c394",
+        "sha256": "69274f67745f7425294e4c3ff8e7698258df8525c4099d3856b2d85e4b90c394"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "api.commonstandardsproject.com/robots.txt answered HTTP 404 (13 bytes); the API's terms of service were not located on the JavaScript-rendered landing page",
+      "url": "https://api.commonstandardsproject.com/robots.txt",
+      "snapshotSha256": "7d04f7431bbfa41a04bcc7e6b98b9de0d919756c4c671c5785c99fff45f16402"
+    },
+    "termsEffectiveFrom": "2010-06-02"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Every standard statement is © 2010 NGA Center/CCSSO under the CCSS Public License (card us-ccss-2010); a CC BY 3.0 US claim by the API operator cannot relicense it — item licence prevails",
+      "scope": "all standard statements",
+      "licenceIdentifier": "custom-terms",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_unclear",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

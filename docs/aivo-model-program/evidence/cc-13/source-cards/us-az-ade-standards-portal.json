@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-az-ade-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Arizona Department of Education — official K-12 academic standards portal (UNRETRIEVED: HTTP 403); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Arizona Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Arizona Department of Education / State of Arizona (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-AZ"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.azed.gov/standards-practices",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:41Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.azed.gov/standards-practices",
+    "contentSha256": "9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21",
+    "contentLength": 5588,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21",
+      "sha256": "9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Standards page UNRETRIEVED (HTTP 403); no terms located",
+    "url": "https://www.azed.gov/standards-practices",
+    "snapshot": {
+      "sha256": "9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21",
+      "retrievedAtUtc": "2026-09-01T22:27:41Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21",
+        "sha256": "9a717674ea11881fe7e4aed8962033c34a0fa537115bf5fe5d14c3cd2a5bcf21"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt request returned HTTP 403 (5539 bytes); crawl permissions unverified",
+      "url": "https://www.azed.gov/robots.txt",
+      "snapshotSha256": "9760e8f6395023d92f605c26e4fe98bf28e9adbc7e9ddd0cd6a6db8f38fa0ce5"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

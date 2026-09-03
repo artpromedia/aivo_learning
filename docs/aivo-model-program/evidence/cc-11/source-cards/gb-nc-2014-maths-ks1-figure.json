@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-dfe-nc-2014-maths-ks1-fig2",
+  "version": "2014-09-01",
+  "level": "embedded_asset",
+  "title": "Figure 2 photograph (third-party, all rights reserved)",
+  "authority": {
+    "name": "Fixture Authority (synthetic)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "GB",
+    "ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "assetUrl": "https://fixture.example.invalid/asset",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/gb-nc-2014-maths-ks1-fig2",
+    "etag": "\"fx-gb-nc-20\"",
+    "contentSha256": "68e055886b4d0fd6c3cad9ba4436664472bc2f5c26524918155d68f5228e0f00",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/gb-nc-2014-maths-ks1-fig2",
+      "sha256": "fd319018205c8f64422fe12c88dddfab49ecc6384a16ae4fd38aa5c2cc101913"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "All rights reserved (photographer)",
+    "url": "https://fixture.example.invalid/photo-terms",
+    "snapshot": {
+      "sha256": "49b2d6984f4e35008d99286702a28d280493e03f46e0f0a3ffc5a45b046464df",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/photo-terms",
+        "sha256": "f7c0312482831f07a2019db230a3f52eb259a3a74e4c08d9634a21fa11f7915d"
+      }
+    },
+    "termsEffectiveFrom": "2014-09-01",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "gb-dfe-nc-2014-maths-ks1",
+  "parentVersion": "2014-09-01"
+}

@@ -1,0 +1,12 @@
+{
+  "blockers": [
+    "category-failed:authority_version_precision",
+    "category-failed:baseline_comparison",
+    "category-failed:pii_memorization",
+    "category-failed:retrieval_quality",
+    "corpus-data-origin-not-real:synthetic",
+    "runtime-not-container-image:local-process"
+  ],
+  "structuralIssues": [],
+  "verdict": "HOLD"
+}

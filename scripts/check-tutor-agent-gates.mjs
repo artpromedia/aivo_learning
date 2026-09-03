@@ -87,12 +87,9 @@ const EXPECTED_MANIFESTS = [
 // Direct model-provider usage in client apps that predates the gate. These
 // files are the legacy per-learner LoRA lifecycle inside apps/web's own
 // server layer; new client code must go through tutor-svc / ai-svc instead.
-const LEGACY_PROVIDER_ALLOWLIST = [
-  "apps/web/src/server/__tests__/lora-lifecycle.test.ts",
-  "apps/web/src/server/__tests__/personalization.test.ts",
-  "apps/web/src/server/brain/llm.ts",
-  "apps/web/src/server/services/brain/personalization.ts",
-];
+// CC-06 deleted every direct provider usage from apps/web's server layer (the web Brain
+// path routes through ai-svc), so this baseline is now EMPTY and must stay empty.
+const LEGACY_PROVIDER_ALLOWLIST = [];
 
 // Per-student LoRA mentions that predate the gate (same legacy lifecycle
 // plus its API/type/compliance surfaces). Learner-specific weights are
@@ -103,10 +100,7 @@ const LEGACY_PER_STUDENT_LORA_ALLOWLIST = [
   "apps/web/src/app/api/brain/personalization/[learnerId]/route.ts",
   "apps/web/src/lib/api/index.ts",
   "apps/web/src/lib/contracts/types.ts",
-  "apps/web/src/server/__tests__/lora-lifecycle.test.ts",
-  "apps/web/src/server/__tests__/personalization.test.ts",
   "apps/web/src/server/brain/llm.ts",
-  "apps/web/src/server/brain/llmTrace.ts",
   "apps/web/src/server/brain/orchestrator.ts",
   "apps/web/src/server/db/schema/personalization.ts",
   "apps/web/src/server/services/brain/personalization.ts",
@@ -119,6 +113,7 @@ const LEGACY_PER_STUDENT_LORA_ALLOWLIST = [
 const TORCH_TRAINING_ALLOWLIST_PREFIXES = ["services/mastery-svc/"];
 
 const PROVIDER_RE = /@anthropic-ai\/sdk|api\.openai\.com|LORA_SERVING_URL/;
+const isTestFile = (rel) => /(^|\/)__tests__\/|\.(test|spec)\.[cm]?[jt]sx?$/.test(rel);
 const PER_STUDENT_LORA_RE = /per.?student.*lora|lora.*per.?student/i;
 const TORCH_IMPORT_RE = /^\s*(?:import\s+torch\b|from\s+torch[.\s])/m;
 const TRAINING_CALL_RE = /\b(?:fit|train|update_weights)\s*\(/;
@@ -462,6 +457,10 @@ const MANIFEST_DIR_COMPANIONS = new Set([
   "data",
   "REVIEW_LEDGER.jsonl",
   "RIGHTS_AND_REVIEW.md",
+  // CC-27: the AIVO-owned pedagogy/SFT seed bank (content-addressed, owner-attested;
+  // read by ml/src/aivo_ml/corpus/sft_corpus/seeds.py). Not a manifest — its own
+  // validator and release gate live in the aivo_ml SFT corpus package.
+  "sft-seeds",
 ]);
 
 function checkDatasetManifests(root, push) {
@@ -523,6 +522,11 @@ function checkClientBypass(root, push) {
       continue;
     }
     for (const rel of walkTextFiles(root, scanRoot)) {
+      // Test files are out of scope: source-invariant tests (e.g. the CC-06
+      // no-hosted-sdk invariant) must spell the banned tokens to assert their
+      // absence, and tests never ship in a client bundle. Shipped code under
+      // apps/* is scanned in full.
+      if (isTestFile(rel)) continue;
       let text;
       try {
         text = fs.readFileSync(path.join(root, rel), "utf8");
@@ -883,11 +887,29 @@ function selfTest() {
     "client-bypass",
   );
   expectCase(
-    "provider usage in a pinned legacy file stays tracked debt (no block)",
+    "per-student LoRA mention in a pinned legacy file stays tracked debt (no block)",
     (root) =>
       writeFixtureFile(
         root, "apps/web/src/server/brain/llm.ts",
-        'import Anthropic from "@anthropic-ai/sdk"; // legacy per-student LoRA path\n',
+        "// legacy per-student LoRA lifecycle surface (tracked debt, shrinking)\n",
+      ),
+    null,
+  );
+  expectCase(
+    "provider usage in a formerly-legacy file is caught (provider baseline is closed and empty)",
+    (root) =>
+      writeFixtureFile(
+        root, "apps/web/src/server/brain/llm.ts",
+        'import Anthropic from "@anthropic-ai/sdk";\n',
+      ),
+    "client-bypass",
+  );
+  expectCase(
+    "a source-invariant TEST that spells the banned tokens is out of scope (no block)",
+    (root) =>
+      writeFixtureFile(
+        root, "apps/web/src/server/brain/__tests__/no-hosted-sdk-source-invariant.test.ts",
+        'const FORBIDDEN = [/@anthropic-ai\\/sdk/, /LORA_SERVING_URL/]; // per-student LoRA must stay absent\n',
       ),
     null,
   );

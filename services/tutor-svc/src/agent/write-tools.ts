@@ -1,11 +1,16 @@
 /**
  * Wave E (S11) — the agent's WRITE tools. Bounded effects only:
  *
- *   file_evidence          → append to the tutor_session_evidence ledger;
- *                            an optional SUPPLEMENTAL mastery nudge is
- *                            hard-clamped to ±0.05 before it can touch the
- *                            gradebook. The ledger row always lands first
- *                            so every mastery movement has its receipt.
+ *   file_evidence          → append to the tutor_session_evidence ledger.
+ *                            An optional mastery signal from the model is
+ *                            recorded on that row as a PROPOSAL
+ *                            (`proposedMasteryDelta`, status `proposed`,
+ *                            hard-clamped to ±0.05) and NOTHING ELSE: it
+ *                            never touches the gradebook or any other
+ *                            official mastery state. Official movement
+ *                            comes only from deterministic grading
+ *                            (learning-svc / mastery-svc server-verified
+ *                            evidence) or a human decision.
  *   propose_recommendation → file ONE candidate with recommendation-svc
  *                            for parent/teacher approval (type policy,
  *                            PENDING dedupe, and the 14-day cooldown are
@@ -13,13 +18,28 @@
  *                            also pre-checks the type so a disallowed ask
  *                            never leaves the process).
  *
- * Neither tool mutates live session state, lesson content, or the learner
- * profile directly. Per-session call caps live in the orchestrator.
+ * Neither tool mutates live session state, lesson content, the learner
+ * profile, or official mastery. Per-session call caps live in the
+ * orchestrator.
+ *
+ * CC-07 follow-up (NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK): the former
+ * `applySupplementalMastery` dep — which let the model's delta land in
+ * gradebook_entries.mastery_score — is deleted from this tool's write path
+ * and from `WriteToolDeps`, so the type system itself guarantees the tool
+ * cannot reach the gradebook.
  */
 import type { LessonObservation } from "./orchestrator.js";
 
-/** Hard bound for a single supplemental mastery signal. */
+/** Hard bound for a single model-proposed mastery signal (a PROPOSAL bound;
+ *  no writer applies it). Kept under its historical name so the property
+ *  test and the tool schema stay in one place. */
 export const MAX_SUPPLEMENTAL_MASTERY_DELTA = 0.05;
+export const MAX_PROPOSED_MASTERY_DELTA = MAX_SUPPLEMENTAL_MASTERY_DELTA;
+
+/** The only status a model-filed mastery signal can carry: it is a proposal
+ *  awaiting deterministic grading or human review — never "applied". */
+export const EVIDENCE_PROPOSAL_STATUS = "proposed" as const;
+export type EvidenceProposalStatus = typeof EVIDENCE_PROPOSAL_STATUS;
 
 /** Per-session write caps (enforced by the orchestrator via agent_state). */
 export const MAX_EVIDENCE_WRITES_PER_SESSION = 5;
@@ -54,7 +74,11 @@ export interface EvidenceRowInput {
   skillId: string | null;
   kind: EvidenceKind;
   note: string;
-  masteryDelta: number;
+  /** The model's PROPOSED mastery delta (clamped to ±0.05). Evidence only:
+   *  recorded for the care team / deterministic grading; never applied. */
+  proposedMasteryDelta: number;
+  /** Always `proposed` — there is no path from this tool to "applied". */
+  status: EvidenceProposalStatus;
 }
 
 export interface ProposeRecommendationInput {
@@ -71,15 +95,9 @@ export interface ProposeRecommendationInput {
 }
 
 export interface WriteToolDeps {
+  /** Append the evidence ledger row (the proposal rides on it). This is the
+   *  ONLY persistence the file_evidence tool can reach. */
   insertEvidence(row: EvidenceRowInput): Promise<void>;
-  /** Nudge the gradebook mastery score for (learner, skill); the
-   *  implementation clamps the resulting score to [0, 1]. */
-  applySupplementalMastery(input: {
-    tenantId: string;
-    learnerId: string;
-    skillId: string;
-    delta: number;
-  }): Promise<void>;
   /** POST recommendation-svc /api/recommendations/propose. Should THROW
    *  on transport trouble; policy refusals (403/409/429) should resolve
    *  with { rejected } so the model learns the rule. */
@@ -102,7 +120,7 @@ export const WRITE_TOOL_SCHEMAS: Record<
 > = {
   file_evidence: {
     description:
-      "Record a noteworthy observation in the learner's evidence ledger (visible to the care team). Optionally attach a SMALL supplemental mastery signal (clamped to ±0.05).",
+      "Record a noteworthy observation in the learner's evidence ledger (visible to the care team). Optionally attach a SMALL mastery-signal PROPOSAL (clamped to ±0.05); it is recorded as evidence for deterministic grading / human review and never changes the learner's mastery by itself.",
     parameters: {
       type: "object",
       properties: {
@@ -111,7 +129,8 @@ export const WRITE_TOOL_SCHEMAS: Record<
         skill_id: { type: "string", description: "Defaults to the current item's skill." },
         mastery_delta: {
           type: "number",
-          description: "Supplemental nudge in [-0.05, 0.05]; omit for none.",
+          description:
+            "Proposed mastery signal in [-0.05, 0.05]; omit for none. A proposal, never an applied change.",
         },
       },
       required: ["kind", "note"],
@@ -165,6 +184,8 @@ export async function executeWriteTool(
           null;
         const requested = args.mastery_delta;
         const delta = clampMasteryDelta(requested);
+        // The proposal rides on the ledger row and STOPS there. No branch
+        // below reaches the gradebook (WriteToolDeps has no such dep).
         await deps.insertEvidence({
           tenantId: ctx.tenantId,
           sessionId: ctx.sessionId,
@@ -172,16 +193,9 @@ export async function executeWriteTool(
           skillId,
           kind: kind as EvidenceKind,
           note: note.slice(0, 400),
-          masteryDelta: delta,
+          proposedMasteryDelta: delta,
+          status: EVIDENCE_PROPOSAL_STATUS,
         });
-        if (delta !== 0 && skillId) {
-          await deps.applySupplementalMastery({
-            tenantId: ctx.tenantId,
-            learnerId: ctx.learnerId,
-            skillId,
-            delta,
-          });
-        }
         const clampedNote =
           requested !== undefined && Number(requested) !== delta
             ? ` (requested ${String(requested)} was clamped to ${delta})`
@@ -190,8 +204,13 @@ export async function executeWriteTool(
           filed: true,
           kind,
           skill_id: skillId,
-          applied_mastery_delta: delta,
-          note: `evidence recorded${clampedNote}`,
+          proposed_mastery_delta: delta,
+          status: EVIDENCE_PROPOSAL_STATUS,
+          // Explicit for the model AND for readers of the trace: nothing was
+          // applied; official mastery moves only through deterministic
+          // grading or a human decision.
+          applied_mastery_delta: 0,
+          note: `evidence recorded${clampedNote}; mastery signal filed as a proposal (not applied)`,
         };
       }
       case "propose_recommendation": {

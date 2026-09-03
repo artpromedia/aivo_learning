@@ -1,0 +1,9 @@
+{
+  "artifacts": 5,
+  "issues": [
+    "bill-of-data.json:artifact-digest-mismatch-in-release-dir"
+  ],
+  "outcome": "failed",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "shards": 2
+}

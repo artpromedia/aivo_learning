@@ -1,0 +1,94 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-nir-deni-curriculum-pages",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "Department of Education (NI) — curriculum and assessment topic pages (statutory curriculum overview: Foundation Stage P1–P2, KS1 P3–P4, KS2 P5–P7, KS3 Years 8–10, KS4 Years 11–12; Strategic Review 2025; NI Curriculum 2028 consultation) — site snapshot 2026-09-01",
+  "authority": {
+    "name": "Department of Education (Northern Ireland)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Crown copyright — Department of Education (Northern Ireland)",
+  "jurisdictionPath": [
+    "GB",
+    "GB-NIR"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.education-ni.gov.uk/topics/curriculum-and-assessment",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:15Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education-ni.gov.uk/topics/curriculum-and-assessment",
+    "contentSha256": "c637a4e1ed967e3cdb4694819e8c198ae936c5dc8576f5727ae60b55b28a4fe2",
+    "contentLength": 37583,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/deni-topics-curriculum",
+      "sha256": "c637a4e1ed967e3cdb4694819e8c198ae936c5dc8576f5727ae60b55b28a4fe2"
+    },
+    "etag": "\"1788301696\"",
+    "lastModified": "Tue, 01 Sep 2026 22:28:16 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5",
+      "retrievedAtUtc": "2026-09-01T22:24:48Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3",
+        "sha256": "f5b2b9f2af63647cde889fa6c3508f5705925295b74912c68caa28dd37e64aa5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education-ni.gov.uk/robots.txt",
+      "snapshotSha256": "884f9c533e8734c346ca075eb668fb995ceaa6515e14a7c6a1f8b9a8987307e8",
+      "note": "DE NI Crown copyright page (sha256 e54d7f0f68b0c3b8dcd5e1132a874d77795be0f86be54a173da95ec5dffb4e8b): 'The material on this site is subject to Crown copyright protection unless otherwise indicated. … You may use and re-use the information featured on this website (not including logos) free of charge in any format or medium, under the terms of the Open Government Licence with only a few conditions.' (link: OGL v3). Logos and third-party images excluded. Crawl-delay: 5 declared for AI crawlers. termsEffectiveFrom omitted (was 2026-09-01, a page/edition date): the DE NI pages carry no OGL footer and the Crown copyright page prints no date. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced. Retrieval digest: raw contentSha256 reproduced byte-identically on re-fetch 2026-09-02 (deni-topics-curriculum-refetch-r3); normalised-text-v1 digest c80fea0c42a13fb95cc1b31f092e989d86dc4b4be6a3c26e9cc2d0ed05b04dc0 also recorded as a secondary key."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OGL v3 exemptions carried at item level: departmental/public-sector logos, crests and the Royal Arms; third-party rights the Information Provider is not authorised to license; trade marks and design rights; personal data (OGL v3 'Exemptions').",
+      "scope": "all pages/attachments: logos, crests, third-party-marked material",
+      "status": "excluded"
+    },
+    {
+      "description": "nidirect/DE logos and any third-party images ('not permitted without approval from the relevant copyright owner')",
+      "scope": "logos, images",
+      "status": "excluded"
+    },
+    {
+      "description": "Linked PDFs (Strategic Review report parts, consultation documents, EQIA) not retrieved; third-party content not verified",
+      "scope": "attachments",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.2",
+    "extractedAtUtc": "2026-09-02T01:52:35Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

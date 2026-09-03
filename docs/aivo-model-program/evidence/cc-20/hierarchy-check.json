@@ -1,0 +1,3805 @@
+{
+ "mission": "CC-20",
+ "generatedAtUtc": "2026-09-02T02:30:22Z",
+ "now": "2026-09-02T02:30:22Z",
+ "ruleEngine": "aivo_ml.corpus.source_cards (decision_blockers / training_inclusion_blockers / effective_rights)",
+ "note": "structurallyGrantable = decision_blockers(card, TRAINING_CANDIDATE, <non-discoverer legal-compliance reviewer>, ancestors) is empty, i.e. nothing in the evidence or the effective hierarchy would refuse a two-person grant. manifestBlockers are what training_inclusion_blockers reports today — for every card this is at least self:no-decision (and ancestor:<id>:no-decision), because no human decision exists; the check proves that ONLY the missing decisions stand in the way for the structurally grantable cards. Descendant exclusions needed for collection-level binding are listed per collection.",
+ "cards": {
+  "allenai-c4": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:allenai-c4"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:allenai-c4"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "allenai-dolma": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:allenai-dolma"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:allenai-dolma"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "allenai-natural-instructions": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:allenai-natural-instructions"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:allenai-natural-instructions"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "bbc-bitesize": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:robots.unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-possible",
+    "effective:robots-or-api-terms-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-possible",
+    "effective:robots-or-api-terms-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "book-dash": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-possible",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:book-dash"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-possible",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:book-dash"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "ca-open-government-licence-2.0": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:ca-open-government-licence-2.0"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:ca-open-government-licence-2.0"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-comma-v0.1-training-dataset": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-comma-v0.1-training-dataset",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-comma-v0.1-training-dataset",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-arxiv-abstracts": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-arxiv-abstracts",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-arxiv-abstracts",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-arxiv-papers": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-arxiv-papers",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-arxiv-papers",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-biodiversity-heritage-library": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-biodiversity-heritage-library",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-biodiversity-heritage-library",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-caselaw-access-project": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-caselaw-access-project",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-caselaw-access-project",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-cccc": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-cccc",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-cccc",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-data-provenance-initiative": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-data-provenance-initiative",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-data-provenance-initiative",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-doab": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-doab",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-doab",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-foodista": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-foodista",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-foodista",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-github-archive": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-github-archive",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-github-archive",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-library-of-congress": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-library-of-congress",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-library-of-congress",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-libretexts": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-libretexts",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-libretexts",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-news": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-news",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-news",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-oercommons": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-oercommons",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-oercommons",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-pes2o": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-pes2o",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-pes2o",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-pre-1929-books": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-pre-1929-books",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-pre-1929-books",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-pressbooks": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-pressbooks",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-pressbooks",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-project-gutenberg": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-project-gutenberg",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-project-gutenberg",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-public-domain-review": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-public-domain-review",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-public-domain-review",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-pubmed": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-pubmed",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-pubmed",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-python-enhancement-proposals": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-python-enhancement-proposals",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-python-enhancement-proposals",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-regulations": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-regulations",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-regulations",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-stackexchange": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-stackexchange",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-stackexchange",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-stackv2": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-stackv2",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-stackv2",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-ubuntu-irc": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-ubuntu-irc",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-ubuntu-irc",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-uk-hansard": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-uk-hansard",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-uk-hansard",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-usgpo": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-usgpo",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-usgpo",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-uspto": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-uspto",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-uspto",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-wikimedia": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-wikimedia",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-wikimedia",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-wikiteam": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-wikiteam",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-wikiteam",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1-youtube": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "common-pile-v0.1",
+   "ancestorChain": [
+    "common-pile-v0.1"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:no-decision",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-youtube",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "ancestor:common-pile-v0.1:licence.identifier_unresolved",
+    "ancestor:common-pile-v0.1:privacy.personal_data_present",
+    "ancestor:common-pile-v0.1:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1-youtube",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "common-pile-v0.1": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1",
+    "descendant-ineligible-not-excluded:common-pile-comma-v0.1-training-dataset:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-arxiv-abstracts:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-arxiv-papers:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-biodiversity-heritage-library:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-caselaw-access-project:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-cccc:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-data-provenance-initiative:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-doab:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-foodista:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-github-archive:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-library-of-congress:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-libretexts:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-news:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-oercommons:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-pes2o:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-pre-1929-books:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-pressbooks:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-project-gutenberg:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-public-domain-review:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-pubmed:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-python-enhancement-proposals:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-regulations:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-stackexchange:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-stackv2:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-ubuntu-irc:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-uk-hansard:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-usgpo:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-uspto:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-wikimedia:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-wikiteam:self:no-decision",
+    "descendant-ineligible-not-excluded:common-pile-v0.1-youtube:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:third-party-unresolved:common-pile-v0.1"
+   ],
+   "descendantsNeedingExclusionOrGrant": [
+    "common-pile-comma-v0.1-training-dataset",
+    "common-pile-v0.1-arxiv-abstracts",
+    "common-pile-v0.1-arxiv-papers",
+    "common-pile-v0.1-biodiversity-heritage-library",
+    "common-pile-v0.1-caselaw-access-project",
+    "common-pile-v0.1-cccc",
+    "common-pile-v0.1-data-provenance-initiative",
+    "common-pile-v0.1-doab",
+    "common-pile-v0.1-foodista",
+    "common-pile-v0.1-github-archive",
+    "common-pile-v0.1-library-of-congress",
+    "common-pile-v0.1-libretexts",
+    "common-pile-v0.1-news",
+    "common-pile-v0.1-oercommons",
+    "common-pile-v0.1-pes2o",
+    "common-pile-v0.1-pre-1929-books",
+    "common-pile-v0.1-pressbooks",
+    "common-pile-v0.1-project-gutenberg",
+    "common-pile-v0.1-public-domain-review",
+    "common-pile-v0.1-pubmed",
+    "common-pile-v0.1-python-enhancement-proposals",
+    "common-pile-v0.1-regulations",
+    "common-pile-v0.1-stackexchange",
+    "common-pile-v0.1-stackv2",
+    "common-pile-v0.1-ubuntu-irc",
+    "common-pile-v0.1-uk-hansard",
+    "common-pile-v0.1-usgpo",
+    "common-pile-v0.1-uspto",
+    "common-pile-v0.1-wikimedia",
+    "common-pile-v0.1-wikiteam",
+    "common-pile-v0.1-youtube"
+   ]
+  },
+  "commoncrawl-corpus": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:commoncrawl-corpus"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:commoncrawl-corpus"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "eleutherai-pile": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:eleutherai-pile"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:eleutherai-pile"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "eu-commission-reuse-cc-by-4": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:eu-commission-reuse-cc-by-4"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:eu-commission-reuse-cc-by-4"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "geogebra-materials": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_prohibited",
+    "decision-contradicts-evidence:licence.noncommercial",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "global-digital-library": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:global-digital-library"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:global-digital-library"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "hf-fineweb-edu": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:hf-fineweb-edu"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:hf-fineweb-edu"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "hmh-education-content": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.rights_not_established",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.rights_not_established",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "libretexts-chem-library": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:third-party-unresolved:libretexts-chem-library"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:third-party-unresolved:libretexts-chem-library"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "libretexts-k12-economics-ck12-rehost": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "libretexts-k12-library",
+   "ancestorChain": [
+    "libretexts-k12-library"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_prohibited",
+    "decision-contradicts-evidence:licence.noncommercial",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "ancestor:libretexts-k12-library:no-decision",
+    "ancestor:libretexts-k12-library:licence.model_training_prohibited",
+    "ancestor:libretexts-k12-library:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "ancestor:libretexts-k12-library:licence.model_training_prohibited",
+    "ancestor:libretexts-k12-library:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "libretexts-k12-geography-ck12-rehost": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "libretexts-k12-library",
+   "ancestorChain": [
+    "libretexts-k12-library"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_prohibited",
+    "decision-contradicts-evidence:licence.noncommercial",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "ancestor:libretexts-k12-library:no-decision",
+    "ancestor:libretexts-k12-library:licence.model_training_prohibited",
+    "ancestor:libretexts-k12-library:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "ancestor:libretexts-k12-library:licence.model_training_prohibited",
+    "ancestor:libretexts-k12-library:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "libretexts-k12-library": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.model_training_prohibited",
+    "decision-contradicts-evidence:licence.noncommercial",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "descendant-ineligible-not-excluded:libretexts-k12-economics-ck12-rehost:self:no-decision",
+    "descendant-ineligible-not-excluded:libretexts-k12-geography-ck12-rehost:self:no-decision",
+    "descendant-ineligible-not-excluded:libretexts-k12-united-states-government-ck12-rehost:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited"
+   ],
+   "descendantsNeedingExclusionOrGrant": [
+    "libretexts-k12-economics-ck12-rehost",
+    "libretexts-k12-geography-ck12-rehost",
+    "libretexts-k12-united-states-government-ck12-rehost"
+   ]
+  },
+  "libretexts-k12-united-states-government-ck12-rehost": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "libretexts-k12-library",
+   "ancestorChain": [
+    "libretexts-k12-library"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_prohibited",
+    "decision-contradicts-evidence:licence.noncommercial",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "ancestor:libretexts-k12-library:no-decision",
+    "ancestor:libretexts-k12-library:licence.model_training_prohibited",
+    "ancestor:libretexts-k12-library:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "ancestor:libretexts-k12-library:licence.model_training_prohibited",
+    "ancestor:libretexts-k12-library:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "mcgraw-hill-education-content": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_prohibited",
+    "decision-contradicts-evidence:licence.noncommercial",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:robots.unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear",
+    "effective:robots-or-api-terms-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:no-derivatives-unclear",
+    "effective:robots-or-api-terms-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "open-university-openlearn": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:evidence.http_not_ok",
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:evidence.http_not_ok",
+    "self:licence.rights_not_established",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:trademark-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:evidence.http_not_ok",
+    "self:licence.rights_not_established",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:trademark-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "openstax-algebra-1": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "openstax-cc-by-nc-sa-4-titles",
+   "ancestorChain": [
+    "openstax-cc-by-nc-sa-4-titles"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.model_training_prohibited",
+    "decision-contradicts-evidence:licence.noncommercial",
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "self:third_party.unresolved",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:no-decision",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:licence.model_training_prohibited",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:licence.noncommercial",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:third_party.unresolved",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-algebra-1",
+    "effective:third-party-unresolved:openstax-cc-by-nc-sa-4-titles"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "self:third_party.unresolved",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:licence.model_training_prohibited",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:licence.noncommercial",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:third_party.unresolved",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-algebra-1",
+    "effective:third-party-unresolved:openstax-cc-by-nc-sa-4-titles"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "openstax-biology-ap-courses": {
+   "level": "document",
+   "suggested": "REJECTED",
+   "parent": "openstax-cc-by-nc-sa-4-titles",
+   "ancestorChain": [
+    "openstax-cc-by-nc-sa-4-titles"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.model_training_prohibited",
+    "decision-contradicts-evidence:licence.noncommercial",
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "self:third_party.unresolved",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:no-decision",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:licence.model_training_prohibited",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:licence.noncommercial",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:third_party.unresolved",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-biology-ap-courses",
+    "effective:third-party-unresolved:openstax-cc-by-nc-sa-4-titles"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "self:third_party.unresolved",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:licence.model_training_prohibited",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:licence.noncommercial",
+    "ancestor:openstax-cc-by-nc-sa-4-titles:third_party.unresolved",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-biology-ap-courses",
+    "effective:third-party-unresolved:openstax-cc-by-nc-sa-4-titles"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "openstax-cc-by-4-titles": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-cc-by-4-titles",
+    "descendant-ineligible-not-excluded:openstax-physics:self:no-decision",
+    "descendant-ineligible-not-excluded:openstax-prealgebra:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-cc-by-4-titles"
+   ],
+   "descendantsNeedingExclusionOrGrant": [
+    "openstax-physics",
+    "openstax-prealgebra"
+   ]
+  },
+  "openstax-cc-by-nc-sa-4-titles": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.model_training_prohibited",
+    "decision-contradicts-evidence:licence.noncommercial",
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "self:third_party.unresolved",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-cc-by-nc-sa-4-titles",
+    "descendant-ineligible-not-excluded:openstax-algebra-1:self:no-decision",
+    "descendant-ineligible-not-excluded:openstax-biology-ap-courses:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.model_training_prohibited",
+    "self:licence.noncommercial",
+    "self:third_party.unresolved",
+    "effective:model-training-prohibited",
+    "effective:commercial-use-prohibited",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-cc-by-nc-sa-4-titles"
+   ],
+   "descendantsNeedingExclusionOrGrant": [
+    "openstax-algebra-1",
+    "openstax-biology-ap-courses"
+   ]
+  },
+  "openstax-physics": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "openstax-cc-by-4-titles",
+   "ancestorChain": [
+    "openstax-cc-by-4-titles"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:openstax-cc-by-4-titles:no-decision",
+    "ancestor:openstax-cc-by-4-titles:third_party.unresolved",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-physics",
+    "effective:third-party-unresolved:openstax-cc-by-4-titles"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:openstax-cc-by-4-titles:third_party.unresolved",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-physics",
+    "effective:third-party-unresolved:openstax-cc-by-4-titles"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "openstax-prealgebra": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "openstax-cc-by-4-titles",
+   "ancestorChain": [
+    "openstax-cc-by-4-titles"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:openstax-cc-by-4-titles:no-decision",
+    "ancestor:openstax-cc-by-4-titles:third_party.unresolved",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-prealgebra",
+    "effective:third-party-unresolved:openstax-cc-by-4-titles"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:openstax-cc-by-4-titles:third_party.unresolved",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-prealgebra",
+    "effective:third-party-unresolved:openstax-cc-by-4-titles"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "openstax-untyped-licence-titles": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-untyped-licence-titles"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:openstax-untyped-licence-titles"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "openwebtext": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_present",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:openwebtext"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "self:privacy.personal_data_present",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-present",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:openwebtext"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "pglaf-ebook-17161": {
+   "level": "page_or_item",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "pglaf-public-domain-k12-items-de",
+   "ancestorChain": [
+    "pglaf-public-domain-k12-items-de"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:pglaf-public-domain-k12-items-de:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "pglaf-ebook-18244": {
+   "level": "page_or_item",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "pglaf-public-domain-k12-items-fr",
+   "ancestorChain": [
+    "pglaf-public-domain-k12-items-fr"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:pglaf-public-domain-k12-items-fr:no-decision",
+    "effective:third-party-unresolved:pglaf-ebook-18244"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:third-party-unresolved:pglaf-ebook-18244"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "pglaf-ebook-21148": {
+   "level": "page_or_item",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "pglaf-public-domain-k12-items-de",
+   "ancestorChain": [
+    "pglaf-public-domain-k12-items-de"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:pglaf-public-domain-k12-items-de:no-decision",
+    "effective:third-party-unresolved:pglaf-ebook-21148"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:third-party-unresolved:pglaf-ebook-21148"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "pglaf-ebook-7500": {
+   "level": "page_or_item",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "pglaf-public-domain-k12-items-de",
+   "ancestorChain": [
+    "pglaf-public-domain-k12-items-de"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:pglaf-public-domain-k12-items-de:no-decision",
+    "effective:third-party-unresolved:pglaf-ebook-7500"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:third-party-unresolved:pglaf-ebook-7500"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "pglaf-ebook-7512": {
+   "level": "page_or_item",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "pglaf-public-domain-k12-items-de",
+   "ancestorChain": [
+    "pglaf-public-domain-k12-items-de"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:pglaf-public-domain-k12-items-de:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "pglaf-french-language-collection": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "effective:model-training-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "effective:model-training-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "pglaf-german-language-collection": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.identifier_unresolved",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.identifier_unresolved",
+    "effective:model-training-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.identifier_unresolved",
+    "effective:model-training-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "pglaf-public-domain-k12-items-de": {
+   "level": "collection",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "descendant-ineligible-not-excluded:pglaf-ebook-17161:self:no-decision",
+    "descendant-ineligible-not-excluded:pglaf-ebook-21148:self:no-decision",
+    "descendant-ineligible-not-excluded:pglaf-ebook-7500:self:no-decision",
+    "descendant-ineligible-not-excluded:pglaf-ebook-7512:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": [
+    "pglaf-ebook-17161",
+    "pglaf-ebook-21148",
+    "pglaf-ebook-7500",
+    "pglaf-ebook-7512"
+   ]
+  },
+  "pglaf-public-domain-k12-items-fr": {
+   "level": "collection",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "descendant-ineligible-not-excluded:pglaf-ebook-18244:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": [
+    "pglaf-ebook-18244"
+   ]
+  },
+  "pratham-storyweaver": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:evidence.http_not_ok",
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:evidence.http_not_ok",
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-possible",
+    "effective:child-data-possible",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:pratham-storyweaver"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:evidence.http_not_ok",
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:personal-data-possible",
+    "effective:child-data-possible",
+    "effective:trademark-unclear",
+    "effective:third-party-unresolved:pratham-storyweaver"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "saide-african-storybook": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.child_data_possible",
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:saide-african-storybook"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:child-data-possible",
+    "effective:third-party-unresolved:saide-african-storybook"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "serlo-de": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:serlo-de"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:serlo-de"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "siyavula-branded-print-editions": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:evidence.http_not_ok",
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:evidence.http_not_ok",
+    "self:licence.rights_not_established",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:evidence.http_not_ok",
+    "self:licence.rights_not_established",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "siyavula-maths-grade-10-web-en": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "siyavula-web-textbooks-za",
+   "ancestorChain": [
+    "siyavula-web-textbooks-za"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "ancestor:siyavula-web-textbooks-za:no-decision",
+    "ancestor:siyavula-web-textbooks-za:third_party.unresolved",
+    "effective:third-party-unresolved:siyavula-maths-grade-10-web-en",
+    "effective:third-party-unresolved:siyavula-web-textbooks-za"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "ancestor:siyavula-web-textbooks-za:third_party.unresolved",
+    "effective:third-party-unresolved:siyavula-maths-grade-10-web-en",
+    "effective:third-party-unresolved:siyavula-web-textbooks-za"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "siyavula-web-textbooks-za": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.trademark_restricted",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:third-party-unresolved:siyavula-web-textbooks-za",
+    "descendant-ineligible-not-excluded:siyavula-maths-grade-10-web-en:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:third-party-unresolved:siyavula-web-textbooks-za"
+   ],
+   "descendantsNeedingExclusionOrGrant": [
+    "siyavula-maths-grade-10-web-en"
+   ]
+  },
+  "standard-ebooks": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:third-party-unresolved:standard-ebooks"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:third-party-unresolved:standard-ebooks"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "us-government-works-17usc105": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:us-government-works-17usc105"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:us-government-works-17usc105"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "vikidia-fr": {
+   "level": "collection",
+   "suggested": "REJECTED",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:evidence.http_not_ok",
+    "decision-contradicts-evidence:licence.ambiguous",
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:licence.trademark_unclear",
+    "decision-contradicts-evidence:robots.disallows",
+    "decision-contradicts-evidence:terms.no_effective_from",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:evidence.http_not_ok",
+    "self:licence.rights_not_established",
+    "self:robots.disallows",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:trademark-unclear",
+    "effective:robots-or-api-terms-applies"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:evidence.http_not_ok",
+    "self:licence.rights_not_established",
+    "self:robots.disallows",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:no-derivatives-unclear",
+    "effective:trademark-unclear",
+    "effective:robots-or-api-terms-applies"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-de-wikibooks-wikijunior": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-de-wikibooks": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-en-wikibooks-high-school-mathematics-extensions": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-en-wikibooks-primary-mathematics": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-en-wikibooks-wikijunior": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-en-wikibooks": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-en-wikipedia": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-en-wikisource": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:licence.commercial_unclear",
+    "decision-contradicts-evidence:licence.model_training_unclear",
+    "decision-contradicts-evidence:licence.redistribution_unclear",
+    "decision-contradicts-evidence:licence.rights_not_established",
+    "decision-contradicts-evidence:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:third-party-unresolved:wmf-en-wikisource"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:licence.rights_not_established",
+    "self:third_party.unresolved",
+    "effective:model-training-unclear",
+    "effective:commercial-use-unclear",
+    "effective:third-party-unresolved:wmf-en-wikisource"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-en-wikiversity": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible",
+    "decision-contradicts-evidence:third_party.unresolved"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:wmf-en-wikiversity"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "self:third_party.unresolved",
+    "effective:personal-data-possible",
+    "effective:third-party-unresolved:wmf-en-wikiversity"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-fr-wikibooks-wikijunior": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-fr-wikibooks": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-fraction": {
+   "level": "page_or_item",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-stratum-math",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-stratum-math",
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-stratum-math:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-mathematics": {
+   "level": "page_or_item",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-stratum-math",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-stratum-math",
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-stratum-math:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-photosynthesis": {
+   "level": "page_or_item",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-stratum-science",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-stratum-science",
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-stratum-science:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-register-strata": {
+   "level": "collection",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-coding:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-creative-arts:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-engineering:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-geography:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-history:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-life-skills:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-math:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-music:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-pe-health:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-reading:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-science:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-sel:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-speech:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-stratum-world-languages:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": [
+    "wmf-simple-wikipedia-stratum-coding",
+    "wmf-simple-wikipedia-stratum-creative-arts",
+    "wmf-simple-wikipedia-stratum-engineering",
+    "wmf-simple-wikipedia-stratum-geography",
+    "wmf-simple-wikipedia-stratum-history",
+    "wmf-simple-wikipedia-stratum-life-skills",
+    "wmf-simple-wikipedia-stratum-math",
+    "wmf-simple-wikipedia-stratum-music",
+    "wmf-simple-wikipedia-stratum-pe-health",
+    "wmf-simple-wikipedia-stratum-reading",
+    "wmf-simple-wikipedia-stratum-science",
+    "wmf-simple-wikipedia-stratum-sel",
+    "wmf-simple-wikipedia-stratum-speech",
+    "wmf-simple-wikipedia-stratum-world-languages"
+   ]
+  },
+  "wmf-simple-wikipedia-stratum-coding": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-creative-arts": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-engineering": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-geography": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-history": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-life-skills": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-math": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-fraction:self:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-mathematics:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": [
+    "wmf-simple-wikipedia-fraction",
+    "wmf-simple-wikipedia-mathematics"
+   ]
+  },
+  "wmf-simple-wikipedia-stratum-music": {
+   "level": "document",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-pe-health": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-reading": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-science": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision",
+    "descendant-ineligible-not-excluded:wmf-simple-wikipedia-photosynthesis:self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": [
+    "wmf-simple-wikipedia-photosynthesis"
+   ]
+  },
+  "wmf-simple-wikipedia-stratum-sel": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-speech": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia-stratum-world-languages": {
+   "level": "document",
+   "suggested": "TRAINING_CANDIDATE",
+   "parent": "wmf-simple-wikipedia-register-strata",
+   "ancestorChain": [
+    "wmf-simple-wikipedia-register-strata"
+   ],
+   "unresolvedParent": [],
+   "grantBlockers": [],
+   "structurallyGrantable": true,
+   "manifestBlockers": [
+    "self:no-decision",
+    "ancestor:wmf-simple-wikipedia-register-strata:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "wmf-simple-wikipedia": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:privacy.personal_data_possible"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision",
+    "effective:personal-data-possible"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [
+    "effective:personal-data-possible"
+   ],
+   "descendantsNeedingExclusionOrGrant": []
+  },
+  "zum-klexikon-de": {
+   "level": "collection",
+   "suggested": "HOLD_RIGHTS_UNCLEAR",
+   "parent": null,
+   "ancestorChain": [],
+   "unresolvedParent": [],
+   "grantBlockers": [
+    "decision-contradicts-evidence:terms.no_effective_from"
+   ],
+   "structurallyGrantable": false,
+   "manifestBlockers": [
+    "self:no-decision"
+   ],
+   "manifestBlockersOtherThanMissingDecisions": [],
+   "descendantsNeedingExclusionOrGrant": []
+  }
+ },
+ "summary": {
+  "cards": 109,
+  "trainingCandidateSuggestions": 21,
+  "trainingCandidateStructurallyGrantable": [
+   "pglaf-ebook-17161",
+   "pglaf-ebook-7512",
+   "pglaf-public-domain-k12-items-de",
+   "pglaf-public-domain-k12-items-fr",
+   "wmf-en-wikibooks-high-school-mathematics-extensions",
+   "wmf-en-wikibooks-primary-mathematics",
+   "wmf-simple-wikipedia-fraction",
+   "wmf-simple-wikipedia-mathematics",
+   "wmf-simple-wikipedia-photosynthesis",
+   "wmf-simple-wikipedia-register-strata",
+   "wmf-simple-wikipedia-stratum-coding",
+   "wmf-simple-wikipedia-stratum-engineering",
+   "wmf-simple-wikipedia-stratum-geography",
+   "wmf-simple-wikipedia-stratum-life-skills",
+   "wmf-simple-wikipedia-stratum-math",
+   "wmf-simple-wikipedia-stratum-pe-health",
+   "wmf-simple-wikipedia-stratum-reading",
+   "wmf-simple-wikipedia-stratum-science",
+   "wmf-simple-wikipedia-stratum-sel",
+   "wmf-simple-wikipedia-stratum-speech",
+   "wmf-simple-wikipedia-stratum-world-languages"
+  ],
+  "trainingCandidateNotStructurallyGrantable": {},
+  "cardsWithUnresolvedParent": [],
+  "trainingCandidateWithManifestBlockersOtherThanMissingDecisions": {}
+ }
+}

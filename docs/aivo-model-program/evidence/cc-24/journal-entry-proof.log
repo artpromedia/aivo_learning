@@ -1,0 +1,8 @@
+# Proof for the orchestrator action: journal 0255_acquisition_ledger BETWEEN 0254 and 0256 (a SCRATCH COPY of packages/db/drizzle; the repo journal is orchestrator-owned and untouched). 2026-09-02T05:05:41Z
+scratch journal tail: [(254, '0254_curriculum_crosswalks', 1788000200020), (255, '0255_acquisition_ledger', 1788000200021), (256, '0256_dataset_release_families', 1788000200022)]
+$ cd packages/db && node --input-type=module -e '<drizzle migrate(migrationsFolder=<scratch>/drizzle) against throwaway aivo_cc24_journal; then information_schema + pg_trigger checks>'
+last applied folderMillis (newest first): 1788000200022, 1788000200021, 1788000200020
+tables present: acquisition_exclusions, acquisition_plans, acquisition_runs, raw_objects, raw_snapshot_approvals, raw_snapshots
+CC-24 triggers: acquisition_exclusions_append_only_trg, acquisition_plans_append_only_trg, acquisition_runs_append_only_trg, acquisition_runs_outcome_honest_trg, raw_objects_append_only_trg, raw_objects_key_guard_trg, raw_snapshot_approvals_append_only_trg, raw_snapshot_approvals_guard_trg, raw_snapshots_review_guard_trg
+RESULT: PASS — 0255 applies in journal order after 0254 and before 0256 (folderMillis 1788000200021 < 1788000200022)
+throwaway database dropped; scratch copy removed

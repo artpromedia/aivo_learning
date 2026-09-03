@@ -1,0 +1,24 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "verify-scorecard",
+    "ml/artifacts/aivo-educore-v0.1.0/scorecard.json",
+    "--record",
+    "ml/evals/registry/suites/edu-eval-1.0.0.json"
+  ],
+  "exitCode": 1,
+  "stderr": "",
+  "stdout": {
+    "blockers": [
+      "registry-binding-missing:evalItemSetDigest",
+      "registry-binding-missing:evalRubricDigest",
+      "registry-binding-missing:evaluatorDigest"
+    ],
+    "command": "verify-scorecard",
+    "outcome": "unbound",
+    "scorecardDigest": "sha256:a344fa567daed2da128ad8b20b288fb95e4ba8b21848909a5c6b8b1cb6e738fd",
+    "scorecardId": "sc-aivo-educore-0.1.0-cpu-real-data-r2",
+    "suiteRecordDigest": "sha256:73e4caf64297b8ddd3b4ac09338ed7e5ea0d978c966bfcc556ab6db483c5d31f"
+  }
+}

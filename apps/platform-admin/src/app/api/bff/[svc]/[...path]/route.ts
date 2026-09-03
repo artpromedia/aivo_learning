@@ -8,6 +8,10 @@ import {
   serviceBaseUrl,
   buildUpstreamUrl,
 } from "@/lib/platform-api/service-registry";
+import {
+  modelServingAuthorization,
+  modelServingScopeFor,
+} from "@/lib/platform-api/model-serving-identity";
 
 /**
  * Platform Admin BFF (§13). Proxies the browser to the PLATFORM namespace of
@@ -100,6 +104,20 @@ async function proxy(req: NextRequest, ctx: { params: Promise<{ svc: string; pat
     bearer = minted;
   }
   headers.set("authorization", `Bearer ${bearer}`);
+  // CC-05: model-serving-svc authenticates WORKLOAD identity. Reads present
+  // the projected `model-serving:read` token; governance mutations (source-
+  // card decide / revoke, …) the `model-serving:program.govern` token — each
+  // re-read from its projected file per request (kubelet rotation) and never
+  // logged. The human actor still travels as x-aivo-user / x-aivo-active-
+  // role, which the gateway records on every governance row. Without the
+  // mount the session bearer goes instead — the gateway ignores it on open
+  // reads in `static` mode and rejects it (401 audience-foreign) in `dual` /
+  // `identity`; governance mutations need the mount in every mode, so a
+  // misconfigured pod fails visibly rather than silently.
+  if (svc === "model-serving") {
+    const workload = modelServingAuthorization(modelServingScopeFor(req.method));
+    if (workload) headers.set("authorization", workload);
+  }
   // Step-up token (high-risk ops, round 10). ONLY a client-presented token
   // is forwarded, VERBATIM — it is the exact identity-issued grant the
   // step-up exchange returned, and the mutation that needs it presents it

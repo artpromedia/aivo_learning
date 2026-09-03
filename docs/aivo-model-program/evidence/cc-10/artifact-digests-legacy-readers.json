@@ -1,0 +1,29 @@
+{
+  "mission": "CC-10 follow-ups (legacy readers, Drizzle 0249 columns, F20, F7, docs)",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "workedOnTopOf": "f8569aa",
+  "generatedAtUtc": "2026-09-02T00:56:06Z",
+  "fileDigests": {
+    "packages/db/src/schema/main-brain.ts": "sha256:3acb464c3f73aabd6dd1f21f2e152adfb7b53d695c044103df804b01bc6e0eed",
+    "services/mastery-svc/src/mastery_svc/services/dkt.py": "sha256:0544ef1dbdc1697ee5223abc1d2e7829393936eba310f4bc1fcbbb5467805c42",
+    "services/mastery-svc/tests/test_dkt_scorecard_gate.py": "sha256:70d70d307c560ad1b9e90bb07ec71fea2a4cdb89f7ad7bb3b3b0214ea027efc9",
+    "services/recommendation-svc/src/services/monitor-agent.ts": "sha256:83b9f3c8f88bfa329d61af080ccdb10461cbd217e24ef22cdad716f52e28ea2f",
+    "services/recommendation-svc/src/__tests__/monitor-agent.test.ts": "sha256:afc14c44a81bdfee4cd22bdf2c52b35091ea7ea5cdd7bb7b6bc2efd126f3f2e3",
+    "services/model-serving-svc/src/model_serving_svc/routes/model_program.py": "sha256:885ea9601238896065dd56d793a14e33d86ca806e4062a731594247dacc6066e",
+    "services/model-serving-svc/src/model_serving_svc/routes/invoke.py": "sha256:52973a4d4ff8e3f388dabc2401590842ba5294a8bd4da8c3186d456ae1a0bf41",
+    "services/model-serving-svc/src/model_serving_svc/routes/readiness.py": "sha256:154e226e91bab2ac01d1d196b919c210fcb25e386e177e05797ba4ffe0cdb6c6",
+    "services/model-serving-svc/src/model_serving_svc/scorecard_authority.py": "sha256:465ef3168c0d2318d57ea5260b80ad27b2962fcafafdb7a2778d8fb36f652fdc",
+    "services/model-serving-svc/tests/test_model_program_api.py": "sha256:0f6d32d2946c76027fd7e1643a3294882e5ba20a3e24bec0e689aefe5dd6d81d",
+    "services/model-serving-svc/tests/test_e2e_model_program.py": "sha256:716f7980faecf0be629e33b9444c4e3485d64a12a8c00d1d51e7f7130adf7774",
+    "services/model-serving-svc/tests/test_readiness.py": "sha256:f1f3efacce6a45c3a9da48f7105a4db5d38aa3db15236d250fac2f237d296180",
+    "services/model-serving-svc/tests/test_scorecard_authority.py": "sha256:e9c1ea1138f60ed228161391a5674326208b3559ed700e026dfb97a48ebce536",
+    "services/model-serving-svc/README.md": "sha256:0324479493169d88e2aac5c2b66eeafaf4438518057f59aed2e0d4e60e148902",
+    "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md": "sha256:181901b4580baf17bd1a543498c5b108e258b9452ffef045a2709bc427fd82fd",
+    "docs/aivo-model-program/evidence/cc-10/verification-legacy-readers.md": "sha256:6f249a172368ae67cf47cd3f6b13ed74faaf874b5ecc3064872904e0ab9ac58c"
+  },
+  "throwawayDatabases": [
+    "aivo_cc10_readers",
+    "aivo_cc10_f20"
+  ],
+  "migrationsChanged": []
+}

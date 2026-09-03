@@ -1,0 +1,76 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "platform-z-lessons",
+  "version": "2026-07",
+  "level": "collection",
+  "title": "Platform Z open lessons (API terms forbid automated retrieval)",
+  "authority": {
+    "name": "Community platform Z (fixture)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/platform-z",
+    "etag": "\"fx-platform\"",
+    "contentSha256": "166581d99d0c538bcf8bb8a596da3645eadebd06438971ebd30aebe3ee9bc745",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/platform-z",
+      "sha256": "359d79771060b61cac040ad03ed5e2a2d83414edb6b0d99d066d9a2988f0a7d5"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "name": "CC BY-SA 4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "snapshot": {
+      "sha256": "f40a26f418d68fdfe6b52c02856dd853412e3514a167316498bda8d685264399",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/cc-by-sa-4",
+        "sha256": "819bf6ab6e75ed4c3e0b9ef1cce6bcc57d8b30dd2b7474bf227a71b8bce6a002"
+      }
+    },
+    "termsEffectiveFrom": "2020-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://fixture.example.invalid/api-terms",
+      "snapshotSha256": "0c6a45f31862adc546107ceb16966c20f4617c81d8926a90a67c0d0822ab4e13",
+      "note": "API ToS §4 forbids bulk retrieval for ML"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "robots.disallows"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

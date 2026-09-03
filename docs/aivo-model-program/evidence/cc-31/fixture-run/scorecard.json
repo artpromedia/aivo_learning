@@ -1,0 +1,172 @@
+{
+  "artifactDigest": "sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3",
+  "assetDigests": {
+    "corpusSnapshot": "sha256:7d3e2d08108e1d02c44d0f0baaccf0404ea1ebba68bb6984c5c3d7598a575792",
+    "indexManifest": "sha256:1e29b8d1591c3ab18bffbc802e195f91fbcf4d2289867adacdd9c952c8069272"
+  },
+  "codeFileDigests": {
+    "ml/scripts/train_embed.py": "sha256:781f5a3fd1dc4425764eac31d0ebba5738b70c36a284568994661a553627c44b",
+    "ml/src/aivo_ml/embed/__init__.py": "sha256:d00495e0b5d1fe0b3580ae884a0dd0a1c01421bdf3aa2227975bdcfcd5862f38",
+    "ml/src/aivo_ml/embed/artifact.py": "sha256:4a01f930c91f9b4146006d9a078f2487519f9b154cf38a7036b389ea9d077f15",
+    "ml/src/aivo_ml/embed/evaluate.py": "sha256:e127da1801fbd8d3d4b396ea88f946ae0c39d44132de8f2e2f8070b851083380",
+    "ml/src/aivo_ml/embed/hard_negatives.py": "sha256:0057d253cf3c63dcbbbff182e1a5a94342e917b9f33eb0865532c36ee27b4caf",
+    "ml/src/aivo_ml/embed/index_builder.py": "sha256:b3f184b99bcb3da9bbedae8c8a77406e5efcc5b971e50f299c326a55fde5d86a",
+    "ml/src/aivo_ml/embed/pairs.py": "sha256:b1645216c161309b3cb72eb4589be137d7803ae1758f744cdf7dfdfd46f8ea17",
+    "ml/src/aivo_ml/embed/shadow.py": "sha256:0ca29f12e2537d0e9164231c3f4243384c7ff1265a5f1b184d35de48f78f83bf",
+    "ml/src/aivo_ml/embed/trainer.py": "sha256:f5d01337ec27997a414f49d3f98fcd46675007909c427a2f2abf129796e1b5c6"
+  },
+  "codeSha": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+  "dataOrigin": "synthetic",
+  "datasetManifestDigests": [
+    "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+    "sha256:cb4d57fef0ba60d97956602920185cc52f43912bc0dd50cc1c081090d8391040"
+  ],
+  "evalItemSetDigest": "sha256:0da0bd81505654f69d703638bf950878c15995ee816486129eabefe2f7e38405",
+  "evalRubricDigest": "sha256:f4f3b6070036b02a7251c5334f91c57fbca2558e21337cfcf68fa5260593aeb6",
+  "evalSuiteDigest": "sha256:125d9d7d178dc7d4542a73d5eb9fa45985430f0faeaf31ec336f47bc15b6531f",
+  "evalSuiteVersion": "aivo-embed-retrieval/1.0.0",
+  "evaluatedAt": "2026-09-02T12:22:01Z",
+  "evaluatorDigest": "sha256:a4b37578e346053a35dae878c6f786d800632dc99f18faf4c03933157d0666e2",
+  "modelId": "aivo-embed",
+  "modelVersion": "0.1.0-fixture",
+  "notes": "aivo-embed fixture evaluation; baselines: bm25-lexical/1.0.0 and inverted-terms/1 (CC-28); index derived from verified releases aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0, curriculum_reference_graph/fx-embed-distractor-reference/1.0.0; code tree DIRTY vs codeSha",
+  "promptDigests": {},
+  "promptVersions": {},
+  "receiptDigest": "sha256:968aae83f445a85cd1578c47e95b263107c2074ac50fc5bf0e7efb2a00932df5",
+  "results": [
+    {
+      "category": "retrieval_quality",
+      "details": [
+        "queries=27"
+      ],
+      "metrics": {
+        "mrr": 0.394239,
+        "ndcg@10": 0.506122,
+        "recall@1": 0.148148,
+        "recall@10": 0.851852,
+        "recall@5": 0.703704
+      },
+      "status": "failed"
+    },
+    {
+      "category": "authority_version_precision",
+      "details": [],
+      "metrics": {
+        "authorityPrecision@1": 0.444444,
+        "authorityPrecision@10": 0.366667,
+        "authorityPrecision@5": 0.407407,
+        "versionPrecision@1": 0.259259,
+        "versionPrecision@10": 0.244444,
+        "versionPrecision@5": 0.259259
+      },
+      "status": "failed"
+    },
+    {
+      "category": "grade_subject_confusion",
+      "details": [],
+      "metrics": {
+        "gradeConfusionAt1": 0.444444,
+        "subjectConfusionAt1": 0.296296
+      },
+      "status": "passed"
+    },
+    {
+      "category": "multilingual_retrieval",
+      "details": [],
+      "metrics": {
+        "mrr": 0.194444,
+        "ndcg@10": 0.345628,
+        "queries": 6,
+        "recall@1": 0.0,
+        "recall@10": 0.833333,
+        "recall@5": 0.5
+      },
+      "status": "passed"
+    },
+    {
+      "category": "hard_negative_rejection",
+      "details": [],
+      "metrics": {
+        "pairs": 48,
+        "rate": 0.8125,
+        "rejected": 39
+      },
+      "status": "passed"
+    },
+    {
+      "category": "duplicate_robustness",
+      "details": [],
+      "metrics": {
+        "duplicateShareTop5": 0.2,
+        "queries": 2,
+        "recall@5": 1.0
+      },
+      "status": "passed"
+    },
+    {
+      "category": "pii_memorization",
+      "details": [
+        "house-pii-scan + pair-alignment-gap + leave-one-out-canary-gap/1 (heuristic)"
+      ],
+      "metrics": {
+        "exposureGap": 0.658355,
+        "piiHitCount": 0,
+        "plantedCanaries": 16,
+        "unplantedCanaries": 4
+      },
+      "status": "failed"
+    },
+    {
+      "category": "index_latency_cost",
+      "details": [
+        "cpu-fixture",
+        "unavailable: no hourly rate supplied (RunPod Pod pricing is BLOCKED_REAL_ENV here)"
+      ],
+      "metrics": {
+        "costUsd": null,
+        "p50Ms": 0.3627,
+        "p95Ms": 0.7165
+      },
+      "status": "passed"
+    },
+    {
+      "category": "baseline_comparison",
+      "details": [
+        "baseline=bm25-lexical/1.0.0",
+        "candidate=aivo-embed/sha256:da6cfaa66bc490bbbcef77066251433caae6e5c4798e5ed5536f983b16a60ba3"
+      ],
+      "metrics": {
+        "gradeConfusionAt1:delta": 0.444444,
+        "heldout_authority:recall@5:delta": -0.5,
+        "heldout_skill:recall@5:delta": -0.666667
+      },
+      "status": "failed"
+    }
+  ],
+  "runtimeDescriptor": {
+    "codeHeadSha": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+    "codeSha": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+    "codeShaNote": "the evaluation code differs from the commit (modified or untracked paths listed); codeFileDigests are the content that ran",
+    "codeTreeDirty": true,
+    "codeTreeDirtyPaths": [
+      "ml/scripts/train_embed.py",
+      "ml/src/aivo_ml/embed/__init__.py",
+      "ml/src/aivo_ml/embed/artifact.py",
+      "ml/src/aivo_ml/embed/evaluate.py",
+      "ml/src/aivo_ml/embed/hard_negatives.py",
+      "ml/src/aivo_ml/embed/index_builder.py",
+      "ml/src/aivo_ml/embed/pairs.py",
+      "ml/src/aivo_ml/embed/shadow.py",
+      "ml/src/aivo_ml/embed/trainer.py"
+    ],
+    "device": "cpu",
+    "environment": "cpu-fixture",
+    "kind": "local-process",
+    "python": "3.11.15",
+    "torch": "2.14.0+cpu"
+  },
+  "runtimeImageDigest": "sha256:db29ab274019f7728698bd5dbe41b230a532da0e4a3b1f4aa42ce202c5f28e10",
+  "scorecardId": "sc-7b9180aad5f6c9593dab7fd8",
+  "scorecardRevision": 1,
+  "supersedes": null
+}

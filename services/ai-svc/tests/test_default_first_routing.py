@@ -15,6 +15,7 @@ What these tests pin:
   * a live deployment is served the moment it exists, same config;
   * unset (the default) is byte-identical prior behavior.
 """
+
 import sys
 import types
 
@@ -155,8 +156,12 @@ async def test_unset_default_is_byte_identical_prior_behavior(monkeypatch):
     assert result["model"] == CASCADE_HEAD
     # No AIVO attempt was ever made — the tally is untouched.
     assert self_hosted_route.routing_counters() == {
-        "attempted": 0, "served": 0, "fell_back": 0, "suppressed": 0,
-        "halted_skips": 0, "not_in_rollout": 0,
+        "attempted": 0,
+        "served": 0,
+        "fell_back": 0,
+        "suppressed": 0,
+        "halted_skips": 0,
+        "not_in_rollout": 0,
     }
 
 
@@ -191,28 +196,21 @@ async def test_chat_path_gets_the_same_default_first_fallback(monkeypatch):
 
 
 @pytest.mark.asyncio
-async def test_streaming_requests_skip_the_plane_honestly(monkeypatch):
-    # The self-hosted invoke surface is request/response; a stream caller
-    # handed a non-stream body would break. Streams go straight to the
-    # hosted cascade rather than through a shim.
+async def test_streaming_requests_are_refused_not_shimmed(monkeypatch):
+    # CC-07 follow-up (NEW-AI-SVC-STREAM-PATH-UNRECEIPTED): the streaming
+    # branch that handed back the raw provider stream — no receipt, no
+    # ledger record, no self-hosted-first routing — is gone. ``stream`` is
+    # not a parameter any more, so a caller cannot reach the hosted cascade
+    # unreceipted; the request never touches the provider.
     _enable_default(monkeypatch)
     hosted_calls: list[str] = []
+    _stub_hosted(monkeypatch, hosted_calls)
 
-    async def fake_acompletion(**kwargs):
-        hosted_calls.append(kwargs["model"])
-        if kwargs.get("stream"):
-            return "stream-handle"
-        return _HostedResponse("hosted answer")
-
-    monkeypatch.setattr(llm_gateway.litellm, "acompletion", fake_acompletion)
-
-    stream_handle, served_model = await llm_gateway.generate_chat_completion(
-        messages=[{"role": "user", "content": "u"}], stream=True, tenant_id=None
-    )
-    # The gateway hands back the provider coroutine as the stream handle by
-    # design; dispose of it so the test does not leak an unawaited coroutine.
-    stream_handle.close()
-    assert served_model == CASCADE_HEAD
+    with pytest.raises(TypeError):
+        await llm_gateway.generate_chat_completion(
+            messages=[{"role": "user", "content": "u"}], stream=True, tenant_id=None
+        )
+    assert hosted_calls == []
     assert self_hosted_route.routing_counters()["attempted"] == 0
 
 

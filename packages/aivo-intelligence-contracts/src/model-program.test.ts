@@ -3,15 +3,20 @@ import { describe, expect, it } from "vitest";
 import { AIVO_MODEL_FAMILY } from "./model-plane.js";
 import {
   CAMPAIGN_TERMINAL_STATES,
+  CARD_GATED_SOURCE_CLASSES,
   PLANNED_MODEL_FAMILY_MEMBERS,
+  SOURCE_CARD_CLASSIFICATIONS,
+  SOURCE_CARD_CLASSIFICATIONS_DIGEST,
   TRAINING_CAMPAIGN_STATES,
   TRAINING_CAMPAIGN_TRANSITIONS,
   TRAINING_CAMPAIGN_TRANSITIONS_DIGEST,
+  TRAINING_SOURCE_CLASSES,
   isCampaignTransitionAllowed,
 } from "./model-program.js";
 import {
   trainingCampaignRecordSchema,
   trainingDatasetManifestRecordSchema,
+  trainingSourceRecordSchema,
 } from "./schema.js";
 
 describe("planned family members", () => {
@@ -130,6 +135,73 @@ describe("dataset manifest record", () => {
     ).toBe(false);
     expect(
       trainingDatasetManifestRecordSchema.safeParse({ ...record, status: "published" }).success,
+    ).toBe(false);
+  });
+});
+
+describe("training-source cards (CC-11) — TrainingSourceRecord linkage", () => {
+  const base = {
+    sourceKey: "oer:gb-dfe-nc-2014",
+    sourceClass: "open_license",
+    title: "National curriculum in England",
+    rightsHolder: "Crown copyright",
+    licenseIdentifier: "public-domain",
+    licenseSnapshot: { licenseIdentifier: "OGL-UK-3.0" },
+    tombstoned: false,
+  };
+
+  it("the closed classification vocabulary pins the same digest as the source contract and the Python twin", () => {
+    expect([...SOURCE_CARD_CLASSIFICATIONS]).toEqual([
+      "TRAINING_CANDIDATE",
+      "REFERENCE_OR_RAG_ONLY",
+      "KT_POLICY_RESEARCH_CANDIDATE",
+      "EVALUATION_ONLY",
+      "HOLD_RIGHTS_UNCLEAR",
+      "REJECTED",
+    ]);
+    const digest = `sha256:${createHash("sha256").update(JSON.stringify(SOURCE_CARD_CLASSIFICATIONS)).digest("hex")}`;
+    expect(digest).toBe(SOURCE_CARD_CLASSIFICATIONS_DIGEST);
+  });
+
+  it("card-gated classes are a subset of the source classes and exclude the internal ones", () => {
+    for (const cls of CARD_GATED_SOURCE_CLASSES) expect(TRAINING_SOURCE_CLASSES).toContain(cls);
+    for (const internal of ["repository_owned", "synthetic", "learner_interaction"]) {
+      expect(CARD_GATED_SOURCE_CLASSES as readonly string[]).not.toContain(internal);
+    }
+  });
+
+  it("an external-class record must name its card; an internal-class record need not", () => {
+    expect(trainingSourceRecordSchema.safeParse(base).success).toBe(false);
+    expect(
+      trainingSourceRecordSchema.safeParse({ ...base, sourceCardId: "gb-dfe-nc-2014", sourceCardVersion: "2014-09-01" }).success,
+    ).toBe(true);
+    expect(
+      trainingSourceRecordSchema.safeParse({ ...base, sourceClass: "repository_owned" }).success,
+    ).toBe(true);
+  });
+
+  it("trainingEligible can only be claimed for a decided TRAINING_CANDIDATE card", () => {
+    const linked = { ...base, sourceCardId: "gb-dfe-nc-2014", sourceCardVersion: "2014-09-01" };
+    expect(trainingSourceRecordSchema.safeParse({ ...linked, trainingEligible: true }).success).toBe(false);
+    expect(
+      trainingSourceRecordSchema.safeParse({
+        ...linked,
+        trainingEligible: true,
+        sourceCardState: "decided",
+        sourceCardClassification: "REFERENCE_OR_RAG_ONLY",
+      }).success,
+    ).toBe(false);
+    expect(
+      trainingSourceRecordSchema.safeParse({
+        ...linked,
+        trainingEligible: true,
+        sourceCardState: "decided",
+        sourceCardClassification: "TRAINING_CANDIDATE",
+        sourceCardDigest: `sha256:${"c".repeat(64)}`,
+      }).success,
+    ).toBe(true);
+    expect(
+      trainingSourceRecordSchema.safeParse({ ...linked, sourceCardClassification: "MAYBE" }).success,
     ).toBe(false);
   });
 });

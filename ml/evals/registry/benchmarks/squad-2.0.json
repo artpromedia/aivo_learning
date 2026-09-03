@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "squad-2.0",
+  "displayName": "SQuAD 2.0",
+  "exactVersion": "SQuAD v2.0 (2018): train 130,319 / dev 11,873",
+  "publisher": "Stanford NLP (Pranav Rajpurkar et al.)",
+  "sourceCardId": "bench-squad-2.0",
+  "sourceCardVersion": "SQuAD v2.0 (2018): train 130,319 / dev 11,873",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/squad-2.0.json",
+  "licenceIdentifier": "CC-BY-SA-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "possible",
+    "citation": "required"
+  },
+  "citation": "Rajpurkar et al. 2018, Know What You Don't Know: Unanswerable Questions for SQuAD (ACL 2018)",
+  "categories": [
+    "reading",
+    "factuality"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/squad-2.0/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Heavily present in public pretraining corpora; fingerprint before any release."
+}

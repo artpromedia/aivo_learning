@@ -1,0 +1,22 @@
+{
+  "args": [
+    "binding",
+    "--artifact",
+    "<redacted-path>/a-bundle",
+    "--stage",
+    "shadow"
+  ],
+  "exit": 1,
+  "expectedExit": 1,
+  "name": "21-binding-shadow-without-gates-refused",
+  "ok": true,
+  "output": {
+    "cli": "train_policy/1.0.0",
+    "issues": [
+      "shadow-requires-offline-gate-evidence: no offline gate results were provided"
+    ],
+    "modelId": "aivo-policy",
+    "status": "REFUSED"
+  },
+  "stderrTail": ""
+}

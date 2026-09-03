@@ -1,0 +1,475 @@
+{
+ "mission": "CC-20",
+ "shard": "negative-controls-and-datasets",
+ "count": 21,
+ "fetches": {
+  "bbc-bitesize": {
+   "requestedUrl": "https://www.bbc.co.uk/bitesize",
+   "finalUrl": "https://www.bbc.co.uk/bitesize",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:09Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html",
+   "sha256": "fb8e9c86d0de7debcd2092f8e3766f926284b547cffb9ee26cdefffab224e4a1",
+   "byteLength": 636528,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/fb8e9c86d0de7debcd2092f8e3766f926284b547cffb9ee26cdefffab224e4a1"
+  },
+  "bbc-robots": {
+   "requestedUrl": "https://www.bbc.co.uk/robots.txt",
+   "finalUrl": "https://www.bbc.co.uk/robots.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:09Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/plain",
+   "sha256": "0d588e695ee40aa6310e79289f06d56d8003e2b448144b300e9682b26110ccff",
+   "byteLength": 4907,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/0d588e695ee40aa6310e79289f06d56d8003e2b448144b300e9682b26110ccff"
+  },
+  "bbc-terms": {
+   "requestedUrl": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "finalUrl": "https://www.bbc.co.uk/usingthebbc/terms-of-use/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:09Z",
+   "etag": "\"07ac4ff727522967eb8c8ad44837fb80\"",
+   "lastModified": "Tue, 11 Aug 2026 09:24:12 GMT",
+   "contentType": "text/html",
+   "sha256": "30003102641420de2b583054b23c2039c4347e465f498deed4ea99c1c6ed8970",
+   "byteLength": 351406,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:bbc-bitesize"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/30003102641420de2b583054b23c2039c4347e465f498deed4ea99c1c6ed8970",
+   "operativeQuote": "You can download podcasts for personal use. You can also transfer podcasts between your devices. But don’t upload a podcast back to the internet from your device. Use the sharing buttons instead to tell your friends about it. To download BBC iPlayer programmes us",
+   "additionalQuotes": [
+    "7. Terms for using our services and content 8. Using BBC content 9. Shareables - what they are 10. Shareables - what you can do 11. Shareables - what you can't do 12. Shareables - what you have to do 13. Shareables - a thing we have to say 14."
+   ]
+  },
+  "c4-readme": {
+   "requestedUrl": "https://huggingface.co/datasets/allenai/c4/raw/main/README.md",
+   "finalUrl": "https://huggingface.co/datasets/allenai/c4/raw/main/README.md",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"2a750bf152e98e6eb2a14a6c2bd58c940c3cf504\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "bfa4b9d8af6f9d2955d39b7cb617d580763aad7fb9024e425be60738b69ea140",
+   "byteLength": 41136,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:allenai-c4"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/bfa4b9d8af6f9d2955d39b7cb617d580763aad7fb9024e425be60738b69ea140",
+   "operativeQuote": "We are releasing this dataset under the terms of [ODC-BY](https://opendatacommons.org/licenses/by/1-0/). By using this, you are also bound by the [Common Crawl terms of use](https://commoncrawl.org/terms-of-use/) in respect of the content contained in the dataset."
+  },
+  "commoncrawl-tou": {
+   "requestedUrl": "https://commoncrawl.org/terms-of-use",
+   "finalUrl": "https://commoncrawl.org/terms-of-use",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": null,
+   "lastModified": "Tue, 01 Sep 2026 16:26:39 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "1573585e36eb372855ddb8a80718a4b52b758a7132e6c92343a828ab37cc2c60",
+   "byteLength": 47964,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:commoncrawl-corpus"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/1573585e36eb372855ddb8a80718a4b52b758a7132e6c92343a828ab37cc2c60",
+   "operativeQuote": "BY USING THE CRAWLED CONTENT, YOU AGREE TO RESPECT THE COPYRIGHTS AND OTHER APPLICABLE RIGHTS OF THIRD PARTIES IN AND TO THE MATERIAL CONTAINED THEREIN."
+  },
+  "dolma-readme": {
+   "requestedUrl": "https://huggingface.co/datasets/allenai/dolma/raw/main/README.md",
+   "finalUrl": "https://huggingface.co/datasets/allenai/dolma/raw/main/README.md",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"3a98917bcc243065df84fdb6b7fbc69159b46675\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "5379c6cbd2b567c0630578a27e0061346b6b89489e71039d9b2b1d176d414635",
+   "byteLength": 8747,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:allenai-dolma"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/5379c6cbd2b567c0630578a27e0061346b6b89489e71039d9b2b1d176d414635",
+   "operativeQuote": "We have updated the license of Dolma to [ODC-BY](https://opendatacommons.org/licenses/by/1-0/). Please see this [blog post](https://blog.allenai.org/making-a-switch-dolma-moves-to-odc-by-8f0e73852f44) for more infor",
+   "additionalQuotes": [
+    "Want to request removal of personal data? Use [this form](https://forms.gle/q4BNUUxUxKwKkfdT6) to notify us of documents containing PII about a specific user."
+   ]
+  },
+  "fineweb-edu-readme": {
+   "requestedUrl": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/raw/main/README.md",
+   "finalUrl": "https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu/raw/main/README.md",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"16e64d907529c7f742578a2fee4b72039d64211d\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "a0cc8998a20499432b28b6575f3046b714938eb8e11b8d59a1d25ddf3716061e",
+   "byteLength": 26354,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:hf-fineweb-edu"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/a0cc8998a20499432b28b6575f3046b714938eb8e11b8d59a1d25ddf3716061e",
+   "operativeQuote": "The dataset is released under the **Open Data Commons Attribution License (ODC-By) v1.0** [license](https://opendatacommons.org/licenses/by/1-0/). The use of this dataset is also subject to [CommonCrawl's Terms of Use](https://commoncrawl.org/terms-of-use)."
+  },
+  "fineweb-readme": {
+   "requestedUrl": "https://huggingface.co/datasets/HuggingFaceFW/fineweb/raw/main/README.md",
+   "finalUrl": "https://huggingface.co/datasets/HuggingFaceFW/fineweb/raw/main/README.md",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"501c2f8b14dc16857301f9e05f8a6587726261bc\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "2fb3e49e8aa62a7429b07b557cc49d578292174843fb6aa561b5fbe6afbff01c",
+   "byteLength": 44256,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2fb3e49e8aa62a7429b07b557cc49d578292174843fb6aa561b5fbe6afbff01c",
+   "operativeQuote": "We anonymize email addresses and public IP addresses."
+  },
+  "hmh-terms": {
+   "requestedUrl": "https://www.hmhco.com/terms-of-use",
+   "finalUrl": "https://www.hmhco.com/policy/terms",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:11Z",
+   "etag": "W/\"6aae9-4BwCNmT56F8YJJQJWW4zkyMNwYA\"",
+   "lastModified": null,
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "b2b6de29a244dd68389761ca2274306809f024c84d54b61cb5d73a842d088f02",
+   "byteLength": 436969,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:hmh-education-content"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b2b6de29a244dd68389761ca2274306809f024c84d54b61cb5d73a842d088f02",
+   "operativeQuote": "© 2026 HMH Education Company. All rights reserved."
+  },
+  "mheducation-terms": {
+   "requestedUrl": "https://www.mheducation.com/terms-use.html",
+   "finalUrl": "https://www.mheducation.com/about-us/policy-center/terms-use",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html;charset=utf-8",
+   "sha256": "c1cf1b771692352cf6cdc7ef4e681fc35aaf9d1e57de8190c8f418db93ea1325",
+   "byteLength": 303507,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:mcgraw-hill-education-content"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/c1cf1b771692352cf6cdc7ef4e681fc35aaf9d1e57de8190c8f418db93ea1325",
+   "operativeQuote": "Your use of our Sites does not grant to you a license to any content or materials you may access on our Sites, unless otherwise expressly provided in these Terms of Use or the Terms of Service. You may not use any Trademark displayed on our Sites w",
+   "additionalQuotes": [
+    "McGraw Hill grants you a limited, non-exclusive and non-transferable license to access and use the Services over the Internet via the Site provided for the Services for your own internal use for educational purposes only."
+   ]
+  },
+  "ni-github": {
+   "requestedUrl": "https://github.com/allenai/natural-instructions",
+   "finalUrl": "https://github.com/allenai/natural-instructions",
+   "method": "GET",
+   "httpStatus": 403,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "application/json; charset=utf-8",
+   "sha256": "b3e03aaaff81d68730d67392a135ac3fdfdf022880c66632ab188d2fe084cda3",
+   "byteLength": 378,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED_NON_OK",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b3e03aaaff81d68730d67392a135ac3fdfdf022880c66632ab188d2fe084cda3"
+  },
+  "ni-license": {
+   "requestedUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/LICENSE",
+   "finalUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/LICENSE",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"0707279cb995aa5a4cb2266f5ed57ae81efa7f71b331fb9d0f23c42508f53e7a\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6",
+   "byteLength": 11558,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+  },
+  "ni-readme": {
+   "requestedUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/README.md",
+   "finalUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/README.md",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"7330b615b5a16ca56d0fd2b2daf485e4405a04329a6f8e32f23bb3d5e432625d\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "bd5c0768d317f0184c00afd3233d166672aa63a6fee52fa368f3aa117111ccd7",
+   "byteLength": 8809,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:allenai-natural-instructions"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/bd5c0768d317f0184c00afd3233d166672aa63a6fee52fa368f3aa117111ccd7",
+   "operativeQuote": "All the data here (except the instances of each task) are released under Apache-2.0 license. The instances of each tasks are subject to the license under which the original dataset was released. These license information are available unders \"Instance License\" field within each task file. ## Misc. If you want to use Natural Instruct"
+  },
+  "ni-tasks-readme": {
+   "requestedUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/tasks/README.md",
+   "finalUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/tasks/README.md",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:11:56Z",
+   "etag": "\"b9425930563c5a86be3c1364747e6a07e4e3aab6655f311dd9b9ce47afa9fa0c\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "6fd323d26079656a671e2903fe290204000bc65890c41b29d2f88c205479c8d6",
+   "byteLength": 289322,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "index"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/6fd323d26079656a671e2903fe290204000bc65890c41b29d2f88c205479c8d6",
+   "operativeQuote": "This directory contains the tasks that are part of this benchmark."
+  },
+  "ni-test-tasks": {
+   "requestedUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/splits/default/test_tasks.txt",
+   "finalUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/splits/default/test_tasks.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:11:56Z",
+   "etag": "\"958d4b6d953f8a64ae913e1d4b78abc4d3c77b9753c9577786b7e91ca277ee7e\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "8b2068c1e0c5e545abd1172fcf83b17935a791dae19912b5cf68e29355af3cba",
+   "byteLength": 4536,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "benchmark-split"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/8b2068c1e0c5e545abd1172fcf83b17935a791dae19912b5cf68e29355af3cba"
+  },
+  "ni-train-tasks": {
+   "requestedUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/splits/default/train_tasks.txt",
+   "finalUrl": "https://raw.githubusercontent.com/allenai/natural-instructions/master/splits/default/train_tasks.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:11:56Z",
+   "etag": "\"327ef57f77a4b3d6fb9dd50f5b8cc9f24d304b234a3cfab64e0ab945f7ae7cad\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "7ba69b22c1d6096f9747290782e5e0f358728407b065c4bd561fdf4f6239db1c",
+   "byteLength": 30489,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "benchmark-split"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/7ba69b22c1d6096f9747290782e5e0f358728407b065c4bd561fdf4f6239db1c"
+  },
+  "openwebtext-readme": {
+   "requestedUrl": "https://huggingface.co/datasets/Skylion007/openwebtext/raw/main/README.md",
+   "finalUrl": "https://huggingface.co/datasets/Skylion007/openwebtext/raw/main/README.md",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"7ab15337c886e043ce112018856869d294487666\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "f474535918192336b269db8941c299c608c53a32b74316a55a0c2502acf34daa",
+   "byteLength": 7462,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:openwebtext"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/f474535918192336b269db8941c299c608c53a32b74316a55a0c2502acf34daa",
+   "operativeQuote": "We license the actual packaging of these parallel data under the [Creative Commons CC0 license (“no rights reserved”)](https://creativecommons.org/share-your-work/public-domain/cc0/) ``` #### Notice policy Should y",
+   "additionalQuotes": [
+    "The authors started by extracting all Reddit post urls from the Reddit submissions dataset. These links were deduplicated, filtered to exclude non-html content, and then shuffled randomly. The links were then distributed to several machines in parallel for download, and all web pages were e"
+   ]
+  },
+  "pearson-legal": {
+   "requestedUrl": "https://www.pearson.com/en-us/legal.html",
+   "finalUrl": "https://www.pearson.com/en-us/legal.html",
+   "method": "GET",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T23:11:56Z",
+   "etag": "\"3918c-65a6fd4bbddc0\"",
+   "lastModified": "Tue, 01 Sep 2026 18:10:17 GMT",
+   "contentType": "text/html",
+   "sha256": "c5a04ab6d095815d9223ffd894f0c886fa16e818087a0a0b1c2b7daacf5a7d95",
+   "byteLength": 233980,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED_NON_OK",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/c5a04ab6d095815d9223ffd894f0c886fa16e818087a0a0b1c2b7daacf5a7d95"
+  },
+  "pearson-terms": {
+   "requestedUrl": "https://www.pearson.com/en-us/legal/terms-of-use.html",
+   "finalUrl": "https://www.pearson.com/en-us/legal/terms-of-use.html",
+   "method": "GET",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"3918c-65a6fd462950a\"",
+   "lastModified": "Tue, 01 Sep 2026 18:10:11 GMT",
+   "contentType": "text/html",
+   "sha256": "c5a04ab6d095815d9223ffd894f0c886fa16e818087a0a0b1c2b7daacf5a7d95",
+   "byteLength": 233980,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED_NON_OK",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/c5a04ab6d095815d9223ffd894f0c886fa16e818087a0a0b1c2b7daacf5a7d95"
+  },
+  "pile-hf-readme": {
+   "requestedUrl": "https://huggingface.co/datasets/EleutherAI/pile/raw/main/README.md",
+   "finalUrl": "https://huggingface.co/datasets/EleutherAI/pile/raw/main/README.md",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"21967fd36f8476e9eb39da76651bdf69a776e85a\"",
+   "lastModified": null,
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "c2bcc1690aa3462a54f78a352bc408ced9c282de428db8db2e8dccdb8c4df938",
+   "byteLength": 14225,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:eleutherai-pile"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/c2bcc1690aa3462a54f78a352bc408ced9c282de428db8db2e8dccdb8c4df938",
+   "operativeQuote": "license: other",
+   "additionalQuotes": [
+    "Please refer to the specific license depending on the subset you use: - PubMed Central: [MIT License](https://github.com/EleutherAI/pile-pubmedcentral/blob/master/LICENSE) ### Citation Information ``` @article{gao2020pile, title={The {P}ile: An 800{GB} dataset of diverse text for language modeling}, author={Gao, Leo and Biderman, Stella and Black, Sid and Golding, La"
+   ]
+  },
+  "pile-home": {
+   "requestedUrl": "https://pile.eleuther.ai/",
+   "finalUrl": "https://pile.eleuther.ai/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:10Z",
+   "etag": "\"63eff0e5-1d5d\"",
+   "lastModified": "Fri, 17 Feb 2023 21:25:57 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "268e8919eb38f0924157e06ef7adb8add7a6db39bb5eb5bef0a849022d7c46bf",
+   "byteLength": 7517,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/268e8919eb38f0924157e06ef7adb8add7a6db39bb5eb5bef0a849022d7c46bf"
+  }
+ }
+}

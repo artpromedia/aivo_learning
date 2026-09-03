@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ri-ride-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Rhode Island Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Rhode Island Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Rhode Island Department of Education / State of Rhode Island (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-RI"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://ride.ri.gov/instruction-assessment",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:46Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ride.ri.gov/instruction-assessment",
+    "contentSha256": "0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421",
+    "contentLength": 89783,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421",
+      "sha256": "0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421"
+    },
+    "etag": "W/\"1788301168\"",
+    "lastModified": "Tue, 01 Sep 2026 22:19:28 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '© 2026 RI.gov. This page last updated on December 10th, 2025. Accessibility, data, and privacy policies | Top of page'",
+    "url": "https://ride.ri.gov/instruction-assessment",
+    "snapshot": {
+      "sha256": "0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421",
+      "retrievedAtUtc": "2026-09-01T22:30:46Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421",
+        "sha256": "0bc8aa3c0fe5ee5290fe42ed7193d59436d0851392c6eaa3d529e3ade7d2a421"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://ride.ri.gov/robots.txt",
+      "snapshotSha256": "0f90090edbf395cb9111a18dd8b32de09b1a65b74190182ca0c7c9659d7f7c96"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

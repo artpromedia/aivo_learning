@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "bench-race",
+  "version": "RACE (2017): 27,933 passages / 97,687 questions from Chinese middle/high-school English exams",
+  "level": "collection",
+  "title": "RACE — public evaluation benchmark (exact version pinned)",
+  "authority": {
+    "name": "Carnegie Mellon University (Guokun Lai et al.)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Carnegie Mellon University (Guokun Lai et al.)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://www.cs.cmu.edu/~glai1/data/race/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:52Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.cs.cmu.edu/~glai1/data/race/",
+    "contentSha256": "d01ee5809039876a57f7f6532f0222de5f8694cc95eb9b308e0e80bd5a21f4b9",
+    "contentLength": 302,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/race.json",
+      "sha256": "1c884ea6cb4a57fdc9c170511fe42ed87c5974c149c9b995cedeea728bffd28c"
+    }
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "RACE dataset terms (research use only; terms page is a script-rendered app, statement not captured)",
+    "url": "https://www.cs.cmu.edu/~glai1/data/race/",
+    "snapshot": {
+      "sha256": "d01ee5809039876a57f7f6532f0222de5f8694cc95eb9b308e0e80bd5a21f4b9",
+      "retrievedAtUtc": "2026-09-01T23:11:52Z",
+      "evidenceObjectRef": {
+        "uri": "repo-evidence://docs/aivo-model-program/evidence/cc-22/retrieval-records/race.json",
+        "sha256": "1c884ea6cb4a57fdc9c170511fe42ed87c5974c149c9b995cedeea728bffd28c"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.cs.cmu.edu/~glai1/data/race/"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none",
+    "note": "no learner, family or tenant data; benchmark items only"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Passages and questions from Chinese English-language examinations authored by exam boards / educators; the dataset paper states it is released for non-commercial research use only",
+      "scope": "all items",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc22-benchmark-card-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:30:00Z",
+    "discoveredBy": "CC-22",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -134,6 +134,11 @@ export const curriculumContentPacks = pgTable(
     // Tombstone — retire replaces hard delete: row preserved, not served.
     retiredAt: timestamp("retired_at", { withTimezone: true }),
     retiredBy: varchar("retired_by", { length: 128 }),
+    // CC-12 (migration 0251): the exact authority EDITION this pack's
+    // standards were taken from (`curriculum_authority_versions.version_id`,
+    // FK enforced in SQL). NULL = unattributed — coverage never guesses an
+    // edition from the framework code.
+    authorityVersionId: varchar("authority_version_id", { length: 128 }),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },

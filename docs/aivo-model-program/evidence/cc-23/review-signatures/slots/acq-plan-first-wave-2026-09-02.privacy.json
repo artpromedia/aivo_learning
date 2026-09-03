@@ -1,0 +1,13 @@
+{
+  "approvedAtUtc": null,
+  "approver": null,
+  "entriesDigest": "sha256:7f3475a1bf24039d631ad4f0947081ea34a719d8201ed46a19af600b30233b79",
+  "howToSign": "python ml/scripts/consolidate_source_decisions.py approve --plan <envelope> --approver <your opaque reviewer id> --role privacy --rationale '<why>' --out <this slot path>  (AIVO_TRAINING_RECEIPT_KEY_V<N> exported in YOUR shell)",
+  "planId": "acq-plan-first-wave-2026-09-02",
+  "rationale": null,
+  "role": "privacy",
+  "signature": null,
+  "slotIndex": 3,
+  "slotKind": "acquisition-plan-approval-slot",
+  "status": "EMPTY — awaiting a human reviewer; NOT an approval"
+}

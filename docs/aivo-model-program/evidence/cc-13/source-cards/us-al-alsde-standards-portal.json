@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-al-alsde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Alabama State Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Alabama State Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Alabama State Department of Education / State of Alabama (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-AL"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.alabamaachieves.org/academic-standards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:38Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.alabamaachieves.org/knowledge-base/academic-standards-faqs/",
+    "contentSha256": "a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9",
+    "contentLength": 2185025,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9",
+      "sha256": "a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: 'Copyright © . All Rights Reserved. Thank you for visiting the Alabama State Department of Education You are now leaving the Alabama State Department of Education. The link you have selected is located'",
+    "url": "https://www.alabamaachieves.org/knowledge-base/academic-standards-faqs/",
+    "snapshot": {
+      "sha256": "a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9",
+      "retrievedAtUtc": "2026-09-01T22:27:38Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9",
+        "sha256": "a1d17a458897cf4edb8e6d8f59e21ad17a4b41190daa958966ff8cf3fd3726e9"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.alabamaachieves.org/robots.txt",
+      "snapshotSha256": "b56a1cfe920844ab481505bb1deaf369696349c25fe597946f50a5603e9753ea"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

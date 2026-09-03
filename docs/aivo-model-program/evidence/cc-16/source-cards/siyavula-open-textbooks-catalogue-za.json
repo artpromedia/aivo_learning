@@ -1,0 +1,100 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "siyavula-open-textbooks-catalogue-za",
+  "version": "catalogue-2026-09-01",
+  "level": "collection",
+  "title": "Siyavula Open Textbooks catalogue for South Africa (CAPS) — /read: per-title downloads labelled PDF (CC-BY-ND), ePUB (CC-BY-ND), ePUB (CC-BY); three licence families stated at the foot of the page: CC-BY-ND 3.0 Unported branded versions (Siyavula brands, sponsor logos, DBE endorsement — no adaptation), CC-BY 3.0 Unported unbranded versions (share/adapt with credit to Siyavula), and IT/CAT books 'provided by MTN and are under a closed copyright license'. Mixed-licence wrapper: item licence govern",
+  "authority": {
+    "name": "Siyavula (Siyavula Foundation / Siyavula EdTech Enterprises; open textbooks endorsed by DBE)",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Siyavula (and, for IT/CAT, MTN); per-item licence governs",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "additionalLanguages": [
+    "af"
+  ],
+  "sourceUrl": "https://www.siyavula.com/read",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:06:17Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.siyavula.com/read",
+    "contentSha256": "9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+    "contentLength": 241506,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+      "sha256": "9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Mixed per-item licences (CC BY-ND 3.0 branded; CC BY 3.0 unbranded; closed MTN IT/CAT) — the catalogue as a whole carries no single licence",
+    "url": "https://www.siyavula.com/read",
+    "snapshot": {
+      "sha256": "9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+      "retrievedAtUtc": "2026-09-01T23:06:17Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318",
+        "sha256": "9037ffdad598d6bb78face1a1038b74179e47a95eb9896f080ceb25ee3a76318"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.siyavula.com/robots.txt",
+      "snapshotSha256": "dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530",
+      "note": "siyavula.com/robots.txt disallows account/practice/assessment/API paths (e.g. /api, /practice, /dashboard, /@@textbook-catalogue) but not /read or /downloads/books; no AI-training signal"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "IT and CAT books (MTN, closed copyright) — excluded from every open family",
+      "scope": "IT Gr 10-12; CAT Gr 10-12",
+      "licenceIdentifier": "custom-terms",
+      "status": "excluded"
+    },
+    {
+      "description": "Branded CC BY-ND PDFs/ePUBs — excluded from adaptation data (separate REJECTED family card)",
+      "scope": "*_CC-BY-ND.epub; all learner/teacher PDFs",
+      "status": "excluded"
+    },
+    {
+      "description": "Sponsor logos, DBE endorsement marks, embedded videos/simulations, per-image third-party attributions — unresolved at item level",
+      "scope": "all titles",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,7 @@
+{
+  "issues": [
+    "receipt-signature:payload-digest-mismatch",
+    "receipt-signature:signature-mismatch"
+  ],
+  "outcome": "refused"
+}

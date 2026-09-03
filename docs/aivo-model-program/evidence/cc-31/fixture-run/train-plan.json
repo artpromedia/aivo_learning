@@ -1,0 +1,205 @@
+{
+  "datasetManifestDigest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+  "hardNegativeSelection": {
+    "droppedHeldOut": {
+      "authority": 38,
+      "skill_family": 38,
+      "source_card": 38,
+      "template_family": 38
+    },
+    "droppedNotInTrainSplit": 66,
+    "usedDistinct": 944
+  },
+  "hardNegatives": {
+    "boundToVerifiedRelease": true,
+    "byKind": {
+      "multilingual_false_friend": 181,
+      "nearby_grade": 424,
+      "prerequisite_vs_target": 45,
+      "same_label_different_depth": 137,
+      "wrong_authority": 161,
+      "wrong_version": 100
+    },
+    "negatives": 1048,
+    "nodesEligible": 104,
+    "nodesOffered": 104,
+    "nodesRefusedUnreleased": 0,
+    "pairs": 110,
+    "pairsWithoutNegatives": [],
+    "policyDigest": "sha256:6eed47ea0931537d77fe2465ccbf7e17a4a4c5f689fdf4414c3c8a38516bc9b8",
+    "refusedNodeCount": 0,
+    "refusedNodes": {},
+    "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+    "textSource": "verified-release-records",
+    "use": "train",
+    "version": "1.2.0"
+  },
+  "modelConfig": {
+    "architecture": "bag-of-hashed-ngrams/1",
+    "base_model": null,
+    "buckets": 4096,
+    "dim": 32,
+    "hidden": 64,
+    "ngram_max": 5,
+    "ngram_min": 3,
+    "normalize": true,
+    "seed": 20260901,
+    "track": "track-b",
+    "word_unigrams": true
+  },
+  "modelConfigDigest": "sha256:bb842421a645ff8368c003ea15b4f44a71ef4c46ce6594c705b6c52b11ba56ee",
+  "pairSet": {
+    "byAuthority": {
+      "auth-A": 64,
+      "auth-B": 31,
+      "auth-C": 15
+    },
+    "byLanguage": {
+      "en": 64,
+      "es": 31,
+      "fr": 15
+    },
+    "byRelationKind": {
+      "approved_explanation": 4,
+      "crosswalk_relation": 6,
+      "learning_objective": 6,
+      "skill_graph_node": 9,
+      "standard_objective": 85
+    },
+    "bySplit": {
+      "train": 15,
+      "validation": 95
+    },
+    "dataOrigin": "synthetic",
+    "datasetManifestDigest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+    "family": "aivo_embed_pairs",
+    "pairCount": 110,
+    "pairSetDigest": "sha256:88c2a0b071914ff4e291df0261b165e39e6407a41affc0a0fb28425654c9b0aa",
+    "pairsVersion": "1.1.0",
+    "refusedCount": 0,
+    "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+    "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+    "releasePurpose": "model_training",
+    "use": "train"
+  },
+  "privateEvaluationItems": {
+    "hits": [],
+    "itemsChecked": 2,
+    "scope": "anchors + positives + hard negatives the loss sees",
+    "trainingTextsChecked": 1164
+  },
+  "refusedPairs": [],
+  "releaseBinding": {
+    "cards": 3,
+    "inconsistentNodes": {},
+    "nodes": 104,
+    "releases": {
+      "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0": {
+        "datasetManifestDigest": "sha256:3115b84c424d30d1868e8e2c1993f2c8ab224fb81320cdc298e8be1b927ff9ed",
+        "family": "aivo_embed_pairs",
+        "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+        "releasePurpose": "model_training"
+      }
+    }
+  },
+  "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+  "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+  "sourceRefs": [
+    {
+      "cardDigest": "sha256:3a10176715ae09d96171e696b5f6085b551245225bef649640f07407b951c5c2",
+      "classification": "TRAINING_CANDIDATE",
+      "recordCount": 64,
+      "rightsRecordDigest": "sha256:aaff01573d581fee1449c2963adc6d0484a0f129c6db2191cfa4121e9ed8811f",
+      "rightsSourceId": "fx.oer.a",
+      "sourceCardId": "fx-rel-oer-lessons-a",
+      "sourceCardVersion": "2026-01"
+    },
+    {
+      "cardDigest": "sha256:387a807083f3d421da2ea95f3a10d08f789673352209959e295302ff388fb8f1",
+      "classification": "TRAINING_CANDIDATE",
+      "recordCount": 31,
+      "rightsRecordDigest": "sha256:4542672cc7aa179fadd7f324e6f7c946f7a59fbda9b8845688b31750cb4a5f63",
+      "rightsSourceId": "fx.oer.b",
+      "sourceCardId": "fx-rel-oer-lessons-b",
+      "sourceCardVersion": "2026-01"
+    },
+    {
+      "cardDigest": "sha256:7eaa58a6b7eca9b3fed57f04899d905717c4691fd1dd3dbd732292426f5d640b",
+      "classification": "TRAINING_CANDIDATE",
+      "recordCount": 15,
+      "rightsRecordDigest": "sha256:38be9ad960131cba744042d72100ef6420d04083df6830488c3674c021d97ca4",
+      "rightsSourceId": "fx.standards.b",
+      "sourceCardId": "fx-rel-standards-b",
+      "sourceCardVersion": "2026-01"
+    }
+  ],
+  "split": {
+    "components": 2,
+    "disjoint": {
+      "authority": true,
+      "skill_family": true,
+      "source_card": true,
+      "template_family": true
+    },
+    "groupFields": [
+      "source_card",
+      "authority",
+      "skill_family",
+      "template_family"
+    ],
+    "heldOut": {
+      "authority": [
+        "auth-C"
+      ],
+      "skill_family": [
+        "ecology-fr",
+        "geometry-fr",
+        "measurement-fr",
+        "physics-fr",
+        "probability"
+      ],
+      "source_card": [
+        "fx-rel-standards-b"
+      ],
+      "template_family": [
+        "skill_graph_node@auth-C@2022",
+        "standard_objective@auth-C@2022"
+      ]
+    },
+    "scheme": "group-disjoint/1",
+    "train": 95,
+    "validation": 15,
+    "validationComponents": 1
+  },
+  "status": "completed",
+  "trainConfig": {
+    "batch_size": 8,
+    "epochs": 8,
+    "grad_clip": 1.0,
+    "hard_negative_policy": {
+      "false_friend_min_overlap": 0.1,
+      "in_batch_negatives": true,
+      "kinds": [
+        "nearby_grade",
+        "same_label_different_depth",
+        "wrong_authority",
+        "wrong_version",
+        "prerequisite_vs_target",
+        "multilingual_false_friend"
+      ],
+      "per_pair": 4,
+      "same_label_min_overlap": 0.4,
+      "seed": 20260901,
+      "version": "1.2.0"
+    },
+    "learning_rate": 0.005,
+    "max_steps": 0,
+    "objective": "symmetric-infonce/1",
+    "seed": 20260901,
+    "temperature": 0.05,
+    "trainerVersion": "1.2.0",
+    "validation_fraction": 0.25,
+    "weight_decay": 0.0
+  },
+  "trainConfigDigest": "sha256:685890535d5bbf1234db71aca9de82dd85c6752ef190442fd07bff90898b3207"
+}

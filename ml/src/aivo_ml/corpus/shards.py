@@ -18,6 +18,7 @@ Stdlib only (mmap + struct): the corpus stages must keep running without
 torch installed — the gates that decide what may be trained cannot depend
 on the training stack being present.
 """
+
 from __future__ import annotations
 
 import bisect
@@ -254,3 +255,164 @@ class MemmapTokenDataset:
 
     def __exit__(self, *_exc: object) -> None:
         self.close()
+
+
+# ── CC-28 — BEGIN content-addressed RECORD shards ─────────────────────
+# Release families (release_families.py) ship RECORDS — SFT examples,
+# embedding pairs, event sequences, logged decisions, graph nodes,
+# evaluation items — as JSONL, one canonical JSON object per line. The same
+# immutability rules as token shards apply: the file is named by the
+# sha256 of its bytes, an existing file is VERIFIED rather than trusted,
+# and a verify pass re-hashes every byte. A record shard is never
+# reinterpreted as a token shard (different suffix, different ref type).
+
+RECORD_SHARD_SUFFIX = ".jsonl"
+
+
+@dataclass(frozen=True)
+class RecordShardRef:
+    """One immutable JSONL shard: the row the release manifest stores."""
+
+    sha256: str
+    record_count: int
+    byte_size: int
+    storage_key: str
+    first_record_id: str
+    last_record_id: str
+
+    def to_dict(self) -> dict:
+        return {
+            "sha256": self.sha256,
+            "recordCount": self.record_count,
+            "byteSize": self.byte_size,
+            "storageKey": self.storage_key,
+            "firstRecordId": self.first_record_id,
+            "lastRecordId": self.last_record_id,
+        }
+
+    @classmethod
+    def from_dict(cls, raw: dict) -> RecordShardRef:
+        return cls(
+            sha256=str(raw["sha256"]),
+            record_count=int(raw["recordCount"]),
+            byte_size=int(raw["byteSize"]),
+            storage_key=str(raw["storageKey"]),
+            first_record_id=str(raw["firstRecordId"]),
+            last_record_id=str(raw["lastRecordId"]),
+        )
+
+
+def encode_record_lines(lines: Sequence[str]) -> bytes:
+    """JSONL bytes for ``lines``; every line must be ONE JSON object with
+    no embedded newline (a shard line is addressable by its index)."""
+    if not lines:
+        raise ValueError("refusing to write an empty record shard")
+    out: list[str] = []
+    for i, line in enumerate(lines):
+        if "\n" in line or "\r" in line:
+            raise ValueError(f"record line {i} contains a newline")
+        stripped = line.strip()
+        if not stripped.startswith("{") or not stripped.endswith("}"):
+            raise ValueError(f"record line {i} is not a JSON object")
+        json.loads(stripped)  # must parse; raises on malformed input
+        out.append(stripped)
+    return ("\n".join(out) + "\n").encode("utf-8")
+
+
+def write_record_shard(
+    store_dir: str | Path, lines: Sequence[str], record_ids: Sequence[str]
+) -> RecordShardRef:
+    """Write one content-addressed JSONL shard; verify rather than trust an
+    existing file of the same name."""
+    if len(record_ids) != len(lines):
+        raise ValueError("record_ids and lines must align one to one")
+    data = encode_record_lines(lines)
+    digest = hashlib.sha256(data).hexdigest()
+    storage_key = f"{digest}{RECORD_SHARD_SUFFIX}"
+    store = Path(store_dir)
+    store.mkdir(parents=True, exist_ok=True)
+    target = store / storage_key
+    if target.exists():
+        if hashlib.sha256(target.read_bytes()).hexdigest() != digest:
+            raise ShardImmutabilityError(
+                f"record shard {storage_key} exists with different bytes — refusing to overwrite"
+            )
+    else:
+        tmp = target.with_suffix(RECORD_SHARD_SUFFIX + ".tmp")
+        tmp.write_bytes(data)
+        tmp.replace(target)
+    return RecordShardRef(
+        sha256=digest,
+        record_count=len(lines),
+        byte_size=len(data),
+        storage_key=storage_key,
+        first_record_id=str(record_ids[0]),
+        last_record_id=str(record_ids[-1]),
+    )
+
+
+def build_record_shards(
+    records: Sequence[tuple[str, str]],
+    store_dir: str | Path,
+    shard_byte_target: int = 8 << 20,
+) -> list[RecordShardRef]:
+    """Split ``(record_id, canonical_json_line)`` pairs into content-addressed
+    shards in order, closing a shard once it reaches ``shard_byte_target``."""
+    if shard_byte_target <= 0:
+        raise ValueError("shard_byte_target must be positive")
+    refs: list[RecordShardRef] = []
+    batch_lines: list[str] = []
+    batch_ids: list[str] = []
+    size = 0
+    for record_id, line in records:
+        batch_lines.append(line)
+        batch_ids.append(record_id)
+        size += len(line.encode("utf-8")) + 1
+        if size >= shard_byte_target:
+            refs.append(write_record_shard(store_dir, batch_lines, batch_ids))
+            batch_lines, batch_ids, size = [], [], 0
+    if batch_lines:
+        refs.append(write_record_shard(store_dir, batch_lines, batch_ids))
+    return refs
+
+
+def verify_record_shard_bytes(data: bytes, ref: RecordShardRef) -> list[str]:
+    """Issue list: do these bytes match the reference? (digest, size, line
+    count — every byte re-hashed, never trusted from the name.)"""
+    issues: list[str] = []
+    if len(data) != ref.byte_size:
+        issues.append(f"{ref.storage_key}:size-mismatch")
+    if hashlib.sha256(data).hexdigest() != ref.sha256:
+        issues.append(f"{ref.storage_key}:digest-mismatch")
+    # The key names the digest either as the local file name (<sha>.jsonl) or
+    # as a path segment of a content-addressed store key (…/<sha>/<file>).
+    segments = ref.storage_key.split("/")
+    if not any(seg == ref.sha256 or seg.startswith(ref.sha256 + ".") for seg in segments):
+        issues.append(f"{ref.storage_key}:storage-key-does-not-name-digest")
+    lines = data.decode("utf-8", errors="replace").split("\n")
+    count = sum(1 for ln in lines if ln.strip())
+    if count != ref.record_count:
+        issues.append(f"{ref.storage_key}:record-count-mismatch:{count}!={ref.record_count}")
+    return issues
+
+
+def verify_record_shard(store_dir: str | Path, ref: RecordShardRef) -> list[str]:
+    target = Path(store_dir) / ref.storage_key
+    if not target.exists():
+        return [f"{ref.storage_key}:missing-on-disk"]
+    return verify_record_shard_bytes(target.read_bytes(), ref)
+
+
+def save_record_shard_listing(refs: Sequence[RecordShardRef], path: str | Path) -> None:
+    Path(path).write_text(
+        json.dumps([r.to_dict() for r in refs], indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+
+
+def load_record_shard_listing(path: str | Path) -> list[RecordShardRef]:
+    raw = json.loads(Path(path).read_text(encoding="utf-8"))
+    return [RecordShardRef.from_dict(r) for r in raw]
+
+
+# ── CC-28 — END content-addressed RECORD shards ───────────────────────

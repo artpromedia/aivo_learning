@@ -1,0 +1,58 @@
+{
+  "at": "2026-09-01T22:52:02Z",
+  "checklistSection": "\u00a72",
+  "command": "export AIVO_RUNPOD_API_KEY=\u2026 AIVO_POD_ID=\u2026 AIVO_PRIVATE_EVIDENCE_DIR=<outside-git> && python3 infra/runpod/scripts/qualification_steps.py control-plane --config infra/runpod/deployments/aivo-ali-training-a100.json --out docs/aivo-model-program/evidence/cc-02/runpod-pod-qualification.redacted.json",
+  "detail": "no Pod-scoped/restricted RunPod credential and Pod identity in this environment; every live field is null",
+  "hostRole": "local-rehearsal",
+  "kind": "runpod-qualification-step",
+  "liveFields": {
+    "cloudType": null,
+    "dataCenterId": null,
+    "gpu": null,
+    "identity": null,
+    "image": null,
+    "ports": null,
+    "privateEvidenceRef": null,
+    "rawRecordSha256": null,
+    "spend": null,
+    "state": null,
+    "storage": null
+  },
+  "measured": false,
+  "signature": null,
+  "status": "BLOCKED_REAL_ENV",
+  "step": "control-plane",
+  "template": {
+    "cloudType": "SECURE_CLOUD",
+    "containerDiskGb": 80,
+    "costCeilingUsdPerHour": 2.5,
+    "dataCenterIds": [
+      "US-KS-2"
+    ],
+    "gpuCount": 1,
+    "gpuProfile": "a100-pcie-80gb",
+    "imageDigest": null,
+    "imageRepository": "ghcr.io/artpromedia/aivo-ali-training",
+    "name": "aivo-ali-training-a100",
+    "portCount": 0,
+    "principal": "aivo-model-training-rw",
+    "region": "us",
+    "secretNames": [
+      "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY",
+      "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY",
+      "AIVO_TRAINING_RECEIPT_KEY_V1"
+    ],
+    "source": "template-not-measured",
+    "spendControls": {
+      "hardStopAtCeiling": true,
+      "idleShutdownMinutes": 30,
+      "maxRunHours": 24.0,
+      "maxTotalSpendUsd": 60.0
+    },
+    "volumeGb": 500,
+    "volumeKind": "network-volume",
+    "volumeMountPath": "/workspace",
+    "workload": "training"
+  },
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured"
+}

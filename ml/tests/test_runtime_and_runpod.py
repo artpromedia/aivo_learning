@@ -1,6 +1,7 @@
 """Runtime hardening, startup validation, RunPod lifecycle, cache sync,
 load-test matrix and cost model (Prompt 03). Local fakes only — no
 credentials, no GPUs, no spend."""
+
 from __future__ import annotations
 
 import json
@@ -191,7 +192,9 @@ def _snapshot(tmp_path):
     repo = tmp_path / "repos" / "Acme" / "Tiny" / rev
     repo.mkdir(parents=True)
     (repo / "config.json").write_text(json.dumps({"model_type": "tiny", "hidden_size": 8}))
-    (repo / "tokenizer_config.json").write_text(json.dumps({"tokenizer_class": "PreTrainedTokenizerFast"}))
+    (repo / "tokenizer_config.json").write_text(
+        json.dumps({"tokenizer_class": "PreTrainedTokenizerFast"})
+    )
     (repo / "tokenizer.json").write_text(json.dumps({"version": "1.0"}))
     (repo / "README.md").write_text("# synthetic\n")
     (repo / "LICENSE.txt").write_text("synthetic license\n")
@@ -247,6 +250,37 @@ def test_startup_detects_a_tampered_cache(tmp_path):
     assert any("model_snapshot_hashes" in b for b in report.blockers())
 
 
+def _approved_snapshot_document(tmp_path, snapshot):
+    """CC-10: the signed approval chain the startup gate now requires."""
+    from aivo_ml.acquisition import apply_approval
+    from aivo_ml.acquisition.approvals import APPROVAL_STATES, ApprovalRecord
+    from aivo_ml.receipts import keyring_from_env
+
+    kinds = {
+        "security_reviewed": "security",
+        "license_reviewed": "legal",
+        "benchmark_qualified": "educational",
+        "approved_for_adaptation": "release",
+    }
+    doc = snapshot
+    for state in APPROVAL_STATES[1:]:
+        record = ApprovalRecord(
+            snapshot_id=doc["snapshotId"],
+            weights_digest=doc["weightsDigest"],
+            from_state=doc["approvalState"],
+            to_state=state,
+            review_kind=kinds[state],
+            reviewer="dr.reviewer",
+            decided_at="2026-08-28T12:00:00Z",
+            rationale="synthetic test decision",
+        )
+        record.sign(keyring_from_env())
+        doc = apply_approval(doc, record)
+    path = tmp_path / "snapshot.approved.json"
+    path.write_text(json.dumps(doc, sort_keys=True))
+    return path
+
+
 def test_startup_all_steps_pass_with_injected_probes(tmp_path):
     snap_dir, snapshot = _snapshot(tmp_path)
     report = startup_validation.validate_startup(
@@ -257,13 +291,17 @@ def test_startup_all_steps_pass_with_injected_probes(tmp_path):
             expected_weights_digest=snapshot["weightsDigest"],
             expected_image_digest=DIGEST_B,
             served_model_name="aivo-educore",
+            expected_manifest_digest=snapshot["fileManifestDigest"],
+            snapshot_document_path=str(_approved_snapshot_document(tmp_path, snapshot)),
         ),
-        env={"AIVO_RUNTIME_IMAGE_DIGEST": DIGEST_B},
+        env={"AIVO_RUNTIME_IMAGE_DIGEST": DIGEST_B, **KEY_ENV},
         smoke_runner=lambda name: ("pass", f"{name} ok"),
         egress_probe=lambda: ("pass", "hosted providers unreachable"),
         public_access_probe=lambda: ("pass", "public port refused"),
         receipt_signer=lambda payload: {**payload, "signature": {"alg": "test"}},
     )
+    # CC-10: the weight supply-chain step passed on the approved snapshot.
+    assert next(s for s in report.steps if s.name == "safetensors").result == "pass"
     offline = next(s for s in report.steps if s.name == "offline_load")
     # Three honest states, not two: transformers absent -> blocked_real_env;
     # transformers present but rejecting this synthetic `tiny` architecture ->
@@ -283,9 +321,12 @@ def test_startup_refuses_dynamic_lora_env(tmp_path):
     snap_dir, snapshot = _snapshot(tmp_path)
     report = startup_validation.validate_startup(
         startup_validation.StartupInputs(
-            deployment_id="dep-1", replica_name="a", snapshot_dir=str(snap_dir),
+            deployment_id="dep-1",
+            replica_name="a",
+            snapshot_dir=str(snap_dir),
             expected_weights_digest=snapshot["weightsDigest"],
-            expected_image_digest=DIGEST_B, served_model_name="m",
+            expected_image_digest=DIGEST_B,
+            served_model_name="m",
         ),
         env={"AIVO_RUNTIME_IMAGE_DIGEST": DIGEST_B, "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "1"},
     )
@@ -309,6 +350,10 @@ def _deployment(**overrides):
         "cost_ceiling_usd_per_hour": 1.2,
         "max_replicas": 2,
         "idempotency_key": "k-1",
+        # CC-03: every deployment names its principal; a real create (execute
+        # mode) also needs the snapshot's content-addressed object key.
+        "principal": "aivo-model-inference-ro",
+        "snapshot_object_key": "snapshots/aivo-educore/" + "c" * 40 + "/model.safetensors",
     }
     defaults.update(overrides)
     return DeploymentConfig(**defaults)
@@ -342,9 +387,7 @@ def test_writable_serving_cache_is_refused():
 
 
 def test_unpinned_image_and_missing_constraints_refused():
-    issues = _deployment(
-        image_digest="latest", data_center_ids=(), idempotency_key=""
-    ).validate()
+    issues = _deployment(image_digest="latest", data_center_ids=(), idempotency_key="").validate()
     assert any("image-digest-not-pinned" in i for i in issues)
     assert any("missing:dataCenterIds" in i for i in issues)
     assert any("missing:idempotencyKey" in i for i in issues)
@@ -359,7 +402,9 @@ def test_inline_secret_values_are_refused():
 
 def test_secret_refs_are_names_only():
     config = _deployment(
-        secrets=(SecretRef(env_var="AIVO_RUNTIME_PROXY_TOKEN", secret_name="AIVO_RUNTIME_PROXY_TOKEN"),)
+        secrets=(
+            SecretRef(env_var="AIVO_RUNTIME_PROXY_TOKEN", secret_name="AIVO_RUNTIME_PROXY_TOKEN"),
+        )
     )
     assert config.validate() == []
     assert "secretRefs" in config.to_dict()
@@ -394,7 +439,9 @@ def test_create_is_idempotent_and_enforces_replica_cap(tmp_path):
     assert first.outcome == "create" or first.outcome == "ok"
     assert first.pod["id"] == second.pod["id"], "same idempotency key must not create twice"
     # Cap: a third distinct replica beyond max_replicas=2 is refused.
-    lifecycle.create(_deployment(name="aivo-ali-inference-b", idempotency_key="k-2", replica_index=1))
+    lifecycle.create(
+        _deployment(name="aivo-ali-inference-b", idempotency_key="k-2", replica_index=1)
+    )
     third = lifecycle.create(_deployment(name="aivo-ali-inference-c", idempotency_key="k-3"))
     assert third.outcome == "refused"
     assert "max-replicas-reached" in third.detail

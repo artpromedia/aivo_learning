@@ -3,7 +3,13 @@
 # aivo-ali-inference-a and -b are separate Deployments (separate identity,
 # separate health, separate rollout), never one multi-GPU process
 # simulating high availability. Each replica:
-#   * pins its image BY DIGEST and its model snapshot BY DIGEST;
+#   * pins its image BY DIGEST and its model snapshot BY DIGEST — weights
+#     (modelSnapshotDigest) AND the acquisition manifest (manifestDigest);
+#   * (CC-10) feeds the startup gate its approval inputs: the SIGNED snapshot
+#     document is mounted read-only OUTSIDE the mirror (/etc/aivo, from the
+#     deploy-pipeline ConfigMap aivo-ali-snapshot-approval-<replica>) and the
+#     gate requires approval state approved_for_adaptation — without them
+#     step 6 fails on EVERY Pod (approval-missing), by design;
 #   * runs the 15-step startup validation as an initContainer — a failed
 #     step means the Pod never becomes ready;
 #   * binds vLLM to LOOPBACK; the only ingress is the in-Pod reverse proxy,
@@ -104,6 +110,12 @@ spec:
             - --replica=aivo-ali-inference-a
             - --snapshot-dir=/models/current
             - --weights-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)
+            # CC-10 (INFERENCE_SECURITY_RUNBOOK.md §11): acquisition-manifest pin +
+            # signed approval document + required approval state. The gate
+            # fails closed without any of them (ml/runtime/startup_validation.py).
+            - --manifest-digest=$(AIVO_MODEL_MANIFEST_DIGEST)
+            - --snapshot-document=/etc/aivo/snapshot.approved.json
+            - --required-approval-state=approved_for_adaptation
             - --image-digest=$(AIVO_RUNTIME_IMAGE_DIGEST)
             - --served-model-name=aivo-educore
           envFrom:
@@ -116,6 +128,9 @@ spec:
             - name: AIVO_MODEL_SNAPSHOT_DIGEST
               valueFrom:
                 configMapKeyRef: { name: aivo-ali-binding-a, key: modelSnapshotDigest }
+            - name: AIVO_MODEL_MANIFEST_DIGEST
+              valueFrom:
+                configMapKeyRef: { name: aivo-ali-binding-a, key: manifestDigest }
             - name: AIVO_RUNTIME_IMAGE_DIGEST
               valueFrom:
                 configMapKeyRef: { name: aivo-ali-binding-a, key: imageDigest }
@@ -135,6 +150,9 @@ spec:
             limits: { cpu: "1", memory: 512Mi }
           volumeMounts:
             - { name: model-cache, mountPath: /models, readOnly: true }
+            # Signed approval document, read-only, OUTSIDE the mirror (the
+            # mirror refuses unmanifested files).
+            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
             - { name: tmp, mountPath: /tmp }
       containers:
         - name: vllm
@@ -209,6 +227,15 @@ spec:
           persistentVolumeClaim:
             claimName: aivo-model-cache
             readOnly: true
+        # CC-10: created by the deploy pipeline from the acquisition ledger's
+        # SIGNED snapshot document (never hand-edited; the signature binds it
+        # to weightsDigest):
+        #   kubectl -n aivo-model-serving create configmap aivo-ali-snapshot-approval-a \
+        #     --from-file=snapshot.approved.json=<ledger export> --dry-run=client -o yaml | kubectl apply -f -
+        - name: snapshot-approval
+          configMap:
+            name: aivo-ali-snapshot-approval-a
+            items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]
         - { name: tmp, emptyDir: {} }
         - { name: run, emptyDir: {} }
         - { name: shm, emptyDir: { medium: Memory, sizeLimit: 8Gi } }
@@ -269,6 +296,9 @@ spec:
             - --replica=aivo-ali-inference-b
             - --snapshot-dir=/models/current
             - --weights-digest=$(AIVO_MODEL_SNAPSHOT_DIGEST)
+            - --manifest-digest=$(AIVO_MODEL_MANIFEST_DIGEST)
+            - --snapshot-document=/etc/aivo/snapshot.approved.json
+            - --required-approval-state=approved_for_adaptation
             - --image-digest=$(AIVO_RUNTIME_IMAGE_DIGEST)
             - --served-model-name=aivo-educore
           envFrom: [{ configMapRef: { name: aivo-ali-runtime-bounds } }]
@@ -277,6 +307,8 @@ spec:
               valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: deploymentId } }
             - name: AIVO_MODEL_SNAPSHOT_DIGEST
               valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: modelSnapshotDigest } }
+            - name: AIVO_MODEL_MANIFEST_DIGEST
+              valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: manifestDigest } }
             - name: AIVO_RUNTIME_IMAGE_DIGEST
               valueFrom: { configMapKeyRef: { name: aivo-ali-binding-b, key: imageDigest } }
             - name: AIVO_TRAINING_RECEIPT_KEY_V1
@@ -290,6 +322,9 @@ spec:
             limits: { cpu: "1", memory: 512Mi }
           volumeMounts:
             - { name: model-cache, mountPath: /models, readOnly: true }
+            # Signed approval document, read-only, OUTSIDE the mirror (the
+            # mirror refuses unmanifested files).
+            - { name: snapshot-approval, mountPath: /etc/aivo, readOnly: true }
             - { name: tmp, mountPath: /tmp }
       containers:
         - name: vllm
@@ -348,6 +383,10 @@ spec:
       volumes:
         - name: model-cache
           persistentVolumeClaim: { claimName: aivo-model-cache, readOnly: true }
+        - name: snapshot-approval
+          configMap:
+            name: aivo-ali-snapshot-approval-b
+            items: [{ key: snapshot.approved.json, path: snapshot.approved.json }]
         - { name: tmp, emptyDir: {} }
         - { name: run, emptyDir: {} }
         - { name: shm, emptyDir: { medium: Memory, sizeLimit: 8Gi } }

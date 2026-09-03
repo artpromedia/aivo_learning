@@ -1,0 +1,31 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/acquire_base_model.py",
+    "acquire",
+    "--candidate",
+    "<scratch>/cand-intent.json",
+    "--revision",
+    "cccccccccccccccccccccccccccccccccccccccc",
+    "--cache-root",
+    "<scratch>/cache-acquire-rejected-slugless-refused",
+    "--provider",
+    "localdir",
+    "--local-root",
+    "<scratch>/repos",
+    "--registry-dir",
+    "<scratch>/registry-rejected"
+  ],
+  "exitCode": 1,
+  "note": "a register-intent shaped document (candidateId, no slug) resolves by modelRef",
+  "payloadBytesWritten": false,
+  "refusalReceiptsWritten": 1,
+  "result": {
+    "issues": [
+      "candidate-rejected:cand-0123456789abcdef: the canonical registry records a signed rejection \u2014 a rejected candidate is never acquired again",
+      "candidate-rejected:tiny:matched-by-modelRef: the canonical registry records a signed rejection \u2014 a rejected candidate is never acquired again under any slug, revision or repository spelling"
+    ],
+    "outcome": "failed"
+  },
+  "stderr": ""
+}

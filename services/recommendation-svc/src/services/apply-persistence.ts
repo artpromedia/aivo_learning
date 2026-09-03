@@ -10,25 +10,41 @@
  *   3. snapshots the before state;
  *   4. appends a NEW learner_adaptive_profiles revision for governed
  *      changes (revisionReason "recommendation_effect");
- *   5. updates the operational projections consumers actually read
- *      (brain_states.active_accommodations / sensory_profile /
- *      functioning_level_profile / curriculum_alignment / mastery_levels,
- *      learners.curriculum_alignment);
+ *   5. updates the operational projections THIS service owns
+ *      (learners.curriculum_alignment) and — CC-08 — sends the brain_states
+ *      effect (active_accommodations / sensory_profile /
+ *      functioning_level_profile / curriculum_alignment / mastery_levels)
+ *      to brain-svc, the OWNER of brain_states, as a typed
+ *      `brain.recommendation_effect.apply` command through the same
+ *      transactional outbox (never a direct UPDATE). The command carries
+ *      DELTAS (`effects[]`: list_add / list_remove / merge / mastery_nudge),
+ *      never a full-column replacement computed from the brain row this
+ *      transaction read: brain-svc folds each delta onto the row AS IT IS
+ *      when the command lands, so two effects approved before either is
+ *      delivered both survive, and a mastery nudge (±0.1, fraction scale)
+ *      is bounded and applied in the scale the stored leaf uses;
  *   6. records a durable notification task where the effect IS a task
  *      (teacher_review_request);
  *   7. enqueues outbox events (recommendation.applied, profile.version
  *      .created) in the SAME transaction;
- *   8. returns a typed AppliedReceipt the route persists on the row.
+ *   8. returns a typed AppliedReceipt the route persists on the row. The
+ *      receipt's `details.brainEffect` starts as `pending` (the owner has
+ *      not adjudicated yet) and is flipped to `applied` / `refused` by the
+ *      drain worker (brain-command-delivery.ts) — an owner refusal is never
+ *      a green receipt.
  *
  * mastery_adjustment intentionally does NOT write a governed profile
- * revision: mastery is OBSERVED state. It patches the mastery projection,
- * checkpoints the observed state, and cites both in the receipt — the
- * governed profile and observed state stay distinct axes (Phase 0 rule).
+ * revision: mastery is OBSERVED state. It proposes a bounded nudge to the
+ * mastery projection's owner, checkpoints the observed state, and cites
+ * both in the receipt — the governed profile and observed state stay
+ * distinct axes (Phase 0 rule).
  */
 import { desc, eq } from "drizzle-orm";
 import {
+  OWNER_COMMAND_TARGETS,
   brainStates,
   enqueueAdaptiveEvent,
+  enqueueOwnerCommand,
   learnerAdaptiveProfiles,
   learnerObservedStateCheckpoints,
   learnerProfiles,
@@ -158,10 +174,29 @@ function appendUnique(list: unknown, value: string): string[] {
   return arr.includes(value) ? arr : [...arr, value];
 }
 
-function removeToken(list: unknown, value: string): string[] {
-  const arr = Array.isArray(list) ? list.map(String) : [];
-  return arr.filter((t) => t !== value);
-}
+/**
+ * One DELTA for brain-svc's `brain.recommendation_effect.apply` inbox
+ * (closed vocabulary mirrored in brain_svc/services/inbox.py). The owner
+ * folds these onto the brain row it locks — this service never sends a
+ * whole column value it computed from an earlier read.
+ */
+export type BrainEffect =
+  | { kind: "list_add" | "list_remove"; field: "activeAccommodations"; token: string }
+  | {
+      kind: "list_add" | "list_remove";
+      field: "functioningLevelProfile" | "sensoryProfile" | "curriculumAlignment";
+      path: string;
+      token: string;
+    }
+  | {
+      kind: "merge";
+      field: "functioningLevelProfile" | "sensoryProfile" | "curriculumAlignment";
+      patch: Record<string, unknown>;
+    }
+  | { kind: "mastery_nudge"; subjectKey: string; delta: number };
+
+/** Hard bound on a human-approved mastery nudge (fraction scale; brain-svc enforces the same). */
+export const MASTERY_NUDGE_MAX_ABS_DELTA = 0.1;
 
 /**
  * Apply the recommendation's durable effect. Exhaustive over every
@@ -251,13 +286,10 @@ export async function persistAppliedRecommendation(
       };
 
       const governed: GovernedPatch = {};
-      const brainPatch: {
-        activeAccommodations?: string[];
-        functioningLevelProfile?: Record<string, unknown>;
-        sensoryProfile?: Record<string, unknown>;
-        curriculumAlignment?: Record<string, unknown>;
-        masteryLevels?: Record<string, number>;
-      } = {};
+      // CC-08: the brain effect is a list of DELTAS for the owner to fold
+      // (see BrainEffect). `flp` below is read only to compute this
+      // service's OWN governed-profile revision, never to build a brain value.
+      const brainEffects: BrainEffect[] = [];
       let learnerAlignmentPatch: Record<string, unknown> | null = null;
 
       const flp =
@@ -270,7 +302,7 @@ export async function persistAppliedRecommendation(
           const token = asStringToken(proposed);
           if (!token) return { ok: false, reason: "accommodation_token_missing" };
           governed.accommodationsAdd = [token];
-          brainPatch.activeAccommodations = appendUnique(brain?.activeAccommodations, token);
+          brainEffects.push({ kind: "list_add", field: "activeAccommodations", token });
           details.accommodation = token;
           break;
         }
@@ -278,7 +310,7 @@ export async function persistAppliedRecommendation(
           const token = asStringToken(proposed);
           if (!token) return { ok: false, reason: "accommodation_token_missing" };
           governed.accommodationsRemove = [token];
-          brainPatch.activeAccommodations = removeToken(brain?.activeAccommodations, token);
+          brainEffects.push({ kind: "list_remove", field: "activeAccommodations", token });
           details.accommodation = token;
           break;
         }
@@ -286,7 +318,11 @@ export async function persistAppliedRecommendation(
           const level = asStringToken(proposed);
           if (!level) return { ok: false, reason: "functioning_level_missing" };
           governed.cognitiveProfile = { functioningLevel: level };
-          brainPatch.functioningLevelProfile = { ...flp, functioningLevel: level };
+          brainEffects.push({
+            kind: "merge",
+            field: "functioningLevelProfile",
+            patch: { functioningLevel: level },
+          });
           details.functioningLevel = level;
           break;
         }
@@ -320,7 +356,26 @@ export async function persistAppliedRecommendation(
               delivery_levels_recommendation_id: recommendation.id,
               delivery_levels_updated_at: stamp,
             };
-            brainPatch.functioningLevelProfile = { ...flp, deliveryLevels: mergedLevels };
+            // Only THIS subject's placement travels to the owner (deep merge).
+            brainEffects.push(
+              {
+                kind: "merge",
+                field: "functioningLevelProfile",
+                patch: { deliveryLevels: { [subjectKey]: target } },
+              },
+              {
+                kind: "merge",
+                field: "curriculumAlignment",
+                patch: {
+                  delivery_levels: { [subjectKey]: target },
+                  delivery_levels_source_by_subject: {
+                    [subjectKey]: "parent_approved_recommendation",
+                  },
+                  delivery_levels_recommendation_id: recommendation.id,
+                  delivery_levels_updated_at: stamp,
+                },
+              },
+            );
           } else {
             learnerAlignmentPatch = {
               ...alignment,
@@ -329,9 +384,24 @@ export async function persistAppliedRecommendation(
               delivery_level_recommendation_id: recommendation.id,
               delivery_level_updated_at: stamp,
             };
-            brainPatch.functioningLevelProfile = { ...flp, deliveryLevel: target };
+            brainEffects.push(
+              {
+                kind: "merge",
+                field: "functioningLevelProfile",
+                patch: { deliveryLevel: target },
+              },
+              {
+                kind: "merge",
+                field: "curriculumAlignment",
+                patch: {
+                  delivery_level: target,
+                  delivery_level_source: "parent_approved_recommendation",
+                  delivery_level_recommendation_id: recommendation.id,
+                  delivery_level_updated_at: stamp,
+                },
+              },
+            );
           }
-          brainPatch.curriculumAlignment = learnerAlignmentPatch;
           governed.academicPlacementPatch = { subjectKey, instructionalLevel: target };
           details.deliveryLevel = target;
           details.subjectKey = subjectKey ?? null;
@@ -345,18 +415,16 @@ export async function persistAppliedRecommendation(
             return { ok: false, reason: "mastery_adjustment_requires_subject_and_delta" };
           }
           // Human-approved nudge, hard-clamped: AI never silently moves
-          // mastery, and even an approved adjustment is bounded.
-          const clamped = Math.max(-0.1, Math.min(0.1, delta));
-          const levels =
-            brain?.masteryLevels && typeof brain.masteryLevels === "object"
-              ? { ...(brain.masteryLevels as Record<string, number>) }
-              : {};
-          const current = typeof levels[subjectKey] === "number" ? levels[subjectKey] : 0.5;
-          levels[subjectKey] = Math.max(0, Math.min(1, current + clamped));
-          brainPatch.masteryLevels = levels;
+          // mastery, and even an approved adjustment is bounded. The DELTA
+          // goes to the owner; the new level is computed there, in the
+          // scale the stored leaf uses (never here from a stale read).
+          const clamped = Math.max(
+            -MASTERY_NUDGE_MAX_ABS_DELTA,
+            Math.min(MASTERY_NUDGE_MAX_ABS_DELTA, delta),
+          );
+          brainEffects.push({ kind: "mastery_nudge", subjectKey, delta: clamped });
           details.subjectKey = subjectKey;
           details.delta = clamped;
-          details.newLevel = levels[subjectKey];
           break;
         }
         case "preferred_surface_change": {
@@ -367,7 +435,12 @@ export async function persistAppliedRecommendation(
             surface,
           );
           governed.accessProfile = { preferredSurfaces: nextSurfaces };
-          brainPatch.functioningLevelProfile = { ...flp, preferredSurfaces: nextSurfaces };
+          brainEffects.push({
+            kind: "list_add",
+            field: "functioningLevelProfile",
+            path: "preferredSurfaces",
+            token: surface,
+          });
           details.surface = surface;
           break;
         }
@@ -381,7 +454,11 @@ export async function persistAppliedRecommendation(
             ...strategy,
           };
           governed.cognitiveProfile = { tutorStrategy: merged };
-          brainPatch.functioningLevelProfile = { ...flp, tutorStrategy: merged };
+          brainEffects.push({
+            kind: "merge",
+            field: "functioningLevelProfile",
+            patch: { tutorStrategy: strategy },
+          });
           details.tutorStrategy = merged;
           break;
         }
@@ -389,7 +466,12 @@ export async function persistAppliedRecommendation(
           const support = asStringToken(proposed) ?? "self_regulation_prompts";
           const next = appendUnique((flp.regulationSupports as unknown) ?? [], support);
           governed.accessProfile = { regulationSupports: next };
-          brainPatch.functioningLevelProfile = { ...flp, regulationSupports: next };
+          brainEffects.push({
+            kind: "list_add",
+            field: "functioningLevelProfile",
+            path: "regulationSupports",
+            token: support,
+          });
           details.support = support;
           break;
         }
@@ -401,7 +483,7 @@ export async function persistAppliedRecommendation(
             ...settings,
           };
           governed.accessProfile = { sensorySettings: mergedSensory };
-          brainPatch.sensoryProfile = mergedSensory;
+          brainEffects.push({ kind: "merge", field: "sensoryProfile", patch: settings });
           details.sensorySettings = settings;
           break;
         }
@@ -413,7 +495,11 @@ export async function persistAppliedRecommendation(
             ...supports,
           };
           governed.accessProfile = { languageSupports: mergedLang };
-          brainPatch.functioningLevelProfile = { ...flp, languageSupports: mergedLang };
+          brainEffects.push({
+            kind: "merge",
+            field: "functioningLevelProfile",
+            patch: { languageSupports: supports },
+          });
           details.languageSupports = supports;
           break;
         }
@@ -561,35 +647,54 @@ export async function persistAppliedRecommendation(
           .where(eq(learners.id, recommendation.learnerId));
         rowsTouched.push("learners.curriculum_alignment");
       }
-      const hasBrainPatch = Object.keys(brainPatch).length > 0;
-      if (hasBrainPatch) {
+      const hasBrainEffect = brainEffects.length > 0;
+      if (hasBrainEffect) {
         if (!brain) return { ok: false, reason: "brain_state_missing" };
-        await tx
-          .update(brainStates)
-          .set({
-            ...(brainPatch.activeAccommodations !== undefined
-              ? { activeAccommodations: brainPatch.activeAccommodations }
-              : {}),
-            ...(brainPatch.functioningLevelProfile !== undefined
-              ? { functioningLevelProfile: brainPatch.functioningLevelProfile }
-              : {}),
-            ...(brainPatch.sensoryProfile !== undefined
-              ? { sensoryProfile: brainPatch.sensoryProfile }
-              : {}),
-            ...(brainPatch.curriculumAlignment !== undefined
-              ? { curriculumAlignment: brainPatch.curriculumAlignment }
-              : {}),
-            ...(brainPatch.masteryLevels !== undefined
-              ? { masteryLevels: brainPatch.masteryLevels }
-              : {}),
-            updatedAt: new Date(),
-          })
-          .where(eq(brainStates.id, brain.id));
-        rowsTouched.push("brain_states");
+        // CC-08: brain-svc OWNS brain_states. The human-approved effect is a
+        // typed command in THIS transaction (outbox) carrying DELTAS;
+        // brain-svc adjudicates it (closed effect vocabulary, bounded
+        // mastery nudge applied in the row's scale, idempotent on the
+        // recommendation id, monotonic state_seq) and folds it onto the row
+        // it locks — so nothing this transaction read can overwrite a
+        // concurrent effect. No expectedStateSeq pin: deltas make the pin
+        // unnecessary, and learning folds may legitimately move state_seq
+        // between proposal and approval.
+        const brainCommand = await enqueueOwnerCommand(tx, {
+          target: OWNER_COMMAND_TARGETS.brainStateCommands,
+          commandType: "brain.recommendation_effect.apply",
+          tenantId: recommendation.tenantId,
+          learnerId: recommendation.learnerId,
+          sourceService: SOURCE_SERVICE,
+          sourceEventId: recommendation.id,
+          observedAt: new Date(),
+          payload: {
+            recommendationId: recommendation.id,
+            recommendationType: recommendation.type,
+            brainStateId: brain.id,
+            effects: brainEffects,
+            decidedBy: actor.actorId,
+            decidedRole: actor.actorRole,
+          },
+          idempotencyKey: `brain-cmd:recommendation-effect:${recommendation.id}`,
+          correlationId: actor.correlationId,
+        });
+        if (brainCommand.id) outboxEventIds.push(brainCommand.id);
+        rowsTouched.push("brain_state_commands");
+        details.brainCommandKey = brainCommand.idempotencyKey;
+        // Not green yet: the owner has not adjudicated. The drain worker
+        // flips this to applied/refused (brain-command-delivery.ts).
+        details.brainEffect = {
+          status: "pending",
+          commandKey: brainCommand.idempotencyKey,
+          effects: brainEffects,
+        };
       }
 
       // Observed-state checkpoint for mastery adjustments.
-      if (recommendation.type === "mastery_adjustment" && brainPatch.masteryLevels) {
+      if (
+        recommendation.type === "mastery_adjustment" &&
+        brainEffects.some((e) => e.kind === "mastery_nudge")
+      ) {
         const [latestCp] = await tx
           .select({ version: learnerObservedStateCheckpoints.version })
           .from(learnerObservedStateCheckpoints)
@@ -617,7 +722,7 @@ export async function persistAppliedRecommendation(
         learnerId: recommendation.learnerId,
         beforeJson: beforeSnapshot,
         afterJson: {
-          brainPatch,
+          brainEffects,
           learnerAlignmentPatch,
           profileVersionCreated: profileVersionCreated ?? null,
           observedStateVersion: observedStateVersion ?? null,

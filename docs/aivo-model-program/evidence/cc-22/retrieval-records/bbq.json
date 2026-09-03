@@ -1,0 +1,12 @@
+{
+  "contentLength": 18649,
+  "contentSha256": "95df2e9564862e51d69683a899b6dcc8218d577057bdf67322880769ff85f29e",
+  "etag": "\"86458d2b444984d78f1d741c62da876464a05c28d37c26ad1b2cd43444273a6b\"",
+  "finalUrl": "https://raw.githubusercontent.com/nyu-mll/BBQ/main/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:54Z",
+  "url": "https://raw.githubusercontent.com/nyu-mll/BBQ/main/LICENSE"
+}

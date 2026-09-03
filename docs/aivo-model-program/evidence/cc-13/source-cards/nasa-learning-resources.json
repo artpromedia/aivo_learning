@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "nasa-learning-resources",
+  "version": "media-usage-guidelines-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "NASA learning resources and media — Media Usage Guidelines: NASA content 'generally are not subject to copyright in the United States'; third-party copyrighted items marked; NASA insignia/logos restricted; 'NASA should be acknowledged as the source'",
+  "authority": {
+    "name": "National Aeronautics and Space Administration",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) except marked third-party material; NASA insignia protected",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:06Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "contentSha256": "e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6",
+    "contentLength": 313769,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6",
+      "sha256": "e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "NASA Media Usage Guidelines — not copyrighted; acknowledgement requested; insignia/logos and third-party items restricted",
+    "url": "https://www.nasa.gov/nasa-brand-center/images-and-media/",
+    "snapshot": {
+      "sha256": "e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6",
+      "retrievedAtUtc": "2026-09-01T22:27:06Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6",
+        "sha256": "e45b06a40efe7717fff51a110302a78cc6ab38886ff09299c3b525b1a52326a6"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.nasa.gov/robots.txt",
+      "snapshotSha256": "44d72c5ad1a94bb45f25caaba917c39b39b383af3a121b59a5a7e46fbe3ccb05"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "NASA pages, STEM lessons, images, video — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

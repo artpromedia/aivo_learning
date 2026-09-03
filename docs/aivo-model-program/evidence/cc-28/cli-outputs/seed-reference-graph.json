@@ -1,0 +1,37 @@
+{
+  "outcome": "seeded",
+  "plan": {
+    "approvals": [
+      "educational_data",
+      "legal_rights"
+    ],
+    "artifacts": [
+      "attribution-bundle.json",
+      "bill-of-data.json",
+      "dataset-card.json",
+      "excluded-source-ledger.json",
+      "known-limitations.json"
+    ],
+    "bytes": 22273,
+    "clockSource": "wall-clock",
+    "family": "curriculum_reference_graph",
+    "indexes": [
+      "record_index",
+      "search_index",
+      "graph_index"
+    ],
+    "manifestKind": "aivo.release.curriculum-reference-graph/1",
+    "previousReleaseId": null,
+    "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+    "seedDigest": "sha256:b477431da547883e632d646af8a640328f5bf6a4cfb3782bb766766df215e2e3",
+    "shards": 1,
+    "sourceRefs": 2
+  },
+  "result": {
+    "approvalState": "approved",
+    "idempotent": false,
+    "releaseId": "curriculum_reference_graph/fx-curriculum-reference-graph/1.0.0",
+    "seedDigest": "sha256:b477431da547883e632d646af8a640328f5bf6a4cfb3782bb766766df215e2e3",
+    "seeded": true
+  }
+}

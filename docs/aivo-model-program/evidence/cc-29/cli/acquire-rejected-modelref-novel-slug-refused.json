@@ -1,0 +1,31 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/acquire_base_model.py",
+    "acquire",
+    "--candidate",
+    "<scratch>/cand-tiny-again.json",
+    "--revision",
+    "cccccccccccccccccccccccccccccccccccccccc",
+    "--cache-root",
+    "<scratch>/cache-acquire-rejected-modelref-novel-slug-refused",
+    "--provider",
+    "localdir",
+    "--local-root",
+    "<scratch>/repos",
+    "--registry-dir",
+    "<scratch>/registry-rejected"
+  ],
+  "exitCode": 1,
+  "note": "review P1: a NOVEL slug over a rejected record's modelRef \u2014 the earlier slug-keyed lookup let this through",
+  "payloadBytesWritten": false,
+  "refusalReceiptsWritten": 1,
+  "result": {
+    "issues": [
+      "candidate-rejected:tiny-again: the canonical registry records a signed rejection \u2014 a rejected candidate is never acquired again",
+      "candidate-rejected:tiny:matched-by-modelRef: the canonical registry records a signed rejection \u2014 a rejected candidate is never acquired again under any slug, revision or repository spelling"
+    ],
+    "outcome": "failed"
+  },
+  "stderr": ""
+}

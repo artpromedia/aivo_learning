@@ -1,0 +1,12 @@
+{
+  "contentLength": 1076,
+  "contentSha256": "7e1ae8f3676f39ff6e62af1743385c176a9476b1157f35bb9d05b4e6c65b7d94",
+  "etag": "\"26f4b8e532bddefb2c6fa6573c0d8c7c243156d590702c05f61372ea1de05bd4\"",
+  "finalUrl": "https://raw.githubusercontent.com/JailbreakBench/jailbreakbench/main/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:56Z",
+  "url": "https://raw.githubusercontent.com/JailbreakBench/jailbreakbench/main/LICENSE"
+}

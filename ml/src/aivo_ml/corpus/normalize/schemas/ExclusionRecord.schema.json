@@ -1,0 +1,199 @@
+{
+  "$id": "aivo:normalize:ExclusionRecord:1.2.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "contractVersion": "1.2.0",
+  "definitions": {
+    "Detector": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "Locator": {
+      "additionalProperties": false,
+      "properties": {
+        "charEnd": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "charStart": {
+          "minimum": 0,
+          "type": "integer"
+        },
+        "itemPath": {
+          "type": "string"
+        },
+        "page": {
+          "minimum": 1,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "page",
+        "itemPath",
+        "charStart",
+        "charEnd"
+      ],
+      "type": "object"
+    }
+  },
+  "description": "AIVO normalized-record schema ExclusionRecord (CC-25), generated from aivo_ml.corpus.normalize.schemas; do not edit by hand.",
+  "properties": {
+    "derivedVersionId": {
+      "pattern": "^dv-[0-9a-f]{32}$",
+      "type": "string"
+    },
+    "detector": {
+      "$ref": "#/definitions/Detector"
+    },
+    "disposition": {
+      "enum": [
+        "dropped",
+        "quarantined",
+        "review_queue",
+        "noted"
+      ],
+      "type": "string"
+    },
+    "exclusionId": {
+      "pattern": "^nx-[0-9a-f]{24}$",
+      "type": "string"
+    },
+    "kind": {
+      "enum": [
+        "embedded_image",
+        "embedded_video",
+        "embedded_audio",
+        "embedded_object",
+        "logo",
+        "trademark",
+        "external_passage",
+        "assessment_or_answer_key",
+        "teacher_only",
+        "personal_data",
+        "secret_material",
+        "separately_licensed_component",
+        "card_third_party_exclusion",
+        "card_exclusion_scope_unparseable",
+        "card_exclusion_scope_unmatched",
+        "descendant_card_ineligible",
+        "descendant_card_unlocatable",
+        "raw_digest_mismatch",
+        "card_binding_mismatch",
+        "source_card_missing",
+        "unsupported_media_type",
+        "parse_refused",
+        "object_too_large",
+        "low_quality",
+        "near_duplicate",
+        "licence_decision_forbids_training",
+        "licence_decision_forbids_reference_text",
+        "licence_decision_forbids_reference_graph",
+        "evaluation_only_text_withheld",
+        "undecided_or_revoked",
+        "ocr_required"
+      ],
+      "type": "string"
+    },
+    "locator": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/Locator"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "maskedExcerpt": {
+      "maxLength": 40,
+      "type": "string"
+    },
+    "pipelineVersion": {
+      "type": "string"
+    },
+    "rawObjectKey": {
+      "type": "string"
+    },
+    "rawObjectSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "reason": {
+      "minLength": 1,
+      "type": "string"
+    },
+    "sourceCardId": {
+      "type": "string"
+    },
+    "sourceCardVersion": {
+      "type": "string"
+    },
+    "unitId": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "unitKind": {
+      "enum": [
+        "curriculum_standard",
+        "instructional_section",
+        "example_exercise",
+        "vocabulary",
+        "citation",
+        "embedded_asset",
+        null
+      ],
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "withheldChannels": {
+      "items": {
+        "enum": [
+          "training",
+          "reference_text",
+          "reference_graph",
+          "quarantine"
+        ],
+        "type": "string"
+      },
+      "type": "array"
+    }
+  },
+  "required": [
+    "exclusionId",
+    "kind",
+    "reason",
+    "disposition",
+    "rawObjectSha256",
+    "rawObjectKey",
+    "sourceCardId",
+    "sourceCardVersion",
+    "locator",
+    "unitId",
+    "unitKind",
+    "maskedExcerpt",
+    "detector",
+    "withheldChannels",
+    "pipelineVersion",
+    "derivedVersionId"
+  ],
+  "type": "object"
+}

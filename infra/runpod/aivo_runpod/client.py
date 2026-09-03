@@ -19,6 +19,7 @@ never logged, never included in a receipt or evidence bundle. Every
 returned record is scrubbed of key-shaped material before it leaves this
 module.
 """
+
 from __future__ import annotations
 
 import os
@@ -220,9 +221,7 @@ class RunPodSdkClient:
             records = runpod.get_pods() or []
         except Exception as exc:
             raise RunPodUnavailable(f"get_pods failed: {type(exc).__name__}") from None
-        return [
-            scrub(dict(r)) for r in records if str(r.get("name", "")).startswith(name_prefix)
-        ]
+        return [scrub(dict(r)) for r in records if str(r.get("name", "")).startswith(name_prefix)]
 
     def update_pod(self, pod_id: str, changes: dict[str, Any]) -> dict[str, Any]:
         # The SDK exposes stop/resume rather than a general update; the

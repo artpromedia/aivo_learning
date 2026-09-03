@@ -1,0 +1,107 @@
+{
+  "$comment": "CC-37 independent final certification — per-model-family, per-traffic-stage release decisions at HEAD. Vocabulary: GO | HOLD | NO_GO. GO requires a reproducible artifact -> receipt -> scorecard -> binding -> runtime evidence chain AND no open blocking gap. Any missing/invalid/nonzero-risk prerequisite yields HOLD/NO_GO, never a conditional PASS. One passing family cannot legitimize another. Machinery-only readiness is HOLD, not GO.",
+  "certifiedBy": "CC-37 independent release authority (implemented none of CC-01..CC-36)",
+  "certifiedAtUtc": "2026-09-03T07:15:36Z",
+  "headSha": "feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "commitsSinceBase": 83,
+  "overallProgramDecision": "HOLD",
+  "environmentTruth": "No GPU, no RunPod/object-store/registry/hosted-model credentials, no Kubernetes cluster, no docker daemon, no humans available for approvals. Every real-environment or human-approval gate is BLOCKED_REAL_ENV/HOLD; absence of evidence is never converted into PASS.",
+  "decisions": [
+    {
+      "modelFamily": "aivo-educore",
+      "stage": "offline",
+      "decision": "HOLD",
+      "blockers": [
+        "Only artifact is a toy CPU engineering proof (aivo-educore v0.1.0-cpu-real-data, ~1.4M params) carrying 5 qualification blockers: runtime-not-container-image:local-process + 4 failed eval categories (curriculum_grounding, factual_correctness, grade_appropriateness, readability) — ml/artifacts/aivo-educore-v0.1.0/qualification_blockers.json",
+        "No approved base model (APPROVED_BASE_MODELS is empty; MODEL_PROGRAM_TRUTH.json baseModelApproval HOLD)",
+        "No rights-cleared training corpus: 588 source-decision ledger rows all PENDING_HUMAN_REVIEW; 0 human rights decisions; acquisition plan NOT_APPROVED/unsigned (CC-23 verifier REFUSED, 13 issues)",
+        "Real baseline evaluation BLOCKED_REAL_ENV (toy harness proof is not a baseline; safety/privacy passes reflect near-random output)"
+      ],
+      "nextPermittedAction": "Real-environment Wave 4 only: acquire rights-cleared corpus via the CC-23/24 signed-plan path, approve a base model (or run track-b at GPU scale), then produce a production-grade artifact with signed receipts through the campaign runner."
+    },
+    {
+      "modelFamily": "aivo-educore",
+      "stage": "shadow",
+      "decision": "HOLD",
+      "blockers": [
+        "Zero registered deployment bindings at any stage (productionPromotionStatus.activeTrafficBindings=0); shadow registration requires a qualified artifact, and the toy artifact cannot qualify (5 blockers by construction)",
+        "Serving plane BLOCKED_REAL_ENV: no built/signed inference image, no RunPod resources, no vLLM runtime proven under load"
+      ],
+      "nextPermittedAction": "After a qualified artifact exists: register a shadow binding through the receipt gate (POST /internal/deployments) and run POST /v1/{model}/shadow-invoke dark-launch per SHADOW_CANARY_RUNBOOK.md."
+    },
+    {
+      "modelFamily": "aivo-educore",
+      "stage": "staging",
+      "decision": "NO_GO",
+      "blockers": [
+        "No shadow predecessor stage exists (stage ladder: contracts.required_predecessor_stage); registration would be refused",
+        "No real-data scorecard from a production-grade artifact; the r2 toy scorecard is dataOrigin=real but bound to an unqualifiable toy artifact",
+        "invariant: a fixture/toy result is never PASS for a real-environment gate"
+      ],
+      "nextPermittedAction": "None until shadow is green on a qualified artifact; the registry fails closed by design."
+    },
+    {
+      "modelFamily": "aivo-educore",
+      "stage": "canary",
+      "decision": "NO_GO",
+      "blockers": [
+        "Requires verified signed receipt + real-data scorecard digest-identical to the qualification scorecard + rollback target + predecessor stage — none exist",
+        "No canary halt telemetry can exist without deployed serving (BLOCKED_REAL_ENV)"
+      ],
+      "nextPermittedAction": "None; hosted fallback and kill switch remain the production posture."
+    },
+    {
+      "modelFamily": "aivo-educore",
+      "stage": "production",
+      "decision": "NO_GO",
+      "blockers": [
+        "Full chain absent (artifact/receipt/scorecard/binding/runtime all missing at production grade); overallProductionDecision HOLD; public-claims registry correctly states no proprietary foundation model operates in production (check-public-claims PASS, 0 findings)"
+      ],
+      "nextPermittedAction": "None; promotion path is offline -> shadow -> staging -> canary -> production, each with real evidence."
+    },
+    {
+      "modelFamily": "aivo-embed",
+      "stage": "offline",
+      "decision": "HOLD",
+      "blockers": [
+        "No aivo-embed artifact, receipt, scorecard, or campaign exists anywhere in the repository (family is PLANNED only)",
+        "Same corpus/base-model/GPU blockers as aivo-educore (shared program prerequisites, but this family's decision is independent)"
+      ],
+      "nextPermittedAction": "Define and run an aivo-embed campaign through the same governed machinery once corpus/GPU prerequisites exist."
+    },
+    { "modelFamily": "aivo-embed", "stage": "shadow", "decision": "HOLD", "blockers": ["No artifact; zero bindings; serving plane BLOCKED_REAL_ENV"], "nextPermittedAction": "None until an offline artifact with signed receipts exists." },
+    { "modelFamily": "aivo-embed", "stage": "staging", "decision": "NO_GO", "blockers": ["No predecessor stage, no evidence chain"], "nextPermittedAction": "None." },
+    { "modelFamily": "aivo-embed", "stage": "canary", "decision": "NO_GO", "blockers": ["No predecessor stage, no evidence chain"], "nextPermittedAction": "None." },
+    { "modelFamily": "aivo-embed", "stage": "production", "decision": "NO_GO", "blockers": ["No predecessor stage, no evidence chain"], "nextPermittedAction": "None." },
+    {
+      "modelFamily": "aivo-kt",
+      "stage": "offline",
+      "decision": "HOLD",
+      "blockers": [
+        "KT shadow machinery proven on fixtures only (ml/tests/test_kt_shadow.py 24/24: fail-closed kill switch AIVO_KT_SHADOW, no write path to brain/mastery tables, redaction refusals); no trained aivo-kt artifact from a released dataset exists (realReleasesSeeded=0)",
+        "NEW-MASTERY-SVC-INPROCESS-DKT HOLD: the human decision whether DKT routes through model-serving-svc as aivo-kt or is documented as a governed exception is still unrecorded (docs/brain/MASTERY_WRITE_AUTHORITY.md section 6)",
+        "mastery-svc DKT gate refuses anything but verification_state=verified AND data_origin=real scorecards — none exist, so the in-process path cannot activate (test_dkt_scorecard_gate.py 11/11)"
+      ],
+      "nextPermittedAction": "Record the routing decision (NEW-MASTERY-SVC-INPROCESS-DKT); train against a released KT-policy dataset family once real data exists."
+    },
+    { "modelFamily": "aivo-kt", "stage": "shadow", "decision": "HOLD", "blockers": ["No registered shadow binding; no qualified artifact; shadow estimates machinery (migration 0257) proven on fixtures only"], "nextPermittedAction": "None until a real-data-trained artifact passes the scorecard gate." },
+    { "modelFamily": "aivo-kt", "stage": "staging", "decision": "NO_GO", "blockers": ["No predecessor stage, no evidence chain; in-process DKT must never shape learner state without a verified real scorecard (gate enforced)"], "nextPermittedAction": "None." },
+    { "modelFamily": "aivo-kt", "stage": "canary", "decision": "NO_GO", "blockers": ["No predecessor stage, no evidence chain"], "nextPermittedAction": "None." },
+    { "modelFamily": "aivo-kt", "stage": "production", "decision": "NO_GO", "blockers": ["No predecessor stage, no evidence chain; deterministic planner remains sole production decision authority"], "nextPermittedAction": "None." },
+    {
+      "modelFamily": "aivo-policy",
+      "stage": "offline",
+      "decision": "HOLD",
+      "blockers": [
+        "Trainer + promotion workflow exist and are tested, but no trained ranker artifact has passed the promotion workflow on real adaptive_policy_outcomes volume (the served shadow ranker is an explicitly-versioned heuristic prior, RANKER_VERSION 'heuristic')",
+        "Promotion scorecard verdict tops out at promote_to_canary by construction; 'serve' is unrepresentable — and no passing scorecard exists"
+      ],
+      "nextPermittedAction": "Accumulate real adaptive_policy_outcomes volume, run the promotion workflow, then decide canary separately."
+    },
+    { "modelFamily": "aivo-policy", "stage": "shadow", "decision": "HOLD", "blockers": ["Shadow ranker is strictly non-authoritative (16/16 tests: never changes the served decision; kill switch AIVO_POLICY_RANKER honored) — but it is a heuristic, not a trained artifact with a receipt/scorecard chain; no registered binding"], "nextPermittedAction": "None until a trained artifact with a passing promotion scorecard exists." },
+    { "modelFamily": "aivo-policy", "stage": "staging", "decision": "NO_GO", "blockers": ["No evidence chain; deterministic planner is the only production decision-maker (charter invariant)"], "nextPermittedAction": "None." },
+    { "modelFamily": "aivo-policy", "stage": "canary", "decision": "NO_GO", "blockers": ["No evidence chain; learned policy remains shadow-only until separately approved"], "nextPermittedAction": "None." },
+    { "modelFamily": "aivo-policy", "stage": "production", "decision": "NO_GO", "blockers": ["No evidence chain; learned policy action authority is prohibited"], "nextPermittedAction": "None." }
+  ]
+}

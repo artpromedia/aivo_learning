@@ -1,0 +1,851 @@
+{
+  "$comment": "CC-29 candidate registry re-check against the CURRENT official upstream repositories \u2014 METADATA ONLY (HF model API, tree listing with LFS pointers, small metadata/licence files hashed here). No weight byte was downloaded (weightsDownloaded=false on every candidate; the client refuses *.safetensors structurally). Nothing here approves anything.",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "candidates": {
+    "ministral-3-8b-base-2512": {
+      "acquiredSnapshot": {
+        "declaredApprovalState": "license_reviewed",
+        "documentSigned": false,
+        "fileManifestDigest": "sha256:7844cb0be404217bbc7e8e20453f6678ea998f451f8b993d0d185ddfcf3b09cf",
+        "snapshotId": "snap-abe1f074b331f4f5",
+        "weightsDigest": "sha256:3d32140f58e4782f50097f464c1444a4926da889209faa7cbe2b3a9248aca679"
+      },
+      "config": {
+        "architectures": [
+          "Mistral3ForConditionalGeneration"
+        ],
+        "available": true,
+        "dtype": "bfloat16",
+        "hiddenSize": 4096,
+        "maxPositionEmbeddings": 262144,
+        "modelType": "mistral3",
+        "numAttentionHeads": 32,
+        "numHiddenLayers": 34,
+        "numKeyValueHeads": 8,
+        "quantizationConfig": null,
+        "ropeFactor": 16.0,
+        "ropeOriginalMaxPositionEmbeddings": 16384,
+        "ropeType": "yarn",
+        "transformersVersionDeclared": "5.0.0.dev0",
+        "visionConfigPresent": true,
+        "visionModelType": "pixtral",
+        "vocabSize": 131072
+      },
+      "declaredAcquirableBytes": 17870368353,
+      "disabled": false,
+      "driftFindings": [],
+      "fileCount": 16,
+      "fullRecheck": "docs/aivo-model-program/evidence/cc-29/upstream-recheck/ministral-3-8b-base-2512.recheck.json",
+      "gated": false,
+      "headCommitAtRecheck": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+      "issues": [],
+      "lastModifiedUpstream": "2026-01-15T11:17:01.000Z",
+      "libraryName": "vllm",
+      "license": {
+        "licenseFile": null,
+        "licenseRoleSatisfiedBy": "model-card-front-matter-declaration",
+        "modelCardDeclaresExtraGatedDescription": true,
+        "modelCardFrontMatter": {
+          "library_name": "vllm",
+          "license": "apache-2.0"
+        },
+        "modelCardLicenseStatements": [
+          "- **Apache 2.0 License**: Open-source license allowing usage and modification for both commercial and non-commercial purposes.",
+          "This model is licensed under the [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0.txt)."
+        ],
+        "modelCardSha256": "f5d150548bca8d3b64bc7f2ce4b6bed3d12f044f07b640920b46bb3616b52728",
+        "noticeFile": null
+      },
+      "metadataFilesFetched": [
+        "README.md",
+        "config.json",
+        "generation_config.json",
+        "model.safetensors.index.json",
+        "params.json",
+        "processor_config.json",
+        "special_tokens_map.json",
+        "tokenizer_config.json"
+      ],
+      "modelRef": "hf:mistralai/Ministral-3-8B-Base-2512",
+      "pairedCandidate": "ministral-3-8b-instruct-2512",
+      "paramsJson": {
+        "maxPositionEmbeddings": 262144,
+        "quantization": null
+      },
+      "pinnedManifestDigest": "sha256:cfaec074940f500d31dd0fa6a3d612f6306201265a9ff75301892db9cd95546e",
+      "pinnedRevision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+      "pinnedRevisionIsHead": true,
+      "pipelineTag": null,
+      "policyDispositions": {
+        ".gitattributes": "not-allowlisted",
+        "README.md": "acquirable",
+        "config.json": "acquirable",
+        "consolidated.safetensors": "redundant-not-acquired",
+        "generation_config.json": "acquirable",
+        "model-00001-of-00004.safetensors": "acquirable",
+        "model-00002-of-00004.safetensors": "acquirable",
+        "model-00003-of-00004.safetensors": "acquirable",
+        "model-00004-of-00004.safetensors": "acquirable",
+        "model.safetensors.index.json": "acquirable",
+        "params.json": "acquirable",
+        "processor_config.json": "acquirable",
+        "special_tokens_map.json": "acquirable",
+        "tekken.json": "acquirable",
+        "tokenizer.json": "acquirable",
+        "tokenizer_config.json": "acquirable"
+      },
+      "private": false,
+      "recheckedAtUtc": "2026-09-02T07:33:47Z",
+      "safetensorsIndex": {
+        "available": true,
+        "shards": [
+          "model-00001-of-00004.safetensors",
+          "model-00002-of-00004.safetensors",
+          "model-00003-of-00004.safetensors",
+          "model-00004-of-00004.safetensors"
+        ],
+        "targetModuleCoverage": {
+          "auxiliaryModulesExcluded": 0,
+          "issues": [],
+          "languageLayersTotal": 34,
+          "layersWithAttentionTargets": 34,
+          "layersWithoutAttentionTargets": [],
+          "layersWithoutMlpTargets": [],
+          "linearAttentionLayers": [],
+          "modelType": "mistral3",
+          "targetModuleCount": 238,
+          "targetModuleLeaves": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ],
+          "unadaptedLanguageProjectionKinds": [],
+          "verdict": "full",
+          "visionModulesExcluded": 168,
+          "visionTowerAdapted": false
+        },
+        "tensors": 531,
+        "totalSizeBytes": 17836052480,
+        "visionTensors": 222,
+        "weightScaleTensors": 0
+      },
+      "safetensorsParameterTotal": 8918026240,
+      "safetensorsParameters": {
+        "BF16": 8918026240
+      },
+      "snapshotCrossCheck": {
+        "filesMatched": [
+          "README.md",
+          "config.json",
+          "generation_config.json",
+          "model-00001-of-00004.safetensors",
+          "model-00002-of-00004.safetensors",
+          "model-00003-of-00004.safetensors",
+          "model-00004-of-00004.safetensors",
+          "model.safetensors.index.json",
+          "params.json",
+          "processor_config.json",
+          "special_tokens_map.json",
+          "tekken.json",
+          "tokenizer.json",
+          "tokenizer_config.json"
+        ],
+        "filesMismatched": [],
+        "revisionMatches": true,
+        "snapshotFilesWithoutUpstreamDigest": [],
+        "snapshotId": "snap-abe1f074b331f4f5",
+        "snapshotRevision": "d4883f9b36aa2e5d775730d3fdba3d30de51a8ef",
+        "upstreamFilesNotInSnapshot": [
+          ".gitattributes",
+          "consolidated.safetensors"
+        ]
+      },
+      "status": "PASS",
+      "tokenizer": {
+        "chatTemplateFileAcquirableUnderPolicy": false,
+        "chatTemplateIdenticalInBothLocations": null,
+        "chatTemplateLocation": "none",
+        "mistralNativeTokenizerPresent": true,
+        "modelMaxLength": 1000000000000000019884624838656,
+        "tokenizerClass": "LlamaTokenizerFast",
+        "tokenizerClassReviewed": true
+      },
+      "trainingStage": "base",
+      "upstreamDeclaredLicense": "apache-2.0",
+      "upstreamLicenseLink": null,
+      "weightFilesDigestPinned": true,
+      "weightShards": [
+        "consolidated.safetensors",
+        "model-00001-of-00004.safetensors",
+        "model-00002-of-00004.safetensors",
+        "model-00003-of-00004.safetensors",
+        "model-00004-of-00004.safetensors"
+      ],
+      "weightsDownloaded": false
+    },
+    "ministral-3-8b-instruct-2512": {
+      "acquiredSnapshot": null,
+      "config": {
+        "architectures": [
+          "Mistral3ForConditionalGeneration"
+        ],
+        "available": true,
+        "dtype": "bfloat16",
+        "hiddenSize": 4096,
+        "maxPositionEmbeddings": 262144,
+        "modelType": "mistral3",
+        "numAttentionHeads": 32,
+        "numHiddenLayers": 34,
+        "numKeyValueHeads": 8,
+        "quantizationConfig": {
+          "activationScheme": "static",
+          "modulesToNotConvert": [
+            "lm_head",
+            "model.multi_modal_projector",
+            "model.vision_tower"
+          ],
+          "quantMethod": "fp8"
+        },
+        "ropeFactor": 16.0,
+        "ropeOriginalMaxPositionEmbeddings": 16384,
+        "ropeType": "yarn",
+        "transformersVersionDeclared": "5.0.0.dev0",
+        "visionConfigPresent": true,
+        "visionModelType": "pixtral",
+        "vocabSize": 131072
+      },
+      "declaredAcquirableBytes": 10454637267,
+      "disabled": false,
+      "driftFindings": [],
+      "fileCount": 16,
+      "fullRecheck": "docs/aivo-model-program/evidence/cc-29/upstream-recheck/ministral-3-8b-instruct-2512.recheck.json",
+      "gated": false,
+      "headCommitAtRecheck": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+      "issues": [],
+      "lastModifiedUpstream": "2026-07-15T12:22:08.000Z",
+      "libraryName": "vllm",
+      "license": {
+        "licenseFile": null,
+        "licenseRoleSatisfiedBy": "model-card-front-matter-declaration",
+        "modelCardDeclaresExtraGatedDescription": true,
+        "modelCardFrontMatter": {
+          "base_model": "",
+          "library_name": "vllm",
+          "license": "apache-2.0"
+        },
+        "modelCardLicenseStatements": [
+          "- **Apache 2.0 License**: Open-source license allowing usage and modification for both commercial and non-commercial purposes.",
+          "This model is licensed under the [Apache 2.0 License](https://www.apache.org/licenses/LICENSE-2.0.txt)."
+        ],
+        "modelCardSha256": "2f37208c16b180cfcc12f94c1a61dd720c5d8106ec3802d7e20c6818dcde5044",
+        "noticeFile": null
+      },
+      "metadataFilesFetched": [
+        "README.md",
+        "SYSTEM_PROMPT.txt",
+        "chat_template.jinja",
+        "config.json",
+        "generation_config.json",
+        "model.safetensors.index.json",
+        "params.json",
+        "processor_config.json",
+        "tokenizer_config.json"
+      ],
+      "modelRef": "hf:mistralai/Ministral-3-8B-Instruct-2512",
+      "pairedCandidate": "ministral-3-8b-base-2512",
+      "paramsJson": {
+        "maxPositionEmbeddings": 262144,
+        "quantization": {
+          "qformat_weight": "fp8_e4m3",
+          "qscheme_act": "TENSOR"
+        }
+      },
+      "pinnedManifestDigest": "sha256:5b65a1318e4f724cf142dfa4f99a2b44cbc46b26bf00092b980da66273381fc9",
+      "pinnedRevision": "5b26027e7b19eeb4b7352e1fed3926375dd2cb4d",
+      "pinnedRevisionIsHead": true,
+      "pipelineTag": null,
+      "policyDispositions": {
+        ".gitattributes": "not-allowlisted",
+        "README.md": "acquirable",
+        "SYSTEM_PROMPT.txt": "acquirable",
+        "chat_template.jinja": "not-allowlisted",
+        "config.json": "acquirable",
+        "consolidated.safetensors": "redundant-not-acquired",
+        "generation_config.json": "acquirable",
+        "model-00001-of-00003.safetensors": "acquirable",
+        "model-00002-of-00003.safetensors": "acquirable",
+        "model-00003-of-00003.safetensors": "acquirable",
+        "model.safetensors.index.json": "acquirable",
+        "params.json": "acquirable",
+        "processor_config.json": "acquirable",
+        "tekken.json": "acquirable",
+        "tokenizer.json": "acquirable",
+        "tokenizer_config.json": "acquirable"
+      },
+      "private": false,
+      "recheckedAtUtc": "2026-09-02T07:33:47Z",
+      "safetensorsIndex": {
+        "available": true,
+        "shards": [
+          "model-00001-of-00003.safetensors",
+          "model-00002-of-00003.safetensors",
+          "model-00003-of-00003.safetensors"
+        ],
+        "targetModuleCoverage": {
+          "auxiliaryModulesExcluded": 0,
+          "issues": [],
+          "languageLayersTotal": 34,
+          "layersWithAttentionTargets": 34,
+          "layersWithoutAttentionTargets": [],
+          "layersWithoutMlpTargets": [],
+          "linearAttentionLayers": [],
+          "modelType": "mistral3",
+          "targetModuleCount": 238,
+          "targetModuleLeaves": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ],
+          "unadaptedLanguageProjectionKinds": [],
+          "verdict": "full",
+          "visionModulesExcluded": 168,
+          "visionTowerAdapted": false
+        },
+        "tensors": 1007,
+        "totalSizeBytes": 10420523960,
+        "visionTensors": 222,
+        "weightScaleTensors": 238
+      },
+      "safetensorsParameterTotal": 8918026716,
+      "safetensorsParameters": {
+        "BF16": 1502496768,
+        "F8_E4M3": 7415529472
+      },
+      "snapshotCrossCheck": null,
+      "status": "PASS",
+      "tokenizer": {
+        "chatTemplateFileAcquirableUnderPolicy": false,
+        "chatTemplateIdenticalInBothLocations": null,
+        "chatTemplateLocation": "chat_template.jinja",
+        "mistralNativeTokenizerPresent": true,
+        "modelMaxLength": 1000000000000000019884624838656,
+        "tokenizerClass": "TokenizersBackend",
+        "tokenizerClassReviewed": true
+      },
+      "trainingStage": "post_trained",
+      "upstreamDeclaredLicense": "apache-2.0",
+      "upstreamLicenseLink": null,
+      "weightFilesDigestPinned": true,
+      "weightShards": [
+        "consolidated.safetensors",
+        "model-00001-of-00003.safetensors",
+        "model-00002-of-00003.safetensors",
+        "model-00003-of-00003.safetensors"
+      ],
+      "weightsDownloaded": false
+    },
+    "qwen3.5-9b": {
+      "acquiredSnapshot": null,
+      "config": {
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ],
+        "available": true,
+        "dtype": "bfloat16",
+        "hiddenSize": 4096,
+        "maxPositionEmbeddings": 262144,
+        "modelType": "qwen3_5",
+        "numAttentionHeads": 16,
+        "numHiddenLayers": 32,
+        "numKeyValueHeads": 4,
+        "quantizationConfig": null,
+        "ropeFactor": null,
+        "ropeOriginalMaxPositionEmbeddings": null,
+        "ropeType": "default",
+        "transformersVersionDeclared": "4.57.0.dev0",
+        "visionConfigPresent": true,
+        "visionModelType": "qwen3_5",
+        "vocabSize": 248320
+      },
+      "declaredAcquirableBytes": 19329384335,
+      "disabled": false,
+      "driftFindings": [],
+      "fileCount": 16,
+      "fullRecheck": "docs/aivo-model-program/evidence/cc-29/upstream-recheck/qwen3.5-9b.recheck.json",
+      "gated": false,
+      "headCommitAtRecheck": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "issues": [],
+      "lastModifiedUpstream": "2026-03-02T00:51:43.000Z",
+      "libraryName": "transformers",
+      "license": {
+        "licenseFile": {
+          "byteSize": 11544,
+          "canonicalNormalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "canonicalUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "copyrightLine": "Copyright 2026 Alibaba Cloud",
+          "matchesCanonicalApache2": true,
+          "normalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "path": "LICENSE",
+          "sha256": "bbedc3fda3305820b977265f01b8619d87570a6739de3a5582c3464840f1e57a"
+        },
+        "licenseRoleSatisfiedBy": "LICENSE-file",
+        "modelCardDeclaresExtraGatedDescription": false,
+        "modelCardFrontMatter": {
+          "base_model": "",
+          "library_name": "transformers",
+          "license": "apache-2.0",
+          "license_link": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE"
+        },
+        "modelCardLicenseStatements": [],
+        "modelCardSha256": "c5f5a8c2dddab69cfbf05279235aa5fddb137939a06539c4c7637aa900fef6d0",
+        "noticeFile": null
+      },
+      "metadataFilesFetched": [
+        "LICENSE",
+        "README.md",
+        "chat_template.jinja",
+        "config.json",
+        "merges.txt",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "tokenizer_config.json",
+        "video_preprocessor_config.json",
+        "vocab.json"
+      ],
+      "modelRef": "hf:Qwen/Qwen3.5-9B",
+      "pairedCandidate": "qwen3.5-9b-base",
+      "paramsJson": null,
+      "pinnedManifestDigest": "sha256:3682c975b99fe44edf4df092f06bd39c47779ed58de0469f7111991e5a6461e8",
+      "pinnedRevision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+      "pinnedRevisionIsHead": true,
+      "pipelineTag": "image-text-to-text",
+      "policyDispositions": {
+        ".gitattributes": "not-allowlisted",
+        "LICENSE": "acquirable",
+        "README.md": "acquirable",
+        "chat_template.jinja": "not-allowlisted",
+        "config.json": "acquirable",
+        "merges.txt": "acquirable",
+        "model.safetensors-00001-of-00004.safetensors": "acquirable",
+        "model.safetensors-00002-of-00004.safetensors": "acquirable",
+        "model.safetensors-00003-of-00004.safetensors": "acquirable",
+        "model.safetensors-00004-of-00004.safetensors": "acquirable",
+        "model.safetensors.index.json": "acquirable",
+        "preprocessor_config.json": "acquirable",
+        "tokenizer.json": "acquirable",
+        "tokenizer_config.json": "acquirable",
+        "video_preprocessor_config.json": "acquirable",
+        "vocab.json": "acquirable"
+      },
+      "private": false,
+      "recheckedAtUtc": "2026-09-02T07:33:47Z",
+      "safetensorsIndex": {
+        "available": true,
+        "shards": [
+          "model.safetensors-00001-of-00004.safetensors",
+          "model.safetensors-00002-of-00004.safetensors",
+          "model.safetensors-00003-of-00004.safetensors",
+          "model.safetensors-00004-of-00004.safetensors"
+        ],
+        "targetModuleCoverage": {
+          "auxiliaryModulesExcluded": 7,
+          "issues": [
+            "layers-without-attention-target:24/32: a bare-name target list leaves these layers' attention unadapted"
+          ],
+          "languageLayersTotal": 32,
+          "layersWithAttentionTargets": 8,
+          "layersWithoutAttentionTargets": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30
+          ],
+          "layersWithoutMlpTargets": [],
+          "linearAttentionLayers": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30
+          ],
+          "modelType": "qwen3_5",
+          "targetModuleCount": 128,
+          "targetModuleLeaves": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ],
+          "unadaptedLanguageProjectionKinds": [
+            "linear_attn.in_proj_a",
+            "linear_attn.in_proj_b",
+            "linear_attn.in_proj_qkv",
+            "linear_attn.in_proj_z",
+            "linear_attn.out_proj"
+          ],
+          "verdict": "partial",
+          "visionModulesExcluded": 0,
+          "visionTowerAdapted": false
+        },
+        "tensors": 775,
+        "totalSizeBytes": 19306216416,
+        "visionTensors": 333,
+        "weightScaleTensors": 0
+      },
+      "safetensorsParameterTotal": 9653104368,
+      "safetensorsParameters": {
+        "BF16": 9653100528,
+        "F32": 3840
+      },
+      "snapshotCrossCheck": null,
+      "status": "PASS",
+      "tokenizer": {
+        "chatTemplateFileAcquirableUnderPolicy": false,
+        "chatTemplateIdenticalInBothLocations": true,
+        "chatTemplateLocation": "tokenizer_config.json+chat_template.jinja",
+        "mistralNativeTokenizerPresent": false,
+        "modelMaxLength": 262144,
+        "tokenizerClass": "Qwen2Tokenizer",
+        "tokenizerClassReviewed": true
+      },
+      "trainingStage": "post_trained",
+      "upstreamDeclaredLicense": "apache-2.0",
+      "upstreamLicenseLink": "https://huggingface.co/Qwen/Qwen3.5-9B/blob/main/LICENSE",
+      "weightFilesDigestPinned": true,
+      "weightShards": [
+        "model.safetensors-00001-of-00004.safetensors",
+        "model.safetensors-00002-of-00004.safetensors",
+        "model.safetensors-00003-of-00004.safetensors",
+        "model.safetensors-00004-of-00004.safetensors"
+      ],
+      "weightsDownloaded": false
+    },
+    "qwen3.5-9b-base": {
+      "acquiredSnapshot": {
+        "declaredApprovalState": "license_reviewed",
+        "documentSigned": false,
+        "fileManifestDigest": "sha256:a2e32fb584d99aa370b66ba5a07a674fcd6d568eb3bf6fc45442fb0d12f3b2af",
+        "snapshotId": "snap-70c5dc93c740cafc",
+        "weightsDigest": "sha256:1c4b6ad7919ad8873b79bd031b8f693b9078539b230f781eaf3228b017e666f1"
+      },
+      "config": {
+        "architectures": [
+          "Qwen3_5ForConditionalGeneration"
+        ],
+        "available": true,
+        "dtype": "bfloat16",
+        "hiddenSize": 4096,
+        "maxPositionEmbeddings": 262144,
+        "modelType": "qwen3_5",
+        "numAttentionHeads": 16,
+        "numHiddenLayers": 32,
+        "numKeyValueHeads": 4,
+        "quantizationConfig": null,
+        "ropeFactor": null,
+        "ropeOriginalMaxPositionEmbeddings": null,
+        "ropeType": "default",
+        "transformersVersionDeclared": "4.57.0.dev0",
+        "visionConfigPresent": true,
+        "visionModelType": "qwen3_5",
+        "vocabSize": 248320
+      },
+      "declaredAcquirableBytes": 19329309406,
+      "disabled": false,
+      "driftFindings": [],
+      "fileCount": 15,
+      "fullRecheck": "docs/aivo-model-program/evidence/cc-29/upstream-recheck/qwen3.5-9b-base.recheck.json",
+      "gated": false,
+      "headCommitAtRecheck": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+      "issues": [],
+      "lastModifiedUpstream": "2026-04-23T12:04:39.000Z",
+      "libraryName": "transformers",
+      "license": {
+        "licenseFile": {
+          "byteSize": 11343,
+          "canonicalNormalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "canonicalUrl": "https://www.apache.org/licenses/LICENSE-2.0.txt",
+          "copyrightLine": "Copyright 2026 Alibaba Cloud",
+          "matchesCanonicalApache2": true,
+          "normalizedSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+          "path": "LICENSE",
+          "sha256": "50cbab8a892c5f2993b8c7351a99182507472def3b1374558308605d99b86b32"
+        },
+        "licenseRoleSatisfiedBy": "LICENSE-file",
+        "modelCardDeclaresExtraGatedDescription": false,
+        "modelCardFrontMatter": {
+          "library_name": "transformers",
+          "license": "apache-2.0",
+          "license_link": "https://huggingface.co/Qwen/Qwen3.5-9B-Base/blob/main/LICENSE"
+        },
+        "modelCardLicenseStatements": [],
+        "modelCardSha256": "e5fb9a49c5b5eea08839180eef484c97743be241189ccb4a1f4d830514c1f0cb",
+        "noticeFile": null
+      },
+      "metadataFilesFetched": [
+        "LICENSE",
+        "README.md",
+        "config.json",
+        "merges.txt",
+        "model.safetensors.index.json",
+        "preprocessor_config.json",
+        "tokenizer_config.json",
+        "video_preprocessor_config.json",
+        "vocab.json"
+      ],
+      "modelRef": "hf:Qwen/Qwen3.5-9B-Base",
+      "pairedCandidate": "qwen3.5-9b",
+      "paramsJson": null,
+      "pinnedManifestDigest": "sha256:0d30269ded4973771a2052143f07eb5af2df6fca2d4c90f56a1676de8bde17ea",
+      "pinnedRevision": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+      "pinnedRevisionIsHead": true,
+      "pipelineTag": "image-text-to-text",
+      "policyDispositions": {
+        ".gitattributes": "not-allowlisted",
+        "LICENSE": "acquirable",
+        "README.md": "acquirable",
+        "config.json": "acquirable",
+        "merges.txt": "acquirable",
+        "model.safetensors-00001-of-00004.safetensors": "acquirable",
+        "model.safetensors-00002-of-00004.safetensors": "acquirable",
+        "model.safetensors-00003-of-00004.safetensors": "acquirable",
+        "model.safetensors-00004-of-00004.safetensors": "acquirable",
+        "model.safetensors.index.json": "acquirable",
+        "preprocessor_config.json": "acquirable",
+        "tokenizer.json": "acquirable",
+        "tokenizer_config.json": "acquirable",
+        "video_preprocessor_config.json": "acquirable",
+        "vocab.json": "acquirable"
+      },
+      "private": false,
+      "recheckedAtUtc": "2026-09-02T07:33:47Z",
+      "safetensorsIndex": {
+        "available": true,
+        "shards": [
+          "model.safetensors-00001-of-00004.safetensors",
+          "model.safetensors-00002-of-00004.safetensors",
+          "model.safetensors-00003-of-00004.safetensors",
+          "model.safetensors-00004-of-00004.safetensors"
+        ],
+        "targetModuleCoverage": {
+          "auxiliaryModulesExcluded": 7,
+          "issues": [
+            "layers-without-attention-target:24/32: a bare-name target list leaves these layers' attention unadapted"
+          ],
+          "languageLayersTotal": 32,
+          "layersWithAttentionTargets": 8,
+          "layersWithoutAttentionTargets": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30
+          ],
+          "layersWithoutMlpTargets": [],
+          "linearAttentionLayers": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            8,
+            9,
+            10,
+            12,
+            13,
+            14,
+            16,
+            17,
+            18,
+            20,
+            21,
+            22,
+            24,
+            25,
+            26,
+            28,
+            29,
+            30
+          ],
+          "modelType": "qwen3_5",
+          "targetModuleCount": 128,
+          "targetModuleLeaves": [
+            "down_proj",
+            "gate_proj",
+            "k_proj",
+            "o_proj",
+            "q_proj",
+            "up_proj",
+            "v_proj"
+          ],
+          "unadaptedLanguageProjectionKinds": [
+            "linear_attn.in_proj_a",
+            "linear_attn.in_proj_b",
+            "linear_attn.in_proj_qkv",
+            "linear_attn.in_proj_z",
+            "linear_attn.out_proj"
+          ],
+          "verdict": "partial",
+          "visionModulesExcluded": 0,
+          "visionTowerAdapted": false
+        },
+        "tensors": 775,
+        "totalSizeBytes": 19306216416,
+        "visionTensors": 333,
+        "weightScaleTensors": 0
+      },
+      "safetensorsParameterTotal": 9653104368,
+      "safetensorsParameters": {
+        "BF16": 9653100528,
+        "F32": 3840
+      },
+      "snapshotCrossCheck": {
+        "filesMatched": [
+          "LICENSE",
+          "README.md",
+          "config.json",
+          "merges.txt",
+          "model.safetensors-00001-of-00004.safetensors",
+          "model.safetensors-00002-of-00004.safetensors",
+          "model.safetensors-00003-of-00004.safetensors",
+          "model.safetensors-00004-of-00004.safetensors",
+          "model.safetensors.index.json",
+          "preprocessor_config.json",
+          "tokenizer.json",
+          "tokenizer_config.json",
+          "video_preprocessor_config.json",
+          "vocab.json"
+        ],
+        "filesMismatched": [],
+        "revisionMatches": true,
+        "snapshotFilesWithoutUpstreamDigest": [],
+        "snapshotId": "snap-70c5dc93c740cafc",
+        "snapshotRevision": "68c46c4b3498877f3ef123c856ecfde50c39f404",
+        "upstreamFilesNotInSnapshot": [
+          ".gitattributes"
+        ]
+      },
+      "status": "PASS",
+      "tokenizer": {
+        "chatTemplateFileAcquirableUnderPolicy": false,
+        "chatTemplateIdenticalInBothLocations": null,
+        "chatTemplateLocation": "tokenizer_config.json",
+        "mistralNativeTokenizerPresent": false,
+        "modelMaxLength": 262144,
+        "tokenizerClass": "Qwen2Tokenizer",
+        "tokenizerClassReviewed": true
+      },
+      "trainingStage": "base",
+      "upstreamDeclaredLicense": "apache-2.0",
+      "upstreamLicenseLink": "https://huggingface.co/Qwen/Qwen3.5-9B-Base/blob/main/LICENSE",
+      "weightFilesDigestPinned": true,
+      "weightShards": [
+        "model.safetensors-00001-of-00004.safetensors",
+        "model.safetensors-00002-of-00004.safetensors",
+        "model.safetensors-00003-of-00004.safetensors",
+        "model.safetensors-00004-of-00004.safetensors"
+      ],
+      "weightsDownloaded": false
+    }
+  },
+  "generatedAtUtc": "2026-09-02T07:42:57Z",
+  "headShaAtGeneration": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+  "materialFindings": [
+    "All four pinned revisions equal the upstream HEAD at recheck time; every weight shard is sha256-pinned from its LFS pointer; every small metadata/licence file re-hashed here matches the bytes the Prompt-02 acquisition froze (snapshotCrossCheck.filesMismatched == [] for both acquired base snapshots).",
+    "qwen3.5-9b-base / qwen3.5-9b: hybrid layout \u2014 8 of 32 language-model layers carry gated attention (q/k/v/o_proj); 24 are Gated DeltaNet linear-attention blocks no verified target-module name touches; a bare-name QLoRA target list adapts attention in 8/32 layers (MLP in 32/32); an mtp.* head reuses projection names and is excluded. Vision tower: 333 of 775 tensors.",
+    "ministral-3-8b-instruct-2512: published ONLY in FP8 (config.json quantization_config quant_method=fp8, static activations; params.json fp8_e4m3; 238 weight_scale_inv tensors; 7.42B F8_E4M3 + 1.50B BF16 parameters). 'bf16' for this candidate is a dequantized form; A100 (sm80) has no native FP8 kernels.",
+    "ministral-3-8b-instruct-2512: tokenizer_class TokenizersBackend (transformers v5) \u2014 previously outside the reviewed set, so acquisition would have refused this candidate; added as a stock class. Chat template only in chat_template.jinja (not acquirable: the CC-10 runtime set refuses it) \u2014 served via vLLM --tokenizer-mode mistral over tekken.json.",
+    "Both instruct records asserted modelType dense_causal_lm; both checkpoints are vision-language (vision_config present). Corrected with provenance.",
+    "Qwen LICENSE files are verbatim Apache-2.0 with 'Copyright 2026 Alibaba Cloud' (whitespace/copyright-insensitive digest equals the canonical apache.org text); the instruct LICENSE is CRLF. Mistral repositories ship no LICENSE file: declaration in the frozen model-card front matter plus 'This model is licensed under the Apache 2.0 License (https://www.apache.org/licenses/LICENSE-2.0.txt)' in the card; front matter carries an extra_gated_description privacy-policy reference without gating.",
+    "The committed 00-snapshot.json documents carry NO acquisition signature and both ladders (security + legal) were signed by ONE reviewer: verify_ladder reports snapshot-document-unsigned and reviewer-not-distinct:security->legal; the effective state is security_reviewed at best and metadata_unverified here (no program key)."
+  ],
+  "mission": "CC-29",
+  "registryDir": "ml/acquisition-candidates",
+  "registryValidation": {
+    "crossRecordIssues": [],
+    "recordIssues": {
+      "ministral-3-8b-base-2512": [],
+      "ministral-3-8b-instruct-2512": [],
+      "qwen3.5-9b": [],
+      "qwen3.5-9b-base": []
+    },
+    "records": [
+      "ministral-3-8b-base-2512",
+      "ministral-3-8b-instruct-2512",
+      "qwen3.5-9b",
+      "qwen3.5-9b-base"
+    ],
+    "registryDir": "ml/acquisition-candidates",
+    "rejectedCandidates": [],
+    "valid": true
+  }
+}

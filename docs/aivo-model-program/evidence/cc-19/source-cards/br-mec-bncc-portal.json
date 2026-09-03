@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "br-mec-bncc-portal",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Base Nacional Comum Curricular — portal oficial (basenacionalcomum.mec.gov.br)",
+  "authority": {
+    "name": "Ministério da Educação (MEC), Brazil",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Ministério da Educação (MEC) — no licence statement located",
+  "jurisdictionPath": [
+    "BR"
+  ],
+  "language": "pt-BR",
+  "sourceUrl": "https://basenacionalcomum.mec.gov.br/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:26:55Z",
+    "httpStatus": 403,
+    "finalUrl": "https://basenacionalcomum.mec.gov.br/",
+    "contentSha256": "f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122",
+    "contentLength": 5619,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122",
+      "sha256": "f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122"
+    }
+  },
+  "licence": {
+    "identifier": "unknown",
+    "name": "UNRETRIEVED — portal HTML answered HTTP 403 (Cloudflare JavaScript challenge: 'Just a moment... Enable JavaScript and cookies to continue'); no terms page could be read. The snapshot digest is of the non-2xx response body actually received, NOT of any lic",
+    "url": "https://basenacionalcomum.mec.gov.br/",
+    "snapshot": {
+      "sha256": "f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122",
+      "retrievedAtUtc": "2026-09-01T22:26:55Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122",
+        "sha256": "f1688ee0b7561bfeef60f5fc0c60631552a7794497151c907737ba8dbe716122"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "Cloudflare-managed content signal on the retrieved robots.txt of this host: 'Content-Signal: search=yes,ai-train=no,use=reference' for User-agent: * — an express reservation against AI training collection ('ai-train: training or fine-tuning AI models'). Reference use is signalled as permitted; training collection is not. Verbatim: # As a condition of accessing this website, you agree to abide by the following content signals: [...] # ai-train: training or fine-tuning AI models. [...] User-agent: * Content-Signal: search=yes,ai-train=no,use=reference Allow: /",
+      "url": "https://basenacionalcomum.mec.gov.br/robots.txt",
+      "snapshotSha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

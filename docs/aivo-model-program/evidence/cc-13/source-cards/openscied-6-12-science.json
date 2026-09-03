@@ -1,0 +1,84 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "openscied-6-12-science",
+  "version": "site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "OpenSciEd middle/high-school science units — home page retrieved; licence page and terms page HTTP 404; no licence statement found (historically CC BY 4.0) — UNVERIFIED",
+  "authority": {
+    "name": "OpenSciEd",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "OpenSciEd",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://openscied.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:31:04Z",
+    "httpStatus": 200,
+    "finalUrl": "https://openscied.org/",
+    "contentSha256": "96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010",
+    "contentLength": 181339,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010",
+      "sha256": "96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence statement on the retrieved home page; /license/ and /terms-of-use/ answered HTTP 404",
+    "url": "https://openscied.org/",
+    "snapshot": {
+      "sha256": "96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010",
+      "retrievedAtUtc": "2026-09-01T22:31:04Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010",
+        "sha256": "96cee1dc7c9c12b763136373308986d83f2f71989c21e7cf1789e3f80f214010"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.openscied.org/robots.txt",
+      "snapshotSha256": "c58e4a3bb3d28ab555811dd31040a9f4db5aba522e173ffcb88fecc37ccf8de4"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Partner-developed units and images",
+      "scope": "all",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

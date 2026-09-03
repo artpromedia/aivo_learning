@@ -8,4 +8,16 @@ ruff>=0.15
 # is a BLOCKER (never a warning), so the validator must be present in every
 # environment that runs the acquisition suite.
 safetensors>=0.5
+# CC-29 offline load + bakeoff tests build and inspect tokenizer files without transformers
+tokenizers==0.23.1
+# CC-32 KT shadow-loop tests drive the mastery-svc ORM ledger on sqlite (same pin as services/mastery-svc)
+sqlalchemy==2.0.41
+pydantic>=2.11.4,<3
+httpx==0.28.1
 numpy>=1.26
+# infra/runpod deploy-wiring tests parse Helm/kustomize YAML (ml/tests/test_startup_gate_deploy_wiring.py).
+PyYAML>=6.0
+# CC-25: the PDF parser (pdf-pypdf@1.1.0+pypdf<version>) needs pypdf; the normalize acceptance
+# tests refuse to skip without it (ml-validate installs only this file). Exact pin: the parser
+# identity records the version, so a bump is a deliberate derived-version change.
+pypdf==6.16.2

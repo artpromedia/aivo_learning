@@ -1,0 +1,87 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-bc-moe-curriculum-en",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "BC's Curriculum (curriculum.gov.bc.ca, English) — K-12 subject pages (Arts Education, Career Education, English Language Arts, Français langue première/seconde-immersion, Mathematics, Physical and Health Education, Science, Social Studies, Languages); footer links Disclaimer/Privacy/Copyright to gov.bc.ca",
+  "authority": {
+    "name": "British Columbia Ministry of Education and Child Care",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Province of British Columbia (Crown copyright)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-BC"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://curriculum.gov.bc.ca/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:37Z",
+    "httpStatus": 200,
+    "finalUrl": "https://curriculum.gov.bc.ca/",
+    "contentSha256": "b94f34d7febff508e3b1cbf70cd0149b1c7ed72cf86a5752cd9d7925bf96f633",
+    "contentLength": 67711,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/bc-curriculum-home",
+      "sha256": "b94f34d7febff508e3b1cbf70cd0149b1c7ed72cf86a5752cd9d7925bf96f633"
+    },
+    "etag": "\"1788292915\"",
+    "lastModified": "Tue, 01 Sep 2026 20:01:55 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Copyright — Province of British Columbia (gov.bc.ca copyright page linked from the curriculum site footer): 'All rights reserved ... may not be reproduced or redistributed without the prior written permission of the Province'; OGL-BC applies ONLY to B.C. ",
+    "url": "https://www2.gov.bc.ca/gov/content/home/copyright",
+    "snapshot": {
+      "sha256": "cec9f4c25b494d1af91be85fbd1f1f4f2a8ead495b3145ab0812574f02f5b734",
+      "retrievedAtUtc": "2026-09-01T23:03:37Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/bc-copyright",
+        "sha256": "cec9f4c25b494d1af91be85fbd1f1f4f2a8ead495b3145ab0812574f02f5b734"
+      }
+    },
+    "termsEffectiveFrom": "2026-03-16",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://curriculum.gov.bc.ca/robots.txt",
+      "snapshotSha256": "2b69a82618f4d49e70c29c22cf289b1eabcc078816dbab6cef0d139ec72d5f28",
+      "note": "curriculum.gov.bc.ca/robots.txt: Crawl-delay 10; disallows /curriculum/search*, /competencies/search, /node/*, admin/user paths; subject pages under /curriculum/... are not disallowed."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Third-party resources referenced on curriculum pages (e.g. FNESC 'Teaching Mathematics in a First Nations Context', external links) are separate rights holders",
+      "status": "unresolved",
+      "scope": "referenced resources"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_restricted",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

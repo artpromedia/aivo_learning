@@ -1,0 +1,18 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "check-release",
+    "--index",
+    "<scratch>/synthetic-eval-store/evaluation/fingerprints/synthetic-fixture/69c00e94a41defd60c06a52d705ccf4cf0177d62c5f36583f762b0b228803946.json",
+    "--documents",
+    "<scratch>/synthetic-docs.jsonl",
+    "--embedding-hook",
+    "aivo_ml.evals.fingerprints:hashed_embedding"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 2,
+  "note": "the same function under another hook id is a different hook: refused (exit 2), never compared",
+  "stderr": "REFUSED: index vectors of 'syn-1' were computed by 'hashed-unigram-bigram/256 (deterministic lexical fallback; not semantic)'; the gate-time hook is 'aivo_ml.evals.fingerprints:hashed_embedding' \u2014 re-fingerprint or pass the same hook",
+  "stdout": ""
+}

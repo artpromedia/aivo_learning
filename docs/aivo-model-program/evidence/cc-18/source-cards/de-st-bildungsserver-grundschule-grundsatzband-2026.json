@@ -1,0 +1,79 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-st-bildungsserver-grundschule-grundsatzband-2026",
+  "version": "2026-08-01",
+  "level": "document",
+  "title": "Sachsen-Anhalt — Lehrplan Grundschule, Grundsatzband (Fassung in Kraft ab 01.08.2026; file GSB_GS_LT_01082026.pdf on bildung-lsa.de) — independent root card; the Bildungsserver per-medium licence record (Medium Nr. 21044, url = this PDF, Urheber LISA) states 'Lizenz: CC BY-NC-ND 4.0' → REJECTED by automation (non-commercial, no derivatives); revision 4 supersedes the revision-3 'terms not located' reading",
+  "authority": {
+    "name": "Ministerium für Bildung Sachsen-Anhalt / Landesinstitut für Schulqualität und Lehrerbildung (LISA) / Bildungsserver bildung-lsa.de",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt (LISA) — named as Urheber in the Bildungsserver medium record Nr. 21044 (for the Ministerium für Bildung Sachsen-Anhalt)",
+  "jurisdictionPath": [
+    "DE",
+    "DE-ST"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.bildung-lsa.de/informationsportal/unterricht/grundschule/schulformbezogene_informationen/lehrplan.htm",
+  "assetUrl": "https://www.bildung-lsa.de/files/7c5f6ff122fa27b7eb9822ab54ee6396/GSB_GS_LT_01082026.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:38:39Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.bildung-lsa.de/files/7c5f6ff122fa27b7eb9822ab54ee6396/GSB_GS_LT_01082026.pdf",
+    "contentSha256": "da6ac89aa5b20e6f583897cfb13cc3e8327e2b2709f898bf978fcf1e6245e698",
+    "contentLength": 467547,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-st-gs-grundsatzband-2026-pdf",
+      "sha256": "da6ac89aa5b20e6f583897cfb13cc3e8327e2b2709f898bf978fcf1e6245e698"
+    },
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-ND-4.0",
+    "name": "CC BY-NC-ND 4.0 per bildung-lsa.de medium record Nr. 21044 (url = this PDF; Urheber: LISA); hosting Beitrag is CC BY-SA 4.0; Bildungsserver Impressum (Copyright/CC-Lizenzen, Stand vom 11.04.2025) forbids commercial use of documents without written consent",
+    "url": "https://www.bildung-lsa.de/bildarchiv/canvas.php?action=showMedia&media_id=21044&KAT_ID=16279&INH_ID=44092",
+    "snapshot": {
+      "sha256": "d30168650d823d17dd134e496973e16df1eee94121e25a2930830b94d3461132",
+      "retrievedAtUtc": "2026-09-02T04:20:08Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-st-lsa-media-21044",
+        "sha256": "d30168650d823d17dd134e496973e16df1eee94121e25a2930830b94d3461132"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.bildung-lsa.de/robots.txt",
+      "note": "robots.txt disallows /inc/, /cls/, emutube paths only.",
+      "snapshotSha256": "d8eae22022cd397b61171fdca86a5f5d198c3f893a197da7c1faacc7196dadcf"
+    },
+    "attributionText": "Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt auf dem Bildungsserver Sachsen-Anhalt (http://www.bildung-lsa.de/index.php?KAT_ID=16279#art44092)"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-02T04:30:12Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

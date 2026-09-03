@@ -1,0 +1,10 @@
+{
+  "cli": "train_embed/1.0.0",
+  "issues": [
+    "base-model-not-approved:open-encoder-x"
+  ],
+  "modelId": "aivo-embed",
+  "note": "APPROVED_BASE_MODELS is empty; an approved encoder is a human decision (MODEL_ACQUISITION_RUNBOOK)",
+  "status": "REFUSED",
+  "verdict": "HOLD"
+}

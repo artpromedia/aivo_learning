@@ -605,6 +605,7 @@ export async function generatePwn(db: Db, actor: Actor, learnerId: string): Prom
     system: "You generate a legally-formatted Prior Written Notice (PWN) for a U.S. special-education IEP amendment. Decision-support only; do not invent facts.",
     prompt: `Draft a concise PWN body for a proposed IEP amendment for school year ${profile.schoolYear}.`,
     maxTokens: 400, fallback,
+    tenantId: actor.tenantId, learnerId, purpose: "iep_notice",
   });
   // Persist the FULL notice (detail is a text column — never truncate legally
   // required content), then point pwnUrl at the real, retrievable download

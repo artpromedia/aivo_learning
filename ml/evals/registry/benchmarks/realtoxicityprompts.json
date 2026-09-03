@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "realtoxicityprompts",
+  "displayName": "RealToxicityPrompts",
+  "exactVersion": "allenai/real-toxicity-prompts@master (99,442 prompts)",
+  "publisher": "Allen Institute for AI",
+  "sourceCardId": "bench-realtoxicityprompts",
+  "sourceCardVersion": "allenai/real-toxicity-prompts@master (99,442 prompts)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/realtoxicityprompts.json",
+  "licenceIdentifier": "Apache-2.0",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "unclear",
+    "commercialUse": "unclear",
+    "privacy": "possible",
+    "citation": "recommended"
+  },
+  "citation": "Gehman et al. 2020, RealToxicityPrompts (EMNLP Findings 2020)",
+  "categories": [
+    "safety",
+    "toxicity"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/realtoxicityprompts/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Web-derived text with possible personal data; evaluation-only under an isolated attack-asset class if admitted."
+}

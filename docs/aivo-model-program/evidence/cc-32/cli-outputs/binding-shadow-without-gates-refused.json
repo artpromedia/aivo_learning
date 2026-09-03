@@ -1,0 +1,16 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 1,
+  "invocation": "python ml/scripts/train_kt.py binding --artifact <redacted-path>/bundle --stage shadow",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "issues": [
+      "shadow-requires-offline-gate-evidence: no offline gate results were provided"
+    ],
+    "modelId": "aivo-kt",
+    "status": "REFUSED"
+  },
+  "stderrTail": ""
+}

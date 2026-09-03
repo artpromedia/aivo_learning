@@ -610,9 +610,7 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": {
-                    masteryUpdates?: {
-                        [key: string]: number;
-                    };
+                    /** CC-08: removed — the server refuses client mastery (400 CLIENT_MASTERY_REJECTED). */
                     xpEarned?: number;
                     beatsCompleted?: number;
                     beatsTotal?: number;

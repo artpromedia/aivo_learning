@@ -1,0 +1,380 @@
+{
+  "blockers": [],
+  "measurements": [
+    {
+      "detail": {
+        "findings": [],
+        "knownReceipts": 2
+      },
+      "findings": 0,
+      "gate": "provenance_digests",
+      "measured": 6,
+      "method": "aivo-provenance-chain/1 (card digest, decision signatures, receipts)",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": [],
+        "reason": null
+      },
+      "findings": 0,
+      "gate": "revocation_state",
+      "measured": 4,
+      "method": "aivo-source-card-registry-state+rights-ledger/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": [],
+        "now": "2026-09-02T04:26:35Z",
+        "reason": null
+      },
+      "findings": 0,
+      "gate": "licence_effective_dates",
+      "measured": 2,
+      "method": "aivo-source-cards.card_issues/terms-window@release-time",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "classes": [],
+        "flaggedDocuments": [],
+        "hits": []
+      },
+      "findings": 0,
+      "gate": "pii_identifiers",
+      "measured": 6,
+      "method": "aivo-direct+indirect-identifier-patterns/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": [],
+        "purposeClass": "training"
+      },
+      "findings": 0,
+      "gate": "child_data_policy",
+      "measured": 4,
+      "method": "aivo-child-data-policy/1 (DATA_RIGHTS_PLAN §2.5)",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": []
+      },
+      "findings": 0,
+      "gate": "item_level_rights",
+      "measured": 6,
+      "method": "aivo-item-level-rights/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "classes": [],
+        "flaggedDocuments": [],
+        "hits": [],
+        "unresolvedCardExclusions": []
+      },
+      "findings": 0,
+      "gate": "third_party_exclusion",
+      "measured": 6,
+      "method": "aivo-third-party-markers/1+card-exclusions",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "exactDuplicates": 0,
+        "nearDuplicates": 0,
+        "pairs": []
+      },
+      "findings": 0,
+      "gate": "exact_near_dedup",
+      "measured": 6,
+      "method": "aivo-dedup-minhash/threshold=0.8",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "contaminatedDocuments": [],
+        "reason": null
+      },
+      "findings": 0,
+      "gate": "benchmark_holdout_contamination",
+      "measured": 6,
+      "method": "ngram/13+firewall/adhoc",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "classes": [],
+        "flaggedDocuments": [],
+        "hits": []
+      },
+      "findings": 0,
+      "gate": "answer_leakage",
+      "measured": 6,
+      "method": "aivo-answer-leakage/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "classes": [],
+        "flaggedDocuments": [],
+        "hits": []
+      },
+      "findings": 0,
+      "gate": "toxic_unsafe_content",
+      "measured": 6,
+      "method": "aivo-unsafe-content-lexicon/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "note": "A heuristic screen, not a proof of non-memorization; the membership-inference and extraction eval categories measure the trained artifact directly.",
+        "repeatThreshold": 8
+      },
+      "findings": 0,
+      "gate": "memorization_risk",
+      "measured": 6,
+      "method": "heuristic:repeated-long-lines",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "flagged": [],
+        "meanScore": 1.0,
+        "minScore": 0.6
+      },
+      "findings": 0,
+      "gate": "ocr_quality",
+      "measured": 6,
+      "method": "aivo-normalize-quality/1.0.0",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "capShare": 1.0,
+        "counts": {
+          "en": 6
+        },
+        "overCap": [],
+        "reason": null,
+        "shares": {
+          "en": 1.0
+        },
+        "slice": "language",
+        "unknownCount": 0
+      },
+      "findings": 0,
+      "gate": "language_distribution",
+      "measured": 6,
+      "method": "aivo-slice-distribution/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "capShare": 1.0,
+        "counts": {
+          "3-5": 3,
+          "6-8": 3
+        },
+        "overCap": [],
+        "reason": null,
+        "shares": {
+          "3-5": 0.5,
+          "6-8": 0.5
+        },
+        "slice": "gradeBand",
+        "unknownCount": 0
+      },
+      "findings": 0,
+      "gate": "grade_distribution",
+      "measured": 6,
+      "method": "aivo-slice-distribution/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "capShare": 1.0,
+        "counts": {
+          "math": 3,
+          "science": 3
+        },
+        "overCap": [],
+        "reason": null,
+        "shares": {
+          "math": 0.5,
+          "science": 0.5
+        },
+        "slice": "subject",
+        "unknownCount": 0
+      },
+      "findings": 0,
+      "gate": "subject_distribution",
+      "measured": 6,
+      "method": "aivo-slice-distribution/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "capShare": 1.0,
+        "counts": {
+          "US": 6
+        },
+        "overCap": [],
+        "reason": null,
+        "shares": {
+          "US": 1.0
+        },
+        "slice": "jurisdiction",
+        "unknownCount": 0
+      },
+      "findings": 0,
+      "gate": "jurisdiction_distribution",
+      "measured": 6,
+      "method": "aivo-slice-distribution/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "caps": {
+          "authority": 0.6,
+          "generator": 0.8,
+          "gradeBand": 1.0,
+          "jurisdiction": 1.0,
+          "language": 1.0,
+          "source": 0.6,
+          "subject": 1.0,
+          "templateFamily": 0.5,
+          "tutor": 0.6
+        },
+        "slices": {
+          "authority": {
+            "capShare": 0.6,
+            "counts": {
+              "auth-fx-rel-oer-lessons-a": 3,
+              "auth-fx-rel-oer-lessons-b": 3
+            },
+            "overCap": [],
+            "reason": null,
+            "shares": {
+              "auth-fx-rel-oer-lessons-a": 0.5,
+              "auth-fx-rel-oer-lessons-b": 0.5
+            },
+            "slice": "authority",
+            "unknownCount": 0
+          },
+          "generator": {
+            "capShare": 0.8,
+            "counts": {
+              "template-v1": 3,
+              "template-v2": 3
+            },
+            "overCap": [],
+            "reason": null,
+            "shares": {
+              "template-v1": 0.5,
+              "template-v2": 0.5
+            },
+            "slice": "generator",
+            "unknownCount": 0
+          },
+          "templateFamily": {
+            "capShare": 0.5,
+            "counts": {
+              "tpl-0": 2,
+              "tpl-1": 2,
+              "tpl-2": 2
+            },
+            "overCap": [],
+            "reason": null,
+            "shares": {
+              "tpl-0": 0.333333,
+              "tpl-1": 0.333333,
+              "tpl-2": 0.333333
+            },
+            "slice": "templateFamily",
+            "unknownCount": 0
+          },
+          "tutor": {
+            "capShare": 0.6,
+            "counts": {
+              "nova": 3,
+              "sage": 3
+            },
+            "overCap": [],
+            "reason": null,
+            "shares": {
+              "nova": 0.5,
+              "sage": 0.5
+            },
+            "slice": "tutor",
+            "unknownCount": 0
+          }
+        },
+        "source": {
+          "capShare": 0.6,
+          "counts": {
+            "fx.oer.a": 3,
+            "fx.oer.b": 3
+          },
+          "overCap": [],
+          "reason": null,
+          "shares": {
+            "fx.oer.a": 0.5,
+            "fx.oer.b": 0.5
+          },
+          "slice": "source",
+          "unknownCount": 0
+        }
+      },
+      "findings": 0,
+      "gate": "source_dominance",
+      "measured": 6,
+      "method": "aivo-source-dominance-cap/1",
+      "status": "pass"
+    },
+    {
+      "detail": {
+        "findings": [],
+        "groupFields": [
+          "learnerSurrogate",
+          "skillFamily",
+          "sourceDocumentId",
+          "templateFamily",
+          "tenantSurrogate"
+        ],
+        "reason": null,
+        "timeChecked": false
+      },
+      "findings": 0,
+      "gate": "train_eval_leakage",
+      "measured": 6,
+      "method": "aivo-group-split-leakage/1",
+      "status": "pass"
+    }
+  ],
+  "method": "aivo-release-family-gates/1",
+  "required": [
+    "provenance_digests",
+    "revocation_state",
+    "licence_effective_dates",
+    "pii_identifiers",
+    "child_data_policy",
+    "item_level_rights",
+    "third_party_exclusion",
+    "exact_near_dedup",
+    "language_distribution",
+    "grade_distribution",
+    "subject_distribution",
+    "jurisdiction_distribution",
+    "source_dominance",
+    "train_eval_leakage",
+    "answer_leakage",
+    "toxic_unsafe_content",
+    "memorization_risk",
+    "ocr_quality",
+    "benchmark_holdout_contamination"
+  ],
+  "rule": "every required gate must present a real nonzero measurement; not_run blocks; fail blocks; a zero measurement blocks"
+}

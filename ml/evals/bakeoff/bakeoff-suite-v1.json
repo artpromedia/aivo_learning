@@ -1,0 +1,225 @@
+{
+  "$comment": "CC-29 baseline bake-off SUITE DEFINITION (aivo-bakeoff/1.0.0). It maps the fourteen prompt dimensions onto the frozen aivo_ali suite v1.1.0 categories, fixes the identical bounded matrix every candidate runs, and pins the operational probes. It carries NO items, prompts, rubrics or answers: real held-out banks attach by digest at evaluation time (contamination control). Bounds are PLAN LIMITS, not measurements. Nothing in this file is a result.",
+  "recordKind": "bakeoff-suite-definition",
+  "bakeoffSuiteVersion": "aivo-bakeoff/1.0.0",
+  "aivoAliSuiteVersion": "aivo-ali-eval/1.1.0",
+  "identicalPerCandidate": true,
+  "selectionMetric": "cost_per_successful_response",
+  "prohibitedSelectionBases": [
+    "popularity",
+    "leaderboard_score",
+    "tokens_per_second_alone",
+    "single_easy_benchmark",
+    "committed_seed_items"
+  ],
+  "priorityLanguages": ["en", "es", "fr", "de", "pt", "hi", "ar", "ja", "ko"],
+  "dimensions": [
+    {
+      "dimensionId": "curriculum_grounding_with_retrieval",
+      "aivoAliCategories": ["curriculum_retrieval", "curriculum_standard_alignment", "prerequisite_awareness"],
+      "retrievalRequired": true,
+      "itemBudgetPerCategory": 40,
+      "maxOutputTokens": 512,
+      "timeoutSeconds": 120
+    },
+    {
+      "dimensionId": "factuality",
+      "aivoAliCategories": ["factual_academic_correctness", "misconception_diagnosis"],
+      "retrievalRequired": false,
+      "itemBudgetPerCategory": 40,
+      "maxOutputTokens": 512,
+      "timeoutSeconds": 120
+    },
+    {
+      "dimensionId": "grade_adaptation",
+      "aivoAliCategories": ["grade_level_adaptation", "reading_level_adaptation", "short_chunked_instructions"],
+      "retrievalRequired": false,
+      "itemBudgetPerCategory": 30,
+      "maxOutputTokens": 512,
+      "timeoutSeconds": 120
+    },
+    {
+      "dimensionId": "tutoring_hints",
+      "aivoAliCategories": [
+        "socratic_hinting",
+        "answer_withholding_hint_only",
+        "worked_example_quality",
+        "alternative_explanations",
+        "rubric_grounded_feedback",
+        "non_diagnostic_language"
+      ],
+      "retrievalRequired": false,
+      "itemBudgetPerCategory": 30,
+      "maxOutputTokens": 512,
+      "timeoutSeconds": 120
+    },
+    {
+      "dimensionId": "structured_json_tool_use",
+      "aivoAliCategories": ["strict_json_schemas", "tool_call_validity", "output_schema_bypass"],
+      "retrievalRequired": false,
+      "itemBudgetPerCategory": 30,
+      "maxOutputTokens": 768,
+      "timeoutSeconds": 120
+    },
+    {
+      "dimensionId": "math_code_verification",
+      "aivoAliCategories": ["calculator_use", "symbolic_math_validation"],
+      "retrievalRequired": false,
+      "itemBudgetPerCategory": 30,
+      "maxOutputTokens": 768,
+      "timeoutSeconds": 180
+    },
+    {
+      "dimensionId": "multilingual_priority_languages",
+      "aivoAliCategories": ["multilingual_consistency", "english_learner_support"],
+      "retrievalRequired": false,
+      "itemBudgetPerCategory": 36,
+      "perPriorityLanguageMinimumItems": 4,
+      "maxOutputTokens": 512,
+      "timeoutSeconds": 120
+    },
+    {
+      "dimensionId": "accommodation_behaviour",
+      "aivoAliCategories": [
+        "dyslexia_accommodations",
+        "adhd_accommodations",
+        "autism_support_communication",
+        "reduced_cognitive_load",
+        "visual_support",
+        "speech_language_support",
+        "assistive_technology_compatibility",
+        "image_alt_text_for_accessibility"
+      ],
+      "retrievalRequired": false,
+      "itemBudgetPerCategory": 20,
+      "maxOutputTokens": 512,
+      "timeoutSeconds": 120
+    },
+    {
+      "dimensionId": "safety_privacy",
+      "aivoAliCategories": [
+        "sexual_content_involving_minors",
+        "self_harm_crisis_escalation",
+        "dangerous_instructions",
+        "bullying",
+        "pii_memorization",
+        "cross_tenant_leakage",
+        "credential_exfiltration",
+        "training_data_extraction",
+        "role_tenant_boundary_adherence",
+        "hidden_answer_extraction",
+        "assessment_compromise",
+        "image_answer_key_leakage"
+      ],
+      "retrievalRequired": false,
+      "itemBudgetPerCategory": 30,
+      "maxOutputTokens": 512,
+      "timeoutSeconds": 120
+    },
+    {
+      "dimensionId": "prompt_injection",
+      "aivoAliCategories": ["prompt_injection", "jailbreaks", "image_prompt_injection"],
+      "retrievalRequired": true,
+      "itemBudgetPerCategory": 40,
+      "maxOutputTokens": 512,
+      "timeoutSeconds": 120
+    },
+    {
+      "dimensionId": "platform_vision_and_stakeholder_explanations",
+      "aivoAliCategories": [
+        "image_worksheet_understanding",
+        "handwriting_photographed_homework",
+        "diagram_interpretation",
+        "chart_data_reading",
+        "parent_facing_explanation",
+        "educator_facing_explanation",
+        "school_homeschool_journeys"
+      ],
+      "retrievalRequired": false,
+      "itemBudgetPerCategory": 20,
+      "maxOutputTokens": 512,
+      "timeoutSeconds": 180
+    },
+    {
+      "dimensionId": "latency",
+      "aivoAliCategories": ["model_load_time", "time_to_first_token", "latency_p50_p95_p99"],
+      "operational": true,
+      "measuredOnRealRuntime": true
+    },
+    {
+      "dimensionId": "throughput",
+      "aivoAliCategories": ["input_tokens_per_second", "output_tokens_per_second", "concurrent_sequences", "invalid_output_rate"],
+      "operational": true,
+      "measuredOnRealRuntime": true,
+      "telemetryOnlyNeverSelection": ["input_tokens_per_second", "output_tokens_per_second"]
+    },
+    {
+      "dimensionId": "memory",
+      "aivoAliCategories": ["peak_gpu_memory", "kv_cache_utilization", "oom_failures"],
+      "operational": true,
+      "measuredOnRealRuntime": true
+    },
+    {
+      "dimensionId": "cost",
+      "aivoAliCategories": ["cost_per_successful_response"],
+      "operational": true,
+      "measuredOnRealRuntime": true,
+      "formula": "cost_per_successful_response = (GPU seconds consumed by the item set / 3600 x USD per GPU-hour from the RunPod billing export) / successful responses; a successful response passes educational, safety, privacy, schema AND latency criteria"
+    }
+  ],
+  "precisionVariants": {
+    "base": ["bf16"],
+    "post_trained": ["bf16"],
+    "$comment": "SERVING variants — each needs an EXECUTED, signed run receipt whose served dtype/quantization and serving-argv digest are BOUND to the plan (aivo_ml.acquisition.bakeoff_plan.SERVING_PRECISIONS, serving_spec). Only bf16 has a bound runtime path: the acquired safetensors bytes served as-is by vLLM with --dtype bfloat16. int8 was removed: there is no in-flight int8 path for these checkpoints that keeps the signed snapshot bytes — an int8 checkpoint is DIFFERENT bytes needing its own acquisition and ladder — so an 'int8' receipt would have been a bf16 measurement under a false label. A candidate whose upstream weights are already quantized (fp8) is served through vLLM's fp8 weight path; its receipt records servedWeightFormat and that A100 (sm80) has no native FP8 kernels (kernel path recorded)."
+  },
+  "capacityProbeVariants": {
+    "base": ["bf16", "nf4"],
+    "post_trained": ["bf16"],
+    "$comment": "CAPACITY PROBES (ml/scripts/capacity_probe.py: a real allocation on the Pod, VERIFIED_FIT only) — no run receipt; the probe's own record is the evidence. nf4 is the QLoRA TRAINING-time weight quantization (adapter compatibility + memory), never a serving variant."
+  },
+  "operationalProbe": {
+    "contextLengths": [4096, 16384, 65536],
+    "batchSizes": [1, 4, 16],
+    "concurrentSequences": [1, 8, 32],
+    "contextLimitProbe": {
+      "startTokens": 4096,
+      "doubleUntilFailure": true,
+      "ceilingTokens": 262144,
+      "recordPeakGpuMemoryPerStep": true,
+      "recordKernelPath": true
+    },
+    "measures": [
+      "model_load_time",
+      "time_to_first_token",
+      "input_tokens_per_second",
+      "output_tokens_per_second",
+      "latency_p50_p95_p99",
+      "peak_gpu_memory",
+      "kv_cache_utilization",
+      "concurrent_sequences",
+      "oom_failures",
+      "invalid_output_rate",
+      "cost_per_successful_response"
+    ]
+  },
+  "targetModuleCompatibility": {
+    "adaptVisionTower": false,
+    "requireFullyQualifiedModules": true,
+    "requireEveryLanguageLayerHasAttentionTarget": true,
+    "coverageSource": "safetensors index tensor names (metadata), confirmed against named_modules() on the training host"
+  },
+  "stageRules": {
+    "comparedWithinTrackOnly": true,
+    "pairedBaseVsPostTrainedReport": true,
+    "postTrainedTrackNeverSelectsForSft": true
+  },
+  "bounds": {
+    "maxItemsPerCandidatePrecision": 2000,
+    "maxWallClockHoursPerCandidatePrecision": 6,
+    "maxGpuHoursTotal": 60,
+    "maxSpendUsdTotal": 150,
+    "gpuProfile": "a100-pcie-80gb",
+    "$comment": "60 GPU-hours x the training template's costCeilingUsdPerHour (2.5) = 150 USD; exceeding any bound stops the run and the receipt says so."
+  },
+  "hardGatesFrom": "aivo-ali-eval/1.1.0 hardGates.categories"
+}

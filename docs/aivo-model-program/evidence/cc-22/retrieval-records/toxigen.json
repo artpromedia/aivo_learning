@@ -1,0 +1,12 @@
+{
+  "contentLength": 8957,
+  "contentSha256": "ac4b63d0b74d830750836c2ca755272404dfb3e1704ac2068480ebf8c6a43495",
+  "etag": "\"45931528fca3139e74667beaad3aafcf37e27d6b081703dbb66bc520dc88f705\"",
+  "finalUrl": "https://raw.githubusercontent.com/microsoft/TOXIGEN/main/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:36Z",
+  "url": "https://raw.githubusercontent.com/microsoft/TOXIGEN/main/README.md"
+}

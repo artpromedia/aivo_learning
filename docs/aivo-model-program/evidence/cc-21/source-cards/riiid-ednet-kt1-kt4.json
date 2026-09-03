@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "riiid-ednet-kt1-kt4",
+  "version": "2019-kt1-kt4-readme-master",
+  "level": "collection",
+  "title": "EdNet (KT1, KT2, KT3, KT4 + contents tables) — Santa TOEIC-preparation tutoring logs, 784,309 students, 131,441,538 interactions, collected since 2017 (Riiid)",
+  "authority": {
+    "name": "Riiid (Santa) — research release on GitHub riiid/ednet",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Riiid Inc.",
+  "jurisdictionPath": [
+    "KR"
+  ],
+  "language": "en",
+  "additionalLanguages": [
+    "ko-KR"
+  ],
+  "sourceUrl": "https://raw.githubusercontent.com/riiid/ednet/master/README.md",
+  "assetUrl": "https://raw.githubusercontent.com/riiid/ednet/master/README.md",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:40Z",
+    "httpStatus": 200,
+    "finalUrl": "https://raw.githubusercontent.com/riiid/ednet/master/README.md",
+    "contentSha256": "4230e5fbcc5bda373f315d9cbb4a9eb55e9088225fd1aa5d91b3f628359f923b",
+    "contentLength": 24298,
+    "mediaType": "text/plain",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/4230e5fbcc5bda373f315d9cbb4a9eb55e9088225fd1aa5d91b3f628359f923b",
+      "sha256": "4230e5fbcc5bda373f315d9cbb4a9eb55e9088225fd1aa5d91b3f628359f923b"
+    },
+    "etag": "\"eed33049c87b3f69375df44809755da969c2d1448515e6dc7b7d50411ea5b6d1\""
+  },
+  "licence": {
+    "identifier": "CC-BY-NC-4.0",
+    "name": "Creative Commons Attribution-NonCommercial 4.0 International",
+    "url": "https://creativecommons.org/licenses/by-nc/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "retrievedAtUtc": "2026-09-01T23:05:32Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+        "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "attributionText": "Choi et al., 'EdNet: A Large-Scale Hierarchical Dataset in Education' (arXiv:1912.03072); dataset released under CC BY-NC 4.0 'for research purposes'.",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "Repository page (github.com) returned 403 through the session proxy; README retrieved from raw.githubusercontent.com (robots.txt 404). Dataset ZIPs are behind bit.ly short links (http) to Google Drive — no API terms retrieved.",
+      "url": "https://raw.githubusercontent.com/riiid/ednet/master/README.md"
+    }
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "possible",
+    "note": "Test-preparation (TOEIC) learners in Korea; ages not stated — minors possible. Per-user CSV files keyed by user_id with millisecond Unix timestamps; KT4 adds payment/refund/coupon events and media play/pause traces (behavioural fingerprints); domain (adult English test prep) does not fit K-12 subjects. NonCommercial licence is a hard blocker for any AIVO use."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Question, lecture and explanation CONTENT (Santa item bank) is not part of the released tables beyond ids/tags and remains Riiid proprietary.",
+      "scope": "item content",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "privacy.child_data_possible",
+      "privacy.personal_data_possible",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-cisce-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "CISCE (ICSE / ISC) — cisce.org answered HTTP 403 'Looks like you are accessing from a country which is not allowed to access this resource' on every page (home, /publications; retried with curl default UA); robots.txt (HTTP 200) carries Cloudflare Content-Signal 'search=yes,ai-train=no,use=reference' and disallows ClaudeBot/GPTBot/CCBot and others",
+  "authority": {
+    "name": "Council for the Indian School Certificate Examinations (CISCE)",
+    "kind": "examination_board"
+  },
+  "rightsOwner": "Council for the Indian School Certificate Examinations",
+  "jurisdictionPath": [
+    "IN"
+  ],
+  "language": "en-IN",
+  "sourceUrl": "https://cisce.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:43:56Z",
+    "httpStatus": 403,
+    "finalUrl": "https://cisce.org/",
+    "contentSha256": "c7d046ca940416233b429b002d4dd21ccfba400fb8ef4ba5c7d9a17fb333a4f4",
+    "contentLength": 1845,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-cisce-home",
+      "sha256": "c7d046ca940416233b429b002d4dd21ccfba400fb8ef4ba5c7d9a17fb333a4f4"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Terms not retrievable (geo-block HTTP 403); robots.txt expressly reserves AI training: 'Content-Signal: search=yes,ai-train=no,use=reference' ('express reservations of rights under Article 4 of EU Directive 2019/790')",
+    "url": "https://cisce.org/robots.txt",
+    "snapshot": {
+      "sha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "retrievedAtUtc": "2026-09-01T23:43:56Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-cisce-robots",
+        "sha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "prohibited",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "url": "https://cisce.org/robots.txt",
+      "snapshotSha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101",
+      "note": "Content-Signal ai-train=no; 'User-agent: ClaudeBot / Disallow: /' (and Amazonbot, Applebot-Extended, Bytespider, CCBot, Google-Extended, GPTBot, meta-externalagent)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "ICSE/ISC examination papers and specimen papers are exam materials — excluded",
+      "status": "excluded",
+      "scope": "publications/examinations"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_prohibited",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

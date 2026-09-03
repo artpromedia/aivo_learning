@@ -1,0 +1,239 @@
+{
+  "runs": [
+    {
+      "name": "00-reward-config-template",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "TEMPLATE_WRITTEN"
+    },
+    {
+      "name": "01-preflight-no-key",
+      "exit": 2,
+      "expectedExit": 2,
+      "ok": true,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "02-preflight-template-pending",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "HOLD"
+    },
+    {
+      "name": "03-preflight-approved-fixture-hold",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "HOLD",
+      "note": "SYNTHETIC fixture (records stamped synthetic at the source) under a reward config whose APPROVED block names a fictional approver/reference: every per-check entry passes, the overall verdict is HOLD (data-origin-real) \u2014 never a PASS for a real-environment gate"
+    },
+    {
+      "name": "04-preflight-gpu-blocked",
+      "exit": 2,
+      "expectedExit": 2,
+      "ok": true,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "05-preflight-real-store-blocked",
+      "exit": 2,
+      "expectedExit": 2,
+      "ok": true,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "06-preflight-deterministic-log-hold",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "HOLD"
+    },
+    {
+      "name": "07-preflight-unapproved-release-hold",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "HOLD"
+    },
+    {
+      "name": "08-train-dry-run",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "DRY_RUN"
+    },
+    {
+      "name": "09-train-no-key-blocked",
+      "exit": 2,
+      "expectedExit": 2,
+      "ok": true,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "10-train-execute-synthetic-config-on-planted-real-posture-hold",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "HOLD",
+      "note": "PLANTED CONTROL: 24 invented rows deliberately stamped dataOrigin=real in a release named fx-planted-real-posture-control, to prove that a SYNTHETIC_TEST reward config is refused (HOLD) on a non-synthetic log; the 'real' posture here is planted, not real data"
+    },
+    {
+      "name": "11-train-execute-pending-config-hold",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "HOLD"
+    },
+    {
+      "name": "12-train-execute-fixture",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "TRAINED"
+    },
+    {
+      "name": "13-evaluate-fixture",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "HOLD"
+    },
+    {
+      "name": "14-evaluate-require-qualified-hold",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "HOLD"
+    },
+    {
+      "name": "15-package-fixture",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "PACKAGED"
+    },
+    {
+      "name": "16-package-no-key-blocked",
+      "exit": 2,
+      "expectedExit": 2,
+      "ok": true,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "17-verify-fixture",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "18-verify-tampered-models-refused",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "INTEGRITY_FAILURE"
+    },
+    {
+      "name": "19-binding-offline",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "BINDING_BUILT"
+    },
+    {
+      "name": "20-binding-canary-refused",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "REFUSED"
+    },
+    {
+      "name": "21-binding-shadow-without-gates-refused",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "REFUSED"
+    },
+    {
+      "name": "22-binding-shadow-with-gate-evidence",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "BINDING_BUILT"
+    },
+    {
+      "name": "23-train-execute-fixture-v2",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "TRAINED"
+    },
+    {
+      "name": "24-evaluate-fixture-v2",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "HOLD"
+    },
+    {
+      "name": "25-package-fixture-v2",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "PACKAGED"
+    },
+    {
+      "name": "26-rollback-plan",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "ROLLBACK_PLAN"
+    },
+    {
+      "name": "27-rollback-to-self-refused",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "REFUSED"
+    },
+    {
+      "name": "28-package-foreign-scorecard-refused",
+      "exit": 1,
+      "expectedExit": 1,
+      "ok": true,
+      "status": "REFUSED"
+    },
+    {
+      "name": "29-shadow-replay",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "REPLAYED"
+    },
+    {
+      "name": "30-shadow-replay-kill-switch-off",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "REPLAYED"
+    },
+    {
+      "name": "31-train-deterministic-log",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "TRAINED"
+    },
+    {
+      "name": "32-evaluate-deterministic-log-not-applicable",
+      "exit": 0,
+      "expectedExit": 0,
+      "ok": true,
+      "status": "HOLD"
+    }
+  ],
+  "allAsExpected": true,
+  "fixturePosture": "every release here is SYNTHETIC (records stamped synthetic with CC-28 item provenance) except the explicitly planted real-posture control of run 10"
+}

@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "sg-govtech-open-data-licence-v1",
+  "version": "1.0",
+  "level": "collection",
+  "title": "CONTEXT ONLY — Singapore Open Data Licence version 1.0 (data.gov.sg/open-data-licence; Open Government Products): 'The Agency grants you a worldwide, perpetual, royalty-free, non-exclusive licence to Use the datasets ... You can use, access, download, copy, distribute, transmit, modify and adapt the datasets, or any derived analyses or applications, whether commercially or non-commercially'; applies to DATASETS on data.gov.sg (e.g. MOE school directory), NOT to MOE syllabuses or website content;",
+  "authority": {
+    "name": "Government of Singapore — Open Government Products (GovTech), data.gov.sg",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Publishing Agency per dataset (Government of Singapore)",
+  "jurisdictionPath": [
+    "SG"
+  ],
+  "language": "en-SG",
+  "sourceUrl": "https://data.gov.sg/open-data-licence",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:48:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://data.gov.sg/open-data-licence",
+    "contentSha256": "f079517018a25352a93c1084ef3f06cffcca49eb461ee4e39b60b6ef6693731c",
+    "contentLength": 97046,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/sg-opendata-licence",
+      "sha256": "f079517018a25352a93c1084ef3f06cffcca49eb461ee4e39b60b6ef6693731c"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Singapore Open Data Licence v1.0 — commercial use, modification and derived applications permitted with attribution ('[Contains information from {name of dataset} accessed on {date} from {source} which is made available under the terms of the Singapore Op",
+    "url": "https://data.gov.sg/open-data-licence",
+    "snapshot": {
+      "sha256": "f079517018a25352a93c1084ef3f06cffcca49eb461ee4e39b60b6ef6693731c",
+      "retrievedAtUtc": "2026-09-01T23:48:00Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/sg-opendata-licence",
+        "sha256": "f079517018a25352a93c1084ef3f06cffcca49eb461ee4e39b60b6ef6693731c"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "Datasets are served via data.gov.sg APIs; API terms not separately located; the licence states the Government may issue new versions and 'Your continued Use of the datasets constitutes your acceptance of the new version'"
+    },
+    "attributionText": "Contains information from {name of dataset} accessed on {date of access of dataset} from {source of data} which is made available under the terms of the Singapore Open Data Licence version 1.0"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Licence does not cover personal data, third-party rights or logos/trade marks within datasets (per licence text); item-level check required per dataset",
+      "status": "unresolved",
+      "scope": "all datasets"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

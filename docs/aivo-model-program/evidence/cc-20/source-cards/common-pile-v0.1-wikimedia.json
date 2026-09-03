@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "common-pile-v0.1-wikimedia",
+  "version": "v0.1-2025-06-06",
+  "level": "document",
+  "title": "Common Pile family wikimedia — 63,969,938 pages / 90.5 GB from March-2025 dumps of English Wikimedia wikis incl. talk pages; CC BY-SA; DUPLICATE MIRROR of the Wikimedia dumps (direct dump acquisition with per-project cards is the governed route: wmf-* cards); talk pages carry personal data and low instructional value | language evidence: README front matter en, HF tag en; README states an English-language filter/selection",
+  "authority": {
+    "name": "Common Pile (r-three / EleutherAI and collaborators; Hugging Face organisation common-pile)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Original authors/publishers of each item (licence attributed per item by the Common Pile pipeline); the wrapper holds no rights of its own",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://huggingface.co/common-pile",
+  "assetUrl": "https://huggingface.co/datasets/common-pile/wikimedia",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:54Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/common-pile/wikimedia/raw/main/README.md",
+    "contentSha256": "89567cdc66ff89c4f746939d29684dc639ca485024ebab657b173ddb54a79819",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/89567cdc66ff89c4f746939d29684dc639ca485024ebab657b173ddb54a79819",
+      "sha256": "89567cdc66ff89c4f746939d29684dc639ca485024ebab657b173ddb54a79819"
+    },
+    "contentLength": 2873,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"4d8929cc594ee406087659e27d7a284dff35b6d4\""
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAtUtc": "2026-09-01T23:09:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/robots.txt",
+      "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy; DELETION/REVOCATION POSTURE (evidenced): (1) aggregator route — family README License Issues: \"If you believe you have found an instance of incorrect licensing in this dataset, please start a discussion on this repository\" (GitHub r-three/common-pile discussions; cp-readme-wikimedia) — a reporting route with NO stated removal commitment, SLA or propagation to the *_filtered / Comma datasets; (2) host route — Hugging Face Terms of Service (cp-hf-tos): \"We comply with the Digital Millennium Copyright Act Policy\" (complaints to the HF DMCA contact; address withheld from evidence) and \"We may remove your Content at any time, at our sole discretion\" — a rights-holder takedown route, not a data-subject route; (3) origin-level opt-out/takedown — origin licence CC BY-SA 4.0 legalcode §2(a)(1) grants an 'irrevocable' licence (cc-by-sa-4); dumps.wikimedia.org/legal.html retrieved states no opt-out route (wmf-dumps-legal); (4) licence layer: CC-BY-SA-4.0 legalcode §2(a)(1) grants an 'irrevocable' licence (a licensor cannot revoke a validly granted licence, but a laundered/misattributed item was never licensed); (5) personal data — paper §4.1 (cp-arxiv-html): regex PII redaction of e-mail addresses, phone numbers and IP addresses only; no per-person removal route is stated; (6) AIVO-side capability — the family README states NO per-document licence field — item identifiers must be taken from record metadata at acquisition (UNEVIDENCED until the records are inspected); a card revoke propagates per TRAINING_SOURCE_CARD.md §6; origin re-derivation, never the HF mirror, is the rights basis"
+    },
+    "name": "CC-BY-SA-4.0 attributed per item by the Common Pile pipeline (family README); volume: README 63,969,938 docs / 90.5 GB raw; paper Table 4 raw 63,969,938 / 90.5 GB, filtered 16,311,574 / 57.4 GB; HF size_categories:10M<n<100M"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "talk-page user names"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-item rights rest on aggregator metadata: README 'License Issues' section: license laundering and inaccurate metadata can cause us to erroneously assign the incorrect license to some documents. Original-source lineage must be re-established at origin (source URL / id in each record's metadata) before any item enters a manifest; the wrapper never overrides item licences",
+      "status": "unresolved",
+      "scope": "every item (aggregator-attributed licence)"
+    },
+    {
+      "description": "Superseded snapshot (March 2025) of dumps that CC-20 cards directly at 20260901; talk namespaces to be excluded",
+      "status": "unresolved",
+      "scope": "talk pages; snapshot date"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T01:54:04Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "common-pile-v0.1",
+  "parentVersion": "v0.1-2025-06-06"
+}

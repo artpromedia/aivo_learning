@@ -1,0 +1,171 @@
+{
+  "$comment": "CC-09 step 1 — the REAL deployment mechanism per environment, read from the workflows and scripts themselves (not from memory). Every claim cites its source line. Recorded BEFORE any manifest was edited so the NetworkPolicy wiring targets the path that actually applies.",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "recordedAtUtc": "2026-09-01T20:05:00Z",
+  "environments": {
+    "staging": {
+      "namespace": "aivo-staging",
+      "source": "ci/components.json environments.staging",
+      "trigger": ".github/workflows/deploy-staging.yml (workflow_run after Build & Publish Artifacts; workflow_dispatch)",
+      "paths": [
+        {
+          "components": "kind node-service + python-service (31 components with deploy: helm)",
+          "tool": "helm",
+          "workflow": ".github/workflows/reusable-helm-deploy.yml → scripts/deploy/deploy-from-manifest.sh --env staging",
+          "command": "helm upgrade --install <name> infra/helm/aivo-service -f infra/helm/aivo-service/values-staging.yaml [-f values-staging-<name>.yaml] --set serviceName=<name> --set image.repository=<repo> --set image.digest=<sha256> -n aivo-staging --wait",
+          "manifestSet": "chart templates: deployment, service, serviceaccount, hpa, pdb, configmap, externalsecret, servicemonitor, networkpolicy (CC-09, opt-in per release), tests/test-networkpolicy-conformance (CC-09)",
+          "networkPolicyApplied": "templates/networkpolicy.yaml renders ONLY when values-<env>-<service>.yaml sets networkPolicy.enabled: true (values-staging-model-serving-svc.yaml does). Shared values-staging.yaml / values-production.yaml set enabled: false (their previous blocks were inert and would have cut every service off from its callers).",
+          "evidence": [
+            "scripts/deploy/deploy-from-manifest.sh deploy_helm()",
+            ".github/workflows/reusable-helm-deploy.yml:171-178",
+            ".github/workflows/deploy-staging.yml:803-808"
+          ]
+        },
+        {
+          "components": "webapps web-learner, web-help-center (deploy: kustomize-web)",
+          "tool": "kustomize + kubectl apply --server-side",
+          "workflow": ".github/workflows/reusable-deploy.yml",
+          "command": "cd infra/k8s/web/overlays/staging && kustomize edit set image … && kustomize build . | kubectl apply --server-side --field-manager=github-cd --force-conflicts -f -",
+          "manifestSet": "infra/k8s/web/base (+ overlay); platform-admin: infra/k8s/web/platform-admin/overlays/staging",
+          "networkPolicyApplied": "not applicable to the model plane (web only)",
+          "evidence": [
+            ".github/workflows/reusable-deploy.yml:497-511",
+            ".github/workflows/deploy-staging.yml:453-464"
+          ]
+        },
+        {
+          "components": "ExternalSecrets",
+          "tool": "kubectl apply -f",
+          "workflow": ".github/workflows/reusable-deploy.yml",
+          "command": "kubectl apply -f infra/k8s/external-secrets/staging/externalsecrets.yaml",
+          "evidence": [
+            ".github/workflows/reusable-deploy.yml:378"
+          ]
+        }
+      ]
+    },
+    "production": {
+      "namespace": "aivo-prod",
+      "source": "ci/components.json environments.production",
+      "trigger": ".github/workflows/deploy-production.yml (workflow_dispatch; staging-certified digest only; production Environment approval)",
+      "paths": [
+        {
+          "components": "helm components (same set as staging)",
+          "tool": "helm",
+          "workflow": ".github/workflows/reusable-helm-deploy.yml → scripts/deploy/deploy-from-manifest.sh --env production",
+          "command": "helm upgrade --install <name> infra/helm/aivo-service -f infra/helm/aivo-service/values-production.yaml [-f values-production-<name>.yaml] … -n aivo-prod --wait",
+          "networkPolicyApplied": "as staging: opt-in per release; values-production-model-serving-svc.yaml enables it",
+          "evidence": [
+            ".github/workflows/deploy-production.yml:820-823"
+          ]
+        },
+        {
+          "components": "webapps",
+          "tool": "kustomize + kubectl apply --server-side",
+          "command": "infra/k8s/web/overlays/production; infra/k8s/web/platform-admin/overlays/production",
+          "evidence": [
+            ".github/workflows/deploy-production.yml:696-710"
+          ]
+        }
+      ]
+    }
+  },
+  "modelPlane": {
+    "inferenceReplicasAndCacheSync": {
+      "manifests": "infra/k8s/model-serving/{inference-replicas,model-cache,networkpolicy}.yaml",
+      "appliedBy": "NO workflow applies these manifests today. .github/workflows/model-runtime-qualification.yml only lints them (check-model-serving-manifests.mjs + yaml parse). They are the Kubernetes shape of the ALI inference plane whose real target is RunPod (infra/runpod) — servingPlaneStatus in MODEL_PROGRAM_TRUTH.json is HOLD/BLOCKED_REAL_ENV.",
+      "cc09Wiring": "infra/k8s/model-serving/kustomization.yaml (base: the three manifests, NetworkPolicy set included) + infra/k8s/overlays/model-serving/{staging,production}/kustomization.yaml (namespace aivo-model-serving-staging / aivo-model-serving; gateway namespace patched to aivo-staging / aivo-prod). Operator apply: kustomize build infra/k8s/overlays/model-serving/<env> | kubectl apply --server-side -f -. Overlays live outside the base directory because kustomize refuses a base that contains its own overlay (\"cycle detected\").",
+      "status": "HOLD — wiring proven by render (kustomize build + kubeconform + check-network-policy-render.mjs); live apply is BLOCKED_REAL_ENV (no cluster in this environment)",
+      "synchronizerEndpoint": "Review fix. The CronJob passes --endpoint-url=$(AIVO_MODEL_OBJECT_STORE_ENDPOINT) and --bucket=$(AIVO_MODEL_OBJECT_STORE_BUCKET) from ConfigMap aivo-model-object-store (http://minio.minio.svc.cluster.local:9000, aivo-model-artifacts — infra/terraform/modules/object-storage s3_endpoint_url, object-storage-policy.json). Before the fix the CronJob had no --endpoint-url, so boto3 would have used the public AWS S3 endpoint the MinIO-only policy denies (every sync failing closed). The render gate resolves the value through the rendered ConfigMap and refuses a host/namespace/port outside the policy's allowance (NETPOL-SYNC-ENDPOINT-MISMATCH); the live cache-sync probe must list the same host:port."
+    },
+    "gatewayModelServingSvc": {
+      "expectedMechanism": "helm via deploy-from-manifest.sh, like every other python-service (ai-svc, brain-svc, curriculum-svc, mastery-svc)",
+      "finding": "model-serving-svc is NOT a ci/components.json component: no image is built by build-artifacts.yml, no release-manifest entry exists, no helm release is deployed. The gateway currently exists only as source + tests. Its NetworkPolicy contract (values-<env>-model-serving-svc.yaml) is ready and render-gated; it becomes live the moment the component is added.",
+      "status": "HOLD — orchestrator action: add a components.json entry {name: model-serving-svc, kind: python-service, deploy: helm, image: aivo-model-serving-svc, k8sDeployment: model-serving-svc} once the image/Dockerfile exists (out of CC-09 scope)"
+    },
+    "runpod": {
+      "mechanism": "python3 infra/runpod/scripts/deploy.py plan|create --config infra/runpod/deployments/<pod>.json (BLOCKED_REAL_ENV: no AIVO_RUNPOD_API_KEY, digests null in templates)",
+      "networkPolicyEquivalent": "RunPod has no Kubernetes NetworkPolicy. Egress/ingress posture is the Pod config: ports [] (no public port), AIVO_RUNTIME_EGRESS_DISABLED=1, VLLM_ALLOW_RUNTIME_LORA_UPDATING=0, volumeReadOnly true, SECURE_CLOUD, secrets by name — asserted by scripts/ci/check-model-serving-manifests.mjs RUNPOD-POSTURE.",
+      "status": "structural checks PASS; live posture BLOCKED_REAL_ENV"
+    }
+  },
+  "deadPaths": {
+    "infra/k8s/overlays/hetzner": "Legacy. `kustomize build` fails (../../base has no kustomization.yaml; patches target auth-svc/session-svc/… Deployments that do not exist). Referenced by no workflow (only comments). scripts/ci/k8s-validate.sh now fails if a workflow starts to use it without making it render.",
+    "infra/k8s/base/model-serving-networkpolicy.yaml": "Removed by CC-09. Applied by nothing (P1-NETPOLICY-ORPHAN) AND wrong for the real pods: namespace aivo-prod for the plane, podSelector app=model-serving-svc (chart pods carry app.kubernetes.io/name), egress to app=postgres pods (the database is CNPG aivo-<env>-pg) and to app.aivo.dev/role=model-runtime on port 8000 (real replicas: app.kubernetes.io/name=aivo-ali-inference, proxy port 9090). Replaced by the Helm-rendered gateway policy + the kustomize-applied plane policy, cross-checked against each other."
+  },
+  "toolsOnDeployRunners": {
+    "reusable-helm-deploy.yml": "kubectl v1.30.4, kustomize v5.6.0 (pinned tarball), helm (runner image), jq",
+    "reusable-deploy.yml": "kubectl v1.30.4, kustomize v5.6.0",
+    "localVerification": "kustomize v5.4.3, helm v3.16.2, kubeconform v0.6.7 (/root/.local/bin)"
+  },
+  "revisedAtUtc": "2026-09-01T22:22:16Z",
+  "gatewayCallers": {
+    "$comment": "Review fix. The identities that call model-serving-svc, derived from the CODE that reads a gateway URL (not from the values files). This is the closed set GATEWAY_CALLERS in scripts/ci/check-network-policy-render.mjs; the gate fails on a missing or extra caller (NETPOL-GATEWAY-SHAPE) and checks every peer against the caller's real rendered pods (NETPOL-CALLER-MISMATCH).",
+    "closedSet": [
+      {
+        "name": "ai-svc",
+        "namespace": "<gateway namespace>",
+        "reads": "AIVO_MODEL_GATEWAY_URL",
+        "readsIn": "services/ai-svc/src/ai_svc/services/self_hosted_route.py:159-160",
+        "deployedBy": "helm (deploy-from-manifest.sh) with values-<env>-ai-svc.yaml — rendered pod labels app.kubernetes.io/name=ai-svc, app.kubernetes.io/instance=ai-svc",
+        "liveProbe": "helm test pod labelled app.kubernetes.io/name=ai-svc WITHOUT the instance label (never a Service endpoint)"
+      },
+      {
+        "name": "web-platform-admin",
+        "namespace": "<gateway namespace>",
+        "reads": "MODEL_SERVING_SVC_URL",
+        "readsIn": "apps/platform-admin/src/lib/platform-api/service-registry.ts:25 (server.ts /api/model-serving/readiness; intel.ts source-cards/manifests/campaigns/base-models/deployments)",
+        "deployedBy": "kustomize infra/k8s/web/platform-admin/overlays/<env> (reusable-deploy.yml; namespace aivo-staging / aivo-prod) — rendered pod labels app.kubernetes.io/name=web-platform-admin, aivo.dev/surface=platform-admin, app.kubernetes.io/part-of=aivo-platform-control-plane",
+        "hold": "no manifest delivers MODEL_SERVING_SVC_URL to the pod yet (infra/k8s/web/platform-admin/**, infra/k8s/web/base/svc-urls-configmap.yaml) — the console shows its honest 'not configured' state; add the key with the ci/components.json entry for model-serving-svc",
+        "liveProbe": "kubectl exec into the REAL pod (node net.connect probe) — its Service selects on the name label alone, so a labelled test pod would become a platform-admin endpoint and is forbidden"
+      },
+      {
+        "name": "training-campaign-runner",
+        "namespace": "aivo-ml",
+        "reads": "AIVO_MODEL_PROGRAM_URL",
+        "readsIn": "ml/src/aivo_ml/campaign.py:359-363; Job template infra/k8s/training-campaign-job.yaml:61-62",
+        "deployedBy": "operator-submitted Job from infra/k8s/training-campaign-job.yaml (namespace aivo-ml, label app.kubernetes.io/name=training-campaign-runner); applied by no workflow",
+        "hold": "the template's URL names namespace `aivo` (no such namespace; environments are aivo-staging/aivo-prod) and port 80 (the Service listens on 3000): must become http://model-serving-svc.<gateway-ns>.svc.cluster.local:3000/api/model-serving — file owned by the training-job manifest owner (snippet in orchestratorActions)",
+        "liveProbe": "one-off pod in aivo-ml carrying the runner label (no Service selects it) running the plane's probe.py"
+      }
+    ],
+    "outOfCluster": "aivo-ml-campaign on a RunPod training pod: NO path to the gateway by design — the gateway is not published through any Ingress (SEC-PUBLIC-SERVICE); a reviewed, authenticated ingress route is required (HOLD). `kubectl port-forward` reaches the pod via the API server/kubelet and is not subject to NetworkPolicy — acceptable for an operator one-off, never as the runner's production path.",
+    "notCallers": "apps/web (learner BFF) has no model-serving entry in its service registry; tutor-svc/brain-svc reach models through ai-svc. Grep basis: MODEL_SERVING_SVC_URL | AIVO_MODEL_GATEWAY_URL | AIVO_MODEL_PROGRAM_URL | model-serving-svc:3000 across apps/, services/, infra/, ml/, packages/."
+  },
+  "telemetryNamespaces": {
+    "$comment": "Review fix (revision 3). The two telemetry namespaces the policies depend on, as REPO FACTS with their sources — they differ, and an earlier revision assumed a single `monitoring` namespace for both. scripts/ci/check-network-policy-render.mjs resolveMonitoringFacts(env) reads them from these sources and fails closed on none/conflict; every scrape / OTel peer in the plane overlays and the Helm gateway values must equal them (NETPOL-MONITORING-NAMESPACE-MISMATCH).",
+    "scraper": {
+      "namespace": "aivo-monitoring",
+      "podLabels": {
+        "app.kubernetes.io/name": "prometheus"
+      },
+      "sources": [
+        "infra/prometheus/aivo-slo-alerts.yaml, baseline-readiness-alerts.yaml, clerk-auth-alerts.yaml, family-adaptive-journey-alerts.yaml, model-plane-egress-alerts.yaml — every namespaced PrometheusRule: metadata.namespace aivo-monitoring (district-overview-alerts.yaml carries no namespace and states no fact)",
+        "infra/rollouts/analysis-templates.yaml:15-17,39,70 — prometheus-operated.aivo-monitoring.svc.cluster.local:9090 (kube-prometheus-stack default service)"
+      ],
+      "whereStated": [
+        "infra/k8s/overlays/model-serving/<env>/kustomization.yaml (patch on aivo-ali-inference-ingress rule 1)",
+        "infra/helm/aivo-service/values-<env>-model-serving-svc.yaml networkPolicy.metricsScrape.namespace",
+        "infra/helm/aivo-service/values.yaml networkPolicy.metricsScrape (default, disabled)"
+      ],
+      "blockedRealEnv": "the scraper pod label (app.kubernetes.io/name=prometheus, kube-prometheus-stack default) and the namespace label — `kubectl -n aivo-monitoring get pods --show-labels`"
+    },
+    "otelCollector": {
+      "namespace": "monitoring",
+      "port": 4317,
+      "podLabels": {
+        "app.kubernetes.io/name": "otel-collector"
+      },
+      "sources": [
+        "infra/helm/aivo-service/values-staging.yaml env.OTEL_EXPORTER_OTLP_ENDPOINT = http://otel-collector.monitoring:4317",
+        "infra/helm/aivo-service/values-production.yaml env.OTEL_EXPORTER_OTLP_ENDPOINT = http://otel-collector.monitoring:4317"
+      ],
+      "whereStated": [
+        "infra/k8s/model-serving/networkpolicy.yaml aivo-ali-inference-egress rule 1",
+        "infra/helm/aivo-service/values-<env>-model-serving-svc.yaml networkPolicy.egress.rules (otel-collector)",
+        "conformance probes AIVO_NETPOL_EXPECT_ALLOWED_IF_PRESENT otel-collector.monitoring.svc.cluster.local:4317"
+      ]
+    },
+    "discrepancy": "scraper (aivo-monitoring) != collector (monitoring) in this repository; the previous revision's `monitoring` scrape peer would have silently dropped every scrape of the replicas' :9090 and the gateway's :3000."
+  }
+}

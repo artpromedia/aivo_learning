@@ -3,7 +3,9 @@ import { requireConsole, mayManage } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill, StatStrip } from "@/components/ui/StatStrip";
 import { ConsoleFooter, IntelBadge, MonoCode, RightsPills, type IntelTone } from "@/components/intel/IntelChrome";
-import { getIntelLicenses, type IntelLicenseRow } from "@/lib/platform-api/intel";
+import { intelRoleFor } from "@/lib/rbac/intel";
+import { getIntelLicenses, getIntelSourceCards, type IntelLicenseRow } from "@/lib/platform-api/intel";
+import { LicensesCardsClient } from "./LicensesCardsClient";
 
 const TERM_TONE: Record<IntelLicenseRow["state"], IntelTone> = {
   current: "ok",
@@ -24,10 +26,11 @@ const TERM_TONE: Record<IntelLicenseRow["state"], IntelTone> = {
 export default async function IntelLicensesPage() {
   const view = await requireConsole("intel-licenses");
   const canManage = mayManage(view, "intel-licenses");
-  const licenses = await getIntelLicenses();
+  const [licenses, cards] = await Promise.all([getIntelLicenses(), getIntelSourceCards()]);
   const needs = licenses.data?.needsAttention ?? [];
   const current = licenses.data?.current ?? [];
   const all = [...needs, ...current];
+  const nowIso = new Date().toISOString();
 
   return (
     <>
@@ -143,6 +146,22 @@ export default async function IntelLicensesPage() {
           <span>Decisions: Platform Admin, Legal/Compliance · Rights flow to Training Data automatically</span>
         </ConsoleFooter>
       </section>
+
+      {/* Training-source cards — the per-source/asset/item rights record (CC-11).
+          Every column is a real registry field from model-serving-svc; decide /
+          revoke are the governed actions this console owns (BFF-proxied,
+          attributed to the session identity, signed server-side). */}
+      <LicensesCardsClient
+        cards={cards.data}
+        cardsState={cards.state}
+        cardsSource={cards.source}
+        cardsReadAt={cards.readAt}
+        cardsReasonCode={cards.reasonCode ?? null}
+        intelRole={intelRoleFor(view.role)}
+        operatorId={view.operatorId}
+        operatorName={view.name}
+        nowIso={nowIso}
+      />
     </>
   );
 }

@@ -1,0 +1,289 @@
+{
+  "$comment": "Golden parser + boilerplate output for a CC-25 fixture. Regenerate ONLY with a reviewed parser/boilerplate change: python ml/tests/fixtures/normalize/build_fixtures.py (test_normalize_parsers / test_normalize_boilerplate pin it).",
+  "rawSha256": "6de4af4ec54f3677e15f17c4f154c55827e727cf0ed4844684f817aa146cf18b",
+  "parserName": "text",
+  "mediaType": "text/plain",
+  "title": "*** START OF THE PROJECT GUTENBERG EBOOK THE FIXTURE READER ***",
+  "pageCount": null,
+  "beforeTextSha256": "d5fe403d843848cf625bc54896e955edc98703e8649872b444301243c01ff984",
+  "blocks": [
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:1-1",
+      "charStart": 0,
+      "charEnd": 63,
+      "text": "The Project Gutenberg eBook of The Fixture Reader, by Anonymous",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:3-9",
+      "charStart": 65,
+      "charEnd": 507,
+      "text": "This eBook is for the use of anyone anywhere in the United States and\nmost other parts of the world at no cost and with almost no restrictions\nwhatsoever. You may copy it, give it away or re-use it under the terms\nof the Project Gutenberg License included with this eBook or online at\nwww.gutenberg.org. If you are not located in the United States, you\nwill have to check the laws of the country where you are located before\nusing this eBook.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:11-11",
+      "charStart": 509,
+      "charEnd": 534,
+      "text": "Title: The Fixture Reader",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:13-13",
+      "charStart": 536,
+      "charEnd": 553,
+      "text": "Author: Anonymous",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:15-15",
+      "charStart": 555,
+      "charEnd": 599,
+      "text": "Release Date: January 1, 2000 [eBook #99999]",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:17-17",
+      "charStart": 601,
+      "charEnd": 618,
+      "text": "Language: English",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 1,
+      "page": null,
+      "itemPath": "line:19-19",
+      "charStart": 620,
+      "charEnd": 683,
+      "text": "*** START OF THE PROJECT GUTENBERG EBOOK THE FIXTURE READER ***",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 1,
+      "page": null,
+      "itemPath": "line:21-21",
+      "charStart": 685,
+      "charEnd": 703,
+      "text": "THE FIXTURE READER",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 1,
+      "page": null,
+      "itemPath": "line:23-23",
+      "charStart": 705,
+      "charEnd": 725,
+      "text": "CHAPTER I. THE RIVER",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:25-28",
+      "charStart": 727,
+      "charEnd": 964,
+      "text": "The river ran wide and slow past the mill. Every morning the miller's\nchildren counted the boats: one, two, three, sometimes four. When there\nwere four, each child claimed a boat, and when there were two, the boats\nwere shared in halves.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 1,
+      "page": null,
+      "itemPath": "line:30-30",
+      "charStart": 966,
+      "charEnd": 988,
+      "text": "CHAPTER II. THE MARKET",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:32-34",
+      "charStart": 990,
+      "charEnd": 1203,
+      "text": "At the market the baker cut each loaf into four equal parts. A quarter\nloaf cost one penny, and a half loaf cost two. The children learned that\ntwo quarters make a half, and that four quarters make the whole loaf.",
+      "attrs": {}
+    },
+    {
+      "kind": "heading",
+      "level": 1,
+      "page": null,
+      "itemPath": "line:36-36",
+      "charStart": 1205,
+      "charEnd": 1266,
+      "text": "*** END OF THE PROJECT GUTENBERG EBOOK THE FIXTURE READER ***",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:38-39",
+      "charStart": 1268,
+      "charEnd": 1349,
+      "text": "Updated editions will replace the previous one--the old editions will\nbe renamed.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:41-44",
+      "charStart": 1351,
+      "charEnd": 1626,
+      "text": "Creating the works from print editions not protected by U.S. copyright\nlaw means that no one owns a United States copyright in these works,\nso the Foundation (and you!) can copy and distribute it in the United\nStates without permission and without paying copyright royalties.",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:46-47",
+      "charStart": 1628,
+      "charEnd": 1716,
+      "text": "Section 1. General Terms of Use and Redistributing Project Gutenberg-tm\nelectronic works",
+      "attrs": {}
+    },
+    {
+      "kind": "paragraph",
+      "level": null,
+      "page": null,
+      "itemPath": "line:49-52",
+      "charStart": 1718,
+      "charEnd": 1951,
+      "text": "1.A. By reading or using any part of this Project Gutenberg-tm\nelectronic work, you indicate that you have read, understand, agree to\nand accept all the terms of this license and intellectual property\n(trademark/copyright) agreement.",
+      "attrs": {}
+    }
+  ],
+  "structuredRecords": [],
+  "assetRefs": [],
+  "ocrNeeds": [],
+  "warnings": [],
+  "boilerplate": {
+    "cardLicence": "public-domain",
+    "afterTextSha256": "7609568c93d78a9f51d697e9b276425f025c0f3fbb68189a1e5262db83f3b72b",
+    "keptBlocks": 5,
+    "removals": [
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:1-1",
+        "charStart": 0,
+        "charEnd": 65,
+        "removedSha256": "3f2faaa2624b3389e8c6f9ffcaeb61d93d7a162cc29e57cc953b485c7503c61e"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:3-9",
+        "charStart": 65,
+        "charEnd": 509,
+        "removedSha256": "8c186b74396004017db0e3a5dae0edab2ad1193b0d94a98d78d5f67da5d3b98f"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:11-11",
+        "charStart": 509,
+        "charEnd": 536,
+        "removedSha256": "35839b130c4d9dd248576e56e59cf53dddd4e0db1033a7fbeec48002dc5acfb9"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:13-13",
+        "charStart": 536,
+        "charEnd": 555,
+        "removedSha256": "ef8ec9c022099781ea55f19ba86f62291ceeaaba2fbe795725af6dbe4f9ad17c"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:15-15",
+        "charStart": 555,
+        "charEnd": 601,
+        "removedSha256": "eedd596d7be30d9b1d4f8a4b143654980d410b023e5c0d4aab21feb8c59a2dc1"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:17-17",
+        "charStart": 601,
+        "charEnd": 620,
+        "removedSha256": "ec7b560d8b23c804ffcbc2d888acc9e74a94b29519d62102d06383dc710cb958"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:19-19",
+        "charStart": 620,
+        "charEnd": 685,
+        "removedSha256": "9df331c305a047c1305c7fa2fac71cdcb1f15436fd568010ab4748364379509c"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:36-36",
+        "charStart": 1203,
+        "charEnd": 1266,
+        "removedSha256": "d752cd72b3a600ac1bdbedc4e1a24dbb63fcbc9a0456a5416a21b4c170dce5dc"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:38-39",
+        "charStart": 1266,
+        "charEnd": 1349,
+        "removedSha256": "ba00238f37f80265fcfc9898a0d62b00f166162e32be1be14bd56d5b92468490"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:41-44",
+        "charStart": 1349,
+        "charEnd": 1626,
+        "removedSha256": "53e3b3f2c7231bbca6e4851d36804e1b6ba982f33aab6875fcdd1c21012da142"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:46-47",
+        "charStart": 1626,
+        "charEnd": 1716,
+        "removedSha256": "1c3cd48fac2cf3a955fbb003b31dbeaf8c20823d204d3f58f903600d3b08851e"
+      },
+      {
+        "kind": "project_boilerplate",
+        "page": null,
+        "itemPath": "line:49-52",
+        "charStart": 1716,
+        "charEnd": 1951,
+        "removedSha256": "745ac6fd3bb904cf3220d050b15b5f043ec7a774d920f6af330441e4022ed05a"
+      }
+    ],
+    "restores": true
+  }
+}

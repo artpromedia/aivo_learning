@@ -1,0 +1,221 @@
+{
+  "$comment": "CC-24 artifact digests (sha256 of the bytes at report time) over the files this mission created or modified, plus the evidence bundle (excluding this file and verification.md) and the content digests the mission names. model-program.ts and DATASET_RELEASE_RUNBOOK.md are SHARED files other missions also edit; their digests are the bytes at this report.",
+  "mission": "CC-24",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "headShaAtReport": "8a2ee98538cc2505257d4ba515e8d2fe60e5a8c9",
+  "generatedAtUtc": "2026-09-02T06:04:21Z",
+  "programStartUtc": "2026-09-01T19:55:22Z",
+  "missionStartUtc": "2026-09-02T03:13:03Z",
+  "missionEndUtc": "2026-09-02T06:04:21Z",
+  "sharedFiles": [
+    "packages/db/src/schema/model-program.ts",
+    "docs/aivo-model-program/DATASET_RELEASE_RUNBOOK.md"
+  ],
+  "contentDigests": {
+    "acquisitionPlanSchemaVersion": "1.0.0",
+    "acquisitionPlanSchemaCanonicalSha256": "sha256:ddd65e5f9a19961c13da0eedb517ebd23a63d1f5b69c3371b3fb8dcd93dfef38",
+    "downloaderVersion": "1.1.0",
+    "urlPolicyVersion": "1.1.0",
+    "archiveGuardVersion": "1.1.0",
+    "landingZoneVersion": "1.0.0",
+    "corpusReceiptVersion": "1.0.0",
+    "checkpointVersion": "1.1.0",
+    "connectorVersions": {
+      "http_bulk": "1.0.0",
+      "api_json": "1.0.0",
+      "api_json.parser": "api-json-cursor@1.0.0"
+    },
+    "purposeAdmittedClassifications": {
+      "model_training": [
+        "TRAINING_CANDIDATE"
+      ],
+      "kt_policy_research": [
+        "TRAINING_CANDIDATE",
+        "KT_POLICY_RESEARCH_CANDIDATE"
+      ],
+      "reference_retrieval": [
+        "TRAINING_CANDIDATE",
+        "REFERENCE_OR_RAG_ONLY",
+        "KT_POLICY_RESEARCH_CANDIDATE"
+      ],
+      "evaluation": [
+        "EVALUATION_ONLY"
+      ]
+    },
+    "sampleRun": {
+      "run-completed": {
+        "outcome": "completed",
+        "receiptDigest": "sha256:876514ec198546a1444ec2e7ed98403e6d717250dc4d21de6ce1a308a908bdca",
+        "snapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6"
+      },
+      "run-diverged": {
+        "divergence": [
+          "content-sha256-changed:asset",
+          "differs-from-approved-snapshot:raw-224878d67081aed8f9fe03bd3e71f5a6",
+          "etag-changed:asset"
+        ],
+        "outcome": "partial",
+        "reviewState": "awaiting_review",
+        "snapshotId": "raw-acf3934407e54a4f4141bf3c292fb6f1",
+        "supersedesSnapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6"
+      },
+      "run-refused": {
+        "entries": {
+          "e-budget": "failed",
+          "e-good": "landed_review_required",
+          "e-hold": "refused",
+          "e-reference-only-for-training": "refused",
+          "e-unapproved-version": "refused"
+        },
+        "exclusions": [
+          "source-card-gate:classification-not-admitted-for-purpose:model_training:REFERENCE_OR_RAG_ONLY",
+          "source-card-gate:raw-zone:self:classification-forbids-download:HOLD_RIGHTS_UNCLEAR",
+          "source-card-gate:source-card-missing-or-ambiguous:gb-dfe-nc-2014@2020-01-01",
+          "fetch:body_too_large"
+        ],
+        "outcome": "partial",
+        "requestsForRefusedEntries": {
+          "/ccss": 0,
+          "/oak": 0
+        }
+      }
+    },
+    "migrationSchemaSnapshots": {
+      "S0": "sha256:54b88ab330cc54135bb9a922a6930605889b649687b5cf49d433827273a8ac25",
+      "S1": "sha256:282d616725388dc9b6a4bfcf48290ac29708c74ff294fe4e07562b6a787d166e",
+      "S2": "sha256:54b88ab330cc54135bb9a922a6930605889b649687b5cf49d433827273a8ac25",
+      "S3": "sha256:282d616725388dc9b6a4bfcf48290ac29708c74ff294fe4e07562b6a787d166e"
+    },
+    "testCounts": {
+      "downloaderSuites": {
+        "passed": 155,
+        "failed": 0,
+        "skipped": 0
+      },
+      "mlFullSuite": {
+        "passed": 1611,
+        "failed": 0,
+        "skipped": 0,
+        "warnings": 8
+      },
+      "registerRunProof": "PASS",
+      "archiveGuardPlantedDefects": "PASS",
+      "migrationPlantedDefectsRefused": "17 of 17 (round 1, SQL unchanged)"
+    },
+    "registryExportVersion": "1.0.0",
+    "sampleRunRegisterRunSqlSha256": "sha256:13d333e9cc2dcdd5143654e79161478b0c18578a1acca415f3ed41d7e216047f"
+  },
+  "fileDigests": {
+    "docs/aivo-model-program/ACQUISITION_RUNBOOK.md": "sha256:855cee3f014dac1b4e150843c4339b41e628e24855f0e7e1c45702213979636e",
+    "docs/aivo-model-program/DATASET_RELEASE_RUNBOOK.md": "sha256:adaea81ddef972549aaeac4a43981367ba03600435102226e18952e03c962da5",
+    "ml/scripts/acquire_licensed_corpus.py": "sha256:e01cf90a8d6d6d2f1754e7ac7f3eea56a18fd247a9a61df4214ad7a49d0dba63",
+    "ml/src/aivo_ml/acquisition/__init__.py": "sha256:5c96153fdaaf78239a45d879c789078097753dc0115c0e35546daf6c73ca3480",
+    "ml/src/aivo_ml/acquisition/archive_guard.py": "sha256:495d960f10a4465e688829d4f151271d56907cd6da3826d732fef054fd8eb51c",
+    "ml/src/aivo_ml/acquisition/connectors/__init__.py": "sha256:99575f39ee18c4b1f61b58493e2c53a9d1b9be4c44311c89080e44524fd9c214",
+    "ml/src/aivo_ml/acquisition/connectors/api_json.py": "sha256:6652073a52bd573a5c7943bd281a935460ccd47ca4e695310e069241b33f5cc8",
+    "ml/src/aivo_ml/acquisition/connectors/http_bulk.py": "sha256:e07b7d03deb85c3a36b6adda7a8d6917fea9998baba9226e24f7154f92d3b7d3",
+    "ml/src/aivo_ml/acquisition/corpus_downloader.py": "sha256:5e26aab7d37927cddf7c1db2ecbf200cdabeeae9674854926631a5eb151dde46",
+    "ml/src/aivo_ml/acquisition/landing_zone.py": "sha256:b0c80073bfcd87af68d31bbd99ad9e9aac1d3e377cf0118a4c925cc66853fe5d",
+    "ml/src/aivo_ml/acquisition/plan_verification.py": "sha256:76099e1d65316a77f10152ddaf0eaf0653f171aa6aebcad87bf1159e6caf205c",
+    "ml/src/aivo_ml/acquisition/receipts_corpus.py": "sha256:5cc6ad6fc1dbc38079761db540fa371d191bff86330f5b2f49f62df6416d285f",
+    "ml/src/aivo_ml/acquisition/registry_export.py": "sha256:7ab30f13e5efbc58f0178c67b378d541c8851d2c8a0d4447eee2cb65d81bac34",
+    "ml/src/aivo_ml/acquisition/schemas/acquisition_plan.schema.json": "sha256:22545fdecde2ce15a495f10225a4e5c14e43ada51454383ce55832640a57603d",
+    "ml/src/aivo_ml/acquisition/url_policy.py": "sha256:f51657ee0ab5630c9980d8fd52d0a8bd332fc013a3a1a9fd2745ce3538ab496a",
+    "ml/tests/fixtures/downloader/harness.py": "sha256:e9106c5a111cb8a3fc24e95a30ad78577f1d0c7d570585b24a4215fc33a56fe4",
+    "ml/tests/test_corpus_downloader_cli.py": "sha256:df3e435b0ca6005707b53f59cefde29d9b5f09534ae37c34517a777ba7567dcb",
+    "ml/tests/test_corpus_downloader_plan_and_zone.py": "sha256:b0ae731b7513379e281c8faa0ba0a20dd0170bb23df43073f0ed9d09f4753bf3",
+    "ml/tests/test_corpus_downloader_runs.py": "sha256:55358c390b48d7ae228134239dbd8538ebb7e8b2b42800c572df5782197f3f04",
+    "ml/tests/test_corpus_downloader_url_policy.py": "sha256:d2926a4a645ecd1cef983db38b1d8771b279d5afd12ba929f580a19709d23362",
+    "packages/db/drizzle/0255_acquisition_ledger.sql": "sha256:1b3d18ffa3311ec61a9f053f5909d28318b7e03fe06f90734dc150967038e9e4",
+    "packages/db/drizzle/down/0255_acquisition_ledger.down.sql": "sha256:1c9dd183fab3f368b778ce5f4cfb5ec45d55611da7b9749ea0fa468817d1f219",
+    "packages/db/src/schema/model-program.ts": "sha256:d09e2b890f53454cfcc6712982f6c6cfa7851815288af7b3b7abd171c3aa0944"
+  },
+  "evidenceDigests": {
+    "docs/aivo-model-program/evidence/cc-24/archive-guard-planted-defects.log": "sha256:ed0889ad0817da7789247bdafc157d3ef31713967e490a550186b2610a6a1f11",
+    "docs/aivo-model-program/evidence/cc-24/archive-guard-planted-defects.py": "sha256:a7b2f014f4289e3f726235eed8529480c17623d1e5b0c5fff6eec031b706fae8",
+    "docs/aivo-model-program/evidence/cc-24/downloader-tests.log": "sha256:c08e59c3fc8322ac64924bacfa9b1fc28fe73f157e3b059ecedaf9bf84e741c0",
+    "docs/aivo-model-program/evidence/cc-24/generate-sample-run.py": "sha256:917f0d51e5b574aebd6009157183b5788d77027da8bd49b8c58805bb7dbfe1e1",
+    "docs/aivo-model-program/evidence/cc-24/journal-entry-proof.log": "sha256:7d28a4eec96516eec82117074b9bcf70586425a2005bdeae747c15e5bd867834",
+    "docs/aivo-model-program/evidence/cc-24/lint.log": "sha256:60bfc1266ac152a7c2ffd940a73a066a7e89a9f71eaaa2c0cea81abc79202cc6",
+    "docs/aivo-model-program/evidence/cc-24/migration-cycle.json": "sha256:60e26f6e6504af93190d235e39083fb39501d10f676ff87cd4ad98d0892b7909",
+    "docs/aivo-model-program/evidence/cc-24/migration-cycle.sh": "sha256:3d49b0806fbd5b0fbcd400c57e4dffc7d3f2517da87a2f034ddf41c22ad9e1fe",
+    "docs/aivo-model-program/evidence/cc-24/migration-planted-defects.log": "sha256:1919df0b716f10c67d5856266a515fb0a7456ab05e95c62a0fc5eeceed6d9a19",
+    "docs/aivo-model-program/evidence/cc-24/migration-planted-defects.sql": "sha256:0259859146d12e727b210f25e2dd309a38caf51cf6d7f00813397ec8166e5f20",
+    "docs/aivo-model-program/evidence/cc-24/ml-full-suite.log": "sha256:9c652787988d03728863e8a24fba08c682d2b2a63e19a55aa6e886ddc78f6a5c",
+    "docs/aivo-model-program/evidence/cc-24/register-run-proof.log": "sha256:9289ceeb4965a989de8c613052774fe4d9597d5cebc61a5bcb1396b55fb6d9b4",
+    "docs/aivo-model-program/evidence/cc-24/register-run-proof.py": "sha256:842b791a1e7f8b2c68b0fd864b37b09d3c1784feeaf1d738b9c790a0c1d4d67f",
+    "docs/aivo-model-program/evidence/cc-24/register-run-proof.sh": "sha256:e42e36fc24352b29ae44ecfc34f5f664d85c6a3b19c596882ec4e9323bf9881a",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/acquisition_plan.schema.json": "sha256:80a5f9268b3774cc284805871c84d0aaa2916b664fa400d51da7c078600bde29",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/cli/exit-codes.txt": "sha256:cbb0947856aa89a5c6eb1bb4ba6b4e73d9fc2df2e9073cd35dc1eccf53f485de",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/cli/legacy-gated.json": "sha256:69dae2c0992277c1fe05c4d84c9a21e0a1f89402d23d5dc19525fe8cba3f9927",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/cli/plan-cli-run.json": "sha256:737f14312ab13dc9bfc52007a09a4d261d19dbc43b3e79746cf3dd1820d4d3ff",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/cli/plan-s3-blocked-real-env.json": "sha256:5389308d3ede7550eeb2e2dba40b1d0823c9e87a76659e75f3ef85b14c56cad4",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/cli/plan-without-fixture-mode.json": "sha256:93c96f8969d625eb1a835791dca9f4f127503d8683a23a3d4201be6c44b21f8f",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/cli/register-run.json": "sha256:41e8b932cccd72c8c892ba0c34f76d8972e67cd16c3274b5e5d1456da594a2a4",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/cli/verify-plan-valid.json": "sha256:aad4bd31834ffadf81e2f36fa0493583fbe81a126d224ca5c74c8272d3fa0eb7",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/cli/verify-plan-wrong-digest.json": "sha256:bd8a2a8ce9a4a05540d2d5fe5ed23e076170fb986ad6fcf6fbbaea4f7b8706ea",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/cli/verify-receipt.json": "sha256:0054754da90c15fa89dd84a2ccd8cd67a2d9c0ecac01c8bfade0867de22f4387",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/plan-digest.txt": "sha256:0ce2a5c506e37298c5d406321e179268e509347c8f8857b94635f9b2cb27a83d",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/plan-refusals.json": "sha256:b0d8347e2043f44ad7a95074e453cdb7f55af30be08d358095238bb7aea35919",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/plan.json": "sha256:1ee160fd35de5452d800e4ba6972201fb2c658fba51de553fefd91bc45bb5313",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/registry-refusals.json": "sha256:325f79ce09f938d2f89c3112e9cc6b4d804f80108138a7fe7415b1cb0d71a996",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/registry.json": "sha256:b2530079880e3cbb5eaf8efc6d963f54834c2a7449e7a65bc97f6f68136d5a45",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-cli/checkpoint.json": "sha256:6be74efa2d640cb3f9e6760605e020b7254e5ab546c4f4b3fb3437422e88f4ce",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-cli/exclusions.jsonl": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-cli/receipt.json": "sha256:cd490a9f10533b4cebed30473bcbedfca581cdb8d09d799decdce804d34e70a8",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-cli/register-run.sql": "sha256:13d333e9cc2dcdd5143654e79161478b0c18578a1acca415f3ed41d7e216047f",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-cli/snapshots/e-gb-dfe-nc-2014.json": "sha256:e71a6620e6eb15ab2d97108486b1d3794c304f36633eaf4debf19e9f8b0c236b",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-completed/checkpoint.json": "sha256:96a4af701f93fe7abf9adbf527427f7d6b719d572b86dc6f8328362f9c31f019",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-completed/exclusions.jsonl": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-completed/receipt.json": "sha256:408fd48f30df3caebd7dde0816bcae05eed8c314f70ed0ee3d69d97fc27aa6d5",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-completed/snapshots/e-gb-dfe-nc-2014.json": "sha256:5df07f443d697f181981ff6eabe380f86ec2af0d73f9bc92c40efdfdde254c35",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-diverged/checkpoint.json": "sha256:308b966374d56537df87e9af67944d98f502ec13e1a05328d0876c5c995f6ba2",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-diverged/exclusions.jsonl": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-diverged/receipt.json": "sha256:b3b0c54b21b2736d302c77e2849610ac3489795829f1d853e9868f1cb47381a9",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-diverged/snapshots/e-gb-dfe-nc-2014.json": "sha256:c5b97f7a33e25ad9583f0cbc3150e429a1ca97d9f20d13f2719a795deacc1852",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-refused/checkpoint.json": "sha256:b455709e02129e58af436af8d7eae8a097ea5b336859233dc07f59e7a84b29fd",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-refused/exclusions.jsonl": "sha256:30621f15e5cf3dc5cb937524c860816b7255622e87b92ddd33678534a023c862",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-refused/receipt.json": "sha256:9f295ad4794870d3ef028a5c5805afe94a8ef8998a266c2be5eedb53eee3c880",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/run-refused/snapshots/e-good.json": "sha256:67f5629ad1f0beed8c298144505bc9fc99000460202e9011173ccb63e7e0b1ff",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/summary.json": "sha256:67dfaf7c54f4bdb435a3417ba2cd203f922cb8733115ae214f6e70605cbe0651",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone-keys.txt": "sha256:bc5695484234ba95a59ecf3103abe38916fc13d3d0aa978a643273919f86851d",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/approvals/gb-dfe-nc-2014/2014-09-01/raw-224878d67081aed8f9fe03bd3e71f5a6/71bb417595920d1c0426184cd22c854d.json": "sha256:fe641bd1a324da3af5aa233b56c658b3d3d1c01363464bef3fd05875d126d6aa",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/approvals/gb-dfe-nc-2014/2014-09-01/raw-224878d67081aed8f9fe03bd3e71f5a6/e914aa6dbdcf014a6e22f989a6284f06.json": "sha256:7b0088cdc2eb47dfe4a294558c818559af34779b96fd3d693cb6437aa4593e18",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/ledgers/acqrun-7df3d94b18d995d1/e3b0c44298fc1c149afbf4c8996fb924.exclusions.jsonl": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/ledgers/acqrun-ab8899db45ebfecf/3080bb17140309ce10a7881cde987865.exclusions.jsonl": "sha256:30621f15e5cf3dc5cb937524c860816b7255622e87b92ddd33678534a023c862",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/ledgers/acqrun-e341e20a96d32198/e3b0c44298fc1c149afbf4c8996fb924.exclusions.jsonl": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/ledgers/acqrun-f12a5c6a0e61b781/e3b0c44298fc1c149afbf4c8996fb924.exclusions.jsonl": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/raw/README.md": "sha256:00cb3782afaa2b2419d7ed9f519d154a04203a9bef91afe03561106c9e901da8",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/receipts/acqrun-7df3d94b18d995d1/876514ec198546a1444ec2e7ed98403e.json": "sha256:408fd48f30df3caebd7dde0816bcae05eed8c314f70ed0ee3d69d97fc27aa6d5",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/receipts/acqrun-ab8899db45ebfecf/75d5be1225e8a44126310b8b780490b8.json": "sha256:9f295ad4794870d3ef028a5c5805afe94a8ef8998a266c2be5eedb53eee3c880",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/receipts/acqrun-e341e20a96d32198/9c1681518b2f2b88da0cbaeedc3c661c.json": "sha256:cd490a9f10533b4cebed30473bcbedfca581cdb8d09d799decdce804d34e70a8",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/receipts/acqrun-f12a5c6a0e61b781/91723c80ee3e7b427174b95f3429a2ee.json": "sha256:b3b0c54b21b2736d302c77e2849610ac3489795829f1d853e9868f1cb47381a9",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/snapshots/gb-dfe-nc-2014/2014-09-01/raw-224878d67081aed8f9fe03bd3e71f5a6.json": "sha256:5df07f443d697f181981ff6eabe380f86ec2af0d73f9bc92c40efdfdde254c35",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/snapshots/gb-dfe-nc-2014/2014-09-01/raw-a4f5314581c2f6461977249a9a9ecf05.json": "sha256:67f5629ad1f0beed8c298144505bc9fc99000460202e9011173ccb63e7e0b1ff",
+    "docs/aivo-model-program/evidence/cc-24/sample-run/zone/snapshots/gb-dfe-nc-2014/2014-09-01/raw-acf3934407e54a4f4141bf3c292fb6f1.json": "sha256:c5b97f7a33e25ad9583f0cbc3150e429a1ca97d9f20d13f2719a795deacc1852"
+  },
+  "reviewFixRound": {
+    "startedUtc": "2026-09-02T04:39:51Z",
+    "endedUtc": "2026-09-02T05:06:56Z",
+    "fixed": [
+      "P0 archive guard exceptions",
+      "P1 fixture_mode in production-like env",
+      "P1 harness clock",
+      "P2 verify_plan early return",
+      "P2 bounded memory (spool + streamed S3 put)",
+      "P2 local-store staging race + zone via context"
+    ]
+  },
+  "reviewFixRound2": {
+    "startedUtc": "2026-09-02T05:26:50Z",
+    "endedUtc": "2026-09-02T06:04:21Z",
+    "fixed": [
+      "P0 api_json resume: checkpointed pages read back from the zone, cursor chain continues, planned counts every page, entry meters restored (checkpoint 1.1.0)",
+      "P1 byte/spend budget reserved atomically before the request (entry then plan), settled to the wire; refused/retried streams charged; never-sent requests released",
+      "P2 tlsPeerCertSha256 captured at handshake (PinnedHTTPSConnection.peer_cert_der) + loopback TLS test",
+      "P2 api_json page parsed and document-budgeted BEFORE it lands",
+      "P2 register-run: RUN_DIR -> idempotent guarded SQL for the 0255 ledger, proven on a throwaway PostgreSQL",
+      "P2 sample-run zone/raw placeholders replaced by zone/raw/README.md"
+    ]
+  }
+}

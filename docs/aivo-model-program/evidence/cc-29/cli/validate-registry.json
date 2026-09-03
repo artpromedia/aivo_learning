@@ -1,0 +1,29 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/acquire_base_model.py",
+    "validate-registry",
+    "--out",
+    "docs/aivo-model-program/evidence/cc-29/registry-validation.json"
+  ],
+  "exitCode": 0,
+  "result": {
+    "crossRecordIssues": [],
+    "recordIssues": {
+      "ministral-3-8b-base-2512": [],
+      "ministral-3-8b-instruct-2512": [],
+      "qwen3.5-9b": [],
+      "qwen3.5-9b-base": []
+    },
+    "records": [
+      "ministral-3-8b-base-2512",
+      "ministral-3-8b-instruct-2512",
+      "qwen3.5-9b",
+      "qwen3.5-9b-base"
+    ],
+    "registryDir": "ml/acquisition-candidates",
+    "rejectedCandidates": [],
+    "valid": true
+  },
+  "stderr": ""
+}

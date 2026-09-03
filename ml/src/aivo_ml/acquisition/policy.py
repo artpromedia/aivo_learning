@@ -30,6 +30,7 @@ every acquisition is checked against:
 
 Stdlib-only; issue-list ``validate()`` (house convention).
 """
+
 from __future__ import annotations
 
 import fnmatch
@@ -70,6 +71,14 @@ DEFAULT_ALLOWED_FILE_PATTERNS: tuple[str, ...] = (
     "merges.txt",
     "vocab*",
 )
+# CC-29 (recorded decision, not a knob): ``chat_template.jinja`` is NOT
+# acquirable. The CC-10 runtime file set refuses it (test-pinned), so a
+# snapshot carrying it would never pass the Pod startup gate. Post-trained
+# checkpoints whose template lives only in that file (mistralai's 2512
+# series; tokenizer_config.json carries no `chat_template` key) are served
+# through vLLM's mistral tokenizer mode over the acquired ``tekken.json``;
+# Qwen3.5 carries the identical template inside tokenizer_config.json. The
+# upstream recheck records where each candidate's template lives.
 
 #: SPDX identifiers a model card's YAML front matter may declare to satisfy
 #: the license role when the repository ships NO standalone LICENSE file
@@ -142,6 +151,89 @@ EXECUTABLE_REFUSAL_REASON = "unreviewed executable/custom code taints the acquis
 
 _GIB = 1024**3
 _MIB = 1024**2
+
+# ── Runtime weight-set posture (CC-10, weights supply chain) ──────────
+# Closed literals consumed by ``aivo_ml.acquisition.weights_validation``
+# and the Pod startup gate. They are NOT AcquisitionPolicy fields so the
+# policy digest of every recorded acquisition stays stable; changing one
+# is a reviewed contract change.
+
+#: safetensors dtypes a runtime may load, with their byte width. Anything
+#: else in a header (unknown dtype string, custom width) is refused.
+SAFETENSORS_DTYPE_BYTES: dict[str, int] = {
+    "BOOL": 1,
+    "U8": 1,
+    "I8": 1,
+    "F8_E5M2": 1,
+    "F8_E4M3": 1,
+    "I16": 2,
+    "U16": 2,
+    "F16": 2,
+    "BF16": 2,
+    "I32": 4,
+    "U32": 4,
+    "F32": 4,
+    "F64": 8,
+    "I64": 8,
+    "U64": 8,
+}
+
+#: Shard/tensor/header ceilings for one served snapshot.
+DEFAULT_MAX_WEIGHT_SHARDS = 128
+DEFAULT_MAX_TENSORS_PER_FILE = 8192
+DEFAULT_MAX_TENSORS_TOTAL = 65536
+DEFAULT_MAX_SAFETENSORS_HEADER_BYTES = 32 * _MIB
+DEFAULT_MAX_TENSOR_RANK = 8
+DEFAULT_MAX_TENSOR_ELEMENTS = 1 << 40
+
+#: Accepted weight file names: one unsharded file, or ``<stem>-NNNNN-of-NNNNN``
+#: shards with their ``<stem>.safetensors.index.json``. ``consolidated`` is
+#: the Mistral-native stem the cache acquires when it is the ONLY weight set.
+WEIGHT_FILE_STEMS: tuple[str, ...] = ("model", "consolidated")
+#: CC-29: Qwen names its shards ``model.safetensors-NNNNN-of-NNNNN.safetensors``
+#: (the stem carries the extension). The acquired Qwen3.5-9B-Base snapshot
+#: (ml/approvals/qwen3.5-9b-base) is named that way; the previous pattern
+#: classified all four shards as ``unexpected`` and the runtime gate would
+#: have refused the very snapshot the ladder cleared. The optional
+#: ``.safetensors`` infix is the only widening; stem and numbering are unchanged.
+WEIGHT_SHARD_RE = re.compile(
+    r"^(model|consolidated)(?:\.safetensors)?-(\d{5})-of-(\d{5})\.safetensors$"
+)
+WEIGHT_INDEX_SUFFIX = ".safetensors.index.json"
+
+#: Config / tokenizer files a stock (no custom code) load may read.
+RUNTIME_CONFIG_FILES: tuple[str, ...] = (
+    "config.json",
+    "generation_config.json",
+    "params.json",
+    # CC-29: every portfolio candidate is a vision-language checkpoint whose
+    # processor configuration ships beside config.json; the snapshots
+    # acquired under Prompt 02 carry these files and the runtime gate must
+    # classify what acquisition accepted (they get the same remote-code
+    # inspection as config.json).
+    "processor_config.json",
+    "preprocessor_config.json",
+    "video_preprocessor_config.json",
+)
+RUNTIME_TOKENIZER_FILES: tuple[str, ...] = (
+    "tokenizer.json",
+    "tokenizer_config.json",
+    "special_tokens_map.json",
+    "tokenizer.model",
+    "vocab.json",
+    "vocab.txt",
+    "merges.txt",
+    "added_tokens.json",
+    "chat_template.json",
+    "tekken.json",
+)
+#: License/notice/model-card text the mirror carries; never executed.
+#: CC-29: ``*.txt`` — the acquisition allowlist already admits plain text
+#: (mistralai ships SYSTEM_PROMPT.txt); the runtime set accepts what
+#: acquisition accepted, still through the suffix-chain check.
+RUNTIME_DOC_FILE_PATTERNS: tuple[str, ...] = ("LICENSE*", "NOTICE*", "README*", "*.md", "*.txt")
+#: Sidecars the cache writes beside the acquired files.
+RUNTIME_SIDECAR_FILES: tuple[str, ...] = ("acquisition_manifest.json", "sbom.json")
 
 
 def _canonical(payload: Any) -> str:
@@ -296,9 +388,7 @@ class AcquisitionPolicy:
         if filename not in self.reviewed_code_files:
             for pattern in self.executable_patterns:
                 if any(fnmatch.fnmatch(tail, pattern) for tail in tails):
-                    issues.append(
-                        f"forbidden-executable:{filename}: {EXECUTABLE_REFUSAL_REASON}"
-                    )
+                    issues.append(f"forbidden-executable:{filename}: {EXECUTABLE_REFUSAL_REASON}")
                     break
         if issues:
             return issues

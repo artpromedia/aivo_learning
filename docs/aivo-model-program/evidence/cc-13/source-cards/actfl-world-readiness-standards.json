@@ -1,0 +1,77 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "actfl-world-readiness-standards",
+  "version": "site-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "ACTFL World-Readiness Standards for Learning Languages — 'Copyright © 2026 ACTFL'; no reuse licence",
+  "authority": {
+    "name": "American Council on the Teaching of Foreign Languages",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "ACTFL",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.actfl.org/educator-resources/world-readiness-standards-for-learning-languages",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:20Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.actfl.org/educator-resources/world-readiness-standards-for-learning-languages",
+    "contentSha256": "9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041",
+    "contentLength": 94721,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041",
+      "sha256": "9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Copyright © 2026 ACTFL — no licence",
+    "url": "https://www.actfl.org/educator-resources/world-readiness-standards-for-learning-languages",
+    "snapshot": {
+      "sha256": "9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041",
+      "retrievedAtUtc": "2026-09-01T22:27:20Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041",
+        "sha256": "9882502fa220bbf33a71a8edc4d3851c4aa02fe4fffa5888f13af4d0e62a4041"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.actfl.org/robots.txt",
+      "snapshotSha256": "117c6f4d34b2d6b5133820d41977fdd4d4b44b29d37f285efdee3052db1f4a8e"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

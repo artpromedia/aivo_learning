@@ -462,6 +462,40 @@ export const getIntelLicenses = (): Promise<
   });
 
 // ---------------------------------------------------------------------------
+// Training-source cards (model-serving-svc · source-card registry, CC-11)
+// ---------------------------------------------------------------------------
+
+// Pure adapter pieces live in ./intel-source-cards so client islands and the
+// vitest suite import them without the server-only poison.
+export {
+  SOURCE_CARD_CLASSIFICATIONS,
+  SOURCE_CARD_STATES,
+  adaptSourceCardRow,
+  adaptSourceCardRows,
+  awaitingReview,
+  sourceCardAttention,
+  type IntelSourceCardRow,
+  type SourceCardClassification,
+  type SourceCardState,
+} from "./intel-source-cards";
+import { adaptSourceCardRows, type IntelSourceCardRow } from "./intel-source-cards";
+
+/**
+ * Every training-source card revision the registry holds (migration 0250):
+ * evidence, verbatim-licence digest, tri-state rights facts, automation
+ * suggestion, derived state and decision count. Decisions themselves are
+ * signed events recorded through the governed API — this console renders
+ * them, it never records them.
+ */
+export const getIntelSourceCards = (): Promise<OverviewSourceResult<IntelSourceCardRow[]>> =>
+  readIntel({
+    svc: "model-serving",
+    path: "/model-program/source-cards",
+    source: "model-serving-svc · training-source cards",
+    adapt: adaptSourceCardRows,
+  });
+
+// ---------------------------------------------------------------------------
 // Stale / failing sources (drives derived alerts + overview health)
 // ---------------------------------------------------------------------------
 

@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-wls-wg-cfw-statements-of-what-matters-code-cy",
+  "version": "2023-06-02",
+  "level": "document",
+  "title": "Cwricwlwm i Gymru: y Cod Datganiadau o'r Hyn sy'n Bwysig (Cod statudol; PDF WG47535, 16 tudalen; cyhoeddwyd gyntaf 15 Tachwedd 2021; Cymraeg — distinct language edition)",
+  "authority": {
+    "name": "Welsh Government (Curriculum for Wales)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Crown copyright — Welsh Government (Hawlfraint y Goron — Llywodraeth Cymru)",
+  "jurisdictionPath": [
+    "GB",
+    "GB-WLS"
+  ],
+  "language": "cy",
+  "sourceUrl": "https://www.llyw.cymru/cwricwlwm-i-gymru-y-cod-datganiadau-or-hyn-syn-bwysig",
+  "assetUrl": "https://www.llyw.cymru/sites/default/files/publications/2023-06/cwricwlwm-i-gymru-y-cod-datganiadau-or-hyn-syn-bwysig.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:34:25Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.llyw.cymru/sites/default/files/publications/2023-06/cwricwlwm-i-gymru-y-cod-datganiadau-or-hyn-syn-bwysig.pdf",
+    "contentSha256": "62b36df8f120b693fa7904d77b68bf8dd22e9fe5f3a2e7cf7541e66d5db74170",
+    "contentLength": 321510,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/llywcymru-swm-code-pdf",
+      "sha256": "62b36df8f120b693fa7904d77b68bf8dd22e9fe5f3a2e7cf7541e66d5db74170"
+    },
+    "etag": "\"6479d02b-4e7e6\"",
+    "lastModified": "Fri, 02 Jun 2023 11:19:07 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence-cymraeg/version/3/",
+    "snapshot": {
+      "sha256": "560a10a74e03fd241f233fefb87e401152dec410df27cfa5a1c5f44779cce464",
+      "retrievedAtUtc": "2026-09-01T22:39:35Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ogl3-cy",
+        "sha256": "560a10a74e03fd241f233fefb87e401152dec410df27cfa5a1c5f44779cce464"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Yn cynnwys gwybodaeth sector cyhoeddus a drwyddedir o dan y Drwydded Llywodraeth Agored f3.0. / Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.gov.wales/robots.txt",
+      "snapshotSha256": "15accedec0b1f6a48a857c97868bb6c9f75cd43de72e7bd3b140a465f14a3f1a",
+      "note": "Datganiad hawlfraint llyw.cymru (sha256 81fdd33fb5347e6ad327c2640c0875a9b1794d2f91a14ae5e91e5b5325104d4a): 'Gallwch ddefnyddio ac ailddefnyddio'r wybodaeth sy'n ymddangos ar y wefan hon (ac eithrio logos) yn rhad ac am ddim mewn unrhyw fformat neu gyfrwng, o dan delerau'r Drwydded Llywodraeth Agored' (linked: OGL v3 Cymraeg). The Welsh Code PDF carries '© Hawlfraint y Goron 2023, Llywodraeth Cymru, WG47535, ISBN digidol 978-1-80535-945-6' but no in-document licence statement — recorded as unclear pending Welsh Government confirmation. The Welsh text is a distinct authoritative language edition, not a translation. termsEffectiveFrom omitted (was 2023-06-02, a page/edition date): the llyw.cymru publication page carries no OGL footer (site copyright statement is a separate, undated page) and the PDF notice is year-only. termsEffectiveFrom basis: the date printed on the licence/terms text itself or on the item revision that carries the licence notice; omitted (terms.no_effective_from) when only a year or no date is evidenced."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "OGL v3 exemptions carried at item level: departmental/public-sector logos, crests and the Royal Arms; third-party rights the Information Provider is not authorised to license; trade marks and design rights; personal data (OGL v3 'Exemptions').",
+      "scope": "all pages/attachments: logos, crests, third-party-marked material",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:26:02Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

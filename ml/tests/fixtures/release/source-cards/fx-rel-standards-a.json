@@ -1,0 +1,75 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-rel-standards-a",
+  "version": "2026-01",
+  "level": "collection",
+  "title": "Fixture standards authority A (reference only)",
+  "authority": {
+    "name": "Fixture authority fx-rel-standards-a",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Fixture owner fx-rel-standards-a",
+  "jurisdictionPath": [
+    "GB",
+    "ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://fixture.example.invalid/fx-rel-standards-a",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-rel-standards-a",
+    "etag": "\"fx-rel-standards-a\"",
+    "contentSha256": "f8f6bd4477d3a093806ffffde77d4b68755c3539aa229b2df2d75d4e3532665f",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-rel-standards-a",
+      "sha256": "16ccb51c4eac1e22341646223d1503db484cece0e17824047a4b1df08b8d8221"
+    }
+  },
+  "licence": {
+    "identifier": "OGL-UK-3.0",
+    "name": "OGL-UK-3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "4bc53c22e58d7593d5efd861ce72953e33c56984b8e56a65282ad1206c561e76",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/fx-rel-standards-a",
+        "sha256": "470a2fa89bd67196a292b8b63220385124f72b5e22db8f0bebcbaf242271a907"
+      }
+    },
+    "termsEffectiveFrom": "2026-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-28",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.model_training_unclear"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

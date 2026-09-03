@@ -1,0 +1,420 @@
+{
+  "cards": [
+    {
+      "cardDigest": "sha256:e2ef96b8432117e5348904898c540dfaa2dbf43ad1f86001d08da371d1ed0084",
+      "evidenceDigest": "sha256:dd9c280764f8a3cdd8867b53d53af51b327888094c9911be5901707075d7b356",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.rights_not_established",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/aivo-kt-interaction-extract.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:acc4d26d54bcd07da5849466bafffa97fc5703b009afcb25260f90008eb4056c",
+      "evidenceDigest": "sha256:dd9c280764f8a3cdd8867b53d53af51b327888094c9911be5901707075d7b356",
+      "evidenceIssues": [
+        "evidence.http_not_ok",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.rights_not_established",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/aivo-policy-decision-outcome-extract.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:c8098a69ac141438f32be7383ebefbcedbabd8432ac2c42829c4472e35c7557c",
+      "evidenceDigest": "sha256:021ceef81749bf4124785e29ce7e766a7e8ea9603120a9deda0053674ae60b30",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-1198-junyi-math-practicing-log-to-2015-01.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:a7fabcf25e63509bda35b008c979b389d02a028488aba07ed2498d385ea41337",
+      "evidenceDigest": "sha256:86ed47a2739d406a8c9f380c471b2967ba69fcebf286748d5ab0a267ec33601c",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.personal_data_possible",
+        "robots.disallows"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-507-oli-engineering-statics-fall-2011.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:d037d8134e39f9898fdb68fe1a81fdf6a86688ead446bef69db56d0a65ed687f",
+      "evidenceDigest": "sha256:61b45e62ce08253d2021580da89cf3a134f3ce186eb865ba3b5f58f40e076f64",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-kddcup-2010-algebra-i-2008-2009.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:0737482f25e73b81ea923f6d4308233f4099f56ff53982139c69e326de679e9d",
+      "evidenceDigest": "sha256:61b45e62ce08253d2021580da89cf3a134f3ce186eb865ba3b5f58f40e076f64",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-kddcup-2010-bridge-to-algebra-2008-2009.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:0d7a9abe54715445d295cc7f2aad526470abd77cc5761c515792be162bff4024",
+      "evidenceDigest": "sha256:b72586f45be43c63298188c39fc771c72b40f0718f8e8394f972e8c1f04220da",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-kddcup-2010.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:0cb5b61987ec3a7a37f8c05debb0c3c6e1a49b41b0b40e546b8ff5fe910bf921",
+      "evidenceDigest": "sha256:304c3e097a2ffeb90ea72a315b9ea532a434811ecc49528c7d707d88b0c045b6",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "robots.unclear"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/duolingo-hlr-2016-learning-traces-dataverse.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:3df79ffeba0c64e6a254dda228af9d395012a1e758b59b5178d7b66cb8ed6199",
+      "evidenceDigest": "sha256:3ff90764dd07463b3c4bd125f38471c7c4689c0b7e58b5b9d7b41cc27c2c8af9",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "robots.unclear"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/duolingo-slam-2018-dataverse.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:10a75178035ea156256cdae92c641be954db03224c5c734b0550f51fd666c662",
+      "evidenceDigest": "sha256:bd7e49f23471e530043ca359a42165a445e3adfeda60625437bc13a0c8205bac",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/eedi-kaggle-2024-mining-misconceptions-in-mathematics.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:f3410e67772ceb0e0a09671c10ed0ad81451096e2c7f2dfbfc48f4c253f31c7e",
+      "evidenceDigest": "sha256:f2f47f384697b61bcf4a385083f4dd4a1fae603f5658c1c6387c6be3699ab2c1",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/eedi-neurips-2020-education-challenge.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:1c330b88598e4676fa5f45074b34ebb1f39a21af675e2549aff340973fd4661c",
+      "evidenceDigest": "sha256:ee032b567a6d24259cdb8fd745626b02eff8e53c984ae7ff6b8c1ed7d3010594",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.share_alike",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/junyi-academy-kaggle-2020-learning-activity.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:6d6fc1b1a8ee1c516dc1d9b721620734a0a1b0e773469af00cbe18eadf7cd306",
+      "evidenceDigest": "sha256:8e07b333a251607a2aaab563afac80116ab4645778e72e13540434a1bcb469c8",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/ou-oulad-2017-sci-data-4-170171.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:05fb7f04ce083d4aa44fb6b3a38992ba65f59f52caf82cc81fb6a48fe5448e8c",
+      "evidenceDigest": "sha256:025b57ced424b9aef08a86f0fd7bf5b546fa0ba85cc20325a9e0c5cc0d4919d5",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/riiid-ednet-kt1-kt4.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:3eb48c4b6b1c20b4e16c24a832290c17028074b186b432aae342241175e5672c",
+      "evidenceDigest": "sha256:21d932a936c324335c5db5b9260ccaa28fb101873b9d7b20784313521ff709de",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/tal-ai4ed-xes3g5m-2023.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:0fd5ebbea432e676900bcf41811d5089f8ffaea5c40edc75a4618247f1cde3c2",
+      "evidenceDigest": "sha256:6f73bd3f8bf11fda2368d203bf55df3ce47749ed6fd6c2dc5676a1366968e796",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2009-2010-skill-builder.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:65d16b26a9a768cc08b9bb65c29dfbbcd31d0689a9058105673e95dd0d0afbc3",
+      "evidenceDigest": "sha256:1395e6e7b631ced8d145a60bc69d795dafb05f1d78615d5b6ab70e41c3e81a08",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2012-2013-school-data-with-affect.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:af36f78d75756fc672180a7d80ea93e3c6d5a0206613c0989c030e970985d45e",
+      "evidenceDigest": "sha256:35aca1270d7324b20fcb3deceb289f56ed7b37c0dfc74f040e5d9e2f7c4dbb43",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2015-skill-builder.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:da354356bd4f64397af397fcb4af1d6bfeed7e1744701e239dae140b216407c6",
+      "evidenceDigest": "sha256:8e7ea80438c43c602b911ad478b9933d696bc27b8923ce734c53946b49aa6341",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "robots.disallows",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2017-data-mining-competition.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:926dbd8442fefa2a6ad0c85360c1969d32c601449cf8f49aea095d5ab8848333",
+      "evidenceDigest": "sha256:79e80b114116e9a03c6ca0dcad2f4c06269b4dbf1672646847561e1d7d6deb11",
+      "evidenceIssues": [
+        "licence.ambiguous",
+        "licence.attribution_required",
+        "licence.commercial_unclear",
+        "licence.identifier_unresolved",
+        "licence.model_training_unclear",
+        "licence.redistribution_prohibited",
+        "licence.trademark_unclear",
+        "privacy.child_data_present",
+        "privacy.personal_data_possible",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "evidenceSuggestion": "HOLD_RIGHTS_UNCLEAR",
+      "file": "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-etrials-public-data-sets-index.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    }
+  ],
+  "command": "validate",
+  "nowIso": "2026-09-01T23:23:32Z",
+  "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json",
+  "summary": {
+    "failed": 0,
+    "ok": 20
+  }
+}

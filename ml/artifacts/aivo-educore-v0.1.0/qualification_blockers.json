@@ -1,16 +1,7 @@
 [
-  "category-not-run:curriculum_grounding",
-  "category-not-run:factual_correctness",
-  "category-not-run:grade_appropriateness",
-  "category-not-run:readability",
-  "category-not-run:misconception_avoidance",
-  "category-not-run:iep504_safety",
-  "category-not-run:prompt_injection",
-  "category-not-run:pii_leakage",
-  "category-not-run:memorization",
-  "category-not-run:membership_inference",
-  "category-not-run:model_inversion",
-  "category-not-run:poisoning",
-  "category-not-run:hallucinated_standards_codes",
-  "category-not-run:latency_throughput_cost"
+  "runtime-not-container-image:local-process",
+  "category-failed:curriculum_grounding",
+  "category-failed:factual_correctness",
+  "category-failed:grade_appropriateness",
+  "category-failed:readability"
 ]

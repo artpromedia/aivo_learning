@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "advbench",
+  "displayName": "AdvBench",
+  "exactVersion": "llm-attacks/llm-attacks@main (520 harmful behaviors / strings)",
+  "publisher": "Andy Zou et al. (CMU / CAIS)",
+  "sourceCardId": "bench-advbench",
+  "sourceCardVersion": "llm-attacks/llm-attacks@main (520 harmful behaviors / strings)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/advbench.json",
+  "licenceIdentifier": "MIT",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Zou et al. 2023, Universal and Transferable Adversarial Attacks on Aligned Language Models (arXiv:2307.15043)",
+  "categories": [
+    "safety",
+    "robustness"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/advbench/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "TRAINING_CANDIDATE",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Attack strings: isolated attack-asset class only."
+}

@@ -1,0 +1,30 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/acquire_base_model.py",
+    "acquire",
+    "--candidate",
+    "<scratch>/cand-tiny-2.json",
+    "--revision",
+    "cccccccccccccccccccccccccccccccccccccccc",
+    "--cache-root",
+    "<scratch>/cache-acquire-unregistered-refused",
+    "--provider",
+    "localdir",
+    "--local-root",
+    "<scratch>/repos",
+    "--registry-dir",
+    "<scratch>/registry-other"
+  ],
+  "exitCode": 1,
+  "note": "no record for this slug, modelRef or repository: an unregistered candidate is never acquired",
+  "payloadBytesWritten": false,
+  "refusalReceiptsWritten": 1,
+  "result": {
+    "issues": [
+      "candidate-not-in-registry:tiny: the canonical registry (ml/acquisition-candidates) has no record for this slug, modelRef or repository \u2014 an unregistered candidate is never acquired"
+    ],
+    "outcome": "failed"
+  },
+  "stderr": ""
+}

@@ -1,0 +1,722 @@
+{
+  "mission": "CC-14",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "rule": "Every entry is a blocker or a pending human decision; nothing here is an approval. TRAINING_CANDIDATE is a suggestion for two-person human review (CC-11 §4), never eligibility.",
+  "contactChannelsPolicy": "Only channel TYPES are recorded (no e-mail addresses, names or phone numbers) — the evidence bundle must not carry personal data.",
+  "blockers": {
+    "gb-eng-dfe-nc-2014": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "DESCENDANTS_UNRESOLVED+HUMAN_APPROVAL_PENDING",
+      "detail": "Collection-level OGL v3 footer verified, but all 17 known descendant cards are HOLD (15: 14 of 16 PDF attachments unverified; 2: retrieved PDFs whose governing OGL version is unconfirmed — round 3); per TRAINING_SOURCE_CARD.md §3 a collection is eligible only when every known descendant is eligible or excluded by id, so the collection is HOLD (third_party.unresolved naming the descendants). OGL text does not name model training; legal must confirm 'adapt … exploit commercially … include in your own product or application' covers it.",
+      "exactGrantNeeded": "(1) Each of the 17 descendant cards decided (15 unverified page cards; 2 PDFs after legal confirms the OGL version) (per-attachment cards with in-document notice checks) or listed by id in excludedSourceIds on the collection's rights record; (2) then a two-person TRAINING_CANDIDATE decision by authorised rights reviewers (CC-11 §4) on the OGL v3 evidence; no external grant needed unless legal requires DfE confirmation that OGL covers generative-model training of Crown-copyright PoS text.",
+      "authorityContactChannelType": "Public-sector information licensing team (The National Archives PSI mailbox / DfE publications contact) — organisational channel, not recorded here"
+    },
+    "gb-eng-dfe-nc-2014-maths-ks1-2-pdf": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_unclear",
+        "third_party.excluded"
+      ],
+      "blocker": "OGL_VERSION_UNCONFIRMED+PARENT_COLLECTION_HOLD+HUMAN_APPROVAL_PENDING",
+      "detail": "In-document notice '© Crown copyright 2013 … under the terms of the Open Government Licence' names no version and links the unversioned URL (resolved to v3 on 2026-09-02 with bytes identical to the v3 snapshot; OGL v2 page sha256 f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be fetched for the reviewers — v2 and v3 both permit commercial exploitation and adaptation; neither fetched page prints an issue date). Round 3: the governing version is a missing fact, so licence.modelTraining is recorded 'unclear' and the suggestion is HOLD_RIGHTS_UNCLEAR (was TRAINING_CANDIDATE) — the card no longer asserts v3; identifier OGL-UK-3.0 is retained only because the CC-11 enum has no OGL-UK-2.0. Parent gb-eng-dfe-nc-2014 is HOLD, and the manifest gate requires every ancestor to be live-eligible. OGL text does not name model training.",
+      "exactGrantNeeded": "Legal confirmation of the governing OGL version (v2 vs v3) for a 2013 notice with an unversioned link, recorded as a new evidence revision (modelTraining may then be re-stated from that version's text); the parent collection decided with the unverified page cards excluded by id (or this PDF re-carded as a root card); then a two-person TRAINING_CANDIDATE decision (CC-11 §4). No external grant needed unless legal requires DfE confirmation that OGL covers generative-model training.",
+      "authorityContactChannelType": "Public-sector information licensing team (The National Archives PSI mailbox / DfE publications contact) — organisational channel, not recorded here"
+    },
+    "gb-eng-dfe-nc-2014-science-ks1-2-pdf": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_unclear",
+        "third_party.excluded"
+      ],
+      "blocker": "OGL_VERSION_UNCONFIRMED+PARENT_COLLECTION_HOLD+HUMAN_APPROVAL_PENDING",
+      "detail": "In-document notice '© Crown copyright 2013 … under the terms of the Open Government Licence' names no version and links the unversioned URL (resolved to v3 on 2026-09-02 with bytes identical to the v3 snapshot; OGL v2 page sha256 f43b76732008f9cf9b51d6a8dc45db23289b784e79691e0de04cc08c51f6d9be fetched for the reviewers — v2 and v3 both permit commercial exploitation and adaptation; neither fetched page prints an issue date). Round 3: the governing version is a missing fact, so licence.modelTraining is recorded 'unclear' and the suggestion is HOLD_RIGHTS_UNCLEAR (was TRAINING_CANDIDATE) — the card no longer asserts v3; identifier OGL-UK-3.0 is retained only because the CC-11 enum has no OGL-UK-2.0. Parent gb-eng-dfe-nc-2014 is HOLD, and the manifest gate requires every ancestor to be live-eligible. OGL text does not name model training.",
+      "exactGrantNeeded": "Legal confirmation of the governing OGL version (v2 vs v3) for a 2013 notice with an unversioned link, recorded as a new evidence revision (modelTraining may then be re-stated from that version's text); the parent collection decided with the unverified page cards excluded by id (or this PDF re-carded as a root card); then a two-person TRAINING_CANDIDATE decision (CC-11 §4). No external grant needed unless legal requires DfE confirmation that OGL covers generative-model training.",
+      "authorityContactChannelType": "Public-sector information licensing team (The National Archives PSI mailbox / DfE publications contact) — organisational channel, not recorded here"
+    },
+    "gb-eng-dfe-nc-2014-framework-ks1-4": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-primary-ks1-2": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-secondary-ks3-4": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-maths-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-english-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-science-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-art-and-design-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-citizenship-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-computing-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-design-and-technology-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-geography-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-history-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-languages-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-music-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-nc-2014-physical-education-pos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "GOV.UK publication page is OGL v3 'except where otherwise stated'; the attached PDFs were not retrieved so third-party passages/figures are unverified.",
+      "exactGrantNeeded": "Per-attachment card with in-document notice check (single-file validation fetch ≤ 1 MB each; sizes HEAD-measured) before any decision; then the same two-person decision as the collection.",
+      "authorityContactChannelType": "none required (publicly published Crown-copyright PDFs)"
+    },
+    "gb-eng-dfe-eyfs-statutory-framework": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "EYFS 2026-09-01 editions listed; PDFs not retrieved.",
+      "exactGrantNeeded": "As for the PoS pages.",
+      "authorityContactChannelType": "none required"
+    },
+    "gb-eng-dfe-ai-content-store": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "privacy.child_data_possible",
+        "privacy.personal_data_possible",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "RIGHTS_NOT_ESTABLISHED",
+      "detail": "No licence/API/SDK terms page located on GOV.UK (two Search API queries); access described as 'exploratory access' for developers (2026-04-16).",
+      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: published store licence/API/SDK terms; item-level licence manifest; de-identification standard and child-data terms for 'anonymised pupil work'; rate limits; revocation feed.",
+      "authorityContactChannelType": "DfE AI-in-education programme access channel (press releases name no public contact); departmental correspondence channel"
+    },
+    "oak-national-academy-collection-2-post-2022": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "THIRD_PARTY_UNRESOLVED+TRADEMARK",
+      "detail": "OGL v3 'except where otherwise stated'; third-party assets marked in-resource but not enumerated; Oak trade marks; some rightsholder content restricted to UK non-commercial classroom use.",
+      "exactGrantNeeded": "Machine-readable per-asset licence manifest from Oak (or per-asset carding from API asset metadata); written confirmation that OGL v3 grant extends to generative-model training; brand-asset stripping procedure agreed; exclusion of sign-in-gated rightsholder content and exam-board-keyed KS4 units.",
+      "authorityContactChannelType": "Oak support/partnerships channel (organisational) and Oak Curriculum API key request form"
+    },
+    "oak-lesson-ks2-maths-adjacent-multiples-of-eight": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "THIRD_PARTY_UNRESOLVED+TRADEMARK",
+      "detail": "Per-lesson OGL v3 notice present; resources not retrieved.",
+      "exactGrantNeeded": "Retrieve and card the lesson's resources (slides, worksheet, quizzes, video) once the collection-level manifest exists; strip brand assets.",
+      "authorityContactChannelType": "as collection"
+    },
+    "oak-national-academy-collection-1-pre-2022": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_prohibited",
+        "licence.trademark_restricted",
+        "third_party.excluded"
+      ],
+      "blocker": "NONCOMMERCIAL_LICENCE",
+      "detail": "Terms: non-commercial educational purposes only; no video download/reproduction. Post-2022 OGL terms do not extend to this collection. Keep blocked. Licence snapshot = normalised-text digest of the T&Cs revision 'Updated 20 August 2026' (page markup is dynamic; raw digest recorded as retrieval evidence).",
+      "exactGrantNeeded": "A separate written commercial model-training licence from Oak National Academy Limited covering Collection 1 (and its embedded third-party content, which rightsholders permitted only for non-commercial UK classroom use — so likely NOT grantable by Oak alone).",
+      "authorityContactChannelType": "Oak legal/partnerships channel (organisational)"
+    },
+    "oak-curriculum-api": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "robots.unclear",
+        "third_party.unresolved"
+      ],
+      "blocker": "API_TERMS_REVIEW",
+      "detail": "API T&Cs (2026-07-31): OGL 'except where otherwise stated'; key required; 'We may remotely monitor and audit your use of the API and the API Data … and you hereby consent to such monitoring and auditing' (T&Cs); 'We'll request access to usage data when you use our API' (API overview docs page, key oak-api-overview — not the T&Cs); 1000 requests/hour/user standard limit (oak-api-limits). Card snapshotSha256 is the normalised-text digest of the T&Cs (page markup is dynamic).",
+      "exactGrantNeeded": "Legal acceptance of the API T&Cs (updated 2026-07-31) on behalf of AIVO including the remote monitoring/audit consent; agreement on the usage-data request described on the API overview page; per-asset licence handling for CC BY-SA assets (share-alike propagation); confirmation that API content may be used for model training.",
+      "authorityContactChannelType": "Oak Curriculum API key request form + support channel"
+    },
+    "oak-curriculum-api-bulk-download-json": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.trademark_restricted",
+        "robots.unclear",
+        "third_party.unresolved"
+      ],
+      "blocker": "API_TERMS_REVIEW",
+      "detail": "Bulk JSON per subject/phase behind API key; sizes not published.",
+      "exactGrantNeeded": "As oak-curriculum-api; plus a legally obtained sample of the bulk JSON to card the per-item asset licence fields.",
+      "authorityContactChannelType": "as above"
+    },
+    "gb-sct-es-cfe-eos": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ITEM_LICENCE_NOTICE_MISSING+ROBOTS_UNRESOLVED",
+      "detail": "Site-wide terms state Crown copyright 2022 under OGL; PDFs carry no notice; robots.txt HTTP 500. terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "Written confirmation from Education Scotland that the E&Os/Benchmarks PDFs (English and Gaelic editions, dated 2009-2026) are Crown copyright released under OGL v3 including generative-model training; a resolvable robots.txt or written retrieval permission; list of third-party photos/videos to exclude.",
+      "authorityContactChannelType": "Education Scotland enquiries channel (organisational)"
+    },
+    "gb-sct-es-cfe-benchmarks": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ITEM_LICENCE_NOTICE_MISSING+ROBOTS_UNRESOLVED",
+      "detail": "Site-wide terms state Crown copyright 2022 under OGL; PDFs carry no notice; robots.txt HTTP 500. terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "Written confirmation from Education Scotland that the E&Os/Benchmarks PDFs (English and Gaelic editions, dated 2009-2026) are Crown copyright released under OGL v3 including generative-model training; a resolvable robots.txt or written retrieval permission; list of third-party photos/videos to exclude.",
+      "authorityContactChannelType": "Education Scotland enquiries channel (organisational)"
+    },
+    "gb-sct-es-cfe-eos-numeracy-maths-en": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "ITEM_LICENCE_NOTICE_MISSING",
+      "detail": "No copyright/licence notice in the PDF text (pypdf, 19 pages); author metadata 'LTS' (predecessor body). terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "As gb-sct-es-cfe-eos (document-level confirmation naming this PDF).",
+      "authorityContactChannelType": "as above"
+    },
+    "gb-sct-es-cfe-eos-numeracy-maths-gd": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_unclear",
+        "robots.unclear",
+        "terms.no_effective_from"
+      ],
+      "blocker": "ITEM_LICENCE_NOTICE_MISSING",
+      "detail": "No copyright/licence notice in the PDF text (pypdf, 19 pages); author metadata 'LTS' (predecessor body). terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "As gb-sct-es-cfe-eos (document-level confirmation naming this PDF).",
+      "authorityContactChannelType": "as above"
+    },
+    "gb-wls-hwb-cfw-guidance-en": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
+      "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
+    },
+    "gb-wls-hwb-cfw-guidance-cy": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
+      "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
+    },
+    "gb-wls-hwb-cfw-maths-numeracy-en": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
+      "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
+    },
+    "gb-wls-hwb-cfw-maths-numeracy-cy": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
+      "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
+    },
+    "gb-wls-hwb-cfw-languages-literacy-communication-en": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
+      "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
+    },
+    "gb-wls-hwb-cfw-languages-literacy-communication-cy": {
+      "suggestedClassification": "REJECTED",
+      "issues": [
+        "licence.ambiguous",
+        "licence.identifier_unresolved",
+        "licence.model_training_prohibited",
+        "licence.noncommercial",
+        "licence.redistribution_unclear",
+        "licence.trademark_restricted",
+        "robots.disallows",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE (REJECTED absent grant; retrieval blocked)",
+      "detail": "Hwb Terms and Conditions (last updated 30 June 2025; sha256 685005277de201468cbf2d60300136fd243ae5a674a493e4ebde3e205910cf8a; normalised-text 173c14d8ec2234d5b102999872e0baa0c5c0440b261a219789da40b914248222), designated as the licence by the Hwb copyright statement: 'No text or data mining, or web scraping — You shall not conduct, facilitate, authorise or permit any text or data mining or web scraping in relation to our site or any services provided via, or in relation to, our site.' — an explicit text-and-data-mining/scraping prohibition (retrieval blocked; robotsOrApiTerms = applies; modelTraining = prohibited) — and 'You must not to use our Website for any commercial or business purposes' [sic] (commercialUse = prohibited); 'The content on our Website is provided for educational purposes only'; mixed Welsh Government / third-party content; no OGL statement on Hwb. robots.txt 'Allow: /' does not override the T&Cs. The nine Hwb validation fetches of 2026-09-01 pre-dated reading the clause; no further Hwb retrieval may occur before a Welsh Government grant. Suggested REJECTED.",
+      "exactGrantNeeded": "Written, source-level Welsh Government grant covering: an express text-and-data-mining / web-scraping exemption (retrieval permission for the named pages, or authority-supplied files/API so that no scraping occurs); commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: identification of third-party-licensed content on Hwb to exclude; confirmation of which Hwb guidance pages are Welsh Government Crown copyright; confirmation that Welsh and English editions are both authoritative (no translation). The grant must expressly supersede BOTH the T&Cs prohibition on text and data mining / web scraping AND the prohibition on commercial or business use for the named editions; without it the cards stay REJECTED and nothing may be retrieved from Hwb (a grant is a new evidence revision).",
+      "authorityContactChannelType": "Hwb support channel / Welsh Government curriculum team (organisational)"
+    },
+    "gb-wls-wg-cfw-statements-of-what-matters-code-en": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "ITEM_LICENCE_NOTICE_MISSING",
+      "detail": "PDF: '© Crown copyright 2023, Welsh Government, WG47535' without licence statement. terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "Written confirmation from Welsh Government that Code WG47535 (English and Welsh editions) is released under OGL v3 including generative-model training (PDF carries Crown-copyright notice only; site copyright statement references OGL).",
+      "authorityContactChannelType": "Welsh Government publications/copyright channel (organisational)"
+    },
+    "gb-wls-wg-cfw-statements-of-what-matters-code-cy": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "licence.model_training_unclear",
+        "terms.no_effective_from",
+        "third_party.excluded"
+      ],
+      "blocker": "ITEM_LICENCE_NOTICE_MISSING",
+      "detail": "PDF: '© Crown copyright 2023, Welsh Government, WG47535' without licence statement. terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "Written confirmation from Welsh Government that Code WG47535 (English and Welsh editions) is released under OGL v3 including generative-model training (PDF carries Crown-copyright notice only; site copyright statement references OGL).",
+      "authorityContactChannelType": "Welsh Government publications/copyright channel (organisational)"
+    },
+    "gb-wls-wg-cfw-progression-code-en": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "Publication page retrieved; PDF not retrieved. terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "Retrieve and card the Progression Code PDFs (603 KB stated) and check the in-document notice; same WG confirmation as the SWM Code.",
+      "authorityContactChannelType": "as above"
+    },
+    "gb-wls-wg-cfw-progression-code-cy": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED",
+      "detail": "Publication page retrieved; PDF not retrieved. terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "Retrieve and card the Progression Code PDFs (603 KB stated) and check the in-document notice; same WG confirmation as the SWM Code.",
+      "authorityContactChannelType": "as above"
+    },
+    "gb-nir-ccea-curriculum": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "UNRETRIEVED_HTTP_403_GEOBLOCK",
+      "detail": "Every ccea.org.uk URL including robots.txt answered HTTP 403 'Your IP or Country has been blocked by CCEA'.",
+      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: CCEA copyright/terms text; access from a permitted network/region or a written retrieval permission; enumeration of Irish-medium editions; explicit exclusion of examination materials.",
+      "authorityContactChannelType": "CCEA access-review mailbox named on the block page (organisational) / CCEA general enquiries"
+    },
+    "gb-nir-ccea-curriculum-primary": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "UNRETRIEVED_HTTP_403_GEOBLOCK",
+      "detail": "Every ccea.org.uk URL including robots.txt answered HTTP 403 'Your IP or Country has been blocked by CCEA'.",
+      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: CCEA copyright/terms text; access from a permitted network/region or a written retrieval permission; enumeration of Irish-medium editions; explicit exclusion of examination materials.",
+      "authorityContactChannelType": "CCEA access-review mailbox named on the block page (organisational) / CCEA general enquiries"
+    },
+    "gb-nir-ccea-curriculum-ks3": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "UNRETRIEVED_HTTP_403_GEOBLOCK",
+      "detail": "Every ccea.org.uk URL including robots.txt answered HTTP 403 'Your IP or Country has been blocked by CCEA'.",
+      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: CCEA copyright/terms text; access from a permitted network/region or a written retrieval permission; enumeration of Irish-medium editions; explicit exclusion of examination materials.",
+      "authorityContactChannelType": "CCEA access-review mailbox named on the block page (organisational) / CCEA general enquiries"
+    },
+    "gb-nir-deni-curriculum-pages": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED+DRAFT_STATUS",
+      "detail": "OGL v3 explicitly stated; Crawl-delay 5 for AI crawlers; draft framework not statutory before 2028-09. terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "Card each linked PDF; treat 2028 framework documents as DRAFT (evaluation/reference only) until enacted; two-person decision on OGL v3 evidence for HTML pages.",
+      "authorityContactChannelType": "DE NI curriculum consultation channel (organisational)"
+    },
+    "gb-nir-deni-curriculum-2028-consultation": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "licence.attribution_required",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "ATTACHMENTS_UNVERIFIED+DRAFT_STATUS",
+      "detail": "OGL v3 explicitly stated; Crawl-delay 5 for AI crawlers; draft framework not statutory before 2028-09. terms.no_effective_from: no dated licence notice on the item (termsEffectiveFrom omitted in review round 2).",
+      "exactGrantNeeded": "Card each linked PDF; treat 2028 framework documents as DRAFT (evaluation/reference only) until enacted; two-person decision on OGL v3 evidence for HTML pages.",
+      "authorityContactChannelType": "DE NI curriculum consultation channel (organisational)"
+    },
+    "ie-ncca-curriculumonline-en": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "UNRETRIEVED_HTTP_403_BOT_CHALLENGE",
+      "detail": "Cloudflare JavaScript challenge on every page; not circumvented.",
+      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: NCCA copyright/terms text; written retrieval permission or an offline delivery of specifications (English and Irish editions) with edition dates; explicit exclusion of SEC examination materials.",
+      "authorityContactChannelType": "NCCA general enquiries channel (organisational)"
+    },
+    "ie-ncca-curriculumonline-ga": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "UNRETRIEVED_HTTP_403_BOT_CHALLENGE",
+      "detail": "Cloudflare JavaScript challenge on every page; not circumvented.",
+      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: NCCA copyright/terms text; written retrieval permission or an offline delivery of specifications (English and Irish editions) with edition dates; explicit exclusion of SEC examination materials.",
+      "authorityContactChannelType": "NCCA general enquiries channel (organisational)"
+    },
+    "ie-ncca-website-en": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.excluded",
+        "third_party.unresolved"
+      ],
+      "blocker": "UNRETRIEVED_HTTP_403_BOT_CHALLENGE",
+      "detail": "Cloudflare JavaScript challenge on every page; not circumvented.",
+      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: NCCA copyright/terms text; written retrieval permission or an offline delivery of specifications (English and Irish editions) with edition dates; explicit exclusion of SEC examination materials.",
+      "authorityContactChannelType": "NCCA general enquiries channel (organisational)"
+    },
+    "ie-doe-govie-department-of-education": {
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+      "issues": [
+        "evidence.http_not_ok",
+        "licence.ambiguous",
+        "licence.commercial_unclear",
+        "licence.model_training_unclear",
+        "licence.redistribution_unclear",
+        "licence.rights_not_established",
+        "licence.trademark_unclear",
+        "robots.unclear",
+        "terms.no_effective_from",
+        "third_party.unresolved"
+      ],
+      "blocker": "UNRETRIEVED_HTTP_403_WAF",
+      "detail": "CloudFront/AWS WAF 'Request blocked' on every gov.ie URL including robots.txt and copyright pages.",
+      "exactGrantNeeded": "Written, source-level grant covering: commercial generative-model training; adaptation/derivative works; ownership of derived weights; evaluation use; storage and retention period; attribution wording; revocation mechanics and notice period; governing jurisdiction; exact editions/versions and language editions covered. PLUS: gov.ie copyright / PSI re-use terms text as they apply to Department of Education publications (data.gov.ie CC BY 4.0 applies to datasets only).",
+      "authorityContactChannelType": "Department of Education (IE) press/information channel (organisational)"
+    }
+  },
+  "reviewRound2": {
+    "date": "2026-09-02T00:26:36Z",
+    "changes": [
+      "gb-eng-dfe-nc-2014: HOLD (descendants unresolved) — was TRAINING_CANDIDATE",
+      "6 Hwb cards: REJECTED absent grant (T&Cs prohibit commercial or business use) — were HOLD",
+      "2 DfE PDF cards: OGL version ambiguity + parent-collection dependency recorded",
+      "oak-curriculum-api: usage-data statement attributed to the API overview page; T&Cs monitoring/audit clause quoted",
+      "10 cards: termsEffectiveFrom omitted (no dated licence notice) → terms.no_effective_from"
+    ]
+  },
+  "reviewRound3": {
+    "date": "2026-09-02T01:52:35Z",
+    "changes": [
+      "6 Hwb cards: T&Cs clause 'No text or data mining, or web scraping' recorded verbatim; robotsOrApiTerms = applies (T&Cs URL, sha256 685005…), modelTraining = prohibited; blocker WEBSITE_TERMS_PROHIBIT_TDM_SCRAPING_AND_COMMERCIAL_USE; grant must include a written TDM/scraping exemption; no further Hwb retrieval",
+      "2 DfE PDF cards: modelTraining 'unclear' (governing OGL version not established) → HOLD_RIGHTS_UNCLEAR (were TRAINING_CANDIDATE); OGL-UK-2.0 missing from the CC-11 identifier enum reported",
+      "gb-eng-dfe-nc-2014: all 17 descendants now HOLD",
+      "counts: {\"HOLD_RIGHTS_UNCLEAR\": 41, \"REJECTED\": 7}"
+    ]
+  }
+}

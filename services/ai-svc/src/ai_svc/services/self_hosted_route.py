@@ -40,7 +40,23 @@ Rollout controls (Model Training Operationalization, Phase 8):
 
 It does NOT claim the exit is complete: with an empty allowlist (the
 default) behavior is exactly the hosted cascade as before.
+
+Gateway authentication (CC-05 — workload identity):
+
+  * When `AIVO_WORKLOAD_TOKEN_FILE` names a readable projected
+    service-account token (audience `model-serving:invoke`), every call
+    carries it as `Authorization: Bearer …`. The file is re-read per call
+    so the kubelet's rotation is picked up without a restart.
+  * Otherwise, OUTSIDE production only, the legacy `x-service-token`
+    (`INTERNAL_SERVICE_TOKEN`) is sent — the local/test path.
+  * In production with no workload token the self-hosted plane is NOT
+    attempted: the call falls back (counted, logged as
+    `workload-token-unavailable`) rather than ever sending a static secret.
+  * Bearer material is never logged. AIVO model ids still never reach a
+    vendor SDK: a blocked self-hosted call for an `aivo-*` id is a fallback
+    the hosted loop SKIPS (`is_aivo_model`), not a retry against a provider.
 """
+
 from __future__ import annotations
 
 import collections
@@ -81,6 +97,49 @@ _outcomes: dict[str, collections.deque[tuple[float, bool]]] = {}
 # Per-model canary halt: monotonic deadline + the recorded reason.
 _halted_until: dict[str, float] = {}
 _halt_reasons: dict[str, str] = {}
+
+
+WORKLOAD_ASSERTION_PATH_ENV = "AIVO_WORKLOAD_TOKEN_FILE"
+_PRODUCTION_ENV_KEYS = ("AIVO_ENV", "APP_ENV", "ENVIRONMENT", "NODE_ENV", "DEPLOY_ENV")
+
+
+def is_production_like() -> bool:
+    """Same convention as model-serving-svc's config validator."""
+    return any(
+        os.environ.get(key, "").strip().lower() in ("production", "prod")
+        for key in _PRODUCTION_ENV_KEYS
+    )
+
+
+def _read_workload_token() -> str | None:
+    """The projected workload assertion, re-read on every call (rotation)."""
+    path = os.environ.get(WORKLOAD_ASSERTION_PATH_ENV, "").strip()
+    if not path:
+        return None
+    try:
+        with open(path, encoding="utf-8") as handle:
+            token = handle.read().strip()
+    except OSError:
+        return None
+    return token or None
+
+
+def gateway_auth_headers() -> tuple[dict[str, str], str | None]:
+    """Headers for the model-serving gateway, or the reason none can be sent.
+
+    Returns ``(headers, blocker)``. ``blocker`` is set ONLY when the call
+    must not be attempted at all: production without a workload token.
+    A static secret is never sent from production.
+    """
+    token = _read_workload_token()
+    if token:
+        return {"authorization": f"Bearer {token}"}, None
+    if is_production_like():
+        return {}, "workload-token-unavailable"
+    static = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    if static:
+        return {"x-service-token": static}, None
+    return {}, None
 
 
 def self_hosted_enabled() -> bool:
@@ -235,10 +294,207 @@ def halt_status() -> dict[str, dict[str, float | str]]:
 def _reset_counters_for_tests() -> None:
     for key in _counters:
         _counters[key] = 0
+    for key in _shadow_counters:
+        _shadow_counters[key] = 0
     _suppressed_until.clear()
     _outcomes.clear()
     _halted_until.clear()
     _halt_reasons.clear()
+
+
+# ── CC-35: asynchronous shadow fan-out (zero learner-impact authority) ──
+#
+# After a learner interaction has been SERVED (by the self-hosted plane or
+# by the hosted cascade), ai-svc may hand the same bounded request, the
+# served text and a MINIMIZED context to the model-serving gateway's
+# ``/v1/{model}/shadow-compare`` so a registered ``shadow`` candidate can be
+# compared asynchronously. Structural rules:
+#   * default OFF (``AIVO_SHADOW_FANOUT=on`` + an explicit model allowlist);
+#   * only with model-evaluation consent and the ``model-evaluation``
+#     purpose — otherwise nothing is sent and the skip is counted;
+#   * the tenant boundary travels as an HMAC under a server-side secret
+#     (``AIVO_SHADOW_TENANT_HASH_SECRET``); no raw tenant/learner identity;
+#   * the gateway answers a receipt; any ``output``/``text`` field in it is
+#     dropped here defensively, so a candidate output can never reach the
+#     learner path, a cache, Brain, mastery or the planner;
+#   * never raises, never delays the served response (the caller fires it
+#     after returning), every outcome is counted.
+
+SHADOW_FANOUT_ENV = "AIVO_SHADOW_FANOUT"
+SHADOW_FANOUT_MODELS_ENV = "AIVO_SHADOW_FANOUT_MODELS"
+SHADOW_TENANT_HASH_SECRET_ENV = "AIVO_SHADOW_TENANT_HASH_SECRET"  # noqa: S105 — env var NAME, never a value
+SHADOW_PURPOSE = "model-evaluation"
+_SHADOW_RESPONSE_FORBIDDEN_KEYS = ("output", "text", "candidateOutput", "candidateText")
+_shadow_counters: dict[str, int] = {
+    "attempted": 0,
+    "recorded": 0,
+    "refused": 0,
+    "failed": 0,
+    "skipped_disabled": 0,
+    "skipped_no_consent": 0,
+    "skipped_no_secret": 0,
+}
+
+
+def shadow_fanout_enabled() -> bool:
+    return os.environ.get(SHADOW_FANOUT_ENV, "off").strip().lower() in {"on", "true", "1"}
+
+
+def shadow_fanout_models() -> frozenset[str]:
+    raw = os.environ.get(SHADOW_FANOUT_MODELS_ENV, "")
+    return frozenset(m.strip() for m in raw.split(",") if m.strip())
+
+
+def shadow_fanout_counters() -> dict[str, int]:
+    return dict(_shadow_counters)
+
+
+def shadow_tenant_boundary_hash(tenant_id: str) -> str | None:
+    """HMAC of the tenant boundary under a SERVER-SIDE secret — the raw
+    tenant id never leaves this service. None without the secret."""
+    secret = os.environ.get(SHADOW_TENANT_HASH_SECRET_ENV, "").strip()
+    if not secret or not tenant_id:
+        return None
+    import hmac
+
+    return hmac.new(
+        secret.encode("utf-8"), f"aivo-shadow-tenant/v1/{tenant_id}".encode(), hashlib.sha256
+    ).hexdigest()
+
+
+def shadow_context(
+    *,
+    tenant_id: str | None,
+    request_id: str,
+    consent_model_evaluation: bool,
+    purpose: str,
+    serving_source: str,
+    served_via_fallback: bool,
+    serving_attribution: dict[str, Any],
+    tutor: str = "any",
+    slice_label: str = "any",
+    retrieval_reference_ids: list[str] | None = None,
+    response_schema: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    """The MINIMIZED context the gateway accepts, or None when the fan-out
+    must not happen (no consent, wrong purpose, no tenant, no secret)."""
+    if not consent_model_evaluation or purpose != SHADOW_PURPOSE:
+        _shadow_counters["skipped_no_consent"] += 1
+        return None
+    boundary = shadow_tenant_boundary_hash(tenant_id or "")
+    if boundary is None:
+        _shadow_counters["skipped_no_secret"] += 1
+        return None
+    attribution = {
+        k: v
+        for k, v in serving_attribution.items()
+        if isinstance(v, str | int | float | bool)
+        and k
+        in ("deploymentId", "artifactDigest", "stage", "provider", "modelVersion", "receiptId")
+    }
+    return {
+        "consent": {"modelEvaluation": True},
+        "purpose": SHADOW_PURPOSE,
+        "tenantBoundaryHash": boundary,
+        "tutor": tutor,
+        "slice": slice_label,
+        "requestId": request_id,
+        "servingSource": serving_source,
+        "servedViaFallback": served_via_fallback,
+        "servingAttribution": attribution,
+        "retrievalReferenceIds": list(retrieval_reference_ids or []),
+        "responseSchema": response_schema,
+    }
+
+
+def _shadow_timeout_seconds() -> float:
+    raw = os.environ.get("AIVO_SHADOW_FANOUT_TIMEOUT_SECONDS", "").strip()
+    try:
+        parsed = float(raw)
+        if parsed > 0:
+            return parsed
+    except ValueError:
+        pass
+    return 10.0
+
+
+async def fan_out_shadow(
+    model_id: str,
+    payload: dict[str, Any],
+    served_text: str,
+    context: dict[str, Any] | None,
+) -> dict[str, Any] | None:
+    """Send one served interaction to the gateway's shadow comparison.
+
+    Returns the gateway's RECEIPT (never candidate content) or None when
+    nothing was sent or the call failed. Never raises: a shadow problem is
+    a counted non-event for the learner path.
+    """
+    if not (shadow_fanout_enabled() and model_id in shadow_fanout_models()):
+        _shadow_counters["skipped_disabled"] += 1
+        return None
+    if context is None:
+        return None
+    url = gateway_url()
+    if url is None:
+        _shadow_counters["skipped_disabled"] += 1
+        return None
+    headers, auth_blocker = gateway_auth_headers()
+    if auth_blocker is not None:
+        _shadow_counters["failed"] += 1
+        logger.warning(
+            json.dumps({"event": "shadow_fanout_failed", "model": model_id, "reason": auth_blocker})
+        )
+        return None
+    _shadow_counters["attempted"] += 1
+    body = {"request": payload, "servedOutput": served_text, "context": context}
+    try:
+        async with httpx.AsyncClient(timeout=_shadow_timeout_seconds()) as client:
+            resp = await client.post(
+                f"{url.rstrip('/')}/api/model-serving/v1/{model_id}/shadow-compare",
+                json=body,
+                headers=headers,
+            )
+        receipt = resp.json() if resp.status_code == 200 else None
+    except (httpx.HTTPError, ValueError) as exc:
+        _shadow_counters["failed"] += 1
+        logger.warning(
+            json.dumps(
+                {"event": "shadow_fanout_failed", "model": model_id, "reason": type(exc).__name__}
+            )
+        )
+        return None
+    if not isinstance(receipt, dict):
+        _shadow_counters["failed"] += 1
+        logger.warning(
+            json.dumps(
+                {
+                    "event": "shadow_fanout_failed",
+                    "model": model_id,
+                    "reason": f"http_{resp.status_code}",
+                }
+            )
+        )
+        return None
+    # Defense in depth: a receipt carries no candidate content; if one ever
+    # did, it is dropped HERE before anything downstream can see it.
+    for key in _SHADOW_RESPONSE_FORBIDDEN_KEYS:
+        receipt.pop(key, None)
+    outcome = str(receipt.get("outcome") or "")
+    _shadow_counters["recorded" if outcome == "recorded" else "refused"] += 1
+    logger.info(
+        json.dumps(
+            {
+                "event": "shadow_fanout",
+                "model": model_id,
+                "outcome": outcome,
+                "refusal": receipt.get("refusal"),
+                "campaignId": receipt.get("campaignId"),
+                "status": receipt.get("status"),
+            }
+        )
+    )
+    return receipt
 
 
 # ── SLO-based canary halt ────────────────────────────────────────────
@@ -305,10 +561,7 @@ def _record_outcome(model_id: str, served: bool) -> None:
     fallback_rate = sum(1 for _, ok in window if not ok) / len(window)
     limit = _canary_max_fallback_rate()
     if fallback_rate > limit:
-        reason = (
-            f"fallback-rate {fallback_rate:.2f} > {limit:.2f} "
-            f"over {len(window)} attempts"
-        )
+        reason = f"fallback-rate {fallback_rate:.2f} > {limit:.2f} over {len(window)} attempts"
         _halted_until[model_id] = now + halt_seconds
         _halt_reasons[model_id] = reason
         window.clear()
@@ -381,7 +634,7 @@ async def try_self_hosted(
         return None
     url = gateway_url()
     assert url is not None  # guarded by should_try_self_hosted
-    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
+    headers, auth_blocker = gateway_auth_headers()
     _counters["attempted"] += 1
 
     def _fall_back(reason: str) -> None:
@@ -408,12 +661,19 @@ async def try_self_hosted(
             )
         )
 
+    if auth_blocker is not None:
+        # Production with no projected workload token: never send a static
+        # secret; fall back visibly (the breaker keeps the cost to one probe
+        # per window) and let the missing volume show up in the counters.
+        _fall_back(auth_blocker)
+        return None
+
     try:
         async with httpx.AsyncClient(timeout=_timeout_seconds()) as client:
             resp = await client.post(
                 f"{url.rstrip('/')}/api/model-serving/v1/{model_id}/invoke",
                 json=payload,
-                headers={"x-service-token": token} if token else {},
+                headers=headers,
             )
     except httpx.HTTPError as exc:
         _fall_back(f"unreachable:{type(exc).__name__}")

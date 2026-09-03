@@ -1,0 +1,12 @@
+{
+  "contentLength": 1422,
+  "contentSha256": "02d63a4ffdad806c3c87b5ea2aa91e946f6eec0c2869643b09831650883f41be",
+  "etag": "\"4b4821ba08600f81afe9162a9928a56de2b747be25c9bfab3c5c1f69b7374d51\"",
+  "finalUrl": "https://raw.githubusercontent.com/google-research/google-research/master/mbpp/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:55Z",
+  "url": "https://raw.githubusercontent.com/google-research/google-research/master/mbpp/README.md"
+}

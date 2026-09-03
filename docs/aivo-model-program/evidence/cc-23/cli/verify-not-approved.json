@@ -1,0 +1,42 @@
+{
+  "command": "verify",
+  "computedDigest": "sha256:7eb97f8baa35c6e94be4e609afc632183dcb6115522a0901f0671aa614cc313a",
+  "envelopePinMatchesExpected": null,
+  "envelopePinnedDigest": null,
+  "envelopeStatus": "NOT_APPROVED",
+  "expectedDigest": null,
+  "issues": [
+    "envelope:status-NOT_APPROVED",
+    "pin:expected-digest-not-supplied (pass the pinned digest you were handed out of band via --expected-digest; the envelope's own pinnedDigest is never the expectation)",
+    "cc24:plan-invalid:approvals:training-acquisition-needs-2-distinct-rights-reviewers:0",
+    "cc24:plan-invalid:approvals:empty",
+    "cc24:plan-digest-not-pinned: pass the digest CC-23 published",
+    "cc24:plan-unsigned: an unsigned plan is not a plan",
+    "policy:training-acquisition-needs-2-distinct-rights-reviewers:0",
+    "policy:routed-role-unsigned:legal-compliance",
+    "policy:routed-role-unsigned:platform-admin",
+    "policy:routed-role-unsigned:curriculum",
+    "policy:routed-role-unsigned:privacy",
+    "policy:routed-role-unsigned:ml-data",
+    "policy:approvals:empty"
+  ],
+  "keyringPresent": false,
+  "ledger": "docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json",
+  "ledgerBound": true,
+  "ledgerDigest": "sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197",
+  "ledgerIssues": [],
+  "ledgerSource": "--ledger",
+  "pinSource": "none",
+  "plan": "docs/aivo-model-program/evidence/cc-23/approved-acquisition-plan.json",
+  "planId": "acq-plan-first-wave-2026-09-02",
+  "planLedgerDigest": "sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197",
+  "requiredRoles": [
+    "legal-compliance",
+    "platform-admin",
+    "curriculum",
+    "privacy",
+    "ml-data"
+  ],
+  "requiredRolesSource": "union(envelope.requiredApprovalRoles, ledger.reviewerRoles.requiredForThisPlan)",
+  "verdict": "REFUSED"
+}

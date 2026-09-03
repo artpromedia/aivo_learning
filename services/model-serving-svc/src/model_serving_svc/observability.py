@@ -14,6 +14,7 @@ This module defines the metric/label CONTRACT and validates it; the OTel
 and Prometheus exporters (wired on the Pod) consume these helpers so a
 payload or identifier can never reach a backend by construction.
 """
+
 from __future__ import annotations
 
 import re
@@ -35,6 +36,8 @@ ALLOWED_METRIC_LABELS: tuple[str, ...] = (
     "schema_result",
     "outcome",
     "gpu_profile",
+    # CC-10: the closed SHED_REASONS vocabulary (request_controls.py).
+    "shed_reason",
 )
 
 #: The metric families the plane exports (names only; values at runtime).
@@ -123,3 +126,60 @@ def metric_contract() -> dict[str, Any]:
             "labels are a closed low-cardinality vocabulary",
         ],
     }
+
+
+# ── Admission counters (CC-10) ─────────────────────────────────────────────
+#
+# In-process counters behind the metric contract: every label set passes
+# assert_safe_labels before it is recorded, so a raw identifier or a prompt
+# can never become a series. `shed_reason` is truncated at the first ':' —
+# the closed SHED_REASONS vocabulary, never the detail text.
+
+_ADMISSION_OUTCOMES: tuple[str, ...] = ("admitted", "rejected", "shed", "deadline", "cancelled")
+_admission_counts: dict[tuple[str, str, str], int] = {}
+_queue_wait: dict[str, dict[str, float]] = {}
+
+
+def record_admission(model_id: str, outcome: str, shed_reason: str | None = None) -> None:
+    """Count one admission outcome for a model (closed label vocabulary)."""
+    if outcome not in _ADMISSION_OUTCOMES:
+        raise UnsafeLabelError(f"unknown-admission-outcome:{outcome}")
+    reason = (shed_reason or "none").split(":", 1)[0]
+    labels = {"model_id": model_id, "outcome": outcome, "shed_reason": reason}
+    assert_safe_labels(labels)
+    key = (model_id, outcome, reason)
+    _admission_counts[key] = _admission_counts.get(key, 0) + 1
+
+
+def record_queue_wait(model_id: str, seconds: float) -> None:
+    """Aggregate queue-wait time per model (count / total / max, ms)."""
+    assert_safe_labels({"model_id": model_id})
+    stats = _queue_wait.setdefault(model_id, {"count": 0.0, "totalMs": 0.0, "maxMs": 0.0})
+    ms = max(0.0, seconds) * 1000.0
+    stats["count"] += 1
+    stats["totalMs"] += ms
+    stats["maxMs"] = max(stats["maxMs"], ms)
+
+
+def admission_snapshot() -> dict[str, Any]:
+    """The counters as label sets + values (what an exporter scrapes)."""
+    shed = [
+        {"model_id": m, "outcome": o, "shed_reason": r, "value": v}
+        for (m, o, r), v in sorted(_admission_counts.items())
+        if o in ("rejected", "shed")
+    ]
+    requests = [
+        {"model_id": m, "outcome": o, "value": v}
+        for (m, o, r), v in sorted(_admission_counts.items())
+        if o in ("admitted", "deadline", "cancelled")
+    ]
+    return {
+        "aivo_model_admission_shed_total": shed,
+        "aivo_model_requests_total": requests,
+        "aivo_model_queue_time_ms": {m: dict(s) for m, s in sorted(_queue_wait.items())},
+    }
+
+
+def reset_admission_for_tests() -> None:
+    _admission_counts.clear()
+    _queue_wait.clear()

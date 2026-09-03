@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-fl-cpalms-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "CPALMS (Florida State University) — hosting portal for Florida's B.E.S.T. standards and vetted resources; '© 2026 Florida State University. CPALMS is a trademark of Florida State University.'; Terms of Use page not retrievable (HTTP 404)",
+  "authority": {
+    "name": "Florida State University (CPALMS) — host, not the standards authority",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Florida State University (portal, resources, CPALMS mark); Florida Department of Education (standards text)",
+  "jurisdictionPath": [
+    "US",
+    "US-FL"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.cpalms.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:42Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.cpalms.org/",
+    "contentSha256": "4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6",
+    "contentLength": 61924,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6",
+      "sha256": "4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence retrieved; footer '© 2026 Florida State University. CPALMS is a trademark of Florida State University.'; /Public/Terms answered HTTP 404",
+    "url": "https://www.cpalms.org/",
+    "snapshot": {
+      "sha256": "4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6",
+      "retrievedAtUtc": "2026-09-01T22:30:42Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6",
+        "sha256": "4c122d7e1950d6b543e0829b512767788bb5d4dc594daaf5ff7b14fabc8907c6"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "cpalms.org robots.txt not fetched"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Florida B.E.S.T. standards text is owned by the Florida Department of Education (card us-fl-fdoe-standards-portal, UNRETRIEVED); CPALMS hosting terms cannot widen it",
+      "scope": "standards text",
+      "status": "unresolved"
+    },
+    {
+      "description": "Teacher-contributed and vendor resources on CPALMS carry their own rights",
+      "scope": "resources",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

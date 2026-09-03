@@ -1,0 +1,74 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-rel-eval-suite-b",
+  "version": "2026-01",
+  "level": "collection",
+  "title": "Fixture evaluation suite B (held out)",
+  "authority": {
+    "name": "Fixture authority fx-rel-eval-suite-b",
+    "kind": "aivo_internal"
+  },
+  "rightsOwner": "Fixture owner fx-rel-eval-suite-b",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/fx-rel-eval-suite-b",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-rel-eval-suite-b",
+    "etag": "\"fx-rel-eval-suite-b\"",
+    "contentSha256": "153dc4d956dac50fa3bb8fd27a2bf27945bd06a00f576b94a4c822bd005f3807",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-rel-eval-suite-b",
+      "sha256": "bdbb56aa3bb188095545fc42d7553fab53b627960c5d659a937fe43bbe5fa576"
+    }
+  },
+  "licence": {
+    "identifier": "aivo-owner-attestation",
+    "name": "aivo-owner-attestation",
+    "url": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/blob/main/docs/aivo-model-program/DATA_RIGHTS_PLAN.md",
+    "snapshot": {
+      "sha256": "e0b1617c662672350fa245bf6e4664dc4b5496db26263d72a883b360e4adae69",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/fx-rel-eval-suite-b",
+        "sha256": "fe213b3553f2c01ac14d772c6417086e57765cf2152a4a82ed5eaf3727ba6419"
+      }
+    },
+    "termsEffectiveFrom": "2026-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    },
+    "agreementReference": "AIVO-OWNER-ATTEST-2026-EVAL"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-28",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.model_training_prohibited",
+      "licence.redistribution_prohibited"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

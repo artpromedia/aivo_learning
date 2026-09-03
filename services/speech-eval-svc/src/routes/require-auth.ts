@@ -61,7 +61,18 @@ export async function requireAuth(req: FastifyRequest, reply: FastifyReply): Pro
         .send({ error: "INTERNAL_SERVICE_TOKEN not configured" });
     }
     if (presented === expected) {
-      req.auth = { sub: "service", role: "service", tenantId: "" };
+      // CC-07 follow-up: a peer service scopes its call with the canonical
+      // `x-tenant-id` header (@aivo/security internalServiceHeaders). It is
+      // the tenant ai-svc will charge for the governed ASR call; absent →
+      // the provider refuses hosted egress rather than guessing.
+      const tenantHeader = req.headers["x-tenant-id"];
+      const tenantId =
+        typeof tenantHeader === "string"
+          ? tenantHeader.trim()
+          : Array.isArray(tenantHeader) && typeof tenantHeader[0] === "string"
+            ? tenantHeader[0].trim()
+            : "";
+      req.auth = { sub: "service", role: "service", tenantId };
       return;
     }
     return reply.code(401).send({ error: "invalid service token" });

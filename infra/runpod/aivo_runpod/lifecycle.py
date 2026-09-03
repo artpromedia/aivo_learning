@@ -10,10 +10,16 @@ plan → create → inspect → update → drain → terminate, all fail-closed:
     call, and is idempotent by the config's idempotency key;
   * every operation writes a signed receipt (success OR failure) into the
     receipts directory — a failed create leaves evidence, never silence;
+  * a receipt (and the CLI output) carries only the ALLOWLIST projection
+    of a Pod record (:func:`aivo_runpod.redact.pod_summary`) — never the
+    Pod id, public IP, SSH/public ports or endpoints — and a leak scan
+    against the raw record runs before every write: on a hit the ``pod``
+    field is withheld and the refusal is recorded;
   * an unreachable control plane (no key, no SDK, transport failure) is
     reported as ``BLOCKED_REAL_ENV`` with the exact operator command that
     would unblock it — never invented evidence, never a silent pass.
 """
+
 from __future__ import annotations
 
 import json
@@ -24,6 +30,7 @@ from typing import Any
 
 from aivo_runpod.client import RunPodClient, RunPodUnavailable, scrub
 from aivo_runpod.config import GPU_PROFILES, DeploymentConfig
+from aivo_runpod.redact import leak_scan, pod_summary
 
 OPERATIONS: tuple[str, ...] = ("plan", "create", "inspect", "update", "drain", "terminate")
 
@@ -44,11 +51,13 @@ class LifecycleResult:
     operator_command: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
+        """What the CLI prints: the Pod ALLOWLIST projection, never the raw
+        record (a Pod id on stdout is a Pod id in a log)."""
         return {
             "operation": self.operation,
             "outcome": self.outcome,
             "detail": self.detail,
-            "pod": self.pod,
+            "pod": pod_summary(self.pod),
             "receipt": self.receipt,
             "operatorCommand": self.operator_command,
         }
@@ -71,6 +80,8 @@ class DeploymentLifecycle:
         detail: str,
         pod: dict[str, Any] | None,
     ) -> dict[str, Any]:
+        raw_pod = scrub(pod) if pod else None
+        projected = pod_summary(raw_pod)
         payload: dict[str, Any] = {
             "kind": "runpod-lifecycle-receipt",
             "operation": operation,
@@ -79,9 +90,19 @@ class DeploymentLifecycle:
             "configDigest": config.digest(),
             "deploymentName": config.name,
             "idempotencyKey": config.idempotency_key,
-            "pod": scrub(pod) if pod else None,
+            "pod": projected,
+            "podRedaction": "allowlist projection; ids, addresses, ports and endpoints dropped"
+            if projected is not None
+            else None,
             "at": _now(),
         }
+        if projected is not None and isinstance(raw_pod, dict):
+            hits = leak_scan({"pod": projected}, raw_pod)
+            if hits:
+                # Never persist a projection that still carries a stripped
+                # value: withhold the field and record the refusal instead.
+                payload["pod"] = None
+                payload["podRedaction"] = "refused: " + "; ".join(hits)
         try:
             import sys
 
@@ -119,14 +140,14 @@ class DeploymentLifecycle:
         return LifecycleResult("plan", "ok", "dry-run plan", pod={"spec": spec}, receipt=receipt)
 
     def create(self, config: DeploymentConfig) -> LifecycleResult:
-        issues = config.validate()
+        # A create SPENDS: it is execute mode, so null/placeholder/tag-only
+        # digests, unapproved registries and missing snapshot keys refuse here.
+        issues = config.validate_for_execute()
         profile = GPU_PROFILES.get(config.gpu_profile, {})
         # Cost ceiling + replica cap enforced BEFORE any control-plane call.
         existing = self._existing_replicas(config)
         if existing is not None and len(existing) >= config.max_replicas:
-            issues.append(
-                f"max-replicas-reached:{len(existing)}>={config.max_replicas}"
-            )
+            issues.append(f"max-replicas-reached:{len(existing)}>={config.max_replicas}")
         if issues:
             receipt = self._receipt("create", config, "refused", "; ".join(issues), None)
             return LifecycleResult("create", "refused", "; ".join(issues), receipt=receipt)
@@ -162,7 +183,9 @@ class DeploymentLifecycle:
         receipt = self._receipt("inspect", config, "ok", "", pod)
         return LifecycleResult("inspect", "ok", "", pod=pod, receipt=receipt)
 
-    def update(self, config: DeploymentConfig, pod_id: str, changes: dict[str, Any]) -> LifecycleResult:
+    def update(
+        self, config: DeploymentConfig, pod_id: str, changes: dict[str, Any]
+    ) -> LifecycleResult:
         # Updates never mutate identity: image/model/adapters change via a
         # NEW deployment (rolling), not in place.
         forbidden = {"imageName", "imageDigest", "modelSnapshotDigest", "gpuTypeId"}
@@ -205,25 +228,32 @@ class DeploymentLifecycle:
         prefix = config.name.rsplit("-", 1)[0]
         try:
             return [
-                p
-                for p in self.client.list_pods(prefix)
-                if p.get("desiredStatus") != "TERMINATED"
+                p for p in self.client.list_pods(prefix) if p.get("desiredStatus") != "TERMINATED"
             ]
         except RunPodUnavailable:
             return None  # create() will surface blocked_real_env itself
 
-    def _render_spec(self, config: DeploymentConfig) -> dict[str, Any]:
+    def render_spec(self, config: DeploymentConfig) -> dict[str, Any]:
+        """The control-plane request this config renders to. Pure.
+
+        The image reference is the WORKLOAD's approved repository at the
+        pinned digest (CC-03: a training Pod was previously rendered with
+        the inference image). Secrets ride as ``{{ RUNPOD_SECRET_<name> }}``
+        references — RunPod substitutes values server-side; no value exists
+        in this spec.
+        """
         profile = GPU_PROFILES[config.gpu_profile]
         env = dict(config.env)
         env["AIVO_RUNTIME_IMAGE_DIGEST"] = config.image_digest
         env["AIVO_MODEL_SNAPSHOT_DIGEST"] = config.model_snapshot_digest
-        # Secrets ride as {{ RUNPOD_SECRET_<name> }} references — RunPod
-        # substitutes values server-side; no value exists in this spec.
+        env["AIVO_PRINCIPAL"] = config.principal
+        if config.snapshot_object_key:
+            env["AIVO_MODEL_SNAPSHOT_OBJECT_KEY"] = config.snapshot_object_key
         for ref in config.secrets:
             env[ref.env_var] = "{{ RUNPOD_SECRET_" + ref.secret_name + " }}"
         return {
             "name": config.name,
-            "imageName": f"ghcr.io/artpromedia/aivo-ali-inference@{config.image_digest}",
+            "imageName": config.image_reference(),
             "gpuTypeId": profile["runpodId"],
             "gpuCount": config.gpu_count,
             "cloudType": "SECURE",
@@ -232,7 +262,15 @@ class DeploymentLifecycle:
             "volumeGb": config.volume_gb,
             "volumeMountPath": config.volume_mount_path,
             "volumeReadOnly": config.volume_read_only,
+            "volumeKind": config.volume_kind,
+            "interruptible": config.interruptible,
             "ports": list(config.ports),
+            "portPolicies": [p.to_dict() for p in config.port_policies],
             "costCeilingUsdPerHour": config.cost_ceiling_usd_per_hour,
+            "spendControls": config.spend_controls.to_dict(),
+            "principal": config.principal,
             "env": env,
         }
+
+    # Backwards-compatible alias for callers of the pre-CC-03 private name.
+    _render_spec = render_spec

@@ -1,0 +1,64 @@
+{
+  "cards": [
+    {
+      "file": "docs/aivo-model-program/evidence/cc-13/source-cards/pg-ebook-11.json",
+      "issues": [],
+      "matches": [],
+      "outcome": "not-a-retry",
+      "relativesExcluded": [
+        "pg-ebook-1",
+        "pg-ebook-113",
+        "pg-ebook-12",
+        "pg-ebook-120",
+        "pg-ebook-1228",
+        "pg-ebook-1257",
+        "pg-ebook-1342",
+        "pg-ebook-1400",
+        "pg-ebook-14474",
+        "pg-ebook-16",
+        "pg-ebook-1661",
+        "pg-ebook-1952",
+        "pg-ebook-19942",
+        "pg-ebook-205",
+        "pg-ebook-21",
+        "pg-ebook-215",
+        "pg-ebook-236",
+        "pg-ebook-2591",
+        "pg-ebook-2701",
+        "pg-ebook-2781",
+        "pg-ebook-289",
+        "pg-ebook-45",
+        "pg-ebook-5",
+        "pg-ebook-514",
+        "pg-ebook-55",
+        "pg-ebook-74",
+        "pg-ebook-76",
+        "pg-ebook-84",
+        "pg-ebook-98",
+        "pg-licence-trademark-boilerplate",
+        "pg-public-domain-k12-literature"
+      ],
+      "sourceId": "pg-ebook-11",
+      "version": "pg-11-text-2025-06-26"
+    }
+  ],
+  "command": "check-retry",
+  "fingerprintKinds": {
+    "hard": [
+      "evidence",
+      "content",
+      "asset"
+    ],
+    "soft": [
+      "authority-version",
+      "authority-title",
+      "host-title"
+    ]
+  },
+  "heldSources": 530,
+  "indexBasis": "fingerprints as recorded on the ledger rows (retryIdentity)",
+  "summary": {
+    "ok": 1,
+    "refused": 0
+  }
+}

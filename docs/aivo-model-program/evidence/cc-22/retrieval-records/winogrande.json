@@ -1,0 +1,12 @@
+{
+  "contentLength": 11368,
+  "contentSha256": "414e4dd608a58ed92f94021866a816f10953361a53ffef749afb5400a8af7525",
+  "etag": "\"98de11d1d2ee921c391b67712c1ad4cb8315174b3d39462c5a036c4ef03f593e\"",
+  "finalUrl": "https://raw.githubusercontent.com/allenai/winogrande/master/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:00Z",
+  "url": "https://raw.githubusercontent.com/allenai/winogrande/master/LICENSE"
+}

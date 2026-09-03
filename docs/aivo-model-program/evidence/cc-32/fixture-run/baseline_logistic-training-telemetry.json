@@ -1,0 +1,107 @@
+{
+  "batchConstruction": {
+    "batchSize": 64,
+    "shuffle": "seeded-random/20260901",
+    "trainWindows": 1132,
+    "windowLen": 64
+  },
+  "calibration": {
+    "calibrationLearners": 4,
+    "calibrationLoss": 0.653968,
+    "calibrationWindows": 329,
+    "fitLearners": 14,
+    "temperature": 0.574929
+  },
+  "cost": {
+    "basis": "unavailable: no hourly rate supplied (RunPod Pod pricing is BLOCKED_REAL_ENV here)",
+    "usd": null,
+    "wallSeconds": 0.288
+  },
+  "cudaAvailable": false,
+  "dataOrigin": "synthetic",
+  "datasetDigest": "sha256:80a6168105b29a82b340c6aed77394af629b40278e33b60fd67903c04292d5d2",
+  "device": "cpu",
+  "deviceName": null,
+  "deviceRequested": "cpu",
+  "environment": "fixture/cpu/synthetic (a local machinery run is never a PASS for a GPU/production gate)",
+  "environmentDeclared": "fixture",
+  "epochLosses": [
+    0.68786,
+    0.678738,
+    0.669332,
+    0.658181,
+    0.648093,
+    0.638284,
+    0.629434,
+    0.620415
+  ],
+  "failureReason": null,
+  "featureSchemaVersion": "kt-features/1",
+  "featureVocabularyDigest": "sha256:30a099d07854aff0910b3148ad157d6c6f61578d078ca527890bccfb4848ce96",
+  "finalTrainLoss": 0.620415,
+  "labelsSeen": 9056,
+  "modelConfigDigest": "sha256:63bb77de03e9a0139d0f0c5a0218332062ab3254da584841d67cec535155259e",
+  "modelId": "aivo-kt",
+  "modelKind": "baseline_logistic",
+  "modelVersion": "0.1.0-fixture",
+  "objective": "masked-next-step-bce/1",
+  "peakRssMb": 318.9,
+  "releaseId": "aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0",
+  "releaseManifestDigest": "sha256:87989d9fecd88d512c7b703822977799333fb6a6ebb844043c2e1eec9381dd0a",
+  "seed": 20260901,
+  "skillGraphVersion": "sha256:abababababababababababababababababababababababababababababababab",
+  "skillVocabularyDigest": "sha256:bd5f54a028624203846aa2e79a11bbd7c269c69252fe09c060146f8af47dcd46",
+  "split": {
+    "config": {
+      "contractMinLearnersPerTenant": 50,
+      "cutoffDay": 20619,
+      "evalTenantShare": 0.34,
+      "gapDays": 7,
+      "honourReleaseAssignment": true,
+      "maxSingleTenantShare": 0.6,
+      "minLearnersPerTenant": 2,
+      "minTenants": 3,
+      "scheme": "tenant-isolated-learner-disjoint-temporal/1"
+    },
+    "droppedEmptyTrainSequences": 0,
+    "droppedEvalSequencesWithoutLabels": 0,
+    "droppedFutureEvents": 386,
+    "evalEvents": 498,
+    "evalLabels": 319,
+    "evalLearnerDigest": "sha256:354b355df597393da83aecb2ce1accb992fa04bd066ea6d17e88076061ff22ed",
+    "evalLearners": 6,
+    "evalSequences": 12,
+    "evalTenants": [
+      "tn-03"
+    ],
+    "excludedSmallTenants": {},
+    "issues": [],
+    "maxSingleTenantShare": 0.333333,
+    "notes": [
+      "min-learners-per-tenant-overridden:2<contract:50"
+    ],
+    "scheme": "tenant-isolated-learner-disjoint-temporal/1",
+    "trainEvents": 1461,
+    "trainLabels": 1461,
+    "trainLearnerDigest": "sha256:69f0e2535817b871f70aa93ca83fc2dfb5cb1eee77e2caf323fc22932eddcc10",
+    "trainLearners": 18,
+    "trainSequences": 36,
+    "trainTenants": [
+      "tn-00",
+      "tn-01",
+      "tn-02"
+    ]
+  },
+  "splitDigest": "sha256:152cf74e4f2e260481f443bf865e066f86663cd9b2861f2d1babbc56d441f389",
+  "status": "completed",
+  "stepsCompleted": 144,
+  "stepsPlanned": 144,
+  "threads": 4,
+  "throughputWindowsPerSecond": 31422.903,
+  "torchVersion": "2.14.0+cpu",
+  "track": "track-b",
+  "trainConfigDigest": "sha256:34179c541eaeaa19c1779d7e2b557c74a672e8e33e53723096cd7932837a8546",
+  "trainStatsDigest": "sha256:93b446825de23bc498a2f255a0f63ae49eb5bd3f7815a5aa3542a7bccd96561a",
+  "trainerVersion": "1.1.0",
+  "wallSeconds": 0.288
+}

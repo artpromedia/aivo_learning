@@ -71,6 +71,7 @@ export async function callTermParser(
   text: string,
   subject: string | null,
   termCount: number,
+  tenantId: string | null = null,
 ): Promise<ParseTermResult> {
   const res = await fetch(`${AI_SVC_URL}/api/ai/curriculum/parse-term`, {
     method: "POST",
@@ -83,6 +84,9 @@ export async function callTermParser(
       subject: subject || undefined,
       term_count: Math.min(4, Math.max(1, termCount || 1)),
       use_llm: true,
+      // CC-07 follow-up: ai-svc attributes hosted spend to the verified tenant;
+      // without it the parser falls back to the local heuristic (reported).
+      tenant_id: tenantId ?? undefined,
     }),
   });
   if (!res.ok) {
@@ -216,6 +220,7 @@ export async function runOneParseJob(
       text,
       (meta.subject as string) || null,
       Number(meta.termCount) || 1,
+      doc.tenantId ?? null,
     );
     if (!parsed.terms?.length || !parsed.unit_count) return fail("parse_no_units");
 

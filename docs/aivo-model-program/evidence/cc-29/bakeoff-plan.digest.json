@@ -1,0 +1,10 @@
+{
+  "aivoAliSuiteDigest": "sha256:4df570f0f2d7126cda94e3518d6e0419f95017b2d403add56b78399ffefe5a68",
+  "bakeoffSuiteDigest": "sha256:e15d39fdc1dd264b92b25d8f7d25e7ad4091ce3ff4ecbd5a23e30b94edd6becb",
+  "evaluationMatrixDigest": "sha256:f7003c0574da34ce1feb5e11c7664a97f62cb0f0b3cd34d0bceae6f55967665a",
+  "note": "The pinned digest is handed to the executor OUT OF BAND; verify refuses a plan whose expected digest was not supplied.",
+  "pinnedDigest": "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+  "planId": "bakeoff-f975446373e646b3",
+  "signingStatus": "BLOCKED_REAL_ENV: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this environment; sign with: python3 ml/scripts/bakeoff_plan.py sign --plan docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json --signer <issuer-id>",
+  "status": "BLOCKED_REAL_ENV"
+}

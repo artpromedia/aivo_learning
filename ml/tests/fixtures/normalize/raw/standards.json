@@ -1,0 +1,62 @@
+{
+  "title": "Fixture Mathematics Standards, 2024 edition",
+  "authority": "fx-standards-authority",
+  "standards": [
+    {
+      "code": "FX.M.K.CC",
+      "statement": "Counting and Cardinality",
+      "gradeLevel": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "effectiveFrom": "2024-09-01",
+      "children": [
+        {
+          "code": "FX.M.K.CC.1",
+          "statement": "Count to 20 by ones and by tens.",
+          "gradeLevel": "K",
+          "subject": "Mathematics",
+          "strand": "Counting and Cardinality",
+          "effectiveFrom": "2024-09-01",
+          "related": [
+            {"code": "OTHER.K.CC.A.1", "authority": "fx-other-authority", "relation": "official-crosswalk"}
+          ]
+        },
+        {
+          "code": "FX.M.K.CC.2",
+          "statement": "Count forward from a given number within the known sequence.",
+          "gradeLevel": "K",
+          "subject": "Mathematics",
+          "strand": "Counting and Cardinality",
+          "notes": "Instead of having to begin at 1.",
+          "effectiveFrom": "2024-09-01"
+        }
+      ]
+    },
+    {
+      "code": "FX.M.1.NF",
+      "statement": "Number and Fractions",
+      "gradeLevel": "1",
+      "subject": "Mathematics",
+      "strand": "Number",
+      "effectiveFrom": "2024-09-01",
+      "children": [
+        {
+          "code": "FX.M.1.NF.1",
+          "statement": "Recognise, find and name a half as one of two equal parts of an object, shape or quantity.",
+          "gradeLevel": "1",
+          "subject": "Mathematics",
+          "strand": "Number",
+          "effectiveFrom": "2024-09-01",
+          "effectiveUntil": "2029-08-31"
+        },
+        {
+          "code": "FX.M.1.NF.2",
+          "statement": "Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.",
+          "subject": "Mathematics",
+          "strand": "Number",
+          "effectiveFrom": "2024-09-01"
+        }
+      ]
+    }
+  ]
+}

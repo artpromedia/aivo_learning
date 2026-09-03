@@ -1,0 +1,133 @@
+........................................................................ [  3%]
+........................................................................ [  7%]
+........................................................................ [ 10%]
+........................................................................ [ 14%]
+........................................................................ [ 17%]
+........................................................................ [ 21%]
+........................................................................ [ 24%]
+........................................................................ [ 28%]
+........................................................................ [ 31%]
+........................................................................ [ 35%]
+........................................................................ [ 38%]
+........................................................................ [ 42%]
+.....................................................................FF. [ 45%]
+........................................................................ [ 49%]
+........................................................................ [ 53%]
+........................................................................ [ 56%]
+........................................................................ [ 60%]
+........................................................................ [ 63%]
+........................................................................ [ 67%]
+........................................................................ [ 70%]
+........................................................................ [ 74%]
+........................................................................ [ 77%]
+........................................................................ [ 81%]
+........................................................................ [ 84%]
+........................................................................ [ 88%]
+........................................................................ [ 91%]
+........................................................................ [ 95%]
+........................................................................ [ 99%]
+....................                                                     [100%]
+=================================== FAILURES ===================================
+_____________ test_the_mastery_svc_twin_carries_the_same_contract ______________
+
+    def test_the_mastery_svc_twin_carries_the_same_contract():
+        twin = _twin_constants()
+        assert twin["SHADOW_SCHEMA"] == SHADOW_SCHEMA
+        assert twin["SHADOW_MODEL_ID"] == "aivo-kt"
+        assert twin["FEATURE_SCHEMA_VERSION"] == kt_features.FEATURE_SCHEMA_VERSION
+        assert twin["KILL_SWITCH_ENV"] == KILL_SWITCH_ENV
+        assert tuple(twin["KILL_SWITCH_ON_VALUES"]) == KILL_SWITCH_ON_VALUES
+        assert tuple(twin["STAGES"]) == STAGES
+        assert tuple(twin["OUTCOMES"]) == OUTCOMES
+        assert tuple(twin["REASON_CODES"]) == REASON_CODES
+        assert twin["FORBIDDEN_KEYS"] == FORBIDDEN_KEYS
+        assert twin["MAX_SEQUENCE_LEN"] == kt_features.MAX_SEQUENCE_LEN
+        assert tuple(twin["LATENCY_BUCKET_FLOORS_S"]) == kt_features.LATENCY_BUCKET_FLOORS_S
+        assert twin["HINTS_CAP"] == kt_features.HINTS_CAP
+        assert twin["DIFFICULTY_ENUM"] == kt_features.DIFFICULTY_ENUM
+        assert twin["OWNER_DISPOSITION"] == "ignored"
+        # tRelDay anchoring is a pin of the seam: both sides name the same rule.
+>       assert twin["T_REL_DAY_ANCHOR"] == T_REL_DAY_ANCHOR
+E       AssertionError: assert 'whole-days-s...until-pre-cap' == 'whole-days-s...ion-in-window'
+E         
+E         - whole-days-since-first-kept-observation-in-window
+E         ?                                          ^ ^^^^^^
+E         + whole-days-since-first-kept-observation-before-until-pre-cap
+E         ?                                         ++++++++++ ^ ^^^^^^^
+
+tests/test_kt_shadow.py:276: AssertionError
+_______ test_the_owner_rebuilt_window_hashes_exactly_like_the_ml_window ________
+
+world = {'artifact': KtArtifact(root=PosixPath('<redacted-path>'), manifest={'kind': 'aivo.kt...te='ls-03-000', tenant_surrogate='tn-03', subject='math', grade_band='6-8', day=20623, record_id='kt-0036'), ...], ...}
+
+    def test_the_owner_rebuilt_window_hashes_exactly_like_the_ml_window(world):
+        twin = _load_twin()
+        seq = world["dataset"].sequences[0]
+        canonical_events = [e.to_dict() for e in seq.events]
+        owner = twin.OwnerWindow.from_events(
+            canonical_events,
+            skill_id=seq.events[-1].skill_id,
+            skill_graph_version=seq.skill_graph_version,
+            subject=seq.subject,
+            until=__import__("datetime").datetime(2026, 9, 1),
+        )
+        ml_window = window_for_next(seq, seq.events[-1].skill_id)
+        assert owner.hash == ml_window.window_hash()
+        assert owner.canonical == ml_window.to_canonical()
+        assert FeatureWindow.from_canonical(owner.canonical).window_hash() == owner.hash
+        # The window endpoint's document round-trips into the runner's FeatureWindow
+        # under the pinned anchoring rule (what fetch_owner_window does after the GET).
+>       assert twin.T_REL_DAY_ANCHOR == T_REL_DAY_ANCHOR
+E       AssertionError: assert 'whole-days-s...until-pre-cap' == 'whole-days-s...ion-in-window'
+E         
+E         - whole-days-since-first-kept-observation-in-window
+E         ?                                          ^ ^^^^^^
+E         + whole-days-since-first-kept-observation-before-until-pre-cap
+E         ?                                         ++++++++++ ^ ^^^^^^^
+
+tests/test_kt_shadow.py:307: AssertionError
+=============================== warnings summary ===============================
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+  <redacted-path>/ml/src/aivo_ml/training/quantize.py:100: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+  For migrations of users: 
+  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+  see https://github.com/pytorch/ao/issues/2259 for more details
+    quantized = torch.ao.quantization.quantize_dynamic(
+
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+  /usr/local/lib/python3.11/dist-packages/torch/ao/quantization/quantize.py:570: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+  For migrations of users: 
+  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+  see https://github.com/pytorch/ao/issues/2259 for more details
+    convert(model, mapping, inplace=True)
+
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+  /usr/local/lib/python3.11/dist-packages/torch/ao/nn/quantized/modules/utils.py:72: UserWarning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, and torch.qint32 are deprecated and will be removed in a future PyTorch release. Please see https://github.com/pytorch/pytorch/issues/184982 for more information. (Triggered internally at /__w/pytorch/pytorch/aten/src/ATen/quantized/Quantizer.cpp:111.)
+    qweight = torch.quantize_per_tensor(
+
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+  /usr/local/lib/python3.11/dist-packages/torch/_utils.py:466: UserWarning: TypedStorage is deprecated. It will be removed in the future and UntypedStorage will be the only storage class. This should only matter to you if you are using storages directly.  To access UntypedStorage directly, use tensor.untyped_storage() instead of tensor.storage()
+    device=storage.device,
+
+tests/test_post_training.py::test_quantization_reports_measured_size_and_loss
+  <redacted-path>/ml/src/aivo_ml/training/quantize.py:138: DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. 
+  For migrations of users: 
+  1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.quantization.quantize_dynamic), please migrate to use torchao eager mode quantize_ API instead 
+  2. FX graph mode quantization (torch.ao.quantization.quantize_fx.prepare_fx,torch.ao.quantization.quantize_fx.convert_fx, please migrate to use torchao pt2e quantization API instead (prepare_pt2e, convert_pt2e) 
+  3. pt2e quantization has been migrated to torchao (https://github.com/pytorch/ao/tree/main/torchao/quantization/pt2e) 
+  see https://github.com/pytorch/ao/issues/2259 for more details
+    quantized = torch.ao.quantization.quantize_dynamic(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_kt_shadow.py::test_the_mastery_svc_twin_carries_the_same_contract
+FAILED tests/test_kt_shadow.py::test_the_owner_rebuilt_window_hashes_exactly_like_the_ml_window
+2 failed, 2034 passed, 8 warnings in 737.35s (0:12:17)
+FULL-EXIT=1

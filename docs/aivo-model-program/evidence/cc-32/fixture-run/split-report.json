@@ -1,0 +1,41 @@
+{
+  "config": {
+    "contractMinLearnersPerTenant": 50,
+    "cutoffDay": 20619,
+    "evalTenantShare": 0.34,
+    "gapDays": 7,
+    "honourReleaseAssignment": true,
+    "maxSingleTenantShare": 0.6,
+    "minLearnersPerTenant": 2,
+    "minTenants": 3,
+    "scheme": "tenant-isolated-learner-disjoint-temporal/1"
+  },
+  "droppedEmptyTrainSequences": 0,
+  "droppedEvalSequencesWithoutLabels": 0,
+  "droppedFutureEvents": 386,
+  "evalEvents": 498,
+  "evalLabels": 319,
+  "evalLearnerDigest": "sha256:354b355df597393da83aecb2ce1accb992fa04bd066ea6d17e88076061ff22ed",
+  "evalLearners": 6,
+  "evalSequences": 12,
+  "evalTenants": [
+    "tn-03"
+  ],
+  "excludedSmallTenants": {},
+  "issues": [],
+  "maxSingleTenantShare": 0.333333,
+  "notes": [
+    "min-learners-per-tenant-overridden:2<contract:50"
+  ],
+  "scheme": "tenant-isolated-learner-disjoint-temporal/1",
+  "trainEvents": 1461,
+  "trainLabels": 1461,
+  "trainLearnerDigest": "sha256:69f0e2535817b871f70aa93ca83fc2dfb5cb1eee77e2caf323fc22932eddcc10",
+  "trainLearners": 18,
+  "trainSequences": 36,
+  "trainTenants": [
+    "tn-00",
+    "tn-01",
+    "tn-02"
+  ]
+}

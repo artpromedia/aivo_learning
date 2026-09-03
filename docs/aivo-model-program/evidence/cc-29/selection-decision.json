@@ -1,0 +1,100 @@
+{
+  "aivoAliSuiteVersion": "aivo-ali-eval/1.1.0",
+  "approvesNothing": true,
+  "candidates": {
+    "ministral-3-8b-base-2512": {
+      "evaluationTrack": "base_bakeoff",
+      "missingEvidence": [
+        "admission:HOLD:ladder:snapshot-document-unsigned; ladder:approval[1]:reviewer-not-distinct:security->legal; ladder:declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'; ladder-signatures-unverifiable: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this environment \u2014 the ladder state cannot be truste",
+        "bf16:no-signed-run-receipt",
+        "bf16:no-scorecard"
+      ],
+      "runs": {
+        "bf16": {
+          "missingEvidence": [
+            "no-signed-run-receipt",
+            "no-scorecard"
+          ],
+          "scorecardDigest": null
+        }
+      },
+      "status": "HOLD"
+    },
+    "ministral-3-8b-instruct-2512": {
+      "evaluationTrack": "post_trained_suitability",
+      "missingEvidence": [
+        "admission:HOLD:no-acquired-snapshot: acquisition has not produced a signed snapshot",
+        "bf16:no-signed-run-receipt",
+        "bf16:no-scorecard"
+      ],
+      "runs": {
+        "bf16": {
+          "missingEvidence": [
+            "no-signed-run-receipt",
+            "no-scorecard"
+          ],
+          "scorecardDigest": null
+        }
+      },
+      "status": "HOLD"
+    },
+    "qwen3.5-9b": {
+      "evaluationTrack": "post_trained_suitability",
+      "missingEvidence": [
+        "admission:HOLD:no-acquired-snapshot: acquisition has not produced a signed snapshot",
+        "bf16:no-signed-run-receipt",
+        "bf16:no-scorecard"
+      ],
+      "runs": {
+        "bf16": {
+          "missingEvidence": [
+            "no-signed-run-receipt",
+            "no-scorecard"
+          ],
+          "scorecardDigest": null
+        }
+      },
+      "status": "HOLD"
+    },
+    "qwen3.5-9b-base": {
+      "evaluationTrack": "base_bakeoff",
+      "missingEvidence": [
+        "admission:HOLD:ladder:snapshot-document-unsigned; ladder:approval[1]:reviewer-not-distinct:security->legal; ladder:declared-state-not-supported-by-chain:'license_reviewed'!='security_reviewed'; ladder-signatures-unverifiable: no AIVO_TRAINING_RECEIPT_KEY_V<N> in this environment \u2014 the ladder state cannot be truste",
+        "bf16:no-signed-run-receipt",
+        "bf16:no-scorecard"
+      ],
+      "runs": {
+        "bf16": {
+          "missingEvidence": [
+            "no-signed-run-receipt",
+            "no-scorecard"
+          ],
+          "scorecardDigest": null
+        }
+      },
+      "status": "HOLD"
+    }
+  },
+  "comparisons": {},
+  "decidedAtUtc": "2026-09-02T07:42:57Z",
+  "decision": "HOLD",
+  "decisionKind": "bakeoff-selection-decision",
+  "holdReasons": [
+    "plan:plan-unsigned",
+    "plan-status:BLOCKED_REAL_ENV: runtime-pins-not-supplied: the operator must pin the qualified runtime; item-banks-not-pinned: the operator must pin the item bank(s) \u2014 kind, itemSetDigest, registryId \u2014 resolved from the evaluation registry; candidate-hold:ministral-3-8b-base-2512; candidate-hold:ministral-3-8b-instruct-2512; candidate-hold:qwen3.5-9b; candidate-hold:qwen3.5-9b-base; fewer-than-two-admitted-base-candidates:0: a bake-off needs a comparator"
+  ],
+  "nextSteps": [
+    "supply every item under missingEvidence / holdReasons; re-run select"
+  ],
+  "planDigest": "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+  "planId": "bakeoff-f975446373e646b3",
+  "prohibitedSelectionBases": [
+    "popularity",
+    "leaderboard_score",
+    "tokens_per_second_alone",
+    "single_easy_benchmark",
+    "committed_seed_items"
+  ],
+  "selectedCandidate": null,
+  "selectionMetric": "cost_per_successful_response"
+}

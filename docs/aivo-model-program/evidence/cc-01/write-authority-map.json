@@ -1,0 +1,613 @@
+{
+  "$comment": "CC-01 write-authority map: every authoritative write into assessment, Brain (brain_states/revisions), mastery (mastery-svc BKT/DKT, brain_states.mastery_levels, web_skill_masteries, gradebook_entries), recommendation, adaptive-policy and IEP stores at the base SHA. Evidence lines come from `git show <baseSha>:<path>`. Classifications: canonical_owner | read_projection | cache | migration_backfill | competing_authority | NEEDS_HUMAN_DECISION | NOT_APPLICABLE.",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T20:25:00Z",
+  "missionId": "CC-01",
+  "statedOwnership": {
+    "source": "docs/aivo-model-program/ARCHITECTURE_OWNERSHIP_MAP.md:13-22 (base)",
+    "assessment": "assessment-svc (sole writer of assessment evidence/score)",
+    "mastery": "mastery-svc (local BKT/DKT writer)",
+    "brain": "brain-svc (owns the governed Brain; 'not a second learner-state DB or mastery writer')",
+    "recommendation": "recommendation-svc (ADR 0011)",
+    "iep": "iep-svc (canonical sped_* record, migration 0218)",
+    "adaptivePolicy": "learning-svc deterministic planner (learned policy shadow-only)"
+  },
+  "fieldLevelSummary": {
+    "brain_states.mastery_levels": {
+      "writers": [
+        "brain-svc (approve/amend/rollback/master_apply)",
+        "mastery-svc aggregate (mean BKT p \u2014 documented projection)",
+        "learning-svc completion-rollup (EWMA of session accuracy \u2014 competing formula)",
+        "recommendation-svc apply-persistence (human-approved \u00b10.1)",
+        "family-svc brain-approval (row creation from web payload)"
+      ],
+      "verdict": "competing_authority \u2014 3 formulas on one field; canonical owner undecided (NEEDS_HUMAN_DECISION between mastery-svc-derived projection and brain-svc-canonical)"
+    },
+    "brain_states.scaffold_levels": {
+      "writers": [
+        "learning-svc lesson-shell only"
+      ],
+      "verdict": "NEEDS_HUMAN_DECISION (undocumented field ownership inside a brain-svc row)"
+    },
+    "brain_states.curriculum_alignment": {
+      "writers": [
+        "brain-svc curriculum.py (LLM-derived)",
+        "recommendation-svc apply-persistence",
+        "family-svc recommendation-effects",
+        "assessment-svc curriculum-alignment.ts"
+      ],
+      "verdict": "competing_authority (4 services)"
+    },
+    "brain_states.active_accommodations / functioning_level_profile / sensory_profile / active_tutors": {
+      "writers": [
+        "brain-svc",
+        "recommendation-svc apply-persistence",
+        "family-svc recommendation-effects"
+      ],
+      "verdict": "competing_authority (two recommendation-effect appliers + canonical owner)"
+    },
+    "gradebook_entries.mastery_score": {
+      "writers": [
+        "learning-svc /complete (client masteryUpdates or server-derived)",
+        "learning-svc /api/learning/gradebook/update (client absolute)",
+        "tutor-svc agent file_evidence (model-proposed delta \u00b10.05)"
+      ],
+      "verdict": "competing_authority; client- and model-writable without adjudication"
+    },
+    "learner_skill_mastery": {
+      "writers": [
+        "mastery-svc observe (BKT/DKT)",
+        "assessment-svc baseline-finalizer seed"
+      ],
+      "verdict": "canonical_owner mastery-svc + one competing seed writer"
+    },
+    "web_skill_masteries": {
+      "writers": [
+        "learning-svc web-mastery-writer",
+        "web-v2 CurriculumStore (by design)"
+      ],
+      "verdict": "dual writer by design; inherits client-trust of /complete"
+    },
+    "profile_recommendations_v2 vs brain_recommendations": {
+      "writers": [
+        "recommendation-svc",
+        "brain-svc (legacy)"
+      ],
+      "verdict": "two live recommendation stores (v2 flag default ON)"
+    },
+    "adaptive_next_action_decisions": {
+      "writers": [
+        "learning-svc deterministic planner only"
+      ],
+      "verdict": "canonical_owner \u2014 learned ranker is shadow-only and writes nothing"
+    },
+    "sped_* vs iep_*": {
+      "writers": [
+        "iep-svc (sped_*)",
+        "assessment-svc (iep_*)",
+        "brain-svc iep_progress_sync (iep_*)",
+        "apps/web (web-local)"
+      ],
+      "verdict": "two parallel IEP stores by design (0218) + a cross-domain Brain\u2192IEP progress writer"
+    }
+  },
+  "modelOutputToOfficialStatePaths": [
+    {
+      "path": "tutor-agent-file-evidence-mastery",
+      "adjudication": "clamp \u00b10.05 + per-session cap only (no deterministic/human decision)",
+      "verdict": "PROHIBITED by invariant 'models propose; owning services adjudicate'"
+    },
+    {
+      "path": "brain-svc-curriculum-pull-standards",
+      "adjudication": "catalogue-code validation only",
+      "verdict": "PROHIBITED (hosted LLM output \u2192 brain_states without human/deterministic-service adjudication)"
+    },
+    {
+      "path": "mastery-svc-observe (DKT branch)",
+      "adjudication": "deterministic gates (flag, min-obs, dark-launch, scorecard row)",
+      "verdict": "ACKNOWLEDGED EXCEPTION \u2014 needs human decision (scorecard has no data_origin)"
+    },
+    {
+      "path": "brain-svc-iep-progress-sync",
+      "adjudication": "none (derived from brain_states.mastery_levels which itself has client-influenced writers)",
+      "verdict": "competing_authority"
+    },
+    {
+      "path": "recommendation-svc-store / apply-effects",
+      "adjudication": "human approval required before any effect",
+      "verdict": "SANCTIONED"
+    }
+  ],
+  "writes": [
+    {
+      "writeId": "brain-svc-clone-insert",
+      "storeDomain": "brain",
+      "writer": "services/brain-svc/src/brain_svc/services/clone_pipeline.py:725-735 (INSERT brain_states) + :762 snapshot",
+      "tableAndFields": "brain_states (all profile columns, approval_status='pending_parent_review', version=1, learning_profile_revision_id, bundle_snapshot_id)",
+      "eventOrTrigger": "POST /api/brain/clone (routes/brain.py:263) \u2192 clone job worker",
+      "canonicalOwner": "brain-svc",
+      "classification": "canonical_owner",
+      "idempotency": "clone job leases + expected_version guard (clone_pipeline.py:912-922 UPDATE ... WHERE version = :expected_version)",
+      "purpose": "Create the governed Brain from assessment evidence",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "writeId": "brain-svc-parent-approve",
+      "storeDomain": "brain",
+      "writer": "services/brain-svc/src/brain_svc/routes/brain.py:933-945 (approve), :1092-1100 (amend), :1202-1207 (decline), :1279-1295 (rollback), :1790-1795 (episodic memory)",
+      "tableAndFields": "brain_states.approval_status, parent_notes, mastery_levels, active_accommodations, active_tutors, xai_explanation, episodic_memory, version; brain_state_snapshots",
+      "eventOrTrigger": "POST /api/brain/{learner_id}/approve|amend|decline|rollback (require_auth; parent verified brain.py:632)",
+      "canonicalOwner": "brain-svc",
+      "classification": "canonical_owner",
+      "idempotency": "already-approved answers idempotent replay (GL-A1-5); version bump per decision",
+      "purpose": "Human (parent) governed Brain lifecycle decisions",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "writeId": "brain-svc-master-apply",
+      "storeDomain": "brain",
+      "writer": "services/brain-svc/src/brain_svc/services/master_brain.py:301-330",
+      "tableAndFields": "brain_states.mastery_levels, active_accommodations, active_tutors, functional_curriculum, functioning_level_profile, version; brain_state_snapshots(trigger='main_brain_upgrade')",
+      "eventOrTrigger": "POST /api/brain/master/apply/{recommendation_id} (brain.py:1510)",
+      "canonicalOwner": "brain-svc",
+      "classification": "canonical_owner",
+      "idempotency": "brain_recommendations status flipped to APPLIED (master_brain.py:354)",
+      "purpose": "Apply an approved master-brain delta",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "writeId": "brain-svc-consolidation-backfill",
+      "storeDomain": "brain",
+      "writer": "services/brain-svc/src/brain_svc/services/consolidation.py:225-245",
+      "tableAndFields": "brain_states.approval_status='approved' (only when NOT already approved/amended); snapshot trigger='consolidation_backfill'",
+      "eventOrTrigger": "POST /internal/consolidation/backfill (brain.py:516; service token; dry-run default)",
+      "canonicalOwner": "brain-svc",
+      "classification": "migration_backfill",
+      "idempotency": "guarded by approval_status NOT IN ('approved','amended') + state_changed_since_plan skip",
+      "purpose": "Reconcile legacy web-approved learners into the canonical store (GL-A1-4)",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "writeId": "brain-svc-curriculum-pull-standards",
+      "storeDomain": "brain",
+      "writer": "services/brain-svc/src/brain_svc/routes/curriculum.py:92-110",
+      "tableAndFields": "brain_states.curriculum_alignment.pulled_standards (latest version row)",
+      "eventOrTrigger": "POST /api/brain/curriculum/{learner_id}/pull-standards (require_auth) after hosted-LLM extraction (curriculum_engine.py:59-152)",
+      "canonicalOwner": "brain-svc (curriculum-svc is the standards authority per ADR 0040/0041)",
+      "classification": "NEEDS_HUMAN_DECISION",
+      "idempotency": "none (UPDATE in place, no version bump, no snapshot)",
+      "purpose": "Write LLM-scaffolded standards summary into the Brain",
+      "notes": "MODEL OUTPUT \u2192 official Brain state with deterministic catalogue-code validation (curriculum_engine.py:152) but no human adjudication and no version/snapshot; egresses to hosted providers (see inference-paths brain-svc-curriculum-engine).",
+      "gapRefs": [
+        "P1-BRAIN-SVC-HOSTED-GATEWAY",
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "mastery-svc-brain-aggregate",
+      "storeDomain": "brain/mastery",
+      "writer": "services/mastery-svc/src/mastery_svc/services/aggregate.py:83-100",
+      "tableAndFields": "brain_states.mastery_levels[subject] = mean p of learner_skill_mastery for the subject; brain_state_snapshots(trigger='mastery_threshold') on band crossing",
+      "eventOrTrigger": "every /api/mastery/observe (mastery_store.py:170 sync_brain_state_aggregate)",
+      "canonicalOwner": "mastery-svc owns learner_skill_mastery; brain_states.mastery_levels documented as a DERIVED projection (aggregate.py:4-8)",
+      "classification": "read_projection",
+      "idempotency": "recomputed from canonical store each call (convergent)",
+      "purpose": "Keep the family-dashboard mastery read fresh",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "writeId": "learning-svc-completion-rollup",
+      "storeDomain": "brain/mastery",
+      "writer": "services/learning-svc/src/services/completion-rollup.ts:238-241 (writeSessionMasteryToBrainState)",
+      "tableAndFields": "brain_states.mastery_levels[familySubject] (EWMA fold of session accuracy; per-topic key when a skill map exists)",
+      "eventOrTrigger": "POST /api/learning/sessions/:id/complete (sessions.ts:1283) and lesson-shell completion (lesson-shell.ts:2091)",
+      "canonicalOwner": "mastery-svc / brain-svc (NOT learning-svc)",
+      "classification": "competing_authority",
+      "idempotency": "guarded by alreadyCompleted in sessions.ts:1274 (no idempotency key; lesson-shell path relies on session state)",
+      "purpose": "Fold session correctness into the family mastery read",
+      "notes": "Competes with mastery-svc-brain-aggregate on the SAME field with a DIFFERENT formula (EWMA of accuracy vs mean BKT p); correctness counts come from the CLIENT body when supplied (completion-rollup.ts:63-77 'the caller's explicit counts win').",
+      "gapRefs": [
+        "P1-COMPETING-MASTERY-WRITERS",
+        "P1-LEARNING-COMPLETE-CLIENT-MASTERY"
+      ]
+    },
+    {
+      "writeId": "learning-svc-scaffold-ladder",
+      "storeDomain": "brain",
+      "writer": "services/learning-svc/src/routes/lesson-shell.ts:2281-2303",
+      "tableAndFields": "brain_states.scaffold_levels (column added by packages/db/drizzle/0150_brain_scaffold_levels.sql; learning-svc is the ONLY writer)",
+      "eventOrTrigger": "lesson-shell completion (applyScaffoldEvidence)",
+      "canonicalOwner": "learning-svc (de facto; no brain-svc writer exists)",
+      "classification": "NEEDS_HUMAN_DECISION",
+      "idempotency": "recomputed from session evidence; no version bump/snapshot",
+      "purpose": "Fade/restore supports based on unaided accuracy",
+      "notes": "Field-level ownership is undocumented: learning-svc writes a brain-svc-owned row without going through brain-svc; explainability events recorded (lesson-shell.ts:2313).",
+      "gapRefs": [
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "recommendation-svc-apply-effects",
+      "storeDomain": "brain/profile",
+      "writer": "services/recommendation-svc/src/services/apply-persistence.ts:520 (INSERT learner_adaptive_profiles revision) + :567-588 (UPDATE brain_states)",
+      "tableAndFields": "learner_adaptive_profiles (new revision, revisionReason='recommendation_effect', reviewStatus='approved'); brain_states.active_accommodations, functioning_level_profile, sensory_profile, curriculum_alignment, mastery_levels (mastery_adjustment clamped \u00b10.1, :347-356); learners.curriculum_alignment; learner_observed_state_checkpoints",
+      "eventOrTrigger": "POST /api/recommendations/:id/decision approved (routes/recommendations.ts:718 finalizeDecision) \u2014 human (parent/teacher) approval",
+      "canonicalOwner": "recommendation-svc for the recommendation row; governed profile = learner_adaptive_profiles; brain_states treated as a PROJECTION here (apply-persistence.ts:13-16) while brain-svc treats it as canonical",
+      "classification": "competing_authority",
+      "idempotency": "single transaction; base profile version revalidated (apply-persistence.ts:9); receipt persisted on the row",
+      "purpose": "Apply a human-approved recommendation to the operational learner state",
+      "notes": "Two different canonical models of brain_states coexist (projection vs canonical). ADR 0011 sanctions this writer; the conflict with brain-svc amend semantics (version bump + snapshot vs in-place patch) is unresolved.",
+      "gapRefs": [
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "family-svc-apply-effects",
+      "storeDomain": "brain",
+      "writer": "services/family-svc/src/routes/recommendation-effects.ts:164-382 (8 UPDATE brain_states sites) called from services/family-svc/src/routes/recommendations.ts:335",
+      "tableAndFields": "brain_states.active_accommodations, active_tutors, functioning_level_profile, curriculum_alignment, xai_explanation, version; brain_state_snapshots(trigger parent_approved|parent_amended); learner_profiles.rebaselineRequestedAt",
+      "eventOrTrigger": "family-svc recommendation approve/amend route (parent)",
+      "canonicalOwner": "recommendation-svc (ADR 0011) \u2014 a SECOND effect-applier exists here",
+      "classification": "competing_authority",
+      "idempotency": "version bump + snapshot per apply; no cross-service dedupe with recommendation-svc",
+      "purpose": "Legacy parent-approval effect application",
+      "notes": "Two independent code paths apply recommendation effects to brain_states (family-svc vs recommendation-svc) with different field sets and versioning semantics.",
+      "gapRefs": [
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "family-svc-brain-approval-sync",
+      "storeDomain": "brain",
+      "writer": "services/family-svc/src/routes/brain-approval.ts:136-142 (UPDATE approval_status) and :172-178 (INSERT brain_states from web payload)",
+      "tableAndFields": "brain_states.approval_status; or a NEW brain_states row (mastery_levels, functioning level) built from the web BFF's thinner payload",
+      "eventOrTrigger": "POST /api/family/learners/:learnerId/brain-approval (web-BFF onboarding sync); 410-retired when AIVO_BRAIN_CANONICAL_WRITES is on (apps/web canonicalWrites.ts:12-25)",
+      "canonicalOwner": "brain-svc",
+      "classification": "competing_authority",
+      "idempotency": "flip-only when a row exists (never overwrites a service-built profile brain-approval.ts:134-135)",
+      "purpose": "Make web-onboarded learners teachable in the microservices topology",
+      "notes": "Live by default (flag OFF = legacy behavior, GL-A1-5).",
+      "gapRefs": [
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "assessment-svc-curriculum-alignment-patch",
+      "storeDomain": "brain",
+      "writer": "services/assessment-svc/src/services/curriculum-alignment.ts:189-206",
+      "tableAndFields": "learners.curriculum_alignment; brain_states.curriculum_alignment (latest row, in place)",
+      "eventOrTrigger": "baseline finalization / placement",
+      "canonicalOwner": "assessment-svc owns placement evidence; brain_states projection patch documented in-code (:194-197)",
+      "classification": "read_projection",
+      "idempotency": "in-place absolute set",
+      "purpose": "Make placement visible to learning-svc immediately",
+      "notes": "",
+      "gapRefs": [
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "learning-svc-test-helper-brain",
+      "storeDomain": "brain",
+      "writer": "services/learning-svc/src/routes/test-helpers.ts:251-256 (INSERT brain_states approval_status='approved')",
+      "tableAndFields": "brain_states",
+      "eventOrTrigger": "test-only fixture route (LEARNING_TEST_MODE=1 AND NODE_ENV!=production AND FIXTURE_AUTH_TOKEN; test-helpers.ts:5-19)",
+      "canonicalOwner": "n/a",
+      "classification": "NOT_APPLICABLE (test fixture, production-refused)",
+      "idempotency": "reuses an approved row when present",
+      "purpose": "E2E fixtures",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "writeId": "web-local-brain-writers",
+      "storeDomain": "brain (web-local)",
+      "writer": "apps/web/src/server/brain/orchestrator.ts:226 (mastery nudge per turn), apps/web/src/server/services/special-needs/service.ts:64, apps/web/src/server/services/homework/homeworkEvents.ts:87-91, apps/web/src/server/services/iep/patches.ts:468-471, apps/web/src/server/services/iep/saga.ts:404-414, apps/web/src/server/services/lesson-shell/store.ts:765-768, apps/web/src/server/services/brain/clone.ts:119,229, cloneEvents.ts:183, admin.ts:125",
+      "tableAndFields": "apps/web schema `brain_states` (apps/web/src/server/db/schema/brain.ts:17 \u2014 the web BFF's OWN database: aivo-web-env DATABASE_URL infra/k8s/web/base/web-learner.yaml:81-92, separate migration system apps/web/src/server/db/migrations/)",
+      "eventOrTrigger": "web BFF learner turns / homework / IEP saga / clone lifecycle",
+      "canonicalOwner": "brain-svc for the canonical store; the web-local row is a MIRROR only when AIVO_BRAIN_CANONICAL_WRITES is on (canonicalWrites.ts:12-25); OFF by default",
+      "classification": "competing_authority",
+      "idempotency": "absolute sets (replay-safe per file comments); version bumps in IEP/clone paths",
+      "purpose": "Self-contained-topology learner state",
+      "notes": "Not the shared DB, but it is the authoritative store for the self-contained topology and the source of the family-svc brain-approval sync. Per-turn mastery nudges (orchestrator.ts:216-227) are deliberately NOT written through to the shared DB.",
+      "gapRefs": [
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "mastery-svc-observe",
+      "storeDomain": "mastery",
+      "writer": "services/mastery-svc/src/mastery_svc/services/mastery_store.py (observe \u2192 BKT update; _maybe_apply_dkt :174-200) + tables LearnerSkillMastery/MasteryObservation (models/tables.py:30-73)",
+      "tableAndFields": "learner_skill_mastery (p_mastery, theta, recent_p, n_obs, model_version), mastery_observations",
+      "eventOrTrigger": "POST /api/mastery/observe (routes/mastery.py:48-52 require_auth) fed by learning-svc outbox emitMasteryObservations",
+      "canonicalOwner": "mastery-svc",
+      "classification": "canonical_owner",
+      "idempotency": "observation log append; BKT/DKT recomputation is deterministic over the log",
+      "purpose": "Knowledge-tracing state of record",
+      "notes": "DKT branch: in-process torch model shapes p_mastery when AIVO_MASTERY_MODEL_ENABLED + scorecard gate (dkt.py:131-148) + not dark-launch \u2014 a model output writing official mastery through a deterministic gate but without human adjudication.",
+      "gapRefs": [
+        "NEW-MASTERY-SVC-INPROCESS-DKT",
+        "P1-SCORECARD-TABLE-NO-ORIGIN"
+      ]
+    },
+    {
+      "writeId": "assessment-svc-baseline-mastery-seed",
+      "storeDomain": "mastery",
+      "writer": "services/assessment-svc/src/services/baseline-finalizer.ts:489-502",
+      "tableAndFields": "learner_skill_mastery (skillId='baseline:<subject>', pMastery=sigmoid(theta), modelVersion='baseline-v2')",
+      "eventOrTrigger": "baseline finalization",
+      "canonicalOwner": "mastery-svc (table owner); assessment-svc is the placement authority (ARCHITECTURE_OWNERSHIP_MAP.md:15)",
+      "classification": "competing_authority",
+      "idempotency": "per-subject insert inside the finalizer transaction",
+      "purpose": "Seed mastery from the baseline placement \u03b8",
+      "notes": "Direct write into mastery-svc's canonical table instead of an observe/seed API; ownership map says mastery-svc is the sole mastery writer.",
+      "gapRefs": [
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "learning-svc-gradebook-complete",
+      "storeDomain": "mastery",
+      "writer": "services/learning-svc/src/routes/sessions.ts:1312-1365",
+      "tableAndFields": "gradebook_entries.mastery_score, attempts_count, trend, last_assessed_at (per skill in effectiveMasteryUpdates)",
+      "eventOrTrigger": "POST /api/learning/sessions/:sessionId/complete \u2014 effectiveMasteryUpdates = CLIENT masteryUpdates when supplied (sessions.ts:1270-1273), else server-derived",
+      "canonicalOwner": "learning-svc (teacher reporting store); mastery-svc for mastery state",
+      "classification": "competing_authority",
+      "idempotency": "NOT guarded by alreadyCompleted for the gradebook loop (only the brain fold and engagement are); attempts_count increments on every retry",
+      "purpose": "Teacher gradebook",
+      "notes": "Client-supplied mastery values (schema.ts:178 validates only `number`) are persisted verbatim; caller = any JWT in the learner's tenant or x-internal-service (tenant.ts:170-215).",
+      "gapRefs": [
+        "P1-LEARNING-COMPLETE-CLIENT-MASTERY"
+      ]
+    },
+    {
+      "writeId": "learning-svc-gradebook-update-route",
+      "storeDomain": "mastery",
+      "writer": "services/learning-svc/src/routes/sessions.ts:1490-1535 (/api/learning/gradebook/update)",
+      "tableAndFields": "gradebook_entries.mastery_score (absolute client value), trend",
+      "eventOrTrigger": "POST /api/learning/gradebook/update \u2014 body {learnerId, skill, masteryScore}; auth = JWT or x-service-token; authz = requireLearnerAccess tenant match only (:1502)",
+      "canonicalOwner": "learning-svc",
+      "classification": "competing_authority",
+      "idempotency": "none (absolute set)",
+      "purpose": "Direct gradebook mutation endpoint",
+      "notes": "No role restriction and no adjudication: any authenticated caller in the tenant can set any mastery score.",
+      "gapRefs": [
+        "P1-LEARNING-COMPLETE-CLIENT-MASTERY"
+      ]
+    },
+    {
+      "writeId": "learning-svc-web-mastery-writer",
+      "storeDomain": "mastery",
+      "writer": "services/learning-svc/src/services/web-mastery-writer.ts:163-212 (delete-then-insert web_skill_masteries; upsert web_mastery_maps)",
+      "tableAndFields": "web_skill_masteries (score EWMA, level, confidence), web_mastery_maps",
+      "eventOrTrigger": "session completion (sessions.ts:1372) and lesson-shell completion (lesson-shell.ts:2158) with the same effectiveMasteryUpdates",
+      "canonicalOwner": "web adapter store (drives next-skill selection/paths/recommendations per file header); learning-svc + web-v2 CurriculumStore are dual writers by design (:159-161)",
+      "classification": "competing_authority",
+      "idempotency": "deterministic surrogate key `sm:<tenant>:<learner>:<skill>` (delete+insert)",
+      "purpose": "Land session evidence in the web mastery store",
+      "notes": "Inherits the client-trust issue of /complete.",
+      "gapRefs": [
+        "P1-LEARNING-COMPLETE-CLIENT-MASTERY",
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "learning-svc-mastery-signal-emitter",
+      "storeDomain": "mastery (signal only)",
+      "writer": "services/learning-svc/src/services/mastery-signal-emitter.ts:158-300 (emitMasterySignals \u2192 recommendation-svc /api/recommendations/candidates; emitMasteryObservations \u2192 mastery-svc /api/mastery/observe)",
+      "tableAndFields": "learning-svc outbox rows only (no direct mastery table write)",
+      "eventOrTrigger": "session/lesson-shell completion",
+      "canonicalOwner": "learning-svc emits; recommendation-svc / mastery-svc adjudicate",
+      "classification": "canonical_owner (of the outbox; EMIT-only \u2014 not a competing writer)",
+      "idempotency": "transactional outbox with drain worker (ADR 0011)",
+      "purpose": "Governed evidence hops",
+      "notes": "Resolves the ledger's open question: the emitter does NOT write mastery directly. Movement values still originate from client masteryUpdates when supplied.",
+      "gapRefs": [
+        "P1-LEARNING-COMPLETE-CLIENT-MASTERY"
+      ]
+    },
+    {
+      "writeId": "tutor-agent-file-evidence-mastery",
+      "storeDomain": "mastery",
+      "writer": "services/tutor-svc/src/agent/write-tools.ts:155-184 (tool `file_evidence`, args.mastery_delta clamped to \u00b10.05 :166-167) \u2192 services/tutor-svc/src/routes/agentSession.ts:345-364 (UPDATE gradebook_entries.mastery_score += delta)",
+      "tableAndFields": "tutor_session_evidence (ledger row first) then gradebook_entries.mastery_score (existing rows only)",
+      "eventOrTrigger": "LLM tutor-agent tool call during an agent turn (ai-svc /api/ai/tutor-agent/turn \u2192 tutor-svc tool execution); cap 5 evidence writes/session (write-tools.ts:25)",
+      "canonicalOwner": "mastery-svc / learning-svc gradebook \u2014 NOT the model",
+      "classification": "competing_authority",
+      "idempotency": "evidence ledger row precedes every nudge; no dedupe of repeated nudges beyond the per-session cap",
+      "purpose": "Agent-filed evidence with a supplemental mastery nudge",
+      "notes": "MODEL OUTPUT writes official mastery state directly (bounded \u00b10.05 per call, \u22645 calls/session) without deterministic or human adjudication \u2014 contradicts the invariant 'models propose; owning services adjudicate' and the prompt-01 ledger note that tutor-agent output cannot write these directly.",
+      "gapRefs": [
+        "NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK",
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "assessment-svc-attempts-and-evidence",
+      "storeDomain": "assessment",
+      "writer": "services/assessment-svc/src/routes/assessments.ts:76 (assessment_attempts), routes/learner-baseline.ts:1135 (assessment_attempts), services/evidence-ledger.ts:352 (learner_adaptive_profiles), services/adaptive-profile-writer.ts:361 (learner_adaptive_profiles), routes/learner-adaptive-profile.ts:344-362 (review status), routes/family-learning-profile.ts:378-385 (guardian review status); inserts into assessment_responses, assessment_evidence, assessment_bundle_snapshots, adaptive_baseline_sessions, learner_functioning_levels, parent/teacher/therapist_assessments, sensory_profiles",
+      "tableAndFields": "assessment evidence + assessment-derived profile tables",
+      "eventOrTrigger": "baseline/assessment routes (learner, parent, teacher, therapist)",
+      "canonicalOwner": "assessment-svc",
+      "classification": "canonical_owner",
+      "idempotency": "attempt/session ids; onConflictDoNothing on acknowledgements (family-learning-profile.ts:365)",
+      "purpose": "Assessment evidence and the governed adaptive profile revisions",
+      "notes": "Sole writer confirmed: no other service inserts assessment_attempts/evidence (grep at base).",
+      "gapRefs": []
+    },
+    {
+      "writeId": "web-local-assessment-store",
+      "storeDomain": "assessment (web-local)",
+      "writer": "apps/web/src/server/services/assessment/store.ts:83 (learner_assessments); apps/web/src/app/api/learners/[learnerId]/baseline/route.ts:59-65 (learner_baselines, web schema import :5)",
+      "tableAndFields": "apps/web schema learner_assessments / learner_baselines (web-local DB)",
+      "eventOrTrigger": "web BFF baseline/assessment flows",
+      "canonicalOwner": "assessment-svc for the shared store",
+      "classification": "competing_authority (self-contained topology)",
+      "idempotency": "update-or-insert",
+      "purpose": "Self-contained topology assessment state",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "writeId": "recommendation-svc-scorecard-read",
+      "storeDomain": "assessment/model",
+      "writer": "services/recommendation-svc/src/services/monitor-agent.ts:284-294 (READ model_scorecards stage=production passed=true)",
+      "tableAndFields": "model_scorecards (read only)",
+      "eventOrTrigger": "monitor-agent gating",
+      "canonicalOwner": "n/a (read)",
+      "classification": "read_projection",
+      "idempotency": "n/a",
+      "purpose": "Gate the monitor agent on a PASSED production scorecard",
+      "notes": "model_scorecards (0176) has no data_origin column; a synthetic scorecard row satisfies this gate.",
+      "gapRefs": [
+        "P1-SCORECARD-TABLE-NO-ORIGIN"
+      ]
+    },
+    {
+      "writeId": "recommendation-svc-store",
+      "storeDomain": "recommendation",
+      "writer": "services/recommendation-svc/src/services/drizzle-recommendation-store.ts:110 (INSERT profile_recommendations_v2), :184 (UPDATE)",
+      "tableAndFields": "profile_recommendations_v2 (+ snapshots, decisions)",
+      "eventOrTrigger": "POST /api/recommendations/propose (tutor-svc agent, learning-svc candidates) and decision routes",
+      "canonicalOwner": "recommendation-svc (ADR 0011)",
+      "classification": "canonical_owner",
+      "idempotency": "PENDING dedupe + 14-day cooldown server-side (write-tools.ts:9-14)",
+      "purpose": "Recommendation lifecycle of record",
+      "notes": "Models PROPOSE here; parents/teachers decide \u2014 this is the sanctioned proposal path.",
+      "gapRefs": []
+    },
+    {
+      "writeId": "brain-svc-brain-recommendations",
+      "storeDomain": "recommendation",
+      "writer": "services/brain-svc/src/brain_svc/routes/recommendations.py:58 (INSERT brain_recommendations), :96 (UPDATE); services/master_brain.py:233 (INSERT), :354 (UPDATE status=APPLIED); services/recommendation_generator.py:89 (INSERT)",
+      "tableAndFields": "brain_recommendations",
+      "eventOrTrigger": "brain-svc regression checks / master-brain upgrades; v2 emit to recommendation-svc when AIVO_FEATURE_PROFILE_RECOMMENDATIONS_V2 (default ON, brain.py:70-78)",
+      "canonicalOwner": "recommendation-svc (v2) \u2014 brain_recommendations is the legacy parallel store",
+      "classification": "competing_authority",
+      "idempotency": "status transitions (PENDING\u2192APPLIED)",
+      "purpose": "Legacy brain-svc recommendation store",
+      "notes": "Two recommendation stores coexist; v2 flag defaults on so new regression candidates go to recommendation-svc, but the legacy writers remain live.",
+      "gapRefs": [
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "learning-svc-next-action-decisions",
+      "storeDomain": "adaptive-policy",
+      "writer": "services/learning-svc/src/services/adaptive-lesson-planner.ts:380-389 (INSERT adaptive_next_action_decisions, selectionMethod='deterministic-scorer'), :358 (explainability events)",
+      "tableAndFields": "adaptive_next_action_decisions, adaptive_explainability_events",
+      "eventOrTrigger": "lesson planning",
+      "canonicalOwner": "learning-svc deterministic planner",
+      "classification": "canonical_owner",
+      "idempotency": "one decision per lesson session",
+      "purpose": "Production next-action decision authority",
+      "notes": "Deterministic planner is the ONLY decision writer; shadow-ranker.ts (loadTrainedRanker, kill switch AIVO_POLICY_RANKER=off :51-57) performs no DB writes and has no consumer outside itself at base (grep) \u2014 learned policy is shadow-only as required.",
+      "gapRefs": []
+    },
+    {
+      "writeId": "learning-svc-policy-outcomes",
+      "storeDomain": "adaptive-policy",
+      "writer": "services/learning-svc/src/routes/lesson-shell.ts:2127-2142 (INSERT adaptive_policy_outcomes)",
+      "tableAndFields": "adaptive_policy_outcomes (reward = mastery-gain from server-graded outcomes; policyVersion from the decision)",
+      "eventOrTrigger": "lesson-shell completion",
+      "canonicalOwner": "learning-svc",
+      "classification": "canonical_owner",
+      "idempotency": "one outcome row per session (no unique constraint cited)",
+      "purpose": "Closed-loop reward ledger for offline policy training (ml/aivo_ml/policy)",
+      "notes": "Reward derives from server-graded shell outcomes (packages/lesson-shell/src/score.ts:156 scoreAnswer), not client-asserted values.",
+      "gapRefs": []
+    },
+    {
+      "writeId": "iep-svc-sped-canonical",
+      "storeDomain": "iep",
+      "writer": "services/iep-svc/src/routes/*.ts and lib/*.ts (INSERT sped_iep_plans, sped_iep_versions, sped_goals, sped_objectives, sped_measurement_plans, sped_present_levels, sped_placements, sped_services\u2026, sped_signatures, sped_recommendations, sped_recommendation_decisions, sped_agent_sessions, sped_goal_observations, sped_progress_*; see grep list in verification.md)",
+      "tableAndFields": "sped_* table family (packages/db/drizzle/0218_canonical_sped_iep.sql: immutable content-addressed versions, journaled saga for recommendations)",
+      "eventOrTrigger": "IEP-svc routes (team, meetings, goals, versions, signatures, agent)",
+      "canonicalOwner": "iep-svc",
+      "classification": "canonical_owner",
+      "idempotency": "content-addressed version snapshots; supersession lineage; recommendations applied only via journaled saga (0218 header)",
+      "purpose": "Canonical IEP legal record",
+      "notes": "",
+      "gapRefs": []
+    },
+    {
+      "writeId": "assessment-svc-legacy-iep",
+      "storeDomain": "iep",
+      "writer": "services/assessment-svc/src/routes/iep-authoring.ts (iep_team_members, iep_present_levels), iep-updates.ts (iep_revisions), iep-evaluations.ts:215 (iep_evaluations); plus iep_goals, iep_services, iep_signatures, iep_profiles, iep_progress_notes/reports, iep_review_reminders, iep_source_documents inserts",
+      "tableAndFields": "legacy iep_* tables ('A PARALLEL CANONICAL set: legacy iep_profiles / iep_goals are untouched' \u2014 0218 header)",
+      "eventOrTrigger": "assessment-svc IEP routes",
+      "canonicalOwner": "iep-svc (canonical sped_*) vs assessment-svc (legacy iep_*)",
+      "classification": "competing_authority",
+      "idempotency": "revision rows",
+      "purpose": "Legacy IEP authoring",
+      "notes": "Two IEP stores are both live; migration runs (0219 sped_migration_runs) map between them.",
+      "gapRefs": [
+        "NEW-DUAL-IEP-STORES"
+      ]
+    },
+    {
+      "writeId": "brain-svc-iep-progress-sync",
+      "storeDomain": "iep",
+      "writer": "services/brain-svc/src/brain_svc/jobs/iep_progress_sync.py:83-100 (UPDATE iep_goals; INSERT iep_progress_notes)",
+      "tableAndFields": "iep_goals.progress fields, iep_progress_notes (derived from brain_states.mastery_levels :104)",
+      "eventOrTrigger": "scheduled job run_once (:118)",
+      "canonicalOwner": "iep-svc / assessment-svc \u2014 NOT brain-svc",
+      "classification": "competing_authority",
+      "idempotency": "job-level; no per-goal idempotency key cited",
+      "purpose": "Auto-progress IEP goals from Brain mastery",
+      "notes": "A Brain-derived (and therefore partly client-/model-derived) mastery value writes IEP progress records without adjudication.",
+      "gapRefs": [
+        "NEW-DUAL-IEP-STORES",
+        "P1-COMPETING-MASTERY-WRITERS"
+      ]
+    },
+    {
+      "writeId": "web-local-iep",
+      "storeDomain": "iep (web-local)",
+      "writer": "apps/web/src/server/services/iep/patches.ts:468-471, saga.ts:404-414, service.ts (iep_profiles etc. in the web schema; assertLegacyIepWritesAllowed gate service.ts:598)",
+      "tableAndFields": "web-local iep_* and brain_states",
+      "eventOrTrigger": "web BFF IEP flows (legacy, flag-gated by assertLegacyIepWritesAllowed)",
+      "canonicalOwner": "iep-svc",
+      "classification": "competing_authority (self-contained topology; legacy-gated)",
+      "idempotency": "saga snapshots for rollback",
+      "purpose": "Self-contained topology IEP",
+      "notes": "",
+      "gapRefs": [
+        "NEW-DUAL-IEP-STORES"
+      ]
+    },
+    {
+      "writeId": "model-serving-deployment-registry",
+      "storeDomain": "model-plane",
+      "writer": "services/model-serving-svc/src/model_serving_svc/routes/deployments.py:92-227 (register), :228-260 (rollback)",
+      "tableAndFields": "model_deployment_bindings (+ receipt, receipt_digest, receipt_status)",
+      "eventOrTrigger": "POST /api/model-serving/internal/deployments (static token)",
+      "canonicalOwner": "model-serving-svc",
+      "classification": "canonical_owner",
+      "idempotency": "previous active binding for (model, stage) deactivated in the same transaction",
+      "purpose": "The only registry the gateway serves from",
+      "notes": "No model-output path can register a binding (requires signed receipt + static token). Zero traffic bindings at base.",
+      "gapRefs": [
+        "P0-AUTH-STATIC-TOKEN"
+      ]
+    },
+    {
+      "writeId": "model-serving-no-mastery-client",
+      "storeDomain": "model-plane",
+      "writer": "services/model-serving-svc/tests/test_redteam_contracts.py::test_model_serving_has_no_mastery_or_assessment_write_client (23 passed at base)",
+      "tableAndFields": "n/a",
+      "eventOrTrigger": "contract test",
+      "canonicalOwner": "n/a",
+      "classification": "NOT_APPLICABLE (negative proof)",
+      "idempotency": "n/a",
+      "purpose": "Proves the gateway carries no mastery/assessment write client",
+      "notes": "",
+      "gapRefs": []
+    }
+  ]
+}

@@ -1,0 +1,343 @@
+TAP version 13
+# Subtest: feature contract parity with ml/src/aivo_ml/policy/features.py
+    # Subtest: derives exactly the fixture's feature vectors (barriers BINARY, never a count)
+    ok 1 - derives exactly the fixture's feature vectors (barriers BINARY, never a count)
+      ---
+      duration_ms: 1.017778
+      type: 'test'
+      ...
+    # Subtest: scores the fixture model exactly as the Python side did
+    ok 2 - scores the fixture model exactly as the Python side did
+      ---
+      duration_ms: 1.233201
+      type: 'test'
+      ...
+    # Subtest: reason-code and forbidden-key vocabularies are byte-identical to the Python replay
+    ok 3 - reason-code and forbidden-key vocabularies are byte-identical to the Python replay
+      ---
+      duration_ms: 1.934605
+      type: 'test'
+      ...
+    1..3
+ok 1 - feature contract parity with ml/src/aivo_ml/policy/features.py
+  ---
+  duration_ms: 5.0963
+  type: 'suite'
+  ...
+# Subtest: loading the versioned artifact (fail-safe on every ambiguity)
+    # Subtest: loads a verified export and ranks with it in shadow only
+    ok 1 - loads a verified export and ranks with it in shadow only
+      ---
+      duration_ms: 1.157049
+      type: 'test'
+      ...
+    # Subtest: kill switch AIVO_POLICY_RANKER=off stays on the heuristic even with a valid artifact
+    ok 2 - kill switch AIVO_POLICY_RANKER=off stays on the heuristic even with a valid artifact
+      ---
+      duration_ms: 0.295638
+      type: 'test'
+      ...
+    # Subtest: refuses to load without the operator's sha256 pin, or with a wrong pin
+    ok 3 - refuses to load without the operator's sha256 pin, or with a wrong pin
+      ---
+      duration_ms: 1.2963
+      type: 'test'
+      ...
+    # Subtest: artifact tamper: a changed byte in the payload is refused (document sha, then pin)
+    ok 4 - artifact tamper: a changed byte in the payload is refused (document sha, then pin)
+      ---
+      duration_ms: 0.595609
+      type: 'test'
+      ...
+    # Subtest: unsupported feature: a foreign feature order or schema version is refused
+    ok 5 - unsupported feature: a foreign feature order or schema version is refused
+      ---
+      duration_ms: 0.64165
+      type: 'test'
+      ...
+    # Subtest: stale-version: an artifact past trainedAt + maxAgeDays is refused
+    ok 6 - stale-version: an artifact past trainedAt + maxAgeDays is refused
+      ---
+      duration_ms: 0.485405
+      type: 'test'
+      ...
+    # Subtest: refuses a payload that does not declare shadow-only / non-executing, or another model id
+    ok 7 - refuses a payload that does not declare shadow-only / non-executing, or another model id
+      ---
+      duration_ms: 0.541041
+      type: 'test'
+      ...
+    # Subtest: cross-tenant: an artifact carrying tenant / learner keys is refused by name
+    ok 8 - cross-tenant: an artifact carrying tenant / learner keys is refused by name
+      ---
+      duration_ms: 0.500137
+      type: 'test'
+      ...
+    # Subtest: unreadable / malformed sources fall back safely
+    ok 9 - unreadable / malformed sources fall back safely
+      ---
+      duration_ms: 0.835356
+      type: 'test'
+      ...
+    # Subtest: the retired env injection is ignored: with or without an artifact it never scores
+    ok 10 - the retired env injection is ignored: with or without an artifact it never scores
+      ---
+      duration_ms: 0.463304
+      type: 'test'
+      ...
+    1..10
+ok 2 - loading the versioned artifact (fail-safe on every ambiguity)
+  ---
+  duration_ms: 7.359303
+  type: 'suite'
+  ...
+# Subtest: rankInShadow with an artifact: refusals and abstentions
+    # Subtest: planner-version-unsupported: a candidate set from another planner is not ranked
+    ok 1 - planner-version-unsupported: a candidate set from another planner is not ranked
+      ---
+      duration_ms: 0.267717
+      type: 'test'
+      ...
+    # Subtest: planner-version-unknown: no planner version in the context is fail-CLOSED, never ranked (review F12)
+    ok 2 - planner-version-unknown: no planner version in the context is fail-CLOSED, never ranked (review F12)
+      ---
+      duration_ms: 0.415124
+      type: 'test'
+      ...
+    # Subtest: abstains on no eligible candidates and on an all-zero input, never inventing a ranking
+    ok 3 - abstains on no eligible candidates and on an all-zero input, never inventing a ranking
+      ---
+      duration_ms: 0.274255
+      type: 'test'
+      ...
+    # Subtest: feature-refused: an out-of-range mastery value never reaches the model
+    ok 4 - feature-refused: an out-of-range mastery value never reaches the model
+      ---
+      duration_ms: 0.176223
+      type: 'test'
+      ...
+    # Subtest: fail-safe: an exception inside the trained path yields the heuristic, never a throw
+    ok 5 - fail-safe: an exception inside the trained path yields the heuristic, never a throw
+      ---
+      duration_ms: 0.209937
+      type: 'test'
+      ...
+    # Subtest: does not mutate its inputs
+    ok 6 - does not mutate its inputs
+      ---
+      duration_ms: 0.242644
+      type: 'test'
+      ...
+    # Subtest: is stateless across tenants: identical inputs from different tenant contexts agree, nothing is cached per tenant
+    ok 7 - is stateless across tenants: identical inputs from different tenant contexts agree, nothing is cached per tenant
+      ---
+      duration_ms: 0.404136
+      type: 'test'
+      ...
+    1..7
+ok 3 - rankInShadow with an artifact: refusals and abstentions
+  ---
+  duration_ms: 2.209862
+  type: 'suite'
+  ...
+# Subtest: counterfactual log record
+    # Subtest: carries ranked candidates, the planner comparison and the propensity — no identifiers
+    ok 1 - carries ranked candidates, the planner comparison and the propensity — no identifiers
+      ---
+      duration_ms: 0.899165
+      type: 'test'
+      ...
+    # Subtest: missing-propensity: a decision without a valid logged propensity is marked descriptive-only
+    ok 2 - missing-propensity: a decision without a valid logged propensity is marked descriptive-only
+      ---
+      duration_ms: 0.243214
+      type: 'test'
+      ...
+    # Subtest: records abstentions, errors and the kill switch honestly
+    ok 3 - records abstentions, errors and the kill switch honestly
+      ---
+      duration_ms: 0.366483
+      type: 'test'
+      ...
+    # Subtest: refuses a record that identifies anyone or claims to serve
+    ok 4 - refuses a record that identifies anyone or claims to serve
+      ---
+      duration_ms: 0.67993
+      type: 'test'
+      ...
+    # Subtest: maps to a shadow_model_estimates row: ids as columns, redacted JSON, never a served stage
+    ok 5 - maps to a shadow_model_estimates row: ids as columns, redacted JSON, never a served stage
+      ---
+      duration_ms: 8.820171
+      type: 'test'
+      ...
+    # Subtest: the row shape names exactly the columns of the shared 0257 table
+    ok 6 - the row shape names exactly the columns of the shared 0257 table
+      ---
+      duration_ms: 0.947721
+      type: 'test'
+      ...
+    1..6
+ok 4 - counterfactual log record
+  ---
+  duration_ms: 12.231745
+  type: 'suite'
+  ...
+# Subtest: architecture: the learned choice cannot alter learner delivery
+    # Subtest: the seam imports nothing from the planner, the sequencer, routes or the database
+    ok 1 - the seam imports nothing from the planner, the sequencer, routes or the database
+      ---
+      duration_ms: 3.721013
+      type: 'test'
+      ...
+    # Subtest: no module on the decision path imports the shadow seam
+    ok 2 - no module on the decision path imports the shadow seam
+      ---
+      duration_ms: 1.206238
+      type: 'test'
+      ...
+    # Subtest: no production module calls the shadow seam yet (CC-33 review F10 — recorded HOLD, not PASS)
+    ok 3 - no production module calls the shadow seam yet (CC-33 review F10 — recorded HOLD, not PASS)
+      ---
+      duration_ms: 10.515517
+      type: 'test'
+      ...
+    # Subtest: every exported result declares servedBy deterministic / executes false and no export names a delivery
+    ok 4 - every exported result declares servedBy deterministic / executes false and no export names a delivery
+      ---
+      duration_ms: 0.721872
+      type: 'test'
+      ...
+    1..4
+ok 5 - architecture: the learned choice cannot alter learner delivery
+  ---
+  duration_ms: 16.399294
+  type: 'suite'
+  ...
+# Subtest: rankInShadow
+    # Subtest: abstains with no eligible candidates
+    ok 1 - abstains with no eligible candidates
+      ---
+      duration_ms: 1.73193
+      type: 'test'
+      ...
+    # Subtest: abstains rather than inventing a ranking from no signal
+    ok 2 - abstains rather than inventing a ranking from no signal
+      ---
+      duration_ms: 0.506346
+      type: 'test'
+      ...
+    # Subtest: does not score an unmeasured skill as if it were measured
+    ok 3 - does not score an unmeasured skill as if it were measured
+      ---
+      duration_ms: 0.36491
+      type: 'test'
+      ...
+    # Subtest: prefers the most informative skill (mastery nearest 0.5)
+    ok 4 - prefers the most informative skill (mastery nearest 0.5)
+      ---
+      duration_ms: 1.060482
+      type: 'test'
+      ...
+    # Subtest: penalizes recency
+    ok 5 - penalizes recency
+      ---
+      duration_ms: 0.258311
+      type: 'test'
+      ...
+    # Subtest: deprioritizes barrier-heavy skills — never treats a barrier as ability
+    ok 6 - deprioritizes barrier-heavy skills — never treats a barrier as ability
+      ---
+      duration_ms: 0.267324
+      type: 'test'
+      ...
+    # Subtest: penalizes fallback eligibility relative to in-window
+    ok 7 - penalizes fallback eligibility relative to in-window
+      ---
+      duration_ms: 0.18204
+      type: 'test'
+      ...
+    # Subtest: records agreement and disagreement honestly
+    ok 8 - records agreement and disagreement honestly
+      ---
+      duration_ms: 0.305737
+      type: 'test'
+      ...
+    # Subtest: is deterministic — same input, same ranking
+    ok 9 - is deterministic — same input, same ranking
+      ---
+      duration_ms: 9.058116
+      type: 'test'
+      ...
+    # Subtest: every score is explainable by its components
+    ok 10 - every score is explainable by its components
+      ---
+      duration_ms: 0.475627
+      type: 'test'
+      ...
+    1..10
+ok 6 - rankInShadow
+  ---
+  duration_ms: 16.095376
+  type: 'suite'
+  ...
+# Subtest: shadowEvaluationSummary
+    # Subtest: is PII-free and carries the ranker version
+    ok 1 - is PII-free and carries the ranker version
+      ---
+      duration_ms: 0.306497
+      type: 'test'
+      ...
+    # Subtest: declares the version as a HEURISTIC, not a trained model
+    ok 2 - declares the version as a HEURISTIC, not a trained model
+      ---
+      duration_ms: 0.086192
+      type: 'test'
+      ...
+    1..2
+ok 7 - shadowEvaluationSummary
+  ---
+  duration_ms: 0.511041
+  type: 'suite'
+  ...
+# Subtest: the MTO Phase 9 env injection is RETIRED (CC-33 review F13): unsigned weights never score
+    # Subtest: a value under the retired variable leaves the seam on the heuristic prior
+    ok 1 - a value under the retired variable leaves the seam on the heuristic prior
+      ---
+      duration_ms: 0.265732
+      type: 'test'
+      ...
+    # Subtest: the retired variable is not read for scoring: a poisoned value changes nothing
+    ok 2 - the retired variable is not read for scoring: a poisoned value changes nothing
+      ---
+      duration_ms: 0.383052
+      type: 'test'
+      ...
+    # Subtest: the kill switch still governs the heuristic-only seam identically
+    ok 3 - the kill switch still governs the heuristic-only seam identically
+      ---
+      duration_ms: 0.156387
+      type: 'test'
+      ...
+    # Subtest: no export of the seam loads or scores the retired weights
+    ok 4 - no export of the seam loads or scores the retired weights
+      ---
+      duration_ms: 17.003013
+      type: 'test'
+      ...
+    1..4
+ok 8 - the MTO Phase 9 env injection is RETIRED (CC-33 review F13): unsigned weights never score
+  ---
+  duration_ms: 18.080257
+  type: 'suite'
+  ...
+1..8
+# tests 46
+# suites 8
+# pass 46
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 394.959932
+TS-EXIT=0

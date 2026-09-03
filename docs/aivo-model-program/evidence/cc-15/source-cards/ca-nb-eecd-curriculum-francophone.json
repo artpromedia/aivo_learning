@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-nb-eecd-curriculum-francophone",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Éducation et Développement de la petite enfance — Secteur francophone, Maternelle-12e (www2.gnb.ca); pied de page 'Tout le contenu © Le gouvernement du Nouveau-Brunswick. Tous droits réservés.'",
+  "authority": {
+    "name": "New Brunswick Department of Education and Early Childhood Development",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Gouvernement du Nouveau-Brunswick (droit d'auteur de la Couronne)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-NB"
+  ],
+  "language": "fr-CA",
+  "sourceUrl": "https://www2.gnb.ca/content/gnb/fr/ministeres/education/m12/content/secteur_francophone.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:03:41Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www2.gnb.ca/content/gnb/fr/ministeres/education/m12/content/secteur_francophone.html",
+    "contentSha256": "b1368dfbde0018f42f6dc5474927749d59c5c3bda8f9a603717af6a2900ba8cd",
+    "contentLength": 37686,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nb-franco",
+      "sha256": "b1368dfbde0018f42f6dc5474927749d59c5c3bda8f9a603717af6a2900ba8cd"
+    },
+    "lastModified": "Fri, 07 Aug 2026 18:49:55 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Avis en pied de page: 'Tout le contenu © Le gouvernement du Nouveau-Brunswick. Tous droits réservés.' — aucune licence; la décharge gnb.ca ne contient aucune permission de reproduction",
+    "url": "https://www2.gnb.ca/content/gnb/fr/ministeres/education/m12/content/secteur_francophone.html",
+    "snapshot": {
+      "sha256": "b1368dfbde0018f42f6dc5474927749d59c5c3bda8f9a603717af6a2900ba8cd",
+      "retrievedAtUtc": "2026-09-01T23:03:41Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nb-franco",
+        "sha256": "b1368dfbde0018f42f6dc5474927749d59c5c3bda8f9a603717af6a2900ba8cd"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www2.gnb.ca/robots.txt",
+      "snapshotSha256": "512d241d4b013185734acc163668121873f2282031328e57a0c3e03cf6b100b5",
+      "note": "www2.gnb.ca/robots.txt disallows query/renderer paths and specific content trees; the francophone K-12 page is not disallowed."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Programmes d'études du secteur francophone (documents) non cartographiés individuellement",
+      "status": "unresolved",
+      "scope": "documents"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

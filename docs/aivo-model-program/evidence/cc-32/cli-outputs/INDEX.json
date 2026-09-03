@@ -1,0 +1,181 @@
+{
+  "generatedAtUtc": "2026-09-02T12:50:59Z",
+  "fixture": "SYNTHETIC kt_testkit release (4 tenants x 6 learners x 2 subjects = 48 sequences); the synthetic key was set only in the child processes and appears in no file",
+  "runs": [
+    {
+      "name": "preflight",
+      "exitCode": 0,
+      "status": "READY"
+    },
+    {
+      "name": "preflight-gpu-target",
+      "exitCode": 2,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "preflight-no-key",
+      "exitCode": 2,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "preflight-unapproved-base-model",
+      "exitCode": 1,
+      "status": "HOLD"
+    },
+    {
+      "name": "preflight-real-store",
+      "exitCode": 2,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "preflight-unapproved-release",
+      "exitCode": 1,
+      "status": "HOLD"
+    },
+    {
+      "name": "train-dry-run",
+      "exitCode": 0,
+      "status": "DRY_RUN"
+    },
+    {
+      "name": "train-no-key",
+      "exitCode": 2,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "train-contract-floor-refused",
+      "exitCode": 1,
+      "status": "REFUSED"
+    },
+    {
+      "name": "train-unapproved-release-refused",
+      "exitCode": 1,
+      "status": "REFUSED"
+    },
+    {
+      "name": "train-unknown-kind-refused",
+      "exitCode": 1,
+      "status": "REFUSED"
+    },
+    {
+      "name": "train-cuda-without-accelerator-blocked",
+      "exitCode": 2,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "train-execute",
+      "exitCode": 0,
+      "status": "TRAINED"
+    },
+    {
+      "name": "evaluate-contract-thresholds",
+      "exitCode": 1,
+      "status": "HOLD"
+    },
+    {
+      "name": "evaluate-fixture-thresholds",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "evaluate-require-qualified",
+      "exitCode": 1,
+      "status": "HOLD"
+    },
+    {
+      "name": "package-no-key",
+      "exitCode": 2,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "package",
+      "exitCode": 0,
+      "status": "PACKAGED"
+    },
+    {
+      "name": "verify",
+      "exitCode": 0,
+      "status": "VERIFIED"
+    },
+    {
+      "name": "verify-no-key",
+      "exitCode": 2,
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "name": "verify-tampered-scorecard",
+      "exitCode": 1,
+      "status": "INTEGRITY_FAILURE"
+    },
+    {
+      "name": "binding-offline",
+      "exitCode": 0,
+      "status": "BINDING_BUILT"
+    },
+    {
+      "name": "binding-canary-refused",
+      "exitCode": 1,
+      "status": "REFUSED"
+    },
+    {
+      "name": "binding-shadow-without-gates-refused",
+      "exitCode": 1,
+      "status": "REFUSED"
+    },
+    {
+      "name": "shadow-replay-kill-switch-off",
+      "exitCode": 0,
+      "status": "REPLAYED"
+    },
+    {
+      "name": "shadow-replay-on",
+      "exitCode": 0,
+      "status": "REPLAYED"
+    },
+    {
+      "name": "shadow-replay-on-again",
+      "exitCode": 0,
+      "status": "REPLAYED"
+    },
+    {
+      "name": "lineage-check-intact",
+      "exitCode": 0,
+      "status": "LINEAGE_INTACT"
+    },
+    {
+      "name": "lineage-check-deleted-records",
+      "exitCode": 1,
+      "status": "RETRAIN_REQUIRED"
+    },
+    {
+      "name": "train-v2",
+      "exitCode": 0,
+      "status": "TRAINED"
+    },
+    {
+      "name": "evaluate-v2",
+      "exitCode": 0,
+      "status": "PASS"
+    },
+    {
+      "name": "package-v2",
+      "exitCode": 0,
+      "status": "PACKAGED"
+    },
+    {
+      "name": "rollback-plan",
+      "exitCode": 0,
+      "status": "ROLLBACK_PLAN"
+    },
+    {
+      "name": "rollback-plan-stale-skill-graph-refused",
+      "exitCode": 1,
+      "status": "REFUSED"
+    },
+    {
+      "name": "rollback-plan-same-bundle-refused",
+      "exitCode": 1,
+      "status": "REFUSED"
+    }
+  ]
+}

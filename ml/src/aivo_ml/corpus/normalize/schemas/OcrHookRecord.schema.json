@@ -1,0 +1,71 @@
+{
+  "$id": "aivo:normalize:OcrHookRecord:1.2.0",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "additionalProperties": false,
+  "contractVersion": "1.2.0",
+  "description": "AIVO normalized-record schema OcrHookRecord (CC-25), generated from aivo_ml.corpus.normalize.schemas; do not edit by hand.",
+  "properties": {
+    "confidence": {
+      "type": [
+        "number",
+        "null"
+      ]
+    },
+    "detector": {
+      "type": "string"
+    },
+    "detectorVersion": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "disposition": {
+      "enum": [
+        "not_run",
+        "accepted",
+        "review_queue"
+      ],
+      "type": "string"
+    },
+    "page": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "rawObjectKey": {
+      "type": "string"
+    },
+    "rawObjectSha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "type": "string"
+    },
+    "reason": {
+      "type": "string"
+    },
+    "sourceCardId": {
+      "type": "string"
+    },
+    "sourceCardVersion": {
+      "type": "string"
+    },
+    "structurallyImportant": {
+      "type": "boolean"
+    }
+  },
+  "required": [
+    "rawObjectSha256",
+    "rawObjectKey",
+    "sourceCardId",
+    "sourceCardVersion",
+    "page",
+    "detector",
+    "detectorVersion",
+    "confidence",
+    "disposition",
+    "structurallyImportant",
+    "reason"
+  ],
+  "type": "object"
+}

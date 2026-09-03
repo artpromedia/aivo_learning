@@ -1,12 +1,14 @@
 {
-  "$comment": "Replica B — an INDEPENDENT failure domain (own Pod, own identity, own health), never one multi-GPU process simulating HA. TEMPLATE: digests null until an operator pins them; plan REFUSES until then. A different data center from replica A by design.",
+  "$comment": "Replica B — an INDEPENDENT failure domain (own Pod, own identity, own health), never one multi-GPU process simulating HA. TEMPLATE: digests and snapshotObjectKey null until an operator pins them; plan REFUSES until then. A different data center from replica A by design. CC-03: principal aivo-model-inference-ro (read-only); serving receipt key only (secretName AIVO_SERVING_RECEIPT_KEY_V1 under the env var name the runtime reads); no public port.",
   "name": "aivo-ali-inference-b",
   "workload": "inference",
   "cloudType": "SECURE_CLOUD",
   "gpuProfile": "l40s-48gb",
   "gpuCount": 1,
+  "imageRepository": "ghcr.io/artpromedia/aivo-ali-inference",
   "imageDigest": null,
   "modelSnapshotDigest": null,
+  "snapshotObjectKey": null,
   "adapterDigests": [],
   "region": "us",
   "dataCenterIds": ["US-TX-3"],
@@ -17,15 +19,19 @@
   "volumeGb": 200,
   "volumeMountPath": "/models",
   "volumeReadOnly": true,
+  "volumeKind": "network-volume",
+  "interruptible": false,
   "ports": [],
+  "portPolicies": [],
+  "principal": "aivo-model-inference-ro",
   "secretRefs": [
     { "envVar": "AIVO_RUNTIME_PROXY_TOKEN", "secretName": "AIVO_RUNTIME_PROXY_TOKEN" },
-    { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V1", "secretName": "AIVO_TRAINING_RECEIPT_KEY_V1" }
+    { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V1", "secretName": "AIVO_SERVING_RECEIPT_KEY_V1" }
   ],
   "env": {
     "AIVO_REPLICA_NAME": "aivo-ali-inference-b",
     "AIVO_RUNTIME_EGRESS_DISABLED": "1",
     "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0"
   },
-  "idempotencyKey": "aivo-ali-inference-b-v1"
+  "idempotencyKey": "aivo-ali-inference-b-v2"
 }

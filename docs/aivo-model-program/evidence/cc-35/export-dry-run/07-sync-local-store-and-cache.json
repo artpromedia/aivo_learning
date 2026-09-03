@@ -1,0 +1,359 @@
+{
+  "cacheSync": {
+    "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+    "cacheDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/cache/aivo-educore",
+    "finishedAt": "2026-09-02T20:49:00Z",
+    "issues": [
+      "vulnerability-scan:BLOCKED_REAL_ENV"
+    ],
+    "kind": "bundle-cache-sync-receipt/1",
+    "objects": [
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/199a828e771d2808263c097f217d7d0c2feff26ed9185541e44f9632801627c9/attribution/ATTRIBUTION.md",
+        "path": "attribution/ATTRIBUTION.md",
+        "sha256": "199a828e771d2808263c097f217d7d0c2feff26ed9185541e44f9632801627c9"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/b1a46bfc8d2bcdce91e3d409a00f185a0fbe80172a39fbdc5d79411322a1a9d8/attribution/attribution.json",
+        "path": "attribution/attribution.json",
+        "sha256": "b1a46bfc8d2bcdce91e3d409a00f185a0fbe80172a39fbdc5d79411322a1a9d8"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666/model.pt",
+        "path": "model.pt",
+        "sha256": "9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/f2833d0214d32ad5d2637cd1a91a77813f275d74ea52ddab6b49b8ecb9ad56b2/model.safetensors",
+        "path": "model.safetensors",
+        "sha256": "f2833d0214d32ad5d2637cd1a91a77813f275d74ea52ddab6b49b8ecb9ad56b2"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/b120fe31e3365451dbdcca46173c48ed0f5c889896ba2577be998830a9ebb26e/model_config.json",
+        "path": "model_config.json",
+        "sha256": "b120fe31e3365451dbdcca46173c48ed0f5c889896ba2577be998830a9ebb26e"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/4ecb6a144a17e0c4fb12338134742a0311f2bfb706ab3b0b979c16b60aab269e/provenance.json",
+        "path": "provenance.json",
+        "sha256": "4ecb6a144a17e0c4fb12338134742a0311f2bfb706ab3b0b979c16b60aab269e"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/24fbe0e6938420d0747bfce976051b8377757d45ebcedfe4d84a15279b46f39f/receipt.json",
+        "path": "receipt.json",
+        "sha256": "24fbe0e6938420d0747bfce976051b8377757d45ebcedfe4d84a15279b46f39f"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/1b241041ded93e6f3ef3b339a52e56826205fbd70222107d5a38a0414f0a0cd7/runtime_config.json",
+        "path": "runtime_config.json",
+        "sha256": "1b241041ded93e6f3ef3b339a52e56826205fbd70222107d5a38a0414f0a0cd7"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/19035c504d70938c549fe0cd9e89c4a0869cf77c2e8caecd3fdda5be9f63dda2/sbom.json",
+        "path": "sbom.json",
+        "sha256": "19035c504d70938c549fe0cd9e89c4a0869cf77c2e8caecd3fdda5be9f63dda2"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a/scorecard.json",
+        "path": "scorecard.json",
+        "sha256": "77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895/tokenizer.json",
+        "path": "tokenizer.json",
+        "sha256": "2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/57bb0d447a7f2d0786f0df2678e91d62a274056dfad27a4309d2b1264211bdc6/tokenizer.provenance.json",
+        "path": "tokenizer.provenance.json",
+        "sha256": "57bb0d447a7f2d0786f0df2678e91d62a274056dfad27a4309d2b1264211bdc6"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/ec358dccd7bee43ea154fcdb343d45ec315fe5aa0f4d043120d5eeb9157e68e1/versions.json",
+        "path": "versions.json",
+        "sha256": "ec358dccd7bee43ea154fcdb343d45ec315fe5aa0f4d043120d5eeb9157e68e1"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/b6cd668f695d310a490d8a8e3c2f2172148b8c517fc5bcb7e77de2919a685811/vulnerability.json",
+        "path": "vulnerability.json",
+        "sha256": "b6cd668f695d310a490d8a8e3c2f2172148b8c517fc5bcb7e77de2919a685811"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/138a7209f177aefcb60bf6b2f6d85ff0e291000b015f1de2250e4557ec70d418/bundle.json",
+        "path": "bundle.json",
+        "sha256": "138a7209f177aefcb60bf6b2f6d85ff0e291000b015f1de2250e4557ec70d418"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/7b35fdb17ed1e24f72fe9f9ef157b62d9e36fd593569d01e2072712e2c111633/bundle.sig",
+        "path": "bundle.sig",
+        "sha256": "7b35fdb17ed1e24f72fe9f9ef157b62d9e36fd593569d01e2072712e2c111633"
+      }
+    ],
+    "outcome": "blocked_real_env",
+    "postSyncVerification": {
+      "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+      "blocked": [
+        "vulnerability-scan:BLOCKED_REAL_ENV"
+      ],
+      "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+      "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/cache/.aivo-educore.sync-staging",
+      "checks": {
+        "bundle-digest": "PASS",
+        "files": "PASS",
+        "manifest": "PASS",
+        "mutable-refs": "PASS",
+        "provenance": "PASS",
+        "receipt": "PASS",
+        "registrable-stages": "PASS",
+        "revocations": "PASS",
+        "sbom": "PASS",
+        "scorecard": "PASS",
+        "signature": "PASS",
+        "vulnerability": "BLOCKED_REAL_ENV",
+        "weights": "PASS"
+      },
+      "expectedBundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+      "issues": [],
+      "kind": "bundle-verification/1",
+      "modelId": "aivo-educore",
+      "modelVersion": "0.1.0-cpu-real-data",
+      "registrableStages": [
+        "offline"
+      ],
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "startedAt": "2026-09-02T20:48:59Z",
+    "store": "local-dir:aivo-model-inference-ro"
+  },
+  "command": "sync",
+  "locatorFile": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof.locator.json",
+  "operatorCommand": "hold AIVO_TRAINING_RECEIPT_KEY_V<N> on the cache synchronizer host so the bundle signature verifies after sync (and run the vulnerability scan)",
+  "outcome": "blocked_real_env",
+  "upload": {
+    "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof",
+    "finishedAt": "2026-09-02T20:48:59Z",
+    "kind": "bundle-upload-record/1",
+    "locator": {
+      "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+      "kind": "bundle-locator/1",
+      "modelId": "aivo-educore",
+      "modelVersion": "0.1.0-cpu-real-data",
+      "objects": [
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/199a828e771d2808263c097f217d7d0c2feff26ed9185541e44f9632801627c9/attribution/ATTRIBUTION.md",
+          "path": "attribution/ATTRIBUTION.md"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/b1a46bfc8d2bcdce91e3d409a00f185a0fbe80172a39fbdc5d79411322a1a9d8/attribution/attribution.json",
+          "path": "attribution/attribution.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666/model.pt",
+          "path": "model.pt"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/f2833d0214d32ad5d2637cd1a91a77813f275d74ea52ddab6b49b8ecb9ad56b2/model.safetensors",
+          "path": "model.safetensors"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/b120fe31e3365451dbdcca46173c48ed0f5c889896ba2577be998830a9ebb26e/model_config.json",
+          "path": "model_config.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/4ecb6a144a17e0c4fb12338134742a0311f2bfb706ab3b0b979c16b60aab269e/provenance.json",
+          "path": "provenance.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/24fbe0e6938420d0747bfce976051b8377757d45ebcedfe4d84a15279b46f39f/receipt.json",
+          "path": "receipt.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/1b241041ded93e6f3ef3b339a52e56826205fbd70222107d5a38a0414f0a0cd7/runtime_config.json",
+          "path": "runtime_config.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/19035c504d70938c549fe0cd9e89c4a0869cf77c2e8caecd3fdda5be9f63dda2/sbom.json",
+          "path": "sbom.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a/scorecard.json",
+          "path": "scorecard.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895/tokenizer.json",
+          "path": "tokenizer.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/57bb0d447a7f2d0786f0df2678e91d62a274056dfad27a4309d2b1264211bdc6/tokenizer.provenance.json",
+          "path": "tokenizer.provenance.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/ec358dccd7bee43ea154fcdb343d45ec315fe5aa0f4d043120d5eeb9157e68e1/versions.json",
+          "path": "versions.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/b6cd668f695d310a490d8a8e3c2f2172148b8c517fc5bcb7e77de2919a685811/vulnerability.json",
+          "path": "vulnerability.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/138a7209f177aefcb60bf6b2f6d85ff0e291000b015f1de2250e4557ec70d418/bundle.json",
+          "path": "bundle.json"
+        },
+        {
+          "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/7b35fdb17ed1e24f72fe9f9ef157b62d9e36fd593569d01e2072712e2c111633/bundle.sig",
+          "path": "bundle.sig"
+        }
+      ],
+      "storeIdentity": "local-dir:aivo-model-training-rw"
+    },
+    "objects": [
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/199a828e771d2808263c097f217d7d0c2feff26ed9185541e44f9632801627c9/attribution/ATTRIBUTION.md",
+        "outcome": "stored",
+        "path": "attribution/ATTRIBUTION.md",
+        "sha256": "199a828e771d2808263c097f217d7d0c2feff26ed9185541e44f9632801627c9",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/b1a46bfc8d2bcdce91e3d409a00f185a0fbe80172a39fbdc5d79411322a1a9d8/attribution/attribution.json",
+        "outcome": "stored",
+        "path": "attribution/attribution.json",
+        "sha256": "b1a46bfc8d2bcdce91e3d409a00f185a0fbe80172a39fbdc5d79411322a1a9d8",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666/model.pt",
+        "outcome": "stored",
+        "path": "model.pt",
+        "sha256": "9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/f2833d0214d32ad5d2637cd1a91a77813f275d74ea52ddab6b49b8ecb9ad56b2/model.safetensors",
+        "outcome": "stored",
+        "path": "model.safetensors",
+        "sha256": "f2833d0214d32ad5d2637cd1a91a77813f275d74ea52ddab6b49b8ecb9ad56b2",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/b120fe31e3365451dbdcca46173c48ed0f5c889896ba2577be998830a9ebb26e/model_config.json",
+        "outcome": "stored",
+        "path": "model_config.json",
+        "sha256": "b120fe31e3365451dbdcca46173c48ed0f5c889896ba2577be998830a9ebb26e",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/4ecb6a144a17e0c4fb12338134742a0311f2bfb706ab3b0b979c16b60aab269e/provenance.json",
+        "outcome": "stored",
+        "path": "provenance.json",
+        "sha256": "4ecb6a144a17e0c4fb12338134742a0311f2bfb706ab3b0b979c16b60aab269e",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/24fbe0e6938420d0747bfce976051b8377757d45ebcedfe4d84a15279b46f39f/receipt.json",
+        "outcome": "stored",
+        "path": "receipt.json",
+        "sha256": "24fbe0e6938420d0747bfce976051b8377757d45ebcedfe4d84a15279b46f39f",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/1b241041ded93e6f3ef3b339a52e56826205fbd70222107d5a38a0414f0a0cd7/runtime_config.json",
+        "outcome": "stored",
+        "path": "runtime_config.json",
+        "sha256": "1b241041ded93e6f3ef3b339a52e56826205fbd70222107d5a38a0414f0a0cd7",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/19035c504d70938c549fe0cd9e89c4a0869cf77c2e8caecd3fdda5be9f63dda2/sbom.json",
+        "outcome": "stored",
+        "path": "sbom.json",
+        "sha256": "19035c504d70938c549fe0cd9e89c4a0869cf77c2e8caecd3fdda5be9f63dda2",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a/scorecard.json",
+        "outcome": "stored",
+        "path": "scorecard.json",
+        "sha256": "77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895/tokenizer.json",
+        "outcome": "stored",
+        "path": "tokenizer.json",
+        "sha256": "2a0615aa108d36f3953458f3d2974cf64d21413442499c0260f0f0ae78e42895",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/57bb0d447a7f2d0786f0df2678e91d62a274056dfad27a4309d2b1264211bdc6/tokenizer.provenance.json",
+        "outcome": "stored",
+        "path": "tokenizer.provenance.json",
+        "sha256": "57bb0d447a7f2d0786f0df2678e91d62a274056dfad27a4309d2b1264211bdc6",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/ec358dccd7bee43ea154fcdb343d45ec315fe5aa0f4d043120d5eeb9157e68e1/versions.json",
+        "outcome": "stored",
+        "path": "versions.json",
+        "sha256": "ec358dccd7bee43ea154fcdb343d45ec315fe5aa0f4d043120d5eeb9157e68e1",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/b6cd668f695d310a490d8a8e3c2f2172148b8c517fc5bcb7e77de2919a685811/vulnerability.json",
+        "outcome": "stored",
+        "path": "vulnerability.json",
+        "sha256": "b6cd668f695d310a490d8a8e3c2f2172148b8c517fc5bcb7e77de2919a685811",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/138a7209f177aefcb60bf6b2f6d85ff0e291000b015f1de2250e4557ec70d418/bundle.json",
+        "outcome": "stored",
+        "path": "bundle.json",
+        "sha256": "138a7209f177aefcb60bf6b2f6d85ff0e291000b015f1de2250e4557ec70d418",
+        "status": "PASS"
+      },
+      {
+        "key": "export-bundles/aivo-educore/0.1.0-cpu-real-data/7b35fdb17ed1e24f72fe9f9ef157b62d9e36fd593569d01e2072712e2c111633/bundle.sig",
+        "outcome": "stored",
+        "path": "bundle.sig",
+        "sha256": "7b35fdb17ed1e24f72fe9f9ef157b62d9e36fd593569d01e2072712e2c111633",
+        "status": "PASS"
+      }
+    ],
+    "preUploadVerification": {
+      "artifactDigest": "sha256:9bd3b1c7bded0d67f6dae3925a3a9938884f98ab2bfa537fd43dd2293524c666",
+      "blocked": [
+        "vulnerability-scan:BLOCKED_REAL_ENV"
+      ],
+      "bundleDigest": "sha256:7143a735a33182f304fcf0c8d2885ce4cb64ccaf548eee0953ce9ef1df313b72",
+      "bundleDir": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc35/dryrun/proof",
+      "checks": {
+        "bundle-digest": "PASS",
+        "files": "PASS",
+        "manifest": "PASS",
+        "mutable-refs": "PASS",
+        "provenance": "PASS",
+        "receipt": "PASS",
+        "registrable-stages": "PASS",
+        "revocations": "PASS",
+        "sbom": "PASS",
+        "scorecard": "PASS",
+        "signature": "PASS",
+        "vulnerability": "BLOCKED_REAL_ENV",
+        "weights": "PASS"
+      },
+      "expectedBundleDigest": null,
+      "issues": [],
+      "kind": "bundle-verification/1",
+      "modelId": "aivo-educore",
+      "modelVersion": "0.1.0-cpu-real-data",
+      "registrableStages": [
+        "offline"
+      ],
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "startedAt": "2026-09-02T20:48:59Z",
+    "status": "PASS",
+    "store": "local-dir:aivo-model-training-rw"
+  }
+}

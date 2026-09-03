@@ -1,0 +1,70 @@
+{
+  "billOfDataKind": "aivo.bill-of-data/1",
+  "corpusManifestDigest": "sha256:e794a0b684b71b77fb7fe5d57dfbb984bafcd537cc5fcc38555142409ae87204",
+  "datasetManifestDigest": "sha256:d7d7e07b01f7b3bb4e2165c14e6f05e86f26b458f9490fb277742553c200b73f",
+  "datasetReceiptDigest": "sha256:dc26d70cc3e7fe872f35ae0682bef837ac38c6c4cacb52ce115952769ce34ab8",
+  "family": "aivo_educore_sft",
+  "generatedAt": "2026-09-02T04:26:35Z",
+  "manifestKind": "aivo.release.aivo-educore-sft/1",
+  "recordCount": 6,
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0",
+  "reportsDigest": "sha256:19010d8b2033bc6f5c3b65c492014da21b19c34c5cc94854ab61c4290d28e62b",
+  "rightsLedgerDigest": "sha256:72ead09837db3446e000e1d8973fc58c62f172f7dbb686a7283ed96e2cf34d65",
+  "sourceCardLedgerDigest": "sha256:f6aa8c37478c870b14682ac0fc3f1513e6f0ade73ab213643ed65a9465b1ccc4",
+  "sources": [
+    {
+      "approxBytes": 3591,
+      "attributionRequired": true,
+      "classification": "TRAINING_CANDIDATE",
+      "dataOrigin": "real",
+      "deletionRule": "cascade-on-request-within-30-days",
+      "jurisdiction": "US",
+      "licence": "CC-BY-4.0",
+      "licenceRef": null,
+      "permittedPurposes": [
+        "model_training",
+        "evaluation"
+      ],
+      "recordCount": 3,
+      "recordShare": 0.5,
+      "retentionRule": "delete-after-5-years",
+      "revoked": false,
+      "rightsOwner": "Fixture owner fx-rel-oer-lessons-a",
+      "rightsSourceId": "fx.oer.a",
+      "shareAlike": false,
+      "sourceCardDigest": "sha256:3a10176715ae09d96171e696b5f6085b551245225bef649640f07407b951c5c2",
+      "sourceCardId": "fx-rel-oer-lessons-a",
+      "sourceCardVersion": "2026-01",
+      "termsEffectiveFrom": "2026-01-01",
+      "termsEffectiveUntil": null,
+      "title": "Fixture source fx.oer.a"
+    },
+    {
+      "approxBytes": 3537,
+      "attributionRequired": false,
+      "classification": "TRAINING_CANDIDATE",
+      "dataOrigin": "real",
+      "deletionRule": "cascade-on-request-within-30-days",
+      "jurisdiction": "US",
+      "licence": "CC-BY-4.0",
+      "licenceRef": null,
+      "permittedPurposes": [
+        "model_training",
+        "evaluation"
+      ],
+      "recordCount": 3,
+      "recordShare": 0.5,
+      "retentionRule": "delete-after-5-years",
+      "revoked": false,
+      "rightsOwner": "Fixture owner fx-rel-oer-lessons-b",
+      "rightsSourceId": "fx.oer.b",
+      "shareAlike": false,
+      "sourceCardDigest": "sha256:387a807083f3d421da2ea95f3a10d08f789673352209959e295302ff388fb8f1",
+      "sourceCardId": "fx-rel-oer-lessons-b",
+      "sourceCardVersion": "2026-01",
+      "termsEffectiveFrom": "2026-01-01",
+      "termsEffectiveUntil": null,
+      "title": "Fixture source fx.oer.b"
+    }
+  ]
+}

@@ -1,0 +1,89 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-ncert-textbooks-2026-27",
+  "version": "reprint-2026-27",
+  "level": "collection",
+  "title": "NCERT textbooks (ncert.nic.in/textbook.php — Classes 1-12, English/Hindi/Urdu editions, 'Reprint 2026-27' cycle; rationalised 2022-23 editions plus new NCF-SE-2023 textbooks) — governed by the in-book ALL RIGHTS RESERVED notice",
+  "authority": {
+    "name": "National Council of Educational Research and Training (NCERT)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "National Council of Educational Research and Training",
+  "jurisdictionPath": [
+    "IN"
+  ],
+  "language": "en-IN",
+  "additionalLanguages": [
+    "hi-IN",
+    "ur-IN"
+  ],
+  "sourceUrl": "https://ncert.nic.in/textbook.php",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:43:17Z",
+    "httpStatus": 200,
+    "finalUrl": "https://ncert.nic.in/textbook.php",
+    "contentSha256": "895ce006fe49f64927fc4a7f30d1c90088b112e3b30ac9f4dd8d5ff3e2374eec",
+    "contentLength": 560312,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-ncert-textbook",
+      "sha256": "895ce006fe49f64927fc4a7f30d1c90088b112e3b30ac9f4dd8d5ff3e2374eec"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "NCERT textbook in-book notice (Class 10 Mathematics prelims, Reprint 2026-27): '© National Council of Educational Research and Training, 2006, 2022 ... ALL RIGHTS RESERVED — No part of this publication may be reproduced, stored in a retrieval system or tr",
+    "url": "https://ncert.nic.in/textbook/pdf/jemh1ps.pdf",
+    "snapshot": {
+      "sha256": "62867d1b27b42e110948ee1301446a15e89ed386e04bb5b29dc6e301fa679f94",
+      "retrievedAtUtc": "2026-09-01T23:55:21Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-ncert-class10-maths-en-prelims",
+        "sha256": "62867d1b27b42e110948ee1301446a15e89ed386e04bb5b29dc6e301fa679f94"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://ncert.nic.in/robots.txt",
+      "snapshotSha256": "60d82442ee82001c4f5684ccdf9969e1aef99f31e6d48b9e63b2d81bec5f84a4",
+      "note": "robots.txt HTTP 404 — no crawl directives; PDFs served directly from /textbook/pdf/"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Textbooks embed illustrations, photographs and literary excerpts credited to third parties (acknowledgement pages); not enumerated",
+      "status": "unresolved",
+      "scope": "all textbooks"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

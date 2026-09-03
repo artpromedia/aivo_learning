@@ -27,6 +27,7 @@ the promotion gate downstream mean anything.
 NOTHING IN THIS REPOSITORY HAS BEEN TRAINED WITH THIS HARNESS AT SCALE.
 It is exercised on tiny CPU models in tests. See ml/README.md.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -41,6 +42,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
+from aivo_ml.checkpoints import load_payload, save_payload
 from aivo_ml.receipts import TrainingInputs, TrainingReceipt, TrainingRun
 from aivo_ml.training.config import TrainingConfig, learning_rate_at, require_valid
 from aivo_ml.training.model import _torch, build_model
@@ -104,8 +106,9 @@ def distributed_context(info: DistributedInfo) -> Iterator[DistributedInfo]:
     backend = info.backend
     if backend == "gloo" and torch.cuda.is_available():
         backend = "nccl"
-    torch.distributed.init_process_group(backend=backend, rank=info.rank,
-                                         world_size=info.world_size)
+    torch.distributed.init_process_group(
+        backend=backend, rank=info.rank, world_size=info.world_size
+    )
     try:
         if torch.cuda.is_available():
             torch.cuda.set_device(info.local_rank)
@@ -227,9 +230,7 @@ def save_checkpoint(
     no checkpoint: recovery would load truncated weights and report a
     successful resume.
     """
-    torch = _torch()
     target = Path(path)
-    target.parent.mkdir(parents=True, exist_ok=True)
     module: Any = model.module if hasattr(model, "module") else model
     payload = {
         "step": step,
@@ -238,23 +239,28 @@ def save_checkpoint(
         "model": module.state_dict(),
         "optimizer": optimizer.state_dict(),
     }
-    tmp = target.with_suffix(target.suffix + ".tmp")
-    torch.save(payload, tmp)
-    tmp.replace(target)
+    # Shared saver (aivo_ml.checkpoints): atomic write + digest sidecar, so
+    # the hardened loader can verify the bytes before deserializing them.
+    save_payload(target, payload)
     return target
 
 
 def load_checkpoint(
-    path: str | Path, model: Any, optimizer: Any, config: TrainingConfig
+    path: str | Path,
+    model: Any,
+    optimizer: Any,
+    config: TrainingConfig,
+    expected_digest: str | None = None,
 ) -> Checkpoint:
     """Restore weights, optimizer state, step and data position.
 
     Refuses a checkpoint from a different config: resuming step 400 of a
     different architecture or schedule would produce a model whose receipt
-    describes a run that never happened.
+    describes a run that never happened. The bytes are digest-verified and
+    deserialized weights-only by the shared loader (NEW-TORCH-LOAD-PICKLE);
+    ``expected_digest`` (from a manifest/receipt) overrides the sidecar.
     """
-    torch = _torch()
-    payload = torch.load(Path(path), map_location="cpu", weights_only=False)
+    payload = load_payload(Path(path), expected_digest)
     stored = payload.get("configDigest")
     if stored != config.digest():
         raise ValueError(
@@ -339,8 +345,7 @@ def pretrain(
             shard = dataset.shard(dist_info.rank, dist_info.world_size)
             if len(shard) == 0:
                 raise ValueError(
-                    "dataset produced no training sequences — check seq_len "
-                    "against the corpus size"
+                    "dataset produced no training sequences — check seq_len against the corpus size"
                 )
 
             model = build_model(config.model)
@@ -356,8 +361,7 @@ def pretrain(
                 restored = load_checkpoint(resume_from, model, optimizer, config)
                 start_step, data_index = restored.step, restored.data_index
                 logger.info(
-                    json.dumps({"event": "resumed", "step": start_step,
-                                "dataIndex": data_index})
+                    json.dumps({"event": "resumed", "step": start_step, "dataIndex": data_index})
                 )
 
             if dist_info.is_distributed:
@@ -388,23 +392,29 @@ def pretrain(
                     loss.backward()
                     accumulated += float(loss.item())
 
-                torch.nn.utils.clip_grad_norm_(
-                    model.parameters(), config.optimizer.grad_clip
-                )
+                torch.nn.utils.clip_grad_norm_(model.parameters(), config.optimizer.grad_clip)
                 optimizer.step()
                 loss_value = accumulated
                 run.steps_completed = step + 1
                 run.tokens_seen += (
-                    config.batch_size * config.grad_accum_steps
-                    * config.seq_len * dist_info.world_size
+                    config.batch_size
+                    * config.grad_accum_steps
+                    * config.seq_len
+                    * dist_info.world_size
                 )
 
                 if step % config.log_every == 0 or step == config.max_steps - 1:
                     result.loss_history.append((step, loss_value))
                     if dist_info.is_main:
                         logger.info(
-                            json.dumps({"event": "step", "step": step,
-                                        "loss": round(loss_value, 6), "lr": lr})
+                            json.dumps(
+                                {
+                                    "event": "step",
+                                    "step": step,
+                                    "loss": round(loss_value, 6),
+                                    "lr": lr,
+                                }
+                            )
                         )
                 if (
                     dist_info.is_main
@@ -412,8 +422,12 @@ def pretrain(
                     and (step + 1) % config.checkpoint_every == 0
                 ):
                     save_checkpoint(
-                        out_dir / "checkpoint.pt", model, optimizer,
-                        step + 1, data_index, config,
+                        out_dir / "checkpoint.pt",
+                        model,
+                        optimizer,
+                        step + 1,
+                        data_index,
+                        config,
                     )
 
             run.final_loss = loss_value
@@ -422,13 +436,18 @@ def pretrain(
 
             if dist_info.is_main:
                 save_checkpoint(
-                    out_dir / "checkpoint.pt", model, optimizer,
-                    run.steps_completed, data_index, config,
+                    out_dir / "checkpoint.pt",
+                    model,
+                    optimizer,
+                    run.steps_completed,
+                    data_index,
+                    config,
                 )
                 artifact = out_dir / "model.pt"
                 module = model.module if hasattr(model, "module") else model
-                torch.save({"config": config.model.__dict__,
-                            "model": module.state_dict()}, artifact)
+                save_payload(
+                    artifact, {"config": config.model.__dict__, "model": module.state_dict()}
+                )
                 receipt.artifact_digest = artifact_digest(artifact)
                 result.artifact_path = artifact
 
@@ -437,12 +456,14 @@ def pretrain(
             # loop reached its planned step count.
             run.status = "completed"
             logger.info(
-                json.dumps({
-                    "event": "completed",
-                    "steps": run.steps_completed,
-                    "seconds": round(time.monotonic() - started, 3),
-                    "finalLoss": loss_value,
-                })
+                json.dumps(
+                    {
+                        "event": "completed",
+                        "steps": run.steps_completed,
+                        "seconds": round(time.monotonic() - started, 3),
+                        "finalLoss": loss_value,
+                    }
+                )
             )
 
         except KeyboardInterrupt:
@@ -453,8 +474,7 @@ def pretrain(
             run.status = "failed"
             run.failure_reason = f"{type(exc).__name__}: {exc}"
             run.finished_at = _now()
-            logger.exception(json.dumps({"event": "failed",
-                                         "reason": run.failure_reason}))
+            logger.exception(json.dumps({"event": "failed", "reason": run.failure_reason}))
 
     result.steps_completed = run.steps_completed
     return result

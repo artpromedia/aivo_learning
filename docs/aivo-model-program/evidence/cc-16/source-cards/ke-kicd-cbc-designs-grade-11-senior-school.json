@@ -1,0 +1,94 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ke-kicd-cbc-designs-grade-11-senior-school",
+  "version": "designs-2026-09-01",
+  "level": "document",
+  "parentSourceId": "ke-kicd-cbc-curriculum-designs-index",
+  "parentVersion": "designs-2026-09-01",
+  "title": "KICD Senior School Curriculum Designs — Grade 11: same eight pathway groups as Grade 10 — 39 subject designs embedded as Google Drive previews (39 distinct Drive ids)",
+  "authority": {
+    "name": "Kenya Institute of Curriculum Development (KICD) — authority_id ke-kicd",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Kenya Institute of Curriculum Development (KICD)",
+  "jurisdictionPath": [
+    "KE"
+  ],
+  "language": "en-KE",
+  "additionalLanguages": [
+    "sw-KE",
+    "ar",
+    "fr",
+    "de",
+    "zh"
+  ],
+  "sourceUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/",
+  "assetUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-eleven/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:21Z",
+    "httpStatus": 200,
+    "finalUrl": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-eleven/",
+    "contentSha256": "a2891194ac75145dc07c8d88d60fba8fc12a25078ae5b2c5c46a8fedc35e44f3",
+    "contentLength": 68203,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/a2891194ac75145dc07c8d88d60fba8fc12a25078ae5b2c5c46a8fedc35e44f3",
+      "sha256": "a2891194ac75145dc07c8d88d60fba8fc12a25078ae5b2c5c46a8fedc35e44f3"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — footer '© 2026 Kenya Institute of Curriculum Development. All Rights Reserved'; KICD Act No. 4 of 2013; Kenya Copyright Act 2001 protects government works; explicit written grant required",
+    "url": "https://kicd.ac.ke/cbc-materials/curriculum-designs/grade-eleven/",
+    "snapshot": {
+      "sha256": "a2891194ac75145dc07c8d88d60fba8fc12a25078ae5b2c5c46a8fedc35e44f3",
+      "retrievedAtUtc": "2026-09-01T23:09:21Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/a2891194ac75145dc07c8d88d60fba8fc12a25078ae5b2c5c46a8fedc35e44f3",
+        "sha256": "a2891194ac75145dc07c8d88d60fba8fc12a25078ae5b2c5c46a8fedc35e44f3"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://kicd.ac.ke/robots.txt",
+      "snapshotSha256": "78040c57c6fcb0dc941c3f0a33871654a165f29f7ef0051a5b4d114971fd186e",
+      "note": "kicd.ac.ke/robots.txt: 'User-agent: * / Disallow: /wp-admin/ / Allow: /wp-admin/admin-ajax.php'; curriculum-design PDFs are embedded from drive.google.com (Google Drive terms govern any download)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Google Drive-hosted PDFs (drive.google.com/file/d/…/preview) — third-party platform terms govern download",
+      "scope": "all embedded designs",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

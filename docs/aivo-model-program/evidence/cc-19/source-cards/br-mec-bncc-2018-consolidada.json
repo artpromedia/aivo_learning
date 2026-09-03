@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "br-mec-bncc-2018-consolidada",
+  "version": "2018-12-versao-final-homologada-ei-ef-em",
+  "level": "document",
+  "parentSourceId": "br-mec-bncc-portal",
+  "parentVersion": "site-2026-09-01",
+  "title": "Base Nacional Comum Curricular — versão final homologada, Educação Infantil + Ensino Fundamental + Ensino Médio (600 pp., PDF created 2018-12-13; file BNCC_EI_EF_110518_versaofinal_site.pdf on cdn.mec.gov.br)",
+  "authority": {
+    "name": "Ministério da Educação (MEC), Brazil",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Ministério da Educação (MEC) — no licence statement in the document",
+  "jurisdictionPath": [
+    "BR"
+  ],
+  "language": "pt-BR",
+  "sourceUrl": "https://basenacionalcomum.mec.gov.br/",
+  "assetUrl": "https://cdn.mec.gov.br/basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:49Z",
+    "httpStatus": 200,
+    "finalUrl": "https://cdn.mec.gov.br/basenacionalcomum.mec.gov.br/images/BNCC_EI_EF_110518_versaofinal_site.pdf",
+    "contentSha256": "ad623d7b33986a4e87e1441a4e675064cd30db3650b86a75caefa476e802272b",
+    "contentLength": 3058960,
+    "mediaType": "application/pdf",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/ad623d7b33986a4e87e1441a4e675064cd30db3650b86a75caefa476e802272b",
+      "sha256": "ad623d7b33986a4e87e1441a4e675064cd30db3650b86a75caefa476e802272b"
+    },
+    "etag": "\"2ead10-585a7ed034380\"",
+    "lastModified": "Wed, 03 Apr 2019 22:39:26 GMT"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence or reproduction statement found on the retrieved source; only statutory context (Lei 9.610/1998 Art. 8 IV — official acts unprotected — and Art. 41) is on file. Whether the source is an 'ato oficial' is an open legal question.",
+    "url": "https://www2.camara.leg.br/legin/fed/lei/1998/lei-9610-19-fevereiro-1998-365399-publicacaooriginal-1-pl.html",
+    "snapshot": {
+      "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+      "retrievedAtUtc": "2026-09-01T22:29:49Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d",
+        "sha256": "8c2e25e4a3d5abccacc7ce0c35e672cd2ec6e0a40d1c8ea1981f7d8fa6bcf06d"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "Cloudflare-managed content signal on the retrieved robots.txt of this host: 'Content-Signal: search=yes,ai-train=no,use=reference' for User-agent: * — an express reservation against AI training collection ('ai-train: training or fine-tuning AI models'). Reference use is signalled as permitted; training collection is not. Verbatim: # As a condition of accessing this website, you agree to abide by the following content signals: [...] # ai-train: training or fine-tuning AI models. [...] User-agent: * Content-Signal: search=yes,ai-train=no,use=reference Allow: /",
+      "url": "https://cdn.mec.gov.br/robots.txt",
+      "snapshotSha256": "842b34303164ead41bccb7c05d1707422e98d108753b397b6dcc19683eb02101"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Photographs, illustrations and quoted third-party texts inside the 600-page PDF were not audited in this mission; their rights status is unresolved.",
+      "scope": "all non-text assets and quotations",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

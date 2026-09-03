@@ -658,6 +658,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             mode: itemMode,
             learner: {
               id: learner.id,
+              tenantId: learner.tenantId ?? null,
               gradeLevel: bankParams.gradeBand,
               functioningLevel: learner.functioningLevel ?? null,
               communicationMode: learner.communicationMode ?? null,
@@ -1061,6 +1062,7 @@ export async function registerBaselineRunRoutes(app: FastifyInstance) {
             mode: itemMode,
             learner: {
               id: learner.id,
+              tenantId: learner.tenantId ?? null,
               gradeLevel: persisted.bankParams?.gradeBand ?? learner.gradeLevel ?? null,
               functioningLevel: learner.functioningLevel ?? null,
               communicationMode: learner.communicationMode ?? null,

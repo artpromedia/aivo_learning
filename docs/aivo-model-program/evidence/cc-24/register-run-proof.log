@@ -1,0 +1,41 @@
+NOTICE:  database "aivo_cc24_register" does not exist, skipping
+== apply the full drizzle journal, then 0255 when it is not journaled yet
+== 1. synthetic runs + register-run.sql rendered by the CLI
+{
+  "cliExitCodes": {
+    "run-completed": 0,
+    "run-partial": 0,
+    "run-forged": 1
+  },
+  "runs": {
+    "run-completed": {
+      "outcome": "completed",
+      "snapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6"
+    },
+    "run-partial": {
+      "outcome": "partial",
+      "snapshotId": "raw-a4f5314581c2f6461977249a9a9ecf05",
+      "exclusions": [
+        "fetch:http_status"
+      ]
+    }
+  }
+}
+forged receipt (outcome completed over partial rows, re-signed) refused by the CLI: PASS
+== 2. apply both scripts (each is one transaction)
+after first apply: 2 plans, 2 runs, 2 snapshots (1 approved), 3 objects, 2 approvals, 1 exclusions
+rows present in all six tables, completed snapshot approved through the review guard: PASS
+acqrun-69e48e86292aca91 attempt 1 completed fixture_mode=true signed=true
+acqrun-c833e8738503eb3d attempt 1 partial fixture_mode=true signed=true
+raw-224878d67081aed8f9fe03bd3e71f5a6 approved objects=2 bytes=3280
+raw-a4f5314581c2f6461977249a9a9ecf05 awaiting_review objects=1 bytes=1640
+== 3. re-apply both scripts: idempotent
+after re-apply: 2 plans, 2 runs, 2 snapshots (1 approved), 3 objects, 2 approvals, 1 exclusions
+re-apply inserted nothing: PASS
+== 5. a forged SCRIPT (outcome + embedded receipt say completed over partial rows)
+forged script refused by acquisition_run_outcome_honest: PASS
+after the refused script: 2 plans, 2 runs, 2 snapshots (1 approved), 3 objects, 2 approvals, 1 exclusions
+nothing of the refused transaction landed: PASS
+14365b81629101a627a23f2884f1cafddf5948ad6c01a5de4633ed241217f7d1  run-completed/register-run.sql
+16ab72cf1203081fa45341c54d789d0f0b6c2da06a96304753f96e2228bc8828  run-partial/register-run.sql
+RESULT: PASS

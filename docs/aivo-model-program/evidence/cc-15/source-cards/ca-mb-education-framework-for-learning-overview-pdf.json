@@ -1,0 +1,105 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-mb-education-framework-for-learning-overview-pdf",
+  "version": "site-2026-09-01",
+  "level": "document",
+  "parentSourceId": "ca-mb-education-curriculum-en",
+  "parentVersion": "site-2026-09-01",
+  "title": "Manitoba Framework for Learning — Overview (edu.gov.mb.ca/k12/framework/docs/overview.pdf, 1 page, 2,036,379 bytes); no in-document copyright notice found (pypdf text extraction)",
+  "authority": {
+    "name": "Manitoba Education and Early Childhood Learning",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Manitoba (Crown copyright)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-MB"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://www.edu.gov.mb.ca/k12/framework/docs/overview.pdf",
+  "assetUrl": "https://www.edu.gov.mb.ca/k12/framework/docs/overview.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:16:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.edu.gov.mb.ca/k12/framework/docs/overview.pdf",
+    "contentSha256": "b9494bcd5b6e183cb3f56bd5e64e9096995382f5e485d7ddb1eb7b64b5cdd378",
+    "contentLength": 2036379,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/mb-overview-pdf",
+      "sha256": "b9494bcd5b6e183cb3f56bd5e64e9096995382f5e485d7ddb1eb7b64b5cdd378"
+    },
+    "etag": "\"1f129b-61f2d5298d100\"",
+    "lastModified": "Thu, 08 Aug 2024 15:03:00 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "OpenMB Information and Data Use Licence (Manitoba Crown copyright; copyright page linked from the curriculum footer states most publicly available Crown-copyright material is covered; commercial and non-commercial use; identifier NOT in the CC-11 enum)",
+    "url": "https://www.gov.mb.ca/legal/copyright.html",
+    "snapshot": {
+      "sha256": "50ca4d7aa0ff9d2a8eebfe6acd1fb4faaca4c4225c78ff3c0a7dbfcd159f5bae",
+      "retrievedAtUtc": "2026-09-01T23:07:05Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/mb-openmb-pdf",
+        "sha256": "50ca4d7aa0ff9d2a8eebfe6acd1fb4faaca4c4225c78ff3c0a7dbfcd159f5bae"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains information from the Government of Manitoba, licensed under the OpenMB Information and Data Use License (Manitoba.ca/OpenMB)",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.edu.gov.mb.ca/robots.txt",
+      "snapshotSha256": "9cf0189af173efefdfa48e3fdffbc726afa8099ec3a0c87f0f424a04f29fdb51",
+      "note": "edu.gov.mb.ca/robots.txt disallows specific paths (/m12/eval/bulletin, /k12/mychild/promo, /edunew, ...); /k12/cur and /m12/progetu are not disallowed."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Official government symbols (Manitoba logo, visual identities, coat of arms, Manitoba Tartan, Golden Boy)",
+      "status": "excluded",
+      "scope": "logos/symbols"
+    },
+    {
+      "description": "Personal information",
+      "status": "excluded",
+      "scope": "any"
+    },
+    {
+      "description": "'Information that belongs to a third-party is governed by that third-party and can't be licensed by the government' — third-party material inside curriculum documents is not marked per item",
+      "status": "unresolved",
+      "scope": "each document"
+    },
+    {
+      "description": "PDF carries no in-document licence statement; OpenMB coverage is asserted only at site level",
+      "status": "unresolved",
+      "scope": "document"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

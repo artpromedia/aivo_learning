@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "smithsonian-learning-lab",
+  "version": "page-attempt-2026-09-01",
+  "level": "collection",
+  "title": "Smithsonian Institution (termsofuse, openaccess) — HTTP 403 on every attempt; NOTE: the Smithsonian is a trust instrumentality, its works are NOT automatically 17 U.S.C. §105 public domain; Open Access (CC0) applies only to designated items",
+  "authority": {
+    "name": "Smithsonian Institution",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Smithsonian Institution (copyright retained except CC0 Open Access items)",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.si.edu/termsofuse",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:09Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.si.edu/termsofuse",
+    "contentSha256": "6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9",
+    "contentLength": 46477,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9",
+      "sha256": "6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Terms of Use UNRETRIEVED (HTTP 403); not a §105 government work",
+    "url": "https://www.si.edu/termsofuse",
+    "snapshot": {
+      "sha256": "6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9",
+      "retrievedAtUtc": "2026-09-01T22:27:09Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9",
+        "sha256": "6d3bd67988266475c31e319dbb58f5ad7ba4186d908ec1a285e93501d2d8b6d9"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "robots.txt carries an explicit machine-readable content signal 'search=yes,ai-train=no,use=reference' (Cloudflare Content Signals; ai-train=no) plus per-agent Disallow: / rules for AI crawlers",
+      "url": "https://www.si.edu/robots.txt",
+      "snapshotSha256": "5b0838a681529c175af82922e0733edc3f369c61bdbf83536981d2560f5fab87"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Learning Lab collections — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.disallows",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

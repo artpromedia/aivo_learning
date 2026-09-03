@@ -1,0 +1,12 @@
+{
+  "contentLength": 3643,
+  "contentSha256": "929249a72b2d0b6d3b144acd21886f7e728faa945b10f04b7ba2995138845783",
+  "etag": "\"0003220e6a01b24e301e1678caf4f777788437e94e9c9364856fc2a6dffb288b\"",
+  "finalUrl": "https://raw.githubusercontent.com/chaochun/nlu-asdiv-dataset/master/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:37Z",
+  "url": "https://raw.githubusercontent.com/chaochun/nlu-asdiv-dataset/master/README.md"
+}

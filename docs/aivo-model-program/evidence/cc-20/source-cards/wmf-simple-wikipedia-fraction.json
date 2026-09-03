@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wmf-simple-wikipedia-fraction",
+  "version": "revision-10878818",
+  "level": "page_or_item",
+  "title": "Simple English Wikipedia article 'Fraction (mathematics)' — pinned revision 10878818 (wgCurRevisionId in the retrieved page); validation-sample member of the licensed-corpus register stratum 'math' (parent card); CC BY-SA 4.0 text; media excluded",
+  "authority": {
+    "name": "Wikimedia Foundation projects (community-authored)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Individual Wikimedia contributors (text dual-licensed CC BY-SA 4.0 / GFDL per Terms of Use §7); media rights holders vary",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://simple.wikipedia.org/wiki/Main_Page",
+  "assetUrl": "https://simple.wikipedia.org/wiki/Fraction_(mathematics)",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:02Z",
+    "httpStatus": 200,
+    "finalUrl": "https://simple.wikipedia.org/wiki/Fraction_(mathematics)",
+    "contentSha256": "f6e50188e082a9324386b422752ac857d88f7f690a203265b644cc496c019255",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/f6e50188e082a9324386b422752ac857d88f7f690a203265b644cc496c019255",
+      "sha256": "f6e50188e082a9324386b422752ac857d88f7f690a203265b644cc496c019255"
+    },
+    "contentLength": 154093,
+    "mediaType": "text/html; charset=UTF-8",
+    "lastModified": "Fri, 21 Aug 2026 01:31:18 GMT"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAtUtc": "2026-09-01T23:09:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://simple.wikipedia.org/robots.txt",
+      "snapshotSha256": "614c0e7289058977a5437adea70e9d3940caca0193f140f1d1da5204072e432a",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; page fetched via the allowed /wiki/ path; bulk acquisition must still use the dump"
+    },
+    "name": "CC BY-SA 4.0 (Wikimedia Terms of Use §7; dual GFDL)",
+    "termsEffectiveFrom": "2023-06-07",
+    "attributionText": "Text from Simple English Wikipedia contributors, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); contributor history at the page URL; share-alike applies to adaptations."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Embedded media (File: namespace, images, audio) carry their own licences — dumps.wikimedia.org/legal.html: 'many images are NOT released under this license'; text-only slices exclude every media file by id (only caption text remains)",
+      "status": "excluded",
+      "scope": "all embedded media / File: namespace"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "wmf-simple-wikipedia-stratum-math",
+  "parentVersion": "simplewiki-dump-20260901"
+}

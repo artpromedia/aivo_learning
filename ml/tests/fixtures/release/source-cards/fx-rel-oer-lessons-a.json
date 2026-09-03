@@ -1,0 +1,73 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "fx-rel-oer-lessons-a",
+  "version": "2026-01",
+  "level": "collection",
+  "title": "Fixture OER lesson texts A",
+  "authority": {
+    "name": "Fixture authority fx-rel-oer-lessons-a",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Fixture owner fx-rel-oer-lessons-a",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://fixture.example.invalid/fx-rel-oer-lessons-a",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/fx-rel-oer-lessons-a",
+    "etag": "\"fx-rel-oer-lessons-a\"",
+    "contentSha256": "6696787b2f9908783cf6c7f03e205f36b5f0bf09c71621912ec8310afdb5a1ed",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/fx-rel-oer-lessons-a",
+      "sha256": "390ae40d9145b6becb300d48da29b4c06489f7c15e33111c70738cf7bdb20ac4"
+    }
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "CC-BY-4.0",
+    "url": "https://creativecommons.org/licenses/by/4.0/",
+    "snapshot": {
+      "sha256": "7361b8c676461b1e1c79e61d36dfc31e18f9b3de449d396815dcf07c15e184eb",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/fx-rel-oer-lessons-a",
+        "sha256": "2e51dc05fca8f1087dc5ae4afe0cd018e17327c0f4fda7aca192159f587d2e04"
+      }
+    },
+    "termsEffectiveFrom": "2026-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Fixture OER A, CC BY 4.0",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-28",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,40 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "asdiv",
+  "displayName": "ASDiv",
+  "exactVersion": "chaochun/nlu-asdiv-dataset@master (2,305 problems)",
+  "publisher": "Academia Sinica IIS NLU lab",
+  "sourceCardId": "bench-asdiv",
+  "sourceCardVersion": "chaochun/nlu-asdiv-dataset@master (2,305 problems)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/asdiv.json",
+  "licenceIdentifier": "CC-BY-NC-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "unclear",
+    "redistribution": "permitted",
+    "commercialUse": "prohibited",
+    "privacy": "none",
+    "citation": "required"
+  },
+  "citation": "Miao et al. 2020, A Diverse Corpus for Evaluating and Developing English Math Word Problem Solvers (ACL 2020)",
+  "categories": [
+    "math_reasoning"
+  ],
+  "gradeBands": [
+    "K-2",
+    "3-5",
+    "6-8"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/asdiv/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "HOLD_RIGHTS_UNCLEAR",
+  "automationSuggestion": "REJECTED",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "NonCommercial licence."
+}

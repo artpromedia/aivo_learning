@@ -1,0 +1,9 @@
+{
+  "approvals": [],
+  "issues": [
+    "approval-missing:educational_data",
+    "approval-missing:legal_rights"
+  ],
+  "outcome": "pending",
+  "releaseId": "aivo_educore_sft/fx-aivo-educore-sft/1.0.0"
+}

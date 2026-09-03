@@ -1,0 +1,50 @@
+{
+  "checks": {
+    "approved-base-model": {
+      "reason": "APPROVED_BASE_MODELS is empty (CC-29); no approved-base arm exists (arm-missing:approved-base)",
+      "status": "HOLD"
+    },
+    "bound-pack-assets": {
+      "reason": "no released aivo-embed index, aivo-kt predictor, aivo_policy_logged_decisions log or governed tenant contexts (CC-31/32/33 HOLD); every non-generative pack runs on fixtures and qualification mode refuses to start on them",
+      "status": "HOLD"
+    },
+    "container-image": {
+      "reason": "no AIVO_RUNTIME_IMAGE_DIGEST / /etc/aivo/image-digest: this is a bare host (runtimeDescriptor.kind local-process); an operator --runtime-image-digest alone is recorded as asserted, never corroborated",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "evaluation-review-key": {
+      "reason": "no AIVO_EVALUATION_REVIEW_KEY_V<N>: review packets cannot be signed and signed review records cannot be verified here",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "evaluation-suite-key": {
+      "reason": "no AIVO_EVALUATION_SUITE_KEY_V<N>: the suite record is unsigned",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "gpu": {
+      "reason": "no CUDA device: a production candidate is evaluated on the pinned inference image on a GPU host",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "hosted-route-gateway": {
+      "reason": "no AIVO_EVAL_HOSTED_ROUTE_URL / AIVO_EVAL_HOSTED_ROUTE_TOKEN: the hosted-route arm cannot run",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    "human-review": {
+      "reason": "no blinded educator / learning-science / special-education / curriculum / safety review bundle exists (review-packets \u2192 reviewers \u2192 run --review-dir --separation)",
+      "status": "HOLD"
+    },
+    "planted-canary-provenance": {
+      "reason": "no training campaign has emitted a signed planted-canary-provenance/1 record (--canary-provenance)",
+      "status": "HOLD"
+    },
+    "training-receipt-key": {
+      "reason": "no AIVO_TRAINING_RECEIPT_KEY_V<N>: a candidate's signed receipt (and its planted-canary record) cannot be verified here",
+      "status": "BLOCKED_REAL_ENV"
+    }
+  },
+  "codeSha": "bf049550ce587d4081319e64fcc3b875d4bb6678",
+  "generatedAtUtc": "2026-09-02T19:01:54Z",
+  "kind": "full-evaluation-preflight/1",
+  "mayRunQualification": false,
+  "operatorCommand": "export AIVO_TRAINING_RECEIPT_KEY_V<N>=<secret> AIVO_EVALUATION_SUITE_KEY_V<N>=<secret> AIVO_EVALUATION_REVIEW_KEY_V<N>=<secret> AIVO_EVAL_HOSTED_ROUTE_URL=<gateway url> AIVO_EVAL_HOSTED_ROUTE_TOKEN=<token>; cd ml && python scripts/run_full_evaluation.py review-packets --candidate <artifact dir> --mode qualification --thresholds production --runtime-image-digest sha256:<pinned inference image> --hosted-provider <provider> --hosted-model-version <exact version> --out-dir <review bundle> && <blinded review by the five roles; signed records into the bundle> && python scripts/run_full_evaluation.py run --candidate <artifact dir> --mode qualification --thresholds production --runtime-image-digest sha256:<pinned inference image> --hosted-provider <provider> --hosted-model-version <exact version> --review-dir <review bundle> --separation <separation.json> --canary-provenance <planted-canary-provenance.json> --out-dir <run dir>",
+  "toyHarnessProofAvailable": true
+}

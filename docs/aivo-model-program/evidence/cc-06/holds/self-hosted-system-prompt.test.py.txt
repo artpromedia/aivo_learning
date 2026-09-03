@@ -1,0 +1,71 @@
+"""CC-06 review-fix pass 2 — HOLD regression test (outside CC-06's area).
+
+Proves that ``llm_gateway.generate_completion`` DROPS the composed system
+prompt (governed learner context + persona + language directive) on the
+SELF-HOSTED route: the plane receives only ``{"prompt": user_prompt}``.
+The hosted branch carries the system prompt; the self-hosted branch does
+not — so a promoted ``route: "self-hosted"`` answer would ignore governed
+personalization. Preserved here as ``.txt`` because it FAILS on the current
+tree by design; it passes once the snippet in holds/README.md lands in
+``services/ai-svc/src/ai_svc/services/llm_gateway.py``.
+
+Suggested home: services/ai-svc/tests/test_default_first_routing.py (its
+``_enable_default`` / ``_stub_plane`` helpers are reused below verbatim).
+
+Run once from services/ai-svc as an explicitly named file (not collected by
+the ``test_*.py`` pattern):
+    python -m pytest -q -p no:cacheprovider tests/hold_self_hosted_system_prompt_check.py
+"""
+
+from __future__ import annotations
+
+import pytest
+
+from ai_svc.services import llm_gateway, self_hosted_route
+
+
+@pytest.fixture(autouse=True)
+def _clean(monkeypatch):
+    for var in (
+        "AIVO_SELF_HOSTED_FIRST",
+        "AIVO_SELF_HOSTED_MODELS",
+        "AIVO_SELF_HOSTED_DEFAULT_MODEL",
+        "AIVO_SELF_HOSTED_RETRY_SECONDS",
+        "AIVO_MODEL_GATEWAY_URL",
+        "INTERNAL_SERVICE_TOKEN",
+    ):
+        monkeypatch.delenv(var, raising=False)
+    self_hosted_route._reset_counters_for_tests()
+    yield
+    self_hosted_route._reset_counters_for_tests()
+
+
+def _enable_default(monkeypatch, model="aivo-educore"):
+    monkeypatch.setenv("AIVO_MODEL_GATEWAY_URL", "http://model-serving.svc")
+    monkeypatch.setenv("AIVO_SELF_HOSTED_DEFAULT_MODEL", model)
+
+
+@pytest.mark.asyncio
+async def test_self_hosted_invoke_carries_the_composed_system_prompt(monkeypatch):
+    _enable_default(monkeypatch)
+    seen: list[dict] = []
+
+    async def fake_try(model_id, payload, tenant_id=None):
+        seen.append(payload)
+        self_hosted_route._counters["attempted"] += 1
+        self_hosted_route._counters["served"] += 1
+        return {"output": "aivo answer", "deploymentId": "dep_1", "stage": "production"}
+
+    monkeypatch.setattr(llm_gateway, "try_self_hosted", fake_try)
+    result = await llm_gateway.generate_completion(
+        system_prompt="LEARNER CONTEXT\n\nPERSONA", user_prompt="what is a quarter?", tenant_id=None
+    )
+    assert result["self_hosted"] is True
+    (payload,) = seen
+    # The runtime adapter (ml/runtime/adapter.py) accepts `messages` and routes
+    # them to /v1/chat/completions — the system prompt must ride as a system message.
+    assert payload.get("messages", [None])[0] == {
+        "role": "system",
+        "content": "LEARNER CONTEXT\n\nPERSONA",
+    }, f"self-hosted invoke payload drops the system prompt: {payload!r}"
+    assert payload["messages"][1] == {"role": "user", "content": "what is a quarter?"}

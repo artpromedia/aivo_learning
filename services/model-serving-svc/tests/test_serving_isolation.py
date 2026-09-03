@@ -1,5 +1,6 @@
 """Tenant-isolation, request-control, media, rollout and observability
 tests (Prompt 03, WS3/WS5/WS6). Includes the charter's adversarial cases."""
+
 from __future__ import annotations
 
 import time
@@ -128,7 +129,9 @@ def test_shape_ceilings_shed_before_any_gpu_work():
 
 
 def test_rate_limit_and_quota_and_budget_shed():
-    controller = AdmissionController(TenantLimits(requests_per_minute=2, monthly_gpu_budget_usd=0.01))
+    controller = AdmissionController(
+        TenantLimits(requests_per_minute=2, monthly_gpu_budget_usd=0.01)
+    )
     assert controller.admit("t", "m", RequestShape(), now=1.0).admitted
     assert controller.admit("t", "m", RequestShape(), now=1.1).admitted
     assert controller.admit("t", "m", RequestShape(), now=1.2).reason == "rate-limit-exceeded"
@@ -149,14 +152,20 @@ def test_non_idempotent_retry_is_not_blindly_allowed():
 def test_duplicate_request_detection():
     controller = AdmissionController()
     assert controller.admit("t", "m", RequestShape(idempotency_key="k1"), now=1.0).admitted
-    assert controller.admit("t", "m", RequestShape(idempotency_key="k1"), now=1.1).reason == "duplicate-request"
+    assert (
+        controller.admit("t", "m", RequestShape(idempotency_key="k1"), now=1.1).reason
+        == "duplicate-request"
+    )
 
 
 def test_runaway_agent_loop_protection():
     controller = AdmissionController(TenantLimits(runaway_repeat_threshold=3))
     for i in range(3):
         assert controller.admit("t", "m", RequestShape(prompt_digest="d"), now=1.0 + i).admitted
-    assert controller.admit("t", "m", RequestShape(prompt_digest="d"), now=4.0).reason == "runaway-loop-detected"
+    assert (
+        controller.admit("t", "m", RequestShape(prompt_digest="d"), now=4.0).reason
+        == "runaway-loop-detected"
+    )
 
 
 def test_bounded_queue_sheds_rather_than_growing():
@@ -179,7 +188,7 @@ def test_snapshot_carries_no_identifiers():
     controller.start("tenant-acme")
     snapshot = controller.snapshot()
     assert "tenant-acme" not in str(snapshot)
-    assert snapshot["trackedTenants"] == 1
+    assert snapshot["trackedBoundaries"] == 1
 
 
 # ── Shadow + canary ───────────────────────────────────────────────────
@@ -204,7 +213,13 @@ def test_shadow_record_stores_no_raw_content_and_writes_no_learner_state():
 
 def test_shadow_failure_is_recorded_without_affecting_the_learner():
     record = shadow_comparison_record(
-        "req-2", "production answer", None, "runtime-timeout", {}, {"production": 90}, {"production": 0.001}
+        "req-2",
+        "production answer",
+        None,
+        "runtime-timeout",
+        {},
+        {"production": 90},
+        {"production": 0.001},
     )
     assert record["shadowAvailable"] is False
     assert record["agrees"] is None
@@ -241,7 +256,11 @@ def test_canary_never_advances_on_a_timer_alone():
 
 def test_canary_advances_only_with_every_gate_and_human_approval():
     state = CanaryState("dep-new", "dep-prev")
-    approval = {"approver": "release.authority", "decidedAt": "2026-08-28T12:00:00Z", "rationale": "gates green"}
+    approval = {
+        "approver": "release.authority",
+        "decidedAt": "2026-08-28T12:00:00Z",
+        "rationale": "gates green",
+    }
     record = state.advance(_all_gates_pass(), approval)
     assert record["approved"] and state.stage_percent == CANARY_STAGES[0]
 
@@ -254,8 +273,15 @@ def test_canary_advances_only_with_every_gate_and_human_approval():
 
 @pytest.mark.parametrize(
     "trigger",
-    ["cross_tenant_violation", "pii_leakage", "safety_regression", "schema_regression",
-     "latency_slo_breach", "cost_budget_breach", "error_rate_breach"],
+    [
+        "cross_tenant_violation",
+        "pii_leakage",
+        "safety_regression",
+        "schema_regression",
+        "latency_slo_breach",
+        "cost_budget_breach",
+        "error_rate_breach",
+    ],
 )
 def test_automatic_rollback_needs_no_human(trigger):
     state = CanaryState("dep-new", "dep-prev", stage_percent=25)

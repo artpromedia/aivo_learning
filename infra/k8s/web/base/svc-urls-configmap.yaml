@@ -39,6 +39,12 @@ data:
   LEARNING_SVC_URL: "http://learning-svc:3000"
   MASTERY_SVC_URL: "http://mastery-svc:3000"
   MATH_RECOGNIZER_SVC_URL: "http://math-recognizer-svc:3000"
+  # CC-09: the governed self-hosted inference gateway (model-serving-svc Helm
+  # release, values-<env>-model-serving-svc.yaml). Read by web-platform-admin
+  # (model-readiness / intel consoles) and by ai-svc; the gateway NetworkPolicy
+  # admits exactly those callers. Not yet a ci/components.json component (HOLD
+  # in docs/aivo-model-program/evidence/cc-09) — same :3000 convention.
+  MODEL_SERVING_SVC_URL: "http://model-serving-svc:3000"
   PROBLEM_SESSION_SVC_URL: "http://problem-session-svc:3000"
   RECOMMENDATION_SVC_URL: "http://recommendation-svc:3000"
   REPORTS_SVC_URL: "http://reports-svc:3000"

@@ -1,0 +1,9 @@
+You are about to SIGN an acquisition-plan approval in your name:
+
+  plan id    : acq-plan-first-wave-2026-09-02
+  entries    : 37
+  approver   : CC-13
+  role       : legal-compliance
+  rationale  : I discovered it
+
+REFUSED: approver:discovery-identity-cannot-approve:CC-13; approver:issuer-or-tool-cannot-approve:CC-13

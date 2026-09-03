@@ -18,9 +18,12 @@ impossible:
     are in-cluster) but the denylist still wins.
 
 This is the code half of the no-egress enforcement; the NetworkPolicy
-manifest (infra/k8s/base/model-serving-networkpolicy.yaml) is the network
+manifests (infra/k8s/model-serving/networkpolicy.yaml applied via
+infra/k8s/overlays/model-serving/<env>, and the Helm-rendered policy from
+infra/helm/aivo-service/values-<env>-model-serving-svc.yaml) are the network
 half. Both fail closed.
 """
+
 from __future__ import annotations
 
 import os
@@ -77,8 +80,7 @@ def _is_default_allowed(host: str) -> bool:
     if host in _DEFAULT_ALLOWED_EXACT:
         return True
     return any(
-        host == suffix.lstrip(".") or host.endswith(suffix)
-        for suffix in _DEFAULT_ALLOWED_SUFFIXES
+        host == suffix.lstrip(".") or host.endswith(suffix) for suffix in _DEFAULT_ALLOWED_SUFFIXES
     )
 
 
@@ -102,9 +104,7 @@ def check_egress(url: str) -> None:
     if allowlist:
         # Allowlist entries are host or host:port; compare on host.
         allowed_hosts = {entry.split(":", 1)[0] for entry in allowlist}
-        if host in allowed_hosts or any(
-            host.endswith("." + h) for h in allowed_hosts
-        ):
+        if host in allowed_hosts or any(host.endswith("." + h) for h in allowed_hosts):
             return
         raise EgressDenied(host, "host not in AIVO_MODEL_EGRESS_ALLOWLIST")
 

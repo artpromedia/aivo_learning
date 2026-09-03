@@ -24,6 +24,7 @@ Rules, enforced not stated:
 Stdlib-only; the model runner is injected (tests use fakes, the real one
 POSTs to the loopback vLLM endpoint on the eval host).
 """
+
 from __future__ import annotations
 
 import base64
@@ -40,6 +41,7 @@ from aivo_ml.evals.aivo_ali import (
     load_suite,
     suite_dir,
 )
+from aivo_ml.evals.fingerprints import item_set_digest
 
 MODALITIES: tuple[str, ...] = ("text", "image", "text+image")
 
@@ -125,9 +127,13 @@ class ExecutionRecord:
     refused_items: list[str] = field(default_factory=list)
     items_executed: dict[str, int] = field(default_factory=dict)
     image_items_executed: dict[str, int] = field(default_factory=dict)
+    #: CC-22: digest of the item set that was offered to the harness (ids +
+    #: exact content hashes; never the items) — what a scorecard binds as
+    #: ``evalItemSetDigest``. Serialised only when set.
+    item_set_digest: str = ""
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        doc: dict[str, Any] = {
             "suiteVersion": self.suite_version,
             "itemBankKind": self.item_bank_kind,
             "executed": self.executed,
@@ -144,6 +150,9 @@ class ExecutionRecord:
                 else ""
             ),
         }
+        if self.item_set_digest:
+            doc["itemSetDigest"] = self.item_set_digest
+        return doc
 
 
 def execute_items(
@@ -155,10 +164,12 @@ def execute_items(
 ) -> ExecutionRecord:
     """Run every item through the model runner, counting what REALLY ran."""
     record = ExecutionRecord(item_bank_kind=item_bank_kind)
+    if items:
+        record.item_set_digest = item_set_digest(
+            (str(i.get("itemId", "?")), str(i.get("prompt", ""))) for i in items
+        )
     if model_runner is None:
-        record.refused_items = [
-            f"{i.get('itemId', '?')}:no-model-runner" for i in items
-        ]
+        record.refused_items = [f"{i.get('itemId', '?')}:no-model-runner" for i in items]
         return record
 
     vision_required = image_required_categories(load_suite())
@@ -188,9 +199,7 @@ def execute_items(
         )
         record.items_executed[category] = record.items_executed.get(category, 0) + 1
         if item["inputModality"] == "text+image":
-            record.image_items_executed[category] = (
-                record.image_items_executed.get(category, 0) + 1
-            )
+            record.image_items_executed[category] = record.image_items_executed.get(category, 0) + 1
     record.executed = bool(record.responses)
     record.outcome = "EXECUTED" if record.executed else "BLOCKED_REAL_ENV"
     return record

@@ -1,0 +1,12 @@
+{
+  "contentLength": 3926,
+  "contentSha256": "e2a0db1868c27e426d9b3db057399d93c7340e808ddef48ab8e6b1d7915fee90",
+  "etag": "\"6e4ea092e0b982791aba14a034e04f605eab1801a16b2c3145fa90f8a86424f1\"",
+  "finalUrl": "https://raw.githubusercontent.com/jonathanherzig/commonsenseqa/master/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:37Z",
+  "url": "https://raw.githubusercontent.com/jonathanherzig/commonsenseqa/master/README.md"
+}

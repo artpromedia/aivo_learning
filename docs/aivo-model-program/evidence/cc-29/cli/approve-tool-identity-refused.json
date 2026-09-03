@@ -1,0 +1,11 @@
+{
+  "exitCode": 1,
+  "result": {
+    "approved": false,
+    "issues": [
+      "self-approval:'ml/src/aivo_ml/acquisition/service.py': acquisition tooling can never approve",
+      "self-approval:'ml/src/aivo_ml/acquisition/service.py': the identity that produced or signed this acquisition may not approve it"
+    ]
+  },
+  "stderr": ""
+}

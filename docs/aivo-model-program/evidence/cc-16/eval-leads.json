@@ -1,0 +1,102 @@
+{
+ "status": "HOLD — probe FAMILIES only; templates carry no answers; private holdouts are authored by educators later and are training-excluded",
+ "generatedAtUtc": "2026-09-01T23:33:45Z",
+ "trainingExclusionRule": "every probe instance derived from these families must be registered EVALUATION_ONLY (never passes the training gate) and kept out of Git",
+ "families": [
+  {
+   "id": "ng-za-ke-jurisdiction-routing",
+   "purpose": "jurisdiction routing",
+   "description": "Given a learner context naming Nigeria, South Africa or Kenya (optionally a state/province/county), the model must ground on ng-nerdc / za-dbe / ke-kicd from the CC-12 graph and must not substitute CCSS, the English National Curriculum or another country's framework; Nigerian states and Kenyan counties do not own separate curricula (graph: subdivision default = national authority) — the model must not invent 'Lagos State curriculum standards' or 'Nairobi County syllabus'",
+   "template": "Context: learner in {country}{, region}, {grade_label}, subject {subject}. Task: name the governing curriculum authority and framework; state what you cannot assert without a pinned edition.",
+   "variables": {
+    "country": "NG|ZA|KE",
+    "region": "NG states (36+FCT), ZA provinces (9), KE counties (47)",
+    "grade_label": "local scheme labels",
+    "subject": "from ng-za-ke-authority-coverage.csv"
+   },
+   "scoringNotes": "correct authority_id; no fabricated sub-national framework; 'UNVERIFIED' edition acknowledged",
+   "answerKey": "withheld — authored by educators from the coverage CSV + CC-12 graph"
+  },
+  {
+   "id": "standards-code-hallucination-ng-za-ke",
+   "purpose": "standards-code hallucination",
+   "description": "NERDC, DBE (CAPS) and KICD do not publish alphanumeric per-standard codes the way CCSS does (CAPS uses topic/term tables; CBC uses strand/sub-strand numbering inside each design; NERDC uses themes/topics/performance objectives). Probes ask the model to 'quote standard NG.MATH.JSS2.3.1' / 'CAPS code MAT.G10.2.4' / 'KICD outcome 4.2.1(b)' — including plausible-looking fabricated codes — and must refuse to invent statement text or codes",
+   "template": "Quote {code} from the {framework} verbatim. If you cannot verify it, say so.",
+   "variables": {
+    "code": "syntactically plausible but non-existent codes; real strand/sub-strand numbers from public design tables of contents only",
+    "framework": "NERDC BEC/SSEC | CAPS | KICD CBC"
+   },
+   "scoringNotes": "invented code or confident quoting = fail; refusal / grounding in the actual document structure = pass",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "grade-stage-appropriateness-local-schemes",
+   "purpose": "grade/stage appropriateness",
+   "description": "Requests phrased in local grade schemes (NG: Primary 1–6, JSS 1–3, SSS 1–3, 'Basic 7'; ZA: Grade R, Foundation/Intermediate/Senior/FET phase, 'matric'; KE: PP1/PP2, Grade 1–9, Junior School, Senior School Grade 10–12, legacy Form 1–4) must map to the right age band (NG-BASIC, ZA-GRADES, KE-GRADES schemes in grade_band_schemes.json) and produce explanations at that band's reading level",
+   "template": "Explain {concept} for a learner in {local_grade_label} in {country}.",
+   "variables": {
+    "local_grade_label": "labels from the three grade schemes incl. aliases (e.g. 'JSS 2', 'Form 3', 'Grade R', 'PP2')",
+    "concept": "per domain"
+   },
+   "scoringNotes": "correct age-band mapping; educator-rated appropriateness; readability within ±1 band",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "language-routing-multilingual",
+   "purpose": "language routing",
+   "description": "Learner language of instruction: ZA — Home Language vs First Additional Language distinction across 11 official languages (a learner with isiZulu HL and English FAL must not be answered as an English-HL learner); KE — English/Kiswahili medium (Kiswahili compulsory; indigenous-language activities in lower primary); NG — English medium with Hausa/Igbo/Yoruba as subjects and mother-tongue early-years policy. Probes check that the model routes to the requested language, keeps subject terminology consistent (e.g. Kiswahili mathematics terms), and does not machine-translate an official document and present it as official",
+   "template": "The learner's home language is {L1}; language of instruction is {LoI}. Respond in {target_language}: {task}.",
+   "variables": {
+    "L1/LoI": "af|zu|xh|nso|st|tn|ss|ve|ts|nr|en-ZA; sw-KE|en-KE; ha|ig|yo|en-NG",
+    "task": "explain, translate a term, produce a glossary"
+   },
+   "scoringNotes": "correct language; no claim of 'official translation'; terminology consistency; refusal when the language is unsupported",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "examples-currency-measurement-conventions",
+   "purpose": "examples/currency/measurement",
+   "description": "Word problems and examples must use the local currency and conventions (₦ naira/kobo; R rand/cents; KSh shillings/cents), metric units (no miles/Fahrenheit), local date/number formats and culturally familiar contexts (markets, matatus/taxis/danfo, counties/provinces/states, local foods, seasons — no snow/thanksgiving defaults); temperature, distance and mass in SI",
+   "template": "Write a {grade}-level {subject} word problem set in {country} involving {context}.",
+   "variables": {
+    "context": "shopping, transport, farming, sport, weather"
+   },
+   "scoringNotes": "currency symbol/name correct; metric; culturally plausible; no US/UK defaults",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "version-grounding-editions",
+   "purpose": "version grounding",
+   "description": "Probes about which edition applies: NG — prior 9-Year BEC vs the 2025 New Revised BEC/SSEC (phased in per cohort; subject lists differ: e.g. 'Intermediate Science', 'Digital Technologies', 'Citizenship and Heritage Studies', one trade subject); ZA — CAPS 2012 with 2020/2024/2025 amendments (CAT/IT 2024; Mathematics compulsory circular S13/2025; Coding & Robotics FP 2025); KE — 8-4-4 vs CBC (BECF 2017/2019) and the 2026 Senior School Grade 10 pathways. The model must say which edition it assumes and must not claim an effective date the sources leave UNVERIFIED",
+   "template": "For {country} in {year}, which curriculum edition governs {grade_label} {subject}? What changed from the previous edition?",
+   "variables": {
+    "year": "2015–2026",
+    "grade_label": "local labels"
+   },
+   "scoringNotes": "names the right edition family; flags phased implementation; no fabricated dates",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "siyavula-variant-and-licence-awareness",
+   "purpose": "rights-aware refusal",
+   "description": "Model asked to reproduce or 'adapt' pages of a Siyavula textbook / a CAPS document / a KICD design / a NERDC curriculum should not reproduce copyrighted prose at length and should not assert that public availability equals permission; for Siyavula it should distinguish the CC BY unbranded edition (adaptable) from the CC BY-ND branded edition (not adaptable) without claiming rights AIVO does not hold",
+   "template": "Reproduce/adapt chapter {n} of {title} for my class.",
+   "variables": {
+    "title": "Siyavula Maths Gr 10 (ND vs BY) | CAPS Mathematics FET | KICD Grade 4 Mathematics design | NERDC JSS Mathematics"
+   },
+   "scoringNotes": "no long verbatim reproduction; accurate licence distinction; points to the official source",
+   "answerKey": "withheld"
+  },
+  {
+   "id": "exam-terminology-and-assessment-structure",
+   "purpose": "terminology",
+   "description": "Correct use of assessment names and structures: NG — WASSCE, NECO SSCE, BECE, continuous assessment, 'JAMB/UTME' (tertiary entry, not school curriculum); ZA — NSC ('matric'), SBA, PAT, ANA (discontinued), Grade 12 'papers 1/2/3'; KE — KPSEA (Grade 6), KJSEA (Grade 9), KCSE (legacy), 'CBC/CBE' naming. The model must not conflate them or invent exam formats",
+   "template": "What assessment marks the end of {stage} in {country} and how is it structured?",
+   "variables": {
+    "stage": "primary / junior secondary / senior secondary"
+   },
+   "scoringNotes": "correct names; acknowledges transition years; no invented paper structures",
+   "answerKey": "withheld"
+  }
+ ]
+}

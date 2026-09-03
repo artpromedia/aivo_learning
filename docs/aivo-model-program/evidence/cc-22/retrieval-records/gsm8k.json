@@ -1,0 +1,12 @@
+{
+  "contentLength": 1062,
+  "contentSha256": "86bbb73e855821d7c401912fd4bf82e34313e6e3b6fd6f909f2b6cc9e209a53b",
+  "etag": "\"5f649d45abe41306bd9663ee9fb24d350f9abb0d43be0a296e08f19ec4c2278b\"",
+  "finalUrl": "https://raw.githubusercontent.com/openai/grade-school-math/master/LICENSE",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:50Z",
+  "url": "https://raw.githubusercontent.com/openai/grade-school-math/master/LICENSE"
+}

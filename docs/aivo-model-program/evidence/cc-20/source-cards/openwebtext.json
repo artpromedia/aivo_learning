@@ -1,0 +1,88 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "openwebtext",
+  "version": "readme-2026-09-01",
+  "level": "collection",
+  "title": "NEGATIVE CONTROL — OpenWebText (Skylion007/openwebtext): web pages linked from Reddit; 'We license the actual packaging of these parallel data under the Creative Commons CC0 license' — CC0 covers the packaging only, page content rights unknown; personal data present",
+  "authority": {
+    "name": "Hugging Face Hub dataset maintainers (openwebtext)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Web page authors/publishers (unknown per item); wrapper licensor holds database rights only",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://huggingface.co/datasets/Skylion007/openwebtext",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:10Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/Skylion007/openwebtext/raw/main/README.md",
+    "contentSha256": "f474535918192336b269db8941c299c608c53a32b74316a55a0c2502acf34daa",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/f474535918192336b269db8941c299c608c53a32b74316a55a0c2502acf34daa",
+      "sha256": "f474535918192336b269db8941c299c608c53a32b74316a55a0c2502acf34daa"
+    },
+    "contentLength": 7462,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"7ab15337c886e043ce112018856869d294487666\""
+  },
+  "licence": {
+    "identifier": "unknown",
+    "url": "https://huggingface.co/datasets/Skylion007/openwebtext/raw/main/README.md",
+    "snapshot": {
+      "sha256": "f474535918192336b269db8941c299c608c53a32b74316a55a0c2502acf34daa",
+      "retrievedAtUtc": "2026-09-01T23:09:10Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/f474535918192336b269db8941c299c608c53a32b74316a55a0c2502acf34daa",
+        "sha256": "f474535918192336b269db8941c299c608c53a32b74316a55a0c2502acf34daa"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/robots.txt",
+      "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved"
+    },
+    "name": "CC0 packaging only; page content all-rights-reserved by default"
+  },
+  "privacy": {
+    "childData": "possible",
+    "personalData": "present",
+    "note": "web-scraped text: names, contact details, forum posts; FineWeb pipeline anonymises only e-mail and public IP addresses"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Every page is a third-party work (Reddit-linked URLs)",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "privacy.child_data_possible",
+      "privacy.personal_data_present",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

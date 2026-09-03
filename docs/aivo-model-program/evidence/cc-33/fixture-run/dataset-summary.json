@@ -1,0 +1,19 @@
+{
+  "contract": {
+    "contractVersion": "kt-policy-data-contract/1.0.0",
+    "featureVersion": "aivo-policy-features/2.0.0",
+    "maxOutcomeWindowSeconds": 604800.0,
+    "minCandidates": 2,
+    "requireOutcomeWindow": true,
+    "requirePinnedVersions": true,
+    "requirePropensitySource": true
+  },
+  "dataOrigin": "synthetic",
+  "datasetDigest": "sha256:6a3886d0dc0710bf25cc3dd70d3d2d2cdf3905a11219aeb8cc40e0654b504e8f",
+  "datasetManifestDigest": "sha256:a46822e67f97e53415bfddb84a89064c055fead569073fc107b0a64eca125d97",
+  "events": 240,
+  "opeAdmissibleEvents": 240,
+  "releaseId": "aivo_policy_logged_decisions/fx-policy-logged-decisions/1.0.0",
+  "releaseManifestDigest": "sha256:c15c653492330da9efb7e0f5ced2135c205b59d6aeb02dec862348d31190ded8",
+  "source": "released"
+}

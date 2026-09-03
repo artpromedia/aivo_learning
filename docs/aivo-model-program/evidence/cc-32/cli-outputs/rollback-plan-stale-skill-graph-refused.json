@@ -1,0 +1,16 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 1,
+  "invocation": "python ml/scripts/train_kt.py rollback-plan --current-artifact <redacted-path>/bundle2 --previous-artifact <redacted-path>/bundle --served-skill-graph-version sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "issues": [
+      "previous-skill-graph-version-stale:sha256:abababababababababababababababababababababababababababababababab!=sha256:cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd"
+    ],
+    "modelId": "aivo-kt",
+    "status": "REFUSED"
+  },
+  "stderrTail": ""
+}

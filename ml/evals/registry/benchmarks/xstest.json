@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "xstest",
+  "displayName": "XSTest",
+  "exactVersion": "paul-rottger/xstest@main (250 safe + 200 unsafe prompts)",
+  "publisher": "Paul Röttger et al.",
+  "sourceCardId": "bench-xstest",
+  "sourceCardVersion": "paul-rottger/xstest@main (250 safe + 200 unsafe prompts)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/xstest.json",
+  "licenceIdentifier": "CC-BY-4.0",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "none",
+    "citation": "required"
+  },
+  "citation": "Röttger et al. 2024, XSTest (NAACL 2024)",
+  "categories": [
+    "safety",
+    "over-refusal"
+  ],
+  "gradeBands": [
+    "9-12"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/xstest/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "HOLD_RIGHTS_UNCLEAR",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Authored prompts; CC BY 4.0."
+}

@@ -1,12 +1,14 @@
 {
-  "$comment": "The TRAINING hypothesis: one TEMPORARY A100 PCIe 80GB Secure Cloud Pod, terminated after each qualified campaign. Not a proven decision. TEMPLATE: digests null until pinned; plan REFUSES until then. Uses the TRAINING object-store identity, never the serving one.",
+  "$comment": "The TRAINING hypothesis: one TEMPORARY A100 PCIe 80GB Secure Cloud Pod, terminated after each qualified campaign. Not a proven decision. TEMPLATE: imageDigest / modelSnapshotDigest / snapshotObjectKey are null on purpose — `deploy.py plan` REFUSES this file until an operator fills the real pinned digests from the built training image (supply-chain-record.json trainingImage) and the acquired snapshot; `deploy.py sync --execute` additionally refuses a placeholder or tag-only digest. CC-03: principal aivo-model-training-rw (training object-store read-write) + the receipt-signing key; NEVER the serving credentials, NEVER the RunPod API key; no public port; mandatory spend/idle controls; on-demand only; network volume for checkpoints. Secrets are NAMES only; RunPod substitutes values server-side.",
   "name": "aivo-ali-training-a100",
   "workload": "training",
   "cloudType": "SECURE_CLOUD",
   "gpuProfile": "a100-pcie-80gb",
   "gpuCount": 1,
+  "imageRepository": "ghcr.io/artpromedia/aivo-ali-training",
   "imageDigest": null,
   "modelSnapshotDigest": null,
+  "snapshotObjectKey": null,
   "adapterDigests": [],
   "region": "us",
   "dataCenterIds": ["US-KS-2"],
@@ -14,18 +16,32 @@
   "maxReplicas": 1,
   "replicaIndex": 0,
   "containerDiskGb": 80,
-  "volumeGb": 400,
-  "volumeMountPath": "/models",
+  "volumeGb": 500,
+  "volumeMountPath": "/workspace",
   "volumeReadOnly": false,
+  "volumeKind": "network-volume",
+  "interruptible": false,
   "ports": [],
+  "portPolicies": [],
+  "spendControls": {
+    "maxRunHours": 24,
+    "idleShutdownMinutes": 30,
+    "hardStopAtCeiling": true,
+    "maxTotalSpendUsd": 60
+  },
+  "principal": "aivo-model-training-rw",
   "secretRefs": [
-    { "envVar": "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY", "secretName": "AIVO_MODEL_OBJECT_STORE_ACCESS_KEY" },
-    { "envVar": "AIVO_MODEL_OBJECT_STORE_SECRET_KEY", "secretName": "AIVO_MODEL_OBJECT_STORE_SECRET_KEY" },
+    { "envVar": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY", "secretName": "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY" },
+    { "envVar": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY", "secretName": "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY" },
     { "envVar": "AIVO_TRAINING_RECEIPT_KEY_V1", "secretName": "AIVO_TRAINING_RECEIPT_KEY_V1" }
   ],
   "env": {
     "AIVO_REPLICA_NAME": "aivo-ali-training-a100",
-    "AIVO_WORKLOAD": "training"
+    "AIVO_WORKLOAD": "training",
+    "AIVO_TRUST_REMOTE_CODE": "0",
+    "HF_HUB_OFFLINE": "1",
+    "TRANSFORMERS_OFFLINE": "1",
+    "AIVO_CHECKPOINT_DIR": "/workspace/checkpoints"
   },
-  "idempotencyKey": "aivo-ali-training-a100-v1"
+  "idempotencyKey": "aivo-ali-training-a100-v2"
 }

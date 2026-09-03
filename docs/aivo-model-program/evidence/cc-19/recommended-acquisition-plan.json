@@ -1,0 +1,145 @@
+{
+  "mission": "CC-19",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T22:56:22Z",
+  "status": "NOT_APPROVED — requires CC-23 human approval",
+  "principle": "Bounded first wave of sources whose rights posture is either public-domain-by-statute or an open licence with obligations the program can carry. Every fetch must pass raw_zone_download_blockers (CC-11) through the CC-23/24 acquisition ledger; nothing in this plan authorises a download. Estimates are labelled with their basis; UNMEASURED means no byte count was observed in this mission.",
+  "balance": {
+    "byCountry": {
+      "BR": 4,
+      "MX": 4
+    },
+    "byKind": {
+      "statute_text": 4,
+      "open_instructional_text": 2,
+      "public_domain_literature": 2
+    },
+    "byLanguage": {
+      "pt-BR": 4,
+      "es-MX": 4
+    },
+    "note": "Curriculum authority documents (BNCC, SEP Plan/Programas, state currículos, CONALITEG) are deliberately EXCLUDED from the first wave: their evidence today supports reference/RAG use at most and each needs an authority grant (rights-blockers.json)."
+  },
+  "waves": [
+    {
+      "wave": 1,
+      "priority": "P1",
+      "sourceIds": [
+        "br-camara-lei-9610-1998",
+        "br-camara-lei-13415-2017"
+      ],
+      "language": "pt-BR",
+      "kind": "statute_text",
+      "sizeEstimateBytes": 172596,
+      "estimateBasis": "MEASURED: byte lengths of the retrieved HTML pages (statute text container is a fraction of this)",
+      "method": "single GET per page via the permitted /legin path; extract statute container text only; the fetcher consults robots.txt (and compares it with the card's recorded robots digest) before every GET, through raw_zone_download_blockers",
+      "rateLimit": "<= 1 request / 5 s; 2 pages total",
+      "preconditions": [
+        "NEW evidence revision resolving robots.unclear (Portal da Câmara terms cl. 22) — both cards are HOLD_RIGHTS_UNCLEAR today (rev. 3), so this wave cannot start on the current evidence",
+        "two-person TRAINING_CANDIDATE decision on both cards",
+        "legal sign-off on Art. 8 IV scope + site-chrome exclusion",
+        "raw-zone gate pass"
+      ]
+    },
+    {
+      "wave": 1,
+      "priority": "P1",
+      "sourceIds": [
+        "mx-diputados-lfda-texto-vigente",
+        "mx-diputados-lge-texto-vigente"
+      ],
+      "language": "es-MX",
+      "kind": "statute_text",
+      "sizeEstimateBytes": 2028541,
+      "estimateBasis": "MEASURED: Content-Length and retrieved byte lengths of the two PDFs",
+      "method": "single GET per PDF; text extraction with annotation delimitation",
+      "rateLimit": "<= 1 request / 5 s; 2 files total",
+      "preconditions": [
+        "resolution of the third_party.unresolved annotation question (new evidence revision)",
+        "two-person decision",
+        "raw-zone gate pass"
+      ]
+    },
+    {
+      "wave": 2,
+      "priority": "P2",
+      "sourceIds": [
+        "wmf-pt-wikibooks",
+        "wmf-es-wikibooks"
+      ],
+      "language": "pt / es",
+      "kind": "open_instructional_text",
+      "sizeEstimateBytes": null,
+      "estimateBasis": "UNMEASURED — to be read from the dumps.wikimedia.org index (ptwikibooks / eswikibooks 'pages-articles' current-revision dumps) before any transfer; no crawl of /wiki/ pages",
+      "method": "dumps.wikimedia.org current-revision dump (legal.html retrieved), text namespace only, media excluded by file id, per-book item cards emitted before slicing",
+      "rateLimit": "one dump file per project per wave; no page crawling (robots note on the card)",
+      "preconditions": [
+        "program acceptance of CC BY-SA share-alike + attribution obligations",
+        "ToU effective-date evidence (terms.no_effective_from)",
+        "item-level cards with media exclusions",
+        "two-person decision"
+      ]
+    },
+    {
+      "wave": 2,
+      "priority": "P2",
+      "sourceIds": [
+        "wmf-pt-wikisource-dom-casmurro-1899",
+        "wmf-es-wikisource-amado-nervo",
+        "wmf-es-wikisource-manuel-gutierrez-najera"
+      ],
+      "language": "pt-BR / es-MX",
+      "kind": "public_domain_literature",
+      "sizeEstimateBytes": null,
+      "estimateBasis": "UNMEASURED — Dom Casmurro page HTML measured at 212,007 bytes (plain text is a fraction); Nervo/Nájera works not enumerated",
+      "method": "Wikisource dumps or per-work page GET (<= 1 request / 5 s), plain-text extraction excluding wiki apparatus; per-work item cards with author death-date evidence",
+      "rateLimit": "<= 1 request / 5 s; <= 50 works per author per wave",
+      "preconditions": [
+        "legal confirmation of PD computation (Art. 41 / Art. 29) and transcription-layer scope",
+        "two-person decision"
+      ]
+    },
+    {
+      "wave": 3,
+      "priority": "P3",
+      "sourceIds": [
+        "pglaf-ebook-55752-dom-casmurro",
+        "pglaf-portuguese-language-collection",
+        "pglaf-spanish-language-collection"
+      ],
+      "language": "pt / es",
+      "kind": "public_domain_literature",
+      "sizeEstimateBytes": null,
+      "estimateBasis": "UNMEASURED — per-work sizes to be read from the harvest listing; bibrec page measured at 22,637 bytes",
+      "method": "Project Gutenberg sanctioned harvest endpoint (wget -w 2 -m -H 'https://www.gutenberg.org/robot/harvest?filetypes[]=txt&langs[]=pt') or an rsync mirror; strip PG headers/footers and trademark references; per-work BR/MX PD evidence",
+      "rateLimit": "2-second wait between requests (PG policy, measured on robot_access.html); nightly window only",
+      "preconditions": [
+        "per-work author death-year evidence (BR life+70; MX life+100)",
+        "trademark handling decision (stripping) recorded as new evidence",
+        "two-person decision"
+      ]
+    }
+  ],
+  "excludedFromFirstWave": {
+    "br-mec-bncc-2018-consolidada": "robots content signal ai-train=no; no licence; needs MEC grant (outreach).",
+    "mx-dof-acuerdo-14-08-22-plan-de-estudio-2022": "retrieval channel disallowed by robots; anexo (75 MB) needs a permitted channel + legal determination.",
+    "mx-dof-acuerdo-08-08-23-programas-sinteticos-fases-2-6": "as above (anexo 44 MB).",
+    "mx-sep-educacion-basica-site": "2025 PDFs (33-71 MB each) unverified edition status; rights not established.",
+    "br-sp-seduc-curriculo-paulista-em-2020": "rights not established (state government); outreach.",
+    "mx-conaliteg-libros-de-texto-gratuitos": "third-party content; rights not established.",
+    "es-cervantes-virtual": "ai-train=no signal; quarantined.",
+    "br-mec-govbr-portal": "CC BY-ND (no derivatives)."
+  },
+  "stopConditions": [
+    "any HTTP 403/429 or connection reset from a source host → stop that host for the wave",
+    "robots.txt or licence/terms page digest differs from the card snapshot → stop and open a new evidence revision",
+    "transferred bytes exceed 1.5x the wave estimate (where measured) → stop",
+    "PII detector hit in extracted text → quarantine the item, continue only after review",
+    "any human HOLD/REJECT decision on a card in the wave → stop the wave",
+    "raw_zone_download_blockers returns any blocker → the fetch does not happen",
+    "robots.txt for the host has not been consulted in the current run before a GET, or the target path is robots-disallowed (e.g. dof.gob.mx/nota_detalle.php) → the fetch does not happen (raw_zone_download_blockers)"
+  ],
+  "operatorNote": "CC-23 must record every fetch in the acquisition ledger with the card id/version, the digests observed, and the receipt; CC-19 evidence supplies only the planned targets and the observed digests.",
+  "revision": 3,
+  "revisionNote": "Revision 3: wave-1 Câmara preconditions now require a new evidence revision resolving robots.unclear (no card in this bundle is suggested TRAINING_CANDIDATE: 27 HOLD_RIGHTS_UNCLEAR, 6 REJECTED); a robots-consultation stop condition was added. Status unchanged: NOT_APPROVED — requires CC-23 human approval."
+}

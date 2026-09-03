@@ -8,6 +8,7 @@ from .certification.verify import verify_agentic_boot
 from .error_envelopes import install_error_envelope_handlers
 from .routes.baseline_images import router as baseline_images_router
 from .routes.baseline_presentation import router as baseline_presentation_router
+from .routes.brain_generate import router as brain_generate_router
 from .routes.budget_admin import router as budget_admin_router
 from .routes.curriculum import router as curriculum_router
 from .routes.generate import router as generate_router
@@ -125,6 +126,7 @@ verify_agentic_boot()
 app.include_router(health_router)
 app.include_router(health_root_router)
 app.include_router(generate_router)
+app.include_router(brain_generate_router)
 app.include_router(tutor_agent_router)
 app.include_router(planning_assistant_router)
 app.include_router(iep_agent_router)

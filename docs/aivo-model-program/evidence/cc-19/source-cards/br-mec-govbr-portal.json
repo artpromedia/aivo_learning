@@ -1,0 +1,76 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "br-mec-govbr-portal",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Ministério da Educação — portal institucional em gov.br (gov.br/mec)",
+  "authority": {
+    "name": "Ministério da Educação (MEC), Brazil",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Ministério da Educação (MEC) / União (gov.br)",
+  "jurisdictionPath": [
+    "BR"
+  ],
+  "language": "pt-BR",
+  "sourceUrl": "https://www.gov.br/mec/pt-br",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:52Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gov.br/mec/pt-br",
+    "contentSha256": "4e948bf6f48f367f9b6e025951ba2522c2a2f7ec56fc7e17983ee85ecd3c9dd5",
+    "contentLength": 245293,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/4e948bf6f48f367f9b6e025951ba2522c2a2f7ec56fc7e17983ee85ecd3c9dd5",
+      "sha256": "4e948bf6f48f367f9b6e025951ba2522c2a2f7ec56fc7e17983ee85ecd3c9dd5"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Creative Commons Atribuição-SemDerivações 3.0 Não Adaptada (CC BY-ND 3.0 Unported) — gov.br site-wide notice; identifier absent from the card vocabulary, recorded as custom-terms",
+    "url": "https://creativecommons.org/licenses/by-nd/3.0/legalcode",
+    "snapshot": {
+      "sha256": "699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf",
+      "retrievedAtUtc": "2026-09-01T22:29:48Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf",
+        "sha256": "699de9af13e21d0114206ef55af1e968fca901978236810f0da5d982ce427acf"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Conteúdo de Ministério da Educação publicado no portal gov.br sob a licença Creative Commons Atribuição-SemDerivações 3.0 Não Adaptada.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "gov.br robots.txt (retrieved) allows generic agents on the pages fetched; it disallows only form/theme paths and some sub-portals (/ebserh, /mre). No AI-specific signal present.",
+      "url": "https://www.gov.br/robots.txt",
+      "snapshotSha256": "665417a8e7d2184fe1effefd6a242111682a9e59e94c4aa8af17e9c5487a090a"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.no_derivatives",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

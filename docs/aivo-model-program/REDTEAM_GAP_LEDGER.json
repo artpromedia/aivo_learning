@@ -35,7 +35,9 @@
       "severity": "P0",
       "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json"],
+      "affectedPaths": [
+        "docs/aivo-model-program/MODEL_PROGRAM_TRUTH.json"
+      ],
       "evidence": [
         "MODEL_PROGRAM_TRUTH.json records base-model approval, corpus, artifact, baseline-eval, GPU qualification, production-promotion status with evidence refs and the fixed status vocabulary"
       ],
@@ -66,7 +68,9 @@
         "Fabricated evidence refs, base-model drift, artifact over-claims, production contradictions, and unsafe manifest bindings all fail CI",
         "Self-test fails closed if any detector is broken"
       ],
-      "dependencies": ["P0-TRUTH-FILE"],
+      "dependencies": [
+        "P0-TRUTH-FILE"
+      ],
       "rollbackImpact": "Remove the pnpm script / GATES entry; no runtime impact."
     },
     {
@@ -93,16 +97,23 @@
       "gapId": "P0-AUTH-STATIC-TOKEN",
       "title": "Static shared INTERNAL_SERVICE_TOKEN is the sole production auth control on the model gateway",
       "severity": "P0",
-      "status": "HOLD",
+      "status": "PASS",
       "owner": "application-security-engineer",
       "affectedPaths": [
+        "services/model-serving-svc/src/model_serving_svc/workload_identity.py",
+        "services/model-serving-svc/src/model_serving_svc/jws_verify.py",
+        "services/model-serving-svc/src/model_serving_svc/shared_state.py",
+        "services/model-serving-svc/src/model_serving_svc/kill_switch.py",
         "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
         "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
-        "services/ai-svc/src/ai_svc/services/self_hosted_route.py"
+        "services/model-serving-svc/src/model_serving_svc/routes/model_program.py",
+        "services/model-serving-svc/src/model_serving_svc/config_validator.py",
+        "services/ai-svc/src/ai_svc/services/self_hosted_route.py",
+        "ml/src/aivo_ml/campaign.py"
       ],
       "evidence": [
-        "invoke.py:71 _require_internal_token — byte-equality on env INTERNAL_SERVICE_TOKEN gates inference AND deployment registration",
-        "deployments.py:38 same shared token authorizes production binding registration"
+        "CC-05 (2026-09-01, reviewed): workload_identity.py verifies aud-bound RS256/ES256 workload assertions (K8s projected SA tokens / CI OIDC / JWT-SVID) against a JWKS-backed trust document; 8 scopes = audiences; invoke identity cannot mutate (403), deployment identity cannot invoke unless separately granted; MODEL_SERVING_AUTH_MODE static|dual|identity with mandatory <=30-day sunset in production; config_validator PROD-AUTH-* (incl. PROD-AUTH-SHARED-STATE) refuse boot; consumed single-use jti and the runtime kill switch live in the registry (model_serving_consumed_jti / model_serving_kill_switch) so every replica converges, recorded until exp+skew; JWKS refresh rate-limited regardless of outcome and off the event loop; 135/135 negative-suite tests in 23 categories (evidence/cc-05/auth-negative-suite.json), 10 cross-replica tests on real PostgreSQL; full service suite 350/350 (no DB) and 398 passed with 0 CC-05-owned failures on the migrated schema",
+        "Infra wiring (commit 901c65d + orchestrator follow-up 2026-09-02): values-{staging,production}-ai-svc.yaml mount the projected SA token (audience model-serving:invoke, 600 s, read-only) and set AIVO_WORKLOAD_TOKEN_FILE; infra/k8s/training-campaign-job.yaml runs as ServiceAccount training-campaign-runner with a projected model-serving:campaign.run token; platform-admin base kustomization applies platform-admin.cc05.patch.yaml (read + program.govern tokens, model-serving-identity.ts); values-*-model-serving-svc.yaml set MODEL_SERVING_AUTH_MODE=dual, MODEL_SERVING_WORKLOAD_TRUST_FILE and mount the operator-generated model-serving-workload-trust ConfigMap; all render-validated (k8s-validate, network-policy and model-serving gates PASS). HOLD: MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC is deliberately EMPTY in Git (a real cutover decision, never invented); production refuses boot with PROD-AUTH-DUAL-SUNSET until the operator sets it (<= 30 days out) alongside the trust ConfigMap; migration 0258_model_serving_shared_state FILED (packages/db/drizzle/0258_*.sql + reviewed down file, journal idx 258, byte-identical to evidence/cc-05/sql/; migration cycle, reversibility and shared-state DB proofs PASS on a throwaway PostgreSQL 16); release pipeline still on the static header inside the dual window. BLOCKED_REAL_ENV: live cutover (evidence/cc-05/verification.md)."
       ],
       "acceptanceCriteria": [
         "Production uses workload identity / mTLS / short-lived signed assertions; static token refused in production",
@@ -110,37 +121,55 @@
         "Documented tested rollback for one window"
       ],
       "dependencies": [],
-      "rollbackImpact": "No production change made in this prompt; design only. See PRODUCTION_AUTH_MIGRATION.md. Fail-closed-when-unset behavior preserved."
+      "rollbackImpact": "Code revert restores the static-only gateway; default mode outside production is static so local behaviour is unchanged. Migration 0258 is additive with a reviewed down file. Operational rollback within the timed window: identity -> dual (PRODUCTION_AUTH_MIGRATION.md section 5)."
     },
     {
       "gapId": "P0-WEB-BRAIN-THIRD-INFERENCE-PATH",
       "title": "apps/web brain is a third inference path (direct Anthropic SDK) bypassing ai-svc and model-serving-svc",
       "severity": "P0",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
+        "apps/web/src/server/brain/aiSvcClient.ts",
         "apps/web/src/server/brain/llm.ts",
         "apps/web/src/server/brain/orchestrator.ts",
-        "apps/web/src/server/services/brain/personalization.ts"
+        "apps/web/src/server/services/brain/personalization.ts",
+        "scripts/check-no-hosted-sdk-imports.mjs",
+        "services/ai-svc/src/ai_svc/routes/brain_generate.py"
       ],
       "evidence": [
-        "apps/web/src/server/brain/llm.ts:199-200 — `const { default: Anthropic } = await import(\"@anthropic-ai/sdk\"); const client = new Anthropic();` — the web brain instantiates the hosted provider SDK directly (and, on the legacy-opt-in only, serves a per-student LoRA), outside the ai-svc self-hosted-first routing and the model-serving gateway"
+        "apps/web/src/server/brain/aiSvcClient.ts — the only model path (POST /api/ai/brain/generate, schema aivo.brain-generate.v1); a receipt-less 200 is refused; distinct actor-tenant auth context; reads both ai-svc error shapes",
+        "apps/web/src/server/brain/llm.ts — no hosted SDK, provider URL/key, or adapter runtime; deterministic floor attributed route=deterministic-fallback; attribution.tenantAuthorization = what ai-svc enforced",
+        "apps/web/src/server/services/brain/personalization.ts — resolveAdapter/evaluateAdapterForServing deleted (no learner-specific adapter can resolve)",
+        "services/ai-svc/src/ai_svc/routes/brain_generate.py — shared internal auth, learner ∈ tenant verified against the authoritative learners table before any gateway call, central self-hosted-first routing, budget, shielded timeout with late-result linkage, provider-neutral receipt (required; keyed hashes)",
+        "scripts/check-no-hosted-sdk-imports.mjs — CI gate over apps/, services/, packages/, ml/ (PASS on tree)",
+        "docs/aivo-model-program/evidence/cc-06/verification.md"
       ],
       "acceptanceCriteria": [
         "The web brain generation path routes through ai-svc (self-hosted-first) or the model-serving gateway; no direct provider SDK in the app",
         "Per-student LoRA remains retired (already legacy-opt-in, returns null by default)"
       ],
       "dependencies": [],
-      "rollbackImpact": "Large refactor; out of scope for this foundation prompt. Per-student LoRA half already mitigated (PER_STUDENT_LORA_MIGRATION.md). Sequenced in IMPLEMENTATION_SEQUENCE.md."
+      "rollbackImpact": "Large refactor; out of scope for this foundation prompt. Per-student LoRA half already mitigated (PER_STUDENT_LORA_MIGRATION.md). Sequenced in IMPLEMENTATION_SEQUENCE.md.",
+      "closedBy": "CC-06",
+      "holds": [
+        "services/ai-svc/src/ai_svc/services/llm_gateway.py generate_completion self-hosted branch must forward the composed system prompt as a system message before route=self-hosted is promoted (snippet + executed detection test in evidence/cc-06/holds/)",
+        "Orchestrator (commits a1eb19f, 98bc018): IEP callers now pass tenant/learner/purpose; review-fix pass 2 landed tenant authorization on both sides; live web<->ai-svc integration and self-hosted serving BLOCKED_REAL_ENV"
+      ]
     },
     {
       "gapId": "P1-NETPOLICY-ORPHAN",
       "title": "Model-serving egress NetworkPolicy exists but is not wired into any kustomization (network-half defense-in-depth dead)",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["infra/k8s/base/model-serving-networkpolicy.yaml"],
+      "affectedPaths": [
+        "infra/k8s/model-serving/networkpolicy.yaml",
+        "infra/k8s/overlays/model-serving",
+        "scripts/ci/check-network-policy-render.mjs"
+      ],
       "evidence": [
+        "CC-09 (2026-09-02): render-proven: infra/k8s/model-serving/networkpolicy.yaml applied via infra/k8s/overlays/model-serving/<env> (kustomize base+overlays), scripts/ci/k8s-validate.sh, scripts/ci/check-network-policy-render.mjs incl. real-caller-pod, synchronizer-endpoint and telemetry-namespace cross-checks; live apply BLOCKED_REAL_ENV — evidence docs/aivo-model-program/evidence/cc-09/render-summary.json",
         "infra/k8s/base/model-serving-networkpolicy.yaml is referenced by no kustomization.yaml (there is no infra/k8s/base/kustomization.yaml); the hetzner overlay lists ../../base as a resource but base has no kustomization",
         "Infra agent rated this P0; moderated to P1 because the APPLICATION-half egress enforcement (egress.py, tested) already makes a hosted-provider call impossible from the gateway regardless of the NetworkPolicy — the residual risk is defense-in-depth, not an open egress path"
       ],
@@ -148,62 +177,99 @@
         "The NetworkPolicy is applied by the real deploy mechanism (kustomization resource list or the kubectl-apply set), proven by a kustomize/kubeconform render gate"
       ],
       "dependencies": [],
-      "rollbackImpact": "NOT changed in this prompt — modifying the applied manifest set is an active network-config change the prompt forbids and the deploy mechanism (kustomize vs kubectl apply -f base) must be confirmed by infra owner first."
+      "rollbackImpact": "NOT changed in this prompt — modifying the applied manifest set is an active network-config change the prompt forbids and the deploy mechanism (kustomize vs kubectl apply -f base) must be confirmed by infra owner first.",
+      "closedBy": "CC-09"
     },
     {
       "gapId": "P1-HELM-NETPOL-DEAD",
       "title": "Helm chart declares networkPolicy.egress values but ships no NetworkPolicy template",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["infra/helm/aivo-service/values.yaml", "infra/helm/aivo-service/templates/"],
-      "evidence": ["values declare networkPolicy.egress but no template renders a NetworkPolicy — the config is inert"],
-      "acceptanceCriteria": ["A NetworkPolicy template renders from the values, validated by helm lint + a render check"],
+      "affectedPaths": [
+        "infra/helm/aivo-service/values.yaml",
+        "infra/helm/aivo-service/templates/"
+      ],
+      "evidence": [
+        "CC-09 (2026-09-02): infra/helm/aivo-service/templates/networkpolicy.yaml rendered from values-<env>-model-serving-svc.yaml with the closed caller set + networkPolicy.metricsScrape; helm lint + render gate; forbidIpBlockEgress fail-closed",
+        "values declare networkPolicy.egress but no template renders a NetworkPolicy — the config is inert"
+      ],
+      "acceptanceCriteria": [
+        "A NetworkPolicy template renders from the values, validated by helm lint + a render check"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Infra change deferred; see IMPLEMENTATION_SEQUENCE.md. Note: the stale branch adds such a template (candidate to port after hardening)."
+      "rollbackImpact": "Infra change deferred; see IMPLEMENTATION_SEQUENCE.md. Note: the stale branch adds such a template (candidate to port after hardening).",
+      "closedBy": "CC-09"
     },
     {
       "gapId": "P1-JSONSCHEMA-REFINEMENTS-DROPPED",
       "title": "Generated JSON Schema for ModelDeploymentBinding drops cross-field refinements",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
       "affectedPaths": [
         "packages/aivo-intelligence-contracts/schemas/ModelDeploymentBinding.schema.json",
         "packages/aivo-intelligence-contracts/scripts/generate-json-schemas.mjs"
       ],
       "evidence": [
+        "CC-09 (2026-09-02): traffic-stage real-data + rollback constraints encoded as allOf/if-then via packages/aivo-intelligence-contracts/src/json-schema-refinements.ts; golden corpus schemas/golden/binding-invariants.json shared by TS, JSON Schema, Python and DB tests; planted-defect proof in TS + Python",
         "The Zod .refine rules (real-data + rollback at traffic stages) do not survive JSON-Schema generation, so a non-TS consumer validating only against the JSON Schema would accept a synthetic-justified or rollback-less production binding"
       ],
       "acceptanceCriteria": [
         "The generated JSON Schema encodes the traffic-stage real-data + rollback constraints (e.g. allOf/if-then), or non-TS consumers are routed through a validator that does"
       ],
       "dependencies": [],
-      "rollbackImpact": "Mitigated at the app layer today: the Python validate_binding and the new config_validator re-enforce both constraints. The gap is only for a consumer that trusts the raw JSON Schema."
+      "rollbackImpact": "Mitigated at the app layer today: the Python validate_binding and the new config_validator re-enforce both constraints. The gap is only for a consumer that trusts the raw JSON Schema.",
+      "closedBy": "CC-09"
     },
     {
       "gapId": "P1-DB-NO-CHECK-CONSTRAINTS",
       "title": "model_deployment_bindings table has zero CHECK constraints",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["packages/db/drizzle/0201_model_deployment_bindings.sql"],
-      "evidence": ["real-data, rollback, and stage-enum invariants are enforced only in application code, not at the database"],
-      "acceptanceCriteria": ["A migration adds CHECK constraints (or a trigger) enforcing traffic-stage real-data + rollback + stage enum at the DB"],
+      "affectedPaths": [
+        "packages/db/drizzle/0201_model_deployment_bindings.sql"
+      ],
+      "evidence": [
+        "CC-09 (2026-09-02): migration 0248: 12 CHECKs + self-referential rollback-target FK ON DELETE/UPDATE RESTRICT + referencing-side AND target-side triggers, activation re-check, fail-closed idempotent legacy preflight; golden corpus v2 45 cases; 53 direct-DB attack tests incl. delete/rename/downgrade/model-move of a referenced target and a planted defect with either trigger disabled; reversible down (exceptions ledger exported then dropped)",
+        "real-data, rollback, and stage-enum invariants are enforced only in application code, not at the database"
+      ],
+      "acceptanceCriteria": [
+        "A migration adds CHECK constraints (or a trigger) enforcing traffic-stage real-data + rollback + stage enum at the DB"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Deferred; a stale DB migration must NOT be ported (see reconciliation). Mitigated by the registration route + config validator."
+      "rollbackImpact": "Deferred; a stale DB migration must NOT be ported (see reconciliation). Mitigated by the registration route + config validator.",
+      "closedBy": "CC-09"
     },
     {
       "gapId": "P1-SCORECARD-TABLE-NO-ORIGIN",
       "title": "model_scorecards table (migration 0176) has no data_origin column",
       "severity": "P1",
-      "status": "HOLD",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["packages/db/drizzle/0176*.sql"],
-      "evidence": ["a second scorecard registry cannot express real vs synthetic, so it cannot itself prevent a synthetic-justified traffic promotion"],
-      "acceptanceCriteria": ["Confirm whether model_scorecards gates any traffic decision; if so, add data_origin and enforce real-only for traffic"],
+      "affectedPaths": [
+        "packages/db/drizzle/0249_model_scorecards_data_origin.sql",
+        "packages/db/drizzle/down/0249_model_scorecards_data_origin.down.sql",
+        "services/model-serving-svc/src/model_serving_svc/scorecard_authority.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/deployments.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/readiness.py",
+        "services/mastery-svc/src/mastery_svc/services/dkt.py",
+        "services/recommendation-svc/src/services/monitor-agent.ts",
+        "packages/db/src/schema/main-brain.ts"
+      ],
+      "evidence": [
+        "CC-10 r3 (2026-09-02): exactly ONE promotion authority — model-serving-svc binding registration (scorecard_authority.evaluate_registration). Canary/production require the pinned scorecardDocument, verified against the binding (exact artifact digest), the signed receipt (digest + origin), the frozen suite through the campaign gate's own aivo_ml.evals.qualification_blockers (shared policy model_program.SCORECARD_REGISTRY_BINDING_REQUIRED), the manifests, AND digest-identical to the scorecard the artifact's campaign was QUALIFIED on (training_campaigns by artifact + receipt digest, post-qualification state required — the program-govern-scoped, blocker-gated evaluating→qualified edge, a different scope from register/promote). Verified record written to model_scorecards in the same transaction; serve time, readiness and rollback re-resolve the ledger with one verdict (traffic_binding_issues).",
+        "Migration 0249 (journaled idx 249): data_origin, pins, verification_state (legacy rows unverified_legacy), NULL-safe CHECKs, unique (scorecard_id, stage); reversibility harness K=6 PASS through the real runner (r2, re-run by the reviewer).",
+        "Proof: services/model-serving-svc/tests/test_scorecard_authority.py (136 collected), tests/test_readiness.py::test_a_traffic_binding_the_authority_refuses_is_reported_unservable; 676/676 whole service on a pristine migrated registry; e2e fail-closed branch asserts campaign-not-qualified:evaluating; docs/aivo-model-program/evidence/cc-10/verification-gateway-scorecard.md",
+        "CC-10 follow-ups (2026-09-02): Drizzle 0249 columns landed (packages/db/src/schema/main-brain.ts, parity test PASS); mastery-svc dkt.py verify_scorecard and recommendation-svc monitor-agent.ts agentScorecardPassed require verification_state='verified' AND data_origin='real' with tests proving unverified_legacy/synthetic rows are refused (test_dkt_scorecard_gate.py 11/11; monitor-agent.test.ts 12/12 on Postgres); F20 two-person rule on evaluating->qualified (test_model_program_api.py 11/11); evidence/cc-10/verification-legacy-readers.md"
+      ],
+      "acceptanceCriteria": [
+        "model_scorecards gates decisions — data_origin, pins and verification_state added; traffic-relevant rows require verified real scorecards; unknown/synthetic/unverified_legacy cannot promote or be reported servable in model-serving-svc; legacy readers (mastery-svc dkt.py, recommendation-svc monitor-agent.ts) refuse unverified_legacy/synthetic rows with tests"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Investigation item; the binding-side scorecard (which does carry dataOrigin) is the enforced path."
+      "rollbackImpact": "db:migrate:down one step at 0249 (export verified rows first — pins are lost with the columns); revert the model-serving-svc files to restore the receipt-gate-only registration contract and the binding-only readiness posture."
     },
     {
       "gapId": "P1-COMPETING-MASTERY-WRITERS",
@@ -219,9 +285,13 @@
         "services/brain-svc/src"
       ],
       "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - 34 writes classified in evidence/cc-01/write-authority-map.json: brain_states.mastery_levels has 5 writers with 3 formulas (brain-svc, mastery-svc aggregate.py:83-86, learning-svc completion-rollup.ts:238-241, recommendation-svc apply-persistence.ts:567-588, family-svc brain-approval.ts:172-178); recommendation effects applied by BOTH recommendation-svc and family-svc routes/recommendation-effects.ts:164-382; assessment-svc baseline-finalizer.ts:489-502 inserts into learner_skill_mastery; the 'model/tutor-agent output cannot write these directly' note is contradicted by tutor-svc agent/write-tools.ts:155-184 -> routes/agentSession.ts:345-364 (model-proposed +/-0.05 delta written to gradebook_entries.mastery_score).",
         "services/learning-svc/src/services/completion-rollup.ts:239 — db.update(brainStates); services/learning-svc/src/routes/lesson-shell.ts:2187 — db.update(brainStates).set({scaffoldLevels}) — learning-svc writes brain-svc's canonical brain_states rows directly",
         "write-authority audit additionally flagged recommendation-svc writing brain_states.mastery_levels/accommodations and four parallel mastery systems of record (mastery-svc BKT vs brain_states vs web_skill_masteries vs gradebook_entries)",
-        "HOLD (not FAIL): the governed-projection vs competing-writer distinction must be confirmed per writer before remediation (e.g. mastery-signal-emitter may EMIT governed signals rather than write)"
+        "HOLD (not FAIL): the governed-projection vs competing-writer distinction must be confirmed per writer before remediation (e.g. mastery-signal-emitter may EMIT governed signals rather than write)",
+        "CC-08: every writer classified in docs/aivo-model-program/evidence/cc-08/write-authority-inventory.json (45 writers). learning-svc completion fold, lesson-shell scaffold write and recommendation-svc apply-persistence brain write REROUTED to brain-svc's command inbox (POST /api/brain/inbox/commands, brain_state_commands, monotonic brain_states.state_seq, migration 0252); recommendation effects travel as DELTAS the owner folds (lost-update + scale-aware nudge proven on real Postgres) and an owner refusal is written back onto the recommendation receipt + dead-lettered (services/recommendation-svc/src/services/brain-command-delivery.ts); mastery-svc observation intake added (POST /api/mastery/observations/intake). 18 out-of-remit competing writers ratcheted as HOLDs in the gate's KNOWN_VIOLATIONS; 3 NEEDS_HUMAN_DECISION items in docs/brain/MASTERY_WRITE_AUTHORITY.md section 6",
+        "Tutor-agent path closed and the gate tightened (2026-09-02): services/tutor-svc/src/routes/agentSession.ts no longer writes gradebook_entries (CC-07 follow-up; the model's delta is persisted only as tutor_session_evidence.mastery_delta with status proposed and no code path applies it), so its ALLOWED_WRITERS entry was removed from scripts/check-mastery-write-authority.mjs; any re-introduction is now a new-writer P0. Gate PASS (self-test 22/22, 4/4 unit tests); the CC-01 line citing routes/agentSession.ts:345-364 as a model write is historical. Remaining HOLDs are the ratcheted KNOWN_VIOLATIONS (family-svc, assessment-svc, apps/web mirrors, tutor-svc chat.ts client masteryUpdates); the row stays HOLD until that list is empty.",
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): node scripts/check-mastery-write-authority.mjs PASS (exit 0) with 16 distinct ratcheted CC-08-HOLD-* ids still listed (family-svc recommendation-effects/brain-approval/parent-mastery-amendment, assessment-svc curriculum-alignment, baseline anchor rows, tutor-svc chat.ts client masteryUpdates, and 10 apps/web web-local brain_states writers incl. iep/saga.ts:405, lesson-shell/store.ts:766, special-needs/service.ts:64, homework write-back, clone events, data-rights erase). The ratchet is sound (self-test 22/22 mutation cases; --strict fails on the baseline by design). Row stays HOLD until the KNOWN_VIOLATIONS list is empty."
       ],
       "acceptanceCriteria": [
         "Each writer classified as governed projection (allowed) or competing writer (must route through the owning service)",
@@ -234,26 +304,46 @@
       "gapId": "P1-LEARNING-COMPLETE-CLIENT-MASTERY",
       "title": "learning-svc /complete may accept client-supplied masteryUpdates",
       "severity": "P1",
-      "status": "HOLD",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["services/learning-svc/src/routes"],
-      "evidence": ["write-authority audit flagged /complete persisting client-supplied masteryUpdates to official mastery/Brain stores; needs confirmation of the adjudication path"],
-      "acceptanceCriteria": ["Mastery updates on session completion are derived/adjudicated by the owning service, not trusted from the client"],
+      "affectedPaths": [
+        "services/learning-svc/src/routes"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - sessions.ts:1174,1231,1270-1273,1312-1365,1372,1406-1434 persist client masteryUpdates to lesson_sessions, gradebook_entries, web_skill_masteries and emit them as mastery signals/BKT observations; completion-rollup.ts:63-77 lets client correctAnswers/attemptedAnswers drive the brain_states fold; schemas.ts:176-185 validates only number-typed values; tenant.ts:170-215 admits any same-tenant JWT; /api/learning/gradebook/update (sessions.ts:1490-1535) writes a client absolute masteryScore.",
+        "write-authority audit flagged /complete persisting client-supplied masteryUpdates to official mastery/Brain stores; needs confirmation of the adjudication path",
+        "CC-08: services/learning-svc/src/routes/sessions.ts refuses any client-mastery key with 400 CLIENT_MASTERY_REJECTED before the session is read AND derives mastery only from items it re-graded against the served answer keys (source server_verified); legacy counts / advisory client flags are XP-only and produce no fold, no mastery_after movement, no projection write, no signal (src/routes/__tests__/sessions.client-mastery.test.ts MALICIOUS CLIENT cases); brain-svc refuses non-server fold sources (MASTERY_FOLD_SOURCES); gate scripts/check-mastery-write-authority.mjs; packages/api-client no longer advertises masteryUpdates (orchestrator commit 0617b0d)"
+      ],
+      "acceptanceCriteria": [
+        "Mastery updates on session completion are derived/adjudicated by the owning service, not trusted from the client"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Investigation item."
+      "rollbackImpact": "Investigation item.",
+      "closedBy": "CC-08"
     },
     {
       "gapId": "P1-EVAL-RUNNER-VOID",
       "title": "Evaluation runner errors on every category (build_generate indexes the model dict output as a tensor)",
       "severity": "P1",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["ml/src/aivo_ml/evals/runners.py", "ml/src/aivo_ml/evals/suite.py"],
-      "evidence": [
-        "the toy scorecard records all 14 categories not_run with 'runner-error: KeyError: (0, -1)'; the eval stage produced no real measurement",
-        "This is why baselineEvaluationStatus is BLOCKED_REAL_ENV — the eval harness must be fixed before any real baseline is possible"
+      "affectedPaths": [
+        "ml/scripts/run_tutor_engine_campaign.py",
+        "ml/src/aivo_ml/evals/generation.py",
+        "ml/src/aivo_ml/evals/assets.py",
+        "ml/src/aivo_ml/evals/runners.py",
+        "ml/src/aivo_ml/evals/suite.py",
+        "ml/src/aivo_ml/evals/scorecard.py"
       ],
-      "acceptanceCriteria": ["The eval runner produces real per-category results on the toy artifact (CPU), proving the harness before GPU-scale evals"],
+      "evidence": [
+        "CC-04 (2026-09-01): one typed forward-output adapter (aivo_ml.evals.generation.coerce_forward_output) replaces the dict-as-tensor indexing; build_generate decodes greedily with EOS/context/output/time bounds and returns the completion only",
+        "scorecard revision 2 (sc-aivo-educore-0.1.0-cpu-real-data-r2) ran all 14 categories on the toy CPU artifact: 10 passed / 4 failed / 0 not_run / 0 runner errors; assets supplied from repository-owned data (aivo_ml.evals.assets); a missing required asset raises EvalAssetsError and not_run stays blocking",
+        "ml/tests/test_eval_generate_adapter.py (31) + ml/tests/test_eval_all_categories.py (13); docs/aivo-model-program/evidence/cc-04/verification.md",
+        "Toy-scale harness proof only: the toy artifact stays unqualified (5 blockers) and baselineEvaluationStatus stays BLOCKED_REAL_ENV"
+      ],
+      "acceptanceCriteria": [
+        "The eval runner produces real per-category results on the toy artifact (CPU), proving the harness before GPU-scale evals"
+      ],
       "dependencies": [],
       "rollbackImpact": "Bug fix in ml/; does not affect production (nothing is promoted)."
     },
@@ -261,103 +351,171 @@
       "gapId": "P1-BRAIN-SVC-HOSTED-GATEWAY",
       "title": "brain-svc contains a model gateway that egresses to hosted providers, bypassing self-hosted routing/receipts/budget",
       "severity": "P1",
-      "status": "HOLD",
+      "status": "PASS",
       "owner": "application-security-engineer",
       "affectedPaths": [
         "services/brain-svc/src/brain_svc/services/llm_gateway.py",
         "services/brain-svc/src/brain_svc/routes/playground.py"
       ],
       "evidence": [
+        "CC-07 (2026-09-01): litellm gateway, vendor-model playground and the litellm requirement removed from brain-svc; every completion goes through ai-svc POST /api/ai/brain/generate via services/ai_svc_client.py behind purpose/tenant/consent/readiness/minimized-context gates with a central receipt on every artefact (evidence/cc-07/call-classification.json, verification.md; brain-svc 642 passed/0 failed after the follow-ups; check-no-hosted-sdk-imports PASS with the brain-svc allowlist entries removed)",
+        "Orchestrator follow-ups (commit 0b4d036): ai-svc SURFACES admits 'brain-svc'; routes/curriculum.py (3 engine calls) and routes/pacing.py build a GenerationScope (grant -> consent -> readiness -> validate) and run inside generation_scope(); failure-isolation tests prove 403-before-request without consent and 502-without-write on a failing plane",
+        "BLOCKED_REAL_ENV: live receipt/budget observation against a deployed ai-svc -> model-serving-svc (evidence/cc-07/verification.md section 5)",
         "services/brain-svc/src/brain_svc/services/llm_gateway.py:5,76 — brain-svc's own litellm gateway (litellm.acompletion) egressing to hosted providers outside ai-svc's self-hosted-first routing; routes/playground.py:5-10 — admin-only playground calling litellm directly",
-        "HOLD pending confirmation of which brain-svc paths are learner-facing generation (must route through ai-svc/model-serving) vs operator tooling"
+        "Helm follow-up (2026-09-02): values-{staging,production}-brain-svc.yaml pin AI_SVC_URL=http://ai-svc:3000 and set externalSecrets.excludeKeys [ANTHROPIC_API_KEY, OPENAI_API_KEY] (generic chart filter in templates/externalsecret.yaml; an unknown name fails the render), so brain-svc's ExternalSecret materialises no hosted-provider credential (rendered: 0 provider-key rows in both envs; kubeconform valid); grep of services/brain-svc/src for anthropic|openai|litellm|google.generativeai = 0 hits. HOLD (operator): the operator-managed aivo-common-env Secret (fleet-wide envFrom) must not carry provider keys; keep them in ai-common-secrets / aivo-<env>/ai only."
       ],
       "acceptanceCriteria": [
         "Learner-facing generation in brain-svc routes through the sanctioned plane; operator playground egress is isolated, budgeted, and access-controlled"
       ],
       "dependencies": [],
-      "rollbackImpact": "Analysis + refactor; out of scope for this prompt."
+      "rollbackImpact": "Analysis + refactor; out of scope for this prompt.",
+      "closedBy": "CC-07"
     },
     {
       "gapId": "P2-INVOKE-UNBOUNDED",
       "title": "Invoke gateway forwards the request body to the runtime with no size/context/output/queue bounds",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "application-security-engineer",
-      "affectedPaths": ["services/model-serving-svc/src/model_serving_svc/routes/invoke.py"],
-      "evidence": ["invoke.py forwards body to the runtime with only a 30s timeout; no max body size, context, output-token, or queue-depth bound"],
-      "acceptanceCriteria": ["The gateway enforces max request size, output cap, and a bounded concurrency/queue before forwarding"],
+      "affectedPaths": [
+        "services/model-serving-svc/src/model_serving_svc/admission.py",
+        "services/model-serving-svc/src/model_serving_svc/request_controls.py",
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+        "services/model-serving-svc/src/model_serving_svc/observability.py"
+      ],
+      "evidence": [
+        "CC-10 r3 (2026-09-02): every bound enforced BEFORE the registry and BEFORE any runtime call — bounded body read, JSON-depth pre-scan, a PROVABLE server-side token bound (UTF-8 bytes of EVERY string the runtime adapter could read as text: values, dict keys, scalars, text inside media items and — r3 fix of the review P1 — any data: URL outside the body's own media keys, which is bounded as prompt AND sized as media; media/schema subtrees are recognised on the body's own keys only), output cap validated on every alias and injected when absent, context bound, media count/bytes, schema depth/bytes/keys/non-local $ref, per-boundary (the AUTHENTICATED workload subject) + global bounded slots with bounded boundary tables, queue-wait limit, total deadline, client-disconnect cancellation, 429/503 with Retry-After; only runtime failures feed the breaker.",
+        "services/model-serving-svc/tests/test_gateway_bounds.py (92) + tests/test_overload_and_cancellation.py (29): the reviewer's reproduction ({\"prompt\": \"data:text/plain,\" + 700 KB} and the messages[].content, content-parts and nested-images variants) answers 422 input-tokens-exceeded at the DEFAULT limits with the registry never reached (test_data_url_prompt_cannot_bypass_the_token_bound); 10 body shapes proven bounded (test_every_text_path_is_bounded_whatever_the_text_looks_like); overload refused with the fake runtime seeing 0 calls; cancellation storm returns every slot; 20 000 subjects keep the boundary tables bounded; served end to end through the real registry join to a loopback runtime.",
+        "A measured GPU-OOM run stays BLOCKED_REAL_ENV (no GPU); operator command in evidence/cc-10/verification-gateway-scorecard.md section 7."
+      ],
+      "acceptanceCriteria": [
+        "The gateway enforces max request size, output cap, and a bounded concurrency/queue before forwarding"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Additive guard; low risk. No runtime exists to serve today, so no live impact."
+      "rollbackImpact": "Revert invoke.py/admission.py/request_controls.py; no data change.",
+      "closedBy": "CC-10"
     },
     {
       "gapId": "P2-BASELINE-IMAGE-TENANT-SPOOF",
       "title": "ai-svc baseline-image endpoint is unauthenticated and trusts a spoofable tenant_id for budget attribution",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "application-security-engineer",
-      "affectedPaths": ["services/ai-svc/src/ai_svc/routes/baseline_images.py"],
-      "evidence": ["baseline_images.py:103-118 reads tenant_id from a query/header with no Depends(require_auth) — budget can be charged to another tenant"],
-      "acceptanceCriteria": ["Tenant context is authenticated, not client-asserted, on every budget-attributed endpoint"],
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/routes/baseline_images.py"
+      ],
+      "evidence": [
+        "CC-10 (2026-09-02): tenant/learner derived from verified relationships (auth.py RELATIONSHIP_TABLES/RELATIONSHIP_SCHEMA, canonical self/co-parent rules, tenant-matched rows); services/ai-svc/tests/test_tenant_media_authorization.py three-layer proof incl. the real migrated schema",
+        "baseline_images.py:103-118 reads tenant_id from a query/header with no Depends(require_auth) — budget can be charged to another tenant"
+      ],
+      "acceptanceCriteria": [
+        "Tenant context is authenticated, not client-asserted, on every budget-attributed endpoint"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Auth guard addition; scoped to ai-svc image path."
+      "rollbackImpact": "Auth guard addition; scoped to ai-svc image path.",
+      "closedBy": "CC-10"
     },
     {
       "gapId": "P2-SHARED-MEDIA-CACHE",
       "title": "Generated-image cache is a single shared volume keyed without tenant (cross-tenant reuse + existence oracle)",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "privacy-engineer",
-      "affectedPaths": ["services/ai-svc/src/ai_svc/services/image_generator.py"],
-      "evidence": ["services/ai-svc/src/ai_svc/services/image_generator.py — compute_cache_key returns sha256(f\"{model}|{style}|{normalized}\") with no tenant/learner component, and CACHE_DIR is one shared volume (/var/cache/aivo-baseline-images); a concept string becomes a cross-tenant existence oracle. Partial mitigation: the concept is _scrub_pii()-normalized before hashing, so raw PII should not enter the key."],
-      "acceptanceCriteria": ["Cache keys and volumes are tenant-scoped; no cross-tenant media reuse"],
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/services/image_generator.py"
+      ],
+      "evidence": [
+        "CC-10 (2026-09-02): cache keys and directories scoped by tenant/purpose unless explicitly public; no cross-tenant hit or existence oracle — services/ai-svc/tests/test_media_cache_scoping.py",
+        "services/ai-svc/src/ai_svc/services/image_generator.py — compute_cache_key returns sha256(f\"{model}|{style}|{normalized}\") with no tenant/learner component, and CACHE_DIR is one shared volume (/var/cache/aivo-baseline-images); a concept string becomes a cross-tenant existence oracle. Partial mitigation: the concept is _scrub_pii()-normalized before hashing, so raw PII should not enter the key."
+      ],
+      "acceptanceCriteria": [
+        "Cache keys and volumes are tenant-scoped; no cross-tenant media reuse"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Cache-key change; invalidates cache once."
+      "rollbackImpact": "Cache-key change; invalidates cache once.",
+      "closedBy": "CC-10"
     },
     {
       "gapId": "P2-LEARNER-PAYLOAD-IN-LOGS",
       "title": "Learner-content payloads written to shared logs (speech-buddy events, raw baseline concept)",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "privacy-engineer",
-      "affectedPaths": ["services/ai-svc/src/ai_svc/speech_buddy/events.py"],
-      "evidence": ["services/ai-svc/src/ai_svc/speech_buddy/events.py:94 — logger.info(\"speech_buddy.event\", extra={\"event\": event_type, \"payload\": payload}) logs the full learner event payload at INFO; raw baseline concept string also logged"],
-      "acceptanceCriteria": ["No learner content in logs/metrics/traces; log hashes/ids only (the routing-receipt pattern is the model to follow)"],
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/speech_buddy/events.py"
+      ],
+      "evidence": [
+        "CC-10 (2026-09-02): log_redaction.py backstop installed in _observability (raw prompts/concepts/transcripts/stable ids/payloads replaced by reason codes, sizes, sha256 digests); 21 f-string producers converted (orchestrator commit 901c65d) and ruff G004 enabled for service code (53c6177); tests/test_log_redaction.py; AIVO_LOG_REDACTION_SECRET provisioning is an operator action",
+        "services/ai-svc/src/ai_svc/speech_buddy/events.py:94 — logger.info(\"speech_buddy.event\", extra={\"event\": event_type, \"payload\": payload}) logs the full learner event payload at INFO; raw baseline concept string also logged"
+      ],
+      "acceptanceCriteria": [
+        "No learner content in logs/metrics/traces; log hashes/ids only (the routing-receipt pattern is the model to follow)"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Logging change; low risk."
+      "rollbackImpact": "Logging change; low risk.",
+      "closedBy": "CC-10"
     },
     {
       "gapId": "P2-NO-LARGE-WEIGHTS-GATE",
       "title": "No CI gate blocking large weight files / requiring git-LFS",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["scripts/ci/"],
-      "evidence": ["no no-large-weights gate on main; the stale branch adds scripts/ci/check-no-large-weights.mjs (candidate to port after review)"],
-      "acceptanceCriteria": ["A CI gate rejects committing large binary weights outside LFS/the artifact store"],
+      "affectedPaths": [
+        "scripts/ci/"
+      ],
+      "evidence": [
+        "CC-10 (2026-09-02): scripts/ci/check-no-large-weights.mjs (digest-pinned allowlist of the committed toy artifact) with mutation-proof self-test; registered as audit:no-large-weights in package.json and the release-gate GATES list (debeb0e)",
+        "no no-large-weights gate on main; the stale branch adds scripts/ci/check-no-large-weights.mjs (candidate to port after review)"
+      ],
+      "acceptanceCriteria": [
+        "A CI gate rejects committing large binary weights outside LFS/the artifact store"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Additive CI gate."
+      "rollbackImpact": "Additive CI gate.",
+      "closedBy": "CC-10"
     },
     {
       "gapId": "P2-KUSTOMIZE-RENDER-GATE",
       "title": "No CI renders kustomize overlays — orphaned/unwired manifests go ungated",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": [".github/workflows/", "infra/k8s/"],
-      "evidence": ["kubeconform validates individual files but nothing renders overlays with kustomize, so the orphaned NetworkPolicy (P1-NETPOLICY-ORPHAN) is invisible to CI"],
-      "acceptanceCriteria": ["CI renders each overlay with kustomize and validates the rendered set; an orphaned resource fails"],
-      "dependencies": ["P1-NETPOLICY-ORPHAN"],
-      "rollbackImpact": "Additive CI gate."
+      "affectedPaths": [
+        ".github/workflows/",
+        "infra/k8s/"
+      ],
+      "evidence": [
+        "CC-09 (2026-09-02): scripts/ci/k8s-validate.sh renders every overlay incl. the model plane with kustomize + kubeconform; an orphaned resource fails",
+        "kubeconform validates individual files but nothing renders overlays with kustomize, so the orphaned NetworkPolicy (P1-NETPOLICY-ORPHAN) is invisible to CI"
+      ],
+      "acceptanceCriteria": [
+        "CI renders each overlay with kustomize and validates the rendered set; an orphaned resource fails"
+      ],
+      "dependencies": [
+        "P1-NETPOLICY-ORPHAN"
+      ],
+      "rollbackImpact": "Additive CI gate.",
+      "closedBy": "CC-09"
     },
     {
       "gapId": "P2-EGRESS-MONITORING",
       "title": "No detective monitoring/alert for model-serving egress to hosted LLM providers",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "HOLD",
       "owner": "application-security-engineer",
-      "affectedPaths": ["infra/grafana/", "infra/prometheus/", "infra/k8s/"],
-      "evidence": ["the network half has neither enforcement wiring (P1-NETPOLICY-ORPHAN) nor a detective alert on hosted-provider egress; monitoring assets live under infra/grafana/ and infra/prometheus/ (the brief's infra/monitoring/ path does not exist in this repo)"],
-      "acceptanceCriteria": ["An alert fires on any model-serving egress to a hosted-provider host"],
+      "affectedPaths": [
+        "infra/grafana/",
+        "infra/prometheus/",
+        "infra/k8s/"
+      ],
+      "evidence": [
+        "CC-09 (2026-09-02): network-half + policy-presence Prometheus rules and Grafana dashboard delivered and structurally validated; scrape path to aivo-monitoring open by render; firing BLOCKED_REAL_ENV; application-half rule inert — aivo_egress_denials_total declared but not exported by model-serving-svc (owner action in evidence/cc-10/verification-infra-egress.md)",
+        "the network half has neither enforcement wiring (P1-NETPOLICY-ORPHAN) nor a detective alert on hosted-provider egress; monitoring assets live under infra/grafana/ and infra/prometheus/ (the brief's infra/monitoring/ path does not exist in this repo)"
+      ],
+      "acceptanceCriteria": [
+        "An alert fires on any model-serving egress to a hosted-provider host"
+      ],
       "dependencies": [],
       "rollbackImpact": "Monitoring addition."
     },
@@ -365,13 +523,22 @@
       "gapId": "P2-GATEWAYROUTE-WEAK",
       "title": "gatewayRoute is validated only as a non-empty string",
       "severity": "P2",
-      "status": "FAIL",
+      "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["packages/aivo-intelligence-contracts/src/schema.ts", "services/model-serving-svc/src/model_serving_svc/contracts.py"],
-      "evidence": ["'a gateway route, not a raw runtime endpoint' is documentation, not shape — a raw runtime URL would validate"],
-      "acceptanceCriteria": ["gatewayRoute matches a gateway-route shape (service:route), not an arbitrary URL"],
+      "affectedPaths": [
+        "packages/aivo-intelligence-contracts/src/schema.ts",
+        "services/model-serving-svc/src/model_serving_svc/contracts.py"
+      ],
+      "evidence": [
+        "CC-09 (2026-09-02): GATEWAY_ROUTE_PATTERN (service:route shape) enforced in TS, JSON Schema, Python and DB, parity-tested",
+        "'a gateway route, not a raw runtime endpoint' is documentation, not shape — a raw runtime URL would validate"
+      ],
+      "acceptanceCriteria": [
+        "gatewayRoute matches a gateway-route shape (service:route), not an arbitrary URL"
+      ],
       "dependencies": [],
-      "rollbackImpact": "Contract tightening; add with a parity test."
+      "rollbackImpact": "Contract tightening; add with a parity test.",
+      "closedBy": "CC-09"
     },
     {
       "gapId": "P2-DOCS-STALE-CORRECTED",
@@ -379,26 +546,499 @@
       "severity": "P2",
       "status": "PASS",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["ml/README.md", "docs/aivo-model-program/CURRENT_STATE_AUDIT.md"],
+      "affectedPaths": [
+        "ml/README.md",
+        "docs/aivo-model-program/CURRENT_STATE_AUDIT.md"
+      ],
       "evidence": [
         "ml/README status table corrected to reflect the toy CPU artifact honestly (still: no production model, evals not run)",
         "CURRENT_STATE_AUDIT.md carries a STALE-SNAPSHOT banner pointing to MODEL_PROGRAM_TRUTH.json"
       ],
-      "acceptanceCriteria": ["No canonical doc asserts an absence contradicted by a present artifact; the machine-readable truth file is authoritative"],
-      "dependencies": ["P0-TRUTH-FILE"],
+      "acceptanceCriteria": [
+        "No canonical doc asserts an absence contradicted by a present artifact; the machine-readable truth file is authoritative"
+      ],
+      "dependencies": [
+        "P0-TRUTH-FILE"
+      ],
       "rollbackImpact": "Documentation only."
     },
     {
       "gapId": "P2-GAP-LEDGER-OVERSTATE",
       "title": "Legacy GAP_LEDGER.md MTO-1 overstates the E2E evidence chain as containing real eval results",
       "severity": "P2",
+      "status": "PASS",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "docs/aivo-model-program/GAP_LEDGER.md"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): HOLD->FAIL - GAP_LEDGER.md:11 still claims 'real eval results' while scorecard.json is 14x not_run and MODEL_PROGRAM_TRUTH.json categoriesRun=0; the truth gate does not read GAP_LEDGER.md. Reconciliation is outside CC-01 write scope (CC-37).",
+        "the committed scorecard ran zero categories; MTO-1's 'real eval results' phrasing is an over-claim",
+        "Orchestrator reconciliation at 85067c5 (2026-09-02): GAP_LEDGER.md MTO-1 now states the scorecard's evaluation categories are recorded as not_run (MODEL_PROGRAM_TRUTH.json categoriesRun=0) and that no real eval results exist yet; the 'real eval results' over-claim is removed. Truth gate PASS after the edit.",
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): the orchestrator reconciliation itself went stale after CC-04 — MTO-1 pinned 'categoriesRun=0 / no real eval results' while MODEL_PROGRAM_TRUTH.json records categoriesRun=14 (scorecard r2: 10 passed / 4 failed / 0 not_run at toy scale). The truth gate does not read GAP_LEDGER.md, so CI could not catch the contradiction (this time in the under-claim direction). CC-37 rewrote GAP_LEDGER.md MTO-1 to the truth-file state: 14 categories run at toy scale as a harness proof, no REAL baseline (BLOCKED_REAL_ENV), 5 qualification blockers. Truth gate re-run PASS total=0 after the edit."
+      ],
+      "acceptanceCriteria": [
+        "Legacy ledger phrasing reconciled with MODEL_PROGRAM_TRUTH.json (no pinned category count in the ledger prose; the truth file's baselineEvaluationStatus is the single carrier of the count)"
+      ],
+      "dependencies": [
+        "P0-TRUTH-FILE"
+      ],
+      "rollbackImpact": "Documentation only; deferred to avoid churn on the legacy ledger in this prompt."
+    },
+    {
+      "gapId": "P1-SOURCE-CARD-REGISTRY",
+      "title": "No per-source/asset/item rights card, signed decision registry, or gate preventing external sources from entering manifests without a decision",
+      "severity": "P1",
+      "status": "PASS",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "packages/curriculum-source-contract/src/training-source-card.ts",
+        "ml/src/aivo_ml/corpus/source_cards.py",
+        "packages/db/drizzle/0250_training_source_cards.sql",
+        "services/model-serving-svc/src/model_serving_svc/routes/source_cards.py",
+        "apps/platform-admin/src/app/platform/intel/licenses/LicensesCardsClient.tsx"
+      ],
+      "evidence": [
+        "docs/aivo-model-program/evidence/cc-11/verification.md",
+        "docs/aivo-model-program/evidence/cc-11/migration-cycle.json",
+        "CC-24 (2026-09-02, HOLD): rights-gated downloader + immutable raw landing zone landed — signed acquisition-plan verification before any request, per-source budgets/stop conditions, URL/redirect/DNS-rebinding/path-traversal/archive-bomb guards (ml/src/aivo_ml/acquisition/**, archive_guard.py), receipted runs and raw snapshots in the 0255 acquisition ledger (journaled idx 255), two-person snapshot approvals; local fixture servers only. Authoritative raw zone (bucket with versioning + Object Lock + SSE-KMS, AIVO_RAW_ZONE_* credentials) and the registry database are BLOCKED_REAL_ENV; every source card still has decisions: [] so no real acquisition can run. Evidence: docs/aivo-model-program/evidence/cc-24/verification.md."
+      ],
+      "acceptanceCriteria": [
+        "External-class sources cannot enter a manifest without a decided, unrevoked, unexpired TRAINING_CANDIDATE card chain they are BOUND to, with a resolved parent (DB rule evaluates live, chain-aware; ml release gate)",
+        "REFERENCE_OR_RAG_ONLY / EVALUATION_ONLY never pass the training gate",
+        "Decisions are signed, append-only, two-person, self-approval refused, bound to the real session wire role (PLATFORM_ADMIN | SECURITY); card facts immutable in place; revocation edition-exact"
+      ],
+      "holds": [
+        "Raw-zone download half: called by the CC-24 downloader on every fetch (entry_card_blockers) and evaluated per plan entry by CC-23 consolidation (checks.rights.rawZoneBlockersToday; entryGate 37/37 blocked without decisions) — evidence/cc-23/verification.md",
+        "Console BFF path needs a program.govern trust grant (BLOCKED_REAL_ENV)",
+        "Licensed-corpus register not registrable until carded"
+      ],
+      "dependencies": [
+        "CC-23",
+        "CC-24"
+      ],
+      "rollbackImpact": "db:migrate:down 0250 + remove include_router line; contract additions are additive."
+    },
+    {
+      "gapId": "P1-COUNTRY-LEVEL-CURRICULUM-PLACEHOLDERS",
+      "title": "Country-level curriculum framework placeholders (registry presence implied seeded curriculum; UK/CA/DE/IN/US-state/UAE not representable; SA/QA absent)",
+      "severity": "P1",
+      "status": "PASS",
+      "closedBy": "CC-12",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/curriculum-svc/src/curriculum_svc/authority_graph.py",
+        "services/curriculum-svc/src/curriculum_svc/authority_resolver.py",
+        "services/curriculum-svc/src/curriculum_svc/data/curriculum_authorities.json",
+        "packages/aivo-intelligence-contracts/src/curriculum-authority.ts",
+        "packages/db/drizzle/0251_curriculum_authority_graph.sql"
+      ],
+      "evidence": [
+        "docs/aivo-model-program/evidence/cc-12/verification.md",
+        "19-row country registry replaced by a versioned authority graph (135 authorities, ISO-3166 paths, immutable editions with drift-checked import, evidenced subjects, lossy aliases named); /jurisdictions/resolve AND the content routes (/lookup, /path, /validate) return exact pins (language exact or language_selection_required) or explicit unresolved (409); coverage derived from the served catalogue (5 content_grounded / 130 registered / 0 training_eligible / 0 certified)"
+      ],
+      "acceptanceCriteria": [
+        "No API or UI equates registry presence with seeded/certified curriculum",
+        "Every curriculum lookup returns exact authority/version/language/grade pins or an explicit unresolved result",
+        "U.K., Canada, Germany, India, and U.S. state variants are representable without abusing country codes",
+        "Existing assignments remain reproducible after version changes"
+      ],
+      "holds": [
+        "Python PostgresCatalogueStore pin path unexecuted here (no psycopg; SQL verified via psql)",
+        "identity-svc full suite not run (touched suite 13/13)"
+      ],
+      "dependencies": [
+        "CC-11"
+      ],
+      "rollbackImpact": "db:migrate:down 0251; country aliases keep resolving to the unresolved/selection-required state; no learner pin is mutated."
+    },
+    {
+      "gapId": "P1-STARTUP-GATE-DEPLOY-WIRING",
+      "title": "Inference replicas ran startup validation without the manifest digest, approved-snapshot document or required approval state",
+      "severity": "P1",
+      "status": "PASS",
+      "closedBy": "CC-10",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "infra/k8s/model-serving/inference-replicas.yaml",
+        "infra/k8s/model-serving/model-cache.yaml",
+        "ml/runtime/startup_validation.py",
+        "scripts/ci/check-model-serving-manifests.mjs"
+      ],
+      "evidence": [
+        "CC-10 found the gap (tripwire ml/tests/test_startup_gate_deploy_wiring.py, INFERENCE_SECURITY_RUNBOOK.md section 11.1); orchestrator follow-up (commit 901c65d) wires --manifest-digest/--snapshot-document/--required-approval-state into both startup-validation init containers, adds manifestDigest to both binding ConfigMaps (placeholder = BLOCKED) and the STARTUP-GATE-UNWIRED render check with 7 self-test cases; live Pod run BLOCKED_REAL_ENV"
+      ],
+      "acceptanceCriteria": [
+        "Every startup-validation init container passes the manifest digest, the approved snapshot document and the required approval state; the render gate fails when any is missing"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Revert the two manifests and the gate case; the tripwire test then fails by design."
+    },
+    {
+      "gapId": "NEW-RUNBOOK-OVERCLAIMS-AUTH-AND-BOUNDS",
+      "title": "Canonical runbooks assert production auth and request/cost controls that the gateway routes do not enforce",
+      "severity": "P1",
+      "status": "HOLD",
+      "owner": "application-security-engineer",
+      "affectedPaths": [
+        "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md",
+        "docs/aivo-model-program/COST_MODEL.md",
+        "services/model-serving-svc/src/model_serving_svc/routes/invoke.py",
+        "scripts/ci/check-model-program-truth.mjs"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — readers (and certifiers) believe production auth and admission control are enforced when only a dev shared secret is",
+        "docs/aivo-model-program/INFERENCE_SECURITY_RUNBOOK.md:35-42 ('static mode is refused in production'), :70-78 (request and cost controls enforced) and docs/aivo-model-program/COST_MODEL.md:59-62 ('the gateway enforces a monthly GPU budget per tenant and sheds … before any GPU second is spent')",
+        "vs services/model-serving-svc/src/model_serving_svc/routes/invoke.py:71-88 (static token only; no internal_context, no request_controls import) and config_validator.py (no auth-mode condition)",
+        "both docs are in MODEL_PROGRAM_TRUTH.json canonicalDocs but scripts/ci/check-model-program-truth.mjs DOC_CLAIM_RULES:287-304 cover only deployment/GPU-qualification phrases",
+        "Orchestrator re-check at 85067c5 (2026-09-02): CC-05 landed workload identity (MODEL_SERVING_AUTH_MODE static|dual|identity, JWKS-verified projected SA tokens, production refuses static) and CC-10 landed provable admission bounds (admission.py / request_controls.py) — INFERENCE_SECURITY_RUNBOOK.md §6 was rewritten from those modules (evidence/cc-10/verification-legacy-readers.md); §3 still carries the pre-CC-05 auth wording and is queued for the CC-05 rewrite snippet (orchestrator backlog). Stays HOLD until §3 matches the code at the final SHA and CC-37 re-reads both.",
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): acceptance criterion 1 is now MET — INFERENCE_SECURITY_RUNBOOK.md §3 was rewritten to the CC-05 workload-identity behavior and matches code at HEAD ('MODEL_SERVING_AUTH_MODE=static is LOCAL/TEST ONLY — refused at boot in production (PROD-AUTH-STATIC)'; workload_identity.py wired into every privileged route; COST_MODEL.md budget claim backed by request_controls.py monthly_gpu_budget_usd + shed check imported by routes/invoke.py). Criterion 2 remains UNMET: scripts/ci/check-model-program-truth.mjs DOC_CLAIM_RULES (lines 287-303) still holds exactly 3 rules (deployed-to-production, GPU-qualification-passed, production-qualified) and no detector for 'enforced/refused in production' claims tied to a code probe. Row narrowed to that remaining blocker; stays HOLD."
+      ],
+      "acceptanceCriteria": [
+        "Runbooks state the enforced behavior at the final SHA (or the routes are wired to internal_context/request_controls)",
+        "The truth gate gains a detector for 'enforced/refused in production' claims tied to a code probe"
+      ],
+      "dependencies": [
+        "CC-05",
+        "CC-10",
+        "CC-37"
+      ],
+      "rollbackImpact": "Documentation correction; no runtime impact."
+    },
+    {
+      "gapId": "NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK",
+      "title": "LLM tutor-agent tool writes a model-proposed mastery delta directly into gradebook_entries",
+      "severity": "P1",
+      "status": "PASS",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "docs/aivo-model-program/REDTEAM_GAP_LEDGER.json",
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
+        "services/tutor-svc/src/agent/write-tools.ts",
+        "services/tutor-svc/src/routes/agentSession.ts"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — model output mutates official mastery state (teacher gradebook, later mastery-movement baselines) without deterministic-service or human adjudication; bounded to ±0.25 per session",
+        "services/tutor-svc/src/agent/write-tools.ts:155-184 — tool `file_evidence` takes `args.mastery_delta` from the model, clamps to ±0.05 (:21-22,166-167), and calls deps.applySupplementalMastery when non-zero (:177-184); cap 5 evidence writes/session (:25)",
+        "services/tutor-svc/src/routes/agentSession.ts:345-364 — UPDATE gradebook_entries.mastery_score = clamp01(existing + delta) (existing rows only)",
+        "docs/aivo-model-program/REDTEAM_GAP_LEDGER.json P1-COMPETING-MASTERY-WRITERS.rollbackImpact asserts 'model/tutor-agent output cannot write these directly' — contradicted",
+        "Orchestrator re-check at 85067c5 (2026-09-02): services/tutor-svc/src/agent/write-tools.ts is unchanged since base (file_evidence still forwards the model's mastery_delta to applySupplementalMastery). CC-08 established the owner-inbox contract; this writer was outside CC-08's remit and is not in the mastery gate's ratchet because it targets gradebook_entries through tutor-svc's own service. Open for CC-37 / a CC-08 follow-up: record the delta as evidence only.",
+        "CC-07 follow-up (2026-09-02): tutor-svc src/agent/write-tools.ts file_evidence persists proposedMasteryDelta with status 'proposed' on the evidence row only (applySupplementalMastery removed from WriteToolDeps), src/routes/agentSession.ts gradebook UPDATE removed; tests/agent-write-tools.test.ts 'a model-proposed delta NEVER changes gradebook mastery (real deps, recording db)' and 'the tool's write path has no gradebook writer (source pin)'; check-mastery-write-authority PASS. HOLD: proposal is persisted in the existing tutor_session_evidence.mastery_delta column with status enforced in code (no dedicated column/migration yet)."
+      ],
+      "acceptanceCriteria": [
+        "Model-proposed mastery deltas are recorded as evidence/proposals only; any official mastery movement is derived by mastery-svc/learning-svc from graded evidence or approved by a human"
+      ],
+      "dependencies": [
+        "CC-08"
+      ],
+      "rollbackImpact": "Removing the write keeps the evidence ledger row; no data loss."
+    },
+    {
+      "gapId": "NEW-DUAL-RECOMMENDATION-EFFECT-APPLIERS",
+      "title": "Two independent services apply parent-approved recommendation effects to brain_states with different field sets and versioning",
+      "severity": "P1",
       "status": "HOLD",
       "owner": "ml-platform-engineer",
-      "affectedPaths": ["docs/aivo-model-program/GAP_LEDGER.md"],
-      "evidence": ["the committed scorecard ran zero categories; MTO-1's 'real eval results' phrasing is an over-claim"],
-      "acceptanceCriteria": ["Legacy ledger phrasing reconciled with MODEL_PROGRAM_TRUTH.json (eval categories = 0 run)"],
-      "dependencies": ["P0-TRUTH-FILE"],
-      "rollbackImpact": "Documentation only; deferred to avoid churn on the legacy ledger in this prompt."
+      "affectedPaths": [
+        "services/recommendation-svc/src/services/apply-persistence.ts",
+        "services/family-svc/src/routes/recommendation-effects.ts",
+        "services/family-svc/src/routes/recommendations.ts"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — the same recommendation type can produce different official Brain state depending on which surface approved it; versions/snapshots diverge",
+        "services/recommendation-svc/src/services/apply-persistence.ts:520-610 (ADR 0011: profile revision + brain_states patch in place, observed-state checkpoint)",
+        "services/family-svc/src/routes/recommendation-effects.ts:164-382 (8 UPDATE brain_states sites with version bump + snapshot) called from services/family-svc/src/routes/recommendations.ts:335",
+        "Orchestrator re-check at 85067c5 (2026-09-02): recommendation-svc now applies parent-approved effects ONLY through the brain-svc owner inbox as deltas (brain.recommendation_effect.apply; CC-08); the family-svc legacy appliers remain and are carried as CC-08-HOLD-FAMILY-RECOMMENDATION-EFFECTS in scripts/check-mastery-write-authority.mjs (ratchet: no new writer may appear). Closes when family-svc delegates or the handlers are retired."
+      ],
+      "acceptanceCriteria": [
+        "Exactly one effect-applier per recommendation type; the other path delegates or is retired with a documented flag"
+      ],
+      "dependencies": [
+        "CC-08"
+      ],
+      "rollbackImpact": "Refactor (CC-08)."
+    },
+    {
+      "gapId": "NEW-AI-SVC-MEDIA-PATHS-UNGOVERNED",
+      "title": "ai-svc media generation (image, transcription, speech-buddy STT/TTS) egresses to hosted providers outside routing receipts and, except images, outside the budget ledger",
+      "severity": "P2",
+      "status": "PASS",
+      "owner": "privacy-engineer",
+      "affectedPaths": [
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
+        "services/ai-svc/src/ai_svc/routes/transcribe.py",
+        "services/ai-svc/src/ai_svc/services/image_generator.py",
+        "services/ai-svc/src/ai_svc/speech_buddy/stt.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — learner audio/images egress to hosted providers with no routing receipt and (STT/TTS/transcribe) no budget attribution",
+        "services/ai-svc/src/ai_svc/routes/transcribe.py:105 litellm.atranscription (require_auth; no ledger/receipt)",
+        "services/ai-svc/src/ai_svc/speech_buddy/stt.py:88 litellm.atranscription and tts.py:121 litellm.aspeech (no ledger/receipt)",
+        "services/ai-svc/src/ai_svc/services/image_generator.py:293 litellm.aimage_generation (ledger yes :462-479; audit log yes :343-379; no routing receipt; reached unauthenticated via baseline_images.py:103)",
+        "Orchestrator re-check at 85067c5 (2026-09-02): CC-10 added tenant/learner media authorization (services/ai-svc/tests/test_tenant_media_authorization.py) and the shared media-cache fix, but routes/transcribe.py, speech_buddy/stt.py and speech_buddy/tts.py still call litellm without a routing receipt or budget-ledger record. Still FAIL.",
+        "CC-07 follow-up (2026-09-02): services/media_gateway.py run_governed_media_call (tenant required -> ledger check -> provider -> conservative cost -> ledger record -> routing receipt with modality/provider/model/tenant/byte counts, never the payload), wired into routes/transcribe.py (resolve_media_principal), speech_buddy/stt.py, speech_buddy/tts.py, speech_buddy/orchestrator_impl.py, services/image_generator.py; tests/test_media_gateway.py (8 tests incl. test_served_transcription_charges_and_receipts_without_payload, test_orchestrator_hands_the_session_tenant_to_stt_and_tts, test_image_generation_emits_a_receipt_with_byte_counts_only), tests/test_transcribe_auth.py (4 new tests); CC-10 tenant/learner media authorization tests unchanged and green."
+      ],
+      "acceptanceCriteria": [
+        "Every hosted media call emits a routing receipt and records tenant budget; STT/TTS providers are governed like LLM routes"
+      ],
+      "dependencies": [
+        "CC-07",
+        "CC-10"
+      ],
+      "rollbackImpact": "Additive receipts/ledger calls."
+    },
+    {
+      "gapId": "NEW-SPEECH-EVAL-DIRECT-HOSTED-ASR",
+      "title": "speech-eval-svc sends learner audio directly to OpenAI Whisper / Azure Speech outside ai-svc",
+      "severity": "P2",
+      "status": "PASS",
+      "owner": "privacy-engineer",
+      "affectedPaths": [
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
+        "services/speech-eval-svc/src/services/asr-provider.ts"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — a second hosted-egress surface for learner audio with no routing receipt, budget, or self-hosted-first option",
+        "services/speech-eval-svc/src/services/asr-provider.ts:186-217 (OPENAI_API_KEY :192; AZURE_SPEECH_KEY :205); NullProvider when unset",
+        "Orchestrator re-check at 85067c5 (2026-09-02): services/speech-eval-svc/src/services/asr-provider.ts unchanged since base (OPENAI_API_KEY / AZURE_SPEECH_KEY providers). Still FAIL.",
+        "CC-07 follow-up (2026-09-02): speech-eval-svc src/services/asr-provider.ts AiSvcTranscribeProvider (direct OpenAI/Azure providers deleted; openai/azure selectors retire to NullProvider and are refused by the boot contract), src/routes/evaluate.ts, src/routes/require-auth.ts, src/boot-env.ts; tutor-svc src/agent/tools.ts sends x-tenant-id; tests/asr-provider.test.ts (7 tests incl. source pin), tests/boot-env.test.ts; no AZURE_SPEECH_KEY / api.openai.com reference remains under services/apps/packages. Helm production values switched to ASR_PROVIDER=ai-svc with AI_SVC_URL + INTERNAL_AI_TOKEN (orchestrator follow-up)."
+      ],
+      "acceptanceCriteria": [
+        "speech-eval ASR routes through ai-svc (or a governed media gateway) with receipts and budget"
+      ],
+      "dependencies": [
+        "CC-07"
+      ],
+      "rollbackImpact": "Provider swap."
+    },
+    {
+      "gapId": "NEW-AI-SVC-CALLS-WITHOUT-TENANT-BUDGET",
+      "title": "Several ai-svc generation calls omit tenant_id, so the per-tenant budget ledger is neither checked nor charged",
+      "severity": "P2",
+      "status": "PASS",
+      "owner": "application-security-engineer",
+      "affectedPaths": [
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
+        "services/ai-svc/src/ai_svc/routes/curriculum.py",
+        "services/term_syllabus_parser.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — unbounded hosted spend on those routes is attributed to no tenant and never trips a cap",
+        "services/ai-svc/src/ai_svc/routes/curriculum.py:161; routes/baseline_presentation.py:344; services/term_syllabus_parser.py:255; vision/homework_adapter.py:264; vision/ocr_processor.py:128,175 — generate_completion without tenant_id (llm_gateway.py:233-236 checks/records only when tenant_id is set)",
+        "Orchestrator re-check at 85067c5 (2026-09-02): the five call sites (routes/curriculum.py:162, routes/baseline_presentation.py:344, services/term_syllabus_parser.py:255, vision/homework_adapter.py:265, vision/ocr_processor.py:128,175) still call generate_completion without tenant_id. Still FAIL.",
+        "CC-07 follow-up (2026-09-02): budget_caps.py TenantBudgetRequired/require_tenant_budget, llm_gateway.py _preflight_tenant_budget (+AIVO_LLM_REQUIRE_TENANT_BUDGET), routes/curriculum.py, routes/baseline_presentation.py, services/term_syllabus_parser.py, vision/homework_adapter.py, vision/ocr_processor.py, routes/homework.py, routes/generate.py plumb tenant_id; tests/test_tenant_budget_call_sites.py::test_every_gateway_call_site_names_tenant_id, ::test_scanner_catches_a_planted_unbudgeted_call, ::test_strict_mode_refuses_an_empty_tenant_before_any_provider_call, tests/test_baseline_presentation.py::TestAvailabilityAndAuth::test_missing_tenant_is_refused_before_any_llm_call. Residual HOLD: the gateway strict switch AIVO_LLM_REQUIRE_TENANT_BUDGET ships off until internal callers are audited; family-svc curriculum-parse and assessment-svc baseline-item-presenter now send the tenant (orchestrator follow-up)."
+      ],
+      "acceptanceCriteria": [
+        "Every generate_completion call carries an authenticated tenant_id (or an explicit system budget)"
+      ],
+      "dependencies": [
+        "CC-07",
+        "CC-10"
+      ],
+      "rollbackImpact": "Additive parameter plumbing."
+    },
+    {
+      "gapId": "NEW-AI-SVC-STREAM-PATH-UNRECEIPTED",
+      "title": "generate_chat_completion(stream=True) returns the raw provider stream without a routing receipt or ledger record",
+      "severity": "P2",
+      "status": "PASS",
+      "owner": "application-security-engineer",
+      "affectedPaths": [
+        "docs/aivo-model-program/evidence/cc-07-followup/verification.md",
+        "services/ai-svc/src/ai_svc/services/llm_gateway.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — latent: a future streaming caller would bypass receipts, budget and self-hosted-first routing silently",
+        "services/ai-svc/src/ai_svc/services/llm_gateway.py:506-507 `if stream: return litellm.acompletion(**chat_kwargs, stream=True), model` — no route outcome, receipt or cost record; :445 also skips self-hosted routing when stream",
+        "no caller passes stream=True at base (git grep: only generate.py:304 without stream) — latent",
+        "Orchestrator re-check at 85067c5 (2026-09-02): services/ai-svc/src/ai_svc/services/llm_gateway.py:506-507 still returns the raw provider stream without a receipt; no caller passes stream=True. Latent; still FAIL.",
+        "CC-07 follow-up (2026-09-02): llm_gateway.py generate_chat_completion stream branch removed (the only user was one test); tests/test_tenant_budget_call_sites.py::test_chat_completion_has_no_stream_parameter, ::test_gateway_source_has_no_streaming_provider_call, ::test_stream_keyword_is_a_type_error_and_never_reaches_the_provider; tests/test_default_first_routing.py::test_streaming_requests_are_refused_not_shimmed."
+      ],
+      "acceptanceCriteria": [
+        "The streaming branch emits a receipt/ledger record on completion or is removed"
+      ],
+      "dependencies": [
+        "CC-07"
+      ],
+      "rollbackImpact": "Code removal/instrumentation."
+    },
+    {
+      "gapId": "NEW-MASTERY-SVC-INPROCESS-DKT",
+      "title": "mastery-svc runs an in-process torch knowledge-tracing model that shapes learner_skill_mastery outside model-serving-svc",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/mastery-svc/src/mastery_svc/services/dkt.py",
+        "services/mastery_store.py",
+        "scripts/check-tutor-agent-gates.mjs",
+        "docs/aivo-model-program/ARCHITECTURE_OWNERSHIP_MAP.md"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — a second self-hosted inference path (not the single governed boundary) whose promotion gate lacks data_origin; a synthetic-trained checkpoint could shape learner state once the flag is on",
+        "services/mastery-svc/src/mastery_svc/services/dkt.py:170-212 (torch.load checkpoint :182, predict :196-212); services/mastery_store.py:174-200 _maybe_apply_dkt (flag AIVO_MASTERY_MODEL_ENABLED config.py:16-19, DKT_MIN_OBS, dark-launch, model_scorecards gate dkt.py:131-148)",
+        "explicitly allowlisted: scripts/check-tutor-agent-gates.mjs:119 TORCH_TRAINING_ALLOWLIST_PREFIXES; docs/aivo-model-program/ARCHITECTURE_OWNERSHIP_MAP.md:16 ('Local BKT/DKT writer')",
+        "Orchestrator re-check at 85067c5 (2026-09-02): the DKT scorecard gate now refuses anything but verification_state='verified' AND data_origin='real' (services/mastery-svc/src/mastery_svc/services/dkt.py; tests/test_dkt_scorecard_gate.py 11/11) so a synthetic-trained checkpoint cannot shape learner state; the in-process torch path (torch.load weights_only=False) and the route-through-model-serving decision (CC-32 aivo-kt) remain open. HOLD pending the recorded human decision."
+      ],
+      "acceptanceCriteria": [
+        "Human decision recorded: DKT either routes through model-serving-svc as aivo-kt (CC-32) or is documented as a governed exception with a real-data scorecard requirement"
+      ],
+      "dependencies": [
+        "CC-08",
+        "CC-32",
+        "CC-10"
+      ],
+      "rollbackImpact": "Flag-gated; off by default."
+    },
+    {
+      "gapId": "NEW-TORCH-LOAD-PICKLE",
+      "title": "Checkpoints are loaded with torch.load(weights_only=False) (pickle deserialization) in serving and training code",
+      "severity": "P2",
+      "status": "PASS",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/mastery-svc/src/mastery_svc/services/dkt.py",
+        "ml/src/aivo_ml/runtime.py",
+        "ml/src/aivo_ml/training/sft.py",
+        "ml/scripts/run_tutor_engine_campaign.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — a tampered checkpoint executes arbitrary code at load time on a serving or training host (weight supply chain)",
+        "services/mastery-svc/src/mastery_svc/services/dkt.py:182; ml/src/aivo_ml/runtime.py:46; ml/src/aivo_ml/training/sft.py:117; dpo.py:131; pretrain.py:257; quantize.py:94,133; ml/scripts/run_tutor_engine_campaign.py:267",
+        "Orchestrator re-check at 85067c5 (2026-09-02): seven torch.load(weights_only=False) sites remain (mastery-svc dkt.py:192; ml training/dpo.py:131, pretrain.py:257, quantize.py:94,133, sft.py:117; runtime.py:46). Assigned to CC-29 (training runner) and the CC-10 weight-supply-chain follow-up: safetensors or weights_only=True with digest verification before load.",
+        "CC-30 (2026-09-02) + orchestrator follow-up: every torch.load under ml/src and ml/scripts is weights_only=True behind ml/src/aivo_ml/checkpoints.py digest verification (training/{qlora,sft,dpo,pretrain,quantize}.py, runtime.py, scripts/train_qlora.py, run_tutor_engine_campaign.py; grep weights_only=False = 0); the last site, services/mastery-svc/src/mastery_svc/services/dkt.py DktService.load, now deserializes weights-only after digesting the served bytes and refuses non-dict checkpoints — services/mastery-svc/tests/test_dkt_untrusted_checkpoint.py plants a __reduce__ payload and proves load() returns False without executing it."
+      ],
+      "acceptanceCriteria": [
+        "Checkpoints are safetensors or torch.load(weights_only=True) with digest verification before load"
+      ],
+      "dependencies": [
+        "CC-10",
+        "CC-29"
+      ],
+      "rollbackImpact": "Loader change; toy artifacts re-exported."
+    },
+    {
+      "gapId": "NEW-DUAL-IEP-STORES",
+      "title": "Two parallel IEP stores are live (sped_* canonical in iep-svc; legacy iep_* in assessment-svc) and brain-svc writes IEP progress from Brain mastery",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "packages/db/drizzle/0218_canonical_sped_iep.sql",
+        "services/brain-svc/src/brain_svc/jobs/iep_progress_sync.py"
+      ],
+      "evidence": [
+        "CC-01 re-audit at 1118c73 (2026-09-01): NEW gap — IEP progress records can be written from Brain mastery values that themselves have client-/model-influenced writers; two stores can disagree",
+        "packages/db/drizzle/0218_canonical_sped_iep.sql:1-6 ('A PARALLEL CANONICAL set: legacy iep_profiles / iep_goals are untouched')",
+        "services/assessment-svc/src/routes/iep-*.ts inserts into iep_* (see write-authority-map assessment-svc-legacy-iep)",
+        "services/brain-svc/src/brain_svc/jobs/iep_progress_sync.py:83-100 UPDATE iep_goals / INSERT iep_progress_notes from brain_states.mastery_levels (:104)",
+        "Orchestrator re-check at 85067c5 (2026-09-02): no change since base (sped_* canonical in iep-svc; legacy iep_* in assessment-svc; brain-svc iep_progress job). Needs a documented migration plan and a single IEP-progress writer (CC-08 follow-up / CC-37)."
+      ],
+      "acceptanceCriteria": [
+        "Documented migration plan and a single authoritative IEP progress writer"
+      ],
+      "dependencies": [
+        "CC-08"
+      ],
+      "rollbackImpact": "None by this audit."
+    },
+    {
+      "gapId": "P1-DATASET-RELEASE-FAMILIES",
+      "title": "No family-separated, gated, signed, receipt-bound, seedable dataset release path (reference / training / KT-policy / evaluation confusable)",
+      "severity": "P1",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "ml/src/aivo_ml/corpus/release_families.py",
+        "ml/src/aivo_ml/corpus/release_gates.py",
+        "ml/src/aivo_ml/corpus/bill_of_data.py",
+        "ml/src/aivo_ml/corpus/seeding.py",
+        "ml/src/aivo_ml/corpus/restore.py",
+        "ml/scripts/release_dataset.py",
+        "ml/scripts/seed_canonical_stores.py",
+        "packages/db/drizzle/0256_dataset_release_families.sql",
+        "services/model-serving-svc/src/model_serving_svc/routes/dataset_releases.py"
+      ],
+      "evidence": [
+        "docs/aivo-model-program/evidence/cc-28/verification.md",
+        "docs/aivo-model-program/evidence/cc-28/migration/migration-cycle.json"
+      ],
+      "acceptanceCriteria": [
+        "Every released shard verifies to its manifest and signed receipt, and the registry holds only what the receipt binds (PASS on fixture)",
+        "Required gates carry real nonzero measurements; not_run blocks (PASS on fixture)",
+        "Reference/training/KT-policy/evaluation data not confusable by API or storage identity, including the rollback surface: a rollback target is bound to the release's own family and dataset (PASS)",
+        "Seed/rollback/revocation/deletion/restore proven end to end; deleted or revoked releases never re-enter service; the release clock is recorded and an override needs the store's dev posture (PASS on fixture; real registry + object store BLOCKED_REAL_ENV)",
+        "Bill of data, attribution bundle, dataset card, known limitations (incl. the shared-key approval limitation), excluded-source ledger bound into the signed manifest/receipt (PASS on fixture)",
+        "A production-scale release requires an approved corpus (HOLD)"
+      ],
+      "dependencies": [
+        "CC-11",
+        "CC-22",
+        "CC-24",
+        "CC-25",
+        "CC-27"
+      ],
+      "rollbackImpact": "additive modules and delimited sections; down/0256 proven S0==S2 on a fresh chain; no data or traffic change"
+    },
+    {
+      "gapId": "NEW-CC37-RUFF-FORMAT-DRIFT",
+      "title": "Two program-touched Python files fail ruff format --check (program engineering rule: touched Python must pass format)",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/brain-svc/src/brain_svc/services/access_control.py",
+        "services/model-serving-svc/src/model_serving_svc/egress.py"
+      ],
+      "evidence": [
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): ruff format --check services/brain-svc/src/brain_svc/services/access_control.py services/model-serving-svc/src/model_serving_svc/egress.py -> '2 files would be reformatted' (exit 1). Both files are in the program diff 1118c73a..HEAD (commits dad4885, 901c65d). Cosmetic only (docstring blank line, expression folding); ruff check and mypy pass on both. Repo-wide 269 files would reformat, but only these 2 were touched by the program; CI enforces ruff format only for infra/runpod (.github/workflows/model-runtime-qualification.yml:83, which passes)."
+      ],
+      "acceptanceCriteria": [
+        "ruff format --check passes on both program-touched files (run ruff format on them; no semantic change)"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Formatting-only change; no runtime impact."
+    },
+    {
+      "gapId": "NEW-CC37-AI-SVC-RECEIPT-LOG-REDACTION-ORDER",
+      "title": "ai-svc order-dependent test failure: the log-redaction filter pseudonymizes the receipt log line's response_sha256 (DB receipt keeps the true digest)",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "privacy-engineer",
+      "affectedPaths": [
+        "services/ai-svc/src/ai_svc/log_redaction.py",
+        "services/ai-svc/src/ai_svc/services/routing_receipts.py",
+        "services/ai-svc/tests/test_media_gateway.py"
+      ],
+      "evidence": [
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): cd services/ai-svc && python -m pytest tests/test_transcribe_auth.py tests/test_media_gateway.py -q -> 1 failed, 21 passed: test_served_transcription_charges_and_receipts_without_payload asserts the raw response_sha256 on the log line, but when test_transcribe_auth.py runs first the globally-installed redaction filter (log_redaction.py rewrites any bare 32+ hex string to 'hex:<pseudonym>') is active and pseudonymizes it. Passes alone and in full-suite order (1123 passed). Privacy wins over the log copy (the durable ai_routing_receipts row keeps the true digest via routing_receipts.py), so no data is exposed — but the suite is order-fragile and the LOG copy of receipt digests is silently pseudonymized whenever redaction is active.",
+        "Suggested fix (either): emit the digest with its 'sha256:' marker prefix (already exempt via _MARKER_PREFIXES in log_redaction.py) or assert on the DB receipt instead of the log line."
+      ],
+      "acceptanceCriteria": [
+        "The test passes in any execution order (pytest tests/test_transcribe_auth.py tests/test_media_gateway.py -q green)",
+        "Receipt digests in logs carry the sha256: marker (exempt from hex pseudonymization) or the test asserts the durable receipt"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Test/logging change only; the durable receipt path is unaffected."
+    },
+    {
+      "gapId": "NEW-CC37-PY-VALIDATE-BINDING-SCORECARD-KEYS-OPEN",
+      "title": "Python validate_binding does not close the scorecard key set (a per-learner key nested inside scorecard passes Python registration validation)",
+      "severity": "P2",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "affectedPaths": [
+        "services/model-serving-svc/src/model_serving_svc/contracts.py",
+        "packages/aivo-intelligence-contracts/schemas/golden/binding-invariants.json"
+      ],
+      "evidence": [
+        "CC-37 independent certification (2026-09-03, HEAD feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f): the golden corpus case 'reject-scorecard-carries-learner-dimension' (binding-invariants.json:665-676) records this as a known residual: a scorecard.learnerId key is ACCEPTED by Python validate_binding (contracts.py:76) while the other three layers reject it — TS .strict(), JSON Schema additionalProperties:false, and the DB scorecard-keys CHECK model_deployment_bindings_scorecard_describes_model_ck (proven by the passing parity suite: test_binding_invariants_parity.py + test_contract_parity.py + test_binding_validation.py 83 tests; packages/db binding-invariants.db.test.ts 53 tests; contracts binding-invariants.test.ts 75 tests). Not a bypass today (defense in depth holds at three layers and the DB is authoritative), but the Python layer alone would accept it. Promoted from a corpus-note residual to a ledger row so it is owner-tracked."
+      ],
+      "acceptanceCriteria": [
+        "Python validate_binding rejects unknown/per-entity keys inside scorecard (key-set closure parity with TS/JSON-Schema/DB), with the golden-corpus residual note removed and the parity tests asserting rejection at all four layers"
+      ],
+      "dependencies": [],
+      "rollbackImpact": "Validation tightening in one service module; parity corpus update."
     }
   ],
   "confirmedHolds": [

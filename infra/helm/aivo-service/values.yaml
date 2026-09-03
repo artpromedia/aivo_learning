@@ -41,7 +41,12 @@ podAnnotations:
   prometheus.io/port: "3000"
   prometheus.io/path: "/metrics"
 
-# Pod security context
+# Pod security context. Unchanged chart-wide on purpose: adding a seccompProfile
+# here would restart every Helm-deployed service on its next deploy (31
+# components) and needs its own reviewed rollout. The model gateway sets
+# `seccompProfile: RuntimeDefault` in values-<env>-model-serving-svc.yaml, where
+# scripts/ci/check-network-policy-render.mjs asserts it on the rendered pods
+# (CC-10 security-field render check).
 podSecurityContext:
   fsGroup: 1001
   runAsNonRoot: true
@@ -208,6 +213,10 @@ externalSecrets:
   #  - secretKey: DATABASE_URL
   #    remoteRef:
   #      key: aivo/database-url
+  # secretKeys from the fleet-wide `data` list that THIS release must not
+  # receive (per-service values file; merged, so `data` stays shared). Every
+  # name must exist in `data` or the render fails.
+  excludeKeys: []
 
 # Agent certification scorecard mount (ai-svc / tutor-svc only).
 # The deploy pipeline creates a Kubernetes Secret from the SEALED scorecard
@@ -260,23 +269,63 @@ serviceMesh:
     destinationRule:
       enabled: false
 
-# Network policies
+# Network policy (templates/networkpolicy.yaml — CC-09, P1-HELM-NETPOL-DEAD).
+#
+# OPT-IN PER RELEASE. When enabled, the rendered NetworkPolicy is default-deny
+# in BOTH directions for this release's pods; `ingress` and `egress.rules` are
+# the ONLY allowances (plus cluster DNS when egress.allowDns). Disabled here
+# because a wrong ingress allowlist is a SILENT outage: kubelet probes are
+# exempt from NetworkPolicy, so the rollout stays green while every real
+# client is dropped. Enable per service in values-<env>-<service>.yaml with the
+# real caller set — the model gateway does so in values-*-model-serving-svc.yaml
+# and scripts/ci/check-network-policy-render.mjs asserts that render.
+#
+# The previous shape of this block (istio-system/kong ingress, allow-all
+# egress) was never rendered by any template and named identities that do not
+# exist in this cluster; it is intentionally gone.
 networkPolicy:
-  enabled: true
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              name: istio-system
-        - podSelector:
-            matchLabels:
-              app.kubernetes.io/name: kong
-      ports:
-        - protocol: TCP
-          port: 3000
+  enabled: false
+  # Refuse to render ANY egress rule that carries an ipBlock. Hosted LLM
+  # providers live behind public CIDRs; the self-hosted model plane sets this
+  # true so a values edit cannot reopen internet egress and still "render fine".
+  forbidIpBlockEgress: false
+  # Raw NetworkPolicyIngressRule entries (who may reach the pods, on which ports).
+  ingress: []
+  # Prometheus scrape allowance, rendered as one ingress rule from these values
+  # (never hand-written into `ingress`), so the scraper's namespace is a single
+  # explicit fact. In this repo the Prometheus operator stack lives in
+  # aivo-monitoring (the namespace of every PrometheusRule in infra/prometheus/
+  # and of infra/rollouts/analysis-templates.yaml's prometheus-operated address);
+  # `monitoring` hosts only the OTel collector. The render gate asserts the value
+  # equals the PrometheusRule namespace (NETPOL-MONITORING-NAMESPACE-MISMATCH).
+  metricsScrape:
+    enabled: false
+    namespace: aivo-monitoring
+    podLabels:
+      app.kubernetes.io/name: prometheus
+    port: null # defaults to service.targetPort
   egress:
-    - to: []  # Allow all egress (restrict in production)
-      ports: []
+    # Cluster DNS (CoreDNS in kube-system labelled k8s-app=kube-dns on k3s).
+    allowDns: true
+    dnsNamespace: kube-system
+    dnsPodLabels:
+      k8s-app: kube-dns
+    # Raw NetworkPolicyEgressRule entries: internal services, database, model
+    # runtimes, telemetry, identity — every destination named explicitly.
+    rules: []
+  # `helm test` live allow/deny probe (templates/tests/test-networkpolicy-conformance.yaml).
+  # The pod runs the release image with `command`; `podLabels` may add the
+  # label of an ALLOWED CLIENT so the allowed-ingress direction is provable —
+  # ONLY a client whose Service selector needs more labels than given here
+  # (chart services select on name+instance); a client selected on its name
+  # label alone would make the test pod a Service endpoint and must be probed
+  # from its real pod instead. The conformance policy copy adds one egress
+  # allowance to this release's own port so the probe can connect at all.
+  conformanceTest:
+    enabled: false
+    podLabels: {}
+    command: []
+    env: {}
 
 # Prometheus ServiceMonitor
 serviceMonitor:

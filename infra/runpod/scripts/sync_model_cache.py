@@ -6,6 +6,7 @@
   python3 infra/runpod/scripts/sync_model_cache.py verify \
       --cache-dir /models/<entry> --expected-digest sha256:…
 """
+
 from __future__ import annotations
 
 import sys

@@ -1,0 +1,649 @@
+{
+  "mission": "CC-21",
+  "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+  "generatedAtUtc": "2026-09-01T23:35:48Z",
+  "note": "sha256 over every file created by CC-21 (this file excluded). fetchedPageDigests are the measured digests of the public pages fetched in-session (bodies not committed; evidence store BLOCKED_REAL_ENV). gitObjectDigestsAtBaseSha are sha256 of `git show <baseSha>:<path>` for the internal stores the contract references. licenceSnapshotDigests and retrievalDigests are the per-card evidence digests the CC-11 import key is built from.",
+  "fileDigests": {
+    "docs/aivo-model-program/evidence/cc-21/authority-graph-gaps.json": "sha256:991e8967e571924e3b3feac583f37109870fe4d2b46358a7f867e2891347006a",
+    "docs/aivo-model-program/evidence/cc-21/authority-outreach/cmu-pslc-datashop.md": "sha256:10cd3f26b5eced35ccc8d520c24a35f953a966810b864602e7dd74cbf673f187",
+    "docs/aivo-model-program/evidence/cc-21/authority-outreach/eedi.md": "sha256:7aa1dfaa0cfd6a93713a3010ee9b8a95868a485cbd698ecae039ce2e50cb99ee",
+    "docs/aivo-model-program/evidence/cc-21/authority-outreach/ou-oulad.md": "sha256:d77dfc89fac4d2af52d1aa72116d1b9e0df67b35e0162c73c78f829ff1711405",
+    "docs/aivo-model-program/evidence/cc-21/authority-outreach/riiid-ednet.md": "sha256:33fb4e0823bb03d92d2f841f076399c260648b714926595ea4124f62c4ba943e",
+    "docs/aivo-model-program/evidence/cc-21/authority-outreach/wpi-assistments.md": "sha256:485f9fe0c45a36b20b9a88446210cfcd5444709466900fc9a714f767e79f27ae",
+    "docs/aivo-model-program/evidence/cc-21/cli/validate-strict.json": "sha256:0825434594c6fff655527764359b355c2d371d3daf35b31888aa0da662107955",
+    "docs/aivo-model-program/evidence/cc-21/cli/validate.log": "sha256:4b4ac041925df291171ffe791f94efd5b32cddc8984a718ca3104b6e242cd6cc",
+    "docs/aivo-model-program/evidence/cc-21/eval-leads.json": "sha256:b6e7324c75aeb8d886c06300a49bdbd1dc886fbc30e6165e4b9458c60efd3754",
+    "docs/aivo-model-program/evidence/cc-21/evidence-store-status.json": "sha256:6a2a821a6c0f08b11c72567a443704d19a506b15b9afbbff91adbec77ecf6f99",
+    "docs/aivo-model-program/evidence/cc-21/fetch-log.json": "sha256:ea04337e35f826621d1cc5640f95ed56dfb4da14c06feb3f687f0bf6ffedf1f9",
+    "docs/aivo-model-program/evidence/cc-21/kt-policy-sources-coverage.csv": "sha256:0c1f00e3edfbc7f277fe6e7d2372877e66ac350476b58b486f94b96cf0faf68f",
+    "docs/aivo-model-program/evidence/cc-21/privacy-threat-model.json": "sha256:8842f59b58faa5c8cf17d1cbfb971ebff2027afc70a60aec496be65fea2a65d2",
+    "docs/aivo-model-program/evidence/cc-21/recommended-acquisition-plan.json": "sha256:37d55cf3cb21575f1f749d6377a14fa465ccf10ec453afb45d6d8f2d85227fb2",
+    "docs/aivo-model-program/evidence/cc-21/rights-blockers.json": "sha256:2fc518694b372e837a05bf1635f5e9e6ab9a19497ef3a2b72503fb1185a457ce",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/aivo-kt-interaction-extract.json": "sha256:05706ff810e72e6768d65e8cb9d98d0a36db6b00014094e3aa09476e848df45e",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/aivo-policy-decision-outcome-extract.json": "sha256:007022cfa2bd618abdcc143aaf4985edd819998d4a16ec4c547d9f33db0a0c67",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-1198-junyi-math-practicing-log-to-2015-01.json": "sha256:1d278a4189e4744ed42f763809a1013506018df77c45c89be4983c1179b3751d",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-507-oli-engineering-statics-fall-2011.json": "sha256:0df11c08bf9ed9a8d1f074e65f0bb39bad72d32d26195d40a67e46d25b9fce04",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-kddcup-2010-algebra-i-2008-2009.json": "sha256:d676294227fdad08658f42256a839fb087b086a1719bdb15b04a94ffda40b2d4",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-kddcup-2010-bridge-to-algebra-2008-2009.json": "sha256:6b0e76bfcf71ed18f265b0693353f1bdfcf0536e0429162afb4f3277b9a27eac",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/cmu-datashop-kddcup-2010.json": "sha256:b94423f8665fa28a07296eab0038c9988463f2e01484c752b0736c562bef8a63",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/duolingo-hlr-2016-learning-traces-dataverse.json": "sha256:d41570153a621caf4affa8c68598b7cc6e747aa56068cad6141df3234c6b7c7b",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/duolingo-slam-2018-dataverse.json": "sha256:bf07cb1f4fc0efd353423d309896f1915dfcbba7d96334bb099b939121d7b79d",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/eedi-kaggle-2024-mining-misconceptions-in-mathematics.json": "sha256:7dccfacad0f467f4ad27c07616e1d72e821fd2357066e661cf8f107e39a3f3f1",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/eedi-neurips-2020-education-challenge.json": "sha256:3b876d385c995fd63a7846b936125f6527c7375b300d664eab4da8b7d01f8166",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/junyi-academy-kaggle-2020-learning-activity.json": "sha256:3386915fd28b64306a2c0126142687aeaf4856378f9c84772931495100558353",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/ou-oulad-2017-sci-data-4-170171.json": "sha256:ea984e5ec021c6877d31a663dd05e3de1033cfb409fb01630c81f5faca07a14f",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/riiid-ednet-kt1-kt4.json": "sha256:f5027d735f3dee7092d9ad33068ec3518d3d118245de253763776e973c8a3f74",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/tal-ai4ed-xes3g5m-2023.json": "sha256:2969366785aa0ed122ddf3b970a7b963e4f10a6651959933ba5c12a543a13dea",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2009-2010-skill-builder.json": "sha256:e05f2a6ec297b9a3180e79455d7fd8fe3822884badd3714be7c7bd47df83fff8",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2012-2013-school-data-with-affect.json": "sha256:1428283ea85d01c30b3d7f66a29847187349da82209da94120ae09532810346a",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2015-skill-builder.json": "sha256:c57de015eeb148767d2c852385af1b74908d74023dae5cfaa0414380009382dd",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-assistments-2017-data-mining-competition.json": "sha256:5854aa629363d123b3ef90a1174560d630282cb4289005e495b34d67b8158f38",
+    "docs/aivo-model-program/evidence/cc-21/source-cards/wpi-etrials-public-data-sets-index.json": "sha256:90ce94b56759799413c4bace3e2fb0e9b67d1aae819514410b66d601f03376fd",
+    "docs/aivo-model-program/evidence/cc-21/verification.md": "sha256:24e3138bfe61d187fbcbfc444254e5bc67f6f42b1142c650416c650f1139d72c",
+    "docs/aivo-model-program/KT_POLICY_DATA_CONTRACT.md": "sha256:6d1115305107e29f3b7a293b324132982fe17045699b9386f4c993f9e1297b2e"
+  },
+  "fileCount": 37,
+  "fetchedPageDigests": {
+    "oulad-landing": {
+      "sha256": "3f69747e0b093398e0e6fbbfc44bbbf3a7633cec56c088e71d698a8d754d0bbe",
+      "byteLength": 87961,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "oulad-robots": {
+      "sha256": "c99c5dd780f3fe786d7fe4cf672d295adb80eff4ccf844cad8273e1b4ea175f4",
+      "byteLength": 87955,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "oulad-uci": {
+      "sha256": "c7087d8f72f092f61317a4ec5f9efe2cb639500f352f8e7bf5475cbf61a47bdb",
+      "byteLength": 78418,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "oulad-nature-paper": {
+      "sha256": "520e52e8b9ebac780e621dec0997fa5583db483d0ba5993c35e17f0783a37ed5",
+      "byteLength": 267992,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "cc-by-4-legalcode": {
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "byteLength": 18657,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "cc-by-nc-4-legalcode": {
+      "sha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "byteLength": 19347,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "cc-by-nc-sa-4-legalcode": {
+      "sha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+      "byteLength": 20850,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "cc-by-sa-4-legalcode": {
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "byteLength": 20138,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-data-home": {
+      "sha256": "3b933a10cd32924b18d516e95b1cb4854c4e131f38a21dd1f2c2ea3c7e58f61c",
+      "byteLength": 147124,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-2009-skillbuilder": {
+      "sha256": "9adfe69d41f28975300e6f449c3b37540555ab773d54a30886d85b0fc3ea4037",
+      "byteLength": 159150,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-2012-13": {
+      "sha256": "c51823d7236a730e8bd8ea5b4a9b695500ede41a4178185d0fb425f9adad0e44",
+      "byteLength": 214098,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-2017-dm": {
+      "sha256": "7c02d4af91197babdf60801dfcb368f29424cd0ff601d3fa38b96c345eaf0db6",
+      "byteLength": 124364,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-org": {
+      "sha256": "ef3ee3d9c27371678ba48b562216db2d318794653d33485210e2618ad9a8b020",
+      "byteLength": 44451,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-robots": {
+      "sha256": "1e92c374b5199e40b36c4439b5501255b7a6feefc50e210dbe6771f5e3b3aa63",
+      "byteLength": 149,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-privacy": {
+      "sha256": "8769c7b5b616a53de54d6a75d01c15373f5fcae558d9e0882596f80601379ad0",
+      "byteLength": 35542,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-terms": {
+      "sha256": "2e933ce78a88d501bf7fa4942a11e0d7ae68c2fa3460f84fe665ebcbf36f68ff",
+      "byteLength": 28916,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "ednet-github": {
+      "sha256": "b3e03aaaff81d68730d67392a135ac3fdfdf022880c66632ab188d2fe084cda3",
+      "byteLength": 378,
+      "httpStatus": 403,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "ednet-readme-raw": {
+      "sha256": "4230e5fbcc5bda373f315d9cbb4a9eb55e9088225fd1aa5d91b3f628359f923b",
+      "byteLength": 24298,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "ednet-license-raw": {
+      "sha256": "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed",
+      "byteLength": 14,
+      "httpStatus": 404,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "ednet-arxiv": {
+      "sha256": "c73becc729a3560a0ba9cc86e9759b736dac24ac1bf8d71e4256c019a2cf3e0b",
+      "byteLength": 45625,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "github-robots": {
+      "sha256": "7616419b9bf270d69874e3b82e043e4cb72f84772d301076751aa65fa9132be6",
+      "byteLength": 249,
+      "httpStatus": 403,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "github-terms": {
+      "sha256": "f215c0e946ca5e0630d255e2693b3ad531d8a8e9d2c493168d796bb896a400d0",
+      "byteLength": 372044,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "kddcup-landing": {
+      "sha256": "3004dd58744e0771d6b9890be7625c78ea4d6450272117f9fd0524588897c3a7",
+      "byteLength": 11278,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "kddcup-rules": {
+      "sha256": "27aac0599a19f477d2b9fee5165d15b51fb606f255ab0123619719aaef8570ae",
+      "byteLength": 23482,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "kddcup-downloads": {
+      "sha256": "9ea7553218806f57a190726ec9bb854ce9cf95d26b6f9537d5e2a44894cb8d3c",
+      "byteLength": 8111,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "datashop-robots": {
+      "sha256": "6aa4b9d349ac605ff2d4d8bfcb0177945bde40525bbe34c02cd7bb483966c00b",
+      "byteLength": 234,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "datashop-terms": {
+      "sha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "byteLength": 14568,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "datashop-home": {
+      "sha256": "cf27cb7b32aa28c3f9880e5946c16fdf6b64474272f85890d606046abbb2b0b0",
+      "byteLength": 123249,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "datashop-statics2011": {
+      "sha256": "bb792c3521233e9bb7750beed74b66836583cfdaea97a161aa8aa8aa22697a9d",
+      "byteLength": 38386,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "datashop-junyi": {
+      "sha256": "1bf4b87873019cda71d4766e8d7e0f4eecbe63c72bac9eb89dbf165f579cc9e7",
+      "byteLength": 38475,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "eedi-neurips2020": {
+      "sha256": "08408d6eb7e579a56fa66f3f95d2a592c2ae7a9188dc4f49b3e6fbb2ed232239",
+      "byteLength": 15830,
+      "httpStatus": 404,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "eedi-robots": {
+      "sha256": null,
+      "byteLength": null,
+      "httpStatus": 200,
+      "status": "RETRIEVED_EMPTY_2XX"
+    },
+    "eedi-msr-event": {
+      "sha256": "0950c8e836ea8956d5941d18183413fb9d6a1cc6f3c036edf51b005ae48505a8",
+      "byteLength": 177795,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "eedi-codalab": {
+      "sha256": "d8987a18f01d5614bd78845c73b9ad626c7639fad5decdb54440fb8cd916ad9d",
+      "byteLength": 53692,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "eedi-kaggle-2024": {
+      "sha256": "69735d161f3e5635534bc9ccd745575e78f09c821a3026a393554da558ebb6bc",
+      "byteLength": 5743,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "eedi-kaggle-2024-rules": {
+      "sha256": "cf2614faf69da15dbf2ccc62bf6632338d2a2d34145ca862de853784a9f7a0ca",
+      "byteLength": 5743,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "kaggle-robots": {
+      "sha256": "8ee48fb31c35b3e5e0cbc2478b2009b35e4bd40feeb96374146478c0dad54401",
+      "byteLength": 5281,
+      "httpStatus": 404,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "eedi-arxiv": {
+      "sha256": "8fb3374ae091bcca5ae5f4d7084201853bce2bfce6affe631e377be5ba5b6d7f",
+      "byteLength": 45588,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "duolingo-slam": {
+      "sha256": "7148fdc78a10c7f11dd775a8ca2190ca6a5d99e71bfe5a0f1eef1d6ec2bac4d8",
+      "byteLength": 55282,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "duolingo-sharedtask-robots": {
+      "sha256": "b620507312c5e97566a3c6cfaf99144fefc18a0da7d941401dfa0f5f58fb0368",
+      "byteLength": 9379,
+      "httpStatus": 404,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "duolingo-slam-dataverse": {
+      "sha256": null,
+      "byteLength": null,
+      "httpStatus": 202,
+      "status": "RETRIEVED_EMPTY_2XX"
+    },
+    "duolingo-hlr-dataverse": {
+      "sha256": null,
+      "byteLength": null,
+      "httpStatus": 202,
+      "status": "RETRIEVED_EMPTY_2XX"
+    },
+    "dataverse-robots": {
+      "sha256": null,
+      "byteLength": null,
+      "httpStatus": 202,
+      "status": "RETRIEVED_EMPTY_2XX"
+    },
+    "duolingo-research": {
+      "sha256": "b4c391ed58311bef0da16f23f7cf4240b88e07336ca0c52c10daeb8ed13015f0",
+      "byteLength": 71515,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "junyi-kaggle": {
+      "sha256": "3d946b56383f93bc7575e575c5293cc8a49979056e0b4890fa4712b328e91748",
+      "byteLength": 14807,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "junyi-org": {
+      "sha256": "01ebd459a5bacc93b2ffc952bbab40c11a744ed2588d5a7e09e324076f2b7ecc",
+      "byteLength": 237016,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "xes3g5m-github": {
+      "sha256": "b3e03aaaff81d68730d67392a135ac3fdfdf022880c66632ab188d2fe084cda3",
+      "byteLength": 378,
+      "httpStatus": 403,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "xes3g5m-readme": {
+      "sha256": "7789ef208959e2fbbd71b19af5435a91801da5bd499a014c5d2e67d0e9958810",
+      "byteLength": 7363,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "xes3g5m-license": {
+      "sha256": "07f5cd272dd0c344063a7f6b2cf5aa735ef68ef3af077a377c8f15cb6b487297",
+      "byteLength": 1062,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-2009-updated": {
+      "sha256": "cc346a582ac02d00050142a4a9a3493a717b9c4a8e99affaf77948adedb82238",
+      "byteLength": 202979,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-2015": {
+      "sha256": "5b19505d01f843f12709d042ef56b9a0c440f9091f11be975cebdd3fb25cce10",
+      "byteLength": 140414,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "etrials": {
+      "sha256": "54a5013ec816cfaabf9c6c034a61435a6a999f743ac1811a1708758202bd3674",
+      "byteLength": 183848,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "oulad-cc-by": {
+      "sha256": "231a5dac65bbf135ba27145969a63cd289faadc172f1512c4810a6c60ba91036",
+      "byteLength": 32178,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "open-university-terms": {
+      "sha256": "537ed144bcb56a7ab0040a370cb58dd8db1deeeecf943eea31350c334313b9a6",
+      "byteLength": 5831,
+      "httpStatus": 403,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "ouanalyse-robots": {
+      "sha256": "2a2b27d250e18857df1fea9ae93fb29dd695cfad081cdb702d205979ea22192a",
+      "byteLength": 180,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "oulad-open-dataset-hyphen": {
+      "sha256": "0b9d7dafc99a191231365bb4d539b0f8f98abe4915f738b9aa1a0e0182809c50",
+      "byteLength": 87937,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "sites-google-robots": {
+      "sha256": "016f9c8e0405a1a663e4698d00ab69a6b9192f1bec1b57ac894fe09135d60160",
+      "byteLength": 84,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "raw-githubusercontent-robots": {
+      "sha256": "d5558cd419c8d46bdc958064cb97f963d1ea793866414c025906ec15033512ed",
+      "byteLength": 14,
+      "httpStatus": 404,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "arxiv-robots": {
+      "sha256": "eda2bc852443f3f29d31eb04d37b26476654dc33b29256fb882819da23d189a5",
+      "byteLength": 5854,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "microsoft-robots": {
+      "sha256": "8d6eb902f7fb573f0430107afaae01cbe9a0a38923116065b322b6c8133b878b",
+      "byteLength": 8557,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "codalab-robots": {
+      "sha256": "a791f3bf608c7c026b47f7f630afe56c0b492ea160ff7f168839980ee06e84b6",
+      "byteLength": 488,
+      "httpStatus": 404,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "uci-robots": {
+      "sha256": "3e475450691cf556782fd76f5bb46592067f5f4eb835835cfa42bf3f813856b4",
+      "byteLength": 55691,
+      "httpStatus": 404,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "uci-oulad-api": {
+      "sha256": "079799e66dec01a31b211709750f48667da88476551258393bbfef2def49c874",
+      "byteLength": 1678,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "cc-by-4-deed": {
+      "sha256": "231a5dac65bbf135ba27145969a63cd289faadc172f1512c4810a6c60ba91036",
+      "byteLength": 32178,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "nature-robots": {
+      "sha256": "747a13c2ef654bad8533e43ba7f5db2d1f2568880087855c817a549bf8ccdbc9",
+      "byteLength": 2721,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "oulad-dataset-page": {
+      "sha256": "33141bf5b8d7249836e7f55f3c142f9bac7bc606317f0c32388255e8d23e6756",
+      "byteLength": 72969,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-terms-of-use-data": {
+      "sha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+      "byteLength": 143638,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "assistments-testbed-terms": {
+      "sha256": null,
+      "byteLength": null,
+      "httpStatus": null,
+      "status": "UNRETRIEVED"
+    },
+    "etrials-terms": {
+      "sha256": "38466cce80011cc369b99c22d0adf23814c4641da826682e25ac58803457373f",
+      "byteLength": 171469,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "etrials-datasets": {
+      "sha256": "16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8",
+      "byteLength": 175901,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "etrials-etp-data": {
+      "sha256": "67c394f302990a21a85ec71a8ce435a8d4d3a96016a6ba5e8c2892e663333386",
+      "byteLength": 189342,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "etrials-irb": {
+      "sha256": "a4c13b77346cc6470c29b305ea1ad417f005a151c0d04d34644529f42365a77f",
+      "byteLength": 166244,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "duolingo-hlr-readme": {
+      "sha256": "5f826cb353e271c16e67219ba8abc7dbc7d23d1ca59bd74833b429a738b38fb6",
+      "byteLength": 4994,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "eedi-terms": {
+      "sha256": "08408d6eb7e579a56fa66f3f95d2a592c2ae7a9188dc4f49b3e6fbb2ed232239",
+      "byteLength": 15830,
+      "httpStatus": 404,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "eedi-privacy": {
+      "sha256": "08408d6eb7e579a56fa66f3f95d2a592c2ae7a9188dc4f49b3e6fbb2ed232239",
+      "byteLength": 15830,
+      "httpStatus": 404,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "dataverse-api-slam": {
+      "sha256": "fafa9aecd5d7bad624d06bb8b7937df37ab0ba87c0ed23a4af94970a707dd938",
+      "byteLength": 8060,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "dataverse-api-hlr": {
+      "sha256": "1edaabed2c93c7554f3f99c7300c6051c2bbba27f9e10d1f615f50c8c50af73c",
+      "byteLength": 5412,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "aivo-repo-api-adaptive-schema": {
+      "sha256": "76cdd2ec5a0f13e51a5c2eed83fbff56cd84fceac60efed4326ec92da1b54240",
+      "byteLength": 215,
+      "httpStatus": 403,
+      "status": "RETRIEVED_NON_OK"
+    },
+    "oulad-download-head": {
+      "sha256": null,
+      "byteLength": null,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    },
+    "oulad-open-dataset-more": {
+      "sha256": "cf087627746c84b048e0f3850baebb655a12c8cc66cf59e352d31614b25fcf82",
+      "byteLength": 70432,
+      "httpStatus": 200,
+      "status": "RETRIEVED"
+    }
+  },
+  "gitObjectDigestsAtBaseSha": {
+    "packages/db/src/schema/adaptive.ts": "8e0ba6ea140dd7b8051d2961e6ed3b1b483b6d599508e3e8bff40135f99f5744",
+    "packages/db/src/schema/learner-skill-mastery.ts": "3d517b78716732dbcb5e797532216cb551f2b8f9895e24a67d8df6381ccaa11a",
+    "packages/db/src/schema/data-governance.ts": "2a478fb7b897784720a28527fccbe2c73a7beffb438971237434227e5b4e321f",
+    "packages/db/src/schema/responsible-ai.ts": "3639cad3c7a90dba34eb37a1b5bb5abc601668bdf96361ea8500af7c2836e99b",
+    "docs/aivo-model-program/DATA_RIGHTS_PLAN.md": "79da5bc4bee38363f209c66a90f86819f82a1983f53c950c7e81207f92c70823",
+    "ml/src/aivo_ml/policy/dataset.py": "1002ad59636e2738ad8a3f7d15c2d1aa3bc9c43918d2efbaf2ca825d55617a3e",
+    "ml/src/aivo_ml/corpus/deidentify.py": "170d6b787ab4e2f73c9bcd27b5510e969c292feda7fb4a4b7df003784d240daf",
+    "services/learning-svc/src/services/skill-sequencer.ts": "535108a44dff3b061e1700eba5b6e91f4a1fca2699ab7474af3e54a6b61ef8d2",
+    "services/learning-svc/src/services/shadow-ranker.ts": "abd4d156cc3d81c27c4534e84f135b7e3efe31a9ed6be770064cb09e1ca17f64",
+    "services/learning-svc/src/services/adaptive-lesson-planner.ts": "44b8f3e1401fb29169c28cb0f9f53700c9f825f886d0465821e59e1b544fd326",
+    "services/learning-svc/src/routes/lesson-shell.ts": "23f6bf025bad451c83f2bd9603249107fcdacdd2d4b58031a5cac380e8d8c301",
+    "packages/aivo-intelligence-contracts/src/policy.ts": "6887f0120da165de8966049a6cf9faca874a502cb3b7c08249ae95923d4ce469",
+    "packages/aivo-intelligence-contracts/src/privacy.ts": "48859613f1a60490021cf15089428a0acf4637f5fbf1b32a10862714ec06ee50"
+  },
+  "cardEvidence": {
+    "aivo-kt-interaction-extract": {
+      "retrievalContentSha256": "76cdd2ec5a0f13e51a5c2eed83fbff56cd84fceac60efed4326ec92da1b54240",
+      "licenceSnapshotSha256": "79da5bc4bee38363f209c66a90f86819f82a1983f53c950c7e81207f92c70823",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "aivo-policy-decision-outcome-extract": {
+      "retrievalContentSha256": "76cdd2ec5a0f13e51a5c2eed83fbff56cd84fceac60efed4326ec92da1b54240",
+      "licenceSnapshotSha256": "79da5bc4bee38363f209c66a90f86819f82a1983f53c950c7e81207f92c70823",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "cmu-datashop-1198-junyi-math-practicing-log-to-2015-01": {
+      "retrievalContentSha256": "1bf4b87873019cda71d4766e8d7e0f4eecbe63c72bac9eb89dbf165f579cc9e7",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "suggestedClassification": "REJECTED"
+    },
+    "cmu-datashop-507-oli-engineering-statics-fall-2011": {
+      "retrievalContentSha256": "bb792c3521233e9bb7750beed74b66836583cfdaea97a161aa8aa8aa22697a9d",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "suggestedClassification": "REJECTED"
+    },
+    "cmu-datashop-kddcup-2010": {
+      "retrievalContentSha256": "3004dd58744e0771d6b9890be7625c78ea4d6450272117f9fd0524588897c3a7",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "suggestedClassification": "REJECTED"
+    },
+    "cmu-datashop-kddcup-2010-algebra-i-2008-2009": {
+      "retrievalContentSha256": "9ea7553218806f57a190726ec9bb854ce9cf95d26b6f9537d5e2a44894cb8d3c",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "suggestedClassification": "REJECTED"
+    },
+    "cmu-datashop-kddcup-2010-bridge-to-algebra-2008-2009": {
+      "retrievalContentSha256": "9ea7553218806f57a190726ec9bb854ce9cf95d26b6f9537d5e2a44894cb8d3c",
+      "licenceSnapshotSha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "suggestedClassification": "REJECTED"
+    },
+    "duolingo-hlr-2016-learning-traces-dataverse": {
+      "retrievalContentSha256": "1edaabed2c93c7554f3f99c7300c6051c2bbba27f9e10d1f615f50c8c50af73c",
+      "licenceSnapshotSha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "suggestedClassification": "REJECTED"
+    },
+    "duolingo-slam-2018-dataverse": {
+      "retrievalContentSha256": "fafa9aecd5d7bad624d06bb8b7937df37ab0ba87c0ed23a4af94970a707dd938",
+      "licenceSnapshotSha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "suggestedClassification": "REJECTED"
+    },
+    "eedi-kaggle-2024-mining-misconceptions-in-mathematics": {
+      "retrievalContentSha256": "69735d161f3e5635534bc9ccd745575e78f09c821a3026a393554da558ebb6bc",
+      "licenceSnapshotSha256": "cf2614faf69da15dbf2ccc62bf6632338d2a2d34145ca862de853784a9f7a0ca",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "eedi-neurips-2020-education-challenge": {
+      "retrievalContentSha256": "0950c8e836ea8956d5941d18183413fb9d6a1cc6f3c036edf51b005ae48505a8",
+      "licenceSnapshotSha256": "d8987a18f01d5614bd78845c73b9ad626c7639fad5decdb54440fb8cd916ad9d",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "junyi-academy-kaggle-2020-learning-activity": {
+      "retrievalContentSha256": "3d946b56383f93bc7575e575c5293cc8a49979056e0b4890fa4712b328e91748",
+      "licenceSnapshotSha256": "e66c269d4819aaab34b49ef5220c4ddab6756f21bb5180761a4eb8561f2b7bbd",
+      "suggestedClassification": "REJECTED"
+    },
+    "ou-oulad-2017-sci-data-4-170171": {
+      "retrievalContentSha256": "cf087627746c84b048e0f3850baebb655a12c8cc66cf59e352d31614b25fcf82",
+      "licenceSnapshotSha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "riiid-ednet-kt1-kt4": {
+      "retrievalContentSha256": "4230e5fbcc5bda373f315d9cbb4a9eb55e9088225fd1aa5d91b3f628359f923b",
+      "licenceSnapshotSha256": "41003d4a74749c0220e33dd415042164b5a1093ed401f36277234f772d22d3d0",
+      "suggestedClassification": "REJECTED"
+    },
+    "tal-ai4ed-xes3g5m-2023": {
+      "retrievalContentSha256": "7789ef208959e2fbbd71b19af5435a91801da5bd499a014c5d2e67d0e9958810",
+      "licenceSnapshotSha256": "07f5cd272dd0c344063a7f6b2cf5aa735ef68ef3af077a377c8f15cb6b487297",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "wpi-assistments-2009-2010-skill-builder": {
+      "retrievalContentSha256": "9adfe69d41f28975300e6f449c3b37540555ab773d54a30886d85b0fc3ea4037",
+      "licenceSnapshotSha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "wpi-assistments-2012-2013-school-data-with-affect": {
+      "retrievalContentSha256": "c51823d7236a730e8bd8ea5b4a9b695500ede41a4178185d0fb425f9adad0e44",
+      "licenceSnapshotSha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "wpi-assistments-2015-skill-builder": {
+      "retrievalContentSha256": "5b19505d01f843f12709d042ef56b9a0c440f9091f11be975cebdd3fb25cce10",
+      "licenceSnapshotSha256": "a1211cbe1965b30b14d3c5eefeee26dfa44690ebaedf0b0e1e4ee9c097c4db3f",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    },
+    "wpi-assistments-2017-data-mining-competition": {
+      "retrievalContentSha256": "7c02d4af91197babdf60801dfcb368f29424cd0ff601d3fa38b96c345eaf0db6",
+      "licenceSnapshotSha256": "38466cce80011cc369b99c22d0adf23814c4641da826682e25ac58803457373f",
+      "suggestedClassification": "REJECTED"
+    },
+    "wpi-etrials-public-data-sets-index": {
+      "retrievalContentSha256": "16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8",
+      "licenceSnapshotSha256": "16046cb4b0b51472c8949adac0452e34cd4cfbab52a282b7ce2cf4411553bfd8",
+      "suggestedClassification": "HOLD_RIGHTS_UNCLEAR"
+    }
+  },
+  "suggestionCounts": {
+    "HOLD_RIGHTS_UNCLEAR": 10,
+    "REJECTED": 10
+  }
+}

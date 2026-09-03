@@ -1,0 +1,132 @@
+{
+  "checklistSection": "\u00a73",
+  "command": "python3 infra/runpod/scripts/qualify_pod.py --out docs/aivo-model-program/evidence/cc-02/environment-probe.redacted.json --host-role local-rehearsal",
+  "cpu": {
+    "architecture": "x86_64",
+    "cpus": 4,
+    "model": "Intel(R) Xeon(R) Processor @ 2.80GHz",
+    "status": "measured",
+    "threadsPerCore": 1
+  },
+  "detail": "gpu:BLOCKED_REAL_ENV; torch-cuda:BLOCKED_REAL_ENV; persistent-network-volume:not-mounted; required-env-missing:5; host-role:local-rehearsal (never PASS for a Pod gate)",
+  "disks": [
+    {
+      "availBytes": 26633584640,
+      "fstype": "ext4",
+      "sizeBytes": 270553174016,
+      "target": "/",
+      "usedBytes": 13147303936
+    }
+  ],
+  "forbiddenEnvPresent": [],
+  "gpu": {
+    "count": 0,
+    "devices": [],
+    "reason": "nvidia-smi not found",
+    "status": "BLOCKED_REAL_ENV"
+  },
+  "hostRole": "local-rehearsal",
+  "kernel": {
+    "machine": "x86_64",
+    "release": "6.18.44-fc-v22",
+    "status": "measured",
+    "sysname": "Linux"
+  },
+  "kind": "runpod-environment-probe",
+  "leakScan": {
+    "outcome": "clean",
+    "scannedEnvNameCount": 6,
+    "scope": "every secret-named variable in the process environment (names not recorded) + credential-shaped strings"
+  },
+  "limits": {
+    "memlock": {
+      "hard": 8388608,
+      "soft": 8388608
+    },
+    "nofile": {
+      "hard": 20000,
+      "soft": 20000
+    },
+    "nproc": {
+      "hard": 64262,
+      "soft": 64262
+    },
+    "stack": {
+      "hard": -1,
+      "soft": 8388608
+    }
+  },
+  "memory": {
+    "availableBytes": 14576271360,
+    "status": "measured",
+    "totalBytes": 16856133632
+  },
+  "mounts": [
+    {
+      "fstype": null,
+      "sourceKind": null,
+      "status": "absent",
+      "target": "/workspace"
+    },
+    {
+      "fstype": null,
+      "sourceKind": null,
+      "status": "absent",
+      "target": "/models"
+    }
+  ],
+  "optionalEnvPresenceOnly": {
+    "AIVO_IDEMPOTENCY_KEY": false,
+    "AIVO_MODEL_SNAPSHOT_OBJECT_KEY": false,
+    "AIVO_PRINCIPAL": false,
+    "HF_TOKEN": false
+  },
+  "osRelease": {
+    "ID": "ubuntu",
+    "NAME": "Ubuntu",
+    "PRETTY_NAME": "Ubuntu 24.04.4 LTS",
+    "VERSION_ID": "24.04"
+  },
+  "probeVersion": 1,
+  "redaction": {
+    "envInventory": "not recorded; only the AIVO-required/optional/forbidden names above",
+    "envValues": "never read; names + presence only",
+    "gpuUuids": "redacted (sha256 prefix only)",
+    "hostname": "not collected (uname -srm)",
+    "mountSources": "hashed; address options redacted"
+  },
+  "repo": {
+    "clean": false,
+    "dirtyFiles": 149,
+    "sha": "0b4d036b24b5f163ac2cc6b14bd1df35eb258b5f",
+    "status": "measured"
+  },
+  "requiredEnvPresenceOnly": {
+    "AIVO_MODEL_SNAPSHOT_DIGEST": false,
+    "AIVO_RUNTIME_IMAGE_DIGEST": false,
+    "AIVO_TRAINING_OBJECT_STORE_ACCESS_KEY": false,
+    "AIVO_TRAINING_OBJECT_STORE_SECRET_KEY": false,
+    "AIVO_TRAINING_RECEIPT_KEY_V<N>": false
+  },
+  "signature": null,
+  "signingKeyNamesPresent": [],
+  "status": "BLOCKED_REAL_ENV",
+  "statusReasons": [
+    "gpu:BLOCKED_REAL_ENV",
+    "torch-cuda:BLOCKED_REAL_ENV",
+    "persistent-network-volume:not-mounted",
+    "required-env-missing:5",
+    "host-role:local-rehearsal (never PASS for a Pod gate)"
+  ],
+  "step": "probe",
+  "torch": {
+    "cudaAvailable": false,
+    "cudaVersion": null,
+    "deviceCount": 0,
+    "devices": [],
+    "status": "measured",
+    "version": "2.14.0+cpu"
+  },
+  "unsigned": "no AIVO_TRAINING_RECEIPT_KEY_V<N> configured",
+  "utc": "2026-09-01T22:52:04Z"
+}

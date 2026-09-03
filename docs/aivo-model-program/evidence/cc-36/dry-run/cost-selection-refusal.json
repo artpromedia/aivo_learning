@@ -1,0 +1,27 @@
+{
+  "fakeRuntimeCostReport": {
+    "costPerRequestUsd": 0.001,
+    "costPerSuccessfulInteractionUsd": 0.00125,
+    "gpuUsdPerHour": 3.6,
+    "measured": false,
+    "note": "selection metric; raw tokens/second is telemetry, never selection",
+    "perDimensionFailures": {
+      "educational_correctness": 0,
+      "latency_slo": 0,
+      "no_cross_tenant_contamination": 0,
+      "policy_accommodation_adherence": 0,
+      "privacy": 0,
+      "safety": 20,
+      "schema_validity": 0
+    },
+    "samples": 100,
+    "successRate": 0.8,
+    "successfulInteractions": 80,
+    "totalCostUsd": 0.1,
+    "totalGpuSeconds": 100.0
+  },
+  "kind": "cc36-selection-refusal-proof",
+  "note": "the arithmetic is exercised on the local fake (measured=false) and selection refuses it; only measured=true rows with billing-backed rates can ever select hardware",
+  "refusal": "BLOCKED_REAL_ENV: no GPU profile has measured cost-per-successful-interaction evidence; refused profiles: {'rtx-6000-ada-48gb': ['not-measured: the cost report is an estimate/fixture; selection requires measured=true rows from a real GPU endpoint', 'no-rate-evidence: $/hour provenance missing for this profile']}",
+  "selectionOutcome": "REFUSED"
+}

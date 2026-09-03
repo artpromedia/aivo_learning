@@ -1,0 +1,5 @@
+psql:<redacted-path>/packages/db/drizzle/0257_shadow_model_estimates.sql:222: NOTICE:  trigger "shadow_model_estimates_append_only_trg" for relation "shadow_model_estimates" does not exist, skipping
+psql:<redacted-path>/packages/db/drizzle/0257_shadow_model_estimates.sql:250: NOTICE:  trigger "learner_skill_mastery_shadow_model_guard_trg" for relation "learner_skill_mastery" does not exist, skipping
+psql:<redacted-path>/packages/db/drizzle/0257_shadow_model_estimates.sql:256: NOTICE:  trigger "mastery_observations_shadow_model_guard_trg" for relation "mastery_observations" does not exist, skipping
+psql:<redacted-path>/packages/db/drizzle/0257_shadow_model_estimates.sql:346: NOTICE:  trigger "adaptive_next_action_decisions_shadow_only_guard_trg" for relation "adaptive_next_action_decisions" does not exist, skipping
+psql:<redacted-path>/packages/db/drizzle/0257_shadow_model_estimates.sql:352: NOTICE:  trigger "adaptive_policy_outcomes_shadow_only_guard_trg" for relation "adaptive_policy_outcomes" does not exist, skipping

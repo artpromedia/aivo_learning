@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "wmf-de-wikibooks-wikijunior",
+  "version": "revision-1060171",
+  "level": "document",
+  "title": "German Wikibooks (de.wikibooks.org) book shelf 'Regal:Wikijunior' (Wikijunior, children's non-fiction, K-6) — landing page pinned at revision 1060171; 13 member books enumerated and pinned by article id/revision in wikijunior-book-enumeration.json; 3 carry person-naming signals (history/biography titles, chapters naming persons) → personalData possible, per-book review pending; sub-pages from the 20260901 dump; ROOT document card per TRAINING_SOURCE_CARD.md §3; CC BY-SA 4.0 text; media excluded",
+  "authority": {
+    "name": "Wikimedia Foundation projects (community-authored)",
+    "kind": "community_platform"
+  },
+  "rightsOwner": "Individual Wikimedia contributors (text dual-licensed CC BY-SA 4.0 / GFDL per Terms of Use §7); media rights holders vary",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "de",
+  "sourceUrl": "https://de.wikibooks.org/wiki/Hauptseite",
+  "assetUrl": "https://de.wikibooks.org/wiki/Wikijunior",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-02T00:16:01Z",
+    "httpStatus": 200,
+    "finalUrl": "https://de.wikibooks.org/wiki/Wikijunior",
+    "contentSha256": "ec4e8a9916baba6e0ba09f3b276bbc2d9220eb7177740b9139401a59fc1ffa38",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/ec4e8a9916baba6e0ba09f3b276bbc2d9220eb7177740b9139401a59fc1ffa38",
+      "sha256": "ec4e8a9916baba6e0ba09f3b276bbc2d9220eb7177740b9139401a59fc1ffa38"
+    },
+    "contentLength": 85939,
+    "mediaType": "text/html; charset=UTF-8",
+    "lastModified": "Wed, 19 Aug 2026 00:16:02 GMT"
+  },
+  "licence": {
+    "identifier": "CC-BY-SA-4.0",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+      "retrievedAtUtc": "2026-09-01T23:09:03Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5",
+        "sha256": "28a9529c7d0bb4dc51f4bf5c116a3d16ef247a052f7591466768ddf563fd1cf5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "applies",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://de.wikibooks.org/robots.txt",
+      "snapshotSha256": "3c33f82f90e05b65a07dd660f60f0c6c70b4324aec29f7e0b3edee4210749466",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; landing page and the enumerated book landing pages fetched via the allowed /wiki/ path (1 request/s, descriptive UA); bulk acquisition via the dump; sanctioned asset for book shelf 'Regal:Wikijunior' (sub-pages of the landing page only; member books enumerated in wikijunior-book-enumeration.json): https://dumps.wikimedia.org/dewikibooks/20260901/dewikibooks-20260901-pages-articles.xml.bz2 (109,769,413 bytes per HEAD Content-Length at 2026-09-02T00:16:08Z, Last-Modified Tue, 01 Sep 2026 10:26:42 GMT; sha1 a06afc79c914f015742bd52bd4fe6b9e07943d11 per dewikibooks-20260901-sha1sums.txt); sha1sums.txt manifest first captured 2026-09-02T00:15:58Z (3,200 bytes, sha256 8fab8d66cf0e1498…, Last-Modified Tue, 01 Sep 2026 11:14:51 GMT) while the index page already reported Dump complete; re-fetched 2026-09-02T02:16:02Z after the index page reported 'Dump complete' (3,200 bytes, sha256 8fab8d66cf0e1498…, Last-Modified Tue, 01 Sep 2026 11:14:51 GMT; byte-identical to the first capture) = retrievalEvidence.contentSha256 on this card; the pages-articles sha1 line is identical in both captures and is the operative pin; at acquisition the manifest MUST be re-fetched and compared with this card, and the card re-issued with the downloaded dump file's sha256 as retrievalEvidence.contentSha256 (new evidence revision) before any decision is recorded; per-page revision ids are recorded at extraction"
+    },
+    "name": "CC BY-SA 4.0 (page footer: Der Text ist unter der Lizenz Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen verfügbar; Terms of Use §7)",
+    "termsEffectiveFrom": "2023-06-07",
+    "attributionText": "Text from German Wikibooks (de.wikibooks.org) contributors, licensed under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/); contributor history at the page URL; share-alike applies to adaptations."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "Shelf-level personalData=possible under the R2 rule (content naming historical/living persons is typed possible, as for the Simple English history/music/creative-arts strata). Basis — 3 of the 13 member books enumerated from the retrieved shelf page carry a person-naming signal on their landing page: Wikijunior_Wie_Dinge_funktionieren (chapter names persons: _Wer_war_Archimedes; chapter names persons: _Wer_war_Einstein); Wikijunior_Alte_Zivilisationen (title class: history/biography (Wikijunior_Alte_Zivilisationen); chapter names persons: _Personen; chapter names persons: _Historiker); Wikijunior_Südamerika (chapter names persons: _Berühmte_Persönlichkeiten). Living persons are possible in monarch/WWII/history titles. The other 10 books show no person signal in title or chapter list but their text has NOT been reviewed, so they stay untyped. Next evidence revision: per-book text review / PII scan, then per-book cards with the person-naming books excluded by id (recommended-acquisition-plan.json wikijuniorShelves)."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Embedded media (File: namespace, images, audio) carry their own licences — dumps.wikimedia.org/legal.html: 'many images are NOT released under this license'; text-only slices exclude every media file by id (only caption text remains)",
+      "status": "excluded",
+      "scope": "all embedded media / File: namespace"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T02:29:26Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.share_alike",
+      "privacy.personal_data_possible",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

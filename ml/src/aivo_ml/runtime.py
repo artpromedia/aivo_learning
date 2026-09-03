@@ -13,6 +13,7 @@ contract is: POST /generate {"prompt", "maxNewTokens"?, "temperature"?}
 → {"text", "modelId", "modelVersion", "artifactDigest", "bundleDigest",
 "usage"} and GET /healthz → identity.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -24,6 +25,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+from aivo_ml.checkpoints import load_payload
 from aivo_ml.export import ExportBundle, load_bundle
 from aivo_ml.tokenizer.bpe import BpeTokenizer
 from aivo_ml.training.config import ModelConfig
@@ -39,11 +41,13 @@ class ModelRuntime:
     """A loaded bundle that can decode."""
 
     def __init__(self, bundle: ExportBundle):
-        torch = _torch()
         self.bundle = bundle
         self.tokenizer = BpeTokenizer.load(bundle.root / "tokenizer.json")
         self.config = ModelConfig(**bundle.model_config)
-        payload = torch.load(bundle.root / "model.pt", map_location="cpu", weights_only=False)
+        # The bundle manifest's artifactDigest (already verified by load_bundle)
+        # is the digest the weights must carry; the shared loader re-verifies
+        # it and deserializes weights-only (NEW-TORCH-LOAD-PICKLE).
+        payload = load_payload(bundle.root / "model.pt", bundle.artifact_digest)
         self.model = build_model(self.config)
         self.model.load_state_dict(payload["model"])
         self.model.eval()
@@ -169,8 +173,15 @@ def main(argv: list[str] | None = None) -> int:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     runtime = ModelRuntime.from_bundle_dir(args.bundle)
     server = build_server(runtime, args.host, args.port)
-    logger.info(json.dumps({"event": "runtime-serving", **runtime.identity(),
-                            "address": f"{args.host}:{server.server_address[1]}"}))
+    logger.info(
+        json.dumps(
+            {
+                "event": "runtime-serving",
+                **runtime.identity(),
+                "address": f"{args.host}:{server.server_address[1]}",
+            }
+        )
+    )
     try:
         server.serve_forever()
     except KeyboardInterrupt:

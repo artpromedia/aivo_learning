@@ -1,0 +1,2 @@
+psql:<redacted-path>/packages/db/drizzle/down/0257_shadow_model_estimates.down.sql:36: NOTICE:  aivo_policy_shadow_writer role drop skipped (insufficient privilege or dependents in another database)
+psql:<redacted-path>/packages/db/drizzle/down/0257_shadow_model_estimates.down.sql:86: NOTICE:  aivo_kt_shadow_writer role drop skipped (insufficient privilege or dependents in another database)

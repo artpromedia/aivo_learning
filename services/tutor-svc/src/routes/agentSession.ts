@@ -14,7 +14,6 @@
 import type { FastifyInstance } from "fastify";
 import { and, asc, desc, eq, gt, or, sql } from "drizzle-orm";
 import {
-  gradebookEntries,
   tutorSessions,
   tutorDecisionTraces,
   tutorSessionEvidence,
@@ -327,14 +326,21 @@ async function defaultComposeParentNote(
 
 const RECOMMENDATION_SVC_URL = process.env.RECOMMENDATION_SVC_URL ?? "http://localhost:3066";
 
-function clamp01(n: number): number {
-  return Math.max(0, Math.min(1, n));
-}
-
-/** Drizzle-backed write-tool deps (S11). */
+/** Drizzle-backed write-tool deps (S11).
+ *
+ *  CC-07 follow-up (NEW-TUTOR-AGENT-MODEL-WRITES-GRADEBOOK): the former
+ *  supplemental-mastery dep that UPDATEd gradebook_entries.mastery_score
+ *  from the model's delta is deleted. The model's signal is persisted on the
+ *  tutor_session_evidence row ONLY — `tutor_session_evidence.mastery_delta`
+ *  now holds the PROPOSED delta (status `proposed`) and no code path applies
+ *  it. Official mastery moves only through learning-svc / mastery-svc
+ *  server-verified grading or a human decision. */
 export function makeWriteToolDeps(db: any): WriteToolDeps {
   return {
     async insertEvidence(row) {
+      if (row.status !== "proposed") {
+        throw new Error(`evidence row status must be "proposed" (got ${String(row.status)})`);
+      }
       await db.insert(tutorSessionEvidence).values({
         tenantId: row.tenantId,
         sessionId: row.sessionId,
@@ -342,28 +348,9 @@ export function makeWriteToolDeps(db: any): WriteToolDeps {
         skillId: row.skillId,
         kind: row.kind,
         note: row.note,
-        masteryDelta: row.masteryDelta,
+        // Column semantics: the model's PROPOSED delta. Never applied.
+        masteryDelta: row.proposedMasteryDelta,
       });
-    },
-    async applySupplementalMastery(input) {
-      // Supplemental means it NUDGES an existing assessment; it never
-      // creates baseline truth. No gradebook row → evidence only.
-      const [entry] = await db
-        .select()
-        .from(gradebookEntries)
-        .where(
-          and(
-            eq(gradebookEntries.tenantId, input.tenantId),
-            eq(gradebookEntries.learnerId, input.learnerId),
-            eq(gradebookEntries.skill, input.skillId),
-          ),
-        );
-      if (!entry) return;
-      const next = clamp01((Number(entry.masteryScore) || 0) + input.delta);
-      await db
-        .update(gradebookEntries)
-        .set({ masteryScore: next, updatedAt: new Date() })
-        .where(eq(gradebookEntries.id, entry.id));
     },
     async proposeRecommendation(input) {
       // ADR 0011: /propose requires a verified SERVICE identity — the

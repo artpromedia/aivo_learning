@@ -243,10 +243,14 @@ env:
   SPEECH_BUDDY_STT_PROVIDER: "whisper"
   SPEECH_BUDDY_TTS_PROVIDER: "openai"
   # speech-eval-svc: live ASR scoring only — placeholder scores are forbidden
-  # (src/index.ts start() guard). Whisper via the OPENAI_API_KEY this bundle
-  # already syncs from aivo-prod/ai.
+  # (src/index.ts start() guard). CC-07 follow-up: learner audio never leaves
+  # the cluster directly — ASR goes through ai-svc's governed /api/ai/transcribe
+  # (tenant budget + routing receipt); the direct openai/azure providers were
+  # deleted and are refused by the boot contract. INTERNAL_AI_TOKEN is synced
+  # from aivo-prod/internal-auth below; OPENAI_API_KEY is no longer read here.
   SPEECH_EVAL_MODE: "live"
-  ASR_PROVIDER: "openai"
+  ASR_PROVIDER: "ai-svc"
+  AI_SVC_URL: "http://ai-svc:3000"
   # reports-svc: report artifacts must land in durable object storage
   # (lib/report-artifact-store.ts). The bucket is terraform-provisioned
   # (modules/object-storage: ${env_prefix}-reports); same MinIO endpoint and
@@ -470,39 +474,16 @@ externalSecrets:
 ingress:
   enabled: false  # Using Kong gateway instead
 
-# Strict network policy for production
+# Network policy — OPT-IN PER RELEASE (CC-09). The chart now renders
+# templates/networkpolicy.yaml, so this shared file MUST NOT enable it: the
+# previous block here (enabled: true, ingress from namespaces labelled
+# name=aivo-prod/name=kong, egress to a `postgres` pod label) was inert while
+# no template existed and would have cut every service off from its real
+# callers and its CNPG database the moment one did. A service opts in with its
+# own values-production-<service>.yaml carrying the real caller/destination
+# set — see values-production-model-serving-svc.yaml.
 networkPolicy:
-  enabled: true
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              name: aivo-prod
-        - namespaceSelector:
-            matchLabels:
-              name: kong
-      ports:
-        - protocol: TCP
-          port: 3000
-  egress:
-    - to:
-        - namespaceSelector:
-            matchLabels:
-              name: aivo-prod
-        - namespaceSelector:
-            matchLabels:
-              name: kong
-    - to:
-        - ipBlock:
-            cidr: 10.0.0.0/8  # Internal GCP network
-      ports:
-        - protocol: TCP
-          port: 5432  # PostgreSQL
-        - protocol: TCP
-          port: 6379  # Redis
-        - protocol: TCP
-          port: 4222  # NATS
-
+  enabled: false
 # Pod disruption budget (strict for production)
 podDisruptionBudget:
   enabled: true

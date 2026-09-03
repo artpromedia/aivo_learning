@@ -1,0 +1,14 @@
+{
+  "duplicateRate": 0.0,
+  "duplicates": 0,
+  "exactDuplicates": 0,
+  "kept": 23,
+  "nearDuplicates": 0,
+  "pairs": [],
+  "params": {
+    "numPerm": 128,
+    "shingleSize": 5,
+    "threshold": 0.8
+  },
+  "total": 23
+}

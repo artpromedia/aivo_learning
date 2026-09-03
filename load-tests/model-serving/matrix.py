@@ -19,6 +19,7 @@ Matrix axes (the charter's, verbatim):
                     schema/safety/OOM failures · timeouts · cancellations ·
                     cost per request · cost per successful interaction
 """
+
 from __future__ import annotations
 
 import json
@@ -111,6 +112,10 @@ class CellResult:
     outcome: str
     measurements: dict[str, float] = field(default_factory=dict)
     detail: str = ""
+    #: CC-36 — True only when the row came from a REAL GPU endpoint run.
+    #: A fake runtime / fixture / estimate stays False and can never feed
+    #: hardware selection (:func:`selection_rows`).
+    measured: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -118,6 +123,7 @@ class CellResult:
             "outcome": self.outcome,
             "measurements": dict(sorted(self.measurements.items())),
             "detail": self.detail,
+            "measured": self.measured,
         }
 
 
@@ -159,8 +165,9 @@ def run_matrix(
     """
     if runner is None:
         return [
-            CellResult(cell, "BLOCKED_REAL_ENV",
-                       detail="no GPU endpoint available in this environment")
+            CellResult(
+                cell, "BLOCKED_REAL_ENV", detail="no GPU endpoint available in this environment"
+            )
             for cell in cells
         ]
     results: list[CellResult] = []
@@ -172,8 +179,11 @@ def run_matrix(
         )
         if series in failed_series:
             results.append(
-                CellResult(cell, "NOT_RUN",
-                           detail="a lower concurrency stage failed; higher stages are not claimed")
+                CellResult(
+                    cell,
+                    "NOT_RUN",
+                    detail="a lower concurrency stage failed; higher stages are not claimed",
+                )
             )
             continue
         result = runner(cell)
@@ -199,9 +209,38 @@ def summarize(results: list[CellResult]) -> dict[str, Any]:
         "verdict": (
             "BLOCKED_REAL_ENV"
             if by_outcome.get("BLOCKED_REAL_ENV", 0) == len(results)
-            else ("FAIL" if by_outcome.get("FAIL") else "PARTIAL" if by_outcome.get("NOT_RUN") else "PASS")
+            else (
+                "FAIL"
+                if by_outcome.get("FAIL")
+                else "PARTIAL"
+                if by_outcome.get("NOT_RUN")
+                else "PASS"
+            )
         ),
     }
+
+
+# ── CC-36: measurement completeness + selection eligibility ───────────
+
+
+def measurement_gaps(result: CellResult) -> list[str]:
+    """Every measurement the schema demands that this PASS row is missing.
+
+    A cell that claims PASS must carry the FULL measurement schema
+    (:data:`MEASUREMENTS`) — TTFT, p50/p95/p99, tokens/s, queue, GPU/KV
+    memory, CPU/RAM/network, failure classes, cost/request and cost per
+    successful interaction. A partial row is telemetry, never evidence."""
+    if result.outcome != "PASS":
+        return []
+    return [m for m in MEASUREMENTS if m not in result.measurements]
+
+
+def selection_rows(results: list[CellResult]) -> list[CellResult]:
+    """The ONLY rows hardware selection may consume: outcome PASS,
+    ``measured=True`` (a real GPU endpoint produced it) and the complete
+    measurement schema. Everything else — estimates, fakes, partial rows,
+    failures, blocked cells — is structurally excluded."""
+    return [r for r in results if r.outcome == "PASS" and r.measured and not measurement_gaps(r)]
 
 
 def to_report(results: list[CellResult]) -> str:

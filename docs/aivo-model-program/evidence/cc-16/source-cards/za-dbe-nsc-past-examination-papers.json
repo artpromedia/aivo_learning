@@ -1,0 +1,102 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "za-dbe-nsc-past-examination-papers",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "DBE National Senior Certificate (NSC) examinations page — past exam papers 2016–2025 (Nov/May-June), memoranda, PATs, exemplars; examination papers and marking guidelines (answer keys) — REFERENCE at most, never adaptation/training data; third-party passages (comprehension texts, literature extracts) embedded",
+  "authority": {
+    "name": "South Africa Department of Basic Education (DBE) — authority_id za-dbe",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Department of Basic Education, Republic of South Africa",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "additionalLanguages": [
+    "af",
+    "zu",
+    "xh",
+    "nr",
+    "nso",
+    "st",
+    "tn",
+    "ss",
+    "ve",
+    "ts"
+  ],
+  "sourceUrl": "https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations.aspx",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:46Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education.gov.za/Curriculum/NationalSeniorCertificate(NSC)Examinations.aspx",
+    "contentSha256": "3c704047200d62650c078b37c2ac94446a2b00156002d034727bdf87a9b7b751",
+    "contentLength": 116311,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/3c704047200d62650c078b37c2ac94446a2b00156002d034727bdf87a9b7b751",
+      "sha256": "3c704047200d62650c078b37c2ac94446a2b00156002d034727bdf87a9b7b751"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "DBE website Terms Of Use: 'All contents … are: Copyright: Department of Basic Education 2026 and/or its suppliers. All rights reserved.' 'Any rights not expressly granted herein are reserved.' No open licence; state copyright (Copyright Act 98 of 1978 s.5",
+    "url": "https://www.education.gov.za/terms.aspx",
+    "snapshot": {
+      "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+      "retrievedAtUtc": "2026-09-01T23:05:30Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+        "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education.gov.za/robots.txt",
+      "snapshotSha256": "48eb17bc91de9df8f94be7112eb4736d30016f101bb2596f3b0b288810f531f1",
+      "note": "education.gov.za/robots.txt answered HTTP 404 (IIS detailed error page); no robots file published; only single-page fetches were made"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Examination papers and memoranda (answer keys) — excluded from adaptation data by policy",
+      "scope": "all papers",
+      "status": "excluded"
+    },
+    {
+      "description": "Comprehension passages, cartoons, literature extracts reproduced in papers belong to third parties",
+      "scope": "language papers",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

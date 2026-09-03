@@ -1,0 +1,82 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "br-camara-lei-13415-2017",
+  "version": "publicacao-original-2017-02-16",
+  "level": "document",
+  "title": "Lei nº 13.415, de 16 de fevereiro de 2017 (reforma do Ensino Médio; altera a LDB) — publicação original, Portal da Câmara dos Deputados",
+  "authority": {
+    "name": "Câmara dos Deputados (Brazil) — national legislature (card vocabulary has no 'legislature' kind)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Not protected — official act (Lei 9.610/1998 Art. 8 IV); page chrome © Câmara dos Deputados",
+  "jurisdictionPath": [
+    "BR"
+  ],
+  "language": "pt-BR",
+  "sourceUrl": "https://www2.camara.leg.br/legin/fed/lei/2017/lei-13415-16-fevereiro-2017-784336-publicacaooriginal-152003-pl.html",
+  "assetUrl": "https://www2.camara.leg.br/legin/fed/lei/2017/lei-13415-16-fevereiro-2017-784336-publicacaooriginal-152003-pl.html",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:37:22Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www2.camara.leg.br/legin/fed/lei/2017/lei-13415-16-fevereiro-2017-784336-publicacaooriginal-152003-pl.html",
+    "contentSha256": "729d4329ec2586ddf13b538894287da3387fb4b9700ebbd3f908d24ff31103ae",
+    "contentLength": 63782,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/729d4329ec2586ddf13b538894287da3387fb4b9700ebbd3f908d24ff31103ae",
+      "sha256": "729d4329ec2586ddf13b538894287da3387fb4b9700ebbd3f908d24ff31103ae"
+    }
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "Official act — unprotected under Lei 9.610/1998 Art. 8 IV (statute page sha256 8c2e25e4a3d5abcc…); snapshot = Portal da Câmara 'Termo de uso' (cl. 29: domínio público, reproduction with source citation; cl. 22: automated systems — unconfirmed)",
+    "url": "https://www2.camara.leg.br/termo-de-uso-e-politica-de-privacidade",
+    "snapshot": {
+      "sha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+      "retrievedAtUtc": "2026-09-01T23:55:56Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7",
+        "sha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7"
+      }
+    },
+    "termsEffectiveFrom": "2017-02-16",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Fonte: Câmara dos Deputados (Portal da Câmara — Termo de uso e política de privacidade, cl. 29); texto do ato oficial Lei nº 13.415/2017 (publicação original).",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "UNCLEAR — automation encodes the self-declared unconfirmed terms clause as unclear (robots.unclear → HOLD_RIGHTS_UNCLEAR); only a new evidence revision may resolve it. Portal terms 'Termo de uso e política de privacidade' (url/snapshotSha256 above; retrieved 2026-09-01T23:55:56Z, HTTP 200, 52660 bytes; fetch-log key br-camara-termos-de-uso): cl. 22 — the Câmara 'pode coibir a participação de sistemas automatizados ou robôs (scripts, bots, entre outros) que tentem imitar pessoas' — whether this reaches identified, rate-limited retrieval of public statute pages is NOT established by the evidence; the terms carry no version date and 'poderá ser alterado a qualquer momento'. cl. 29 — portal-published information is 'de domínio público, gratuitas e podem ser reproduzidas desde que citada a fonte \"Câmara dos Deputados\"' (attribution: required). robots.txt (https://www2.camara.leg.br/robots.txt, retrieved 2026-09-01T22:29:48Z, sha256 b725bf41f0e293419518714b83edb1c2de6728c5156cba037b848ab0788bee8f, 5809 bytes; re-fetched byte-exact 2026-09-02T01:29:16Z, fetch-log key br-camara-robots-rev3): one 'User-Agent: *' group with 230 Disallow entries, none covering /legin/ — form/search endpoints (/*search_form$, /*sendto_form$, /*login_form, /*folder_factories$, /*folder_contents$), site sections (/agencia-app, /cota-parlametar$, /missao-oficial$, /internet/comissao/index/mista/orca/*, /participe/cursoprovedores) and 220 deputy vanity paths. Every discovery request sent User-Agent 'AIVO-CC19-rights-discovery/1 (single-page licence/terms evidence fetch; contact via repository)' via curl -A (fetch-log.json userAgent). 'Sobre o portal' (sha256 1097e2b04adad0e1a0c01414171d9e9d0bff53137e58cf9bd75490497bf58cb4) carries no reuse statement. The statute text itself is unprotected under Lei 9.610/1998 Art. 8 IV regardless of portal terms.",
+      "url": "https://www2.camara.leg.br/termo-de-uso-e-politica-de-privacidade",
+      "snapshotSha256": "7482653fd3cc48e3474762fb50bcbfeff265e14903e463949c6ccdd9b6fa67e7"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Portal navigation, branding and scripts outside the statute text are Câmara dos Deputados site material, excluded from any corpus slice.",
+      "scope": "HTML outside the statute text container",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T01:34:30Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "robots.unclear",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

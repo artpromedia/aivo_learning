@@ -1,0 +1,12 @@
+{
+  "contentLength": 778179,
+  "contentSha256": "e62a0cbac4770236a3707fb24d4447f5194e37795c26c689ad2d8ab8d3299efb",
+  "etag": "W/\"bdfc3-i9xQWeWmVu+UnNkzLNTo0hy6++4\"",
+  "finalUrl": "https://huggingface.co/datasets/allenai/openbookqa",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/html",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:11:57Z",
+  "url": "https://allenai.org/data/open-book-qa"
+}

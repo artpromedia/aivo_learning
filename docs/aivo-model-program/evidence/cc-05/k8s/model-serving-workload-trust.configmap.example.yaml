@@ -1,0 +1,59 @@
+# CC-05 — the gateway's trust document + cluster JWKS, mounted read-only at
+# /var/run/aivo/workload-trust (see model-serving-svc.values.cc05.yaml).
+#
+# jwks.json and github-jwks.json below are EMPTY ON PURPOSE: the gateway
+# REFUSES TO BOOT in production on an empty key set (config_validator
+# PROD-AUTH-TRUST-INVALID "holds no signature keys"). Populate both from the
+# live cluster / the public issuer (the gateway itself has NO egress — CC-09's
+# NetworkPolicy forbids ipBlock egress — so every key set is mirrored here):
+#   kubectl get --raw /openid/v1/jwks > jwks.json
+#   curl -fsSL https://token.actions.githubusercontent.com/.well-known/jwks > github-jwks.json
+#   kubectl -n aivo-prod create configmap model-serving-workload-trust \
+#     --from-file=trust.json --from-file=jwks.json --from-file=github-jwks.json \
+#     --dry-run=client -o yaml | kubectl apply -f -
+# and set "issuer" to `kubectl get --raw /.well-known/openid-configuration | jq -r .issuer`.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: model-serving-workload-trust
+  namespace: aivo-prod
+  labels:
+    app.kubernetes.io/name: model-serving-svc
+    app.kubernetes.io/part-of: aivo-model-plane
+data:
+  trust.json: |
+    {
+      "issuers": [
+        {
+          "issuer": "https://kubernetes.default.svc.cluster.local",
+          "jwksFile": "/var/run/aivo/workload-trust/jwks.json",
+          "algorithms": ["RS256"],
+          "maxTokenTtlSeconds": 3600
+        },
+        {
+          "issuer": "https://token.actions.githubusercontent.com",
+          "jwksFile": "/var/run/aivo/workload-trust/github-jwks.json",
+          "algorithms": ["RS256"],
+          "maxTokenTtlSeconds": 900
+        }
+      ],
+      "grants": [
+        {"issuer": "https://kubernetes.default.svc.cluster.local",
+         "subject": "system:serviceaccount:aivo-prod:ai-svc", "scopes": ["invoke"]},
+        {"issuer": "https://kubernetes.default.svc.cluster.local",
+         "subject": "system:serviceaccount:aivo-prod:web-platform-admin", "scopes": ["read", "program.govern"]},
+        {"issuer": "https://kubernetes.default.svc.cluster.local",
+         "subject": "system:serviceaccount:aivo-ml:training-campaign-runner", "scopes": ["campaign.run"]},
+        {"issuer": "https://kubernetes.default.svc.cluster.local",
+         "subject": "system:serviceaccount:aivo-prod:ops-alerts", "scopes": ["kill-switch"]},
+        {"issuer": "https://token.actions.githubusercontent.com",
+         "subject": "repo:artpromedia/AIVO-LEARNING-ENTERPRISE-READY:environment:production",
+         "scopes": ["binding.register", "promote", "rollback"]}
+      ],
+      "revocations": {"jti": [], "subjects": [], "kids": []},
+      "clockSkewSeconds": 60
+    }
+  jwks.json: |
+    {"keys": []}
+  github-jwks.json: |
+    {"keys": []}

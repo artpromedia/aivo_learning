@@ -1,0 +1,143 @@
+{
+  "$comment": "CC-37 — exact remaining blockers at HEAD, with owner, rollback and next permitted action per gate. Statuses use the fixed vocabulary. BLOCKED_REAL_ENV entries name the operator command/runbook; they are never converted to PASS.",
+  "headSha": "feca6ca27ff96561f5ed560d1c7f7ab107cb0b1f",
+  "generatedAtUtc": "2026-09-03T07:15:36Z",
+  "blockers": [
+    {
+      "id": "BRE-GPU-TRAINING",
+      "status": "BLOCKED_REAL_ENV",
+      "owner": "ml-platform-engineer + ops",
+      "blocker": "Real GPU training of any production-grade artifact (no GPU, no credentials)",
+      "nextPermittedAction": "Provision GPU capacity; run the campaign runner (aivo-ml-campaign / infra/k8s/training-campaign-job.yaml) against an approved manifest per TRAINING_AND_PROMOTION_RUNBOOK.md",
+      "rollback": "N/A (nothing deployed)"
+    },
+    {
+      "id": "BRE-BASELINE-EVAL",
+      "status": "BLOCKED_REAL_ENV",
+      "owner": "ml-platform-engineer",
+      "blocker": "Real baseline evaluation across the 14 categories on a production-grade artifact behind the pinned inference image (toy harness proof r2 is not a baseline)",
+      "nextPermittedAction": "After GPU training: run the edu-eval suite through the qualification gate; scorecard must name exact suite/item/holdout versions",
+      "rollback": "N/A"
+    },
+    {
+      "id": "BRE-CORPUS",
+      "status": "BLOCKED_REAL_ENV",
+      "owner": "data-rights owner + human reviewers",
+      "blocker": "Production-scale, license-cleared corpus: 588 source decisions PENDING_HUMAN_REVIEW; acquisition plan unsigned/NOT_APPROVED; rights-evidence object store and authoritative raw zone have no credentials",
+      "nextPermittedAction": "Two-person human rights decisions on source cards; sign and pin the acquisition plan (CC-23); provision AIVO_RAW_ZONE_* store (CC-24)",
+      "rollback": "Revocation path proven fail-closed (CC-11/24/28)"
+    },
+    {
+      "id": "BRE-SERVING-PLANE",
+      "status": "BLOCKED_REAL_ENV",
+      "owner": "ml-platform-engineer + ops",
+      "blocker": "Inference image build/SBOM/scan/signature, RunPod pod creation, vLLM under load, two-replica failover, GPU benchmark/load matrix, cost measurement — no builder/registry/RunPod credentials",
+      "nextPermittedAction": "RUNPOD_DEPLOYMENT_RUNBOOK.md + CAPACITY_QUALIFICATION.md operator commands (incl. infra/runpod/scripts/resolve_image_digest.py with a real out path)",
+      "rollback": "ROLLBACK_RUNBOOK.md (one-call binding rollback endpoint exists, untested against a live cluster)"
+    },
+    {
+      "id": "BRE-AUTH-CUTOVER",
+      "status": "BLOCKED_REAL_ENV",
+      "owner": "application-security-engineer + operator",
+      "blocker": "Live production auth cutover: MODEL_SERVING_STATIC_TOKEN_SUNSET_UTC deliberately EMPTY in Git; production refuses boot (PROD-AUTH-DUAL-SUNSET) until the operator sets it (<=30 days) alongside the model-serving-workload-trust ConfigMap",
+      "nextPermittedAction": "Operator sets sunset + trust ConfigMap per PRODUCTION_AUTH_MIGRATION.md; rollback identity->dual within the window (section 5)",
+      "rollback": "Documented, tested for one window"
+    },
+    {
+      "id": "BRE-NETPOL-CLUSTER",
+      "status": "BLOCKED_REAL_ENV",
+      "owner": "ml-platform-engineer + infra",
+      "blocker": "NetworkPolicy enforcement in a live cluster (render/selector/CI proofs green; conformance job infra/k8s/model-serving/conformance/netpol-conformance-job.yaml needs a cluster)",
+      "nextPermittedAction": "Apply overlays; run the conformance job",
+      "rollback": "kubectl delete of the applied policies"
+    },
+    {
+      "id": "HOLD-COMPETING-MASTERY-WRITERS",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer (+ CC-06/CC-08 owners)",
+      "blocker": "16 ratcheted CC-08-HOLD-* competing/mirror writers remain (family-svc recommendation effects, tutor-svc chat.ts client masteryUpdates, 10 apps/web web-local brain_states writers, assessment/baseline rows) — gap P1-COMPETING-MASTERY-WRITERS + NEW-DUAL-RECOMMENDATION-EFFECT-APPLIERS",
+      "nextPermittedAction": "Work the per-entry remediation routes named in scripts/check-mastery-write-authority.mjs KNOWN_VIOLATIONS until the list is empty; ratchet prevents new writers",
+      "rollback": "N/A (analysis/refactor)"
+    },
+    {
+      "id": "HOLD-EGRESS-MONITORING",
+      "status": "HOLD",
+      "owner": "application-security-engineer",
+      "blocker": "aivo_egress_denials_total declared (observability.py) but never incremented and no /metrics endpoint — application-half detective alert inert (P2-EGRESS-MONITORING)",
+      "nextPermittedAction": "Export and increment the counter; wire /metrics; firing stays BLOCKED_REAL_ENV until deployed",
+      "rollback": "Monitoring-only"
+    },
+    {
+      "id": "HOLD-RUNBOOK-TRUTH-DETECTOR",
+      "status": "HOLD",
+      "owner": "application-security-engineer",
+      "blocker": "check-model-program-truth.mjs DOC_CLAIM_RULES has no detector for 'enforced/refused in production' claims (NEW-RUNBOOK-OVERCLAIMS criterion 2; criterion 1 met — runbook section 3 now matches code)",
+      "nextPermittedAction": "Add the detector rule + self-test case to the truth gate",
+      "rollback": "Additive gate rule"
+    },
+    {
+      "id": "HOLD-DKT-ROUTING-DECISION",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer + human decision-maker",
+      "blocker": "NEW-MASTERY-SVC-INPROCESS-DKT: human decision unrecorded whether DKT routes through model-serving-svc as aivo-kt or is a documented governed exception",
+      "nextPermittedAction": "Record the decision in docs/brain/MASTERY_WRITE_AUTHORITY.md section 6",
+      "rollback": "Flag-gated; off by default"
+    },
+    {
+      "id": "HOLD-DUAL-IEP-STORES",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "blocker": "NEW-DUAL-IEP-STORES: parallel sped_*/iep_* stores; brain-svc iep_progress_sync.py still writes iep_goals/iep_progress_notes from Brain mastery",
+      "nextPermittedAction": "Documented migration plan + a single authoritative IEP-progress writer",
+      "rollback": "None by this audit"
+    },
+    {
+      "id": "HOLD-DATASET-RELEASE-REAL",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "blocker": "P1-DATASET-RELEASE-FAMILIES: machinery proven on fixture only; realReleasesSeeded=0; approvals signed with the shared receipt key (per-approver keys a follow-up)",
+      "nextPermittedAction": "First real release requires an approved corpus + authoritative store credentials",
+      "rollback": "down/0256 proven"
+    },
+    {
+      "id": "HOLD-CURRICULUM-PSYCOPG",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer / toolchain",
+      "blocker": "curriculum-svc Postgres crosswalk driver path unexecuted anywhere (psycopg not importable; forcing CURRICULUM_DATABASE_URL fails 3 tests with ModuleNotFoundError at src/curriculum_svc/store.py:301) — recorded cc-26 HOLD, environment limitation not a code defect",
+      "nextPermittedAction": "Install psycopg in an environment with it available; run tests/test_crosswalks_store.py against a real DB",
+      "rollback": "N/A"
+    },
+    {
+      "id": "HOLD-CC37-RUFF-FORMAT",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "blocker": "NEW-CC37-RUFF-FORMAT-DRIFT: 2 program-touched files fail ruff format --check (brain-svc access_control.py, model-serving-svc egress.py)",
+      "nextPermittedAction": "ruff format the two files (cosmetic only)",
+      "rollback": "Formatting-only"
+    },
+    {
+      "id": "HOLD-CC37-AI-SVC-TEST-ORDER",
+      "status": "HOLD",
+      "owner": "privacy-engineer",
+      "blocker": "NEW-CC37-AI-SVC-RECEIPT-LOG-REDACTION-ORDER: order-dependent ai-svc test failure; receipt log digest pseudonymized under active redaction (DB receipt keeps true digest)",
+      "nextPermittedAction": "Prefix logged digest with sha256: marker or assert on the DB receipt",
+      "rollback": "Test/logging-only"
+    },
+    {
+      "id": "HOLD-CC37-PY-BINDING-SCORECARD-KEYS",
+      "status": "HOLD",
+      "owner": "ml-platform-engineer",
+      "blocker": "NEW-CC37-PY-VALIDATE-BINDING-SCORECARD-KEYS-OPEN: Python validate_binding accepts a per-learner key nested in scorecard (TS/JSON-Schema/DB all reject it — defense in depth holds)",
+      "nextPermittedAction": "Close the key set in contracts.py validate_binding; update the golden corpus residual",
+      "rollback": "Validation tightening"
+    },
+    {
+      "id": "HOLD-BASE-MODEL-APPROVAL",
+      "status": "HOLD",
+      "owner": "human reviewers (compatibility + security + license)",
+      "blocker": "APPROVED_BASE_MODELS empty; no track-a campaign can pass config validation",
+      "nextPermittedAction": "Complete a base-model review through the registry candidate->evaluating->approved process",
+      "rollback": "N/A"
+    }
+  ]
+}

@@ -1,0 +1,412 @@
+{
+ "mission": "CC-20",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "generatedAtUtc": "2026-09-02T02:30:22Z",
+ "status": "NOT_APPROVED — requires CC-23 human approval",
+ "principle": "Bounded first wave limited to METADATA and small validation samples (<= 1 MB per source, <= 5 MB per file) for sources whose rights posture is statutory public domain or an open licence whose obligations (attribution, share-alike) the program can carry. Every fetch must pass raw_zone_download_blockers (CC-11) through the CC-23/24 acquisition ledger; nothing here authorises a download or a training use. Estimates carry their basis; UNMEASURED means no byte count was observed in this mission. Large corpora are never taken whole: selection is source-stratified and bounded per stratum.",
+ "balance": {
+  "note": "Web-crawl derivatives, commercial publishers, NC/ND/custom-licensed content, benchmark datasets and personal-data-bearing families are EXCLUDED from every wave (rights-blockers.json). Sibling missions own US federal/state sources (CC-13), UK/IE (CC-14), BR/MX (CC-19).",
+  "computedFrom": "the sourceIds of every wave (cards only; counts are cards, not documents)",
+  "cardsInPlan": 28,
+  "byFamily": {
+   "common-pile": 4,
+   "oer-platform": 1,
+   "oer-wiki": 1,
+   "openstax": 1,
+   "project-gutenberg": 6,
+   "siyavula": 1,
+   "story-libraries": 2,
+   "wikimedia": 12
+  },
+  "byLevel": {
+   "collection": 7,
+   "document": 14,
+   "page_or_item": 7
+  },
+  "byLanguage": {
+   "de": 4,
+   "de-DE": 2,
+   "en": 18,
+   "en-US": 1,
+   "en-ZA": 1,
+   "fr": 2
+  },
+  "bySuggestedClassification": {
+   "HOLD_RIGHTS_UNCLEAR": 12,
+   "TRAINING_CANDIDATE": 16
+  },
+  "byGradeBand": {
+   "6-8": 21,
+   "9-12": 5,
+   "K-5": 24,
+   "higher-ed/adult": 1
+  }
+ },
+ "waves": [
+  {
+   "wave": 1,
+   "priority": "P1",
+   "name": "Project Gutenberg — catalogue metadata + German/French K-12 items under the bounded public-domain item-list collections (ROOT collections per TRAINING_SOURCE_CARD.md §3)",
+   "sourceIds": [
+    "pglaf-public-domain-k12-items-de",
+    "pglaf-ebook-17161",
+    "pglaf-ebook-7512",
+    "pglaf-ebook-7500",
+    "pglaf-public-domain-k12-items-fr",
+    "pglaf-ebook-18244"
+   ],
+   "language": "de / fr",
+   "kind": "public_domain_literature",
+   "notInThisWave": [
+    "pglaf-german-language-collection / pglaf-french-language-collection (custom-terms wrapper context cards, HOLD, no children)",
+    "pglaf-ebook-21148 (HOLD: Sound/audiobook edition of #17161 — bibrec Category Sound, no plain-text asset (pg21148.txt HTTP 404); never a text source)"
+   ],
+   "collectionBindingExclusions": {
+    "pglaf-public-domain-k12-items-de": [
+     "pglaf-ebook-21148 (audiobook edition — no text asset)",
+     "pglaf-ebook-7500 (until the #7511 text duplicate is resolved)"
+    ],
+    "pglaf-public-domain-k12-items-fr": [
+     "pglaf-ebook-18244 (until the translator is determined)"
+    ]
+   },
+   "assetBinding": {
+    "pglaf-ebook-17161": {
+     "assetUrl": "https://www.gutenberg.org/cache/epub/17161/pg17161.txt",
+     "contentSha256": "3a529dd732f8063aa009d900b76ceeb82697860a742c7483d313ed3c10c89a4d",
+     "bytesRawIncludingBoilerplate": 38156,
+     "retrievedAtUtc": "2026-09-02T02:16:46Z",
+     "rule": "CC-11 manifest gate: provenance.url = card assetUrl and provenance.contentSha256 = card retrievalEvidence.contentSha256; a harvested file with a different sha256 requires a re-issued card before any decision"
+    },
+    "pglaf-ebook-7500": {
+     "assetUrl": "https://www.gutenberg.org/cache/epub/7500/pg7500.txt",
+     "contentSha256": "0776d696a8f0108f830906d9d9ffdb5c943d8a08f0b161f284e7311107db13e5",
+     "bytesRawIncludingBoilerplate": 339739,
+     "retrievedAtUtc": "2026-09-02T02:16:48Z",
+     "rule": "CC-11 manifest gate: provenance.url = card assetUrl and provenance.contentSha256 = card retrievalEvidence.contentSha256; a harvested file with a different sha256 requires a re-issued card before any decision"
+    },
+    "pglaf-ebook-7512": {
+     "assetUrl": "https://www.gutenberg.org/cache/epub/7512/pg7512.txt",
+     "contentSha256": "b009131aa1bad567c4475bc93d878e868ae5caf5d84451f6c9de4f7b762c79c8",
+     "bytesRawIncludingBoilerplate": 250517,
+     "retrievedAtUtc": "2026-09-02T02:16:50Z",
+     "rule": "CC-11 manifest gate: provenance.url = card assetUrl and provenance.contentSha256 = card retrievalEvidence.contentSha256; a harvested file with a different sha256 requires a re-issued card before any decision"
+    },
+    "pglaf-ebook-18244": {
+     "assetUrl": "https://www.gutenberg.org/cache/epub/18244/pg18244.txt",
+     "contentSha256": "2266d0ed02014086750b7ea7097d20a7d955e37397b20a3ea6a6e7324abe1427",
+     "bytesRawIncludingBoilerplate": 427190,
+     "retrievedAtUtc": "2026-09-02T02:16:53Z",
+     "rule": "CC-11 manifest gate: provenance.url = card assetUrl and provenance.contentSha256 = card retrievalEvidence.contentSha256; a harvested file with a different sha256 requires a re-issued card before any decision"
+    }
+   },
+   "hierarchyNote": "Items are bound individually (item + collection decisions); a collection-level binding additionally requires every descendant to be decided TRAINING_CANDIDATE or listed in license_snapshot.excludedSourceIds — see hierarchy-check.json",
+   "sizeEstimateBytes": 1055602,
+   "estimateBasis": "MEASURED — the four plain-text assets were fetched once each as bounded validation samples on 2026-09-02 with a 2-second wait (fetch keys pg-text-*): #17161 38,156 B, #7500 339,739 B, #7512 250,517 B, #18244 427,190 B (raw pg<id>.txt incl. PG boilerplate; the payload after boilerplate stripping is smaller and UNMEASURED); #21148 has no text asset (Category Sound); bibrec pages measured at 25472, 23094, 24066, 23842 bytes",
+   "perCollectionCaps": {
+    "items per collection": "<= 5 (the enumerated list)",
+    "validation sample before approval": "<= 1 MB per collection"
+   },
+   "method": "pg_catalog.csv (public domain, offline_catalogs page) for Rights/Language/LoC metadata; then the sanctioned harvester (wget -w 2 -m -H \"https://www.gutenberg.org/robot/harvest?filetypes[]=txt&langs[]=de\") restricted to the listed ids, or an rsync mirror; strip PG header/footer boilerplate (strip_pg_boilerplate) and every trademark reference; keep bibrec + licence page digests as attribution evidence",
+   "rateLimit": "2-second wait between requests (PG robot_access policy); single thread; <= 5 files per wave; nightly window",
+   "stopConditions": [
+    "bibrec Rights field != \"Public domain in the USA.\"",
+    "start/end boilerplate markers not found (file skipped, never shipped)",
+    "author/translator death year < 70 years ago for any target jurisdiction",
+    "HTTP 403/429 or an automated-access block from gutenberg.org",
+    "licence page sha256 differs from the card snapshot (re-checked identical on 2026-09-02)",
+    "harvested/mirrored text file sha256 differs from the item card retrievalEvidence.contentSha256 (raw pg<id>.txt as measured 2026-09-02) — re-issue the card (new evidence revision) before any decision"
+   ],
+   "preconditions": [
+    "two-person TRAINING_CANDIDATE decision on the collection card AND on each item card (18244 needs a translator determination first — new evidence revision; 7500/21148 need work-level dedup)",
+    "raw-zone gate pass",
+    "work-level dedup against CC-13/CC-19 PG cards and the #7511 text duplicate (#21148/#21149 are Sound editions, never text sources)",
+    "per item: provenance.url = card assetUrl (pg<id>.txt) and provenance.contentSha256 = card retrievalEvidence.contentSha256 (assetBinding above), else a re-issued card"
+   ]
+  },
+  {
+   "wave": 1,
+   "priority": "P1",
+   "name": "Wikimedia — Simple English Wikipedia register strata (bounded ROOT collection) + English Wikibooks ROOT book cards, from the 20260901 dumps",
+   "sourceIds": [
+    "wmf-simple-wikipedia-register-strata",
+    "wmf-simple-wikipedia-stratum-math",
+    "wmf-simple-wikipedia-stratum-science",
+    "wmf-simple-wikipedia-stratum-geography",
+    "wmf-simple-wikipedia-stratum-reading",
+    "wmf-simple-wikipedia-stratum-sel",
+    "wmf-simple-wikipedia-stratum-life-skills",
+    "wmf-simple-wikipedia-mathematics",
+    "wmf-simple-wikipedia-fraction",
+    "wmf-simple-wikipedia-photosynthesis",
+    "wmf-en-wikibooks-primary-mathematics",
+    "wmf-en-wikibooks-high-school-mathematics-extensions"
+   ],
+   "language": "en",
+   "kind": "open_reference_text / open_textbook",
+   "notInThisWave": [
+    "wmf-simple-wikipedia and wmf-en-wikibooks (whole-project HOLD context cards, personal data possible, no children)",
+    "wmf-en-wikibooks-wikijunior (HOLD: personal data possible — 5 of 33 enumerated member books carry person-naming signals; per-book review/PII scan and per-book cards first — see wikijuniorShelves)",
+    "strata history/music/creative-arts (HOLD: personal data possible — PII scan + new evidence revision first)",
+    "strata coding/engineering/speech/world-languages/pe-health (structurally grantable; deferred to a later wave by K-12 priority)"
+   ],
+   "collectionBindingExclusions": {
+    "wmf-simple-wikipedia-register-strata": [
+     "wmf-simple-wikipedia-stratum-history",
+     "wmf-simple-wikipedia-stratum-music",
+     "wmf-simple-wikipedia-stratum-creative-arts",
+     "plus every stratum/article card not yet decided"
+    ],
+    "wmf-simple-wikipedia-stratum-math": [
+     "wmf-simple-wikipedia-mathematics / -fraction unless decided"
+    ],
+    "wmf-simple-wikipedia-stratum-science": [
+     "wmf-simple-wikipedia-photosynthesis unless decided"
+    ]
+   },
+   "hierarchyNote": "Every TRAINING_CANDIDATE card in this wave is structurally grantable (hierarchy-check.json: no effective blocker other than the missing decisions); the register-strata collection is bound only with the excluded ids listed",
+   "sizeEstimateBytes": 559441751,
+   "estimateBasis": "MEASURED transfer size = HTTP HEAD Content-Length of simplewiki-20260901-pages-articles.xml.bz2 (356,186,307 bytes) + enwikibooks-20260901-pages-articles.xml.bz2 (203,255,444 bytes) on 2026-09-02 (fetch-log keys wmf-dumps-*-pages-articles-head; no body transferred); the EXTRACTED strata are a small fraction (131 distinct register articles across the 14 strata; 2 books) whose plain-text size is UNMEASURED; the three pinned article pages measured at 280447, 234368, 154093 bytes of HTML",
+   "perCollectionCaps": {
+    "each Simple English stratum": "<= 15 articles (the enumerated list) and <= 2 MB plain text",
+    "each Wikibooks book": "<= 300 sub-pages of the landing page and <= 10 MB plain text (Primary Mathematics, High School Mathematics Extensions)",
+    "validation sample before approval": "<= 1 MB per project"
+   },
+   "method": "pages-articles current-revision dump (bz2) per project, article namespace only (no talk/user pages), revision ids recorded per page, wikitext converted to plain text with media links removed and captions kept, per-article attribution record (title, URL, revision id) emitted; each stratum/book card is RE-ISSUED with the downloaded dump file sha256 as retrievalEvidence.contentSha256 (new evidence revision) before decisions are recorded; the register's api.php?action=query&prop=extracts route is NOT used (robots.txt disallows /w/ for generic agents)",
+   "rateLimit": "one dump file per project per wave; single concurrent download from dumps.wikimedia.org or a mirror; descriptive User-Agent per the WMF User-Agent policy",
+   "stopConditions": [
+    "downloaded dump sha1 differs from the pages-articles line of the 20260901 sha1sums.txt manifest on the cards (the completed-dump manifest re-fetched 2026-09-02 is the card retrievalEvidence; re-fetch the manifest again at acquisition, compare its sha256 with the card, and re-pin/re-issue on any difference)",
+    "PII detector flags biography-class pages above the CC-11 threshold",
+    "legal review of share-alike downstream effect not on file",
+    "attribution record cannot be emitted for a page"
+   ],
+   "preconditions": [
+    "legal review: CC BY-SA 4.0 share-alike/attribution propagation to dataset and model cards (flagged for legal)",
+    "two-person decision per collection/stratum/book card (and per pinned article card, or exclusion by id)",
+    "raw-zone gate pass",
+    "contamination screen against the CC-22 evaluation registry (Wikipedia-derived QA sets)"
+   ]
+  },
+  {
+   "wave": 2,
+   "priority": "P2",
+   "name": "Openly licensed textbooks — Siyavula unbranded CC-BY EPUB (Grade 10 Mathematics) and one OpenStax CC BY first-edition title (Physics)",
+   "sourceIds": [
+    "siyavula-maths-grade-10-web-en",
+    "openstax-physics"
+   ],
+   "language": "en-ZA / en-US",
+   "kind": "open_textbook",
+   "sizeEstimateBytes": null,
+   "estimateBasis": "UNMEASURED — the Gr10_Mathematics_Learner_Eng_CC-BY.epub link was observed on the retrieved page but the file was not fetched; the OpenStax book archive is not enumerated by the CMS record; chapter page measured at 123909 bytes",
+   "method": "one EPUB per title (unbranded CC-BY edition for Siyavula; OpenStax CNX/archive export for Physics), text extracted with embedded videos/simulations/figures excluded by id, trademark strings removed, per-chapter attribution emitted",
+   "rateLimit": "<= 1 request / 5 s; 2 files total in this wave",
+   "stopConditions": [
+    "licence statement inside the file differs from the site footer / CMS record",
+    "third-party figure list cannot be produced",
+    "OpenStax CMS license_name changes for the title (re-fetch before transfer)"
+   ],
+   "preconditions": [
+    "new evidence revision resolving the embedded-media and trademark holds",
+    "two-person decision",
+    "raw-zone gate pass"
+   ]
+  },
+  {
+   "wave": 2,
+   "priority": "P2",
+   "name": "Multilingual early-literacy story libraries — African Storybook and Global Digital Library (metadata + <= 50 stories each)",
+   "sourceIds": [
+    "saide-african-storybook",
+    "global-digital-library"
+   ],
+   "language": "multilingual",
+   "kind": "children_stories",
+   "sizeEstimateBytes": null,
+   "estimateBasis": "UNMEASURED — story counts and per-story licence fields to be read from each platform API; home pages measured at 56647 / 128382 bytes",
+   "method": "platform API (GDL developer API; ASB reader API after terms confirmation) for metadata; text-only story bodies with writer/illustrator/translator attribution; CC BY-SA items split from CC BY items; illustrations excluded",
+   "rateLimit": "<= 1 request / 5 s; <= 50 stories per platform in the validation sample",
+   "stopConditions": [
+    "per-story licence field missing or not CC BY / CC BY-SA",
+    "story names a real child or contains contact details",
+    "API terms restrict reuse"
+   ],
+   "preconditions": [
+    "per-story licence export on file (new evidence revision)",
+    "two-person decision",
+    "raw-zone gate pass"
+   ]
+  },
+  {
+   "wave": 3,
+   "priority": "P3",
+   "name": "Common Pile — bounded, education-relevant strata re-verified at origin",
+   "sourceIds": [
+    "common-pile-v0.1-libretexts",
+    "common-pile-v0.1-oercommons",
+    "common-pile-v0.1-pre-1929-books",
+    "common-pile-v0.1-library-of-congress"
+   ],
+   "language": "en",
+   "kind": "oer / pd-books (juvenile subsets)",
+   "sizeEstimateBytes": null,
+   "estimateBasis": "README-STATED family totals (not measured by this mission): libretexts 0.093 B tokens (Comma main stage), oercommons 0.012 B tokens, pre_1929_books 137,127 docs / 73.8 GB, library_of_congress 135,500 docs / 47.8 GB; strata capped at <= 2,000 documents and <= 200 MB each for validation",
+   "method": "stream only the record metadata (source URL/id, licence field, LoC class/subject) via the HF datasets API; select juvenile/children's literature (LoC class PZ) and K-12-tagged OER records; re-verify each selected item at its ORIGIN (libretexts.org page footer; oercommons item page; loc.gov item record; archive.org/HathiTrust record) and emit an origin item card before any text is taken; the HF mirror is never the rights basis",
+   "rateLimit": "HF Hub: <= 1 request / s, streaming with row caps; origin sites: <= 1 request / 5 s",
+   "stopConditions": [
+    "origin page licence differs from the Common Pile metadata (log as licence-laundering evidence)",
+    "OCR quality below the CC-11 quality threshold on the sample",
+    "origin site robots/AI signal reserves against training",
+    "duplicate of an already-carded PG/Wikimedia work"
+   ],
+   "preconditions": [
+    "origin item cards per selected document",
+    "two-person decision per stratum",
+    "raw-zone gate pass",
+    "contamination screen (PG19/benchmark overlap)"
+   ]
+  },
+  {
+   "wave": 3,
+   "priority": "P3",
+   "name": "German/French OER wikis — Klexikon and Serlo (after operator confirmation of an export route); de/fr Wikijunior shelves deferred (HOLD)",
+   "sourceIds": [
+    "zum-klexikon-de",
+    "serlo-de"
+   ],
+   "language": "de / fr",
+   "kind": "open_reference_text / open_instructional_text / open_textbook",
+   "notInThisWave": [
+    "wmf-de-wikibooks and wmf-fr-wikibooks (whole-project HOLD context cards, personal data possible, no children) — never taken whole",
+    "wmf-de-wikibooks-wikijunior / wmf-fr-wikibooks-wikijunior (HOLD: personal data possible — 3/13 and 3/26 enumerated member books carry person-naming signals; per-book review first — see wikijuniorShelves); the dump sizes below stay recorded for the next revision"
+   ],
+   "sizeEstimateBytes": 150363883,
+   "estimateBasis": "MEASURED transfer size = HTTP HEAD Content-Length of dewikibooks-20260901-pages-articles.xml.bz2 (109,769,413 bytes) + frwikibooks-20260901-pages-articles.xml.bz2 (40,594,470 bytes) on 2026-09-02, from which only the Wikijunior shelves are extracted (plain-text size UNMEASURED); Klexikon/Serlo have no dump index retrieved (sizes UNMEASURED until the operators confirm an export route)",
+   "perCollectionCaps": {
+    "Klexikon": "<= 500 articles and <= 5 MB plain text",
+    "Serlo": "<= 500 pages (default licence id only) and <= 5 MB plain text",
+    "each Wikijunior shelf (de, fr) — next revision only": "<= 300 sub-pages of the landing page and <= 10 MB plain text, person-naming books excluded by id",
+    "validation sample before approval": "<= 1 MB per source"
+   },
+   "method": "MediaWiki export/API for Klexikon and Serlo GraphQL API only after the operators confirm terms and rate limits (outreach packets); pages-articles dumps for de/fr Wikibooks restricted to the Wikijunior landing-page sub-tree; each book card re-issued with the downloaded dump sha256 before decisions; media excluded; per-page licence id kept for Serlo",
+   "rateLimit": "as agreed with each operator; dumps single download",
+   "stopConditions": [
+    "operator declines or robots/AI signal changes",
+    "per-page licence id != default CC BY-SA 4.0 (Serlo)",
+    "downloaded dump sha1 differs from the pages-articles line of the 20260901 sha1sums.txt manifest on the cards (re-fetch the completed-dump manifest at acquisition and compare with the card retrievalEvidence sha256)"
+   ],
+   "preconditions": [
+    "operator confirmation on file",
+    "legal share-alike review (as for Wikimedia)",
+    "two-person decision per card",
+    "raw-zone gate pass"
+   ]
+  }
+ ],
+ "excludedFromEveryWave": [
+  "allenai-c4",
+  "allenai-dolma",
+  "common-pile-comma-v0.1-training-dataset",
+  "common-pile-v0.1",
+  "common-pile-v0.1-caselaw-access-project",
+  "common-pile-v0.1-cccc",
+  "common-pile-v0.1-github-archive",
+  "common-pile-v0.1-news",
+  "common-pile-v0.1-regulations",
+  "common-pile-v0.1-ubuntu-irc",
+  "common-pile-v0.1-uk-hansard",
+  "common-pile-v0.1-usgpo",
+  "common-pile-v0.1-youtube",
+  "commoncrawl-corpus",
+  "eleutherai-pile",
+  "geogebra-materials",
+  "hf-fineweb-edu",
+  "libretexts-k12-economics-ck12-rehost",
+  "libretexts-k12-geography-ck12-rehost",
+  "libretexts-k12-library",
+  "libretexts-k12-united-states-government-ck12-rehost",
+  "mcgraw-hill-education-content",
+  "openstax-algebra-1",
+  "openstax-biology-ap-courses",
+  "openstax-cc-by-nc-sa-4-titles",
+  "openwebtext",
+  "vikidia-fr"
+ ],
+ "globalStopConditions": [
+  "any card licence snapshot sha256 mismatch on re-fetch (new evidence revision, review re-opens)",
+  "raw_zone_download_blockers not passed",
+  "no signed two-person TRAINING_CANDIDATE decision",
+  "PII scan not clean/resolved",
+  "validation sample exceeds 1 MB per source before approval"
+ ],
+ "wikijuniorShelves": {
+  "status": "HOLD_RIGHTS_UNCLEAR — personalData possible on all three shelf cards (R3); NOT in any wave until per-book review",
+  "enumerationFile": "wikijunior-book-enumeration.json",
+  "rule": "R2 privacy rule applied per book: a book whose title denotes a history/biography class, or whose landing-page chapter list names persons, is a person-naming signal → the shelf is typed personalData=possible (HOLD) until a per-book text review / PII scan is on file; no per-book card is issued in this revision (privacy cannot be typed from titles alone)",
+  "shelves": {
+   "wmf-en-wikibooks-wikijunior": {
+    "version": "revision-4661095",
+    "memberBooks": 33,
+    "booksWithPersonNamingSignal": 5,
+    "bookLevelExclusionsForNextRevision": [
+     "Wikijunior:Ancient_Civilizations (wgArticleId 37656, rev 4540406) — title class: history/biography (Wikijunior:Ancient_Civilizations)",
+     "Wikijunior:Europe (wgArticleId 101854, rev 4624025) — chapter names persons: People_of_Europe",
+     "Wikijunior:Kings_and_Queens_of_England (wgArticleId 60929, rev 4522160) — title class: history/biography (Wikijunior:Kings_and_Queens_of_England)",
+     "Wikijunior:United_States_Charters_of_Freedom (wgArticleId 78100, rev 4446280) — title class: history/biography (Wikijunior:United_States_Charters_of_Freedom)",
+     "Wikijunior:World_War_II (wgArticleId 127007, rev 4657669) — title class: history/biography (Wikijunior:World_War_II); chapter names persons: People_Associated_with_World_War_II; chapter names persons: Adolf_Hitler; chapter names persons: Winston_Churchill"
+    ],
+    "untypedBooksPendingTextReview": 28
+   },
+   "wmf-de-wikibooks-wikijunior": {
+    "version": "revision-1060171",
+    "memberBooks": 13,
+    "booksWithPersonNamingSignal": 3,
+    "bookLevelExclusionsForNextRevision": [
+     "Wikijunior_Wie_Dinge_funktionieren (wgArticleId 77289, rev 952741) — chapter names persons: _Wer_war_Archimedes; chapter names persons: _Wer_war_Einstein",
+     "Wikijunior_Alte_Zivilisationen (wgArticleId 21198, rev 1065175) — title class: history/biography (Wikijunior_Alte_Zivilisationen); chapter names persons: _Personen; chapter names persons: _Historiker",
+     "Wikijunior_Südamerika (wgArticleId 7098, rev 970942) — chapter names persons: _Berühmte_Persönlichkeiten"
+    ],
+    "untypedBooksPendingTextReview": 10
+   },
+   "wmf-fr-wikibooks-wikijunior": {
+    "version": "revision-696272",
+    "memberBooks": 26,
+    "booksWithPersonNamingSignal": 3,
+    "bookLevelExclusionsForNextRevision": [
+     "Wikijunior:L'aéronautique (wgArticleId 17619, rev 642710) — chapter names persons: Les_grands_aviateurs",
+     "Wikijunior:Les_civilisations_anciennes (wgArticleId 7140, rev 770658) — title class: history/biography (Wikijunior:Les_civilisations_anciennes)",
+     "Wikijunior:Les_grandes_dates_de_l'histoire_de_France (wgArticleId 7187, rev 696273) — title class: history/biography (Wikijunior:Les_grandes_dates_de_l'histoire_de_France); chapter names persons: 1661_:_Louis_XIV,_roi_absolu; chapter names persons: 1804_:_Le_couronnement_de_Napoléon_Ier"
+    ],
+    "untypedBooksPendingTextReview": 23
+   }
+  },
+  "nextRevision": "per-book text review / PII scan on the 20260901 dump extraction → per-book page_or_item cards under the shelf (or ROOT) with privacy typed from the reviewed text; the person-naming books listed here are excluded by id from any shelf-level binding (license_snapshot.excludedSourceIds) unless individually decided; the shelf cards are then re-issued as a new evidence revision"
+ },
+ "hierarchy": {
+  "checkFile": "hierarchy-check.json",
+  "rule": "TRAINING_SOURCE_CARD.md §3 — narrowest applicable licence/exclusion wins; a permissive item inside a restrictive wrapper is carded as an independent ROOT card; a collection is bound only when every descendant is decided or excluded by id",
+  "rootCardsIssuedForThisReason": [
+   "pglaf-public-domain-k12-items-de",
+   "pglaf-public-domain-k12-items-fr",
+   "wmf-simple-wikipedia-register-strata",
+   "wmf-en-wikibooks-wikijunior",
+   "wmf-en-wikibooks-primary-mathematics",
+   "wmf-en-wikibooks-high-school-mathematics-extensions",
+   "wmf-de-wikibooks-wikijunior",
+   "wmf-fr-wikibooks-wikijunior"
+  ],
+  "childlessContextCards": [
+   "pglaf-german-language-collection",
+   "pglaf-french-language-collection",
+   "wmf-simple-wikipedia",
+   "wmf-en-wikibooks",
+   "wmf-de-wikibooks",
+   "wmf-fr-wikibooks"
+  ],
+  "rootCardsOnHold": [
+   "wmf-en-wikibooks-wikijunior",
+   "wmf-de-wikibooks-wikijunior",
+   "wmf-fr-wikibooks-wikijunior"
+  ]
+ }
+}

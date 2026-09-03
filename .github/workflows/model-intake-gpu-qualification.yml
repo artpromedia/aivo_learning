@@ -1,4 +1,5 @@
-# GPU qualification for the secure-intake program (Prompt 02).
+# GPU qualification for the secure-intake program (Prompt 02) + the
+# training-image supply chain (CC-03).
 #
 # Runs ONLY when a self-hosted GPU runner and its secrets are actually
 # present. When they are NOT, the preflight job prints BLOCKED_REAL_ENV
@@ -6,6 +7,22 @@
 # never a green check. Deliberately NOT a pull_request-triggered workflow:
 # an environment gap must not block unrelated merges, but anyone reading
 # this workflow's runs sees the true state.
+#
+# CC-03 adds an INDEPENDENT supply-chain lane for the training image
+# (docker/Dockerfile.ali-training): build with a reviewed base digest,
+# push, resolve the immutable registry digest, SBOM (syft), vulnerability
+# scan (grype, fail on critical), keyless cosign signature + SLSA
+# provenance attestation, and a linkage record binding every digest
+# together. It runs only when registry credentials and the reviewed base
+# digest exist; otherwise its preflight records BLOCKED_REAL_ENV and fails
+# honestly. Nothing here fakes an attestation.
+#
+# Supply-chain posture of the lane itself: every `uses:` is pinned to a
+# full commit SHA (version in the comment); syft and grype are installed
+# from their release tarballs and verified against the sha256 recorded
+# below (published in the projects' <name>_<version>_checksums.txt) —
+# never `curl … | sh`, the same rule dockerfile_posture enforces on the
+# image.
 name: model-intake-gpu-qualification
 
 on:
@@ -15,6 +32,17 @@ on:
 
 permissions:
   contents: read
+
+env:
+  # Pinned supply-chain tooling (bump deliberately alongside a clean run).
+  # The sha256 values are the linux_amd64 tarball entries of
+  # syft_1.18.1_checksums.txt / grype_0.87.0_checksums.txt on the projects'
+  # GitHub release pages; a bump must update both the version and the hash.
+  SYFT_VERSION: "1.18.1"
+  SYFT_SHA256: 066c251652221e4d44fcc4d115ce3df33a91769da38c830a8533199db2f65aab
+  GRYPE_VERSION: "0.87.0"
+  GRYPE_SHA256: be710d15f5477e5c77ce03d14e480263415d7ab135e04b8483663f688823087d
+  TRAINING_IMAGE: ghcr.io/artpromedia/aivo-ali-training
 
 jobs:
   preflight:
@@ -59,7 +87,7 @@ jobs:
     env:
       AIVO_TRAINING_RECEIPT_KEY_V1: ${{ secrets.AIVO_TRAINING_RECEIPT_KEY_V1 }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           persist-credentials: false
       - name: Install adaptation toolchain (pinned)
@@ -79,3 +107,203 @@ jobs:
       - name: GPU-lane acquisition + training suites
         run: |
           ( cd ml && python -m pytest -q tests )
+      # CC-02 §3: the safe on-Pod probe on the GPU runner — presence-only
+      # env names, UUIDs redacted, refuses under tracing. A runner is not
+      # the training Pod, so this is a rehearsal record (BLOCKED_REAL_ENV
+      # by construction), uploaded for comparison with the Pod's record.
+      - name: Safe environment probe (rehearsal record, never PASS off-Pod)
+        run: |
+          set +e
+          python3 infra/runpod/scripts/qualify_pod.py \
+            --out "$RUNNER_TEMP/environment-probe.redacted.json" --host-role local-rehearsal
+          rc=$?
+          set -e
+          test "$rc" -le 3 || { echo "probe refused or crashed (exit $rc)"; exit 1; }
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: environment-probe-gpu-runner
+          path: ${{ runner.temp }}/environment-probe.redacted.json
+          if-no-files-found: error
+
+  # ── CC-03: training-image supply chain ─────────────────────────────
+  supply-chain-preflight:
+    name: Registry + base-digest preflight (BLOCKED_REAL_ENV when absent)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      registry-available: ${{ steps.check.outputs.registry-available }}
+      base-digest: ${{ steps.check.outputs.base-digest }}
+    steps:
+      - id: check
+        env:
+          HAS_REGISTRY_TOKEN: ${{ secrets.AIVO_REGISTRY_TOKEN != '' }}
+          BASE_DIGEST: ${{ vars.AIVO_TRAINING_BASE_IMAGE_DIGEST || '' }}
+        run: |
+          ok=true
+          if [ "${HAS_REGISTRY_TOKEN}" != "true" ]; then ok=false; fi
+          case "${BASE_DIGEST}" in
+            sha256:0000000000000000000000000000000000000000000000000000000000000000) ok=false; reason="placeholder base digest" ;;
+            sha256:????????????????????????????????????????????????????????????????) ;;
+            *) ok=false; reason="AIVO_TRAINING_BASE_IMAGE_DIGEST is not sha256:<64 hex>" ;;
+          esac
+          if [ "${ok}" = "true" ]; then
+            echo "registry-available=true" >> "$GITHUB_OUTPUT"
+            echo "base-digest=${BASE_DIGEST}" >> "$GITHUB_OUTPUT"
+            echo "Registry credential and reviewed base digest present; the supply-chain lane will run."
+          else
+            echo "registry-available=false" >> "$GITHUB_OUTPUT"
+            echo "base-digest=" >> "$GITHUB_OUTPUT"
+            {
+              echo "## BLOCKED_REAL_ENV — training-image supply chain cannot run"
+              echo ""
+              echo "| dependency | present |"
+              echo "|---|---|"
+              echo "| registry token (secret AIVO_REGISTRY_TOKEN, packages:write) | ${HAS_REGISTRY_TOKEN} |"
+              echo "| reviewed base digest (var AIVO_TRAINING_BASE_IMAGE_DIGEST) | ${reason:-present} |"
+              echo ""
+              echo "No image is built, no SBOM/scan/signature is produced, and"
+              echo "infra/k8s/model-serving/supply-chain-record.json trainingImage stays null."
+              echo "Operator commands to unblock:"
+              echo '```'
+              echo "gh secret set AIVO_REGISTRY_TOKEN        # ghcr.io token with packages:write"
+              echo "crane digest pytorch/pytorch:<reviewed-tag>   # review the base, then:"
+              echo "gh variable set AIVO_TRAINING_BASE_IMAGE_DIGEST --body sha256:<64 hex>"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "BLOCKED_REAL_ENV: registry credential / reviewed base digest absent — failing honestly."
+            exit 1
+          fi
+
+  training-image-supply-chain:
+    name: Build, digest, SBOM, scan, sign + attest the training image
+    needs: supply-chain-preflight
+    if: needs.supply-chain-preflight.outputs.registry-available == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+      id-token: write # keyless cosign (Fulcio/Rekor)
+    env:
+      BASE_DIGEST: ${{ needs.supply-chain-preflight.outputs.base-digest }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Registry login
+        env:
+          REGISTRY_TOKEN: ${{ secrets.AIVO_REGISTRY_TOKEN }}
+        run: echo "${REGISTRY_TOKEN}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
+      - name: Build + push (base pinned by the reviewed digest; source SHA baked in)
+        id: build
+        run: |
+          TAG="${TRAINING_IMAGE}:sha-${GITHUB_SHA::12}"
+          docker buildx build --push \
+            -f docker/Dockerfile.ali-training \
+            --build-arg "TRAINING_BASE_IMAGE=pytorch/pytorch@${BASE_DIGEST}" \
+            --build-arg "AIVO_BUILD_SHA=${GITHUB_SHA}" \
+            -t "${TAG}" .
+          DIGEST="$(docker buildx imagetools inspect "${TAG}" --format '{{.Manifest.Digest}}')"
+          case "${DIGEST}" in
+            sha256:????????????????????????????????????????????????????????????????) ;;
+            *) echo "registry did not return a sha256 digest: ${DIGEST}"; exit 1 ;;
+          esac
+          echo "digest=${DIGEST}" >> "$GITHUB_OUTPUT"
+          echo "ref=${TRAINING_IMAGE}@${DIGEST}" >> "$GITHUB_OUTPUT"
+      - name: Install syft + grype (release tarballs, sha256-verified; no remote script execution)
+        run: |
+          set -euo pipefail
+          install_tool() {
+            local name="$1" version="$2" expected="$3"
+            local tarball="${name}_${version}_linux_amd64.tar.gz"
+            curl -sSfL --retry 3 -o "${RUNNER_TEMP}/${tarball}" \
+              "https://github.com/anchore/${name}/releases/download/v${version}/${tarball}"
+            echo "${expected}  ${RUNNER_TEMP}/${tarball}" | sha256sum --check --strict -
+            tar -xzf "${RUNNER_TEMP}/${tarball}" -C "${RUNNER_TEMP}" "${name}"
+            sudo install -m 0755 "${RUNNER_TEMP}/${name}" "/usr/local/bin/${name}"
+            rm -f "${RUNNER_TEMP}/${tarball}" "${RUNNER_TEMP}/${name}"
+          }
+          install_tool syft "${SYFT_VERSION}" "${SYFT_SHA256}"
+          install_tool grype "${GRYPE_VERSION}" "${GRYPE_SHA256}"
+          syft version && grype version
+      - name: SBOM (CycloneDX) against the immutable digest
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          syft "${IMAGE_REF}" -o cyclonedx-json > "$RUNNER_TEMP/training-sbom.cdx.json"
+          sha256sum "$RUNNER_TEMP/training-sbom.cdx.json"
+      - name: Vulnerability scan (grype; fail on critical)
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+        run: |
+          grype "${IMAGE_REF}" --fail-on critical -o json > "$RUNNER_TEMP/training-scan.json"
+          sha256sum "$RUNNER_TEMP/training-scan.json"
+      - uses: sigstore/cosign-installer@7e8b541eb2e61bf99390e1afd4be13a184e9ebc5 # v3.10.1
+      - name: Sign + attest provenance (keyless), then verify
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          cosign sign --yes "${IMAGE_REF}"
+          python3 - "$RUNNER_TEMP/provenance.json" <<'PY'
+          import json, os, sys
+          predicate = {
+              "buildType": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/model-intake-gpu-qualification",
+              "builder": {"id": f"https://github.com/{os.environ['GITHUB_REPOSITORY']}/actions/runs/{os.environ['GITHUB_RUN_ID']}"},
+              "invocation": {"configSource": {"uri": f"git+https://github.com/{os.environ['GITHUB_REPOSITORY']}", "digest": {"sha1": os.environ["GITHUB_SHA"]}, "entryPoint": "docker/Dockerfile.ali-training"}},
+              "materials": [{"uri": "pytorch/pytorch", "digest": {"sha256": os.environ["BASE_DIGEST"].split(":", 1)[1]}}],
+          }
+          json.dump(predicate, open(sys.argv[1], "w"), indent=2)
+          PY
+          cosign attest --yes --type slsaprovenance --predicate "$RUNNER_TEMP/provenance.json" "${IMAGE_REF}"
+          cosign verify "${IMAGE_REF}" \
+            --certificate-identity-regexp "https://github.com/${GITHUB_REPOSITORY}/" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com
+          cosign verify-attestation --type slsaprovenance "${IMAGE_REF}" \
+            --certificate-identity-regexp "https://github.com/${GITHUB_REPOSITORY}/" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com > /dev/null
+      - name: Linkage record (image ↔ base ↔ SBOM ↔ scan ↔ provenance ↔ source)
+        env:
+          IMAGE_REF: ${{ steps.build.outputs.ref }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          python3 - "$RUNNER_TEMP" <<'PY'
+          import hashlib, json, os, sys
+          tmp = sys.argv[1]
+          def sha(p):
+              return "sha256:" + hashlib.sha256(open(p, "rb").read()).hexdigest()
+          record = {
+              "kind": "training-image-supply-chain-linkage",
+              "image": os.environ["IMAGE_REF"],
+              "imageDigest": os.environ["IMAGE_DIGEST"],
+              "baseImageDigest": os.environ["BASE_DIGEST"],
+              "sourceCommit": os.environ["GITHUB_SHA"],
+              "dockerfile": "docker/Dockerfile.ali-training",
+              "sbomDigest": sha(f"{tmp}/training-sbom.cdx.json"),
+              "vulnerabilityScanDigest": sha(f"{tmp}/training-scan.json"),
+              "provenancePredicateDigest": sha(f"{tmp}/provenance.json"),
+              "signature": "cosign keyless (Fulcio) — verified in this run",
+              "recordInto": "infra/k8s/model-serving/supply-chain-record.json trainingImage.* and the deployment template imageDigest",
+          }
+          json.dump(record, open(f"{tmp}/supply-chain-linkage.json", "w"), indent=2, sort_keys=True)
+          print(json.dumps(record, indent=2))
+          PY
+          {
+            echo "## Training image supply chain"
+            echo ""
+            echo '```json'
+            cat "$RUNNER_TEMP/supply-chain-linkage.json"
+            echo '```'
+            echo ""
+            echo "Record these digests into supply-chain-record.json (trainingImage) and pin the deployment template; then \`deploy.py verify --all --write-digests\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: training-image-supply-chain
+          path: |
+            ${{ runner.temp }}/training-sbom.cdx.json
+            ${{ runner.temp }}/training-scan.json
+            ${{ runner.temp }}/provenance.json
+            ${{ runner.temp }}/supply-chain-linkage.json
+          if-no-files-found: error

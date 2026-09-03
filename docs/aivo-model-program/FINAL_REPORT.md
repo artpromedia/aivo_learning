@@ -15,7 +15,7 @@
   `TRAINING_AND_PROMOTION_RUNBOOK.md`, `GAP_LEDGER.md` (per-gap
   verification), `PER_STUDENT_LORA_MIGRATION.md`, ADR 0018.
 
-## Verdict: **CONDITIONAL GO**
+## Verdict: machinery **PASS** (repository-local); program decision **HOLD** — authoritative status in [`MODEL_PROGRAM_TRUTH.json`](./MODEL_PROGRAM_TRUTH.json) (independently certified HOLD by CC-37, 2026-09-03)
 
 **GO** on the system: every phase's machinery is landed, tested and
 blocking in CI. The governed chain — rights-evidenced dataset manifests,

@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-qc-meq-pfeq-presentation-primaire-pdf",
+  "version": "2006-isbn-2-550-46697-7",
+  "level": "document",
+  "parentSourceId": "ca-qc-meq-pfeq-fr",
+  "parentVersion": "quebec.ca-2026-02-24",
+  "title": "PFEQ — Présentation du Programme de formation (enseignement primaire) PDF; in-document notice: reproduction authorised for educational institutions for their own needs; sale limited to reproduction cost; © Gouvernement du Québec, Ministère de l'Éducation, ISBN 2-550-46697-7, dépôt légal 2006",
+  "authority": {
+    "name": "Ministère de l'Éducation du Québec",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Gouvernement du Québec — Ministère de l'Éducation",
+  "jurisdictionPath": [
+    "CA",
+    "CA-QC"
+  ],
+  "language": "fr-CA",
+  "sourceUrl": "https://cdn-contenu.quebec.ca/cdn-contenu/education/pfeq/primaire/PFEQ-presentation-primaire.pdf",
+  "assetUrl": "https://cdn-contenu.quebec.ca/cdn-contenu/education/pfeq/primaire/PFEQ-presentation-primaire.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:15:14Z",
+    "httpStatus": 200,
+    "finalUrl": "https://cdn-contenu.quebec.ca/cdn-contenu/education/pfeq/primaire/PFEQ-presentation-primaire.pdf",
+    "contentSha256": "5eecbbc11bc8589c01965e3f9b3ac0263b6ba5e1d9025ca29978b7b5cb1e40f3",
+    "contentLength": 918549,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/qc-pfeq-presentation-primaire-pdf",
+      "sha256": "5eecbbc11bc8589c01965e3f9b3ac0263b6ba5e1d9025ca29978b7b5cb1e40f3"
+    },
+    "etag": "\"5658d723e426ba3322afe3635a873bd1\"",
+    "lastModified": "Tue, 27 Aug 2024 17:32:47 GMT",
+    "mediaType": "application/pdf"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "In-document notice (p.3): 'Les établissements d'enseignement sont autorisés à procéder pour leurs besoins à une reproduction totale ou partielle du présent document' — educational institutions only; AIVO is not one; Québec.ca copyright policy prohibits do",
+    "url": "https://www.quebec.ca/droit-auteur",
+    "snapshot": {
+      "sha256": "5eecbbc11bc8589c01965e3f9b3ac0263b6ba5e1d9025ca29978b7b5cb1e40f3",
+      "retrievedAtUtc": "2026-09-01T23:15:14Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/qc-pfeq-presentation-primaire-pdf",
+        "sha256": "5eecbbc11bc8589c01965e3f9b3ac0263b6ba5e1d9025ca29978b7b5cb1e40f3"
+      }
+    },
+    "termsEffectiveFrom": "2006-01-01",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "applies",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.quebec.ca/robots.txt",
+      "snapshotSha256": "23749905f0853aad4c22263011e0778aedee685b262dc7b0ad8fd762197b68d2",
+      "note": "quebec.ca/robots.txt disallows only parameterised/typo3 paths; the PFEQ pages and cdn-contenu PDFs are not disallowed. The copyright policy itself (not robots) prohibits download/storage without prior authorisation."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Photographies de la page couverture: Alain Désilets; conception graphique: Caron & Gosselin (third-party credits)",
+      "status": "excluded",
+      "scope": "cover/design"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.no_derivatives",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

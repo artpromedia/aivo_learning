@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-by-lehrplanplus-portal",
+  "version": "lehrplanplus-current",
+  "level": "collection",
+  "title": "Bayern — LehrplanPLUS (ISB): Grundschule, Mittelschule, Realschule, Gymnasium, berufliche Schulen incl. Servicematerialien (portal as a whole — non-commercial regime for non-Lehrplan content)",
+  "authority": {
+    "name": "Staatsinstitut für Schulqualität und Bildungsforschung (ISB) München — publishing LehrplanPLUS for the Bayerisches Staatsministerium für Unterricht und Kultus",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Staatsinstitut für Schulqualität und Bildungsforschung (ISB) — 'alle Rechte vorbehalten' except Lehrplan texts",
+  "jurisdictionPath": [
+    "DE",
+    "DE-BY"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.lehrplanplus.bayern.de/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:49Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.lehrplanplus.bayern.de/",
+    "contentSha256": "c5d9b0957601ed427a97771f6fd395e8efdc17bcbd2b31d6d876878d1f197582",
+    "contentLength": 21743,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-by-home",
+      "sha256": "c5d9b0957601ed427a97771f6fd395e8efdc17bcbd2b31d6d876878d1f197582"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "ISB Nutzungsbedingungen (LehrplanPLUS Impressum) — portal content: source must be named; commercial use not permitted (except original Lehrplan texts); editing/AI-assisted use only for non-commercial school/scientific purposes",
+    "url": "https://www.lehrplanplus.bayern.de/seite/impressum",
+    "snapshot": {
+      "sha256": "2cff08ea91ae89730ab2b3216bbd95915b4efb8baf8b8d9040fe7ceae128e44d",
+      "retrievedAtUtc": "2026-09-01T22:33:00Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-by-impressum",
+        "sha256": "2cff08ea91ae89730ab2b3216bbd95915b4efb8baf8b8d9040fe7ceae128e44d"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.lehrplanplus.bayern.de/robots.txt",
+      "note": "robots.txt: Allow: /*.pdf$; Disallow: /*/inhalt/, /suche/, /zusatzinformationen*/, /pdf/; Crawl-delay: 5.",
+      "snapshotSha256": "0eeb7734e1444924a2753a4f690e9e8518258124e1a2a7b091c18c8bac292485"
+    },
+    "attributionText": "Quelle: Staatsinstitut für Schulqualität und Bildungsforschung (ISB), LehrplanPLUS (https://www.lehrplanplus.bayern.de/)"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Servicematerialien (illustrierende Aufgaben, Erläuterungen, Materialien, mebis links) are NOT Lehrplan text and stay under the ISB non-commercial regime; third-party rights may apply within them.",
+      "scope": "+Servicematerialien sections",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.noncommercial",
+      "licence.redistribution_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

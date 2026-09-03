@@ -1,60 +1,53 @@
 """
-Authoritative framework registry.
+Legacy country-level framework view — an ALIAS layer over the authority graph.
 
-A *framework* is the standards system a country's curriculum is expressed
-in (e.g. Nigeria → NERDC, UK → National Curriculum). This registry is the
-single source of truth for "which framework governs country X" — the
-international map that previously lived as strings in
-``identity-svc/src/services/curriculum-lookup.ts`` is consolidated here so
-there is exactly one registry (see ADR 0040). identity-svc will call the
-jurisdictions API rather than carry its own copy (Sprint 3).
+Until CC-12 this module WAS the registry: 19 country codes, one framework
+each ("GB" → "UK National Curriculum", "IN" → "Indian CBSE/ICSE", "US" →
+one CCSS row for fifty-one state authorities). That shape could not say
+that Scotland is not England, that a Texas district does not follow TEKS
+because a CCSS pack is served there, or that a Dubai private school may
+deliver a British curriculum under KHDA. The registry now lives in
+``data/curriculum_authorities.json`` (see :mod:`curriculum_svc.authority_graph`
+and :mod:`curriculum_svc.authority_resolver`).
 
-This registry says *which* framework applies; it does not contain the
-skills/standards themselves — those live in the catalogue
-(``skill_graphs.json``, compiled from ``packages/skill-graphs`` and
-``packages/content-pack``). A country having a framework here does **not**
-mean curriculum is seeded for it; that is resolved against the catalogue.
+What remains here is the alias view those old codes resolve to, kept so
+that existing callers (grade-scheme lookup by country, snapshot compilation,
+the admin district list) keep working unchanged:
+
+* :func:`get_framework` returns the legacy ``Framework`` row for a legacy
+  code — the SAME name/code/scheme it always returned — so nothing that
+  depended on those strings changes behaviour;
+* :func:`legacy_alias` exposes what that code actually maps to in the
+  graph: a default authority when the country is genuinely national, or
+  ``lossy=True`` with the candidate authorities when the old row collapsed
+  several (US, GB, CA_INT, AU, IN, DE, AE). A lossy alias never resolves to
+  an authority by itself — the resolver returns ``selection_required``.
+
+A code being present here has never meant curriculum is seeded for it, and
+still does not: coverage is derived from the catalogue by
+:mod:`curriculum_svc.coverage`.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
 
+from curriculum_svc.authority_graph import AuthorityAlias, get_graph
+
 
 @dataclass(frozen=True)
 class Framework:
-    """A country's authoritative standards framework."""
+    """A legacy country-level framework row (alias view)."""
 
     country: str
-    framework: str          # human-readable name
-    standards_code: str     # canonical code prefix, e.g. "NG-NERDC"
+    framework: str  # human-readable name
+    standards_code: str  # canonical code prefix, e.g. "NG-NERDC"
     grade_band_scheme: str  # how grade bands are named in this framework
-
-
-# country (ISO-3166 alpha-2, except CA_INT to disambiguate from US "CA"
-# state) → Framework. Ported verbatim from identity-svc's
-# US_STATE_FRAMEWORKS (collapsed to a single US entry — per-state names are
-# a US concern handled by ZIP→district) and INTERNATIONAL_FRAMEWORKS.
-FRAMEWORKS: dict[str, Framework] = {
-    "US": Framework("US", "US State Standards (CCSS-aligned)", "US-CCSS", "US-K12"),
-    "GB": Framework("GB", "UK National Curriculum", "UK-NC", "GB-KS"),
-    "NG": Framework("NG", "Nigeria NERDC Curriculum", "NG-NERDC", "NG-BASIC"),
-    "AE": Framework("AE", "UAE MOE Curriculum", "UAE-MOE", "AE-CYCLE"),
-    "CA_INT": Framework("CA_INT", "Canadian Provincial Curricula", "CAN", "CAN-GRADES"),
-    "AU": Framework("AU", "Australian Curriculum (ACARA)", "ACARA", "AU-YEARS"),
-    "NZ": Framework("NZ", "New Zealand Curriculum (NZC)", "NZC", "NZ-LEVELS"),
-    "IE": Framework("IE", "Irish Primary/Junior Cycle Curriculum", "IE-NC", "IE-CLASSES"),
-    "SG": Framework("SG", "Singapore MOE Syllabus", "SG-MOE", "SG-PRIMARY"),
-    "IN": Framework("IN", "Indian CBSE/ICSE Curriculum", "CBSE", "IN-CLASSES"),
-    "ZA": Framework("ZA", "South African CAPS Curriculum", "ZA-CAPS", "ZA-GRADES"),
-    "PH": Framework("PH", "Philippines K-12 Curriculum", "PH-K12", "PH-K12"),
-    "KE": Framework("KE", "Kenya CBC Curriculum", "KE-CBC", "KE-GRADES"),
-    "JP": Framework("JP", "Japan MEXT Course of Study", "JP-MEXT", "JP-GRADES"),
-    "KR": Framework("KR", "South Korea National Curriculum", "KR-NC", "KR-GRADES"),
-    "DE": Framework("DE", "German Bildungsstandards", "DE-KMK", "DE-KLASSEN"),
-    "FR": Framework("FR", "French Programme Scolaire", "FR-EN", "FR-NIVEAUX"),
-    "BR": Framework("BR", "Brazil BNCC", "BR-BNCC", "BR-ANOS"),
-    "MX": Framework("MX", "Mexico SEP Curriculum", "MX-SEP", "MX-GRADOS"),
-}
+    #: True when this single row stood in for several authorities.
+    lossy: bool = False
+    #: The graph authority this code resolves to by default, or None when a
+    #: selection is required (every lossy alias).
+    default_authority_id: str | None = None
 
 
 def normalize_country(country: str | None) -> str:
@@ -62,7 +55,47 @@ def normalize_country(country: str | None) -> str:
     return (country or "").strip().upper()
 
 
+def _framework_from_alias(alias: AuthorityAlias) -> Framework:
+    return Framework(
+        country=alias.alias,
+        framework=alias.legacy_framework_name,
+        standards_code=alias.legacy_framework_code,
+        grade_band_scheme=alias.legacy_grade_scheme,
+        lossy=alias.lossy,
+        default_authority_id=alias.default_authority_id,
+    )
+
+
+def _legacy_view() -> dict[str, Framework]:
+    """The 19 legacy rows, keyed by legacy code, rebuilt from the graph's
+    aliases. ``CA`` (the ISO code) is deliberately excluded here so this
+    view is exactly the historical table."""
+    return {
+        alias.alias: _framework_from_alias(alias)
+        for alias in get_graph().aliases.values()
+        if alias.alias_kind == "legacy_country_code"
+    }
+
+
+#: Legacy code → alias row. Read-only in intent: the graph is the registry.
+FRAMEWORKS: dict[str, Framework] = _legacy_view()
+
+
 def get_framework(country: str | None) -> Framework | None:
-    """Return the framework for ``country`` (case-insensitive), or ``None``
-    if no framework is registered for it."""
-    return FRAMEWORKS.get(normalize_country(country))
+    """Return the legacy framework row for a legacy country code
+    (case-insensitive), or ``None`` if no alias is registered for it.
+
+    The row is an ALIAS: for a lossy code (``US``, ``GB``, ``IN`` …) it
+    reproduces what the old registry said, and ``Framework.lossy`` tells the
+    caller that the code stood in for several authorities.
+    """
+    code = normalize_country(country)
+    alias = get_graph().alias(code)
+    if alias is None:
+        return None
+    return _framework_from_alias(alias)
+
+
+def legacy_alias(country: str | None) -> AuthorityAlias | None:
+    """The full alias record (candidates, loss reason) for a legacy code."""
+    return get_graph().alias(normalize_country(country))

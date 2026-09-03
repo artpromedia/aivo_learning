@@ -1,0 +1,249 @@
+{
+  "acquiredBy": "ml/src/aivo_ml/acquisition/corpus_downloader.py",
+  "acquiringCommit": "8a2ee98538cc2505257d4ba515e8d2fe60e5a8c9",
+  "budgetsConsumed": {
+    "bytes": 3303,
+    "documents": 2,
+    "requests": 3,
+    "spendUnits": 0.0
+  },
+  "budgetsPlanned": {
+    "maxTotalBytes": 268435456,
+    "maxTotalDocuments": 1000,
+    "maxTotalRequests": 2000
+  },
+  "cancelled": false,
+  "checkpointSha256": "5ace531c67cb54318dfdf1fd234f40d99c1a281ecaa9c16bfc8e3cde2e5a1c50",
+  "containerDigest": "not-recorded:bare-host-run",
+  "downloaderVersion": "1.0.0",
+  "entries": [
+    {
+      "budgets": {
+        "concurrency": 1,
+        "maxBytes": 67108864,
+        "maxDocuments": 100,
+        "maxObjectBytes": 8388608,
+        "maxRequests": 200,
+        "maxRetries": 2,
+        "rateLimitPerMinute": 6000
+      },
+      "budgetsConsumed": {
+        "bytes": 3303,
+        "documents": 2,
+        "requests": 3,
+        "spendUnits": 0.0
+      },
+      "connector": {
+        "kind": "http_bulk",
+        "version": "1.0.0"
+      },
+      "counts": {
+        "excluded": 0,
+        "landed": 2,
+        "planned": 2
+      },
+      "divergence": [
+        "content-sha256-changed:asset",
+        "differs-from-approved-snapshot:raw-224878d67081aed8f9fe03bd3e71f5a6",
+        "etag-changed:asset"
+      ],
+      "entryId": "e-gb-dfe-nc-2014",
+      "exclusions": [],
+      "modelFamilies": [
+        "aivo-educore"
+      ],
+      "network": {
+        "allowedContentTypes": [
+          "text/plain",
+          "text/html",
+          "application/json",
+          "application/gzip",
+          "application/zip",
+          "application/octet-stream"
+        ],
+        "allowedHosts": [
+          "fixture.test:8443"
+        ],
+        "allowedMethods": [
+          "GET"
+        ],
+        "allowedPathPrefixes": [
+          "/"
+        ],
+        "allowedSchemes": [
+          "https"
+        ],
+        "auth": null,
+        "connectTimeoutSeconds": 5.0,
+        "fixtureOverrides": {
+          "allowInsecureHttp": true,
+          "allowedAddressCount": 1,
+          "resolverStub": true
+        },
+        "maxObjectBytes": 8388608,
+        "maxRedirects": 3,
+        "readTimeoutSeconds": 10.0,
+        "totalTimeoutSeconds": 60.0,
+        "urlPolicyVersion": "1.1.0",
+        "userAgent": "AIVO-corpus-acquisition/2.0 (rights-gated; plan-bound)"
+      },
+      "notes": [],
+      "objects": [
+        {
+          "archiveInspection": {
+            "bounds": {
+              "archiveGuardVersion": "1.1.0",
+              "maxDecompressedBytes": 1073741824,
+              "maxMembers": 100000,
+              "maxNestingDepth": 1,
+              "maxRatio": 100.0
+            },
+            "guardVersion": "1.1.0"
+          },
+          "attempts": 1,
+          "byteSize": 1663,
+          "checksumVerification": {
+            "method": "none",
+            "status": "not-declared"
+          },
+          "connectorVersion": "1.0.0",
+          "declaredContentLength": 1663,
+          "declaredLanguage": null,
+          "etag": "\"fx-a2\"",
+          "finalUrl": "https://fixture.test:8443/asset",
+          "headers": {
+            "content-length": "1663",
+            "content-type": "text/plain",
+            "date": "Wed, 02 Sep 2026 05:57:27 GMT",
+            "etag": "\"fx-a2\""
+          },
+          "httpStatus": 200,
+          "isCardAsset": true,
+          "items": 1,
+          "kindHint": null,
+          "lastModified": null,
+          "mediaType": "text/plain",
+          "objectKey": "raw/gb-dfe-nc-2014/2014-09-01/05c01291ed15b8ed5abeb291d8d95d605b605e88258464d9f2e586e8ad58880b",
+          "objectRef": "asset",
+          "parserHints": {},
+          "parserVersion": null,
+          "path": "raw/gb-dfe-nc-2014/2014-09-01/05c01291ed15b8ed5abeb291d8d95d605b605e88258464d9f2e586e8ad58880b",
+          "queryDigest": null,
+          "redirectHosts": [],
+          "requestedUrl": "https://fixture.test:8443/asset",
+          "resumed": false,
+          "retrievedAtUtc": "2026-09-02T05:57:27Z",
+          "retryHistory": [],
+          "sha256": "05c01291ed15b8ed5abeb291d8d95d605b605e88258464d9f2e586e8ad58880b",
+          "signatureVerification": {
+            "status": "not-declared"
+          },
+          "structurallyImportant": false,
+          "tlsPeerCertSha256": null
+        },
+        {
+          "archiveInspection": {
+            "bounds": {
+              "archiveGuardVersion": "1.1.0",
+              "maxDecompressedBytes": 1073741824,
+              "maxMembers": 100000,
+              "maxNestingDepth": 1,
+              "maxRatio": 100.0
+            },
+            "guardVersion": "1.1.0"
+          },
+          "attempts": 1,
+          "byteSize": 1640,
+          "checksumVerification": {
+            "method": "none",
+            "status": "not-declared"
+          },
+          "connectorVersion": "1.0.0",
+          "declaredContentLength": 1640,
+          "declaredLanguage": null,
+          "etag": null,
+          "finalUrl": "https://fixture.test:8443/b.txt",
+          "headers": {
+            "content-length": "1640",
+            "content-type": "text/plain",
+            "date": "Wed, 02 Sep 2026 05:57:27 GMT"
+          },
+          "httpStatus": 200,
+          "isCardAsset": false,
+          "items": 1,
+          "kindHint": null,
+          "lastModified": null,
+          "mediaType": "text/plain",
+          "objectKey": "raw/gb-dfe-nc-2014/2014-09-01/c700fcc3a22fae4c832afe274bb41fcf7adbdabae3a9770c3f34b32a2a453814",
+          "objectRef": "b",
+          "parserHints": {},
+          "parserVersion": null,
+          "path": "raw/gb-dfe-nc-2014/2014-09-01/c700fcc3a22fae4c832afe274bb41fcf7adbdabae3a9770c3f34b32a2a453814",
+          "queryDigest": null,
+          "redirectHosts": [],
+          "requestedUrl": "https://fixture.test:8443/b.txt",
+          "resumed": false,
+          "retrievedAtUtc": "2026-09-02T05:57:27Z",
+          "retryHistory": [],
+          "sha256": "c700fcc3a22fae4c832afe274bb41fcf7adbdabae3a9770c3f34b32a2a453814",
+          "signatureVerification": {
+            "status": "not-declared"
+          },
+          "structurallyImportant": false,
+          "tlsPeerCertSha256": null
+        }
+      ],
+      "outcome": "landed_review_required",
+      "purpose": "model_training",
+      "reviewState": "awaiting_review",
+      "robots": {
+        "fixture.test:8443": {
+          "sha256": null,
+          "status": "allow-all-absent"
+        }
+      },
+      "robotsSnapshotSha256": null,
+      "snapshotId": "raw-acf3934407e54a4f4141bf3c292fb6f1",
+      "sourceCardDigest": "sha256:ea74094059623ec67cee19605ba19b97d615bcee3329c0feee151d045adafefb",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01",
+      "supersedesSnapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6",
+      "termsLiveCheck": {
+        "checked": false
+      },
+      "termsSnapshotSha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4"
+    }
+  ],
+  "exclusionCount": 0,
+  "exclusionLedgerSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "finishedAt": "2026-09-02T05:57:27Z",
+  "fixtureMode": true,
+  "issues": [],
+  "landingZone": {
+    "authoritative": false,
+    "encryptionAtRest": "none",
+    "kind": "local",
+    "landingZoneVersion": "1.0.0",
+    "objectLock": false,
+    "versioned": false,
+    "writeOnce": true
+  },
+  "notes": [],
+  "outcome": "partial",
+  "planDigest": "sha256:ca61d2dc42d9266f01de7e0aa09add11fa3d11505eb7eac984f405d459f2257d",
+  "planId": "acq-plan-sample-fixture",
+  "receiptKind": "corpus-acquisition",
+  "receiptVersion": "1.0.0",
+  "resumed": false,
+  "runId": "acqrun-f12a5c6a0e61b781",
+  "signature": {
+    "alg": "hmac-sha256",
+    "keyVersion": 1,
+    "payloadSha256": "sha256:9d831aa8e019cf80646272f3970679e023e1469f8ccfedf18527a444e4f86213",
+    "signature": "430d96f4a3d5d6a0665b71429e0f442409e510add56b464e3b7ebcc49a9535c8",
+    "signedAt": "2026-09-02T05:57:27Z",
+    "signer": "ml/src/aivo_ml/acquisition/corpus_downloader.py"
+  },
+  "startedAt": "2026-09-02T05:57:27Z",
+  "unsignedAllowed": false
+}

@@ -1,0 +1,192 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.4.0/CurriculumAuthorityCoverage.schema.json",
+  "contractVersion": "1.4.0",
+  "$ref": "#/definitions/CurriculumAuthorityCoverage",
+  "definitions": {
+    "CurriculumAuthorityCoverage": {
+      "type": "object",
+      "properties": {
+        "authorityId": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "registered",
+            "source_discovered",
+            "reference_ingested",
+            "crosswalked",
+            "content_grounded",
+            "training_eligible",
+            "certified"
+          ]
+        },
+        "contentServed": {
+          "type": "boolean"
+        },
+        "trainingEligible": {
+          "type": "boolean"
+        },
+        "certified": {
+          "type": "boolean"
+        },
+        "sourceDiscovered": {
+          "type": "boolean"
+        },
+        "totals": {
+          "type": "object",
+          "properties": {
+            "referenceIngested": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "crosswalked": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "contentGrounded": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "trainingEligible": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "certified": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "referenceIngested",
+            "crosswalked",
+            "contentGrounded",
+            "trainingEligible",
+            "certified"
+          ],
+          "additionalProperties": false
+        },
+        "cells": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "authorityId": {
+                "$ref": "#/definitions/CurriculumAuthorityCoverage/properties/authorityId"
+              },
+              "authorityVersionId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "versionAttribution": {
+                "type": "string",
+                "enum": [
+                  "sole_edition",
+                  "declared",
+                  "unattributed"
+                ]
+              },
+              "subject": {
+                "type": "string",
+                "minLength": 1
+              },
+              "gradeBand": {
+                "type": "string",
+                "minLength": 1
+              },
+              "language": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "counts": {
+                "$ref": "#/definitions/CurriculumAuthorityCoverage/properties/totals"
+              },
+              "state": {
+                "$ref": "#/definitions/CurriculumAuthorityCoverage/properties/state"
+              }
+            },
+            "required": [
+              "authorityId",
+              "authorityVersionId",
+              "versionAttribution",
+              "subject",
+              "gradeBand",
+              "language",
+              "counts",
+              "state"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "frameworksServedInJurisdiction": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "frameworkFamilyId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "ownerAuthorityId": {
+                "$ref": "#/definitions/CurriculumAuthorityCoverage/properties/authorityId"
+              },
+              "skills": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "isOwnFramework": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "frameworkFamilyId",
+              "ownerAuthorityId",
+              "skills",
+              "isOwnFramework"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "derivedFrom": {
+          "type": "object",
+          "properties": {
+            "curriculumVersion": {
+              "type": "string"
+            },
+            "graphVersion": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "curriculumVersion",
+            "graphVersion"
+          ],
+          "additionalProperties": false
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "authorityId",
+        "state",
+        "contentServed",
+        "trainingEligible",
+        "certified",
+        "sourceDiscovered",
+        "totals",
+        "cells",
+        "frameworksServedInJurisdiction",
+        "derivedFrom",
+        "note"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "siyavula-maths-grade-10-web-en",
+  "version": "site-2026-09-01",
+  "level": "document",
+  "title": "Siyavula Mathematics Grade 10 (English) — web textbook (siyavula.com/read/za/mathematics/grade-10; chapter 'Algebraic expressions' also retrieved); CC BY per footer; CAPS-aligned; unbranded CC-BY EPUB and learner PDF v1/v11 downloads linked from the page (not fetched)",
+  "authority": {
+    "name": "Siyavula Education (Pty) Ltd",
+    "kind": "open_educational_publisher"
+  },
+  "rightsOwner": "Siyavula Education (Pty) Ltd (CC BY 3.0); third-party embedded media owners",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "sourceUrl": "https://www.siyavula.com/read/za/mathematics/grade-10",
+  "assetUrl": "https://www.siyavula.com/read/za/mathematics/grade-10/algebraic-expressions",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:57Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.siyavula.com/read/za/mathematics/grade-10/algebraic-expressions",
+    "contentSha256": "b8a56b4f75500dd0161e52732ee784d64b60175cc22f583c72d943ddd6e776ef",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b8a56b4f75500dd0161e52732ee784d64b60175cc22f583c72d943ddd6e776ef",
+      "sha256": "b8a56b4f75500dd0161e52732ee784d64b60175cc22f583c72d943ddd6e776ef"
+    },
+    "contentLength": 123909,
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "CC-BY-3.0",
+    "url": "https://creativecommons.org/licenses/by/3.0/legalcode.txt",
+    "snapshot": {
+      "sha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+      "retrievedAtUtc": "2026-09-02T00:15:50Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76",
+        "sha256": "e6bc9e9c474700b708f568bac9e5a8a9bcb2b1dad53442f5ba449fcb848b8e76"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.siyavula.com/robots.txt",
+      "snapshotSha256": "dd53c8365c63b750ac907c6171d22f59f30a86067bb02d6288ea075ca799e530",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; siyavula.com robots.txt retrieved: no User-agent * disallow for /read/; T&C reserve trademark rights over the Siyavula / Everything Maths & Science marks; CAPS-aligned (South Africa)"
+    },
+    "name": "CC BY 3.0 Unported — verbatim legalcode.txt snapshot; CC BY per the site footer on the chapter page (retrieval evidence); licence text carries no effective date",
+    "attributionText": "Siyavula Mathematics Grade 10, Siyavula Education, CC BY 3.0 (From siyavula.com)."
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Embedded videos/simulations from external sources not necessarily covered (footer)",
+      "status": "unresolved",
+      "scope": "embedded media per chapter"
+    },
+    {
+      "description": "Siyavula marks/branding reserved",
+      "status": "excluded",
+      "scope": "marks",
+      "licenceIdentifier": "custom-terms"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T00:25:59Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.attribution_required",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "siyavula-web-textbooks-za",
+  "parentVersion": "site-2026-09-01"
+}

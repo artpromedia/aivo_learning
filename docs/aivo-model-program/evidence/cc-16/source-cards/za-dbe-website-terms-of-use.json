@@ -1,0 +1,96 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "za-dbe-website-terms-of-use",
+  "version": "terms-2026-09-01",
+  "level": "collection",
+  "title": "South Africa Department of Basic Education website (education.gov.za) — Terms Of Use page: copyright notice 'Department of Basic Education 2026 and/or its suppliers. All rights reserved.'; 'Any rights not expressly granted herein are reserved.'; robots.txt 404; privacy statement present; no open-licence grant for curriculum documents",
+  "authority": {
+    "name": "South Africa Department of Basic Education (DBE) — authority_id za-dbe",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Department of Basic Education, Republic of South Africa (and/or its suppliers)",
+  "jurisdictionPath": [
+    "ZA"
+  ],
+  "language": "en-ZA",
+  "additionalLanguages": [
+    "af",
+    "zu",
+    "xh",
+    "nr",
+    "nso",
+    "st",
+    "tn",
+    "ss",
+    "ve",
+    "ts"
+  ],
+  "sourceUrl": "https://www.education.gov.za/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:30Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.education.gov.za/terms.aspx",
+    "contentSha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+    "contentLength": 74784,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+      "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b"
+    },
+    "mediaType": "text/html; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "DBE website Terms Of Use: 'All contents … are: Copyright: Department of Basic Education 2026 and/or its suppliers. All rights reserved.' 'Any rights not expressly granted herein are reserved.' No open licence; state copyright (Copyright Act 98 of 1978 s.5",
+    "url": "https://www.education.gov.za/terms.aspx",
+    "snapshot": {
+      "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+      "retrievedAtUtc": "2026-09-01T23:05:30Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b",
+        "sha256": "8e6b9c466504e3ccf228f0343ba2547bb3f30fb5dfad75277810fa070eb4e64b"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.education.gov.za/robots.txt",
+      "snapshotSha256": "48eb17bc91de9df8f94be7112eb4736d30016f101bb2596f3b0b288810f531f1",
+      "note": "education.gov.za/robots.txt answered HTTP 404 (IIS detailed error page); no robots file published; only single-page fetches were made"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Terms name 'its suppliers' as co-owners of site contents — third-party supplier content (textbook extracts, set works, images) is not separated on the site",
+      "scope": "all documents",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

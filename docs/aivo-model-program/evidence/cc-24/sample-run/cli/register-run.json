@@ -1,0 +1,23 @@
+{
+  "apply": "psql \"$DATABASE_URL\" -v ON_ERROR_STOP=1 -f <work>/run-cli/register-run.sql",
+  "command": "register-run",
+  "exclusionRows": 0,
+  "outcome": "rendered",
+  "planDigest": "sha256:ca61d2dc42d9266f01de7e0aa09add11fa3d11505eb7eac984f405d459f2257d",
+  "receiptDigest": "sha256:9c1681518b2f2b88da0cbaeedc3c661ca97d6be53dc1d0edba17a18ec38175fd",
+  "receiptOutcome": "completed",
+  "runId": "acqrun-e341e20a96d32198",
+  "snapshots": [
+    {
+      "approvals": 2,
+      "approvedInZone": true,
+      "manifestSource": "zone",
+      "objects": 2,
+      "snapshotId": "raw-224878d67081aed8f9fe03bd3e71f5a6",
+      "sourceCardId": "gb-dfe-nc-2014",
+      "sourceCardVersion": "2014-09-01"
+    }
+  ],
+  "sql": "<work>/run-cli/register-run.sql",
+  "sqlSha256": "9f3454be4a0e69cc54b0da39c3b2632867f9c6196b201b941eba8d2c3cb0272d"
+}

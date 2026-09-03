@@ -1,0 +1,95 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "common-pile-v0.1-cccc",
+  "version": "v0.1-2025-06-06",
+  "level": "document",
+  "title": "Common Pile family cccc (Creative Commons Common Crawl) — 52 Common Crawl snapshots filtered by regex-detected CC licence markers, top-1000 domains manually verified, remainder audited with an LLM; per-document licence in metadata; web-scale toxicity/PII/quality risk; licence-detection heuristics are not licences | language evidence: README front matter en, HF tag en; README carries no language statement — non-English content possible (UNEVIDENCED either way)",
+  "authority": {
+    "name": "Common Pile (r-three / EleutherAI and collaborators; Hugging Face organisation common-pile)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Original authors/publishers of each item (licence attributed per item by the Common Pile pipeline); the wrapper holds no rights of its own",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://huggingface.co/common-pile",
+  "assetUrl": "https://huggingface.co/datasets/common-pile/cccc",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:11:55Z",
+    "httpStatus": 200,
+    "finalUrl": "https://huggingface.co/datasets/common-pile/cccc/raw/main/README.md",
+    "contentSha256": "2f6e2c51f65c09c6bed101f3d70cd82966768879fa17e8f0bc52bf27313346c5",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2f6e2c51f65c09c6bed101f3d70cd82966768879fa17e8f0bc52bf27313346c5",
+      "sha256": "2f6e2c51f65c09c6bed101f3d70cd82966768879fa17e8f0bc52bf27313346c5"
+    },
+    "contentLength": 4136,
+    "mediaType": "text/plain; charset=utf-8",
+    "etag": "\"a102dc7c0f8395278a95360a7c61a1c1e1e2d5af\""
+  },
+  "licence": {
+    "identifier": "unknown",
+    "url": "https://huggingface.co/datasets/common-pile/cccc/raw/main/README.md",
+    "snapshot": {
+      "sha256": "2f6e2c51f65c09c6bed101f3d70cd82966768879fa17e8f0bc52bf27313346c5",
+      "retrievedAtUtc": "2026-09-01T23:11:55Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/2f6e2c51f65c09c6bed101f3d70cd82966768879fa17e8f0bc52bf27313346c5",
+        "sha256": "2f6e2c51f65c09c6bed101f3d70cd82966768879fa17e8f0bc52bf27313346c5"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "required",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://huggingface.co/robots.txt",
+      "snapshotSha256": "045c12bc2b5f1820752a5c149d2c96030ecfb8f32c42dd034cead715be277193",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; huggingface.co robots.txt retrieved: no User-agent * disallow covers /datasets/common-pile/*; dataset files are served through the HF Hub API/`datasets` library under the HF Terms of Service (retrieved); rate limits per HF Hub policy; DELETION/REVOCATION POSTURE (evidenced): (1) aggregator route — family README License Issues: \"If you believe you have found an instance of incorrect licensing in this dataset, please start a discussion on this repository\" (GitHub r-three/common-pile discussions; cp-readme-cccc) — a reporting route with NO stated removal commitment, SLA or propagation to the *_filtered / Comma datasets; (2) host route — Hugging Face Terms of Service (cp-hf-tos): \"We comply with the Digital Millennium Copyright Act Policy\" (complaints to the HF DMCA contact; address withheld from evidence) and \"We may remove your Content at any time, at our sole discretion\" — a rights-holder takedown route, not a data-subject route; (3) origin-level opt-out/takedown — origin terms not fetched by this mission — UNEVIDENCED; (4) licence layer: identifier unresolved — no revocation semantics can be stated; (5) personal data — paper §4.1 (cp-arxiv-html): regex PII redaction of e-mail addresses, phone numbers and IP addresses only; no per-person removal route is stated; (6) AIVO-side capability — the family README states a per-document licence field in record metadata, so items can be identified and deleted from the raw zone individually; a card revoke propagates per TRAINING_SOURCE_CARD.md §6; origin re-derivation, never the HF mirror, is the rights basis"
+    },
+    "name": "unknown attributed per item by the Common Pile pipeline (family README); volume: README 51,054,412 docs / 260 GB raw; paper Table 4 raw 51,054,412 / 260 GB, filtered 6,852,137 / 58 GB; HF size_categories:10M<n<100M"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "present",
+    "note": "web crawl text"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-item rights rest on aggregator metadata: README 'License Issues' section: license laundering and inaccurate metadata can cause us to erroneously assign the incorrect license to some documents. Original-source lineage must be re-established at origin (source URL / id in each record's metadata) before any item enters a manifest; the wrapper never overrides item licences",
+      "status": "unresolved",
+      "scope": "every item (aggregator-attributed licence)"
+    },
+    {
+      "description": "Licence attribution by regex/LLM audit on crawled pages: not an original-source rights record; excluded until per-domain verification at origin",
+      "status": "unresolved",
+      "scope": "all items"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-02T01:54:04Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "privacy.personal_data_present",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": [],
+  "parentSourceId": "common-pile-v0.1",
+  "parentVersion": "v0.1-2025-06-06"
+}

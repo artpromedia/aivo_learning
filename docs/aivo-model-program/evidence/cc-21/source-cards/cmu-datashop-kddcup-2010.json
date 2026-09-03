@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "cmu-datashop-kddcup-2010",
+  "version": "2010-challenge",
+  "level": "collection",
+  "title": "KDD Cup 2010 Educational Data Mining Challenge datasets (Algebra I 2005-2006, 2006-2007, 2008-2009; Bridge to Algebra 2006-2007, 2008-2009) — Carnegie Learning Cognitive Tutor logs hosted by PSLC DataShop",
+  "authority": {
+    "name": "Carnegie Mellon University — PSLC DataShop (with Carnegie Learning as data provider)",
+    "kind": "research_institution"
+  },
+  "rightsOwner": "Carnegie Learning, Inc. (data provider) / PSLC DataShop hosting terms",
+  "jurisdictionPath": [
+    "US",
+    "US-PA"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://pslcdatashop.web.cmu.edu/KDDCup/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:43Z",
+    "httpStatus": 200,
+    "finalUrl": "https://pslcdatashop.web.cmu.edu/KDDCup/",
+    "contentSha256": "3004dd58744e0771d6b9890be7625c78ea4d6450272117f9fd0524588897c3a7",
+    "contentLength": 11278,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/3004dd58744e0771d6b9890be7625c78ea4d6450272117f9fd0524588897c3a7",
+      "sha256": "3004dd58744e0771d6b9890be7625c78ea4d6450272117f9fd0524588897c3a7"
+    }
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "PSLC DataShop Terms of Use (effective 2012-01-16): research purposes only, not commercial; no de-anonymisation; no redistribution; account required",
+    "url": "https://pslcdatashop.web.cmu.edu/Terms",
+    "snapshot": {
+      "sha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+      "retrievedAtUtc": "2026-09-01T23:05:44Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8",
+        "sha256": "ca8b3ba3da0189302a34150c1b11a26519ce631169f16802ca27b94014748fb8"
+      }
+    },
+    "termsEffectiveFrom": "2012-01-16",
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "required",
+    "attributionText": "Cite the dataset per the DataShop 'Preferred Citation for Secondary Analysis' / KDD Cup 2010 citation format (login required to read the per-dataset text).",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "applies",
+      "note": "Downloads require a DataShop account and acceptance of the Terms of Use ('You must be logged in to download data'); robots.txt sets Crawl-delay only. Anonymous retrieval of dataset files is not offered.",
+      "url": "https://pslcdatashop.web.cmu.edu/robots.txt",
+      "snapshotSha256": "6aa4b9d349ac605ff2d4d8bfcb0177945bde40525bbe34c02cd7bb483966c00b"
+    }
+  },
+  "privacy": {
+    "childData": "present",
+    "personalData": "possible",
+    "note": "US secondary-school (Algebra I / Bridge to Algebra, grades ~7-12) Cognitive Tutor students; anonymised student ids; step-level transaction timestamps; problem hierarchy and KC models. Commercial-publisher (Carnegie Learning) content underlies the logs."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Cognitive Tutor problem content is Carnegie Learning proprietary; only step names/KC tags appear in the logs.",
+      "scope": "item content",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.attribution_required",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "privacy.child_data_present",
+      "privacy.personal_data_possible",
+      "robots.disallows",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

@@ -1,0 +1,127 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "check-release",
+    "--index",
+    "<scratch>/synthetic-index.json",
+    "--documents",
+    "<scratch>/synthetic-docs.jsonl"
+  ],
+  "environment": "with the synthetic fingerprint key",
+  "exitCode": 1,
+  "note": "harness proof under a SYNTHETIC key generated for this run (id AIVO_EVALUATION_FINGERPRINT_KEY_V1, value never recorded); the real key is not provisioned here \u2014 BLOCKED_REAL_ENV; embeddingGate not-applied / readiness NOT_APPLICABLE (hash-only index, no hook); registeredIndexScreen null (single-index scan) with registryIndexIds [] for comparison",
+  "stderr": "",
+  "stdout": {
+    "blockedDocuments": [
+      "leak",
+      "para"
+    ],
+    "command": "check-release",
+    "documentsScanned": 3,
+    "embeddingComparisons": 0,
+    "embeddingGate": "not-applied",
+    "embeddingGateReadiness": "NOT_APPLICABLE",
+    "embeddingGateReason": "no-embedding-hook-and-no-vectors",
+    "embeddingHook": null,
+    "fingerprintKeyIds": [
+      "AIVO_EVALUATION_FINGERPRINT_KEY_V1"
+    ],
+    "fingerprints": 2,
+    "hitCounts": {
+      "minhash": 1,
+      "ngram": 1,
+      "paraphrase": 1,
+      "skeleton": 2,
+      "template": 1
+    },
+    "hitFingerprintIds": [
+      "syn-1"
+    ],
+    "hits": [
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "minhash",
+        "score": 0.9141
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "ngram",
+        "score": 1.0
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "paraphrase",
+        "score": 1.0
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "skeleton",
+        "score": 1.0
+      },
+      {
+        "documentId": "leak",
+        "fingerprintId": "syn-1",
+        "kind": "template",
+        "score": 1.0
+      },
+      {
+        "documentId": "para",
+        "fingerprintId": "syn-1",
+        "kind": "skeleton",
+        "score": 1.0
+      }
+    ],
+    "indexDigest": "sha256:198220dbf43632b6793d1e81397093be95ec565f61633620c0fde7845194dcd1",
+    "indexDigests": [
+      "sha256:198220dbf43632b6793d1e81397093be95ec565f61633620c0fde7845194dcd1"
+    ],
+    "method": "aivo-contamination-firewall/4",
+    "outcome": "blocked",
+    "registeredIndexScreen": null,
+    "registeredIndexScreenReadiness": null,
+    "registeredIndexScreenReason": null,
+    "registryIndexIds": [],
+    "reportDigest": "sha256:199c1aa22c813109ad3f421989336cf4bf9c2ce259061deda64176a6d06b4975",
+    "signalCoverage": {
+      "answerOnly": 1,
+      "canaryTokens": 0,
+      "embeddingVectors": 0,
+      "exactNormalized": 2,
+      "fingerprints": 2,
+      "ngram": 1,
+      "similarity": 1,
+      "skeleton": 1,
+      "template": 1
+    },
+    "sourceFamilies": [
+      "synthetic-fixture"
+    ],
+    "thresholds": {
+      "answerContainment": 0.6,
+      "answerSkeletonContainment": 0.5,
+      "answerSkeletonContainmentNamed": 0.25,
+      "embeddingCosine": 0.9,
+      "minSimilarityTokens": 6,
+      "minhashJaccard": 0.5,
+      "ngramContainment": 0.5,
+      "ngramWidth": 13,
+      "paraphraseContainment": 0.5,
+      "paraphraseContainmentShort": 0.75,
+      "paraphraseNgramWidth": 3,
+      "shortItemTokens": 12,
+      "skeletonContainment": 0.8,
+      "skeletonMinElements": 4,
+      "skeletonMinNames": 1,
+      "skeletonMinWithName": 3,
+      "templateContainment": 0.6,
+      "templateMinTokens": 10,
+      "templateNgramWidth": 5
+    },
+    "thresholdsDigest": "sha256:16f6979b839c3cc4b396d3b8f82b9cc5f64c5a075200c1a024c87b5e2f8ca86b"
+  }
+}

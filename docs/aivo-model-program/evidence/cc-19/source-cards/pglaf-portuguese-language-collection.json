@@ -1,0 +1,83 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "pglaf-portuguese-language-collection",
+  "version": "browse-2026-09-01",
+  "level": "collection",
+  "title": "Project Gutenberg — 'Browse by language: Portuguese' collection (works public domain in the USA; BR status per work)",
+  "authority": {
+    "name": "Project Gutenberg Literary Archive Foundation",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Public-domain works (per work, per country); Project Gutenberg trademark and licence apply to the PG editions",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "pt",
+  "sourceUrl": "https://www.gutenberg.org/browse/languages/pt",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:05Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.gutenberg.org/browse/languages/pt",
+    "contentSha256": "00e5f084209c1b74d1c4dfb51f658fd9f2264e43c27d44179a964404420d07ec",
+    "contentLength": 183351,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-19/retrieval/00e5f084209c1b74d1c4dfb51f658fd9f2264e43c27d44179a964404420d07ec",
+      "sha256": "00e5f084209c1b74d1c4dfb51f658fd9f2264e43c27d44179a964404420d07ec"
+    },
+    "lastModified": "Tue, 01 Sep 2026 21:50:16 GMT"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Project Gutenberg License (trademark licence; works are public domain in the USA; PD status in Brazil/Mexico must be established per work under Lei 9.610 Art. 41 / LFDA Art. 29)",
+    "url": "https://www.gutenberg.org/policy/license.html",
+    "snapshot": {
+      "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+      "retrievedAtUtc": "2026-09-01T22:29:54Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-19/licence/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+        "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "unclear",
+    "redistribution": "permitted",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "applies",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "gutenberg.org robots.txt (retrieved) disallows only /ebooks/search. The robot-access policy (retrieved) requires automated retrieval to use the /robot/harvest endpoint with a 2-second wait or a private mirror (rsync); ordinary page crawling is not the sanctioned method. Verbatim: The best way to have a local up-to-date copy of all files is to setup a private mirror: See: the Mirroring How-To [...] This is an example of how to get files using wget: wget -w 2 -m -H \"https://www.gutenberg.org/robot/harvest?filetypes[]=html\"",
+      "url": "https://www.gutenberg.org/robots.txt",
+      "snapshotSha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Works are public domain in the USA only; Brazilian public-domain status (Lei 9.610 Art. 41, life + 70) must be established per work before any Brazil-targeted use; PG headers/footers and trademark references must be stripped.",
+      "scope": "every ebook in the language listing",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-19-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T22:56:21Z",
+    "discoveredBy": "CC-19",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.trademark_restricted",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

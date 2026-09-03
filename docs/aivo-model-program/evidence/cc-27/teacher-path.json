@@ -1,0 +1,19 @@
+{
+  "blockersRecordedWhenSelectorSet": "build_sft_corpus.py records TeacherGenerationRefused.blockers in manifest.teacherModelPath.blockers and still exits 0 (test_build_records_the_teacher_selector_refusal_instead_of_crashing)",
+  "clientConfigured": false,
+  "failClosedProof": "ml/tests/test_sft_corpus_teacher_path.py (pins, hosted-AIVO refusal, no client, no index, CC-22 firewall on eval content / holdout markers / source families, untrusted output validation)",
+  "firewallInBuild": "build_sft_corpus.py resolves a serialised CC-22 index's key from AIVO_EVALUATION_FINGERPRINT_KEY_V<N> and refuses (exit 1, BLOCKED_REAL_ENV) when it is sealed; without --fingerprint-index the manifest records reports.contamination.firewallStatus = BLOCKED_REAL_ENV and the blocker contamination-firewall:BLOCKED_REAL_ENV:no-fingerprint-index",
+  "operatorRunbook": "docs/aivo-model-program/SFT_CORPUS_RUNBOOK.md \u00a76",
+  "reason": "no governed teacher client is configured (AIVO_SFT_TEACHER_CLIENT unset); the path fails closed without terms/legal basis, pinned model+revision, prompts, temperature/seed, source digests and moderation version \u2014 see SFT_CORPUS_RUNBOOK.md",
+  "requiredBeforeAnyRealRun": [
+    "terms-of-use / distillation permission + legal basis recorded by a named person (TeacherTerms)",
+    "teacher kind, model id, exact revision (hosted teacher never an AIVO model id)",
+    "system + user prompts (digested per item), temperature, seed",
+    "moderation provider/version/policy digest",
+    "seed source digests (bundle.source_digests())",
+    "CC-22 evaluation FingerprintIndex (public benchmarks, private holdouts, canaries)",
+    "a governed TeacherClient injected by the credential-holding runner (none in this repository)"
+  ],
+  "status": "BLOCKED_REAL_ENV",
+  "teacherOutputRecomputed": "generate_with_teacher re-runs verification.tool_verification_issues on every produced item: a teacher completion on a deterministic-verification shell must quote the recomputed expression and state only the recomputed value, or it is refused (test_deterministic_turns_from_a_teacher_are_recomputed_not_trusted)"
+}

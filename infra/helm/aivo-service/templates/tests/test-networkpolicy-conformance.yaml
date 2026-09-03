@@ -1,0 +1,83 @@
+{{- /*
+`helm test` pod: live NetworkPolicy allow/deny conformance for this release
+(CC-09). Rendered only when networkPolicy.enabled AND
+networkPolicy.conformanceTest.enabled.
+
+The pod carries `aivo.dev/netpol-conformance: <fullname>` — the selector of the
+conformance copy of the release policy (templates/networkpolicy.yaml), so its
+EGRESS is governed by exactly this release's rule set (plus the one allowance
+to the release's own port that lets the probe connect at all) — plus any
+conformanceTest.podLabels (e.g. the label of an allowed CLIENT, so the probe
+can prove the allowed-ingress direction against the release Service). It never
+carries the release's selectorLabels: it must not become a Service endpoint.
+
+podLabels may ONLY name a client whose Service selector needs MORE than the
+labels given here (the chart's own services select on name+instance, so a pod
+with the name label alone never joins a Service). A client selected on its name
+label alone (web-platform-admin: infra/k8s/web/platform-admin Service selector)
+must NOT be impersonated by a test pod — it would become that Service's
+endpoint. Such callers are proven from their REAL pods instead (runbook §9:
+`kubectl exec` probe), and the render gate proves their selectors match.
+
+It runs the release's own digest-pinned image (no extra image to pin) with the
+command from values — the model gateway's values files ship a stdlib-Python
+probe whose verdict semantics are: connect timeout = policy DROP (denied);
+open/refused = path allowed; unresolvable = INCONCLUSIVE → FAIL. A failed test
+is a FAIL of the live gate; it is never converted into PASS.
+
+Run:  helm test <release> -n <namespace> --logs
+*/ -}}
+{{- if and .Values.networkPolicy.enabled .Values.networkPolicy.conformanceTest.enabled }}
+{{- $ct := .Values.networkPolicy.conformanceTest }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "aivo-service.fullname" . }}-netpol-conformance
+  labels:
+    aivo.dev/netpol-conformance: {{ include "aivo-service.fullname" . }}
+    aivo.dev/conformance-test: netpol
+    {{- with $ct.podLabels }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  enableServiceLinks: false
+  automountServiceAccountToken: false
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+  containers:
+    - name: netpol-conformance
+      image: {{ include "aivo-service.image" . }}
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      securityContext:
+        {{- toYaml .Values.securityContext | nindent 8 }}
+      command:
+        {{- toYaml (required "networkPolicy.conformanceTest.command must be set (the probe the release image can run)" $ct.command) | nindent 8 }}
+      {{- with $ct.env }}
+      env:
+        {{- range $key, $value := . }}
+        - name: {{ $key }}
+          value: {{ $value | quote }}
+        {{- end }}
+      {{- end }}
+      resources:
+        requests:
+          cpu: 50m
+          memory: 64Mi
+        limits:
+          cpu: 200m
+          memory: 128Mi
+      volumeMounts:
+        - name: tmp
+          mountPath: /tmp
+  volumes:
+    - name: tmp
+      emptyDir: {}
+{{- end }}

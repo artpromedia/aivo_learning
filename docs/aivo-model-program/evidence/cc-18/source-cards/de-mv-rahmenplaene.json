@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-mv-rahmenplaene",
+  "version": "rahmenplaene-current",
+  "level": "collection",
+  "title": "Mecklenburg-Vorpommern — Rahmenpläne für die allgemein bildenden Fächer, beruflichen Bildungsgänge und Förderschulen (Bildungsserver MV, bildung-mv.de)",
+  "authority": {
+    "name": "Ministerium für Bildung und Kindertagesförderung Mecklenburg-Vorpommern (Bildungsserver MV)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Land Mecklenburg-Vorpommern — Ministerium für Bildung und Kindertagesförderung",
+  "jurisdictionPath": [
+    "DE",
+    "DE-MV"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.bildung-mv.de/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:56Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.bildung-mv.de/",
+    "contentSha256": "67d0483086b8892d7f2aa0aba1e2a02b6e844f6796000b235b53b893189fd74e",
+    "contentLength": 135952,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-mv-home",
+      "sha256": "67d0483086b8892d7f2aa0aba1e2a02b6e844f6796000b235b53b893189fd74e"
+    },
+    "lastModified": "Tue, 01 Sep 2026 22:29:58 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Bildungsserver MV Impressum – Urheber- und Kennzeichenrecht: copyright stays with the provider; reproduction/use in other publications only with express consent",
+    "url": "https://www.bildung-mv.de/impressum/",
+    "snapshot": {
+      "sha256": "3547b63b153df33d3db1e85fff2b4f699f611718e8dc5fb74821ceff6f2bfa36",
+      "retrievedAtUtc": "2026-09-01T22:33:06Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-mv-impressum",
+        "sha256": "3547b63b153df33d3db1e85fff2b4f699f611718e8dc5fb74821ceff6f2bfa36"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.bildung-mv.de/robots.txt",
+      "note": "robots.txt disallows /system/ and one hashed path only.",
+      "snapshotSha256": "b332f5fd0f8427383a10700edcc4252d81ca55e03347b6359529fc685ecb384a"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "possible",
+    "note": "General portal page (news items, staff contact details, photographs) — the curriculum documents themselves carry no personal data."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Stock photography (Adobe Stock, Shutterstock, Colorbox) used for page illustration — excluded.",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.identifier_unresolved",
+      "licence.model_training_unclear",
+      "licence.redistribution_prohibited",
+      "privacy.personal_data_possible",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

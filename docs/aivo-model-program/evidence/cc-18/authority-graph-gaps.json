@@ -1,0 +1,381 @@
+{
+ "_note": "Authorities/publishers referenced by CC-18 cards that are absent from curriculum_authorities.json (graphVersion cag-f75e67554498d8f4). Ids are PROPOSALS in the CC-12 slug format; nothing here was added to the graph. 'authorityType' proposals marked (NEW TYPE) need the CC-12 enum extended (institute/publisher) — recorded as an orchestrator follow-up, not applied.",
+ "generatedAtUtc": "2026-09-01T22:57:47Z",
+ "missingAuthorities": [
+  {
+   "proposedId": "jp-nier",
+   "displayName": "国立教育政策研究所 (NIER) — 学習指導要領データベース (ERID)",
+   "jurisdictionPath": [
+    "JP"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "jp-mext",
+   "version": "erid-terms-2012-01-20",
+   "selectable": false,
+   "sourceCardIds": [
+    "jp-nier-erid-cos-database"
+   ]
+  },
+  {
+   "proposedId": "kr-kice",
+   "displayName": "한국교육과정평가원 (KICE) — operates NCIC 국가교육과정정보센터",
+   "jurisdictionPath": [
+    "KR"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "kr-moe",
+   "version": "ncic-policy-2026",
+   "selectable": false,
+   "sourceCardIds": [
+    "kr-kice-ncic-portal"
+   ]
+  },
+  {
+   "proposedId": "kr-nec",
+   "displayName": "국가교육위원회 (National Education Commission) — statutory curriculum authority for future revisions (named in NCIC footer)",
+   "jurisdictionPath": [
+    "KR"
+   ],
+   "authorityType": "coordination",
+   "parentAuthorityId": null,
+   "version": "unspecified",
+   "selectable": false,
+   "sourceCardIds": []
+  },
+  {
+   "proposedId": "kr-moleg",
+   "displayName": "법제처 국가법령정보센터 (law.go.kr) — official statute portal hosting 교육부 고시",
+   "jurisdictionPath": [
+    "KR"
+   ],
+   "authorityType": "regulator",
+   "parentAuthorityId": null,
+   "version": "unspecified",
+   "selectable": false,
+   "sourceCardIds": [
+    "kr-moleg-law-curriculum-general-rule"
+   ]
+  },
+  {
+   "proposedId": "de-iqb",
+   "displayName": "Institut zur Qualitätsentwicklung im Bildungswesen (IQB)",
+   "jurisdictionPath": [
+    "DE"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-kmk",
+   "version": "unspecified",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-iqb-bildungsstandards-portal"
+   ]
+  },
+  {
+   "proposedId": "de-bebb-lisum",
+   "displayName": "Landesinstitut für Schule und Medien Berlin-Brandenburg (LISUM) — joint publisher of the Rahmenlehrplan 1-10",
+   "jurisdictionPath": [
+    "DE"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": null,
+   "version": "rlp-1-10-2015",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-be-rahmenlehrplan-1-10",
+    "de-bb-rahmenlehrplan-1-10"
+   ],
+   "note": "serves two Länder (de-be-senbjf, de-bb-mbjs); a joint-publisher relation is not expressible in the current graph"
+  },
+  {
+   "proposedId": "de-by-isb",
+   "displayName": "Staatsinstitut für Schulqualität und Bildungsforschung (ISB) — LehrplanPLUS publisher",
+   "jurisdictionPath": [
+    "DE",
+    "DE-BY"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-by-stmuk",
+   "version": "lehrplanplus-current",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-by-lehrplanplus-portal",
+    "de-by-lehrplanplus-grundschule-mathematik-4"
+   ]
+  },
+  {
+   "proposedId": "de-bw-zsl",
+   "displayName": "Zentrum für Schulqualität und Lehrerbildung (ZSL) — bildungsplaene-bw.de publisher",
+   "jurisdictionPath": [
+    "DE",
+    "DE-BW"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-bw-km",
+   "version": "bildungsplan-2016",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-bw-bildungsplaene-2016-portal"
+   ]
+  },
+  {
+   "proposedId": "de-nw-qualis",
+   "displayName": "QUA-LiS NRW — Lehrplannavigator publisher",
+   "jurisdictionPath": [
+    "DE",
+    "DE-NW"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-nw-msb",
+   "version": "lehrplannavigator-2026",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-nw-lehrplannavigator",
+    "de-nw-lehrplan-primarstufe-mathematik"
+   ]
+  },
+  {
+   "proposedId": "de-ni-nlq",
+   "displayName": "Niedersächsisches Landesinstitut für schulische Qualitätsentwicklung (NLQ) — cuvo.nibis.de",
+   "jurisdictionPath": [
+    "DE",
+    "DE-NI"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-ni-mk",
+   "version": "cuvo-current",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-ni-cuvo-kerncurricula"
+   ]
+  },
+  {
+   "proposedId": "de-hb-lis",
+   "displayName": "Landesinstitut für Schule Bremen (LIS)",
+   "jurisdictionPath": [
+    "DE",
+    "DE-HB"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-hb-skb",
+   "version": "lis-portal-2026",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-hb-lis-bildungsplaene"
+   ]
+  },
+  {
+   "proposedId": "de-sh-iqsh",
+   "displayName": "Institut für Qualitätsentwicklung an Schulen Schleswig-Holstein (IQSH) — Fachportal.SH",
+   "jurisdictionPath": [
+    "DE",
+    "DE-SH"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-sh-bimi",
+   "version": "fachportal-2026",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-sh-iqsh-fachanforderungen"
+   ]
+  },
+  {
+   "proposedId": "de-st-lisa",
+   "displayName": "Landesinstitut für Schulqualität und Lehrerbildung Sachsen-Anhalt (LISA) / Bildungsserver bildung-lsa.de",
+   "jurisdictionPath": [
+    "DE",
+    "DE-ST"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-st-mb",
+   "version": "2026-08-01",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-st-lisa-lehrplaene",
+    "de-st-bildungsserver-grundschule-grundsatzband-2026"
+   ]
+  },
+  {
+   "proposedId": "de-sn-lasub",
+   "displayName": "Landesamt für Schule und Bildung Sachsen (LaSuB) — Lehrplan-Datenbank",
+   "jurisdictionPath": [
+    "DE",
+    "DE-SN"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-sn-smk",
+   "version": "lplandb-2026",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-sn-lehrplan-datenbank"
+   ]
+  },
+  {
+   "proposedId": "de-rp-pl",
+   "displayName": "Pädagogisches Landesinstitut Rheinland-Pfalz — bildung.rlp.de",
+   "jurisdictionPath": [
+    "DE",
+    "DE-RP"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-rp-bm",
+   "version": "bildung-rlp-2026",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-rp-lehrplaene"
+   ]
+  },
+  {
+   "proposedId": "de-th-thillm",
+   "displayName": "Thüringer Institut für Lehrerfortbildung, Lehrplanentwicklung und Medien (ThILLM) — Schulportal Thüringen",
+   "jurisdictionPath": [
+    "DE",
+    "DE-TH"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "de-th-tmbjs",
+   "version": "unretrieved-2026-09-01",
+   "selectable": false,
+   "sourceCardIds": [
+    "de-th-lehrplaene"
+   ]
+  },
+  {
+   "proposedId": "fr-men-dgesco",
+   "displayName": "DGESCO / Éduscol — programme publisher within fr-men",
+   "jurisdictionPath": [
+    "FR"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": "fr-men",
+   "version": "unretrieved-2026-09-01",
+   "selectable": false,
+   "sourceCardIds": [
+    "fr-men-eduscol-programmes"
+   ]
+  },
+  {
+   "proposedId": "fr-dila",
+   "displayName": "Direction de l'information légale et administrative (DILA) — Légifrance / Journal officiel, publisher of the arrêtés fixing the programmes",
+   "jurisdictionPath": [
+    "FR"
+   ],
+   "authorityType": "institute (NEW TYPE)",
+   "parentAuthorityId": null,
+   "version": "unretrieved-2026-09-01",
+   "selectable": false,
+   "sourceCardIds": [],
+   "coverageGapRows": [
+    "fr-men-legifrance-jorf-arretes-programmes"
+   ]
+  }
+ ],
+ "proposedEditions": [
+  {
+   "authorityId": "jp-mext",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "jp-mext:2017-2018-kokuji",
+   "effectiveFrom": "2020-04-01 (小学校; 中学校 2021-04-01; 高等学校 2022-04-01 年次進行; 幼稚園 2018-04-01)",
+   "languages": [
+    "ja-JP"
+   ],
+   "evidence": "source_discovered (cards jp-mext-cos-2017-2018 + documents); effective dates from prior knowledge"
+  },
+  {
+   "authorityId": "jp-mext",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "jp-mext:2008-2009-kokuji",
+   "effectiveFrom": "superseded",
+   "languages": [
+    "ja-JP"
+   ],
+   "evidence": "only the English provisional-translation page was carded (jp-mext-cos-2008-2009-en-provisional)"
+  },
+  {
+   "authorityId": "kr-moe",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "kr-moe:2022-rev",
+   "effectiveFrom": "phased 2024-03-01 … 2027-03-01 (prior knowledge)",
+   "languages": [
+    "ko-KR"
+   ],
+   "evidence": "source_discovered (kr-moe-national-curriculum-2022-rev); documents not retrieved"
+  },
+  {
+   "authorityId": "kr-moe",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "kr-moe:2015-rev",
+   "effectiveFrom": "2017-2020 phased (prior knowledge)",
+   "languages": [
+    "ko-KR"
+   ],
+   "evidence": "source_discovered (kr-moe-national-curriculum-2015-rev)"
+  },
+  {
+   "authorityId": "fr-men",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "fr-men:bo-2020-31 (cycles 2-4), fr-men:bo-2021-25 (cycle 1), fr-men:bo-2019-lycee",
+   "effectiveFrom": "rentrée 2020 / 2021 / 2019 (prior knowledge)",
+   "languages": [
+    "fr-FR"
+   ],
+   "evidence": "UNRETRIEVED — cards carry HTTP 403 evidence only"
+  },
+  {
+   "authorityId": "de-kmk",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "de-kmk:beschluesse-2003-2024",
+   "effectiveFrom": "per Beschluss",
+   "languages": [
+    "de-DE"
+   ],
+   "evidence": "source_discovered (7 cards, PDFs retrieved)"
+  },
+  {
+   "authorityId": "de-by-stmuk",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "de-by-stmuk:lehrplanplus",
+   "languages": [
+    "de-DE"
+   ],
+   "evidence": "source_discovered"
+  },
+  {
+   "authorityId": "de-nw-msb",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "de-nw-msb:primarstufe-neu / de-nw-msb:sek-i-g9-2019",
+   "languages": [
+    "de-DE"
+   ],
+   "evidence": "source_discovered"
+  },
+  {
+   "authorityId": "de-bw-km",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "de-bw-km:bildungsplan-2016",
+   "languages": [
+    "de-DE"
+   ],
+   "evidence": "source_discovered (edition year from prior knowledge)"
+  },
+  {
+   "authorityId": "de-st-mb",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "de-st-mb:grundschule-2026-08-01",
+   "effectiveFrom": "2026-08-01",
+   "languages": [
+    "de-DE"
+   ],
+   "evidence": "source_discovered (file-name date verified; PDF retrieved)"
+  },
+  {
+   "authorityId": "de-be-senbjf / de-bb-mbjs",
+   "currentEdition": "unspecified",
+   "proposedVersionId": "…:rlp-1-10-2015",
+   "languages": [
+    "de-DE"
+   ],
+   "evidence": "source_discovered (edition year from prior knowledge)"
+  }
+ ],
+ "revisedAtUtc": "2026-09-02T00:14:46Z"
+}

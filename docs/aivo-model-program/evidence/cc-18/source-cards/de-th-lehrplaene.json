@@ -1,0 +1,80 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-th-lehrplaene",
+  "version": "unretrieved-2026-09-01",
+  "level": "collection",
+  "title": "Thüringen — Lehrpläne (Schulportal Thüringen, ThILLM) — UNRETRIEVED: host answers HTTP 403 to this agent (robots.txt also 403)",
+  "authority": {
+    "name": "Thüringer Ministerium für Bildung, Jugend und Sport / ThILLM (Schulportal Thüringen)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Freistaat Thüringen — TMBJS / ThILLM (not established)",
+  "jurisdictionPath": [
+    "DE",
+    "DE-TH"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.schulportal-thueringen.de/lehrplaene",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:08Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.schulportal-thueringen.de/lehrplaene",
+    "contentSha256": "ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8",
+    "contentLength": 239,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-th-home",
+      "sha256": "ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "schulportal-thueringen.de — UNRETRIEVED (HTTP 403): snapshot sha256 is of a 239-byte 403 block page (byte-identical on re-fetch, but not licence text); a new evidence revision after browser retrieval replaces it; no terms seen",
+    "url": "https://www.schulportal-thueringen.de/lehrplaene",
+    "snapshot": {
+      "sha256": "ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8",
+      "retrievedAtUtc": "2026-09-01T22:30:08Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-th-home",
+        "sha256": "ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://www.schulportal-thueringen.de/robots.txt",
+      "note": "robots.txt request answered HTTP 403 — crawl policy unknown; no further requests made.",
+      "snapshotSha256": "ab768623070128ccef048c88def86155dbe776c3d8db423cc8fa89432673d8a8"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-02T04:30:12Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

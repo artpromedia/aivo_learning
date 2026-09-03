@@ -1,0 +1,36 @@
+{
+  "artifactDigest": "sha256:392f81b8ffcb3bee098732bfa07198263c4b28fa6d04cc7892bc84d5b2bf849e",
+  "inputs": {
+    "base_model": null,
+    "base_model_license": null,
+    "config_digest": "sha256:aec5a1787e4e7a2bb2a75a92dab3bee5f5a4f213dcb0ce331dd785f72c44559c",
+    "contamination_report_digest": null,
+    "corpus_manifest_digest": "sha256:a46822e67f97e53415bfddb84a89064c055fead569073fc107b0a64eca125d97",
+    "data_origin": "synthetic",
+    "dedup_report_digest": null,
+    "tokenizer_digest": "sha256:dca3bba8f811796b6d1bda10451eccc918b28a00311c59f3d80b7c745dec5e3e"
+  },
+  "modelId": "aivo-policy",
+  "modelVersion": "aivo-policy-ranker/2.0.0+392f81b8ffcb",
+  "notes": "aivo-policy shadow-only ranker; tokenizerDigest slot = feature-schema digest aivo-policy-features/2.0.0; reward config aivo-policy-reward/fixture-1 approval SYNTHETIC_TEST; telemetry sha256:627f6fe47623316ad15c86d42b50707e51f8eada97a39076d95f9f7fd59635a6; environment cpu-fixture",
+  "run": {
+    "failure_reason": null,
+    "final_loss": 0.4968988001346588,
+    "finished_at": "2026-09-02T12:37:56Z",
+    "started_at": "2026-09-02T12:37:54Z",
+    "status": "completed",
+    "steps_completed": 40,
+    "steps_planned": 40,
+    "tokens_seen": 7280,
+    "world_size": 1
+  },
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_version": 1,
+    "payload_sha256": "7d3bf1c875e576e87f0fa4aee7ceafd66dd74904c45adb8dbb48ce4c377d91dc",
+    "signature": "7ee3c399ce103616c51234fc0c487b79d96d6d4ce30f78af6df73afdad6082f3",
+    "signed_at": "2026-09-02T12:37:56Z",
+    "signer": "aivo_ml.policy.trainer"
+  },
+  "track": "track-b"
+}

@@ -1,0 +1,3433 @@
+{
+  "graphVersion": "cag-f75e67554498d8f4",
+  "curriculumVersion": "cv-263f9e88052a2d69",
+  "summary": {
+    "legacyCountryRows": 19,
+    "lossyAliases": 8,
+    "exactAliases": 12,
+    "districts": 106,
+    "districtsLossy": 0,
+    "packs": 44,
+    "packsLossy": 0,
+    "packsUnattributedEdition": 0,
+    "editions": 132
+  },
+  "legacyCountryRows": [
+    {
+      "legacyCountryCode": "AE",
+      "legacyFrameworkName": "UAE MOE Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": null,
+        "lossy": true
+      }
+    },
+    {
+      "legacyCountryCode": "AU",
+      "legacyFrameworkName": "Australian Curriculum (ACARA)",
+      "mapsTo": {
+        "defaultAuthorityId": null,
+        "lossy": true
+      }
+    },
+    {
+      "legacyCountryCode": "BR",
+      "legacyFrameworkName": "Brazil BNCC",
+      "mapsTo": {
+        "defaultAuthorityId": "br-mec",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "CA_INT",
+      "legacyFrameworkName": "Canadian Provincial Curricula",
+      "mapsTo": {
+        "defaultAuthorityId": null,
+        "lossy": true
+      }
+    },
+    {
+      "legacyCountryCode": "DE",
+      "legacyFrameworkName": "German Bildungsstandards",
+      "mapsTo": {
+        "defaultAuthorityId": null,
+        "lossy": true
+      }
+    },
+    {
+      "legacyCountryCode": "FR",
+      "legacyFrameworkName": "French Programme Scolaire",
+      "mapsTo": {
+        "defaultAuthorityId": "fr-men",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "GB",
+      "legacyFrameworkName": "UK National Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": null,
+        "lossy": true
+      }
+    },
+    {
+      "legacyCountryCode": "IE",
+      "legacyFrameworkName": "Irish Primary/Junior Cycle Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": "ie-ncca",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "IN",
+      "legacyFrameworkName": "Indian CBSE/ICSE Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": null,
+        "lossy": true
+      }
+    },
+    {
+      "legacyCountryCode": "JP",
+      "legacyFrameworkName": "Japan MEXT Course of Study",
+      "mapsTo": {
+        "defaultAuthorityId": "jp-mext",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "KE",
+      "legacyFrameworkName": "Kenya CBC Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": "ke-kicd",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "KR",
+      "legacyFrameworkName": "South Korea National Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": "kr-moe",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "MX",
+      "legacyFrameworkName": "Mexico SEP Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": "mx-sep",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "NG",
+      "legacyFrameworkName": "Nigeria NERDC Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": "ng-nerdc",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "NZ",
+      "legacyFrameworkName": "New Zealand Curriculum (NZC)",
+      "mapsTo": {
+        "defaultAuthorityId": "nz-moe",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "PH",
+      "legacyFrameworkName": "Philippines K-12 Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": "ph-deped",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "SG",
+      "legacyFrameworkName": "Singapore MOE Syllabus",
+      "mapsTo": {
+        "defaultAuthorityId": "sg-moe",
+        "lossy": false
+      }
+    },
+    {
+      "legacyCountryCode": "US",
+      "legacyFrameworkName": "US State Standards (CCSS-aligned)",
+      "mapsTo": {
+        "defaultAuthorityId": null,
+        "lossy": true
+      }
+    },
+    {
+      "legacyCountryCode": "ZA",
+      "legacyFrameworkName": "South African CAPS Curriculum",
+      "mapsTo": {
+        "defaultAuthorityId": "za-dbe",
+        "lossy": false
+      }
+    }
+  ],
+  "aliases": [
+    {
+      "alias": "AE",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "AE",
+      "lossy": true,
+      "lossReason": "collapsed the federal MoE curriculum, three emirate regulators and school-selected frameworks into one 'UAE MOE' row",
+      "legacyFrameworkName": "UAE MOE Curriculum",
+      "legacyFrameworkCode": "UAE-MOE",
+      "defaultAuthorityId": null,
+      "candidateAuthorityIds": [
+        "ae-moe",
+        "ae-sf-american",
+        "ae-sf-british",
+        "ae-sf-indian-cbse"
+      ],
+      "candidateCount": 4
+    },
+    {
+      "alias": "AU",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "AU",
+      "lossy": true,
+      "lossReason": "collapsed the national ACARA framework and 8 state/territory implementations into one row",
+      "legacyFrameworkName": "Australian Curriculum (ACARA)",
+      "legacyFrameworkCode": "ACARA",
+      "defaultAuthorityId": null,
+      "candidateAuthorityIds": [
+        "au-acara",
+        "au-act-education",
+        "au-nsw-nesa",
+        "au-nt-education",
+        "au-qld-qcaa",
+        "au-sa-education",
+        "au-tas-education",
+        "au-vic-vcaa",
+        "au-wa-scsa"
+      ],
+      "candidateCount": 9
+    },
+    {
+      "alias": "BR",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "BR",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "Brazil BNCC",
+      "legacyFrameworkCode": "BR-BNCC",
+      "defaultAuthorityId": "br-mec",
+      "candidateAuthorityIds": [
+        "br-mec"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "CA",
+      "aliasKind": "iso_country_code",
+      "isoCountry": "CA",
+      "lossy": true,
+      "lossReason": "ISO-3166 code for Canada; non-ISO code (chosen to avoid clashing with US 'CA'); collapsed 13 provincial/territorial authorities into one row",
+      "legacyFrameworkName": "Canadian Provincial Curricula",
+      "legacyFrameworkCode": "CAN",
+      "defaultAuthorityId": null,
+      "candidateAuthorityIds": [
+        "ca-ab-education",
+        "ca-bc-moe",
+        "ca-mb-education",
+        "ca-nb-eecd",
+        "ca-nl-education",
+        "ca-ns-eecd",
+        "ca-nt-ece",
+        "ca-nu-education",
+        "ca-on-moe",
+        "ca-pe-education",
+        "ca-qc-meq",
+        "ca-sk-moe",
+        "ca-yt-education"
+      ],
+      "candidateCount": 13
+    },
+    {
+      "alias": "CA_INT",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "CA",
+      "lossy": true,
+      "lossReason": "non-ISO code (chosen to avoid clashing with US 'CA'); collapsed 13 provincial/territorial authorities into one row",
+      "legacyFrameworkName": "Canadian Provincial Curricula",
+      "legacyFrameworkCode": "CAN",
+      "defaultAuthorityId": null,
+      "candidateAuthorityIds": [
+        "ca-ab-education",
+        "ca-bc-moe",
+        "ca-mb-education",
+        "ca-nb-eecd",
+        "ca-nl-education",
+        "ca-ns-eecd",
+        "ca-nt-ece",
+        "ca-nu-education",
+        "ca-on-moe",
+        "ca-pe-education",
+        "ca-qc-meq",
+        "ca-sk-moe",
+        "ca-yt-education"
+      ],
+      "candidateCount": 13
+    },
+    {
+      "alias": "DE",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "DE",
+      "lossy": true,
+      "lossReason": "collapsed KMK coordination and 16 Länder Lehrpläne into one 'Bildungsstandards' row",
+      "legacyFrameworkName": "German Bildungsstandards",
+      "legacyFrameworkCode": "DE-KMK",
+      "defaultAuthorityId": null,
+      "candidateAuthorityIds": [
+        "de-bb-mbjs",
+        "de-be-senbjf",
+        "de-bw-km",
+        "de-by-stmuk",
+        "de-hb-skb",
+        "de-he-hkm",
+        "de-hh-bsb",
+        "de-mv-bm",
+        "de-ni-mk",
+        "de-nw-msb",
+        "de-rp-bm",
+        "de-sh-bimi",
+        "de-sl-mbk",
+        "de-sn-smk",
+        "de-st-mb",
+        "de-th-tmbjs"
+      ],
+      "candidateCount": 16
+    },
+    {
+      "alias": "FR",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "FR",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "French Programme Scolaire",
+      "legacyFrameworkCode": "FR-EN",
+      "defaultAuthorityId": "fr-men",
+      "candidateAuthorityIds": [
+        "fr-men"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "GB",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "GB",
+      "lossy": true,
+      "lossReason": "collapsed England, Scotland, Wales and Northern Ireland into one 'UK National Curriculum' row; only England's National Curriculum was ever seeded",
+      "legacyFrameworkName": "UK National Curriculum",
+      "legacyFrameworkCode": "UK-NC",
+      "defaultAuthorityId": null,
+      "candidateAuthorityIds": [
+        "gb-eng-dfe",
+        "gb-nir-ccea",
+        "gb-sct-es",
+        "gb-wls-hwb"
+      ],
+      "candidateCount": 4
+    },
+    {
+      "alias": "IE",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "IE",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "Irish Primary/Junior Cycle Curriculum",
+      "legacyFrameworkCode": "IE-NC",
+      "defaultAuthorityId": "ie-ncca",
+      "candidateAuthorityIds": [
+        "ie-ncca"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "IN",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "IN",
+      "lossy": true,
+      "lossReason": "collapsed NCERT, CBSE, CISCE and the state boards into one 'CBSE/ICSE' row",
+      "legacyFrameworkName": "Indian CBSE/ICSE Curriculum",
+      "legacyFrameworkCode": "CBSE",
+      "defaultAuthorityId": null,
+      "candidateAuthorityIds": [
+        "in-ap-bse",
+        "in-cbse",
+        "in-cisce",
+        "in-gj-gseb",
+        "in-ka-kseab",
+        "in-kl-scert",
+        "in-mh-msbshse",
+        "in-mp-mpbse",
+        "in-ncert",
+        "in-rj-rbse",
+        "in-tg-bse",
+        "in-tn-dge",
+        "in-up-upmsp",
+        "in-wb-wbbse"
+      ],
+      "candidateCount": 14
+    },
+    {
+      "alias": "JP",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "JP",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "Japan MEXT Course of Study",
+      "legacyFrameworkCode": "JP-MEXT",
+      "defaultAuthorityId": "jp-mext",
+      "candidateAuthorityIds": [
+        "jp-mext"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "KE",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "KE",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "Kenya CBC Curriculum",
+      "legacyFrameworkCode": "KE-CBC",
+      "defaultAuthorityId": "ke-kicd",
+      "candidateAuthorityIds": [
+        "ke-kicd"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "KR",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "KR",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "South Korea National Curriculum",
+      "legacyFrameworkCode": "KR-NC",
+      "defaultAuthorityId": "kr-moe",
+      "candidateAuthorityIds": [
+        "kr-moe"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "MX",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "MX",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "Mexico SEP Curriculum",
+      "legacyFrameworkCode": "MX-SEP",
+      "defaultAuthorityId": "mx-sep",
+      "candidateAuthorityIds": [
+        "mx-sep"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "NG",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "NG",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "Nigeria NERDC Curriculum",
+      "legacyFrameworkCode": "NG-NERDC",
+      "defaultAuthorityId": "ng-nerdc",
+      "candidateAuthorityIds": [
+        "ng-nerdc"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "NZ",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "NZ",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "New Zealand Curriculum (NZC)",
+      "legacyFrameworkCode": "NZC",
+      "defaultAuthorityId": "nz-moe",
+      "candidateAuthorityIds": [
+        "nz-moe"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "PH",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "PH",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "Philippines K-12 Curriculum",
+      "legacyFrameworkCode": "PH-K12",
+      "defaultAuthorityId": "ph-deped",
+      "candidateAuthorityIds": [
+        "ph-deped"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "SG",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "SG",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "Singapore MOE Syllabus",
+      "legacyFrameworkCode": "SG-MOE",
+      "defaultAuthorityId": "sg-moe",
+      "candidateAuthorityIds": [
+        "sg-moe"
+      ],
+      "candidateCount": 1
+    },
+    {
+      "alias": "US",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "US",
+      "lossy": true,
+      "lossReason": "collapsed 51 state authorities (and the CCSS consortium) into one 'US' row; the legacy US-CCSS code named content served to districts, not any state's standards",
+      "legacyFrameworkName": "US State Standards (CCSS-aligned)",
+      "legacyFrameworkCode": "US-CCSS",
+      "defaultAuthorityId": null,
+      "candidateAuthorityIds": [
+        "us-ak-deed",
+        "us-al-alsde",
+        "us-ar-dese",
+        "us-az-ade",
+        "us-ca-cde",
+        "us-ccss",
+        "us-co-cde",
+        "us-ct-csde",
+        "us-dc-osse",
+        "us-de-ddoe",
+        "us-fl-fdoe",
+        "us-ga-gadoe",
+        "us-hi-hidoe",
+        "us-ia-doe",
+        "us-id-sde",
+        "us-il-isbe",
+        "us-in-idoe",
+        "us-ks-ksde",
+        "us-ky-kde",
+        "us-la-ldoe",
+        "us-ma-dese",
+        "us-md-msde",
+        "us-me-doe",
+        "us-mi-mde",
+        "us-mn-mde",
+        "us-mo-dese",
+        "us-ms-mde",
+        "us-mt-opi",
+        "us-nc-ncdpi",
+        "us-nd-dpi",
+        "us-ne-nde",
+        "us-nh-doe",
+        "us-nj-njdoe",
+        "us-nm-ped",
+        "us-nv-nde",
+        "us-ny-nysed",
+        "us-oh-ode",
+        "us-ok-osde",
+        "us-or-ode",
+        "us-pa-pde",
+        "us-ri-ride",
+        "us-sc-scde",
+        "us-sd-doe",
+        "us-tn-tdoe",
+        "us-tx-tea",
+        "us-ut-usbe",
+        "us-va-vdoe",
+        "us-vt-aoe",
+        "us-wa-ospi",
+        "us-wi-dpi",
+        "us-wv-wvde",
+        "us-wy-wde"
+      ],
+      "candidateCount": 52
+    },
+    {
+      "alias": "ZA",
+      "aliasKind": "legacy_country_code",
+      "isoCountry": "ZA",
+      "lossy": false,
+      "lossReason": null,
+      "legacyFrameworkName": "South African CAPS Curriculum",
+      "legacyFrameworkCode": "ZA-CAPS",
+      "defaultAuthorityId": "za-dbe",
+      "candidateAuthorityIds": [
+        "za-dbe"
+      ],
+      "candidateCount": 1
+    }
+  ],
+  "districts": [
+    {
+      "districtId": "ae-abu-dhabi",
+      "legacyCountryCode": "AE",
+      "region": "Abu Dhabi",
+      "resolvedJurisdictionPath": [
+        "AE",
+        "AE-AZ"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": null,
+      "servedFrameworkFamilies": {
+        "ae-moe-curriculum": 2
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ae-dubai",
+      "legacyCountryCode": "AE",
+      "region": "Dubai",
+      "resolvedJurisdictionPath": [
+        "AE",
+        "AE-DU"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": null,
+      "servedFrameworkFamilies": {
+        "ae-moe-curriculum": 2
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "al-mobile-county",
+      "legacyCountryCode": "US",
+      "region": "AL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-AL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-al-alsde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "az-mesa-unified-district-4235",
+      "legacyCountryCode": "US",
+      "region": "AZ",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-AZ"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-az-ade",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ca-corona-norco-unified",
+      "legacyCountryCode": "US",
+      "region": "CA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ca-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ca-elk-grove-unified",
+      "legacyCountryCode": "US",
+      "region": "CA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ca-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ca-fresno-unified",
+      "legacyCountryCode": "US",
+      "region": "CA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ca-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ca-long-beach-unified",
+      "legacyCountryCode": "US",
+      "region": "CA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ca-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ca-los-angeles-unified",
+      "legacyCountryCode": "US",
+      "region": "CA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ca-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ca-san-diego-unified",
+      "legacyCountryCode": "US",
+      "region": "CA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ca-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ca-san-francisco-unified",
+      "legacyCountryCode": "US",
+      "region": "CA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ca-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "co-cherry-creek-school-district-no-5-in-the-county-of-arapah",
+      "legacyCountryCode": "US",
+      "region": "CO",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CO"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-co-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "co-douglas-county-school-district-no-re-1",
+      "legacyCountryCode": "US",
+      "region": "CO",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CO"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-co-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "co-jefferson-county-school-district-no-r-1",
+      "legacyCountryCode": "US",
+      "region": "CO",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CO"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-co-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "co-school-district-no-1-in-the-county-of-denver-and-state-of-c",
+      "legacyCountryCode": "US",
+      "region": "CO",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-CO"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-co-cde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "dc-district-of-columbia-public-schools",
+      "legacyCountryCode": "US",
+      "region": "DC",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-DC"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-dc-osse",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-brevard",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-broward",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-collier",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-duval",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-hillsborough",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-lake",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-lee",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-manatee",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-miami-dade",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-orange",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-osceola",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-palm-beach",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-pasco",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-pinellas",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-polk",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-seminole",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-st-johns",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "fl-volusia",
+      "legacyCountryCode": "US",
+      "region": "FL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-FL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-fl-fdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ga-atlanta-public-schools",
+      "legacyCountryCode": "US",
+      "region": "GA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-GA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ga-gadoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ga-clayton-county",
+      "legacyCountryCode": "US",
+      "region": "GA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-GA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ga-gadoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ga-cobb-county",
+      "legacyCountryCode": "US",
+      "region": "GA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-GA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ga-gadoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ga-dekalb-county",
+      "legacyCountryCode": "US",
+      "region": "GA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-GA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ga-gadoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ga-forsyth-county",
+      "legacyCountryCode": "US",
+      "region": "GA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-GA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ga-gadoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ga-fulton-county",
+      "legacyCountryCode": "US",
+      "region": "GA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-GA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ga-gadoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ga-gwinnett-county",
+      "legacyCountryCode": "US",
+      "region": "GA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-GA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ga-gadoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "gb-england",
+      "legacyCountryCode": "GB",
+      "region": "England",
+      "resolvedJurisdictionPath": [
+        "GB",
+        "GB-ENG"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "gb-eng-dfe",
+      "servedFrameworkFamilies": {
+        "gb-eng-nc": 2
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "hi-hawaii-department-of-education",
+      "legacyCountryCode": "US",
+      "region": "HI",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-HI"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-hi-hidoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "il-city-of-chicago-sd-299",
+      "legacyCountryCode": "US",
+      "region": "IL",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-IL"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-il-isbe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ky-jefferson-county",
+      "legacyCountryCode": "US",
+      "region": "KY",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-KY"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ky-kde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "la-jefferson-parish",
+      "legacyCountryCode": "US",
+      "region": "LA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-LA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-la-ldoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "md-anne-arundel-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "MD",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-MD"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-md-msde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "md-baltimore-city-public-schools",
+      "legacyCountryCode": "US",
+      "region": "MD",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-MD"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-md-msde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "md-baltimore-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "MD",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-MD"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-md-msde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "md-howard-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "MD",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-MD"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-md-msde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "md-montgomery-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "MD",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-MD"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-md-msde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "md-prince-george-s-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "MD",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-MD"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-md-msde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "mi-detroit-public-schools-community-district",
+      "legacyCountryCode": "US",
+      "region": "MI",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-MI"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-mi-mde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "mn-stpaul-public-schools",
+      "legacyCountryCode": "US",
+      "region": "MN",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-MN"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-mn-mde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 20
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "nc-charlotte-mecklenburg-schools",
+      "legacyCountryCode": "US",
+      "region": "NC",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-NC"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-nc-ncdpi",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "nc-cumberland-county-schools",
+      "legacyCountryCode": "US",
+      "region": "NC",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-NC"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-nc-ncdpi",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "nc-guilford-county-schools",
+      "legacyCountryCode": "US",
+      "region": "NC",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-NC"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-nc-ncdpi",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "nc-wake-county-schools",
+      "legacyCountryCode": "US",
+      "region": "NC",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-NC"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-nc-ncdpi",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "nc-winston-salem-forsyth-county-schools",
+      "legacyCountryCode": "US",
+      "region": "NC",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-NC"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-nc-ncdpi",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ne-omaha-public-schools",
+      "legacyCountryCode": "US",
+      "region": "NE",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-NE"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ne-nde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ng-lagos-state",
+      "legacyCountryCode": "NG",
+      "region": "Lagos",
+      "resolvedJurisdictionPath": [
+        "NG",
+        "NG-LA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "ng-nerdc",
+      "servedFrameworkFamilies": {
+        "ng-nerdc-bec": 2
+      },
+      "legacyAliasLossy": false,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "nm-albuquerque-public-schools",
+      "legacyCountryCode": "US",
+      "region": "NM",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-NM"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-nm-ped",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "nv-clark-county-school-district",
+      "legacyCountryCode": "US",
+      "region": "NV",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-NV"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-nv-nde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "nv-washoe-county-school-district",
+      "legacyCountryCode": "US",
+      "region": "NV",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-NV"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-nv-nde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "pa-philadelphia-city-sd",
+      "legacyCountryCode": "US",
+      "region": "PA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-PA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-pa-pde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "sc-charleston-01",
+      "legacyCountryCode": "US",
+      "region": "SC",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-SC"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-sc-scde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "sc-greenville-01",
+      "legacyCountryCode": "US",
+      "region": "SC",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-SC"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-sc-scde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "sc-horry-01",
+      "legacyCountryCode": "US",
+      "region": "SC",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-SC"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-sc-scde",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tn-davidson-county",
+      "legacyCountryCode": "US",
+      "region": "TN",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TN"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tn-tdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tn-knox-county",
+      "legacyCountryCode": "US",
+      "region": "TN",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TN"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tn-tdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tn-memphis-shelby-county-schools",
+      "legacyCountryCode": "US",
+      "region": "TN",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TN"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tn-tdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tn-rutherford-county",
+      "legacyCountryCode": "US",
+      "region": "TN",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TN"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tn-tdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-aldine-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-arlington-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-austin-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-conroe-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-cypress-fairbanks-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-dallas-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-el-paso-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-fort-bend-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-fort-worth-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-frisco-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-garland-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-houston-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-humble-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-katy-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-klein-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-lewisville-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-north-east-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-northside-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-pasadena-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-plano-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "tx-socorro-isd",
+      "legacyCountryCode": "US",
+      "region": "TX",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-TX"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-tx-tea",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ut-alpine-district",
+      "legacyCountryCode": "US",
+      "region": "UT",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-UT"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ut-usbe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ut-davis-district",
+      "legacyCountryCode": "US",
+      "region": "UT",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-UT"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ut-usbe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ut-granite-district",
+      "legacyCountryCode": "US",
+      "region": "UT",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-UT"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ut-usbe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "ut-jordan-district",
+      "legacyCountryCode": "US",
+      "region": "UT",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-UT"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-ut-usbe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "va-chesterfield-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "VA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-VA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-va-vdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "va-fairfax-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "VA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-VA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-va-vdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "va-henrico-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "VA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-VA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-va-vdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "va-loudoun-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "VA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-VA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-va-vdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "va-prince-william-county-public-schools",
+      "legacyCountryCode": "US",
+      "region": "VA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-VA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-va-vdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "va-virginia-beach-city-public-schools",
+      "legacyCountryCode": "US",
+      "region": "VA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-VA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-va-vdoe",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "wa-seattle-school-district-no-1",
+      "legacyCountryCode": "US",
+      "region": "WA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-WA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-wa-ospi",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "wa-tacoma-public-schools",
+      "legacyCountryCode": "US",
+      "region": "WA",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-WA"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-wa-ospi",
+      "servedFrameworkFamilies": {
+        "us-ccss": 20
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    },
+    {
+      "districtId": "wi-milwaukee-school-district",
+      "legacyCountryCode": "US",
+      "region": "WI",
+      "resolvedJurisdictionPath": [
+        "US",
+        "US-WI"
+      ],
+      "subdivisionResolved": true,
+      "jurisdictionDefaultAuthorityId": "us-wi-dpi",
+      "servedFrameworkFamilies": {
+        "us-ccss": 18
+      },
+      "legacyAliasLossy": true,
+      "lossy": false,
+      "note": "district subdivision resolved exactly; the served framework family is explicit"
+    }
+  ],
+  "packs": [
+    {
+      "packId": "ae-dubai-g1-english-2026",
+      "legacyFrameworkCode": "UAE-MOE",
+      "frameworkFamilyId": "ae-moe-curriculum",
+      "ownerAuthorityId": "ae-moe",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "ae-dubai-g1-math-2026",
+      "legacyFrameworkCode": "UAE-MOE",
+      "frameworkFamilyId": "ae-moe-curriculum",
+      "ownerAuthorityId": "ae-moe",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-art",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-coding",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-engineering",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-executive-function",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-geography",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-life",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-math",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-music",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-physical-education",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-reading",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-science",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-social",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-social-studies",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-speech",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-world-languages",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "aivo-seed-writing",
+      "legacyFrameworkCode": "AIVO",
+      "frameworkFamilyId": "aivo-internal",
+      "ownerAuthorityId": "aivo-platform",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "gb-england-y1-english-2026",
+      "legacyFrameworkCode": "UK-NC",
+      "frameworkFamilyId": "gb-eng-nc",
+      "ownerAuthorityId": "gb-eng-dfe",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "gb-england-y1-maths-2026",
+      "legacyFrameworkCode": "UK-NC",
+      "frameworkFamilyId": "gb-eng-nc",
+      "ownerAuthorityId": "gb-eng-dfe",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "mn-stpaul-k-ela-fall-2026",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "mn-stpaul-k-math-fall-2026",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "ng-lagos-p3-english-2026",
+      "legacyFrameworkCode": "NG-NERDC",
+      "frameworkFamilyId": "ng-nerdc-bec",
+      "ownerAuthorityId": "ng-nerdc",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "ng-lagos-p3-math-2026",
+      "legacyFrameworkCode": "NG-NERDC",
+      "frameworkFamilyId": "ng-nerdc-bec",
+      "ownerAuthorityId": "ng-nerdc",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-ela-1",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-ela-2",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-ela-3",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-ela-4",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-ela-5",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-ela-6",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-ela-7",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-ela-8",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-ela-k",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-math-1",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-math-2",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-math-3",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-math-4",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-math-5",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-math-6",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-math-7",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-math-8",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "us-ccss-import-math-k",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "wa-tacoma-k-ela-fall-2026",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    },
+    {
+      "packId": "wa-tacoma-k-math-fall-2026",
+      "legacyFrameworkCode": "US-CCSS",
+      "frameworkFamilyId": "us-ccss",
+      "ownerAuthorityId": "us-ccss",
+      "editionAttribution": "sole_edition",
+      "lossy": false,
+      "note": ""
+    }
+  ],
+  "editionDigests": [
+    {
+      "versionId": "ae-ad-adek:unspecified",
+      "authorityId": "ae-ad-adek",
+      "recordDigest": "sha256:0779cf76263bf4e5ca2fc8eeedf6b69fb08906209ff470e45740aae20d0c2924"
+    },
+    {
+      "versionId": "ae-du-khda:unspecified",
+      "authorityId": "ae-du-khda",
+      "recordDigest": "sha256:4231ad87e5505724c186d4a41e9b2c2fe6a7b3dd19ec189c44e0409f49605a9b"
+    },
+    {
+      "versionId": "ae-moe:unspecified",
+      "authorityId": "ae-moe",
+      "recordDigest": "sha256:8512b3cbdd350c931e614dfa1cd5afe6e5107d824e8a04954e5cfddfa8883df4"
+    },
+    {
+      "versionId": "ae-sh-spea:unspecified",
+      "authorityId": "ae-sh-spea",
+      "recordDigest": "sha256:8cd3780efd6ef8aebebbe0eb19c3064183798b08dabfd9abd6fc259026402fc7"
+    },
+    {
+      "versionId": "aivo-platform:seed",
+      "authorityId": "aivo-platform",
+      "recordDigest": "sha256:d0728ac582edc2701b1aecb2719d0c9745a0805137275335d4f8417efd5e3b01"
+    },
+    {
+      "versionId": "au-acara:unspecified",
+      "authorityId": "au-acara",
+      "recordDigest": "sha256:e9864c47b887191539993749b8520ba3a24a835fdd2d2957a3508349b94e1732"
+    },
+    {
+      "versionId": "au-act-education:unspecified",
+      "authorityId": "au-act-education",
+      "recordDigest": "sha256:6af7cbbcbb507591f30be00bef3e501f50e036f28974b778345f541d5f598467"
+    },
+    {
+      "versionId": "au-nsw-nesa:unspecified",
+      "authorityId": "au-nsw-nesa",
+      "recordDigest": "sha256:e9ecd18c003a5497838af598feb66e247924d3dccf534fdd50cc0700a3621a5d"
+    },
+    {
+      "versionId": "au-nt-education:unspecified",
+      "authorityId": "au-nt-education",
+      "recordDigest": "sha256:24bcb29046dd5fcd36ae9dbbc829eca4126e1f27f1a787e9374b5456ec8b7687"
+    },
+    {
+      "versionId": "au-qld-qcaa:unspecified",
+      "authorityId": "au-qld-qcaa",
+      "recordDigest": "sha256:a2bc97720c4ea65d35c0fe1affb85185770853a6ecb609034fd8fb9b80c134a3"
+    },
+    {
+      "versionId": "au-sa-education:unspecified",
+      "authorityId": "au-sa-education",
+      "recordDigest": "sha256:45418570466a7e93c2be5cf5657eb58fe086146852f59deb72681331781f5667"
+    },
+    {
+      "versionId": "au-tas-education:unspecified",
+      "authorityId": "au-tas-education",
+      "recordDigest": "sha256:493c128c79e0874c35982bf816ffba28ce43276758f22b065b9a263372dc919a"
+    },
+    {
+      "versionId": "au-vic-vcaa:unspecified",
+      "authorityId": "au-vic-vcaa",
+      "recordDigest": "sha256:f5e589c619721fa4938657dd53d90bf77562ec609424c12f05717b03dd74d9dc"
+    },
+    {
+      "versionId": "au-wa-scsa:unspecified",
+      "authorityId": "au-wa-scsa",
+      "recordDigest": "sha256:75c0eef9b6c61383d4f86c313cac65c44b3f174f8232635e8e2e9c7a29afe809"
+    },
+    {
+      "versionId": "br-mec:unspecified",
+      "authorityId": "br-mec",
+      "recordDigest": "sha256:824daf96af09a062e0a9a7a587f3ca9579bc05e195900353422591683f0f66c9"
+    },
+    {
+      "versionId": "ca-ab-education:unspecified",
+      "authorityId": "ca-ab-education",
+      "recordDigest": "sha256:b8c587e94e30af688ebe7ec7dd12adc727ad5c3e80fbd9e64f05865e8ab48710"
+    },
+    {
+      "versionId": "ca-bc-moe:unspecified",
+      "authorityId": "ca-bc-moe",
+      "recordDigest": "sha256:6780e1b79657e6bbb76fed7fae76f800f0b8e1fa232fcf7c8e81c4fedf783138"
+    },
+    {
+      "versionId": "ca-cmec:unspecified",
+      "authorityId": "ca-cmec",
+      "recordDigest": "sha256:e7ed1a8213d0bcbe235e71f3342da64bf651e54cde5068610eec0524db0bfd85"
+    },
+    {
+      "versionId": "ca-mb-education:unspecified",
+      "authorityId": "ca-mb-education",
+      "recordDigest": "sha256:ac1b9c5e6f785cad3c870751a7860ab4fdd68fdaf8d7edcc91961b809731394e"
+    },
+    {
+      "versionId": "ca-nb-eecd:unspecified",
+      "authorityId": "ca-nb-eecd",
+      "recordDigest": "sha256:6bdb3c820571dffb46b21c769f78f528fd6479f975ba5480f4f1138c096fe0d4"
+    },
+    {
+      "versionId": "ca-nl-education:unspecified",
+      "authorityId": "ca-nl-education",
+      "recordDigest": "sha256:fce23b8551cebd567c49ac54616836b8079e731241eb9e76f47eefcf50c9f4b8"
+    },
+    {
+      "versionId": "ca-ns-eecd:unspecified",
+      "authorityId": "ca-ns-eecd",
+      "recordDigest": "sha256:2080d98335b85d197cf15f90a56cea37ffcb8b1597cbd2596e34073660018d60"
+    },
+    {
+      "versionId": "ca-nt-ece:unspecified",
+      "authorityId": "ca-nt-ece",
+      "recordDigest": "sha256:0688f3c09c6319a74e7643a992990a6a5abeaad24a966463ba6fcc5419884073"
+    },
+    {
+      "versionId": "ca-nu-education:unspecified",
+      "authorityId": "ca-nu-education",
+      "recordDigest": "sha256:efc05fd11c562e18baf2fd02e5092ec396447612f6c04188e143ee79fd6cdf52"
+    },
+    {
+      "versionId": "ca-on-moe:unspecified",
+      "authorityId": "ca-on-moe",
+      "recordDigest": "sha256:42bb530c26a89b04ede3fa002f44eecf5a78655a5682924b30d318c52f0a0fa8"
+    },
+    {
+      "versionId": "ca-pe-education:unspecified",
+      "authorityId": "ca-pe-education",
+      "recordDigest": "sha256:899481e4b60f4de018fa223d7db0be879d8fc360535365a333393314abd84fb5"
+    },
+    {
+      "versionId": "ca-qc-meq:unspecified",
+      "authorityId": "ca-qc-meq",
+      "recordDigest": "sha256:54c42177ad8cc4afb450924c6453a2c767d2037b43a05398aa60c2c4b35d819a"
+    },
+    {
+      "versionId": "ca-sk-moe:unspecified",
+      "authorityId": "ca-sk-moe",
+      "recordDigest": "sha256:fbb03fce7949348e2175cf4492255a0911f260588c4dcb1ef58e4f75b3e1da91"
+    },
+    {
+      "versionId": "ca-yt-education:unspecified",
+      "authorityId": "ca-yt-education",
+      "recordDigest": "sha256:795c8e51ab94e1712db4078c3ac06ac10acc04a2c3b48ab635a1b9a917f3c33b"
+    },
+    {
+      "versionId": "cambridge-international:unspecified",
+      "authorityId": "cambridge-international",
+      "recordDigest": "sha256:564e7b3500e31cf153563af2bbb9e48616dbd862b2e07b5c45dd6380e595bfff"
+    },
+    {
+      "versionId": "de-bb-mbjs:unspecified",
+      "authorityId": "de-bb-mbjs",
+      "recordDigest": "sha256:b174e1fa90c9433fdd59612be03578f32d26ad25fe5e2e8929a70f3718843bbc"
+    },
+    {
+      "versionId": "de-be-senbjf:unspecified",
+      "authorityId": "de-be-senbjf",
+      "recordDigest": "sha256:754e230a604c8e78b78b1b17989ad1716c425c0b0e5fff647de5a8d899219d18"
+    },
+    {
+      "versionId": "de-bw-km:unspecified",
+      "authorityId": "de-bw-km",
+      "recordDigest": "sha256:fd3c426210dfbce4a200b36c0e3fe00ace08170370abda57e921baf2e0bc0299"
+    },
+    {
+      "versionId": "de-by-stmuk:unspecified",
+      "authorityId": "de-by-stmuk",
+      "recordDigest": "sha256:d033c0ac05c9b3287900eb573bb44d23ab2e81ab01c8134ef55eb111bb348174"
+    },
+    {
+      "versionId": "de-hb-skb:unspecified",
+      "authorityId": "de-hb-skb",
+      "recordDigest": "sha256:9d5807917c6bb8544da9197ab791b4874a722b27701abe45b43d78e1e793d7c0"
+    },
+    {
+      "versionId": "de-he-hkm:unspecified",
+      "authorityId": "de-he-hkm",
+      "recordDigest": "sha256:6de25e42c01ae445358bcc2e172c19bdcbf9ebf781b22accdf0c8501617a84dd"
+    },
+    {
+      "versionId": "de-hh-bsb:unspecified",
+      "authorityId": "de-hh-bsb",
+      "recordDigest": "sha256:e1765b9a401c33ab20d83aa607b87f82c9c5ce33b4cf70f4089d8a0e3963e643"
+    },
+    {
+      "versionId": "de-kmk:unspecified",
+      "authorityId": "de-kmk",
+      "recordDigest": "sha256:c65f212c09041a4a426c0e55bca318166396a4d3e73733ae047c8918a1593a2b"
+    },
+    {
+      "versionId": "de-mv-bm:unspecified",
+      "authorityId": "de-mv-bm",
+      "recordDigest": "sha256:4ee04d7f015a316fd9e856354264ea67609e9f98b4e24e91f330941eefe8e480"
+    },
+    {
+      "versionId": "de-ni-mk:unspecified",
+      "authorityId": "de-ni-mk",
+      "recordDigest": "sha256:3b7d07ff56222dbb537f25a699b40d508a9d4ac25ba8673bceef28e7499581ef"
+    },
+    {
+      "versionId": "de-nw-msb:unspecified",
+      "authorityId": "de-nw-msb",
+      "recordDigest": "sha256:51bbde4b83202abd0f64074056a278a8c181a043c8b89ff6ca7fe9bed73ec113"
+    },
+    {
+      "versionId": "de-rp-bm:unspecified",
+      "authorityId": "de-rp-bm",
+      "recordDigest": "sha256:044a23fc33669cd18e22e33d6d351c09ab5267e0cca9d9e3163e3926fc52a033"
+    },
+    {
+      "versionId": "de-sh-bimi:unspecified",
+      "authorityId": "de-sh-bimi",
+      "recordDigest": "sha256:4da231dcd712fdbcac7339cfe76417e05ae5de3303588618ce6fd846b1051666"
+    },
+    {
+      "versionId": "de-sl-mbk:unspecified",
+      "authorityId": "de-sl-mbk",
+      "recordDigest": "sha256:683bbad2a1815b152d82a4ac3747b0e23b2fd66471844989b82d2cdcd3c13aad"
+    },
+    {
+      "versionId": "de-sn-smk:unspecified",
+      "authorityId": "de-sn-smk",
+      "recordDigest": "sha256:c1ecdc7763a5a82b69ea9185e4f7d25924ab7b6c16db53889037371229d3e3aa"
+    },
+    {
+      "versionId": "de-st-mb:unspecified",
+      "authorityId": "de-st-mb",
+      "recordDigest": "sha256:d41833d959b15d41bd5dfab6a46e9585cc26cc81d074777a7f564976ea60854a"
+    },
+    {
+      "versionId": "de-th-tmbjs:unspecified",
+      "authorityId": "de-th-tmbjs",
+      "recordDigest": "sha256:9a31eba58fe06b049cec3e0b0664e990a2e55048cc1863cfef1c24373d66b4b7"
+    },
+    {
+      "versionId": "fr-men:unspecified",
+      "authorityId": "fr-men",
+      "recordDigest": "sha256:39dc7f25420bec76d0b76c1ac3782e3007ada52a9317310a2c5730fd55b03066"
+    },
+    {
+      "versionId": "gb-eng-dfe:nc-2014",
+      "authorityId": "gb-eng-dfe",
+      "recordDigest": "sha256:075572bff8d5e7f5d4476b396731c308f83998a18bd24d7e581083504ddd28ff"
+    },
+    {
+      "versionId": "gb-nir-ccea:nic-2007",
+      "authorityId": "gb-nir-ccea",
+      "recordDigest": "sha256:831e9868445b298f9102439cdd0d5059f1721844ae307d0707d922e91eda74db"
+    },
+    {
+      "versionId": "gb-sct-es:cfe-2010",
+      "authorityId": "gb-sct-es",
+      "recordDigest": "sha256:2237ebee183896e913174a20d7cf2563e35758d9e5810b85033f4ca70b2a9e38"
+    },
+    {
+      "versionId": "gb-wls-hwb:cfw-2022",
+      "authorityId": "gb-wls-hwb",
+      "recordDigest": "sha256:5a877699d09769b964034d207a5df7a24e59df35ba3b1820bb62b4c74b267352"
+    },
+    {
+      "versionId": "ibo:unspecified",
+      "authorityId": "ibo",
+      "recordDigest": "sha256:abcaf30bc169ac63356e93cdac7330427e5f1b8ae51f42c7fe4b852e133f2b94"
+    },
+    {
+      "versionId": "ie-ncca:unspecified",
+      "authorityId": "ie-ncca",
+      "recordDigest": "sha256:0db91bb593057a93fb4b3f2ab4d8491ef037b4dc248b7d9ee3aab19b4759d005"
+    },
+    {
+      "versionId": "in-ap-bse:unspecified",
+      "authorityId": "in-ap-bse",
+      "recordDigest": "sha256:47a1cefaf870a63e55aa61724159f782e47920507596b8a257f17baebc891497"
+    },
+    {
+      "versionId": "in-cbse:unspecified",
+      "authorityId": "in-cbse",
+      "recordDigest": "sha256:1da5afef91e80937f7053719e7a7ab60c9e1697a33d95487b841ac90cdd33fb4"
+    },
+    {
+      "versionId": "in-cisce:unspecified",
+      "authorityId": "in-cisce",
+      "recordDigest": "sha256:8e7ce86bcaad05287a9ebba6cd066be63c5e76a8db274661a0cd721030fa3680"
+    },
+    {
+      "versionId": "in-gj-gseb:unspecified",
+      "authorityId": "in-gj-gseb",
+      "recordDigest": "sha256:a6fb0d504614f0a3ad176ca245c7e9353094f62ffe65aed96d43530f052a0a0c"
+    },
+    {
+      "versionId": "in-ka-kseab:unspecified",
+      "authorityId": "in-ka-kseab",
+      "recordDigest": "sha256:e448f68092689678ff7cb0f2da28b90a5bb1b7c212d36345a397633cd781a464"
+    },
+    {
+      "versionId": "in-kl-scert:unspecified",
+      "authorityId": "in-kl-scert",
+      "recordDigest": "sha256:3ae98d1cf58fbe11a78f67f8fabfa8ce3ea98c5891594966991bf9fdaee39b9a"
+    },
+    {
+      "versionId": "in-mh-msbshse:unspecified",
+      "authorityId": "in-mh-msbshse",
+      "recordDigest": "sha256:54cc97d5608c7c455083e63c70dea3f9fb9689e451d41f327499f61815313404"
+    },
+    {
+      "versionId": "in-mp-mpbse:unspecified",
+      "authorityId": "in-mp-mpbse",
+      "recordDigest": "sha256:429bd9c9a995dea1b9029437282130d062dffe4797042d355c413f7c04939040"
+    },
+    {
+      "versionId": "in-ncert:unspecified",
+      "authorityId": "in-ncert",
+      "recordDigest": "sha256:9aa30eea97cc473fbf05e2ed123522182dc07ff0d6b8cae88384c7ab167e816a"
+    },
+    {
+      "versionId": "in-rj-rbse:unspecified",
+      "authorityId": "in-rj-rbse",
+      "recordDigest": "sha256:b0c2eaa339d1e3432347744043b048727bfb46ed983d86248b2b17e1172c174d"
+    },
+    {
+      "versionId": "in-tg-bse:unspecified",
+      "authorityId": "in-tg-bse",
+      "recordDigest": "sha256:2a6f95608f5ad5d0aaf23ce6db94ed9c0c0dcda9518738c22817755076bbc368"
+    },
+    {
+      "versionId": "in-tn-dge:unspecified",
+      "authorityId": "in-tn-dge",
+      "recordDigest": "sha256:97e69db93364d51253bd715c2e8df52e0fb3acc1dc12590c98d6ba39953bcdaf"
+    },
+    {
+      "versionId": "in-up-upmsp:unspecified",
+      "authorityId": "in-up-upmsp",
+      "recordDigest": "sha256:873dc8561adcd54867db988e22b522f38fed2810037ae54d96a9b91558c1b072"
+    },
+    {
+      "versionId": "in-wb-wbbse:unspecified",
+      "authorityId": "in-wb-wbbse",
+      "recordDigest": "sha256:f5d937c28476f17e04db80a99aa85d65ec47a587edb22f69a0bfcfa3b9e0f367"
+    },
+    {
+      "versionId": "jp-mext:unspecified",
+      "authorityId": "jp-mext",
+      "recordDigest": "sha256:9b654b078320b93ecf4dbb1185f1cd6fbfdfec2575733dc0af8d72e10c496342"
+    },
+    {
+      "versionId": "ke-kicd:unspecified",
+      "authorityId": "ke-kicd",
+      "recordDigest": "sha256:e7115a1bb5b6bb99a08668c220442c147dd6857089bbfeb5d9dcebf512f586e4"
+    },
+    {
+      "versionId": "kr-moe:unspecified",
+      "authorityId": "kr-moe",
+      "recordDigest": "sha256:6a2619a3493d424d72ab98fe18c9a78a6078b039b7a38b97d781aa960f9a9236"
+    },
+    {
+      "versionId": "mx-sep:unspecified",
+      "authorityId": "mx-sep",
+      "recordDigest": "sha256:1376984df013a03ec47393ab29907e25971db619715f72fb8e3d1b8500231060"
+    },
+    {
+      "versionId": "ng-nerdc:unspecified",
+      "authorityId": "ng-nerdc",
+      "recordDigest": "sha256:bb5aeefd8e7e66ce9e2928939293cf30e76eaa2ddccc07e18c015b2aadd57692"
+    },
+    {
+      "versionId": "nz-moe:unspecified",
+      "authorityId": "nz-moe",
+      "recordDigest": "sha256:466d0e53fdd531f10d571d530d0e7f1c3740a6efde6859ad0b58b42ee6a2e53d"
+    },
+    {
+      "versionId": "ph-deped:unspecified",
+      "authorityId": "ph-deped",
+      "recordDigest": "sha256:bc8867d68a5b81d1ada721ae87f6157e866a1d12fdc3ee9258b579857ee66ab5"
+    },
+    {
+      "versionId": "qa-moehe:unspecified",
+      "authorityId": "qa-moehe",
+      "recordDigest": "sha256:c2a6970d47de4527021aacaacc22b739515462d75f4ab93a41086e155c79a85d"
+    },
+    {
+      "versionId": "sa-moe:unspecified",
+      "authorityId": "sa-moe",
+      "recordDigest": "sha256:88bde5ec2c321ce05e2af235986f4cf4117dad77e53e7d893e9f7ddfe8563501"
+    },
+    {
+      "versionId": "sg-moe:unspecified",
+      "authorityId": "sg-moe",
+      "recordDigest": "sha256:e75ee58835e25ad3cf04ede215b8d46422843935b5373a9ea2211823eeb08c6a"
+    },
+    {
+      "versionId": "us-ak-deed:unspecified",
+      "authorityId": "us-ak-deed",
+      "recordDigest": "sha256:7117e25c302518f4a57fbce9fe73d13db88b71ffdb51726a4a984136f563cb4b"
+    },
+    {
+      "versionId": "us-al-alsde:unspecified",
+      "authorityId": "us-al-alsde",
+      "recordDigest": "sha256:0f898d4b4b0a355a77091c434efd1fefc3faea9059a12895407eefdcb2ff046e"
+    },
+    {
+      "versionId": "us-ar-dese:unspecified",
+      "authorityId": "us-ar-dese",
+      "recordDigest": "sha256:fb278a31fde8984d5ae5d44d918f863855bd1748ac4a5dd6dfcb7e9943575b3e"
+    },
+    {
+      "versionId": "us-az-ade:unspecified",
+      "authorityId": "us-az-ade",
+      "recordDigest": "sha256:83696d0e0d133cee2bf206fa1d52231115a9ee0d9d68de10c02f6b36f28088bc"
+    },
+    {
+      "versionId": "us-ca-cde:unspecified",
+      "authorityId": "us-ca-cde",
+      "recordDigest": "sha256:d80dd53dd1e2ca3bcf116de989d344d381d67467c01221aecdeeac98bddab8a1"
+    },
+    {
+      "versionId": "us-ccss:2010",
+      "authorityId": "us-ccss",
+      "recordDigest": "sha256:8d95eaeb2a5875c705799fc771891bd9352af5f11a128cc7319370f5452d52b6"
+    },
+    {
+      "versionId": "us-co-cde:unspecified",
+      "authorityId": "us-co-cde",
+      "recordDigest": "sha256:7464a60cbbb6f08afac590635440b0b4936384b3bee68921e46ff407c19f9c11"
+    },
+    {
+      "versionId": "us-ct-csde:unspecified",
+      "authorityId": "us-ct-csde",
+      "recordDigest": "sha256:eb872bcb0fc04f038d84d2f3d8fb98a344419dd9166c3ff0ee50c97db83b7b42"
+    },
+    {
+      "versionId": "us-dc-osse:unspecified",
+      "authorityId": "us-dc-osse",
+      "recordDigest": "sha256:4b8c8f55340d7b145307bd7dc4a5d57abd04804529bd5bb2148df91052d7083e"
+    },
+    {
+      "versionId": "us-de-ddoe:unspecified",
+      "authorityId": "us-de-ddoe",
+      "recordDigest": "sha256:e521e03ea10fdf8f440d3c98dc3ac05c7d086019dd8147a6a15b8ad9107a83ef"
+    },
+    {
+      "versionId": "us-ed:unspecified",
+      "authorityId": "us-ed",
+      "recordDigest": "sha256:9a8ea062422084f39a2258f24c7b24c78d9c69b29a4abbe76729a2520feaa498"
+    },
+    {
+      "versionId": "us-fl-fdoe:unspecified",
+      "authorityId": "us-fl-fdoe",
+      "recordDigest": "sha256:4b1e004e6e0f6674bc055705aafc051286ef6e1d48e729d697fabe4b434a5d0a"
+    },
+    {
+      "versionId": "us-ga-gadoe:unspecified",
+      "authorityId": "us-ga-gadoe",
+      "recordDigest": "sha256:2306f1394b97fcbf6a1765e6d1510c8e38f0cc1647f17abfc7dd232f82a69405"
+    },
+    {
+      "versionId": "us-hi-hidoe:unspecified",
+      "authorityId": "us-hi-hidoe",
+      "recordDigest": "sha256:d1b91c0ba2f7126edce5d9a3a49e51ed56a950b9b1ea351cfa37ec7a1a521487"
+    },
+    {
+      "versionId": "us-ia-doe:unspecified",
+      "authorityId": "us-ia-doe",
+      "recordDigest": "sha256:c6456f1d68ac122b29bf2d40392319319e4b5db474b45638b94307f529ce7a43"
+    },
+    {
+      "versionId": "us-id-sde:unspecified",
+      "authorityId": "us-id-sde",
+      "recordDigest": "sha256:efa3595e2d4f79a4eea4b4d9d55354d33378089b875dac3b7a4f2c00c07f6bb2"
+    },
+    {
+      "versionId": "us-il-isbe:unspecified",
+      "authorityId": "us-il-isbe",
+      "recordDigest": "sha256:45769ffc4b03b4d67d3da50d366b0f0cb074eaadeab6bcf74de5d6e7ea971364"
+    },
+    {
+      "versionId": "us-in-idoe:unspecified",
+      "authorityId": "us-in-idoe",
+      "recordDigest": "sha256:c270bd4c8fc7a27d0f14e7b1b026fe48d91ffecf1fe0a5588c1fe9bf12d49224"
+    },
+    {
+      "versionId": "us-ks-ksde:unspecified",
+      "authorityId": "us-ks-ksde",
+      "recordDigest": "sha256:bdeb68231d6b8d809fb94753c114a4a67ba5348c232547ea68538b3913198dc8"
+    },
+    {
+      "versionId": "us-ky-kde:unspecified",
+      "authorityId": "us-ky-kde",
+      "recordDigest": "sha256:fc5f0c8c803934e06a49e727531befebc6695df987d2d050f08139ee0d14df90"
+    },
+    {
+      "versionId": "us-la-ldoe:unspecified",
+      "authorityId": "us-la-ldoe",
+      "recordDigest": "sha256:c245b78314a2c2dd9f9b8f7528f8db89d68e19afb97f5a5d7fd1d024c2aa3e4b"
+    },
+    {
+      "versionId": "us-ma-dese:unspecified",
+      "authorityId": "us-ma-dese",
+      "recordDigest": "sha256:2fba056f2338d240a179f99f6d87be131a1ff046151316dde85bb4937590699b"
+    },
+    {
+      "versionId": "us-md-msde:unspecified",
+      "authorityId": "us-md-msde",
+      "recordDigest": "sha256:024cf73931d91ac6eb96c48ee6ff0e3762d3a55a5990f8af87e676d896e14690"
+    },
+    {
+      "versionId": "us-me-doe:unspecified",
+      "authorityId": "us-me-doe",
+      "recordDigest": "sha256:cdff8e65bf3298f86cc057af0d98f597f1caad05a8b398d4e49fc76f1ba574e6"
+    },
+    {
+      "versionId": "us-mi-mde:unspecified",
+      "authorityId": "us-mi-mde",
+      "recordDigest": "sha256:5024249f46f6bfd9b93c5600cf1c6482fab61fab62b093e8c36315b925abff62"
+    },
+    {
+      "versionId": "us-mn-mde:unspecified",
+      "authorityId": "us-mn-mde",
+      "recordDigest": "sha256:cbef113e38b0509668a3ee80427086c2e3dfae164043e98c74accb634fec4bf6"
+    },
+    {
+      "versionId": "us-mo-dese:unspecified",
+      "authorityId": "us-mo-dese",
+      "recordDigest": "sha256:754d4578cbf9d99732b676554b9d0cad29b78f5a5bd2b1648bb60e160c8a8906"
+    },
+    {
+      "versionId": "us-ms-mde:unspecified",
+      "authorityId": "us-ms-mde",
+      "recordDigest": "sha256:dbe87b8b3205032e79548d0c438eaa01ee51959ef95fac8adc21730115783c0d"
+    },
+    {
+      "versionId": "us-mt-opi:unspecified",
+      "authorityId": "us-mt-opi",
+      "recordDigest": "sha256:5c64187f7749838e2e757a63ee7fefaac19b4c894fbfee4a951e95bcd5432e75"
+    },
+    {
+      "versionId": "us-nc-ncdpi:unspecified",
+      "authorityId": "us-nc-ncdpi",
+      "recordDigest": "sha256:8acfd573e874bd3c57c6b8712a75e117924277735f4a76e806f347e211f2b789"
+    },
+    {
+      "versionId": "us-nd-dpi:unspecified",
+      "authorityId": "us-nd-dpi",
+      "recordDigest": "sha256:fbbcaa3a9a7815929b6ffcc1985fddda6d445d000bc8e970250c2c60bbb4e4ba"
+    },
+    {
+      "versionId": "us-ne-nde:unspecified",
+      "authorityId": "us-ne-nde",
+      "recordDigest": "sha256:b07919db4acfe283106211698bdebc5ad719371f4496d75d3ce9d46b6a2d796e"
+    },
+    {
+      "versionId": "us-nh-doe:unspecified",
+      "authorityId": "us-nh-doe",
+      "recordDigest": "sha256:b084a73f160fb8423a5ad6294cf4b8b87d87eeb7af1c14ea98ddc123c77d60bf"
+    },
+    {
+      "versionId": "us-nj-njdoe:unspecified",
+      "authorityId": "us-nj-njdoe",
+      "recordDigest": "sha256:a860089bd71d7c4d87ee45cd85b45bd9953a5f696b7a71494c38d5a08ae2129d"
+    },
+    {
+      "versionId": "us-nm-ped:unspecified",
+      "authorityId": "us-nm-ped",
+      "recordDigest": "sha256:d7ad32fac06707304a025e9e05900a266676ca437744db215fdbd9aee1836b74"
+    },
+    {
+      "versionId": "us-nv-nde:unspecified",
+      "authorityId": "us-nv-nde",
+      "recordDigest": "sha256:4eec587c7759ac1b2402665912c6aaa858ffbc839b959ecb0d14ca2c13d8bb25"
+    },
+    {
+      "versionId": "us-ny-nysed:unspecified",
+      "authorityId": "us-ny-nysed",
+      "recordDigest": "sha256:62f93daefc96dda880c2e21440e26beab8bd8c7dc9cf3af9993695cb2d950b1b"
+    },
+    {
+      "versionId": "us-oh-ode:unspecified",
+      "authorityId": "us-oh-ode",
+      "recordDigest": "sha256:f4512218033bb94f6fecbe3e7f95dd5fa42a55df8112624e399e735870160400"
+    },
+    {
+      "versionId": "us-ok-osde:unspecified",
+      "authorityId": "us-ok-osde",
+      "recordDigest": "sha256:6488a2a7d8d7c7158fb93db23d5c842d603d1c0050f97a76ae8e476a2f25bc4d"
+    },
+    {
+      "versionId": "us-or-ode:unspecified",
+      "authorityId": "us-or-ode",
+      "recordDigest": "sha256:c88f1055641c34e719050085297a06fd29ccc886c96e2bd092f2e36ab200b0ba"
+    },
+    {
+      "versionId": "us-pa-pde:unspecified",
+      "authorityId": "us-pa-pde",
+      "recordDigest": "sha256:e4d6c92b3c510bda23b30cd8c46b7c5475b17e5195c8653434b5a4b85243f9b9"
+    },
+    {
+      "versionId": "us-ri-ride:unspecified",
+      "authorityId": "us-ri-ride",
+      "recordDigest": "sha256:a8ec398053214bea6f0777d4c96a1a476a54c4b73f03b143fd436101df0b7d7c"
+    },
+    {
+      "versionId": "us-sc-scde:unspecified",
+      "authorityId": "us-sc-scde",
+      "recordDigest": "sha256:2bc35f4bbcba9e1e833c48d7e49c2dd789b393dff6d78e0a2c5ac126d12d2859"
+    },
+    {
+      "versionId": "us-sd-doe:unspecified",
+      "authorityId": "us-sd-doe",
+      "recordDigest": "sha256:4b65e717b1874ebd222b07193c3d64ac0918ae64d3b838e14029289a8b82842a"
+    },
+    {
+      "versionId": "us-tn-tdoe:unspecified",
+      "authorityId": "us-tn-tdoe",
+      "recordDigest": "sha256:2e0b41a7dec1e530ba5b80b1e1c14ca6b6bf267805b4d7c51077ef5825911e45"
+    },
+    {
+      "versionId": "us-tx-tea:unspecified",
+      "authorityId": "us-tx-tea",
+      "recordDigest": "sha256:27c1a70ffe92dbe5fd99ec87b80885f6cb932b8b68f6d54f24237940f4ff5827"
+    },
+    {
+      "versionId": "us-ut-usbe:unspecified",
+      "authorityId": "us-ut-usbe",
+      "recordDigest": "sha256:54a513fa692f914c65b6dcef84603ede50759dfc45e62e96162b90d485308461"
+    },
+    {
+      "versionId": "us-va-vdoe:unspecified",
+      "authorityId": "us-va-vdoe",
+      "recordDigest": "sha256:b71086ef44e3109fb9e250a1724eb79277557c3b7317009977b130d4f9d1a878"
+    },
+    {
+      "versionId": "us-vt-aoe:unspecified",
+      "authorityId": "us-vt-aoe",
+      "recordDigest": "sha256:501f9e72be244251db8f2a52e86aa38cbc6076257389abe11e10e0b5f7b0825a"
+    },
+    {
+      "versionId": "us-wa-ospi:unspecified",
+      "authorityId": "us-wa-ospi",
+      "recordDigest": "sha256:856fc973386ff45d247a809fa9e035fbeae7ddaa1305c2f30fdc3afd6933e626"
+    },
+    {
+      "versionId": "us-wi-dpi:unspecified",
+      "authorityId": "us-wi-dpi",
+      "recordDigest": "sha256:0f5a19585b5a016414c70f34579f94c33ca35980a3465a6a96a13b8e535741d8"
+    },
+    {
+      "versionId": "us-wv-wvde:unspecified",
+      "authorityId": "us-wv-wvde",
+      "recordDigest": "sha256:7ed89f2ed2dd6cff434c86a6c0ae2550f2d65b58462e92b29afce563b994cc59"
+    },
+    {
+      "versionId": "us-wy-wde:unspecified",
+      "authorityId": "us-wy-wde",
+      "recordDigest": "sha256:3615b527ce44ae06f53e79219acdbf650a78cb3b403498bbba9d213b37fba5e7"
+    },
+    {
+      "versionId": "za-dbe:unspecified",
+      "authorityId": "za-dbe",
+      "recordDigest": "sha256:72b9678c5956c9c14b52ccda31d7a2ab254937f30585e313d038b457a09b779c"
+    }
+  ],
+  "rule": "A lossy alias never resolves on its own: the resolver returns selection_required with the candidates. Catalogue districts map exactly through their region → ISO-3166-2 subdivision; packs map through their framework code → framework family owner. Edition rows are immutable: re-import verifies every stored record_digest and aborts on drift (versionDrift is detected, never silently ignored)."
+}

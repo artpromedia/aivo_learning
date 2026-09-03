@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "standard-ebooks",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "Standard Ebooks (standardebooks.org) — carefully re-edited editions of US-public-domain texts; 'The text and cover art in our ebooks are already believed to be in the U.S. public domain, and Standard Ebooks dedicates its own work to the public domain' (CC0 1.0 for SE work per site footer); no per-country PD assertion; the site warns that following a hidden link bans the IP (anti-bot honeypot: robots.txt Disallow /honeypot); bulk downloads are offered to patrons",
+  "authority": {
+    "name": "Standard Ebooks L3C",
+    "kind": "nonprofit_organization"
+  },
+  "rightsOwner": "Underlying texts: public domain in the USA (per work); SE editorial work: CC0 1.0",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en",
+  "sourceUrl": "https://standardebooks.org/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:09:08Z",
+    "httpStatus": 200,
+    "finalUrl": "https://standardebooks.org/about",
+    "contentSha256": "e51213f24034e77ab5617e3bdaa7093b00df158536fd62143226f71f346c40b5",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/e51213f24034e77ab5617e3bdaa7093b00df158536fd62143226f71f346c40b5",
+      "sha256": "e51213f24034e77ab5617e3bdaa7093b00df158536fd62143226f71f346c40b5"
+    },
+    "contentLength": 33757,
+    "mediaType": "application/xhtml+xml; charset=utf-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "url": "https://standardebooks.org/about",
+    "snapshot": {
+      "sha256": "e51213f24034e77ab5617e3bdaa7093b00df158536fd62143226f71f346c40b5",
+      "retrievedAtUtc": "2026-09-01T23:09:08Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-20/licence/e51213f24034e77ab5617e3bdaa7093b00df158536fd62143226f71f346c40b5",
+        "sha256": "e51213f24034e77ab5617e3bdaa7093b00df158536fd62143226f71f346c40b5"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://standardebooks.org/robots.txt",
+      "snapshotSha256": "e4693f0b3f080ef5a95b09fadfd8db18de3192abb84994a0946758c40a74abbd",
+      "note": "no User-agent * disallow covers the path; no AI-crawler-specific rules; standardebooks.org robots.txt retrieved (Disallow /honeypot for *; SEO crawlers blocked by name); bulk access is via the patron bulk-download/OPDS route, not crawling"
+    },
+    "name": "US public domain texts + CC0 1.0 for Standard Ebooks' own work (about page and site footer retrieved); status outside the USA per work"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Per-work PD status outside the USA and any post-1929 US works must be checked per work; cover art is PD fine art per site statement",
+      "status": "unresolved",
+      "scope": "per work (non-US status)"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-20-discovery-curl/1",
+    "extractedAtUtc": "2026-09-01T23:37:03Z",
+    "discoveredBy": "CC-20",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

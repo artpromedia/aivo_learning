@@ -1,0 +1,22 @@
+{
+  "args": [
+    "binding",
+    "--artifact",
+    "<redacted-path>/a-bundle",
+    "--stage",
+    "canary"
+  ],
+  "exit": 1,
+  "expectedExit": 1,
+  "name": "20-binding-canary-refused",
+  "ok": true,
+  "output": {
+    "cli": "train_policy/1.0.0",
+    "issues": [
+      "stage-not-registrable-for-aivo-policy:canary: ceiling is shadow"
+    ],
+    "modelId": "aivo-policy",
+    "status": "REFUSED"
+  },
+  "stderrTail": ""
+}

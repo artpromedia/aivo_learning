@@ -1,0 +1,6 @@
+{
+  "issues": [
+    "clock-source:override-refused-without-dev-posture:the signed manifest says the release clock was overridden; pass --allow-clock-override to this local ledger for a dev run"
+  ],
+  "outcome": "refused"
+}

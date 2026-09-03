@@ -1,0 +1,22 @@
+{
+  "args": [
+    "rollback-plan",
+    "--current-artifact",
+    "<redacted-path>/a-bundle",
+    "--previous-artifact",
+    "<redacted-path>/a-bundle"
+  ],
+  "exit": 1,
+  "expectedExit": 1,
+  "name": "27-rollback-to-self-refused",
+  "ok": true,
+  "output": {
+    "cli": "train_policy/1.0.0",
+    "issues": [
+      "rollback-target-is-current"
+    ],
+    "modelId": "aivo-policy",
+    "status": "REFUSED"
+  },
+  "stderrTail": ""
+}

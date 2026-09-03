@@ -1,0 +1,24 @@
+{
+  "command": [
+    "python",
+    "ml/scripts/eval_registry.py",
+    "scan-markers",
+    "ml/evals",
+    "docs",
+    "ml/artifacts",
+    "ml/datasets"
+  ],
+  "exitCode": 0,
+  "stderr": "",
+  "stdout": {
+    "command": "scan-markers",
+    "hits": [],
+    "outcome": "clean",
+    "paths": [
+      "/home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/evals",
+      "/home/user/AIVO-LEARNING-ENTERPRISE-READY/docs",
+      "/home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/artifacts",
+      "/home/user/AIVO-LEARNING-ENTERPRISE-READY/ml/datasets"
+    ]
+  }
+}

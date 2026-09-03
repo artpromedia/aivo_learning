@@ -1,0 +1,76 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "broken-card",
+  "version": "2026-08",
+  "level": "document",
+  "title": "Broken card (fixture: missing evidence)",
+  "authority": {
+    "name": "Fixture Authority (synthetic)",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "Fixture Rights Owner (synthetic)",
+  "jurisdictionPath": [
+    "GB",
+    "ENG"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://fixture.example.invalid/collection",
+  "assetUrl": "https://fixture.example.invalid/asset",
+  "licence": {
+    "identifier": "WTFPL",
+    "name": "Open Government Licence v3.0",
+    "url": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+    "snapshot": {
+      "sha256": "1cb3ffe8fffd08ca403da9949de38757915c32c7650e2d34ba292b26842499c4",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/ogl3",
+        "sha256": "5d43bdffe82a2134be623042b622b0b7cbc07e4ce12d5b42131412813941d717"
+      }
+    },
+    "termsEffectiveFrom": "2014-09-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "made.up.code"
+    ]
+  },
+  "review": {
+    "reviewer": "someone@example.invalid"
+  },
+  "decisions": [
+    {
+      "eventId": "evt-1",
+      "kind": "classify",
+      "sourceId": "broken-card",
+      "version": "2026-08",
+      "cardDigest": "nope",
+      "decidedBy": "u1",
+      "decidedByRole": "auditor",
+      "decidedAtUtc": "2026-08-30T00:00:00Z",
+      "rationale": "x"
+    }
+  ]
+}

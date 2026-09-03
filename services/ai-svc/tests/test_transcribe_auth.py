@@ -2,6 +2,7 @@
 
 Run with: pytest services/ai-svc/tests/test_transcribe_auth.py -v
 """
+
 from __future__ import annotations
 
 import base64
@@ -110,20 +111,21 @@ def test_transcribe_rejects_wrong_issuer(rsa_keys, stub_public_key):
 
 
 def test_transcribe_passes_auth_with_valid_token(rsa_keys, stub_public_key, monkeypatch):
-    """Valid token should pass auth and reach litellm. We stub the litellm call
-    so the test doesn't hit the network — we only care that the route ran past
-    require_auth and into the body of `transcribe`."""
+    """Valid token (with a tenant claim) should pass auth and reach litellm. We
+    stub the litellm call so the test doesn't hit the network — we only care
+    that the route ran past auth and into the body of `transcribe`."""
     import ai_svc.routes.transcribe as transcribe_mod
 
     async def fake_atranscription(**_kwargs):
         class _R:
             text = "hello world"
+
         return _R()
 
     monkeypatch.setattr(transcribe_mod.litellm, "atranscription", fake_atranscription)
 
     priv_pem, _, _ = rsa_keys
-    token = _sign(priv_pem, {})
+    token = _sign(priv_pem, {"tenantId": "tenant-transcribe-test"})
     client = TestClient(app)
     res = client.post(
         ENDPOINT,
@@ -133,3 +135,98 @@ def test_transcribe_passes_auth_with_valid_token(rsa_keys, stub_public_key, monk
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["transcript"] == "hello world"
+
+
+def test_transcribe_refuses_a_valid_token_without_a_tenant(rsa_keys, stub_public_key, monkeypatch):
+    """CC-07 follow-up: a verified principal with NO tenant scope cannot be
+    charged, so the audio never leaves the process (typed 403 envelope)."""
+    import ai_svc.routes.transcribe as transcribe_mod
+
+    calls: list[dict] = []
+
+    async def fake_atranscription(**kwargs):
+        calls.append(kwargs)
+        raise AssertionError("provider must not be reached without a tenant")
+
+    monkeypatch.setattr(transcribe_mod.litellm, "atranscription", fake_atranscription)
+
+    priv_pem, _, _ = rsa_keys
+    token = _sign(priv_pem, {})  # no tenantId claim
+    client = TestClient(app)
+    res = client.post(
+        ENDPOINT,
+        headers={"Authorization": f"Bearer {token}"},
+        json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
+    )
+    assert res.status_code == 403, res.text
+    err = res.json()["error"]
+    assert err["code"] == "tenant-scope-violation"
+    assert err["details"]["reason"] == "tenant-budget-required"
+    assert calls == []
+
+
+def test_transcribe_accepts_internal_service_with_tenant_header(monkeypatch):
+    """Service-to-service path (speech-eval-svc): X-Internal-Auth +
+    X-Internal-Service + X-Tenant-Id, the same credential the other internal
+    ai-svc routes use. The asserted tenant is the one charged."""
+    import ai_svc.routes.transcribe as transcribe_mod
+
+    seen: list[dict] = []
+
+    async def fake_atranscription(**kwargs):
+        seen.append(kwargs)
+
+        class _R:
+            text = "service hello"
+
+        return _R()
+
+    monkeypatch.setattr(transcribe_mod.litellm, "atranscription", fake_atranscription)
+    monkeypatch.delenv("INTERNAL_AI_TOKEN", raising=False)
+    monkeypatch.setenv("NODE_ENV", "test")
+    client = TestClient(app)
+    res = client.post(
+        ENDPOINT,
+        headers={
+            "X-Internal-Auth": "dev-tutor-svc-internal",
+            "X-Internal-Service": "speech-eval-svc",
+            "X-Tenant-Id": "tenant-speech-eval",
+        },
+        json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm", "locale": "en-US"},
+    )
+    assert res.status_code == 200, res.text
+    assert res.json()["transcript"] == "service hello"
+    assert seen and seen[0]["language"] == "en"
+
+
+def test_transcribe_internal_service_without_tenant_is_refused(monkeypatch):
+    import ai_svc.routes.transcribe as transcribe_mod
+
+    async def fake_atranscription(**_kwargs):
+        raise AssertionError("provider must not be reached without a tenant")
+
+    monkeypatch.setattr(transcribe_mod.litellm, "atranscription", fake_atranscription)
+    monkeypatch.delenv("INTERNAL_AI_TOKEN", raising=False)
+    monkeypatch.setenv("NODE_ENV", "test")
+    client = TestClient(app)
+    res = client.post(
+        ENDPOINT,
+        headers={"X-Internal-Auth": "dev-tutor-svc-internal", "X-Internal-Service": "x"},
+        json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
+    )
+    assert res.status_code == 400, res.text
+    assert res.json()["error"]["details"]["reason"] == "tenant-budget-required"
+
+
+def test_transcribe_wrong_internal_token_never_falls_through_to_bearer(monkeypatch):
+    """A presented-but-wrong service credential is a 401 — it must not degrade
+    into the (absent) bearer path."""
+    monkeypatch.delenv("INTERNAL_AI_TOKEN", raising=False)
+    monkeypatch.setenv("NODE_ENV", "test")
+    client = TestClient(app)
+    res = client.post(
+        ENDPOINT,
+        headers={"X-Internal-Auth": "not-the-token", "X-Tenant-Id": "tenant-x"},
+        json={"audio_base64": VALID_AUDIO_B64, "mime_type": "audio/webm"},
+    )
+    assert res.status_code == 401

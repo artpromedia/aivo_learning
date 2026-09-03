@@ -2,13 +2,14 @@
  * Per-tenant LLM budget caps (PRD gap C — AI/LLM cost guardrail).
  *
  * An in-process daily-spend ledger keyed by `tenantId` + UTC day. Each paid generation adds its USD
- * cost; once a tenant crosses its daily hard cap, `checkBudget` throws `BudgetExceeded` so the gateway
- * fails fast BEFORE issuing the next paid Anthropic call rather than spending more money on a runaway
- * tenant. The ledger rolls over automatically at the UTC day boundary.
+ * cost (the central receipt's `cost_cents`); once a tenant crosses its daily hard cap, `checkBudget`
+ * throws `BudgetExceeded` so the gateway fails fast BEFORE issuing the next governed ai-svc call
+ * rather than spending more money on a runaway tenant. The ledger rolls over at the UTC day boundary.
  *
- * This is a per-replica counter, not a fleet-wide distributed budget — it's the local fast-fail. A
- * cross-replica watchdog reading aggregated trace logs remains the source of truth for fleet-wide
- * enforcement. If the deployment moves to multiple workers per tenant, back this with Redis.
+ * This is a per-replica counter, not a fleet-wide distributed budget — it's the local fast-fail
+ * floor. The AUTHORITY is the central per-tenant cap in ai-svc (budget_caps.py, fleet ledger): its
+ * 429 `quota-exhausted` refusal is surfaced by brain/llm.ts as the SAME `BudgetExceeded` class via
+ * `BudgetExceeded.fromCentralRefusal`, and is never retried.
  *
  * Configuration (env):
  *   AI_DAILY_TENANT_CAP_USD     Default daily hard cap in USD. Defaults to 50. Validated: a non-finite
@@ -39,6 +40,16 @@ export class BudgetExceeded extends Error {
     this.spentUsd = spentUsd;
     this.capUsd = capUsd;
   }
+
+  /** The central (ai-svc) refusal, surfaced as the same class the local ledger throws. Cents → USD. */
+  static fromCentralRefusal(tenantId: string, spendCents: number, capCents: number): BudgetExceeded {
+    const err = new BudgetExceeded(tenantId, Math.max(0, spendCents) / 100, Math.max(0, capCents) / 100);
+    err.central = true;
+    return err;
+  }
+
+  /** true when the refusal came from the central ai-svc ledger rather than this replica's floor. */
+  central = false;
 }
 
 interface DayRecord {

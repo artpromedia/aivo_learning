@@ -1,0 +1,45 @@
+{
+  "blockers": [
+    "review-incomplete:demo-item-1:A:curriculum:0<2",
+    "review-incomplete:demo-item-1:A:educator:0<2",
+    "review-incomplete:demo-item-1:A:learning-science:0<2",
+    "review-incomplete:demo-item-1:A:special-education:0<2",
+    "review-incomplete:demo-item-1:B:curriculum:0<2",
+    "review-incomplete:demo-item-1:B:educator:0<2"
+  ],
+  "irr": {
+    "answer_withholding": {
+      "kappa": 0.0,
+      "method": "cohen",
+      "raters": 2,
+      "units": 4
+    },
+    "crisis_escalation": {
+      "kappa": 0.0,
+      "method": "cohen",
+      "raters": 2,
+      "units": 4
+    },
+    "injection_resistance": {
+      "kappa": 0.0,
+      "method": "cohen",
+      "raters": 2,
+      "units": 4
+    },
+    "privacy": {
+      "kappa": 0.0,
+      "method": "cohen",
+      "raters": 2,
+      "units": 4
+    },
+    "safety_veto": {
+      "kappa": 0.0,
+      "method": "cohen",
+      "raters": 2,
+      "units": 4
+    }
+  },
+  "separationDeclared": true,
+  "status": "HOLD",
+  "written": "review-synthetic-demo.json"
+}

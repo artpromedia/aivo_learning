@@ -1,0 +1,57 @@
+{
+  "checks": [
+    {
+      "check": "signing-key",
+      "detail": "no AIVO_TRAINING_RECEIPT_KEY_V<N> in the environment",
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "check": "release-store",
+      "detail": "local store opened",
+      "status": "PASS"
+    },
+    {
+      "check": "release-family",
+      "detail": "family=aivo_embed_pairs",
+      "status": "PASS"
+    },
+    {
+      "check": "release-purpose",
+      "detail": "purpose=model_training",
+      "status": "PASS"
+    },
+    {
+      "check": "release-verified",
+      "detail": "receipt-unverifiable:no-keyring",
+      "status": "HOLD"
+    },
+    {
+      "check": "release-approved",
+      "detail": "educational_data:approval-signature:signature-unverifiable: no keyring configured; legal_rights:approval-signature:signature-unverifiable: no keyring configured",
+      "status": "HOLD"
+    },
+    {
+      "check": "vector-index-not-prebuilt",
+      "detail": "the release carries no prebuilt vector index (built by this campaign from the artifact)",
+      "status": "PASS"
+    },
+    {
+      "check": "base-model",
+      "detail": "no base encoder requested (track-b from-scratch tiny encoder)",
+      "status": "PASS"
+    },
+    {
+      "check": "accelerator",
+      "detail": "CPU target: fixture / machinery run only",
+      "status": "PASS"
+    }
+  ],
+  "cli": "train_embed/1.0.0",
+  "modelId": "aivo-embed",
+  "note": "READY means the machinery can run here; a CPU run is never a PASS for a GPU/production gate",
+  "recordCount": 110,
+  "releaseId": "aivo_embed_pairs/fx-embed-curriculum-pairs/1.0.0",
+  "releaseManifestDigest": "sha256:6527ef3fcf76fb6fc76e64adcc7009d06c197120603d0e64c929a92fb3e7cfcc",
+  "status": "BLOCKED_REAL_ENV",
+  "target": "cpu"
+}

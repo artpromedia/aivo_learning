@@ -1,0 +1,36 @@
+{
+  "artifactDigest": "sha256:60b8e8679d0560a423fb1992ff6f616d30e67c4e94a0f56927853fd65539226f",
+  "inputs": {
+    "base_model": null,
+    "base_model_license": null,
+    "config_digest": "sha256:6189372fedb757b209de256147d42a3268beefd6bca01a209add53a146e2af80",
+    "contamination_report_digest": null,
+    "corpus_manifest_digest": "sha256:09e038f5e9e53e210dfc969e72b197624666049da609b9d53c7b2538262caa0b",
+    "data_origin": "synthetic",
+    "dedup_report_digest": null,
+    "tokenizer_digest": "sha256:30a099d07854aff0910b3148ad157d6c6f61578d078ca527890bccfb4848ce96"
+  },
+  "modelId": "aivo-kt",
+  "modelVersion": "0.1.0-fixture",
+  "notes": "aivo-kt attention telemetry sha256:a80cebf8e7e7cf706c335c3e97adf2fbb3c0c57ea71ce2014589aa7a7ce2638a; environment fixture/cpu/synthetic (a local machinery run is never a PASS for a GPU/production gate)",
+  "run": {
+    "failure_reason": null,
+    "final_loss": 0.5323510318994522,
+    "finished_at": "2026-09-02T12:50:00Z",
+    "started_at": "2026-09-02T12:49:53Z",
+    "status": "completed",
+    "steps_completed": 144,
+    "steps_planned": 144,
+    "tokens_seen": 9056,
+    "world_size": 1
+  },
+  "signature": {
+    "alg": "hmac-sha256",
+    "key_version": 1,
+    "payload_sha256": "993e568e77ee9dc80e2418f992bbcc65b0ff2c19cc334fc1946c47f1ac5448e2",
+    "signature": "7cf226476bd1fe08e9bbf479dee6f1f9bfe4dad0f33374c327b3b5dd984a32ec",
+    "signed_at": "2026-09-02T12:50:00Z",
+    "signer": "aivo_ml.kt.train"
+  },
+  "track": "track-b"
+}

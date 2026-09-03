@@ -1,0 +1,24 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/bakeoff_plan.py",
+    "capture-gpu-record",
+    "--out",
+    "<scratch>/gpu-record.json"
+  ],
+  "exitCode": 2,
+  "note": "no GPU / nvidia-smi on this host: BLOCKED_REAL_ENV, nothing written",
+  "result": {
+    "command": "capture-gpu-record",
+    "issues": [
+      "nvidia-smi not found: no GPU on this host; nothing written"
+    ],
+    "outcome": "BLOCKED_REAL_ENV",
+    "query": [
+      "nvidia-smi",
+      "--query-gpu=name,memory.total,driver_version",
+      "--format=csv,noheader,nounits"
+    ]
+  },
+  "stderr": ""
+}

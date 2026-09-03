@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "in-dl-doe-portal",
+  "version": "2026-09-01",
+  "level": "collection",
+  "title": "Directorate of Education, Government of NCT of Delhi — edudel.nic.in; 'Disclaimer and Privacy Policy' page carries no copyright/licence statement ('Software Developed and Maintained by Samagra Shiksha'); robots.txt HTTP 404; Delhi government schools follow CBSE/NCERT (no Delhi-specific curriculum located)",
+  "authority": {
+    "name": "Directorate of Education, Government of NCT of Delhi",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Directorate of Education, Government of NCT of Delhi",
+  "jurisdictionPath": [
+    "IN",
+    "IN-DL"
+  ],
+  "language": "en-IN",
+  "additionalLanguages": [
+    "hi-IN"
+  ],
+  "sourceUrl": "https://www.edudel.nic.in/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:47:43Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.edudel.nic.in/",
+    "contentSha256": "dd0b98cc33d9c835a5a2e4300f38fd0e6227b28e67305eea16e52491e81bd708",
+    "contentLength": 20874,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-17/in-dl-edudel-home",
+      "sha256": "dd0b98cc33d9c835a5a2e4300f38fd0e6227b28e67305eea16e52491e81bd708"
+    },
+    "etag": "\"bb4076faf935dd1:0\"",
+    "lastModified": "Thu, 27 Aug 2026 07:59:25 GMT",
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No copyright or licence statement located",
+    "url": "https://www.edudel.nic.in/edu/DisclaimerandPrivacyPolicy.html",
+    "snapshot": {
+      "sha256": "46a335cf3324a9301cbe506e337e9143d72e645347157a5138387463b24ff9b4",
+      "retrievedAtUtc": "2026-09-01T23:55:39Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-17/in-dl-edudel-disclaimer",
+        "sha256": "46a335cf3324a9301cbe506e337e9143d72e645347157a5138387463b24ff9b4"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.edudel.nic.in/robots.txt",
+      "snapshotSha256": "dc1d54dab6ec8c00f70137927504e4f222c8395f10760b6beecfcfa94e08249f",
+      "note": "robots.txt HTTP 404"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Curriculum content is CBSE/NCERT (see in-cbse-*, in-ncert-*); Delhi-authored supplementary curricula (e.g. Happiness/Deshbhakti) not located on the retrieved pages",
+      "status": "unresolved",
+      "scope": "curriculum"
+    }
+  ],
+  "automation": {
+    "extractor": "cc17-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T00:17:48Z",
+    "discoveredBy": "CC-17",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

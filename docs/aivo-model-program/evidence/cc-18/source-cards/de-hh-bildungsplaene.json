@@ -1,0 +1,78 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "de-hh-bildungsplaene",
+  "version": "bsfb-portal-2026",
+  "level": "collection",
+  "title": "Hamburg — Bildungspläne der Behörde für Schule, Familie und Berufsbildung (hamburg.de/bildungsplaene): Grundschule, Stadtteilschule (2022), Gymnasium Sek I, Studienstufe, Sonderschulen",
+  "authority": {
+    "name": "Behörde für Schule, Familie und Berufsbildung Hamburg (BSFB)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Freie und Hansestadt Hamburg — BSFB; usage terms not stated",
+  "jurisdictionPath": [
+    "DE",
+    "DE-HH"
+  ],
+  "language": "de-DE",
+  "sourceUrl": "https://www.hamburg.de/politik-und-verwaltung/behoerden/bsfb/veroeffentlichungen/bildungsplaene",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:53Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.hamburg.de/politik-und-verwaltung/behoerden/bsfb/veroeffentlichungen/bildungsplaene",
+    "contentSha256": "759105f5b77955ec77176262b2ff7eb5d71f8841efc95776eb482da6c140ae88",
+    "contentLength": 271240,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence-pending://blocked-real-env/cc-18/retrieval/de-hh-home",
+      "sha256": "759105f5b77955ec77176262b2ff7eb5d71f8841efc95776eb482da6c140ae88"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "hamburg.de Impressum — portal operator terms only; no licence for BSFB documents located",
+    "url": "https://www.hamburg.de/impressum-240706",
+    "snapshot": {
+      "sha256": "009dcbf9e86970495bc4bd4a64174fdc2303be08523d5547168ce305543729d3",
+      "retrievedAtUtc": "2026-09-01T22:33:03Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence-pending://blocked-real-env/cc-18/licence/de-hh-impressum",
+        "sha256": "009dcbf9e86970495bc4bd4a64174fdc2303be08523d5547168ce305543729d3"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.hamburg.de/robots.txt",
+      "note": "robots.txt disallows search/newsletter/directory paths only; dokumente.hamburg.de robots.txt lists a sitemap only.",
+      "snapshotSha256": "7ffc811898a6ac064976ea7dd409a028cf8feac9c55fc4d431d9a0409a2edfe2"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "cc18-discovery-extractor/1.0",
+    "extractedAtUtc": "2026-09-01T22:52:04Z",
+    "discoveredBy": "CC-18",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

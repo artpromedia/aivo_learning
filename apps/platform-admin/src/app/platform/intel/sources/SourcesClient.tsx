@@ -20,6 +20,7 @@ import { IntelConfirmDialog, type IntelConfirmConfig } from "@/components/intel/
 import { bffMutate } from "@/lib/platform-api/client";
 import { canIntel, requiresCaption, type IntelRole } from "@/lib/rbac/intel";
 import type { IntelSourceRow } from "@/lib/platform-api/intel";
+import type { IntelSourceCardRow } from "@/lib/platform-api/intel-source-cards";
 import { cn } from "@/lib/cn";
 
 /**
@@ -78,12 +79,28 @@ const chipColor = (code: string): string => {
   return palette[h % palette.length];
 };
 
+/**
+ * Training-source cards whose card source id (or parent id) IS this
+ * connector's code. Connector codes and card ids are separate key spaces —
+ * the link the DB actually enforces is training_sources.provenance.sourceCardId,
+ * which this surface cannot read — so this is a same-id convenience lookup,
+ * never a statement about what may enter a manifest.
+ */
+export function cardsForSource(cards: IntelSourceCardRow[] | null, code: string): IntelSourceCardRow[] {
+  if (!cards) return [];
+  return cards.filter((c) => c.sourceId === code || c.parentSourceId === code);
+}
+
 export function SourcesClient(props: {
   initial: IntelSourceRow[];
   readState: string;
   reasonCode: string | null;
   intelRole: IntelRole;
   operatorName: string;
+  /** Training-source card registry rows (null when the registry read failed). */
+  cards?: IntelSourceCardRow[] | null;
+  cardsState?: string;
+  cardsReasonCode?: string | null;
 }) {
   return (
     <IntelReceiptHost>
@@ -92,12 +109,15 @@ export function SourcesClient(props: {
   );
 }
 
-function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName }: {
+function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName, cards = null, cardsState = "unavailable", cardsReasonCode = null }: {
   initial: IntelSourceRow[];
   readState: string;
   reasonCode: string | null;
   intelRole: IntelRole;
   operatorName: string;
+  cards?: IntelSourceCardRow[] | null;
+  cardsState?: string;
+  cardsReasonCode?: string | null;
 }) {
   const [tab, setTab] = useState<FilterKey>("all");
   const [q, setQ] = useState("");
@@ -535,6 +555,51 @@ function SourcesInner({ initial, readState, reasonCode, intelRole, operatorName 
                     Rights flow to Training Data automatically — a revoked grant excludes its content
                     from the next dataset build. Licence decisions live in the Licenses console.
                   </p>
+                  <DrawerSection title="Training-source cards">
+                    {cards == null ? (
+                      <p className="text-[12.5px] font-semibold text-freshness-unavailable">
+                        The source-card registry could not be read
+                        {cardsReasonCode ? <MonoCode className="ml-1.5 text-red-600">{cardsReasonCode.toUpperCase()}</MonoCode> : null}
+                        {cardsState ? <MonoCode className="ml-1.5">{cardsState}</MonoCode> : null}. No card state is shown.
+                      </p>
+                    ) : cardsForSource(cards, drawerFor.code).length === 0 ? (
+                      <p className="text-[12.5px] font-semibold text-slate-400">
+                        No training-source card carries the id <MonoCode>{drawerFor.code}</MonoCode>. Cards are keyed by
+                        their own source id, not by connector code — see the Licenses console for the full registry and
+                        each card&apos;s bound training sources.
+                      </p>
+                    ) : (
+                      <div className="space-y-2">
+                        {cardsForSource(cards, drawerFor.code).map((c) => (
+                          <div key={c.cardId} className="rounded-2xl border border-plane-100 px-3 py-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <MonoCode>{c.sourceId} · {c.version} · rev {c.revision}</MonoCode>
+                              <IntelBadge tone={c.state === "revoked" ? "danger" : c.state === "decided" ? "neutral" : "info"}>
+                                {c.state.replace(/_/g, " ")}
+                              </IntelBadge>
+                              <IntelBadge tone={c.classification === "TRAINING_CANDIDATE" ? "ok" : c.classification ? "warn" : "neutral"}>
+                                {c.classification ?? `suggested ${c.suggestedClassification ?? "—"}`}
+                              </IntelBadge>
+                              {c.trainingEligibleNow ? (
+                                <IntelBadge tone="ok">training-eligible now</IntelBadge>
+                              ) : c.trainingEligible ? (
+                                <IntelBadge tone="danger" title={c.ineligibilityReason ?? undefined}>eligibility lapsed</IntelBadge>
+                              ) : null}
+                            </div>
+                            <div className="mt-1 text-[11.5px] font-semibold text-slate-400">
+                              licence <MonoCode>{c.licenceIdentifier ?? "—"}</MonoCode> · training {c.modelTraining ?? "—"} · commercial{" "}
+                              {c.commercialUse ?? "—"} · {c.decisionCount ?? 0} signed decision(s)
+                              {c.contentSha256 ? (
+                                <>
+                                  {" "}· bytes <MonoCode title={`sha256:${c.contentSha256}`}>{c.contentSha256.slice(0, 10)}…</MonoCode>
+                                </>
+                              ) : null}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </DrawerSection>
                 </>
               ) : null}
             </div>

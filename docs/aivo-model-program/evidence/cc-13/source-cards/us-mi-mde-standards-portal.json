@@ -1,0 +1,93 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-mi-mde-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Michigan Department of Education — official K-12 academic standards portal (UNRETRIEVED: HTTP 403); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Michigan Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Michigan Department of Education / State of Michigan (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-MI"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.michigan.gov/mde/services/academic-standards",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:27:55Z",
+    "httpStatus": 403,
+    "finalUrl": "https://www.michigan.gov/mde/services/academic-standards",
+    "contentSha256": "545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71",
+    "contentLength": 413,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71",
+      "sha256": "545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Standards page UNRETRIEVED (HTTP 403); no terms located",
+    "url": "https://www.michigan.gov/mde/services/academic-standards",
+    "snapshot": {
+      "sha256": "545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71",
+      "retrievedAtUtc": "2026-09-01T22:27:55Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71",
+        "sha256": "545a8f574e0ee5d52d927d61decd5d7d204ff56313dad4beb083433e42edda71"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "robots.txt request returned HTTP 403 (384 bytes); crawl permissions unverified",
+      "url": "https://www.michigan.gov/robots.txt",
+      "snapshotSha256": "e09d6323258a82f1bf3cd8edb690aa1929568c75973335a1ed31a52ffb3e287f"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

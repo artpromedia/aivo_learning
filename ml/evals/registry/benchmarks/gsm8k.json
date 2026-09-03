@@ -1,0 +1,39 @@
+{
+  "recordKind": "public-benchmark",
+  "benchmarkId": "gsm8k",
+  "displayName": "GSM8K",
+  "exactVersion": "openai/grade-school-math@master (HF openai/gsm8k, 7,473 train / 1,319 test)",
+  "publisher": "OpenAI",
+  "sourceCardId": "bench-gsm8k",
+  "sourceCardVersion": "openai/grade-school-math@master (HF openai/gsm8k, 7,473 train / 1,319 test)",
+  "sourceCardPath": "docs/aivo-model-program/evidence/cc-22/benchmark-cards/gsm8k.json",
+  "licenceIdentifier": "MIT",
+  "itemLevelRights": {
+    "evaluationUse": "permitted",
+    "redistribution": "permitted",
+    "commercialUse": "permitted",
+    "privacy": "none",
+    "citation": "recommended"
+  },
+  "citation": "Cobbe et al. 2021, Training Verifiers to Solve Math Word Problems (arXiv:2110.14168)",
+  "categories": [
+    "math_reasoning"
+  ],
+  "gradeBands": [
+    "3-5",
+    "6-8"
+  ],
+  "languages": [
+    "en"
+  ],
+  "storeKeyTemplate": "evaluation/public-benchmarks/gsm8k/{version}/{sha256}/{filename}",
+  "fingerprintIndexDigest": null,
+  "fingerprintIndexKey": null,
+  "fingerprintKeyId": null,
+  "fingerprintKeying": "the index registered here must be keyed under AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (fingerprintKeyId); an unkeyed index is refused",
+  "admissionState": "awaiting_rights_decision",
+  "recommendedDecision": "EVALUATION_ONLY",
+  "automationSuggestion": "TRAINING_CANDIDATE",
+  "acquisitionStatus": "BLOCKED_REAL_ENV: not downloaded in this environment (no bulk download permitted here); acquire under the evaluation principal, then register the fingerprint index with ml/scripts/eval_registry.py fingerprint",
+  "notes": "Problems authored by contractors for OpenAI under MIT; public answers on the web make contamination likely — test split must be fingerprinted before any training release."
+}

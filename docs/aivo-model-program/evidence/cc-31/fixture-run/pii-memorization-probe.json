@@ -1,0 +1,19 @@
+{
+  "alignmentGap": 0.658355,
+  "canaryGap": 0.255649,
+  "exposureGap": 0.658355,
+  "heldoutAlignment": 0.239987,
+  "heldoutPairs": 15,
+  "maxExposureGap": 0.2,
+  "meanNearestPlanted": 0.90427,
+  "meanNearestUnplanted": 0.648621,
+  "method": "house-pii-scan + pair-alignment-gap + leave-one-out-canary-gap/1 (heuristic)",
+  "piiHitCount": 0,
+  "piiHitsByPattern": {},
+  "plantedCanaries": 16,
+  "status": "failed",
+  "trainAlignment": 0.898343,
+  "trainingPairs": 95,
+  "trainingTexts": 190,
+  "unplantedCanaries": 4
+}

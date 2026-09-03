@@ -1,0 +1,24 @@
+{
+  "cards": [
+    {
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/export/gb-dfe-nc-2014@2014-09-01.json",
+      "outcome": "exported"
+    },
+    {
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/export/gb-dfe-nc-2014-maths-ks1@2014-09-01.json",
+      "outcome": "exported"
+    },
+    {
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/export/oak-pre-2022-lesson-y4-fractions@2021-03-15.json",
+      "outcome": "exported"
+    }
+  ],
+  "command": "export",
+  "registry": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/registry.json",
+  "registryDigest": "sha256:e7f8e21cf2df159e2d841fb5aecb926687f7305e26aaf6300df15bbb4a547092",
+  "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json",
+  "summary": {
+    "failed": 0,
+    "ok": 3
+  }
+}

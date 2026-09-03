@@ -1,0 +1,85 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ca-nb-eecd-curriculum-anglophone",
+  "version": "site-2026-09-01",
+  "level": "collection",
+  "title": "New Brunswick Curriculum Portal — anglophone sector (curriculum.nbed.ca: Curriculum Framework, Learning Areas, Resources); footer 'All content © Government of New Brunswick. All rights reserved.'",
+  "authority": {
+    "name": "New Brunswick Department of Education and Early Childhood Development",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of New Brunswick (Crown copyright)",
+  "jurisdictionPath": [
+    "CA",
+    "CA-NB"
+  ],
+  "language": "en-CA",
+  "sourceUrl": "https://curriculum.nbed.ca/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:10:45Z",
+    "httpStatus": 200,
+    "finalUrl": "https://curriculum.nbed.ca/",
+    "contentSha256": "0fe19490296bc2f5b04cd401d3c628f21b8a8f2dd42392451952c563530ee652",
+    "contentLength": 124551,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/nb-curriculum-portal",
+      "sha256": "0fe19490296bc2f5b04cd401d3c628f21b8a8f2dd42392451952c563530ee652"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "custom-terms",
+    "name": "Footer notice on curriculum.nbed.ca: 'All content © Government of New Brunswick. All rights reserved.' — no licence grant; gnb.ca disclaimer contains no copyright permission",
+    "url": "https://curriculum.nbed.ca/",
+    "snapshot": {
+      "sha256": "0fe19490296bc2f5b04cd401d3c628f21b8a8f2dd42392451952c563530ee652",
+      "retrievedAtUtc": "2026-09-01T23:10:45Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/nb-curriculum-portal",
+        "sha256": "0fe19490296bc2f5b04cd401d3c628f21b8a8f2dd42392451952c563530ee652"
+      }
+    },
+    "commercialUse": "prohibited",
+    "modelTraining": "prohibited",
+    "redistribution": "prohibited",
+    "attribution": "unclear",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://curriculum.nbed.ca/robots.txt",
+      "snapshotSha256": "e1d31ea34a32891a017150414608ca1d49cff59025ac6ed0b0a35c7fa902ad7c",
+      "note": "curriculum.nbed.ca/robots.txt disallows only /wp-admin/ (WordPress); sitemap declared."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Third-party resources listed on the portal (Electricity Canada / Electricity Human Resources Canada 'Electricity Now'; Dan Brown 'Wild Symphony' with Sistema NB) — separate rights holders",
+      "status": "excluded",
+      "scope": "listed resources"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:26:59Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "REJECTED",
+    "issues": [
+      "licence.ambiguous",
+      "licence.identifier_unresolved",
+      "licence.model_training_prohibited",
+      "licence.noncommercial",
+      "licence.redistribution_prohibited",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

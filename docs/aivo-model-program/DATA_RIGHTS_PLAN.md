@@ -129,6 +129,47 @@ report must be `clean` or `resolved`).
   traffic-stage blocker for NEW promotions (running deployments are an
   operator decision with the flag surfaced, not an automatic kill).
 
+## 4b. Source cards — the per-source/asset/item rights record (CC-11)
+
+Every discovered source, document, page/item and embedded asset carries a
+**training-source card** before it may be downloaded into the governed raw
+zone or added to a training manifest:
+[`TRAINING_SOURCE_CARD.md`](./TRAINING_SOURCE_CARD.md) (contract
+`@aivo/curriculum-source-contract` → `schemas/TrainingSourceCard.schema.json`;
+Python twin `ml/src/aivo_ml/corpus/source_cards.py`; registry migration `0250`
++ `model-serving-svc` `/model-program/source-cards`; CLI
+`ml/scripts/source_cards.py`). Cards hold immutable retrieval evidence, the
+verbatim licence snapshot digest, tri-state rights facts, privacy and
+third-party exclusions; automation may only SUGGEST one of the six closed
+classifications (`TRAINING_CANDIDATE`, `REFERENCE_OR_RAG_ONLY`,
+`KT_POLICY_RESEARCH_CANDIDATE`, `EVALUATION_ONLY`, `HOLD_RIGHTS_UNCLEAR`,
+`REJECTED`); only signed, append-only, two-person decisions by authorized
+rights reviewers grant training eligibility; the narrowest applicable licence
+or exclusion wins across the collection → document → item → asset hierarchy;
+revocation propagates through §4's tombstones to manifests and campaigns.
+The classes in §2.1, §2.3 and §2.4 (externally sourced) MUST name their card
+(`provenance.sourceCardId` + `sourceCardVersion`); §2.2, §2.5 and §2.6 keep
+the evidence paths described above.
+
+**Live enforcement and remaining holds (CC-11 fix rounds).** The DB manifest gate evaluates
+eligibility at `now()` from the signed events and the licence terms
+(`training_source_card_ineligibility`, chain-aware: the card, its resolved parent and every
+ancestor), binds each `training_sources` row to the card it names (same URL, licence-snapshot
+digest and retrieval digest), keeps card facts immutable in place (new evidence is a new
+revision) and revokes edition-exactly (`sourceCardId` **and** `sourceCardVersion`) — a lapsed
+grant, an orphaned card, an unrelated corpus citing a decided card, or an edited fact is
+refused at INSERT, and revoking one edition never tombstones sources bound to another. The
+console's governed path maps the real wire role (`SECURITY` → Legal/Compliance,
+`PLATFORM_ADMIN` → Platform Admin) and nothing else. Two facts are HOLD, not PASS:
+(1) the **raw-zone download** half of the gate (`raw_zone_download_blockers`) is not yet
+called by any downloader — `ml/scripts/acquire_licensed_corpus.py` predates the registry and
+is the documented exemption in the ml planted-defect test until CC-23/24 wires the
+acquisition ledger through it; (2) the existing **licensed-corpus register**
+(`ml/datasets/licensed-corpus/training_sources.json`, eight `open_license` records) carries
+no card binding and is therefore not registrable until those sources are carded and the
+acquisition script emits `provenance.sourceCardId/Version`, `provenance.url/contentSha256`
+and `licenseSnapshot.textSha256`. See `TRAINING_SOURCE_CARD.md` §6 and §10.
+
 ## 5. What automation may never do
 
 - Mint a training-use grant, verification, or approval.
@@ -136,3 +177,6 @@ report must be `clean` or `resolved`).
 - Move a source between classes.
 - Include a source in a manifest because it is "probably fine" — every
   eligibility check returns an issue list and empty-list-or-blocked.
+- Decide a source card's classification, or widen an `unclear` rights fact —
+  a suggestion is never a decision, and ambiguity is resolved only by a new
+  evidence version reviewed by humans.

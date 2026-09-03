@@ -1,0 +1,22 @@
+{
+  "command": [
+    "python3",
+    "ml/scripts/bakeoff_plan.py",
+    "verify",
+    "--plan",
+    "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json",
+    "--expected-digest",
+    "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c"
+  ],
+  "exitCode": 1,
+  "result": {
+    "command": "verify",
+    "computedDigest": "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+    "expectedDigest": "sha256:75b88ece5a6ae2acc4a3b8c107dfd05fadd67ee5275fa37954b40d6a8cea805c",
+    "issues": [
+      "plan-unsigned"
+    ],
+    "verified": false
+  },
+  "stderr": ""
+}

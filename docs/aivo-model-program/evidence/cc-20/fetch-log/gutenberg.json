@@ -1,0 +1,623 @@
+{
+ "mission": "CC-20",
+ "shard": "gutenberg",
+ "count": 26,
+ "fetches": {
+  "pg-about": {
+   "requestedUrl": "https://www.gutenberg.org/about/",
+   "finalUrl": "https://www.gutenberg.org/about/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:02Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "ab76bbc5c89de12d200c00183aa8198bb642d2183916254bf8cdf96938bf9c8e",
+   "byteLength": 7647,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/ab76bbc5c89de12d200c00183aa8198bb642d2183916254bf8cdf96938bf9c8e"
+  },
+  "pg-bookshelf-index": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/bookshelf/",
+   "finalUrl": "https://www.gutenberg.org/ebooks/bookshelf/",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "22b5e69df6b1d32d622d08a541137ab2c055ad174b3e83ee00eb47c52cf89ebc",
+   "byteLength": 41411,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/22b5e69df6b1d32d622d08a541137ab2c055ad174b3e83ee00eb47c52cf89ebc"
+  },
+  "pg-browse-de": {
+   "requestedUrl": "https://www.gutenberg.org/browse/languages/de",
+   "finalUrl": "https://www.gutenberg.org/browse/languages/de",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 01 Sep 2026 21:50:11 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "ccdc3fa92c61b2df36d7dc27709de52ac4938b2596dfd3b673084470740f0c12",
+   "byteLength": 682472,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:pglaf-german-language-collection"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/ccdc3fa92c61b2df36d7dc27709de52ac4938b2596dfd3b673084470740f0c12"
+  },
+  "pg-browse-fr": {
+   "requestedUrl": "https://www.gutenberg.org/browse/languages/fr",
+   "finalUrl": "https://www.gutenberg.org/browse/languages/fr",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 01 Sep 2026 21:50:12 GMT",
+   "contentType": "text/html; charset=utf-8",
+   "sha256": "8e14c7b132329d709292ba42fdc8fd8e4506410ce1dc068218e72d73ded7a168",
+   "byteLength": 1124559,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:pglaf-french-language-collection"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/8e14c7b132329d709292ba42fdc8fd8e4506410ce1dc068218e72d73ded7a168"
+  },
+  "pg-copyright-howto": {
+   "requestedUrl": "https://www.gutenberg.org/help/copyright.html",
+   "finalUrl": "https://www.gutenberg.org/help/copyright.html",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "6b6e294d202f62a02159152db093dcad38cadc1f22cf6f6498331709791235ad",
+   "byteLength": 43546,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:pglaf-public-domain-k12-items-de",
+    "retrieval:pglaf-public-domain-k12-items-fr"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/6b6e294d202f62a02159152db093dcad38cadc1f22cf6f6498331709791235ad",
+   "operativeQuote": "Rule 1: Works First Published Before 95 Years Ago and Before 1978 Rule 2: Works first created by natural persons on or after January 1, 1978 Rule 3: Works first created by corporate authors on or after January 1, 1978 Rule 4: Works first created before January 1, 1978 but not published before that date Rule 5: Publication and Distribution of U.S. Works Prior to M"
+  },
+  "pg-ebook-17161": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/17161",
+   "finalUrl": "https://www.gutenberg.org/ebooks/17161",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:12:00Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html;charset=utf-8",
+   "sha256": "b35646fe6a51166b7580f2961f49c8064cd68ac4e14f9199fd0dfc463f5034f1",
+   "byteLength": 25472,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "bibliographic-record"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b35646fe6a51166b7580f2961f49c8064cd68ac4e14f9199fd0dfc463f5034f1",
+   "operativeQuote": "Copyright Public domain in the USA.",
+   "additionalQuotes": [
+    "Category Text eBook-No. 17161 Release Date Nov 26, 2005"
+   ]
+  },
+  "pg-ebook-18244": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/18244",
+   "finalUrl": "https://www.gutenberg.org/ebooks/18244",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:12:00Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html;charset=utf-8",
+   "sha256": "be5eb6e86e956d977a83d90c735988b5548b533318567b585a299718bba24dae",
+   "byteLength": 23842,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "bibliographic-record"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/be5eb6e86e956d977a83d90c735988b5548b533318567b585a299718bba24dae",
+   "operativeQuote": "Copyright Public domain in the USA.",
+   "additionalQuotes": [
+    "Category Text eBook-No. 18244 Release Date Apr 24, 2006"
+   ]
+  },
+  "pg-ebook-18262": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/18262",
+   "finalUrl": "https://www.gutenberg.org/ebooks/18262",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:12:00Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html;charset=utf-8",
+   "sha256": "a7ca3c2d07541358549e1ebe4bc18eea7baec5374137f28d8d5cdf4e41f69d3d",
+   "byteLength": 23408,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/a7ca3c2d07541358549e1ebe4bc18eea7baec5374137f28d8d5cdf4e41f69d3d"
+  },
+  "pg-ebook-21148": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/21148",
+   "finalUrl": "https://www.gutenberg.org/ebooks/21148",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:11:59Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html;charset=utf-8",
+   "sha256": "1032284d8059e8605770148222ebcb1bc4d7c455a73afd53453def1b52c11e03",
+   "byteLength": 18496,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "bibliographic-record",
+    "retrieval:pglaf-ebook-21148"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/1032284d8059e8605770148222ebcb1bc4d7c455a73afd53453def1b52c11e03",
+   "operativeQuote": "Copyright Public domain in the USA.",
+   "additionalQuotes": [
+    "Category Sound eBook-No. 21148 Release Date Apr 24, 2007"
+   ]
+  },
+  "pg-ebook-21149": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/21149",
+   "finalUrl": "https://www.gutenberg.org/ebooks/21149",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:11:59Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html;charset=utf-8",
+   "sha256": "aa66406604feb883311d8431a6ac4e6512ff2da3da7daf7bb4b19cc77b6ac938",
+   "byteLength": 18496,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "bibliographic-record"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/aa66406604feb883311d8431a6ac4e6512ff2da3da7daf7bb4b19cc77b6ac938",
+   "additionalQuotes": [
+    "Category Sound eBook-No. 21149 Release Date Apr 24, 2007"
+   ]
+  },
+  "pg-ebook-7500": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/7500",
+   "finalUrl": "https://www.gutenberg.org/ebooks/7500",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:12:00Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html;charset=utf-8",
+   "sha256": "884cc0fa98f2980716c99034590f7823b4b07d24b0c8361e12912b2e28bc0990",
+   "byteLength": 23094,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "bibliographic-record"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/884cc0fa98f2980716c99034590f7823b4b07d24b0c8361e12912b2e28bc0990",
+   "operativeQuote": "Copyright Public domain in the USA.",
+   "additionalQuotes": [
+    "Category Text eBook-No. 7500 Release Date Feb 1, 2005"
+   ]
+  },
+  "pg-ebook-7511": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/7511",
+   "finalUrl": "https://www.gutenberg.org/ebooks/7511",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:12:00Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html;charset=utf-8",
+   "sha256": "ee0fee45c2f8ecd8f43a71d3ae1d3333b69af066637e00eb7b51c6c1baa23aed",
+   "byteLength": 22860,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "bibliographic-record"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/ee0fee45c2f8ecd8f43a71d3ae1d3333b69af066637e00eb7b51c6c1baa23aed",
+   "additionalQuotes": [
+    "Category Text eBook-No. 7511 Release Date Feb 1, 2005"
+   ]
+  },
+  "pg-ebook-7512": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/7512",
+   "finalUrl": "https://www.gutenberg.org/ebooks/7512",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:12:00Z",
+   "etag": null,
+   "lastModified": null,
+   "contentType": "text/html;charset=utf-8",
+   "sha256": "9eca05cca247f68f8c36e87185c12e6d010fde5ed63efec79a9215d4cd718d95",
+   "byteLength": 24066,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "bibliographic-record"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9eca05cca247f68f8c36e87185c12e6d010fde5ed63efec79a9215d4cd718d95",
+   "operativeQuote": "Copyright Public domain in the USA.",
+   "additionalQuotes": [
+    "Category Text eBook-No. 7512 Release Date Feb 1, 2005"
+   ]
+  },
+  "pg-faq": {
+   "requestedUrl": "https://www.gutenberg.org/help/faq.html",
+   "finalUrl": "https://www.gutenberg.org/help/faq.html",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "e41ea8dee27a0d28cefa1db2f1c37e27c9daf5a0426e2012dafd95d94f6673ed",
+   "byteLength": 20493,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/e41ea8dee27a0d28cefa1db2f1c37e27c9daf5a0426e2012dafd95d94f6673ed"
+  },
+  "pg-license": {
+   "requestedUrl": "https://www.gutenberg.org/policy/license.html",
+   "finalUrl": "https://www.gutenberg.org/policy/license.html",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+   "byteLength": 32321,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "licence-snapshot"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+   "operativeQuote": "If you strip the Project Gutenberg license and all references to Project Gutenberg from the text, you are left with a text unrestricted by U.S. intellectual property law. You can do anything you want with that text in the United States and most of the rest of the world. Note that Project Gutenberg no longer uses the term public domain, because of the many different wa",
+   "additionalQuotes": [
+    "Project Gutenberg is a registered trademark, and may not be used if you charge for the eBooks, unless you receive specific permission. If you do not charge anything for copies of this eBook, complying with the rules is very easy. You may use this eBook for nearly any purpose such as creation of derivative works, reports, performances and"
+   ]
+  },
+  "pg-license-recheck": {
+   "requestedUrl": "https://www.gutenberg.org/policy/license.html",
+   "finalUrl": "https://www.gutenberg.org/policy/license.html",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T00:16:04Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+   "byteLength": 32321,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "licence-page-recheck-2026-09-02-identical-sha256"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2f018de8ec2a9be209c1be3931f99d14d97ff056287d571e0cb7629a20793ced",
+   "contentLengthHeader": 32321,
+   "operativeQuote": "If you strip the Project Gutenberg license and all references to Project Gutenberg from the text, you are left with a text unrestricted by U.S. intellectual property law."
+  },
+  "pg-offline-catalogs": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/offline_catalogs.html",
+   "finalUrl": "https://www.gutenberg.org/ebooks/offline_catalogs.html",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "6778bbca264c7e3e20bb4eec705aa839b546ee00162deb0d454db2a5cda96213",
+   "byteLength": 17729,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/6778bbca264c7e3e20bb4eec705aa839b546ee00162deb0d454db2a5cda96213",
+   "operativeQuote": "Please use one of these files as input to a database or other tools you may be developing, instead of crawling or roboting the website."
+  },
+  "pg-permission": {
+   "requestedUrl": "https://www.gutenberg.org/policy/permission.html",
+   "finalUrl": "https://www.gutenberg.org/policy/permission.html",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11",
+   "byteLength": 18747,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/3819246508f91b147b364ffff1b1de45e7be7615c49ff622e620671934ba8f11"
+  },
+  "pg-robot-access": {
+   "requestedUrl": "https://www.gutenberg.org/policy/robot_access.html",
+   "finalUrl": "https://www.gutenberg.org/policy/robot_access.html",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "67930b6defd906180812a1b220f748a3750a8f50e782438e31cdc3784c24e465",
+   "byteLength": 9091,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/67930b6defd906180812a1b220f748a3750a8f50e782438e31cdc3784c24e465",
+   "operativeQuote": "The Project Gutenberg website is intended for human users only. Any perceived use of automated tools to access the Project Gutenberg website will result in a temporary or permanent block of your IP address. The only exceptions to this rule are below. Contents How to Get All Ebook Files How to Get Certain Ebook Files How to Mirror Project Gutenberg How to Get Catalog Data How to Ge",
+   "additionalQuotes": [
+    "wget -w 2 -m -H \"https://www.gutenberg.org/robot/harvest?filetypes[]=html\" Replace html with the file type you are interested in. html txt epub.images epub.noimages kindle.images kindle.noimages mp3 If you want only files in a given language say: wget -w 2 -m -H \"https://ww",
+    "The catalog data are granted to the public domain."
+   ]
+  },
+  "pg-robots": {
+   "requestedUrl": "https://www.gutenberg.org/robots.txt",
+   "finalUrl": "https://www.gutenberg.org/robots.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Sun, 30 Jun 2024 19:50:42 GMT",
+   "contentType": "text/plain",
+   "sha256": "1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973",
+   "byteLength": 40,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "robots"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/1f9a3a7eb83eff1ebbd9b11c01a440ec80e91c484fc9d1a63d8f5d00087f4973"
+  },
+  "pg-terms": {
+   "requestedUrl": "https://www.gutenberg.org/policy/terms_of_use.html",
+   "finalUrl": "https://www.gutenberg.org/policy/terms_of_use.html",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-01T23:09:01Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "4cd1105f31b4121629d060d9b56c2a53ea8b9ed3cba015b6ea9ee3b8c19eeb9f",
+   "byteLength": 11924,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "attempt-not-used-on-a-card"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/4cd1105f31b4121629d060d9b56c2a53ea8b9ed3cba015b6ea9ee3b8c19eeb9f",
+   "operativeQuote": "Non-US persons are advised to check copyright laws of their country before accessing any eBooks or other content from Project Gutenberg. Some content may be copyrighted, or otherwise restricted, for use in other countries. Project Gutenberg offers no warranty or assurances about copyright status or freedom to access or use its materials outside of the U",
+   "additionalQuotes": [
+    "This website is intended for human users only. Any perceived use of automated tools to access this website will result in a temporary or permanent block of your IP address. If you want to download many books[1] manually or using an automated download software, download them from one of our mirrors, not from the main site. See the list of PG mir"
+   ]
+  },
+  "pg-text-17161": {
+   "requestedUrl": "https://www.gutenberg.org/cache/epub/17161/pg17161.txt",
+   "finalUrl": "https://www.gutenberg.org/cache/epub/17161/pg17161.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:16:46Z",
+   "etag": null,
+   "lastModified": "Fri, 07 Aug 2026 16:00:10 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "3a529dd732f8063aa009d900b76ceeb82697860a742c7483d313ed3c10c89a4d",
+   "byteLength": 38156,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:pglaf-ebook-17161",
+    "validation-sample-text-asset-single-fetch-2s-wait"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/3a529dd732f8063aa009d900b76ceeb82697860a742c7483d313ed3c10c89a4d",
+   "contentLengthHeader": 38156,
+   "operativeQuote": "Release date: November 26, 2005 [eBook #17161]",
+   "additionalQuotes": [
+    "This eBook is for the use of anyone anywhere in the United States and most other parts of the world at no cost and with almost no restrictions whatsoever. You may copy it, give it away or re-use it under the terms of the Project Gutenberg License included with this eBook or online at www.gutenberg.org. If you are not located in the United States, you will have to check th"
+   ]
+  },
+  "pg-text-18244": {
+   "requestedUrl": "https://www.gutenberg.org/cache/epub/18244/pg18244.txt",
+   "finalUrl": "https://www.gutenberg.org/cache/epub/18244/pg18244.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:16:53Z",
+   "etag": null,
+   "lastModified": "Sat, 08 Aug 2026 07:39:52 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "2266d0ed02014086750b7ea7097d20a7d955e37397b20a3ea6a6e7324abe1427",
+   "byteLength": 427190,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:pglaf-ebook-18244",
+    "validation-sample-text-asset-single-fetch-2s-wait"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/2266d0ed02014086750b7ea7097d20a7d955e37397b20a3ea6a6e7324abe1427",
+   "contentLengthHeader": 427190,
+   "operativeQuote": "Release date: April 24, 2006 [eBook #18244]",
+   "additionalQuotes": [
+    "This eBook is for the use of anyone anywhere in the United States and most other parts of the world at no cost and with almost no restrictions whatsoever. You may copy it, give it away or re-use it under the terms of the Project Gutenberg License included with this eBook or online at www.gutenberg.org. If you are not located in the United States, you will have to check th"
+   ]
+  },
+  "pg-text-21148": {
+   "requestedUrl": "https://www.gutenberg.org/ebooks/21148.txt.utf-8",
+   "finalUrl": "https://www.gutenberg.org/cache/epub/21148/pg21148.txt",
+   "method": "GET",
+   "httpStatus": 404,
+   "retrievedAtUtc": "2026-09-02T02:16:55Z",
+   "etag": null,
+   "lastModified": "Tue, 18 Aug 2026 10:13:52 GMT",
+   "contentType": "text/html",
+   "sha256": "9ac67d33f7710cab6de884d1a84bb257fc5f668ae78f36318d8267d073bbb5c6",
+   "byteLength": 6398,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED_NON_OK",
+   "roles": [
+    "text-asset-probe-no-plain-text-asset"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/9ac67d33f7710cab6de884d1a84bb257fc5f668ae78f36318d8267d073bbb5c6",
+   "contentLengthHeader": 6398
+  },
+  "pg-text-7500": {
+   "requestedUrl": "https://www.gutenberg.org/cache/epub/7500/pg7500.txt",
+   "finalUrl": "https://www.gutenberg.org/cache/epub/7500/pg7500.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:16:48Z",
+   "etag": null,
+   "lastModified": "Mon, 03 Aug 2026 16:25:54 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "0776d696a8f0108f830906d9d9ffdb5c943d8a08f0b161f284e7311107db13e5",
+   "byteLength": 339739,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:pglaf-ebook-7500",
+    "validation-sample-text-asset-single-fetch-2s-wait"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/0776d696a8f0108f830906d9d9ffdb5c943d8a08f0b161f284e7311107db13e5",
+   "contentLengthHeader": 339739,
+   "operativeQuote": "Release date: February 1, 2005 [eBook #7500]",
+   "additionalQuotes": [
+    "This eBook is for the use of anyone anywhere in the United States and most other parts of the world at no cost and with almost no restrictions whatsoever. You may copy it, give it away or re-use it under the terms of the Project Gutenberg License included with this eBook or online at www.gutenberg.org. If you are not located in the United States, you will have to check th"
+   ]
+  },
+  "pg-text-7512": {
+   "requestedUrl": "https://www.gutenberg.org/cache/epub/7512/pg7512.txt",
+   "finalUrl": "https://www.gutenberg.org/cache/epub/7512/pg7512.txt",
+   "method": "GET",
+   "httpStatus": 200,
+   "retrievedAtUtc": "2026-09-02T02:16:50Z",
+   "etag": null,
+   "lastModified": "Mon, 03 Aug 2026 16:27:53 GMT",
+   "contentType": "text/plain; charset=utf-8",
+   "sha256": "b009131aa1bad567c4475bc93d878e868ae5caf5d84451f6c9de4f7b762c79c8",
+   "byteLength": 250517,
+   "curlExit": 0,
+   "curlError": null,
+   "outcome": "RETRIEVED",
+   "roles": [
+    "retrieval:pglaf-ebook-7512",
+    "validation-sample-text-asset-single-fetch-2s-wait"
+   ],
+   "evidence_object_ref": null,
+   "evidenceStoreStatus": "BLOCKED_REAL_ENV",
+   "plannedEvidenceObjectRef": "blocked-real-env://aivo-rights-evidence/cc-20/retrieval/b009131aa1bad567c4475bc93d878e868ae5caf5d84451f6c9de4f7b762c79c8",
+   "contentLengthHeader": 250517,
+   "operativeQuote": "Release date: February 1, 2005 [eBook #7512]",
+   "additionalQuotes": [
+    "This eBook is for the use of anyone anywhere in the United States and most other parts of the world at no cost and with almost no restrictions whatsoever. You may copy it, give it away or re-use it under the terms of the Project Gutenberg License included with this eBook or online at www.gutenberg.org. If you are not located in the United States, you will have to check th"
+   ]
+  }
+ }
+}

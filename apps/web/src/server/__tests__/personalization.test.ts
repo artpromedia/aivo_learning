@@ -1,10 +1,13 @@
 /**
- * Per-student personalization — "Claude + per-student context" now, per-student LoRA later.
+ * Per-student personalization — governed learner context on the canonical path; per-student LoRA
+ * retired (serving path deleted at CC-06).
  *
- * Phase A: a deterministic, byte-stable profile card per learner becomes the CACHED prompt prefix
- * (volatile mastery is excluded so the prefix — and its cache — survives across turns). Phase B: every
- * tutor turn is recorded as a (situation → decision) example; `loraReadiness`/`exportLoraDataset`/the
- * env-gated `triggerLoraTraining` seam are the bridge to a per-student adapter. Tenant-scoped + erased.
+ * The profile card: a deterministic, byte-stable card per learner becomes the minimized
+ * `governed_context` prefix sent to ai-svc (volatile mastery is excluded so the prefix — and its
+ * cache — survives across turns). The interaction corpus: every tutor turn is recorded as a
+ * (situation → decision) example; `loraReadiness`/`exportLoraDataset` are read-only measurement, and
+ * the env-gated `triggerLoraTraining` seam stays refused by default. No inference-side adapter
+ * resolution exists any more. Tenant-scoped + erased.
  */
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { and, eq } from "drizzle-orm";
@@ -13,7 +16,8 @@ import { seed } from "../db/seed";
 import * as s from "../db/schema";
 import { DEFAULT_TENANT_ID as T, type Actor } from "../core/rbac";
 import { runTutorTurn } from "../brain/orchestrator";
-import { buildMessageRequest, buildAdapterRequest, generate } from "../brain/llm";
+import { buildBrainGenerateBody } from "../brain/aiSvcClient";
+import * as personalization from "../services/brain/personalization";
 import {
   buildLearnerProfile,
   getLearnerContext,
@@ -22,7 +26,6 @@ import {
   loraReadiness,
   exportLoraDataset,
   triggerLoraTraining,
-  resolveAdapter,
   getAdapterStatus,
   syncAdapterStatus,
   adapterIdFor,
@@ -81,19 +84,24 @@ describe("learner profile card (cached prefix)", () => {
   });
 });
 
-describe("buildMessageRequest — cache-prefix placement", () => {
-  it("puts the stable profile first with cache_control, persona second, prompt last", () => {
-    const req = buildMessageRequest({ system: "PERSONA", prompt: "do the thing", fallback: "x", cachedContext: "LEARNER PROFILE" });
-    expect(req.system).toHaveLength(2);
-    expect(req.system[0]).toEqual({ type: "text", text: "LEARNER PROFILE", cache_control: { type: "ephemeral" } });
-    expect(req.system[1]).toEqual({ type: "text", text: "PERSONA" });
-    expect(req.messages[0]).toEqual({ role: "user", content: "do the thing" });
+describe("governed context placement — the profile card is the minimized prefix sent to ai-svc", () => {
+  it("rides as governed_context (stable prefix) beside the persona and the per-turn prompt", () => {
+    const body = buildBrainGenerateBody(
+      { purpose: "tutor_turn", tenantId: T, system: "PERSONA", prompt: "do the thing", governedContext: "LEARNER PROFILE" },
+      "req-1",
+      { modelFamily: null, defaultTimeoutMs: 1000 },
+    );
+    expect(body.governed_context).toBe("LEARNER PROFILE");
+    expect(body.system).toBe("PERSONA");
+    expect(body.prompt).toBe("do the thing");
+    // No provider request shape (no cache_control blocks, no vendor model id) is built in the app.
+    expect(JSON.stringify(body)).not.toContain("cache_control");
+    expect(body.model_family).toBeNull();
   });
 
-  it("emits a single uncached system block when there is no per-student context", () => {
-    const req = buildMessageRequest({ system: "PERSONA", prompt: "p", fallback: "x" });
-    expect(req.system).toHaveLength(1);
-    expect(req.system[0].cache_control).toBeUndefined();
+  it("sends no governed context when there is no per-student card", () => {
+    const body = buildBrainGenerateBody({ purpose: "tutor_turn", tenantId: T, system: "PERSONA", prompt: "p" }, "req-2", { modelFamily: null, defaultTimeoutMs: 1000 });
+    expect(body.governed_context).toBeNull();
   });
 });
 
@@ -162,48 +170,26 @@ async function triggerLoraTrainingWithLowThreshold(db: Db, actor: Actor) {
   }
 }
 
-describe("per-student adapter routing (Phase B)", () => {
-  it("builds an OpenAI-compatible request and namespaces the adapter id by tenant", () => {
-    const req = buildAdapterRequest({ system: "PERSONA", prompt: "go", fallback: "x", adapter: { servingUrl: "http://serve", model: "lora-tenant-demo-liam" } });
-    expect(req.model).toBe("lora-tenant-demo-liam");
-    expect(req.messages).toEqual([{ role: "system", content: "PERSONA" }, { role: "user", content: "go" }]);
+describe("legacy adapter lifecycle (training bookkeeping only — never serving)", () => {
+  it("namespaces the adapter id by tenant", () => {
     expect(adapterIdFor("tenant-demo", "liam")).toBe("lora-tenant-demo-liam");
   });
 
-  it("generate() routes to the adapter when present, and falls back when it errors", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ choices: [{ message: { content: "adapter says hi" } }] }) })));
-    const hit = await generate({ system: "P", prompt: "go", fallback: "FB", adapter: { servingUrl: "http://serve", model: "lora-x" } });
-    expect(hit.text).toBe("adapter says hi");
-    expect(hit.model).toBe("lora-x");
-    expect(hit.grounded).toBe(false);
-
-    vi.stubGlobal("fetch", vi.fn(async () => { throw new Error("serving down"); }));
-    const miss = await generate({ system: "P", prompt: "go", fallback: "FB", adapter: { servingUrl: "http://serve", model: "lora-x" } });
-    expect(miss.text).toBe("FB"); // no Claude key in test → deterministic fallback
-    expect(miss.grounded).toBe(true);
-  });
-
-  it("resolveAdapter returns null unless serving is configured AND a ready adapter exists", async () => {
-    expect(await resolveAdapter(db, T, "liam")).toBeNull(); // no LORA_SERVING_URL
+  it("no inference-side adapter resolution exists — even a served-ready row under the opt-in is never routed", async () => {
+    const mod = personalization as unknown as Record<string, unknown>;
+    expect(mod.resolveAdapter).toBeUndefined();
+    expect(mod.evaluateAdapterForServing).toBeUndefined();
     vi.stubEnv("LORA_SERVING_URL", "http://serve");
-    expect(await resolveAdapter(db, T, "liam")).toBeNull(); // configured, but no ready adapter
-    const [adapter] = await db
-      .insert(s.learnerAdapters)
-      .values({
-        tenantId: T,
-        learnerId: "liam",
-        status: "ready",
-        adapterId: "lora-tenant-demo-liam",
-      })
-      .returning();
-    // A trained adapter is not served until the fixed serving probe passes.
-    expect(await resolveAdapter(db, T, "liam")).toBeNull();
-    await db
-      .update(s.learnerAdapters)
-      .set({ evalPassedAt: new Date() })
-      .where(eq(s.learnerAdapters.id, adapter.id));
-    const r = await resolveAdapter(db, T, "liam");
-    expect(r).toEqual({ servingUrl: "http://serve", model: "lora-tenant-demo-liam", apiKey: undefined });
+    await db.insert(s.learnerAdapters).values({ tenantId: T, learnerId: "liam", status: "ready", adapterId: "lora-tenant-demo-liam", evalPassedAt: new Date() });
+    // A tutor turn with the opt-in + serving URL + ready row makes NO network call (no ai-svc here → floor).
+    const fetchSpy = vi.fn(async (url: string) => { throw new Error(`must not be called: ${url}`); });
+    vi.stubGlobal("fetch", fetchSpy);
+    vi.stubEnv("AI_SVC_URL", "");
+    const d = await runTutorTurn(db, { tenantId: T, learnerId: "liam", learnerName: "Liam", goal, observation: obs, learnerMessage: "help?" });
+    expect(fetchSpy).not.toHaveBeenCalled();
+    expect(d.rung).toBe("deterministic");
+    const row = await getAdapterStatus(db, T, "liam");
+    expect(row?.status).toBe("ready"); // lifecycle history is untouched — and unserved
   });
 
   it("triggerLoraTraining records the adapter lifecycle (deferred → pending, submitted → training)", async () => {
@@ -226,12 +212,16 @@ describe("per-student adapter routing (Phase B)", () => {
     expect(row!.adapterId).toBe("lora-tenant-demo-liam");
   });
 
-  it("syncAdapterStatus reconciles a finished job to ready", async () => {
+  it("syncAdapterStatus reconciles a finished job to ready WITHOUT probing any serving runtime", async () => {
     await db.insert(s.learnerAdapters).values({ tenantId: T, learnerId: "liam", status: "training", jobRef: "job-1", adapterId: "lora-tenant-demo-liam" });
     vi.stubEnv("LORA_TRAINER_URL", "http://trainer");
-    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => ({ status: "succeeded", adapterId: "lora-tenant-demo-liam" }) })));
+    vi.stubEnv("LORA_SERVING_URL", "http://serve");
+    const urls: string[] = [];
+    vi.stubGlobal("fetch", vi.fn(async (url: string) => { urls.push(String(url)); return { ok: true, json: async () => ({ status: "succeeded", adapterId: "lora-tenant-demo-liam" }) }; }));
     const synced = await syncAdapterStatus(db, T, "liam");
     expect(synced!.status).toBe("ready");
+    expect(urls).toEqual(["http://trainer/jobs/job-1"]); // the job status only — no /v1/completions probe
+    expect((await getAdapterStatus(db, T, "liam"))!.evalPassedAt).toBeNull();
   });
 });
 
@@ -249,31 +239,35 @@ describe("orchestrator integration", () => {
   });
 });
 
-describe("per-student LoRA is retired from the canonical path (MTO Phase 10)", () => {
-  it("resolveAdapter refuses without the explicit legacy opt-in, even with a served-ready adapter", async () => {
-    vi.stubEnv("AIVO_PER_STUDENT_LORA", "");
-    vi.stubEnv("LORA_SERVING_URL", "http://serve");
-    await db.insert(s.learnerAdapters).values({
-      tenantId: T,
-      learnerId: "liam",
-      status: "ready",
-      adapterId: "lora-tenant-demo-liam",
-      evalPassedAt: new Date(),
-    });
-    expect(await resolveAdapter(db, T, "liam")).toBeNull();
-  });
+describe("per-student LoRA is retired from the canonical path (MTO Phase 10; serving deleted at CC-06)", () => {
+  it.each([["", "default off"], ["on", '"on" is not a valid opt-in'], ["legacy-opt-in", "even the explicit legacy opt-in"]])(
+    "AIVO_PER_STUDENT_LORA=%j (%s): a served-ready adapter never reaches a tutor turn",
+    async (flag) => {
+      vi.stubEnv("AIVO_PER_STUDENT_LORA", flag);
+      vi.stubEnv("LORA_SERVING_URL", "http://serve");
+      vi.stubEnv("AI_SVC_URL", "");
+      await db.insert(s.learnerAdapters).values({
+        tenantId: T,
+        learnerId: "liam",
+        status: "ready",
+        adapterId: "lora-tenant-demo-liam",
+        evalPassedAt: new Date(),
+      });
+      const fetchSpy = vi.fn(async (url: string) => { throw new Error(`must not be called: ${url}`); });
+      vi.stubGlobal("fetch", fetchSpy);
+      const d = await runTutorTurn(db, { tenantId: T, learnerId: "liam", learnerName: "Liam", goal, observation: obs, learnerMessage: "help?" });
+      expect(fetchSpy).not.toHaveBeenCalled();
+      expect(d.rung).toBe("deterministic");
+      const rows = await db.select().from(s.learnerInteractions).where(and(eq(s.learnerInteractions.tenantId, T), eq(s.learnerInteractions.learnerId, "liam")));
+      expect(rows.at(-1)?.model).toBe("deterministic");
+    },
+  );
 
-  it('"on" is not a valid opt-in — only the explicit legacy value re-enables', async () => {
+  it("perStudentLoraEnabled only recognises the explicit legacy value (training-trigger gate)", () => {
     vi.stubEnv("AIVO_PER_STUDENT_LORA", "on");
-    vi.stubEnv("LORA_SERVING_URL", "http://serve");
-    await db.insert(s.learnerAdapters).values({
-      tenantId: T,
-      learnerId: "liam",
-      status: "ready",
-      adapterId: "lora-tenant-demo-liam",
-      evalPassedAt: new Date(),
-    });
-    expect(await resolveAdapter(db, T, "liam")).toBeNull();
+    expect(personalization.perStudentLoraEnabled()).toBe(false);
+    vi.stubEnv("AIVO_PER_STUDENT_LORA", "legacy-opt-in");
+    expect(personalization.perStudentLoraEnabled()).toBe(true);
   });
 
   it("triggerLoraTraining refuses with an audited, documented reason", async () => {

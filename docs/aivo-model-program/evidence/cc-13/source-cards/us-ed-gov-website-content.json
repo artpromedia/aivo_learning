@@ -1,0 +1,81 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ed-gov-website-content",
+  "version": "copyright-status-notice-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "U.S. Department of Education website content (www.ed.gov) — Copyright Status Notice: 'Unless specifically stated otherwise, all information on ... www.ed.gov is in the public domain'; some banner photographs and third-party items excepted",
+  "authority": {
+    "name": "U.S. Department of Education",
+    "kind": "national_ministry"
+  },
+  "rightsOwner": "U.S. Government work (17 U.S.C. §105) except noted third-party material",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:29:05Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice",
+    "contentSha256": "59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4",
+    "contentLength": 81182,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4",
+      "sha256": "59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4"
+    },
+    "etag": "\"1788301472\"",
+    "lastModified": "Tue, 01 Sep 2026 22:24:32 GMT",
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "public-domain",
+    "name": "ED Copyright Status Notice — public domain unless specifically stated otherwise",
+    "url": "https://www.ed.gov/about/ed-overview/required-notices/website-policies/copyright-status-notice",
+    "snapshot": {
+      "sha256": "59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4",
+      "retrievedAtUtc": "2026-09-01T22:29:05Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4",
+        "sha256": "59cd3faf61cf104303c25d2fe2ad897178437dfa09b35570be062d8964a99bf4"
+      }
+    },
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "www.ed.gov/robots.txt redirected to /sites/ed/files/robots.txt which answered HTTP 404",
+      "url": "https://www.ed.gov/robots.txt",
+      "snapshotSha256": "fbcae90a2f80559c010f4dacc92b0dae76dd39885096e48bf6d517a5ff3ef65e"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "ed.gov pages and PDFs (policy/guidance, not K-12 instructional text) — contractor/grantee-authored works, licensed third-party text/images, agency seals/insignia (trademark-protected) and any assessment items require item-level determination before any item enters a manifest",
+      "scope": "item level",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

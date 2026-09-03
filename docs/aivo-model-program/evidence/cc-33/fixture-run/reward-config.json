@@ -1,0 +1,27 @@
+{
+  "approval": {
+    "approvedAt": "2026-09-02T00:00:00Z",
+    "approver": "fixture",
+    "reference": "fixture://reward-config/synthetic",
+    "status": "SYNTHETIC_TEST"
+  },
+  "kind": "aivo-policy-reward-config/1",
+  "maxEngagementShare": 0.34,
+  "noHarm": {
+    "frustrationFloor": -0.5,
+    "frustrationKind": "regulation-recovery",
+    "harmRewardCeiling": 0.0,
+    "harmfulOutcomeKinds": [
+      "barrier-interrupted"
+    ]
+  },
+  "version": "aivo-policy-reward/fixture-1",
+  "weights": {
+    "goal-progress": 0.15,
+    "learner-agency": 0.1,
+    "mastery-gain": 0.4,
+    "productive-engagement": 0.1,
+    "regulation-recovery": 0.1,
+    "retention": 0.15
+  }
+}

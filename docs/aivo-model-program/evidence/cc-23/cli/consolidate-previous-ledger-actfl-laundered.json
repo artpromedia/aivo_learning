@@ -1,0 +1,120 @@
+{
+  "chainMode": "previous-ledger",
+  "command": "consolidate",
+  "files": {
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/with-previous/authority-outreach/index.json": "sha256:52b7c19a93ba61a947a9725bdf05eed38bf4930470378d5bd551660c6b7f85d1",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/with-previous/coverage-budget.csv": "sha256:6391db686a66b43e53229df43a5d240505db8d2fdb43ace2d07f14a3219ddd18",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/with-previous/review-signatures/README.md": "sha256:9639fb407d459af2bca13c48b52541aa29c9d50c7683bacbe94832182209d523",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/with-previous/review-signatures/signed/.gitkeep": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/with-previous/source-card-registry.json": "sha256:4155b13818c0b1b49789a1c897ccf5d35ddc4e8dde7e9b85be199a55a300009a",
+    "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/with-previous/source-decision-ledger.json": "sha256:7890a25fdb029c3b1e020d9a35ffde38599fea5ed0fc675ea15e2f8e28b6a793"
+  },
+  "nowIso": "2026-09-02T04:30:00Z",
+  "out": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cc23-prev-demo/with-previous",
+  "pinnedDigest": null,
+  "planPayloadDigest": null,
+  "planStatus": "NO_PLAN",
+  "previousLedger": {
+    "heldSources": 530,
+    "ledgerDigest": "sha256:e27f895c27a1b2015bf95f4364b1199b51d352ad2c421060b6fff951b05cd197",
+    "path": "docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json",
+    "rows": 588,
+    "sha256": "sha256:7a6e9463bc320bee4803b934ac18a4c381fa71c9986f0a7e3edc6fc7d0a2c4cb"
+  },
+  "registryDigest": "sha256:5f8faa156d42bfc7ad5323702a3d7ec2bc49da0581cc947adc760ff9876fdc97",
+  "requiredApprovalRoles": [
+    "legal-compliance"
+  ],
+  "sourceDecisionLedgerDigest": "sha256:034231b7842a5cf460d936f27f25bd7b54411f6d6e30873f189ac142ac108d3f",
+  "summary": {
+    "approvedForAnyUse": 0,
+    "byAutomationSuggestion": {
+      "TRAINING_CANDIDATE": 1
+    },
+    "byDecisionStatus": {
+      "PENDING_HUMAN_REVIEW": 1
+    },
+    "byMission": {
+      "cc-15": 1
+    },
+    "byProposedClassification": {
+      "HOLD_RIGHTS_UNCLEAR": 1
+    },
+    "byProposedOption": {
+      "hold": 1
+    },
+    "byRiskTier": {
+      "high": 1
+    },
+    "cardsDuplicateOnImport": 0,
+    "cardsImported": 1,
+    "cardsRejected": 0,
+    "cardsSeen": 1,
+    "checkStatusCounts": {
+      "contamination": {
+        "PASS": 1
+      },
+      "coverage": {
+        "HOLD": 1
+      },
+      "duplication": {
+        "PASS": 1
+      },
+      "language": {
+        "PASS": 1
+      },
+      "maintenance": {
+        "PASS": 1
+      },
+      "privacy": {
+        "PASS": 1
+      },
+      "quality": {
+        "HOLD": 1
+      },
+      "rights": {
+        "PASS": 1
+      },
+      "thirdParty": {
+        "PASS": 1
+      },
+      "trademark": {
+        "PASS": 1
+      }
+    },
+    "conflictsByKind": {
+      "matrix-vs-evidence": 0,
+      "mission-vs-automation": 0,
+      "retry-of-held-source": 1,
+      "sibling-claims": 0,
+      "wrapper-vs-item": 0
+    },
+    "coverageDigest": "sha256:6ca526172cebf11b090a98eecab991719546ecd3229ba06f6da6386eeb6c2a71",
+    "deferred": 1,
+    "deferredReasons": {
+      "option-not-served-by-corpus-downloader": 1
+    },
+    "duplicateGroups": 0,
+    "entryGate": {
+      "blocked": 0,
+      "blockerKinds": {},
+      "entries": 0,
+      "evaluatedAtUtc": "2026-09-02T04:30:00Z",
+      "fetchable": 0
+    },
+    "firstWaveEntries": 0,
+    "humanDecisionsRecorded": 0,
+    "requiredRoleCounts": {
+      "legal-compliance": 1
+    },
+    "retryIndexHeldSources": 1,
+    "retryLinks": {
+      "hard": 0,
+      "previousLedger": 1,
+      "rows": 1,
+      "soft": 1
+    },
+    "rows": 1,
+    "sharedAssetGroups": 0
+  }
+}

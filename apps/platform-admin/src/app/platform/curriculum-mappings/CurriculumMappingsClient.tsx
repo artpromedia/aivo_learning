@@ -13,6 +13,7 @@ import {
   previewJurisdiction,
   type CurriculumMappingInput,
 } from "@/lib/platform-api";
+import { describeJurisdictionPreview } from "@/lib/platform-api/curriculum-preview";
 import type { CurriculumMappingRow } from "@/lib/platform-api/types";
 import { DialogTrap } from "@aivo/overlay-kit";
 
@@ -132,6 +133,7 @@ function PreviewPanel() {
   const [region, setRegion] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [districtId, setDistrictId] = useState("");
+  const [language, setLanguage] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -140,13 +142,14 @@ function PreviewPanel() {
     <div className="mb-4 rounded-3xl border border-plane-200 bg-white p-5">
       <h3 className="font-heading text-sm font-semibold text-ink">Preview resolution</h3>
       <p className="mt-1 text-[12.5px] text-slate-500">
-        Dry-run: resolve a location to the district + framework a learner there would receive today.
+        Dry-run: resolve a location to the authority edition, language and coverage state a learner there would receive today.
       </p>
-      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <input value={country} onChange={(e) => setCountry(e.target.value.toUpperCase())} placeholder="Country (US)" className={FIELD} />
         <input value={region} onChange={(e) => setRegion(e.target.value)} placeholder="Region" className={FIELD} />
         <input value={postalCode} onChange={(e) => setPostalCode(e.target.value)} placeholder="ZIP / postal" className={FIELD} />
         <input value={districtId} onChange={(e) => setDistrictId(e.target.value)} placeholder="District id" className={FIELD} />
+        <input value={language} onChange={(e) => setLanguage(e.target.value)} placeholder="Language (e.g. en)" className={FIELD} />
       </div>
       <div className="mt-3 flex items-center gap-3">
         <Button
@@ -160,13 +163,20 @@ function PreviewPanel() {
               region: region.trim() || undefined,
               postalCode: postalCode.trim() || undefined,
               districtId: districtId.trim() || undefined,
+              language: language.trim() || undefined,
             });
             setBusy(false);
-            if (res.status === "success" && res.data?.districtId) {
-              setResult(`${res.data.districtName ?? res.data.districtId} → ${res.data.frameworkName ?? res.data.frameworkCode ?? "—"} (${res.data.frameworkCode ?? "?"})`);
-            } else {
-              setError("No jurisdiction resolved for that location.");
+            if (res.status === "error") {
+              setError(
+                res.error === "NETWORK"
+                  ? "Preview unavailable — the control plane could not reach admin-svc."
+                  : `Preview failed (${res.error}).`,
+              );
+              return;
             }
+            const verdict = describeJurisdictionPreview(res.status === "success" ? res.data : undefined);
+            if ("result" in verdict) setResult(verdict.result);
+            else setError(verdict.error);
           }}
         >
           {busy ? "Resolving…" : "Resolve"}

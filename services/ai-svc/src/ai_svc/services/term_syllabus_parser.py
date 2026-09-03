@@ -16,17 +16,29 @@ Output is a scope-&-sequence in the exact shape
 ``brain_svc.pacing_engine.flatten_unit_weeks`` expects::
 
     {
-      "subject": "math",
-      "source": "uploaded_term_syllabus",
-      "total_terms": 1,
-      "terms": [
-        {"term_number": 1, "title": "...", "units": [
-          {"title", "duration_weeks", "learning_objectives",
-           "standards_addressed", "key_vocabulary", "topics"}, ...
-        ]}
-      ]
+        "subject": "math",
+        "source": "uploaded_term_syllabus",
+        "total_terms": 1,
+        "terms": [
+            {
+                "term_number": 1,
+                "title": "...",
+                "units": [
+                    {
+                        "title",
+                        "duration_weeks",
+                        "learning_objectives",
+                        "standards_addressed",
+                        "key_vocabulary",
+                        "topics",
+                    },
+                    ...,
+                ],
+            }
+        ],
     }
 """
+
 from __future__ import annotations
 
 import logging
@@ -50,7 +62,9 @@ _STANDARD_RES = (
 
 _VOCAB_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:vocabulary|key terms?|vocab)\s*[:\-]\s*(.+)$")
 _STANDARDS_LABEL_RE = re.compile(r"(?im)^[ \t]*(?:standards?|aligned to)\s*[:\-]\s*(.+)$")
-_OBJECTIVE_RE = re.compile(r"(?im)^[ \t]*(?:[-*•]\s*)?(?:objective[s]?\s*[:\-]\s*)?(students? will[^\n]+)$")
+_OBJECTIVE_RE = re.compile(
+    r"(?im)^[ \t]*(?:[-*•]\s*)?(?:objective[s]?\s*[:\-]\s*)?(students? will[^\n]+)$"
+)
 _BULLET_RE = re.compile(r"(?m)^[ \t]*[-*•]\s*(.+)$")
 
 _DEFAULT_MAX_CHARS = 12000
@@ -249,7 +263,14 @@ _LLM_SYSTEM_PROMPT = """You are a curriculum analyst. Read this PORTION of a ful
 Rules: keep topics concrete; never invent standard codes not present in the text; duration_weeks defaults to 1."""
 
 
-async def _parse_chunk_with_llm(chunk: str, generate_completion) -> list[dict]:
+#: Result-level parser labels (``scope["parser"]``): which path produced the
+#: units. ``llm_skipped_reason`` says why the LLM path was not taken.
+PARSER_LLM = "llm"
+PARSER_HEURISTIC = "heuristic"
+LLM_SKIPPED_TENANT_BUDGET_REQUIRED = "tenant-budget-required"
+
+
+async def _parse_chunk_with_llm(chunk: str, generate_completion, *, tenant_id: str) -> list[dict]:
     import json
 
     result = await generate_completion(
@@ -257,6 +278,7 @@ async def _parse_chunk_with_llm(chunk: str, generate_completion) -> list[dict]:
         user_prompt=chunk,
         temperature=0.1,
         max_tokens=2500,
+        tenant_id=tenant_id,
     )
     content = (result or {}).get("content", "")
     if "```" in content:
@@ -300,6 +322,7 @@ async def parse_term_syllabus(
     use_llm: bool = True,
     generate_completion=None,
     max_chars_per_chunk: int = _DEFAULT_MAX_CHARS,
+    tenant_id: str | None = None,
 ) -> dict:
     """Parse a full-term syllabus into a scope-&-sequence.
 
@@ -307,8 +330,24 @@ async def parse_term_syllabus(
     and concatenates the units in order. Falls back to the deterministic
     heuristic parser if no LLM is provided or the LLM path errors — a parse
     never hard-fails.
+
+    CC-07 follow-up: the LLM path egresses the document to a hosted provider
+    and must be charged to a tenant. With no ``tenant_id`` the LLM path is
+    NOT taken — the deterministic local parser runs instead and the result
+    says so (``parser="heuristic"``,
+    ``llm_skipped_reason="tenant-budget-required"``). No tenant is ever
+    invented and no unbudgeted hosted call is made.
     """
     text = _normalize(text)
+    llm_skipped_reason: str | None = None
+    tenant = (tenant_id or "").strip()
+    if use_llm and not tenant:
+        logger.warning(
+            "term syllabus parse: use_llm requested without a tenant_id; "
+            "running the heuristic parser only (no hosted call)"
+        )
+        llm_skipped_reason = LLM_SKIPPED_TENANT_BUDGET_REQUIRED
+        use_llm = False
     if use_llm and generate_completion is None:
         try:
             from ai_svc.services.llm_gateway import generate_completion as gc
@@ -321,11 +360,19 @@ async def parse_term_syllabus(
         try:
             units: list[dict] = []
             for chunk in split_into_chunks(text, max_chars_per_chunk):
-                units.extend(await _parse_chunk_with_llm(chunk, generate_completion))
+                units.extend(
+                    await _parse_chunk_with_llm(chunk, generate_completion, tenant_id=tenant)
+                )
             if units:
-                return _assemble_scope(units, subject=subject, term_count=term_count)
+                scope = _assemble_scope(units, subject=subject, term_count=term_count)
+                scope["parser"] = PARSER_LLM
+                return scope
             logger.info("LLM term parse returned no units; using heuristic fallback")
         except Exception as exc:
             logger.warning("LLM term parse failed (%s); using heuristic fallback", exc)
 
-    return parse_term_syllabus_heuristic(text, subject=subject, term_count=term_count)
+    scope = parse_term_syllabus_heuristic(text, subject=subject, term_count=term_count)
+    scope["parser"] = PARSER_HEURISTIC
+    if llm_skipped_reason:
+        scope["llm_skipped_reason"] = llm_skipped_reason
+    return scope

@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "au-tas-decyp-curriculum",
+  "version": "page-published-2026-06-04",
+  "level": "collection",
+  "title": "Tasmania DECYP — Curriculum page (decyp.tas.gov.au/learning/primary-school-to-year-12/curriculum, 'Published June 4, 2026'): four frameworks — EYLF (Birth-Year 2), Australian Curriculum Version 9.0 (Prep-Year 10), Years 9 to 12 Curriculum Framework (PDF), AQF; DECYP site content CC BY 4.0 unless indicated (Excluded Material)",
+  "authority": {
+    "name": "Tasmania Department for Education, Children and Young People (DECYP)",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Government of Tasmania (DECYP) for DECYP content; Commonwealth (EYLF) and ACARA for linked frameworks",
+  "jurisdictionPath": [
+    "AU",
+    "AU-TAS"
+  ],
+  "language": "en-AU",
+  "sourceUrl": "https://www.decyp.tas.gov.au/learning/primary-school-to-year-12/curriculum/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:15:11Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.decyp.tas.gov.au/learning/primary-school-to-year-12/curriculum/",
+    "contentSha256": "cfb11740feb44a23d3856d5868c3f6bb15c900c3f06283a980668a1c5f6069c0",
+    "contentLength": 125386,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-15/tas-decyp-curriculum2",
+      "sha256": "cfb11740feb44a23d3856d5868c3f6bb15c900c3f06283a980668a1c5f6069c0"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "CC-BY-4.0",
+    "name": "DECYP Copyright and Disclaimer: 'Copyright material available on this website is licensed under a Creative Commons Attribution 4.0 International (CC BY 4.0) licence unless indicated otherwise (Excluded Material)'",
+    "url": "https://www.decyp.tas.gov.au/about-us/using-this-website/copyright-and-disclaimer/",
+    "snapshot": {
+      "sha256": "0c5d0dde898a54a16b94b8c6a6f6709fd79819d7d8cb644440a3cbbd1e0bc210",
+      "retrievedAtUtc": "2026-09-01T23:12:09Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-15/tas-decyp-copyright2",
+        "sha256": "0c5d0dde898a54a16b94b8c6a6f6709fd79819d7d8cb644440a3cbbd1e0bc210"
+      }
+    },
+    "termsEffectiveFrom": "2026-07-13",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "required",
+    "attributionText": "Government of Tasmania, Department for Education, Children and Young People [Date of access].",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://www.decyp.tas.gov.au/robots.txt",
+      "snapshotSha256": "75f47089ae69b39c2c5292a91737eb2ac41f0a1e890a6aa54476194cc4a9173e",
+      "note": "decyp.tas.gov.au/robots.txt: Disallow /wp/wp-admin/ only; sitemap declared. | termsEffectiveFrom basis (review fix 2026-09-02): JSON-LD 'dateModified' 2026-07-13T00:18:57+00:00 ('datePublished' 2017-05-18T03:49:21+00:00) inside the retrieved Copyright and Disclaimer page (sha256 0c5d0dde898a…; no HTTP Last-Modified header) — an OBSERVED page-modification date, not an authority-stated effective date. The earlier value 2026-06-04 (the curriculum page's own 'Published' date; its JSON-LD carries datePublished 2017-06-20T03:03:19+00:00 / dateModified 2026-06-04T01:55:19+00:00) was an inference and has been withdrawn; two-person reviewers must confirm the effective date with DECYP before any decision."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "DECYP logo, school and other logos, and trade-mark protected material — observed: the only 2 <img> elements on the retrieved page are the Tasmanian Government logo SVGs (excluded by this entry)",
+      "status": "excluded",
+      "scope": "logos/marks"
+    },
+    {
+      "description": "Excluded Material 'as indicated' — usable only under the specific terms attached to it — observed: no element of the retrieved server-rendered page (125,386 bytes; ~13.6 KB text) carries an Excluded-Material indication, third-party credit, embedded video or non-logo image; the exclusion rule is retained for any item so indicated",
+      "status": "excluded",
+      "scope": "indicated items"
+    },
+    {
+      "description": "Linked frameworks owned by others: Early Years Learning Framework (Commonwealth), Australian Curriculum (ACARA), Years 9-12 course documents (TASC), AQF",
+      "status": "excluded",
+      "scope": "linked PDFs/sites"
+    }
+  ],
+  "automation": {
+    "extractor": "cc15-discovery-extractor/1.1",
+    "extractedAtUtc": "2026-09-02T00:41:55Z",
+    "discoveredBy": "CC-15",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": [
+      "licence.attribution_required",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

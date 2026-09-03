@@ -1,0 +1,72 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "aivo-pedagogy-sft-seed-2026",
+  "version": "2026-09",
+  "level": "collection",
+  "title": "AIVO-authored pedagogy SFT seed items",
+  "authority": {
+    "name": "AIVO Learning",
+    "kind": "aivo_internal"
+  },
+  "rightsOwner": "AIVO Learning",
+  "jurisdictionPath": [
+    "US"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-08-30T10:15:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://fixture.example.invalid/aivo-sft-seed",
+    "etag": "\"fx-aivo-sft\"",
+    "contentSha256": "afa6441f27d3fe871884ae11a39c2a193eb48739331f08988fc0b8bbf8e2dd93",
+    "contentLength": 4096,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence-fixture/retrieval/aivo-sft-seed",
+      "sha256": "cc48a65618fcb94e73956b85f6e0b5ca1acbc64648b5070a2da68f85b532a845"
+    }
+  },
+  "licence": {
+    "identifier": "aivo-owner-attestation",
+    "name": "AIVO owner attestation",
+    "url": "https://github.com/artpromedia/AIVO-LEARNING-ENTERPRISE-READY/blob/main/docs/aivo-model-program/DATA_RIGHTS_PLAN.md",
+    "snapshot": {
+      "sha256": "54ab313cfad8c06a64d1439cdfd76f6ed321afc83a972be3801d792f924e5ae6",
+      "retrievedAtUtc": "2026-08-30T10:15:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence-fixture/licence/aivo-attest",
+        "sha256": "6ab8468630f44481a143e64724570cf8d072a4daa829a92b8240488e7402e38a"
+      }
+    },
+    "termsEffectiveFrom": "2026-01-01",
+    "commercialUse": "permitted",
+    "modelTraining": "permitted",
+    "redistribution": "permitted",
+    "attribution": "not_required",
+    "attributionText": "Contains public sector information licensed under the Open Government Licence v3.0.",
+    "shareAlike": "does_not_apply",
+    "noDerivatives": "does_not_apply",
+    "trademarkRestrictions": "does_not_apply",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://fixture.example.invalid/robots.txt",
+      "snapshotSha256": "0129cd2f8fbed65504a8d5bfc1e0d1f2c4083cef58e05c402c294e7a0ffe3fcc"
+    },
+    "agreementReference": "AIVO-OWNER-ATTEST-2026-001"
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [],
+  "automation": {
+    "extractor": "source-card-extractor/1",
+    "extractedAtUtc": "2026-08-30T10:16:00Z",
+    "discoveredBy": "CC-27",
+    "suggestedClassification": "TRAINING_CANDIDATE",
+    "issues": []
+  },
+  "review": {},
+  "decisions": []
+}

@@ -367,23 +367,16 @@ externalSecrets:
 ingress:
   enabled: false  # Using Kong gateway instead
 
-# Network policy for staging (more permissive)
+# Network policy — OPT-IN PER RELEASE (CC-09). The chart now renders
+# templates/networkpolicy.yaml, so this shared file MUST NOT enable it: the
+# previous block here (enabled: true, ingress from namespaces labelled
+# name=aivo-staging/name=kong, allow-all egress) was inert while no template
+# existed and would have cut every service off from its real callers the
+# moment one did (namespaces carry kubernetes.io/metadata.name, not `name`).
+# A service opts in with its own values-staging-<service>.yaml carrying the
+# real caller/destination set — see values-staging-model-serving-svc.yaml.
 networkPolicy:
-  enabled: true
-  ingress:
-    - from:
-        - namespaceSelector:
-            matchLabels:
-              name: aivo-staging
-        - namespaceSelector:
-            matchLabels:
-              name: kong
-      ports:
-        - protocol: TCP
-          port: 3000
-  egress:
-    - {}  # Allow all egress in staging
-
+  enabled: false
 # Pod disruption budget (less strict for staging)
 podDisruptionBudget:
   enabled: true

@@ -1,0 +1,50 @@
+{
+  "cards": [
+    {
+      "cardDigest": "sha256:948f385181579eaa6e7a9165de07afdf898b3e7f4244913f77237e339e6a9280",
+      "evidenceDigest": "sha256:05b516ff867fbc41aa939332a4d283195786efa7025a0df325a04d7e8876328c",
+      "evidenceIssues": [
+        "licence.attribution_required"
+      ],
+      "evidenceSuggestion": "TRAINING_CANDIDATE",
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/valid/gb-nc-2014-collection.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:fb9dc5f68fa84e7d4952b19fdc0b166ce1d02cee674f77df28091790ac49dbc2",
+      "evidenceDigest": "sha256:e257782911f6db9dbe91b63e015c3804263003e8941e579f2b4be5296acfaf39",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "third_party.excluded"
+      ],
+      "evidenceSuggestion": "TRAINING_CANDIDATE",
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/valid/gb-nc-2014-maths-ks1.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    },
+    {
+      "cardDigest": "sha256:4f721d60420697f6bc48711bc0a4ea0bc7585c9f19ecb9df5526ea5d0fb6118b",
+      "evidenceDigest": "sha256:e6cc80f81c0295764631d862d8f343d4ceb221de09f2af293a653b72e84273be",
+      "evidenceIssues": [
+        "licence.attribution_required",
+        "licence.model_training_prohibited",
+        "licence.noncommercial"
+      ],
+      "evidenceSuggestion": "REJECTED",
+      "file": "/tmp/claude-0/-home-user-AIVO-LEARNING-ENTERPRISE-READY/e09446ff-d20f-53af-ac94-7c2ce97cd1d4/scratchpad/cli/valid/oak-pre-2022-lesson.json",
+      "issues": [],
+      "notes": [],
+      "outcome": "valid"
+    }
+  ],
+  "command": "validate",
+  "nowIso": "2026-09-01T00:00:00Z",
+  "schema": "/home/user/AIVO-LEARNING-ENTERPRISE-READY/packages/curriculum-source-contract/schemas/TrainingSourceCard.schema.json",
+  "summary": {
+    "failed": 0,
+    "ok": 3
+  }
+}

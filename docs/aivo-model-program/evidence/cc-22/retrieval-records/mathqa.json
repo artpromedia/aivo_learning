@@ -1,0 +1,12 @@
+{
+  "contentLength": 22903,
+  "contentSha256": "48c838dcae4846a78bb3c1d9d5be2f80cff47eb9fab638fb69ea211bd612b4d9",
+  "etag": "\"5cf42dcd-5977\"",
+  "finalUrl": "https://math-qa.github.io/",
+  "httpStatus": 200,
+  "lastModified": "Sun, 02 Jun 2019 20:13:01 GMT",
+  "mediaType": "text/html",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:01Z",
+  "url": "https://math-qa.github.io/"
+}

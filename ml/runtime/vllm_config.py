@@ -28,6 +28,7 @@ Hardening rules, each enforced by :func:`validate_runtime_config`:
 
 Stdlib-only.
 """
+
 from __future__ import annotations
 
 import re
@@ -101,6 +102,14 @@ class VllmRuntimeConfig:
     vision_enabled: bool = False
     limit_mm_per_prompt_image: int = 4
     extra_args: tuple[str, ...] = field(default_factory=tuple)
+    #: CC-35 — version attribution on every response. When a runtime bundle
+    #: is served, the bundle digest, model id/version and deployment id are
+    #: pinned into the environment so the gateway adapter can stamp them on
+    #: every result; a bundle digest without a model version is refused.
+    model_id: str = ""
+    model_version: str = ""
+    bundle_digest: str = ""
+    deployment_id: str = ""
 
     # ── argv / env generation ────────────────────────────────────────
 
@@ -108,18 +117,30 @@ class VllmRuntimeConfig:
         """The approved server argv. `trust_remote_code` is never emitted;
         every bound is explicit."""
         args = [
-            "--model", self.model_snapshot_dir,
-            "--served-model-name", self.served_model_name,
-            "--download-dir", self.model_snapshot_dir,
-            "--load-format", "safetensors",
-            "--dtype", self.dtype,
-            "--generation-config", "vllm",
-            "--max-model-len", str(self.max_model_len),
-            "--max-num-batched-tokens", str(self.max_num_batched_tokens),
-            "--max-num-seqs", str(self.max_num_seqs),
-            "--gpu-memory-utilization", str(self.gpu_memory_utilization),
-            "--host", self.host,
-            "--port", str(self.port),
+            "--model",
+            self.model_snapshot_dir,
+            "--served-model-name",
+            self.served_model_name,
+            "--download-dir",
+            self.model_snapshot_dir,
+            "--load-format",
+            "safetensors",
+            "--dtype",
+            self.dtype,
+            "--generation-config",
+            "vllm",
+            "--max-model-len",
+            str(self.max_model_len),
+            "--max-num-batched-tokens",
+            str(self.max_num_batched_tokens),
+            "--max-num-seqs",
+            str(self.max_num_seqs),
+            "--gpu-memory-utilization",
+            str(self.gpu_memory_utilization),
+            "--host",
+            self.host,
+            "--port",
+            str(self.port),
             "--disable-log-requests",
             "--disable-fastapi-docs",
         ]
@@ -133,7 +154,7 @@ class VllmRuntimeConfig:
     def to_env(self) -> dict[str, str]:
         """The approved environment. Egress is disabled after artifact
         initialization; offline mode prevents any hub resolution."""
-        return {
+        env = {
             "VLLM_ALLOW_RUNTIME_LORA_UPDATING": "0",
             "VLLM_NO_USAGE_STATS": "1",
             "VLLM_DO_NOT_TRACK": "1",
@@ -143,6 +164,31 @@ class VllmRuntimeConfig:
             "AIVO_SERVED_MODEL_DIGEST": self.weights_digest,
             "AIVO_MAX_OUTPUT_TOKENS": str(self.max_output_tokens),
         }
+        env.update(self.bundle_env())
+        return env
+
+    def bundle_env(self) -> dict[str, str]:
+        """CC-35 — the pins a BUNDLE deployment adds (empty for a base-snapshot
+        serve, so the pre-CC-35 environment is byte-identical there): the
+        AIVO-owned second lever against runtime LoRA updates, the explicit
+        length/sequence bounds, and the version attribution pins. An empty
+        identity value is never emitted as if it were an identity."""
+        if not self.bundle_digest:
+            return {}
+        env = {
+            "AIVO_RUNTIME_LORA_UPDATES_DISABLED": "1",
+            "AIVO_MAX_MODEL_LEN": str(self.max_model_len),
+            "AIVO_MAX_NUM_SEQS": str(self.max_num_seqs),
+            "AIVO_SERVED_BUNDLE_DIGEST": self.bundle_digest,
+        }
+        for key, value in (
+            ("AIVO_SERVED_MODEL_ID", self.model_id),
+            ("AIVO_SERVED_MODEL_VERSION", self.model_version),
+            ("AIVO_DEPLOYMENT_ID", self.deployment_id),
+        ):
+            if value:
+                env[key] = value
+        return env
 
     def command_line(self) -> str:
         return "vllm serve " + " ".join(shlex.quote(a) for a in self.to_args())
@@ -195,21 +241,51 @@ def validate_runtime_config(
     if not 0.0 < config.gpu_memory_utilization <= 0.98:
         issues.append(f"gpu-memory-utilization-out-of-range:{config.gpu_memory_utilization}")
     if "--disable-log-requests" not in args:
-        issues.append(
-            "request-logging-enabled: raw learner prompts/outputs must never be logged"
-        )
+        issues.append("request-logging-enabled: raw learner prompts/outputs must never be logged")
     if "--generation-config" not in args:
         issues.append("generation-config-not-pinned: Aivo controls generation defaults")
 
     for adapter in config.preloaded_adapters:
         issues.extend(adapter.validate())
 
+    # CC-35: a served bundle is digest-pinned and attributable on every response.
+    if config.bundle_digest and not _DIGEST_RE.match(config.bundle_digest):
+        issues.append("bundle-digest-invalid: a served bundle must be digest-pinned")
+    if config.bundle_digest and not (config.model_version.strip() and config.model_id.strip()):
+        issues.append(
+            "version-attribution-incomplete: a bundle is served with model_id AND "
+            "model_version so every response can name them"
+        )
+    if config.model_id and config.model_id != config.served_model_name:
+        issues.append(
+            f"served-model-name-mismatch:{config.served_model_name!r}!={config.model_id!r}"
+        )
+    lora_updates = merged_env.get("AIVO_RUNTIME_LORA_UPDATES_DISABLED")
+    if (lora_updates is not None and lora_updates.strip().lower() in _FALSEY) or (
+        config.bundle_digest and lora_updates is None
+    ):
+        issues.append(
+            "runtime-lora-updates-not-disabled: AIVO_RUNTIME_LORA_UPDATES_DISABLED must be 1"
+        )
+
     return issues
 
 
-def runtime_posture_report(config: VllmRuntimeConfig, env: dict[str, str] | None = None) -> dict[str, Any]:
+def runtime_posture_report(
+    config: VllmRuntimeConfig, env: dict[str, str] | None = None
+) -> dict[str, Any]:
     """The posture block published in the deployment receipt."""
     issues = validate_runtime_config(config, env)
+    # Attribution is stamped only when the FULL identity is pinned — the
+    # adapter (``attribution_from_env``) refuses a partial identity, so the
+    # receipt must claim exactly what the replica honours: a base-snapshot
+    # serve (no bundle) or a partial pin is NOT "on every response".
+    attribution_pinned = bool(
+        config.bundle_digest
+        and config.model_id.strip()
+        and config.model_version.strip()
+        and config.deployment_id.strip()
+    )
     return {
         "servedModelName": config.served_model_name,
         "weightsDigest": config.weights_digest,
@@ -229,6 +305,15 @@ def runtime_posture_report(config: VllmRuntimeConfig, env: dict[str, str] | None
             "maxOutputTokens": config.max_output_tokens,
         },
         "apiKeyIsSoleControl": API_KEY_IS_SOLE_CONTROL,
+        # CC-35: the bundle the replica serves and the attribution it stamps.
+        "modelId": config.model_id or None,
+        "modelVersion": config.model_version or None,
+        "bundleDigest": config.bundle_digest or None,
+        "deploymentId": config.deployment_id or None,
+        "versionAttribution": {
+            "onEveryResponse": attribution_pinned,
+            "fields": ["modelId", "modelVersion", "artifactDigest", "bundleDigest", "deploymentId"],
+        },
         "issues": issues,
         "approved": not issues,
     }

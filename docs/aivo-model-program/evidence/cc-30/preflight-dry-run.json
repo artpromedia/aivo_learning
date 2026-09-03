@@ -1,0 +1,148 @@
+{
+  "checks": [
+    {
+      "check": "adapter-policy",
+      "reasons": [],
+      "status": "PASS"
+    },
+    {
+      "check": "pins",
+      "reasons": [
+        "pin-unresolved:baseSnapshotDigest:process",
+        "pin-unresolved:baseModelRef:process",
+        "pin-unresolved:datasetReleaseId:process",
+        "pin-unresolved:datasetManifestDigest:process",
+        "pin-unresolved:tokenizerDigest:process",
+        "pin-unresolved:codeSha:environment",
+        "pin-unresolved:containerDigest:environment",
+        "pin-unresolved:cudaVersion:environment",
+        "pin-unresolved:torchVersion:environment",
+        "pin-unresolved:hyperparametersDigest:process",
+        "pin-unresolved:releaseAuthorityPrincipal:process"
+      ],
+      "status": "HOLD"
+    },
+    {
+      "check": "pod-qualification",
+      "reasons": [
+        "pod-qualification-decision:BLOCKED_REAL_ENV",
+        "pod-qualification-host-role:'local-rehearsal': only a real Pod counts",
+        "pod-qualification-unsigned"
+      ],
+      "status": "BLOCKED_REAL_ENV"
+    },
+    {
+      "check": "eval-generation",
+      "reasons": [],
+      "status": "PASS"
+    },
+    {
+      "check": "dataset-release",
+      "reasons": [
+        "release-receipt-missing: no CC-28 signed release receipt supplied (ml/scripts/release_dataset.py release \u2026 + two approvals)"
+      ],
+      "status": "HOLD"
+    },
+    {
+      "check": "base-snapshot",
+      "reasons": [
+        "snapshot-document-missing: no CC-29 approved_for_adaptation snapshot supplied"
+      ],
+      "status": "HOLD"
+    },
+    {
+      "check": "code-and-container",
+      "reasons": [
+        "code-sha-pin-missing",
+        "container-digest-pin-missing"
+      ],
+      "status": "HOLD"
+    },
+    {
+      "check": "runtime-stack",
+      "reasons": [
+        "torch-version-pin-missing",
+        "cuda-version-pin-missing",
+        "dependency-not-installed:transformers==4.57.1",
+        "dependency-not-installed:peft==0.15.2",
+        "dependency-version-drift:safetensors:0.8.0!=0.5.3",
+        "dependency-not-installed:accelerate==1.7.0",
+        "dependency-not-installed:bitsandbytes==0.45.5",
+        "dependency-not-installed:datasets==3.6.0",
+        "dependency-version-drift:numpy:2.4.6!=2.2.6"
+      ],
+      "status": "FAIL"
+    },
+    {
+      "check": "hyperparameters",
+      "reasons": [
+        "hyperparameters-pin-missing"
+      ],
+      "status": "HOLD"
+    },
+    {
+      "check": "release-authority",
+      "reasons": [
+        "release-authority-missing: a signed adapter-release-authority/1 document bound to this config digest is required"
+      ],
+      "status": "HOLD"
+    },
+    {
+      "check": "gpu",
+      "reasons": [
+        "no-cuda-device: real adapter training requires a GPU"
+      ],
+      "status": "BLOCKED_REAL_ENV"
+    }
+  ],
+  "digest": "sha256:f8e2f32ea45b33b46ea2a0b4d8947deabe116ec534b4467e6e0cb0cf468c5732",
+  "environment": {
+    "containerDigest": "not-recorded:bare-host-run",
+    "cudaAvailable": false,
+    "cudaVersion": null,
+    "gitSha": "d290967db4b0557b1a1c7699398fcf353ef35214",
+    "gpuName": null,
+    "installed": {
+      "accelerate": null,
+      "bitsandbytes": null,
+      "datasets": null,
+      "numpy": "2.4.6",
+      "peft": null,
+      "safetensors": "0.8.0",
+      "transformers": null
+    },
+    "torchVersion": "2.14.0+cpu"
+  },
+  "generatedAt": "2026-09-02T15:21:01Z",
+  "kind": "adapter-preflight-report/1",
+  "mayExecute": false,
+  "pins": {
+    "baseModelRef": null,
+    "baseSnapshotDigest": null,
+    "codeSha": null,
+    "containerDigest": null,
+    "cudaVersion": null,
+    "datasetManifestDigest": null,
+    "datasetReleaseId": null,
+    "dependencies": {
+      "accelerate": "1.7.0",
+      "bitsandbytes": "0.45.5",
+      "datasets": "3.6.0",
+      "numpy": "2.2.6",
+      "peft": "0.15.2",
+      "safetensors": "0.5.3",
+      "transformers": "4.57.1"
+    },
+    "evalSuiteDigest": "sha256:5666583269e0eb51c22c3162129bd299d2510231f63bf4a99d1759933c62bb9c",
+    "evalSuiteVersion": "edu-eval/1.0.0",
+    "hyperparametersDigest": null,
+    "promptVersion": "aivo-ali-pedagogy-prompt/1",
+    "releaseAuthorityPrincipal": null,
+    "schemaVersion": "aivo-ali-tutor-decision/1",
+    "seed": 20260828,
+    "tokenizerDigest": null,
+    "torchVersion": null
+  },
+  "pinsDigest": "sha256:fd581c8f4662e5da155769d3b82467880bac2f26d1b5d1309cbd590b4f5f7129",
+  "status": "FAIL"
+}

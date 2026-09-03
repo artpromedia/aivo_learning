@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-ut-usbe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "Utah State Board of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "Utah State Board of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "Utah State Board of Education / State of Utah (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-UT"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://schools.utah.gov/curr",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:30:56Z",
+    "httpStatus": 200,
+    "finalUrl": "https://schools.utah.gov/curr/",
+    "contentSha256": "3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f",
+    "contentLength": 43985,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f",
+      "sha256": "3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: '© 2016-2026 Utah State Board of Education Site Map Accessibility and Nondiscrimination Contact Us ©'",
+    "url": "https://schools.utah.gov/curr/",
+    "snapshot": {
+      "sha256": "3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f",
+      "retrievedAtUtc": "2026-09-01T22:30:56Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f",
+        "sha256": "3b1afd776fcc6b5527333c714d4987c915cc739b2eb9b8cc1f7b29358edd422f"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://schools.utah.gov/robots.txt",
+      "snapshotSha256": "209beecb8d082d3074f6e3975e344baafe406f29dfb82776acdd629928c09f46"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

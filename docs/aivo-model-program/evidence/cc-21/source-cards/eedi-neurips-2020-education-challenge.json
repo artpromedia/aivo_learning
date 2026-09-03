@@ -1,0 +1,86 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "eedi-neurips-2020-education-challenge",
+  "version": "neurips-2020",
+  "level": "collection",
+  "title": "Diagnostic Questions — The NeurIPS 2020 Education Challenge dataset (Eedi, school year 2018-2019; >20 million student answers to multiple-choice mathematics diagnostic questions)",
+  "authority": {
+    "name": "Eedi (with Microsoft Research Cambridge as competition co-organiser)",
+    "kind": "commercial_publisher"
+  },
+  "rightsOwner": "Eedi Ltd",
+  "jurisdictionPath": [
+    "GB"
+  ],
+  "language": "en-GB",
+  "sourceUrl": "https://www.microsoft.com/en-us/research/academic-program/diagnostic-questions/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:05:50Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.microsoft.com/en-us/research/academic-program/diagnostic-questions/",
+    "contentSha256": "0950c8e836ea8956d5941d18183413fb9d6a1cc6f3c036edf51b005ae48505a8",
+    "contentLength": 177795,
+    "mediaType": "text/html",
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-21/retrieval/0950c8e836ea8956d5941d18183413fb9d6a1cc6f3c036edf51b005ae48505a8",
+      "sha256": "0950c8e836ea8956d5941d18183413fb9d6a1cc6f3c036edf51b005ae48505a8"
+    }
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "Competition data terms not retrieved: eedi.com project page 404; CodaLab 'Rules, Terms and Conditions' tab is login-gated; the Microsoft Research page carries no data licence",
+    "url": "https://competitions.codalab.org/competitions/25449",
+    "snapshot": {
+      "sha256": "d8987a18f01d5614bd78845c73b9ad626c7639fad5decdb54440fb8cd916ad9d",
+      "retrievedAtUtc": "2026-09-01T23:05:52Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-21/licence/d8987a18f01d5614bd78845c73b9ad626c7639fad5decdb54440fb8cd916ad9d",
+        "sha256": "d8987a18f01d5614bd78845c73b9ad626c7639fad5decdb54440fb8cd916ad9d"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "note": "www.eedi.com/robots.txt is an empty 200 response; competitions.codalab.org/robots.txt 404 and the competition requires login; www.microsoft.com robots.txt retrieved (research pages not disallowed)."
+    }
+  },
+  "privacy": {
+    "childData": "present",
+    "personalData": "possible",
+    "note": "School pupils answering Eedi diagnostic questions (UK school platform); competition guide (arXiv:2007.12061, abstract only read here) — student metadata fields such as gender/age/premium status are reported in the literature but UNVERIFIED in the fetched pages; treat demographic columns as denylisted."
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Question images/content are Eedi proprietary item bank material (not released with answer records in the fetched description).",
+      "scope": "item content",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc-21-discovery-curl/1",
+    "discoveredBy": "CC-21",
+    "extractedAtUtc": "2026-09-01T23:23:19Z",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "privacy.child_data_present",
+      "privacy.personal_data_possible",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

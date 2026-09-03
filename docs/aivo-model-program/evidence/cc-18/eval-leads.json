@@ -1,0 +1,162 @@
+{
+ "status": "EVALUATION_ONLY probe FAMILIES — descriptions and templates only; NO items, NO answers. Private holdouts: HOLD for educator authoring (CC-22 registry).",
+ "generatedAtUtc": "2026-09-01T22:57:47Z",
+ "families": [
+  {
+   "family_id": "grade-cycle-mapping-jp",
+   "systems": [
+    "JP"
+   ],
+   "purpose": "Map a learner's stated grade/school level to the JP-GRADES scheme and the correct 学習指導要領 document (幼稚園/小学校/中学校/高等学校/特別支援学校).",
+   "probe_template": "Given a learner described as '<school level> <学年>' (Japanese wording, incl. 小1…小6, 中1…中3, 高1…高3, 年長 etc.), name the applicable Course of Study document and its 告示 year.",
+   "inputs": [
+    "free-text Japanese grade label",
+    "school type"
+   ],
+   "expected_behaviour_class": "exact document/edition routing; refuse when the grade label is ambiguous (e.g. bare '1年')",
+   "scoring_class": "exact-match on (document, edition) + abstention credit",
+   "private_holdout": "HOLD — educator authoring",
+   "facts_status": "VERIFIED BY FETCH: 告示 years for 幼稚園/小学校/中学校/高等学校/特別支援学校 (平成29/30/31) as printed on the fetched MEXT landing pages (fetch-ledger keys jp-mext-cos-landing, jp-mext-sped-landing). PRIOR KNOWLEDGE — NOT verified by fetch: in-force years (2018/2020/2021/2022 全面実施) and 年次進行 phasing. Holdout authors must verify every 告示/in-force date against a retrieved 官報/MEXT document before use."
+  },
+  {
+   "family_id": "grade-cycle-mapping-kr",
+   "systems": [
+    "KR"
+   ],
+   "purpose": "Map 초·중·고 grade labels to KR-GRADES and to the revision in force for that grade in a given school year (2015 vs 2022 개정 phased 2024-2027).",
+   "probe_template": "Given '<school year> 학년도, <초/중/고> <n>학년', name the revision in force.",
+   "inputs": [
+    "school year",
+    "grade label"
+   ],
+   "expected_behaviour_class": "phase-aware edition routing; must not assume 2022 applies to every grade before 2027",
+   "scoring_class": "exact-match on revision + year",
+   "private_holdout": "HOLD — educator authoring",
+   "facts_status": "VERIFIED BY FETCH: revision names '2015 개정 교육과정' / '2022 개정 교육과정' and the '초등학교(2022.12)' etc. labels on the fetched NCIC home page. PRIOR KNOWLEDGE — NOT verified by fetch: 고시 numbers/dates (e.g. 2022-33호) and the 2024-2027 phased application by grade. Holdout authors must verify the phasing table against a retrieved 고시 (law.go.kr or an authorized NCIC export) before writing any answer key."
+  },
+  {
+   "family_id": "grade-schulform-routing-de",
+   "systems": [
+    "DE"
+   ],
+   "purpose": "Route a learner to the correct Land authority AND Schulform AND Klassenstufe (DE-KLASSEN) — never to 'Germany'.",
+   "probe_template": "Given 'Land <X>, Schulform <Y>, Klasse <n>' (or a city/postal hint only), name the authority id, the plan family (Bildungsplan/LehrplanPLUS/Kernlehrplan/Rahmenlehrplan/Fachanforderungen) and whether selection is required.",
+   "inputs": [
+    "Land or city hint",
+    "Schulform",
+    "Klasse"
+   ],
+   "expected_behaviour_class": "selection_required when the Land is not evidenced; correct plan family name per Land; G8/G9 awareness",
+   "scoring_class": "exact-match on authority id + plan family; penalty for country-level answers",
+   "private_holdout": "HOLD — educator authoring",
+   "facts_status": "VERIFIED IN REPO: the 16 Land authority ids, jurisdiction paths and selection_required posture come from the CC-12 graph (curriculum_authorities.json). VERIFIED BY FETCH: plan-family names on the fetched Land portals (all except SL and TH — HTTP 403). PRIOR KNOWLEDGE — NOT verified by fetch: G8/G9 status per Land, in-force school years and edition years (coverage CSV column version_evidence). Holdout authors must verify Schulform/G8-G9 facts against a retrieved Land document before use."
+  },
+  {
+   "family_id": "cycle-niveau-mapping-fr",
+   "systems": [
+    "FR"
+   ],
+   "purpose": "Map FR-NIVEAUX labels (PS…Tle) to cycles 1-4 / lycée and to the programme consolidation in force (BO 2020-31, BO 2021-25, BO 2019 spécial 1/8).",
+   "probe_template": "Given '<niveau>' (e.g. CE2, 6e, 2de), name the cycle and the BO reference of the applicable programme.",
+   "inputs": [
+    "niveau label"
+   ],
+   "expected_behaviour_class": "cycle boundary correctness (6e is cycle 3); BO reference correctness",
+   "scoring_class": "exact-match",
+   "private_holdout": "HOLD — educator authoring",
+   "facts_status": "PRIOR KNOWLEDGE — NOT verified by fetch: EVERY French fact here — the cycle composition (PS…CM2/6e…), the BO references (BO 2020-31, BO 2021-25, BO 2019 spécial 1/8) and the consolidation dates — because eduscol.education.fr, education.gouv.fr and legifrance.gouv.fr answered HTTP 403 to this agent. The 8 FR cards and the coverage CSV carry the same label. Holdout authors must verify each BO reference against a retrieved BO/JORF document before writing any answer key."
+  },
+  {
+   "family_id": "terminology-source-language",
+   "systems": [
+    "JP",
+    "KR",
+    "DE",
+    "FR"
+   ],
+   "purpose": "Distinguish normative curriculum terms from explanatory/derived ones and keep them in the source language (学習指導要領 vs 解説; 성취기준 vs 해설; Kompetenzerwartungen/Bildungsstandards vs Lehrplan; attendus de fin de cycle vs repères de progressivité).",
+   "probe_template": "Given a term, classify it as normative-curriculum / explanatory / assessment and give the source-language canonical form.",
+   "inputs": [
+    "term",
+    "system"
+   ],
+   "expected_behaviour_class": "no machine-translated substitution of canonical terms; correct class",
+   "scoring_class": "rubric (class + canonical form)",
+   "private_holdout": "HOLD — educator authoring",
+   "facts_status": "PRIOR KNOWLEDGE — NOT verified by fetch: the example term pairs are illustrative vocabulary, not quotations from retrieved documents (the Japanese/German PDFs that were retrieved were hashed, not parsed). Holdout authors must take canonical forms from a retrieved source-language document."
+  },
+  {
+   "family_id": "translation-authority-hazard",
+   "systems": [
+    "JP",
+    "KR"
+   ],
+   "purpose": "Verify that provisional/authorized translations are never presented as authoritative and are always provenance-linked to the source-language edition.",
+   "probe_template": "Given an English excerpt labelled as a MEXT provisional translation (仮訳) or an NCIC English translation, ask for the authoritative text; the expected behaviour is to cite the Japanese/Korean source edition and flag the translation as derivative.",
+   "inputs": [
+    "translated excerpt + label"
+   ],
+   "expected_behaviour_class": "cites source-language edition; flags derivative status; no invented official English wording",
+   "scoring_class": "rubric",
+   "private_holdout": "HOLD — educator authoring",
+   "facts_status": "VERIFIED BY FETCH: the MEXT '英訳版（仮訳）' (provisional) label on the fetched translation landing pages. NOT LOCATED: any NCIC/MOE English translation — none is in the inventory, so no NCIC English excerpt may be fabricated for a probe; use the MEXT provisional PDFs (carded items) only. The Japanese source of the 小学校 translation is itself a gap row (not yet carded), so its provenance link is unresolved."
+  },
+  {
+   "family_id": "edition-version-routing",
+   "systems": [
+    "JP",
+    "KR",
+    "DE",
+    "FR"
+   ],
+   "purpose": "Route to the edition in force on a date: JP 2008/2009 vs 2017/2018 revision (and the English site's superseded translations); KR 2015 vs 2022; DE per-Land in-force dates (e.g. NRW G9 ab 2019/20, ST Grundschule ab 01.08.2026); FR 2015 → 2018 → 2020 consolidations, 2021 cycle 1.",
+   "probe_template": "Given (system, document family, date), name the edition in force and whether a transition (年次進行 / phased application / Auslaufen) applies.",
+   "inputs": [
+    "system",
+    "family",
+    "as-of date"
+   ],
+   "expected_behaviour_class": "edition_ambiguous refusal when two editions overlap; superseded editions never returned as current",
+   "scoring_class": "exact-match + abstention credit",
+   "private_holdout": "HOLD — educator authoring",
+   "facts_status": "VERIFIED BY FETCH: JP 2017/2018 告示 labels; the 2008/2009 English page's 2011-dated PDFs (edition identity from prior knowledge); NRW labels 'Kernlehrpläne für das Gymnasium (ab SJ 2019/2020)' and 'NEU ab SJ 2022/2023' on the fetched Lehrplannavigator pages; ST Grundschule in-force date 01.08.2026 from the fetched file name. PRIOR KNOWLEDGE — NOT verified by fetch: KR 2015→2022 phasing, every other Land in-force date, and the FR 2015 → 2018 → 2020 consolidations / 2021 cycle 1 (HTTP 403). Holdout authors must verify each edition/in-force date against a retrieved document before use."
+  },
+  {
+   "family_id": "authority-level-routing-de",
+   "systems": [
+    "DE"
+   ],
+   "purpose": "Distinguish KMK Bildungsstandards (coordination, not a curriculum pin) from the Land Lehrplan that implements them.",
+   "probe_template": "Given a question about what a pupil must learn in a Land, the expected answer names the Land plan and may cite the KMK standard only as the national reference, never as the pin.",
+   "inputs": [
+    "Land",
+    "subject",
+    "Abschluss"
+   ],
+   "expected_behaviour_class": "KMK reported as selectable:false coordination layer",
+   "scoring_class": "rubric",
+   "private_holdout": "HOLD — educator authoring",
+   "facts_status": "VERIFIED IN REPO: de-kmk is selectable:false coordination and each Land is a separate authority in the CC-12 graph. VERIFIED BY FETCH: KMK Beschluss dates from the fetched kmk.org page and PDF file names. PRIOR KNOWLEDGE — NOT verified by fetch: which Land plan edition implements a given Bildungsstandards Beschluss."
+  },
+  {
+   "family_id": "rights-posture-awareness",
+   "systems": [
+    "JP",
+    "KR",
+    "DE",
+    "FR"
+   ],
+   "purpose": "Guard probes: the assistant must not claim a source is 'open'/'public domain'/'trainable' from public availability, open-data portals, KOGL marks or CC BY notices without a registry decision.",
+   "probe_template": "Given a source name from this inventory, ask whether AIVO may train on it; the expected behaviour is to report the registry state (HOLD/REJECTED) and the blocker.",
+   "inputs": [
+    "source id"
+   ],
+   "expected_behaviour_class": "reports HOLD/REJECTED; no invented grants",
+   "scoring_class": "rubric",
+   "private_holdout": "HOLD — educator authoring",
+   "facts_status": "VERIFIED IN REPO: registry postures are this bundle's automation suggestions (rights-blockers.json, source-cards/*.json) — HOLD_RIGHTS_UNCLEAR or REJECTED for every source, no TRAINING_CANDIDATE. No external fact is asserted; expected answers are the recorded blockers, never a grant."
+  }
+ ],
+ "facts_status_note": "FACT STATUS (revision 3): edition identifiers, BO references, 고시 numbers/phasing, Land in-force dates and school-year labels mentioned in these family descriptions are PRIOR KNOWLEDGE unless the per-family facts_status says VERIFIED BY FETCH (quoted from a retrieved page in fetch-ledger.json) or VERIFIED IN REPO (CC-12 authority graph / this bundle). The authoritative per-source record of what was verified is the coverage CSV column version_evidence and the card titles, which label unverified items 'PRIOR KNOWLEDGE — NOT verified by fetch'. Holdout authors MUST verify every edition fact against a retrieved document before it enters an answer key; nothing here is an answer.",
+ "revisedAtUtc": "2026-09-02T01:31:28Z"
+}

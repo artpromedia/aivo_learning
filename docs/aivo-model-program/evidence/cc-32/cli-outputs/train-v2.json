@@ -1,0 +1,36 @@
+{
+  "env": {
+    "AIVO_TRAINING_RECEIPT_KEY_V1": "<synthetic test key, present>"
+  },
+  "exitCode": 0,
+  "invocation": "python ml/scripts/train_kt.py train --release <redacted-path>/release/releases/aivo_kt_event_sequences/fx-kt-event-sequences/1.0.0 --store local:<redacted-path>/release/store --out <redacted-path>/run2 --cutoff 2026-06-15 --min-learners-per-tenant 2 --execute --epochs 8 --seed 7 --model-version 0.2.0-fixture --kinds baseline_logistic --data-origin synthetic",
+  "output": {
+    "cli": "train_kt/1.1.0",
+    "device": "cpu",
+    "environment": "fixture/cpu/synthetic (a local machinery run is never a PASS for a GPU/production gate)",
+    "modelId": "aivo-kt",
+    "runDir": "<redacted-path>/run2",
+    "runs": {
+      "baseline_logistic": {
+        "artifactDigest": "sha256:5f018c86aa4e75fd962bd2dd9d0d4cb867576ff1dbe12caa46852ac846d727a1",
+        "cost": {
+          "basis": "unavailable: no hourly rate supplied (RunPod Pod pricing is BLOCKED_REAL_ENV here)",
+          "usd": null,
+          "wallSeconds": 0.31
+        },
+        "device": "cpu",
+        "deviceName": null,
+        "environment": "fixture/cpu/synthetic (a local machinery run is never a PASS for a GPU/production gate)",
+        "failureReason": null,
+        "finalTrainLoss": 0.611652,
+        "receiptSigned": true,
+        "status": "completed",
+        "stepsCompleted": 144,
+        "temperature": 0.770467,
+        "wallSeconds": 0.31
+      }
+    },
+    "status": "TRAINED"
+  },
+  "stderrTail": ""
+}

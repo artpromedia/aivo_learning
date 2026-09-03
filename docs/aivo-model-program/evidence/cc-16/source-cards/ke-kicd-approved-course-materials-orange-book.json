@@ -1,0 +1,90 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "ke-kicd-approved-course-materials-orange-book",
+  "version": "orange-book-2017-addendum-2025-10-13-g10-2026-03",
+  "level": "document",
+  "parentSourceId": "ke-kicd-website",
+  "parentVersion": "site-2026-09-01",
+  "title": "KICD Approved CBC Course Materials ('Orange Book'): Orange-book-secondary-2017.pdf, ADDENDUM-TO-ORANGE-BOOK-13th-October-2025.pdf, UPDATED-LIST-OF-APPROVED-GRADE-10-COURSE-BOOKS-PATHWAYS-MARCH-2026.pdf (HEAD only: 788,663 bytes, Last-Modified 2026-03-11) — lists of approved textbooks by COMMERCIAL publishers (KLB, Longhorn, Oxford, Moran, Spotlight, Mentor … as commonly listed; contents not extracted); the approved course books themselves are commercial publisher content → REJECTED for training;",
+  "authority": {
+    "name": "Kenya Institute of Curriculum Development (KICD) — authority_id ke-kicd",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Kenya Institute of Curriculum Development (KICD); listed textbooks owned by their commercial publishers",
+  "jurisdictionPath": [
+    "KE"
+  ],
+  "language": "en-KE",
+  "additionalLanguages": [
+    "sw-KE"
+  ],
+  "sourceUrl": "https://kicd.ac.ke/cbc-materials/approved-cbc-course-materials/",
+  "assetUrl": "https://kicd.ac.ke/wp-content/uploads/2026/03/UPDATED-LIST-OF-APPROVED-GRADE-10-COURSE-BOOKS-PATHWAYS-MARCH-2026.pdf",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T23:06:05Z",
+    "httpStatus": 200,
+    "finalUrl": "https://kicd.ac.ke/cbc-materials/approved-cbc-course-materials/",
+    "contentSha256": "11435ef48abc70dd72b6e1b55468c208594c992ad5b8af28fe4a4e46b0f3bacc",
+    "contentLength": 67367,
+    "evidenceObjectRef": {
+      "uri": "s3://aivo-rights-evidence/cc-16/retrieval/11435ef48abc70dd72b6e1b55468c208594c992ad5b8af28fe4a4e46b0f3bacc",
+      "sha256": "11435ef48abc70dd72b6e1b55468c208594c992ad5b8af28fe4a4e46b0f3bacc"
+    },
+    "mediaType": "text/html; charset=UTF-8"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No licence stated — footer '© 2026 Kenya Institute of Curriculum Development. All Rights Reserved'; KICD Act No. 4 of 2013; Kenya Copyright Act 2001 protects government works; explicit written grant required",
+    "url": "https://kicd.ac.ke/cbc-materials/approved-cbc-course-materials/",
+    "snapshot": {
+      "sha256": "11435ef48abc70dd72b6e1b55468c208594c992ad5b8af28fe4a4e46b0f3bacc",
+      "retrievedAtUtc": "2026-09-01T23:06:05Z",
+      "evidenceObjectRef": {
+        "uri": "s3://aivo-rights-evidence/cc-16/licence/11435ef48abc70dd72b6e1b55468c208594c992ad5b8af28fe4a4e46b0f3bacc",
+        "sha256": "11435ef48abc70dd72b6e1b55468c208594c992ad5b8af28fe4a4e46b0f3bacc"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "url": "https://kicd.ac.ke/robots.txt",
+      "snapshotSha256": "78040c57c6fcb0dc941c3f0a33871654a165f29f7ef0051a5b4d114971fd186e",
+      "note": "kicd.ac.ke/robots.txt: 'User-agent: * / Disallow: /wp-admin/ / Allow: /wp-admin/admin-ajax.php'; curriculum-design PDFs are embedded from drive.google.com (Google Drive terms govern any download)"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "Approved course books are commercial publisher works — excluded from any AIVO training set",
+      "scope": "all listed textbooks",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc16-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T23:33:45Z",
+    "discoveredBy": "CC-16",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

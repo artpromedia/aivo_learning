@@ -1,0 +1,12 @@
+{
+  "contentLength": 15476,
+  "contentSha256": "f7a9aead9af9056c96837eeb8eafa301ec37a4512e52520f1c3d7903b69ce145",
+  "etag": "\"a42338fa32f44ebf3aa0c56239c8ca16d9b828712ba2cc78ba92a566220aeec7\"",
+  "finalUrl": "https://raw.githubusercontent.com/facebookresearch/belebele/main/README.md",
+  "httpStatus": 200,
+  "lastModified": null,
+  "mediaType": "text/plain",
+  "note": "retrieval record for a public licence/terms page; the page body is stored beside it when it is a plain-text licence, otherwise only its sha256",
+  "retrievedAtUtc": "2026-09-01T23:12:36Z",
+  "url": "https://raw.githubusercontent.com/facebookresearch/belebele/main/README.md"
+}

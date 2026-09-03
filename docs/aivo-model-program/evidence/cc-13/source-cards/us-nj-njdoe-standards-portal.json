@@ -1,0 +1,91 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "us-nj-njdoe-standards-portal",
+  "version": "portal-snapshot-2026-09-01",
+  "level": "collection",
+  "title": "New Jersey Department of Education — official K-12 academic standards portal (retrieved); editions/versions as stated on the page, otherwise UNVERIFIED",
+  "authority": {
+    "name": "New Jersey Department of Education",
+    "kind": "state_education_agency"
+  },
+  "rightsOwner": "New Jersey Department of Education / State of New Jersey (copyright in state-authored standards text; no licence evidenced)",
+  "jurisdictionPath": [
+    "US",
+    "US-NJ"
+  ],
+  "language": "en-US",
+  "sourceUrl": "https://www.nj.gov/education/standards/",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:28:00Z",
+    "httpStatus": 200,
+    "finalUrl": "https://www.nj.gov/education/standards/",
+    "contentSha256": "8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53",
+    "contentLength": 37073,
+    "evidenceObjectRef": {
+      "uri": "blocked-real-env://aivo-rights-evidence/cc-13/retrieval/8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53",
+      "sha256": "8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "No reuse licence stated; site notice: 'Copyright © State of New Jersey, 1996- Department of Education PO Box 500, Trenton, NJ 08625-0500, (609)376-3500 --> Back to top'",
+    "url": "https://www.nj.gov/education/standards/",
+    "snapshot": {
+      "sha256": "8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53",
+      "retrievedAtUtc": "2026-09-01T22:28:00Z",
+      "evidenceObjectRef": {
+        "uri": "blocked-real-env://aivo-rights-evidence/cc-13/licence/8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53",
+        "sha256": "8b0f424af63946794ec40d611c8bf8c9a4f96b7f5eb79be824a071dab28bcc53"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "does_not_apply",
+      "note": "robots.txt fetched; no site-wide Disallow for '*' and no content signal restricting AI use; standard path / not disallowed",
+      "url": "https://www.nj.gov/robots.txt",
+      "snapshotSha256": "ff9ce81f5dd01928fdffd1cca9176678f1d15d1671f6ee5658a063d5d234a421"
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "State standards documents routinely embed nationally owned frameworks (CCSS, NGSS, CSTA, National Core Arts, SHAPE, C3, WIDA, ACTFL, Jump$tart) whose owners' terms govern those passages; item-level separation required",
+      "scope": "embedded national frameworks",
+      "status": "unresolved"
+    },
+    {
+      "description": "Sample items, released test questions, exemplar texts, images and vendor-authored guidance on the portal are excluded until individually carded",
+      "scope": "assessment items / exemplars / images",
+      "status": "excluded"
+    }
+  ],
+  "automation": {
+    "extractor": "cc13-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-02T01:39:56Z",
+    "discoveredBy": "CC-13",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

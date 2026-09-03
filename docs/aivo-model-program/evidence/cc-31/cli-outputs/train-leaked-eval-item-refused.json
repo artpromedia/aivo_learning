@@ -1,0 +1,8 @@
+{
+  "cli": "train_embed/1.0.0",
+  "issues": [
+    "private-evaluation-item-in-training-pair:pair-005c21801b415eefd2a8"
+  ],
+  "modelId": "aivo-embed",
+  "status": "REFUSED"
+}

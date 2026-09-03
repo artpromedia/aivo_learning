@@ -1,0 +1,222 @@
+{
+  "$comment": "Golden parser + boilerplate output for a CC-25 fixture. Regenerate ONLY with a reviewed parser/boilerplate change: python ml/tests/fixtures/normalize/build_fixtures.py (test_normalize_parsers / test_normalize_boilerplate pin it).",
+  "rawSha256": "2580a02542ab568b19f3a4f5e1003e7c67510fcc8c35f90b9184ae65a6dfa424",
+  "parserName": "json-standards",
+  "mediaType": "application/json",
+  "title": "Fixture Reference-Only Standards (ND licence), 2025 edition",
+  "pageCount": null,
+  "beforeTextSha256": "9a5b911028e7eb1399f6d7abfbdc37241662760f6fa1aea73c845edbf119be1f",
+  "blocks": [
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/title",
+      "charStart": 0,
+      "charEnd": 59,
+      "text": "Fixture Reference-Only Standards (ND licence), 2025 edition",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/standards/0/statement",
+      "charStart": 61,
+      "charEnd": 85,
+      "text": "Counting and Cardinality",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/standards/0/children/0/statement",
+      "charStart": 87,
+      "charEnd": 119,
+      "text": "Count to 20 by ones and by tens.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/standards/0/children/1/statement",
+      "charStart": 121,
+      "charEnd": 181,
+      "text": "Count forward from a given number within the known sequence.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/standards/0/children/1/notes",
+      "charStart": 183,
+      "charEnd": 215,
+      "text": "Instead of having to begin at 1.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/standards/1/statement",
+      "charStart": 217,
+      "charEnd": 237,
+      "text": "Number and Fractions",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/standards/1/children/0/statement",
+      "charStart": 239,
+      "charEnd": 329,
+      "text": "Recognise, find and name a half as one of two equal parts of an object, shape or quantity.",
+      "attrs": {}
+    },
+    {
+      "kind": "field",
+      "level": null,
+      "page": null,
+      "itemPath": "/standards/1/children/1/statement",
+      "charStart": 331,
+      "charEnd": 425,
+      "text": "Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.",
+      "attrs": {}
+    }
+  ],
+  "structuredRecords": [
+    {
+      "code": "FXR.M.K.CC",
+      "description": "Counting and Cardinality",
+      "itemPath": "/standards/0",
+      "textItemPath": "/standards/0/statement",
+      "label": null,
+      "grade": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "parentCode": null,
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FXR.M.K.CC"
+      ]
+    },
+    {
+      "code": "FXR.M.K.CC.1",
+      "description": "Count to 20 by ones and by tens.",
+      "itemPath": "/standards/0/children/0",
+      "textItemPath": "/standards/0/children/0/statement",
+      "label": null,
+      "grade": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "parentCode": "FXR.M.K.CC",
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [
+        {
+          "targetCode": "OTHER.K.CC.A.1",
+          "targetAuthorityId": "fx-other-authority",
+          "relation": "official-crosswalk",
+          "note": null
+        }
+      ],
+      "hierarchyPath": [
+        "FXR.M.K.CC",
+        "FXR.M.K.CC.1"
+      ]
+    },
+    {
+      "code": "FXR.M.K.CC.2",
+      "description": "Count forward from a given number within the known sequence.",
+      "itemPath": "/standards/0/children/1",
+      "textItemPath": "/standards/0/children/1/statement",
+      "label": null,
+      "grade": "K",
+      "subject": "Mathematics",
+      "strand": "Counting and Cardinality",
+      "parentCode": "FXR.M.K.CC",
+      "notes": "Instead of having to begin at 1.",
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FXR.M.K.CC",
+        "FXR.M.K.CC.2"
+      ]
+    },
+    {
+      "code": "FXR.M.1.NF",
+      "description": "Number and Fractions",
+      "itemPath": "/standards/1",
+      "textItemPath": "/standards/1/statement",
+      "label": null,
+      "grade": "1",
+      "subject": "Mathematics",
+      "strand": "Number",
+      "parentCode": null,
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FXR.M.1.NF"
+      ]
+    },
+    {
+      "code": "FXR.M.1.NF.1",
+      "description": "Recognise, find and name a half as one of two equal parts of an object, shape or quantity.",
+      "itemPath": "/standards/1/children/0",
+      "textItemPath": "/standards/1/children/0/statement",
+      "label": null,
+      "grade": "1",
+      "subject": "Mathematics",
+      "strand": "Number",
+      "parentCode": "FXR.M.1.NF",
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": "2029-08-31",
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FXR.M.1.NF",
+        "FXR.M.1.NF.1"
+      ]
+    },
+    {
+      "code": "FXR.M.1.NF.2",
+      "description": "Recognise, find and name a quarter as one of four equal parts of an object, shape or quantity.",
+      "itemPath": "/standards/1/children/1",
+      "textItemPath": "/standards/1/children/1/statement",
+      "label": null,
+      "grade": null,
+      "subject": "Mathematics",
+      "strand": "Number",
+      "parentCode": "FXR.M.1.NF",
+      "notes": null,
+      "effectiveFrom": "2024-09-01",
+      "effectiveUntil": null,
+      "crossReferences": [],
+      "hierarchyPath": [
+        "FXR.M.1.NF",
+        "FXR.M.1.NF.2"
+      ]
+    }
+  ],
+  "assetRefs": [],
+  "ocrNeeds": [],
+  "warnings": [],
+  "boilerplate": {
+    "cardLicence": "CC-BY-ND-4.0",
+    "afterTextSha256": "9a5b911028e7eb1399f6d7abfbdc37241662760f6fa1aea73c845edbf119be1f",
+    "keptBlocks": 8,
+    "removals": [],
+    "restores": true
+  }
+}

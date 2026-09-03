@@ -11,45 +11,102 @@ unavailable model is unavailable, visibly.
 Runtime resolution: the binding's gatewayRoute names THIS gateway's route;
 the actual backing runtime (vLLM/ONNX/triton…) is addressed per model via
 `AIVO_MODEL_RUNTIME_<MODEL-ID>_URL` (e.g. AIVO_MODEL_RUNTIME_AIVO_KT_URL).
-Kill switch: `AIVO_MODEL_KILL_SWITCH` is a comma-separated model-id list.
+Kill switch: `AIVO_MODEL_KILL_SWITCH` (env) or the registry-backed runtime
+lever engaged through the `kill-switch` scope on ANY replica — see
+kill_switch.py. When the shared lever cannot be read and the last-known
+state is too old, the gateway fails CLOSED (`kill-switch-state-unavailable`).
+
+Authorization (CC-05): both routes require the `invoke` scope — a
+workload assertion whose audience is `model-serving:invoke` from a subject
+granted `invoke` in the trust document (workload_identity.py). The invoke
+identity can NEVER register, promote, roll back or kill-switch a
+deployment: those routes demand different audiences. The legacy static
+`x-service-token` is accepted only in `static` (local/test) mode or during
+the timed `dual` window, never in production after cutover.
+
+Hard limits (CC-10, admission.py) — the order is the point, every bound is
+enforced BEFORE the registry is consulted and BEFORE any runtime call:
+
+  1. auth → known model id → kill switch;
+  2. body bytes (Content-Length, then the stream itself) → JSON depth →
+     server-side token-bound / media / schema measurement (413/422; the
+     token bound is the UTF-8 byte count of every string the runtime would
+     see, a ``data:`` URL in a prompt or chat message included — no
+     byte-level tokenizer emits more than one token per byte, so there is
+     no estimator to game; nothing a client declares is trusted, a missing
+     output cap is injected);
+  3. per-boundary (the authenticated workload subject) + global admission:
+     rate, quota, breaker, bounded queue wait, bounded concurrency
+     (429/503 + Retry-After) — overload fails here, so GPU memory is never
+     reached by an over-admitted request;
+  4. registry lookup (worker thread) + the scorecard authority's serve-time
+     verdict (scorecard_authority.py): an active traffic binding serves only
+     while its scorecard is verified, real, passed and pin-for-pin identical;
+  5. the runtime call under the remaining total deadline, cancelled the
+     moment the client disconnects (504 / 499), slots released in every path.
 """
+
 from __future__ import annotations
 
+import logging
 import os
 import time
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
-from fastapi import APIRouter, Body, Header, HTTPException
-from fastapi.responses import JSONResponse
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import JSONResponse, Response
 from sqlalchemy import text
+from sqlalchemy.exc import ProgrammingError
+from sqlalchemy.orm import Session
+from starlette.concurrency import run_in_threadpool
+from starlette.requests import Request
 
+from model_serving_svc import admission, kill_switch, observability
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
-from model_serving_svc.db import get_session
+from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
+from model_serving_svc.scorecard_authority import (
+    TRAFFIC_BINDING_ORDER_SQL,
+    TRAFFIC_BINDING_SQL,
+    traffic_binding_issues,
+)
+from model_serving_svc.workload_identity import WorkloadPrincipal, require_invoke
 
 router = APIRouter()
+logger = logging.getLogger("model-serving-svc.invoke")
 
 _TRAFFIC_STAGES = ("canary", "production")
+#: nginx's convention for "client closed the request"; the body is never
+#: delivered (the client is gone) — it exists so the handler returns.
+_CLIENT_CLOSED_REQUEST = 499
 
 
-def _unavailable(model_id: str, reason_codes: list[str]) -> JSONResponse:
-    return JSONResponse(
-        status_code=503,
-        content={
-            "unavailable": {
-                "state": "unavailable",
-                "capabilityId": f"model-serving.invoke.{model_id}",
-                "reasonCodes": reason_codes,
-                "fallback": "none",
-            }
-        },
-    )
+def _unavailable(
+    model_id: str,
+    reason_codes: list[str],
+    *,
+    status: int = 503,
+    retry_after_seconds: float | None = None,
+) -> JSONResponse:
+    envelope: dict[str, Any] = {
+        "state": "unavailable",
+        "capabilityId": f"model-serving.invoke.{model_id}",
+        "reasonCodes": reason_codes,
+        "fallback": "none",
+    }
+    headers: dict[str, str] = {}
+    if retry_after_seconds is not None:
+        envelope["retryAfterSeconds"] = retry_after_seconds
+        headers["Retry-After"] = str(max(1, int(retry_after_seconds + 0.999)))
+    return JSONResponse(status_code=status, content={"unavailable": envelope}, headers=headers)
 
 
-def _kill_switched(model_id: str) -> bool:
-    raw = os.environ.get("AIVO_MODEL_KILL_SWITCH", "")
-    return model_id in {m.strip() for m in raw.split(",") if m.strip()}
+def _kill_switch_block(model_id: str) -> str | None:
+    """Either lever — the durable env list or the shared runtime switch —
+    wins; an unreadable shared lever fails closed (kill_switch.py)."""
+    return kill_switch.blocking_reason(model_id)
 
 
 def _runtime_url(model_id: str) -> str | None:
@@ -68,94 +125,120 @@ def _runtime_timeout_seconds() -> float:
     return 30.0
 
 
-def _require_internal_token(x_service_token: str | None) -> None:
-    token = os.environ.get("INTERNAL_SERVICE_TOKEN", "")
-    if not token:
-        raise HTTPException(
-            status_code=503,
-            detail="INTERNAL_SERVICE_TOKEN is not configured; the gateway is closed",
-        )
-    if x_service_token != token:
-        raise HTTPException(status_code=401, detail="service token required")
+async def _post_to_runtime(url: str, body: dict[str, Any], timeout: float) -> tuple[int, Any]:
+    """The ONLY place a runtime is called. Returns (status, decoded body or
+    None); raises httpx.HTTPError on transport failure. Cancelling the
+    awaiting task tears the connection down."""
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        resp = await client.post(f"{url.rstrip('/')}/invoke", json=body)
+    if resp.status_code != 200:
+        return resp.status_code, None
+    return resp.status_code, resp.json()
 
 
-@router.post("/v1/{model_id}/invoke")
-async def invoke(
-    model_id: str,
-    body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
-) -> Any:
-    _require_internal_token(x_service_token)
+async def _client_disconnected(request: Request) -> bool:
+    return await request.is_disconnected()
 
-    if model_id not in AIVO_MODEL_FAMILY:
-        raise HTTPException(status_code=404, detail=f"unknown model id: {model_id}")
-    if _kill_switched(model_id):
-        return _unavailable(model_id, ["kill-switch"])
 
-    session = get_session()
-    if session is None:
-        return _unavailable(model_id, ["registry-database-unconfigured"])
-    try:
-        binding = session.execute(
-            text(
-                """SELECT deployment_id, model_version, artifact_digest, stage
-                   FROM model_deployment_bindings
-                   WHERE model_id = :mid AND active = true AND stage IN ('canary', 'production')
-                   ORDER BY activated_at DESC LIMIT 1"""
-            ),
-            {"mid": model_id},
-        ).mappings().first()
-    finally:
-        session.close()
+# ── Bounds + admission (before the registry, before the runtime) ──────────
 
-    if binding is None:
-        return _unavailable(model_id, [f"no-active-traffic-deployment:{model_id}"])
 
-    runtime = _runtime_url(model_id)
-    if runtime is None:
-        return _unavailable(
-            model_id,
-            [f"runtime-unconfigured:{model_id}", f"deployment:{binding['deployment_id']}"],
-        )
+@dataclass
+class _Admitted:
+    forward_body: dict[str, Any]
+    measure: admission.RequestMeasure
+    lease: admission.AdmissionLease
+    deadline_at: float
 
-    # GL-A8-4 / invariant 13: refuse a runtime URL that egresses to a hosted
-    # provider or off the allowlist — no inference call is even attempted.
-    try:
-        check_egress(runtime)
-    except EgressDenied as exc:
-        return _unavailable(model_id, [f"egress-policy-denied:{exc.reason}"])
 
+async def _admit(
+    request: Request, model_id: str, principal: WorkloadPrincipal
+) -> _Admitted | Response:
+    """Everything a request must survive before a GPU second is spent.
+    Returns the admitted request or the response that refuses it."""
     started = time.monotonic()
     try:
-        async with httpx.AsyncClient(timeout=_runtime_timeout_seconds()) as client:
-            resp = await client.post(f"{runtime.rstrip('/')}/invoke", json=body)
-    except httpx.HTTPError as exc:
-        return _unavailable(
-            model_id,
-            [f"runtime-unreachable:{model_id}", f"error:{type(exc).__name__}"],
-        )
-    latency_ms = int((time.monotonic() - started) * 1000)
-    if resp.status_code != 200:
-        return _unavailable(model_id, [f"runtime-error:http_{resp.status_code}"])
-
-    # The receipt rides with every result: which deployment, which artifact,
-    # which stage — output is version-attributable by construction.
-    return {
-        "modelId": model_id,
-        "deploymentId": binding["deployment_id"],
-        "modelVersion": binding["model_version"],
-        "artifactDigest": binding["artifact_digest"],
-        "stage": binding["stage"],
-        "latencyMs": latency_ms,
-        "output": resp.json(),
-    }
-
-
-def _active_binding(model_id: str, stages: tuple[str, ...]) -> dict | None:
-    session = get_session()
-    if session is None:
-        return None
+        gate = admission.gate()
+    except admission.GatewayMisconfigured as exc:
+        logger.error("gateway bounds misconfigured; refusing to serve: %s", exc)
+        return _unavailable(model_id, ["gateway-bounds-misconfigured"])
+    limits = gate.limits
     try:
+        raw = await admission.read_bounded_body(request, limits.max_request_bytes)
+        body = admission.parse_body(raw, limits)
+        measure = admission.measure_body(raw, body, limits)
+        structural = admission.structural_rejection(measure)
+        if structural is not None:
+            raise structural
+    except admission.RequestRejected as exc:
+        observability.record_admission(model_id, "rejected", exc.reasons[0])
+        return JSONResponse(status_code=exc.status, content=exc.envelope(model_id))
+    except admission.ClientGone:
+        observability.record_admission(model_id, "cancelled")
+        return Response(status_code=_CLIENT_CLOSED_REQUEST)
+    # The quota/concurrency boundary is the AUTHENTICATED workload subject
+    # (never a tenant id the body names — a caller cannot rotate its way out
+    # of its own limits).
+    boundary = admission.boundary_key(principal.subject)
+    shape = admission.request_shape(measure, body, limits)
+    try:
+        lease = await gate.acquire(boundary, model_id, shape)
+    except admission.AdmissionRefused as exc:
+        if not admission.is_overload_status(exc.status):
+            # A shape ceiling the controller enforces (tokens, media, schema):
+            # the REQUEST is out of bounds — same envelope as the parser's.
+            observability.record_admission(model_id, "rejected", exc.reason)
+            rejected = admission.RequestRejected(exc.status, [exc.reason], exc.detail)
+            return JSONResponse(status_code=exc.status, content=rejected.envelope(model_id))
+        observability.record_admission(model_id, "shed", exc.reason)
+        return JSONResponse(
+            status_code=exc.status, content=exc.envelope(model_id), headers=exc.headers()
+        )
+    observability.record_admission(model_id, "admitted")
+    observability.record_queue_wait(model_id, lease.queue_wait_seconds)
+    return _Admitted(
+        forward_body=admission.bounded_forward_body(body, measure, limits),
+        measure=measure,
+        lease=lease,
+        deadline_at=started + limits.total_deadline_seconds,
+    )
+
+
+# ── Registry lookups (worker thread) ──────────────────────────────────────
+
+
+#: The serving binding for one model: its newest active traffic binding
+#: joined to its ledger row, selected with the SAME tie-break the readiness
+#: read model applies (scorecard_authority.TRAFFIC_BINDING_ORDER_SQL).
+TRAFFIC_LOOKUP_SQL = (
+    TRAFFIC_BINDING_SQL
+    + " WHERE b.model_id = :mid AND b.active = true AND b.stage IN ('canary', 'production')"
+    + TRAFFIC_BINDING_ORDER_SQL
+    + " LIMIT 1"
+)
+
+
+def _lookup_traffic_binding(model_id: str) -> tuple[str, dict[str, Any] | None]:
+    """The newest active traffic binding JOINED to its verified-scorecard
+    ledger row (scorecard_authority.TRAFFIC_BINDING_SQL). Outcomes:
+    ``registry-database-unconfigured``, ``scorecard-ledger-unavailable``
+    (0176/0249 not provisioned — fail closed), or ``ok`` with the row/None."""
+
+    def query(session: Session) -> tuple[str, dict[str, Any] | None]:
+        try:
+            row = session.execute(text(TRAFFIC_LOOKUP_SQL), {"mid": model_id}).mappings().first()
+        except ProgrammingError:
+            return "scorecard-ledger-unavailable", None
+        return "ok", dict(row) if row is not None else None
+
+    result = registry_query(query)
+    if result is None:
+        return "registry-database-unconfigured", None
+    return result
+
+
+def _active_binding(model_id: str, stages: tuple[str, ...]) -> dict[str, Any] | None:
+    def query(session: Session) -> dict[str, Any] | None:
         placeholders = ", ".join(f"'{s}'" for s in stages)
         row = (
             session.execute(
@@ -171,85 +254,237 @@ def _active_binding(model_id: str, stages: tuple[str, ...]) -> dict | None:
             .first()
         )
         return dict(row) if row is not None else None
+
+    return registry_query(query)
+
+
+# ── Serving ───────────────────────────────────────────────────────────────
+
+
+@router.post("/v1/{model_id}/invoke")
+async def invoke(
+    model_id: str,
+    request: Request,
+    principal: WorkloadPrincipal = Depends(require_invoke),
+) -> Any:
+    if model_id not in AIVO_MODEL_FAMILY:
+        raise HTTPException(status_code=404, detail=f"unknown model id: {model_id}")
+    blocked = _kill_switch_block(model_id)
+    if blocked is not None:
+        return _unavailable(model_id, [blocked])
+
+    admitted = await _admit(request, model_id, principal)
+    if isinstance(admitted, Response):
+        return admitted
+    lease = admitted.lease
+    runtime_failed = False
+    try:
+        outcome, binding = await run_in_threadpool(_lookup_traffic_binding, model_id)
+        if outcome != "ok":
+            return _unavailable(model_id, [outcome])
+        if binding is None:
+            return _unavailable(model_id, [f"no-active-traffic-deployment:{model_id}"])
+
+        # The scorecard authority's serve-time verdict (CC-10): a binding
+        # serves only while its scorecard is verified, real, passed and
+        # pin-for-pin identical to what was registered.
+        issues = traffic_binding_issues(binding)
+        if issues:
+            return _unavailable(
+                model_id,
+                [f"scorecard-authority-refused:{issue}" for issue in issues]
+                + [f"deployment:{binding['deployment_id']}"],
+            )
+
+        runtime = _runtime_url(model_id)
+        if runtime is None:
+            return _unavailable(
+                model_id,
+                [f"runtime-unconfigured:{model_id}", f"deployment:{binding['deployment_id']}"],
+            )
+
+        # GL-A8-4 / invariant 13: refuse a runtime URL that egresses to a
+        # hosted provider or off the allowlist — no inference call is even
+        # attempted.
+        try:
+            check_egress(runtime)
+        except EgressDenied as exc:
+            return _unavailable(model_id, [f"egress-policy-denied:{exc.reason}"])
+
+        remaining = admitted.deadline_at - time.monotonic()
+        started = time.monotonic()
+        try:
+            status_code, output = await admission.run_bounded(
+                lambda: _post_to_runtime(
+                    runtime, admitted.forward_body, min(_runtime_timeout_seconds(), remaining)
+                ),
+                deadline_seconds=remaining,
+                disconnected=lambda: _client_disconnected(request),
+            )
+        except admission.DeadlineExceeded:
+            runtime_failed = True
+            observability.record_admission(model_id, "deadline")
+            return _unavailable(model_id, ["deadline-exceeded"], status=504)
+        except admission.ClientGone:
+            observability.record_admission(model_id, "cancelled")
+            return Response(status_code=_CLIENT_CLOSED_REQUEST)
+        except httpx.HTTPError as exc:
+            runtime_failed = True
+            return _unavailable(
+                model_id,
+                [f"runtime-unreachable:{model_id}", f"error:{type(exc).__name__}"],
+            )
+        latency_ms = int((time.monotonic() - started) * 1000)
+        if status_code != 200:
+            runtime_failed = True
+            return _unavailable(model_id, [f"runtime-error:http_{status_code}"])
+
+        # The receipt rides with every result: which deployment, which
+        # artifact, which stage — output is version-attributable by
+        # construction.
+        return {
+            "modelId": model_id,
+            "deploymentId": binding["deployment_id"],
+            "modelVersion": binding["model_version"],
+            "artifactDigest": binding["artifact_digest"],
+            "stage": binding["stage"],
+            "latencyMs": latency_ms,
+            "output": output,
+        }
     finally:
-        session.close()
-
-
-async def _call_runtime(model_id: str, body: dict) -> dict | None:
-    """Best-effort runtime call for the shadow path; None on any failure —
-    a shadow evaluation must never affect the caller."""
-    runtime = _runtime_url(model_id)
-    if runtime is None:
-        return None
-    try:
-        check_egress(runtime)
-    except EgressDenied:
-        return None
-    try:
-        async with httpx.AsyncClient(timeout=_runtime_timeout_seconds()) as client:
-            resp = await client.post(f"{runtime.rstrip('/')}/invoke", json=body)
-        if resp.status_code != 200:
-            return None
-        return resp.json()
-    except httpx.HTTPError:
-        return None
+        # Only a RUNTIME failure feeds the breaker; an honest unavailable
+        # answer (no binding, no runtime configured) is not a runtime fault.
+        lease.release(ok=not runtime_failed)
 
 
 @router.post("/v1/{model_id}/shadow-invoke")
 async def shadow_invoke(
     model_id: str,
-    body: dict = Body(default_factory=dict),
-    x_service_token: str | None = Header(default=None, alias="x-service-token"),
+    request: Request,
+    principal: WorkloadPrincipal = Depends(require_invoke),
 ) -> Any:
     """Dark-launch evaluation (GL-A8-5): serve the PRODUCTION binding to the
     caller exactly as /invoke would, and — when an active shadow binding
     exists and its runtime answers — also compute the shadow's output and
     return a non-authoritative comparison alongside. The shadow result is
     NEVER served to the learner and a shadow failure never affects the
-    response; this is how a candidate earns promotion out of `shadow`."""
-    _require_internal_token(x_service_token)
+    response; this is how a candidate earns promotion out of `shadow`.
+
+    The same bounds and admission apply (one lease covers both calls; both
+    run under the same total deadline)."""
     if model_id not in AIVO_MODEL_FAMILY:
         raise HTTPException(status_code=404, detail=f"unknown model id: {model_id}")
-    if _kill_switched(model_id):
-        return _unavailable(model_id, ["kill-switch"])
+    blocked = _kill_switch_block(model_id)
+    if blocked is not None:
+        return _unavailable(model_id, [blocked])
 
-    production = _active_binding(model_id, _TRAFFIC_STAGES)
-    if production is None:
-        return _unavailable(model_id, [f"no-active-traffic-deployment:{model_id}"])
-    served = await _call_runtime(model_id, body)
-    if served is None:
-        return _unavailable(model_id, [f"runtime-unavailable:{model_id}"])
+    admitted = await _admit(request, model_id, principal)
+    if isinstance(admitted, Response):
+        return admitted
+    lease = admitted.lease
+    runtime_failed = False
+    try:
+        outcome, production = await run_in_threadpool(_lookup_traffic_binding, model_id)
+        if outcome != "ok":
+            return _unavailable(model_id, [outcome])
+        if production is None:
+            return _unavailable(model_id, [f"no-active-traffic-deployment:{model_id}"])
+        issues = traffic_binding_issues(production)
+        if issues:
+            return _unavailable(
+                model_id,
+                [f"scorecard-authority-refused:{issue}" for issue in issues]
+                + [f"deployment:{production['deployment_id']}"],
+            )
 
-    shadow_binding = _active_binding(model_id, ("shadow",))
-    shadow_block: dict[str, Any] | None = None
-    if shadow_binding is not None:
-        shadow_runtime_key = "AIVO_MODEL_SHADOW_RUNTIME_" + model_id.upper().replace("-", "_") + "_URL"
-        shadow_url = os.environ.get(shadow_runtime_key)
-        shadow_output = None
-        if shadow_url and is_egress_allowed(shadow_url):
-            try:
-                async with httpx.AsyncClient(timeout=_runtime_timeout_seconds()) as client:
-                    sresp = await client.post(f"{shadow_url.rstrip('/')}/invoke", json=body)
-                if sresp.status_code == 200:
-                    shadow_output = sresp.json()
-            except httpx.HTTPError:
-                shadow_output = None
-        shadow_block = {
-            "deploymentId": shadow_binding["deployment_id"],
-            "modelVersion": shadow_binding["model_version"],
-            "available": shadow_output is not None,
-            "agrees": shadow_output == served if shadow_output is not None else None,
-            # The shadow output is diagnostic only — carried for the caller's
-            # comparison logging, never substituted for the served result.
-            "output": shadow_output,
+        async def disconnected() -> bool:
+            return await _client_disconnected(request)
+
+        served = await _call_runtime(
+            model_id, admitted.forward_body, admitted.deadline_at, disconnected
+        )
+        if served is _GONE:
+            observability.record_admission(model_id, "cancelled")
+            return Response(status_code=_CLIENT_CLOSED_REQUEST)
+        if served is None:
+            runtime_failed = True
+            return _unavailable(model_id, [f"runtime-unavailable:{model_id}"])
+
+        shadow_binding = await run_in_threadpool(_active_binding, model_id, ("shadow",))
+        shadow_block: dict[str, Any] | None = None
+        if shadow_binding is not None:
+            shadow_runtime_key = (
+                "AIVO_MODEL_SHADOW_RUNTIME_" + model_id.upper().replace("-", "_") + "_URL"
+            )
+            shadow_url = os.environ.get(shadow_runtime_key)
+            shadow_output: Any = None
+            if shadow_url and is_egress_allowed(shadow_url):
+                shadow_output = await _call_runtime(
+                    model_id,
+                    admitted.forward_body,
+                    admitted.deadline_at,
+                    disconnected,
+                    url=shadow_url,
+                )
+                if shadow_output is _GONE:
+                    observability.record_admission(model_id, "cancelled")
+                    return Response(status_code=_CLIENT_CLOSED_REQUEST)
+            shadow_block = {
+                "deploymentId": shadow_binding["deployment_id"],
+                "modelVersion": shadow_binding["model_version"],
+                "available": shadow_output is not None,
+                "agrees": shadow_output == served if shadow_output is not None else None,
+                # The shadow output is diagnostic only — carried for the
+                # caller's comparison logging, never substituted for the
+                # served result.
+                "output": shadow_output,
+            }
+
+        return {
+            "modelId": model_id,
+            "deploymentId": production["deployment_id"],
+            "modelVersion": production["model_version"],
+            "artifactDigest": production["artifact_digest"],
+            "stage": production["stage"],
+            "output": served,
+            "shadow": shadow_block,
         }
+    finally:
+        lease.release(ok=not runtime_failed)
 
-    return {
-        "modelId": model_id,
-        "deploymentId": production["deployment_id"],
-        "modelVersion": production["model_version"],
-        "artifactDigest": production["artifact_digest"],
-        "stage": production["stage"],
-        "output": served,
-        "shadow": shadow_block,
-    }
+
+_GONE = object()
+
+
+async def _call_runtime(
+    model_id: str,
+    body: dict[str, Any],
+    deadline_at: float,
+    disconnected: Any,
+    *,
+    url: str | None = None,
+) -> Any:
+    """Best-effort runtime call for the shadow path: None on any failure
+    (a shadow evaluation must never affect the caller), the sentinel
+    ``_GONE`` when the client disconnected (the call was cancelled)."""
+    runtime = url if url is not None else _runtime_url(model_id)
+    if runtime is None:
+        return None
+    try:
+        check_egress(runtime)
+    except EgressDenied:
+        return None
+    remaining = deadline_at - time.monotonic()
+    try:
+        status_code, output = await admission.run_bounded(
+            lambda: _post_to_runtime(runtime, body, min(_runtime_timeout_seconds(), remaining)),
+            deadline_seconds=remaining,
+            disconnected=disconnected,
+        )
+    except admission.ClientGone:
+        return _GONE
+    except (admission.DeadlineExceeded, httpx.HTTPError):
+        return None
+    if status_code != 200:
+        return None
+    return output

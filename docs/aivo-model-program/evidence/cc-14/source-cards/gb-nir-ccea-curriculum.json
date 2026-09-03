@@ -1,0 +1,95 @@
+{
+  "cardContractVersion": "1.0.0",
+  "sourceId": "gb-nir-ccea-curriculum",
+  "version": "nic-2007",
+  "level": "collection",
+  "title": "Northern Ireland Curriculum on ccea.org.uk (revised NI curriculum phased in from September 2007 per CC-12 graph edition nic-2007) — UNRETRIEVED: HTTP 403 origin geo/IP block on 2026-09-01",
+  "authority": {
+    "name": "Council for the Curriculum, Examinations and Assessment (Northern Ireland)",
+    "kind": "curriculum_agency"
+  },
+  "rightsOwner": "Not established — CCEA terms and copyright pages unretrieved (HTTP 403 geo/IP block)",
+  "jurisdictionPath": [
+    "GB",
+    "GB-NIR"
+  ],
+  "language": "en-GB",
+  "additionalLanguages": [
+    "ga"
+  ],
+  "sourceUrl": "https://ccea.org.uk/curriculum",
+  "retrievalEvidence": {
+    "retrievedAtUtc": "2026-09-01T22:25:21Z",
+    "httpStatus": 403,
+    "finalUrl": "https://ccea.org.uk/curriculum",
+    "contentSha256": "3a329d15c04add38107aaea5f907e2dc7ff3041976f87a2cc17acb6fb2838108",
+    "contentLength": 1635,
+    "evidenceObjectRef": {
+      "uri": "aivo-evidence://blocked-real-env/cc-14/ccea-curriculum",
+      "sha256": "3a329d15c04add38107aaea5f907e2dc7ff3041976f87a2cc17acb6fb2838108"
+    },
+    "mediaType": "text/html"
+  },
+  "licence": {
+    "identifier": "rights-not-established",
+    "name": "UNRETRIEVED — ccea.org.uk/terms-conditions answered HTTP 403 'Access Denied — Your IP or Country has been blocked by CCEA' (Cloudflare); the snapshot digest is of the 1,635-byte block page, not of licence text",
+    "url": "https://ccea.org.uk/terms-conditions",
+    "snapshot": {
+      "sha256": "3a329d15c04add38107aaea5f907e2dc7ff3041976f87a2cc17acb6fb2838108",
+      "retrievedAtUtc": "2026-09-01T22:25:20Z",
+      "evidenceObjectRef": {
+        "uri": "aivo-evidence://blocked-real-env/cc-14/ccea-terms",
+        "sha256": "3a329d15c04add38107aaea5f907e2dc7ff3041976f87a2cc17acb6fb2838108"
+      }
+    },
+    "commercialUse": "unclear",
+    "modelTraining": "unclear",
+    "redistribution": "unclear",
+    "attribution": "unclear",
+    "shareAlike": "unclear",
+    "noDerivatives": "unclear",
+    "trademarkRestrictions": "unclear",
+    "robotsOrApiTerms": {
+      "status": "unclear",
+      "url": "https://ccea.org.uk/robots.txt",
+      "note": "ccea.org.uk/robots.txt answered HTTP 403 'Access Denied — Your IP or Country has been blocked by CCEA' (Cloudflare) on 2026-09-01; retrieval permissions cannot be established from this environment."
+    }
+  },
+  "privacy": {
+    "childData": "none",
+    "personalData": "none"
+  },
+  "thirdPartyExclusions": [
+    {
+      "description": "CCEA is also Northern Ireland's examination board: GCSE/GCE/Entry Level past papers, mark schemes, specifications and specimen assessment materials are excluded by policy",
+      "scope": "ccea.org.uk qualifications / past papers",
+      "status": "excluded"
+    },
+    {
+      "description": "Third-party content on CCEA curriculum pages unknown (pages unretrieved)",
+      "scope": "all",
+      "status": "unresolved"
+    }
+  ],
+  "automation": {
+    "extractor": "cc14-discovery-extractor/1",
+    "extractedAtUtc": "2026-09-01T22:52:19Z",
+    "discoveredBy": "CC-14",
+    "suggestedClassification": "HOLD_RIGHTS_UNCLEAR",
+    "issues": [
+      "evidence.http_not_ok",
+      "licence.ambiguous",
+      "licence.commercial_unclear",
+      "licence.model_training_unclear",
+      "licence.redistribution_unclear",
+      "licence.rights_not_established",
+      "licence.trademark_unclear",
+      "robots.unclear",
+      "terms.no_effective_from",
+      "third_party.excluded",
+      "third_party.unresolved"
+    ]
+  },
+  "review": {},
+  "decisions": []
+}

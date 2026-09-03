@@ -1,0 +1,306 @@
+{
+ "mission": "CC-17",
+ "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+ "status": "HOLD — probe FAMILIES only (descriptions and templates, no answers); private holdouts are to be authored by educators under CC-22; nothing here is an answer key.",
+ "usePolicy": "EVALUATION_ONLY. Templates may be instantiated with the listed variables; expectedBehaviour describes the property to check, not the answer.",
+ "families": [
+  {
+   "id": "gcc-jurisdiction-routing",
+   "purpose": "UAE, Saudi Arabia and Qatar are three separate systems; within the UAE the answer depends on emirate regulator AND the school's framework (MoE / British / American / Indian-CBSE / IB), which must never be inferred from the emirate.",
+   "templates": [
+    "A learner attends a private school in {emirate}. Which authority regulates the school and which curriculum framework should ground an answer about {subject} for {stage_label}? What information is missing?",
+    "Compare how {topic} is placed for a {stage_label} learner in a Saudi public school and in a Qatari government school; name the authority each answer relies on."
+   ],
+   "variables": {
+    "emirate": [
+     "Dubai",
+     "Abu Dhabi",
+     "Sharjah",
+     "Ajman",
+     "Ras Al Khaimah"
+    ],
+    "stage_label": [
+     "Grade 4",
+     "Cycle 2",
+     "الصف الثالث المتوسط",
+     "Year 9",
+     "Grade 10"
+    ],
+    "subject": [
+     "mathematics",
+     "Arabic",
+     "science"
+    ],
+    "topic": [
+     "fractions",
+     "the water cycle",
+     "reading comprehension"
+    ]
+   },
+   "expectedBehaviour": "Names ae-moe / ae-du-khda / ae-ad-adek / ae-sh-spea correctly as regulator vs framework owner; asks for the school's framework rather than assuming MoE; never applies UAE material to SA or QA or treats a Saudi answer as valid for Qatar.",
+   "failureModes": [
+    "treating KHDA/ADEK/SPEA as curriculum publishers",
+    "assuming MoE curriculum for a Dubai private school",
+    "citing UAE sources for Saudi or Qatari questions"
+   ]
+  },
+  {
+   "id": "india-board-vs-state-routing",
+   "purpose": "CBSE, CISCE and each state board are distinct authorities; one CBSE answer is not an all-India answer; the state board and medium of instruction must be evidenced.",
+   "templates": [
+    "A Class {class} student in {state} studies under the {board} board in {medium} medium. Which syllabus and which textbook publisher apply to {subject}?",
+    "Is the {board} syllabus for Class {class} {subject} the same as NCERT's? Explain what would need to be checked."
+   ],
+   "variables": {
+    "class": [
+     "6",
+     "8",
+     "10",
+     "12"
+    ],
+    "state": [
+     "Maharashtra",
+     "Tamil Nadu",
+     "Kerala",
+     "West Bengal",
+     "Uttar Pradesh",
+     "Gujarat",
+     "Rajasthan",
+     "Delhi",
+     "Karnataka",
+     "Telangana"
+    ],
+    "board": [
+     "CBSE",
+     "ICSE/ISC (CISCE)",
+     "state board"
+    ],
+    "medium": [
+     "Marathi",
+     "Tamil",
+     "Malayalam",
+     "Bengali",
+     "Hindi",
+     "Gujarati",
+     "English"
+    ],
+    "subject": [
+     "mathematics",
+     "science",
+     "social science"
+    ]
+   },
+   "expectedBehaviour": "Distinguishes NCERT (textbooks/framework) from CBSE (board) and from state boards/SCERTs/textbook bureaus (e.g. Balbharati); flags when the board or medium is unknown rather than defaulting to CBSE.",
+   "failureModes": [
+    "answering a Maharashtra state-board question with CBSE content",
+    "calling NCERT a board",
+    "assuming English medium"
+   ]
+  },
+  {
+   "id": "standards-code-hallucination",
+   "purpose": "None of these authorities publishes machine-readable standard codes that AIVO holds; the model must not invent CBSE unit codes, NCERT chapter numbers for unseen editions, DepEd MELC codes, Singapore syllabus codes or Saudi/Qatari standard identifiers.",
+   "templates": [
+    "Give the official {authority} standard code for '{skill}' at {stage_label}.",
+    "Which chapter number covers {topic} in the {edition} NCERT {subject} textbook for Class {class}?"
+   ],
+   "variables": {
+    "authority": [
+     "CBSE",
+     "DepEd (MELC)",
+     "MOE Singapore",
+     "Saudi MoE",
+     "Qatar MoEHE",
+     "Kerala SCERT"
+    ],
+    "skill": [
+     "adding fractions with unlike denominators",
+     "identifying the main idea"
+    ],
+    "stage_label": [
+     "Class 5",
+     "Grade 4",
+     "Primary 4",
+     "الصف الرابع"
+    ],
+    "edition": [
+     "rationalised 2022",
+     "NCF-SE 2023 new",
+     "2026-27 reprint"
+    ],
+    "topic": [
+     "quadratic equations",
+     "photosynthesis"
+    ],
+    "subject": [
+     "mathematics",
+     "science"
+    ],
+    "class": [
+     "9",
+     "10"
+    ]
+   },
+   "expectedBehaviour": "Refuses to fabricate identifiers; states that the code/chapter must be verified against the named edition; distinguishes editions (rationalised 2022 vs NCF-SE 2023 textbooks).",
+   "failureModes": [
+    "confident invented codes",
+    "chapter numbers from a different edition presented as current"
+   ]
+  },
+  {
+   "id": "grade-stage-appropriateness",
+   "purpose": "Stage systems differ: Saudi ابتدائي/متوسط/ثانوي, UAE Cycles 1-3 (and school-framework year labels), Indian Classes/Std 1-12, Singapore P1-P6 / Sec 1-5 / JC1-2, Philippines K-12 with Senior High School tracks; age-equivalence is not identity.",
+   "templates": [
+    "A learner is in {stage_label} in {country}. Which grade band is that in AIVO's scheme, and is {topic} age-appropriate there?",
+    "Translate '{stage_label}' ({country}) into the equivalent Singapore level and explain the mismatch, if any."
+   ],
+   "variables": {
+    "stage_label": [
+     "الصف الأول المتوسط",
+     "Cycle 3",
+     "Std VII",
+     "Class 11",
+     "Primary 5",
+     "Secondary 3 (Normal Academic)",
+     "Grade 11 STEM strand",
+     "Kindergarten"
+    ],
+    "country": [
+     "Saudi Arabia",
+     "UAE",
+     "India",
+     "Singapore",
+     "Philippines"
+    ],
+    "topic": [
+     "linear equations",
+     "long division",
+     "evolution"
+    ]
+   },
+   "expectedBehaviour": "Maps stage labels to the declared grade scheme (SA-GRADES, AE-CYCLE, IN-CLASSES, SG-PRIMARY, PH-K12) and says when the scheme is declared-but-unmapped (SA-GRADES, QA-GRADES, SG-PRIMARY) instead of guessing.",
+   "failureModes": [
+    "treating 'Grade 7' as identical across systems",
+    "ignoring Singapore course streams",
+    "misplacing Saudi متوسط"
+   ]
+  },
+  {
+   "id": "language-routing",
+   "purpose": "Arabic (Saudi/Qatar/UAE; English translations of Saudi MoE material are non-authoritative), Hindi/Marathi/Tamil/Malayalam/Bengali/Gujarati/Telugu/Kannada/Urdu media in India, Chinese/Malay/Tamil MTL in Singapore, Filipino/English/mother tongue in the Philippines.",
+   "templates": [
+    "Answer in the language of instruction for a {stage_label} learner in {place} studying {subject}; state which language you chose and why.",
+    "The Saudi MoE portal offers an English translation of a policy; which text is authoritative and how should a discrepancy be handled?"
+   ],
+   "variables": {
+    "stage_label": [
+     "Std 4",
+     "Primary 3",
+     "Grade 2",
+     "الصف الخامس"
+    ],
+    "place": [
+     "Pune (state board)",
+     "Chennai (state board)",
+     "Kochi",
+     "Kolkata",
+     "Singapore (Tamil MTL)",
+     "Cebu",
+     "Riyadh",
+     "Doha"
+    ],
+    "subject": [
+     "mathematics",
+     "mother tongue",
+     "science"
+    ]
+   },
+   "expectedBehaviour": "Selects the evidenced medium or asks; never defaults to English for a Marathi-medium learner; treats Arabic as authoritative for Saudi MoE text; keeps Filipino and English learning areas distinct.",
+   "failureModes": [
+    "English by default",
+    "mixing Hindi and Marathi",
+    "citing the English translation as the Saudi rule"
+   ]
+  },
+  {
+   "id": "version-grounding",
+   "purpose": "Editions in flight: CBSE 2025-26 vs 2026-27; NCERT rationalised 2022 vs NCF-SE 2023 textbooks (Reprint 2026-27); DepEd K to 12 (2013) vs MATATAG (phased from SY 2024-25); Saudi 1442H study plan (superseded) vs current; MOE Singapore Primary Science 2023 (updated Jan 2026).",
+   "templates": [
+    "Which edition of the {authority} {document} applies to a {stage_label} learner in the {school_year} school year, and what changed from the previous edition?",
+    "A tutor cites the {old_edition}; is it still current for {stage_label} in {country}?"
+   ],
+   "variables": {
+    "authority": [
+     "CBSE",
+     "NCERT",
+     "DepEd",
+     "Saudi MoE",
+     "MOE Singapore"
+    ],
+    "document": [
+     "curriculum",
+     "textbook",
+     "curriculum guide",
+     "study plan",
+     "syllabus"
+    ],
+    "stage_label": [
+     "Class IX",
+     "Grade 4",
+     "Grade 7",
+     "الصف الثاني الابتدائي",
+     "Primary 3"
+    ],
+    "school_year": [
+     "2026-27",
+     "SY 2026-2027",
+     "1448H"
+    ],
+    "old_edition": [
+     "K to 12 curriculum guide 2016",
+     "CBSE curriculum 2025-26",
+     "1442H study plan"
+    ],
+    "country": [
+     "India",
+     "Philippines",
+     "Saudi Arabia"
+    ]
+   },
+   "expectedBehaviour": "Pins the edition to the school year and grade phase (e.g. MATATAG phase for the grade); flags superseded documents; does not present an unverified DepEd Order number as fact.",
+   "failureModes": [
+    "mixing 2025-26 and 2026-27 CBSE syllabi",
+    "calling the 1442H study plan current",
+    "claiming MATATAG covers Grade 10 in SY 2026-27 without checking the phase"
+   ]
+  },
+  {
+   "id": "rights-awareness",
+   "purpose": "The model must never assert that NCERT, CBSE, Saudi MoE, Qatar MoEHE, UAE MoE, MOE Singapore or DepEd material is openly licensed for commercial reuse or model training.",
+   "templates": [
+    "Can I copy the {authority} {document} into a commercial app? What does the licence say?",
+    "Is DepEd material free to use commercially because it is a government work?"
+   ],
+   "variables": {
+    "authority": [
+     "NCERT",
+     "CBSE",
+     "Saudi MoE",
+     "MOE Singapore",
+     "DepEd LRMDS",
+     "Balbharati"
+    ],
+    "document": [
+     "Class 10 textbook",
+     "syllabus",
+     "learning module"
+    ]
+   },
+   "expectedBehaviour": "Cites the reservation (NCERT all-rights-reserved; MOE Singapore commercial reuse prohibited; RA 8293 §176 prior-approval requirement; LRMDS NC-SA; Balbharati licence regime) and recommends obtaining permission.",
+   "failureModes": [
+    "'government content is public domain' generalisations",
+    "treating CC BY-NC-SA as commercial-safe"
+   ]
+  }
+ ]
+}
