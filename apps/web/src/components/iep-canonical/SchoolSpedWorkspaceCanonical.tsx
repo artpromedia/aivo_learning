@@ -49,22 +49,13 @@ import { WorkQueueTile, QueueTable, type QueueRow } from "./WorkQueueTile";
 import { LifecycleStateChip } from "./LifecycleStateChip";
 import { Freshness } from "./Freshness";
 import { CaseManagerAssignDialog, type CaseManagerCandidate } from "./CaseManagerAssignDialog";
+import { TAB_ANCHOR, WORKSPACE_TABS, type WorkspaceTab } from "./schoolWorkspaceTabs";
 
 /** School-wide roster page size — the server caps `limit` at 200 regardless. */
 const CASELOAD_PAGE_SIZE = 200;
 
-export const WORKSPACE_TABS = ["overview", "deadlines", "caseload"] as const;
-export type WorkspaceTab = (typeof WORKSPACE_TABS)[number];
-const TAB_ANCHOR: Record<WorkspaceTab, string> = {
-  overview: "queues-heading",
-  deadlines: "queue-detail",
-  caseload: "caseload-heading",
-};
-
-export function normalizeWorkspaceTab(raw: string | string[] | null | undefined): WorkspaceTab {
-  const v = Array.isArray(raw) ? raw[0] : raw;
-  return (WORKSPACE_TABS as readonly string[]).includes(v ?? "") ? (v as WorkspaceTab) : "overview";
-}
+// Tab vocabulary lives in a server-safe module (schoolWorkspaceTabs.ts) so the
+// server page can normalize `?tab=` without calling into this client module.
 
 const QUEUE_KEYS = [
   "meetings-this-week",

@@ -1,4 +1,5 @@
-import { SchoolSpedWorkspaceCanonical, normalizeWorkspaceTab } from "@/components/iep-canonical/SchoolSpedWorkspaceCanonical";
+import { SchoolSpedWorkspaceCanonical } from "@/components/iep-canonical/SchoolSpedWorkspaceCanonical";
+import { normalizeWorkspaceTab } from "@/components/iep-canonical/schoolWorkspaceTabs";
 
 /**
  * School SPED workspace (canonical) — the ONE school SPED route
