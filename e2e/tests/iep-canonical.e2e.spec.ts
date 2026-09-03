@@ -86,6 +86,7 @@ import { test, expect } from "@playwright/test";
 import { spawn } from "node:child_process";
 import path from "node:path";
 import {
+  seedSchoolAdminAssignment,
   startIepCanonicalStack,
   seedTenant,
   seedSchool,
@@ -159,6 +160,11 @@ let learnerId: string;
 let guardian: { id: string; token: string };
 let caseManager: { id: string; token: string };
 let provider: { id: string; token: string };
+/** SPED lead with a DURABLE assignment on the school — names the case manager (S5). */
+let spedLead: { id: string; token: string };
+/** Classroom teacher on the roster (ACCEPTED grant) with NO team membership — never an author. */
+let classroomTeacher: { id: string; token: string };
+let goalResponsibilityId: string;
 let planId: string;
 let versionId: string;
 let versionHash: string;
@@ -194,6 +200,8 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     const guardianUser = await seedUser(stack, tenantId, "PARENT", "E2E Guardian");
     const caseManagerUser = await seedUser(stack, tenantId, "TEACHER", "E2E Case Manager", { schoolId });
     const providerUser = await seedUser(stack, tenantId, "THERAPIST", "E2E Provider", { schoolId });
+    const spedLeadUser = await seedUser(stack, tenantId, "SPED_LEAD", "E2E SPED Lead", { schoolId });
+    const classroomTeacherUser = await seedUser(stack, tenantId, "TEACHER", "E2E Classroom Teacher", { schoolId });
 
     learnerId = await seedLearner(stack, tenantId, schoolId, guardianUser.id, "E2E Learner");
 
@@ -206,6 +214,9 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
       id: providerUser.id,
       token: await mintToken(stack, { sub: providerUser.id, tenantId, role: "OCCUPATIONAL_THERAPIST" }),
     };
+    spedLead = { id: spedLeadUser.id, token: await mintToken(stack, { sub: spedLeadUser.id, tenantId, role: "SPED_LEAD" }) };
+    classroomTeacher = { id: classroomTeacherUser.id, token: await mintToken(stack, { sub: classroomTeacherUser.id, tenantId, role: "TEACHER" }) };
+    await seedSchoolAdminAssignment(stack, { tenantId, userId: spedLeadUser.id, schoolId, role: "SPED_LEAD" });
 
     // Base-platform staff relationship (learner_access_grants, ACCEPTED) —
     // needed for plan CREATION itself, since sped_team_memberships is
@@ -213,6 +224,29 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     // iep-canonical/client.ts#seedTeacherGrant doc comment.
     await seedTeacherGrant(stack, { tenantId, learnerId, grantedBy: guardianUser.id, userId: caseManagerUser.id, relationship: "district_teacher", schoolId });
     await seedTeacherGrant(stack, { tenantId, learnerId, grantedBy: guardianUser.id, userId: providerUser.id, relationship: "district_therapist", schoolId });
+    await seedTeacherGrant(stack, { tenantId, learnerId, grantedBy: guardianUser.id, userId: classroomTeacherUser.id, relationship: "district_teacher", schoolId });
+
+    // Least privilege (red-team P0-01, design handoff S1/S5): a roster teacher
+    // — the future case manager included — cannot open the legal record. The
+    // school-scoped SPED lead NAMES the case manager; that bootstrap also
+    // creates the plan head (S2 proves the persisted row + outbox event).
+    const rosterTeacherReferral = await http("POST", `${A()}/api/iep/learners/${learnerId}/idea-events`, {
+      token: classroomTeacher.token,
+      body: { eventType: "referral", occurredAt: new Date(Date.now() - 91 * 24 * 3600 * 1000).toISOString(), note: "e2e teacher-raised referral" },
+    });
+    expect(rosterTeacherReferral.status, "[S1] a classroom teacher may raise a referral (timeline.record)").toBe(201);
+    const selfBootstrap = await http("POST", `${A()}/api/iep/learners/${learnerId}/case-manager`, { token: caseManager.token, body: { personId: caseManager.id } });
+    expect(selfBootstrap.status, "[S1] a roster teacher cannot make themself case manager").toBe(403);
+    expect(selfBootstrap.json.code, "[S1] stable denial code, no existence leak").toBe("IEP_CAPABILITY_REQUIRED");
+    const bootstrap = await http("POST", `${A()}/api/iep/learners/${learnerId}/case-manager`, {
+      token: spedLead.token,
+      body: { personId: caseManager.id, reason: "e2e initial assignment" },
+    });
+    expect(bootstrap.status, `[S1] the assigned SPED lead names the case manager: ${JSON.stringify(bootstrap.json)}`).toBe(201);
+    expect(bootstrap.json.createdPlan, "[S1] first assignment creates the plan head").toBe(true);
+    expect(bootstrap.json.membership.role).toBe("case_manager");
+    expect(bootstrap.json.receipt.authorityBasis, "[S1] receipt names the durable school assignment as the authority basis").toBe("sped_lead");
+    planId = bootstrap.json.plan.id;
 
     // The suite's last SQL-seeded domain write is gone: `POST
     // /api/iep/learners/:learnerId/idea-events` (`createIepIdeaEvent`,
@@ -268,14 +302,20 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(rows.length, "[S1] learner must exist in real Postgres").toBe(1);
   });
 
-  test("S2: referral → plan creation over HTTP — writes commit for real (D1 fixed) + correlation-id regression proof", async () => {
-    const res = await http("POST", `${A()}/api/iep/plans`, {
-      token: caseManager.token,
-      body: { learnerId, effectivePeriod: { start: new Date().toISOString().slice(0, 10) } },
-    });
-    expect(res.status, `[S2] createIepPlan should succeed: ${JSON.stringify(res.json)}`).toBe(201);
-    expect(res.json.lifecycleState, "[S2] a freshly created plan starts evidence_collecting").toBe("evidence_collecting");
-    planId = res.json.id;
+  test("S2: referral → plan head over HTTP — writes commit for real (D1 fixed) + correlation-id regression proof", async () => {
+    // The plan head was created by the case-manager bootstrap in S1
+    // (`team.bootstrap_case_manager`). Re-running the bootstrap for the SAME
+    // holder is idempotent (200, same membership, no second head); a roster
+    // teacher creating a plan directly is refused.
+    const again = await http("POST", `${A()}/api/iep/learners/${learnerId}/case-manager`, { token: spedLead.token, body: { personId: caseManager.id } });
+    expect(again.status, "[S2] bootstrap is idempotent for the current holder").toBe(200);
+    expect(again.json.plan.id, "[S2] no duplicate plan head").toBe(planId);
+    const teacherCreates = await http("POST", `${A()}/api/iep/plans`, { token: classroomTeacher.token, body: { learnerId } });
+    expect(teacherCreates.status, "[S2] a classroom teacher never creates the legal record").toBe(403);
+
+    const res = await http("GET", `${A()}/api/iep/plans/${planId}`, { token: caseManager.token });
+    expect(res.status, `[S2] getIepPlan should succeed: ${JSON.stringify(res.json)}`).toBe(200);
+    expect(res.json.lifecycleState, "[S2] a freshly created plan head starts evidence_collecting").toBe("evidence_collecting");
     expect(res.json.districtId, "[S2] plan.districtId stamps to the tenant (no separate district entity)").toBe(tenantId);
 
     const rows = await stack.sql<{ n: string }>("SELECT count(*)::text AS n FROM sped_iep_plans WHERE id = $1", [planId]);
@@ -377,6 +417,34 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
 
     const goalAfter = await http("GET", `${A()}/api/iep/goals/${goalId}`, { token: caseManager.token });
     expect(goalAfter.json.measurementPlanId, "[S4] the goal must now point at its team-approved measurement plan").toBe(measurementPlanId);
+
+    // Implementation responsibility (design handoff S12 / red-team P0-08): a
+    // measured goal must be assigned to an implementer before activation.
+    // The classroom teacher holds it; a teacher cannot assign, and the
+    // case manager's retry with the same key returns the same row.
+    const teacherAssigns = await http("POST", `${A()}/api/iep/versions/${versionId}/responsibilities`, {
+      token: classroomTeacher.token,
+      body: { personId: classroomTeacher.id, staffRole: "general_education_teacher", subjectKind: "goal_measure", subjectId: goalId },
+    });
+    expect(teacherAssigns.status, "[S4] a classroom teacher cannot assign responsibilities").toBe(403);
+    const idemKey = `e2e-resp-${goalId}`;
+    const assign = await http("POST", `${A()}/api/iep/versions/${versionId}/responsibilities`, {
+      token: caseManager.token,
+      body: { personId: classroomTeacher.id, staffRole: "general_education_teacher", subjectKind: "goal_measure", subjectId: goalId, classContext: "Grade 5 homeroom", idempotencyKey: idemKey },
+    });
+    expect(assign.status, `[S4] assignIepResponsibility should succeed: ${JSON.stringify(assign.json)}`).toBe(201);
+    goalResponsibilityId = assign.json.responsibility.id;
+    expect(assign.json.responsibility.state).toBe("pending_ack");
+    const assignAgain = await http("POST", `${A()}/api/iep/versions/${versionId}/responsibilities`, {
+      token: caseManager.token,
+      body: { personId: classroomTeacher.id, staffRole: "general_education_teacher", subjectKind: "goal_measure", subjectId: goalId, idempotencyKey: idemKey },
+    });
+    expect(assignAgain.status, "[S4] a retried assignment is idempotent").toBe(200);
+    expect(assignAgain.json.responsibility.id).toBe(goalResponsibilityId);
+    // Not deliverable before activation.
+    const earlyAck = await http("POST", `${A()}/api/iep/responsibilities/${goalResponsibilityId}/acknowledge`, { token: classroomTeacher.token, body: {} });
+    expect(earlyAck.status, "[S4] responsibilities are delivered only by activation").toBe(409);
+    expect(earlyAck.json.code).toBe("not_yet_delivered");
   });
 
   test("S5: present levels / placement / assessment participation / service prescription over HTTP", async () => {
@@ -556,21 +624,21 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     });
     expect(guardianAsStaff.status, "[S10] a guardian signing under a STAFF role is still denied — the fix is scoped to parent_guardian only").toBe(403);
 
-    // Working path: roster the case manager onto the team over REAL HTTP
-    // (routes/team.ts) so resolveTeamAuthorityBasis("case_manager", …)
-    // finds a match — no SQL seed anywhere in this scenario.
+    // The case manager's roster row came from the S1 bootstrap — the generic
+    // roster insert REFUSES to mint a second `case_manager` row (409), and a
+    // classroom teacher has no signing authority at all.
     const teamRes = await http("POST", `${A()}/api/iep/plans/${planId}/team`, {
       token: caseManager.token,
-      body: {
-        personId: caseManager.id,
-        role: "case_manager",
-        relationshipBasis: "e2e case manager assignment",
-        canApprove: true,
-        signatureRequired: true,
-      },
+      body: { personId: caseManager.id, role: "case_manager", relationshipBasis: "e2e duplicate", canApprove: true, signatureRequired: true },
     });
-    expect(teamRes.status, `[S10] createIepTeamMembership should succeed: ${JSON.stringify(teamRes.json)}`).toBe(201);
-    expect(teamRes.json.state, "[S10] a freshly rostered team membership starts active").toBe("active");
+    expect(teamRes.status, "[S10] case_manager rows come only from the school-scoped bootstrap").toBe(409);
+    expect(teamRes.json.code).toBe("use_case_manager_assignment");
+    const teacherSigns = await http("POST", `${A()}/api/iep/versions/${versionId}/signatures`, {
+      token: classroomTeacher.token,
+      body: { signerRole: "case_manager", intent: "agreement", signedText: "x", signatureKind: "typed", typedName: "x", versionHash },
+    });
+    expect(teacherSigns.status, "[S10] a classroom teacher cannot sign").toBe(403);
+    expect(teacherSigns.json.code).toBe("IEP_CAPABILITY_REQUIRED");
 
     const stale = await http("POST", `${A()}/api/iep/versions/${versionId}/signatures`, {
       token: caseManager.token,
@@ -594,10 +662,19 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
   });
 
   test("S11: activation gate satisfied → plan + version activate", async () => {
+    // Only the case manager activates: oversight and roster relationships
+    // are refused with the stable code (red-team P0-01).
+    for (const [label, token] of [["classroom teacher", classroomTeacher.token], ["SPED lead", spedLead.token], ["provider", provider.token]] as const) {
+      const denied = await http("POST", `${A()}/api/iep/plans/${planId}/activate`, { token, body: {} });
+      expect(denied.status, `[S11] ${label} cannot activate the legal version`).toBe(403);
+      expect(denied.json.code, `[S11] ${label} denial is the stable capability code`).toBe("IEP_CAPABILITY_REQUIRED");
+    }
     const res = await http("POST", `${A()}/api/iep/plans/${planId}/activate`, { token: caseManager.token, body: {} });
     expect(res.status, "[S11] the activation route should return 200").toBe(200);
     expect(res.json.canActivate, `[S11] activation must now succeed: ${JSON.stringify(res.json.checks)}`).toBe(true);
     expect(res.json.plan.lifecycleState, "[S11] plan must now be active").toBe("active");
+    expect(res.json.receipt.responsibilitiesDelivered, "[S11] activation delivers the assigned goal measure + the named provider's prescription").toBe(2);
+    expect(res.json.receipt.contentHash, "[S11] the receipt pins the exact content hash").toBe(versionHash);
     expect(res.json.version.state, "[S11] the version must now be active").toBe("active");
     expect(res.json.plan.activeVersionId, "[S11] plan.activeVersionId must point at the activated version").toBe(versionId);
   });
@@ -609,9 +686,48 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
       res.json.goals.some((g: any) => g.id === goalId),
       "[S12] the active version's real goal must appear in the implementation read model",
     ).toBe(true);
-    // Honest empty: sped_implementation_responsibilities has no write route
-    // anywhere in wave 1 — never fabricated to look populated.
-    expect(Array.isArray(res.json.responsibilities), "[S12] responsibilities must be an array (honestly empty here)").toBe(true);
+    expect(Array.isArray(res.json.responsibilities), "[S12] responsibilities must be an array").toBe(true);
+
+    // Classroom-teacher projection (design handoff S7/S13; red-team P0-05):
+    // the rostered teacher sees the learner ONLY now that a version is
+    // active, with their own delivered duty; acknowledgment is one tap,
+    // idempotent, and yields the receipt-not-consent statement.
+    const inbox = await http("GET", `${A()}/api/iep/teachers/me/implementation`, { token: classroomTeacher.token });
+    expect(inbox.status, `[S12] teacher projection should succeed: ${JSON.stringify(inbox.json)}`).toBe(200);
+    const mine = inbox.json.learners.find((l: any) => l.learnerId === learnerId);
+    expect(mine, "[S12] the rostered learner appears with the active version").toBeTruthy();
+    expect(mine.activeVersion.id).toBe(versionId);
+    expect(mine.pendingAcknowledgmentCount).toBe(1);
+    expect(mine.caseManager.personId).toBe(caseManager.id);
+    const detail = await http("GET", `${A()}/api/iep/teachers/me/implementation/${learnerId}`, { token: classroomTeacher.token });
+    expect(detail.status).toBe(200);
+    expect(detail.json.measures.length, "[S12] only the assigned measure is projected").toBe(1);
+    expect(detail.json.measures[0].goalId).toBe(goalId);
+    expect(JSON.stringify(detail.json), "[S12] no present levels / meeting notes in the classroom projection").not.toContain("presentLevels");
+
+    const otherAck = await http("POST", `${A()}/api/iep/responsibilities/${goalResponsibilityId}/acknowledge`, { token: provider.token, body: {} });
+    expect(otherAck.status, "[S12] only the assignee acknowledges").toBe(403);
+    const ack = await http("POST", `${A()}/api/iep/responsibilities/${goalResponsibilityId}/acknowledge`, { token: classroomTeacher.token, body: { note: "Received." } });
+    expect(ack.status, `[S12] acknowledgment should succeed: ${JSON.stringify(ack.json)}`).toBe(200);
+    expect(ack.json.responsibility.state).toBe("acknowledged");
+    expect(ack.json.receipt.statement).toBe("This confirms you've received and read these responsibilities. It isn't a signature, consent, or a promise of compliance.");
+    const ackAgain = await http("POST", `${A()}/api/iep/responsibilities/${goalResponsibilityId}/acknowledge`, { token: classroomTeacher.token, body: {} });
+    expect(ackAgain.status).toBe(200);
+    expect(ackAgain.json.idempotent, "[S12] a retried acknowledgment is idempotent").toBe(true);
+    expect(ackAgain.json.receipt.acknowledgedAt).toBe(ack.json.receipt.acknowledgedAt);
+
+    // "I can't implement this" notifies the case manager and never pauses the plan.
+    const blocker = await http("POST", `${A()}/api/iep/responsibilities/${goalResponsibilityId}/blockers`, {
+      token: classroomTeacher.token,
+      body: { reasonCode: "scheduling", reason: "Probe window collides with specials.", urgency: "this_week", contextCode: "classroom", temporaryMitigation: "Run the probe during morning work." },
+    });
+    expect(blocker.status, `[S12] blocker should be recorded: ${JSON.stringify(blocker.json)}`).toBe(201);
+    expect(blocker.json.blocker.notifiedCaseManagerId).toBe(caseManager.id);
+    const planAfter = await http("GET", `${A()}/api/iep/plans/${planId}`, { token: caseManager.token });
+    expect(planAfter.json.lifecycleState, "[S12] a blocker never pauses the active plan").toBe("active");
+    const responded = await http("POST", `${A()}/api/iep/blockers/${blocker.json.blocker.id}/respond`, { token: caseManager.token, body: { response: "Moved to 9:10.", resolve: true } });
+    expect(responded.status).toBe(200);
+    expect(responded.json.blocker.state).toBe("resolved");
   });
 
   test("S13: service delivery logging incl. provider-cancelled + make-up flag, all over real HTTP", async () => {
@@ -922,6 +1038,25 @@ test.describe("real-infra: canonical IEP legal-record lifecycle", () => {
     expect(res.status, "[S19] a cross-tenant caller must be denied").toBe(403);
     expect(Object.keys(res.json), "[S19] the denial body must carry NOTHING beyond a generic error — no plan data, no distinguishing detail").toEqual(["error"]);
     expect(res.json.error, "[S19] the denial must be the generic Forbidden message").toBe("Forbidden");
+  });
+
+  test("S19b: same-tenant SPED lead on ANOTHER campus cannot read this school's queues or name its case manager (P0-04)", async () => {
+    const otherSchoolId = await seedSchool(stack, tenantId, "iep-canonical-other-campus");
+    const otherLead = await seedUser(stack, tenantId, "SPED_LEAD", "E2E Other-Campus Lead", { schoolId: otherSchoolId });
+    await seedSchoolAdminAssignment(stack, { tenantId, userId: otherLead.id, schoolId: otherSchoolId, role: "SPED_LEAD" });
+    const otherLeadToken = await mintToken(stack, { sub: otherLead.id, tenantId, role: "SPED_LEAD" });
+    const queues = await http("GET", `${A()}/api/iep/schools/${schoolId}/sped/queues`, { token: otherLeadToken });
+    expect(queues.status, "[S19b] aggregate queue counts are campus-bound too").toBe(403);
+    const ownQueues = await http("GET", `${A()}/api/iep/schools/${otherSchoolId}/sped/queues`, { token: otherLeadToken });
+    expect(ownQueues.status, "[S19b] the same lead reads their OWN campus").toBe(200);
+    const assign = await http("POST", `${A()}/api/iep/learners/${learnerId}/case-manager`, { token: otherLeadToken, body: { personId: provider.id } });
+    expect(assign.status, "[S19b] wrong-campus oversight cannot name this learner's case manager").toBe(403);
+    expect(assign.json.code).toBe("IEP_CAPABILITY_REQUIRED");
+    const districtAdminToken = await mintToken(stack, { sub: (await seedUser(stack, tenantId, "DISTRICT_ADMIN", "E2E District Admin")).id, tenantId, role: "DISTRICT_ADMIN" });
+    const districtAssign = await http("POST", `${A()}/api/iep/learners/${learnerId}/case-manager`, { token: districtAdminToken, body: { personId: provider.id } });
+    expect(districtAssign.status, "[S19b] a district admin never names a case manager by role").toBe(403);
+    const districtQueues = await http("GET", `${A()}/api/iep/schools/${schoolId}/sped/queues`, { token: districtAdminToken });
+    expect(districtQueues.status, "[S19b] own-tenant aggregates are readable by the district admin").toBe(200);
   });
 
   test("S20: unassigned provider on this learner → denied", async () => {

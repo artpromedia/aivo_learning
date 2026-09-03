@@ -280,13 +280,12 @@ export async function mintToken(
  * (`learner_access_grants`, ACCEPTED) — the platform-wide relationship
  * `resolveLearnerAccess` (packages/db) reads BEFORE iep-svc's own
  * `sped_team_memberships`/`sped_service_prescriptions` overlay ever runs.
- * Needed for plan CREATION specifically: `sped_team_memberships` is
- * plan-scoped (a NOT NULL FK to `sped_iep_plans.id`) and so cannot exist
- * before a plan does, yet `POST /api/iep/plans` itself requires
- * `requireStaffOnLearner` to already resolve a staff relationship. A real
- * district would roster this via SIS/SSO sync; this is the SQL-equivalent
- * seed for the same base relationship table every other service resolves
- * staff access from.
+ * A roster relationship alone never authors: the case manager is NAMED by a
+ * school admin / SPED lead through `POST /api/iep/learners/:id/case-manager`
+ * (`team.bootstrap_case_manager`, design handoff S5), which also creates the
+ * learner's plan head. A real district would roster this via SIS/SSO sync;
+ * this is the SQL-equivalent seed for the same base relationship table every
+ * other service resolves staff access from.
  */
 export async function seedTeacherGrant(
   stack: IepCanonicalStack,
@@ -296,6 +295,24 @@ export async function seedTeacherGrant(
     `INSERT INTO learner_access_grants (tenant_id, learner_id, granted_by, user_id, relationship, invitation_source, status, school_id)
      VALUES ($1,$2,$3,$4,$5,'district','ACCEPTED',$6) RETURNING id`,
     [input.tenantId, input.learnerId, input.grantedBy, input.userId, input.relationship, input.schoolId ?? null],
+  );
+  return rows[0].id;
+}
+
+/**
+ * A DURABLE school assignment (`school_admin_assignments`) — what makes a
+ * SPED_LEAD / SCHOOL_ADMIN role claim mean something on ONE campus. iep-svc
+ * resolves school oversight from this table (never from the role string):
+ * the case-manager bootstrap, roster management, and every
+ * `/schools/:schoolId/...` read require it (red-team P0-04 / S4).
+ */
+export async function seedSchoolAdminAssignment(
+  stack: IepCanonicalStack,
+  input: { tenantId: string; userId: string; schoolId: string; role: "SPED_LEAD" | "SCHOOL_ADMIN" },
+): Promise<string> {
+  const rows = await stack.sql<{ id: string }>(
+    `INSERT INTO school_admin_assignments (tenant_id, user_id, school_id, role) VALUES ($1,$2,$3,$4) RETURNING id`,
+    [input.tenantId, input.userId, input.schoolId, input.role],
   );
   return rows[0].id;
 }

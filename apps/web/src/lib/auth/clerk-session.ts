@@ -92,10 +92,15 @@ function decodeClaims(token: string): Record<string, unknown> {
   }
 }
 
+/**
+ * Decode a string-array claim. An EMPTY array is preserved as `[]` — for the
+ * `permissions` claim an explicitly empty bag means "no permissions"
+ * (`@aivo/security` `effectivePermissions`; red-team P0-02) and must never be
+ * collapsed into "claim absent → role baseline".
+ */
 function stringArray(value: unknown): readonly string[] | undefined {
   if (!Array.isArray(value)) return undefined;
-  const out = value.filter((v): v is string => typeof v === "string");
-  return out.length > 0 ? out : undefined;
+  return value.filter((v): v is string => typeof v === "string");
 }
 
 /**
@@ -117,9 +122,9 @@ export function sessionFromClerkExchange(data: ClerkExchangeSuccess): SessionDat
     ...(data.user.tenantId ? { tenantId: data.user.tenantId } : {}),
     ...(data.user.email ? { email: data.user.email } : {}),
     ...(data.user.name ? { name: data.user.name } : {}),
-    ...(permissions ? { permissions } : {}),
+    ...(permissions != null ? { permissions } : {}),
     ...(schoolId ? { schoolId } : {}),
-    ...(availableSchoolIds ? { availableSchoolIds } : {}),
+    ...(availableSchoolIds && availableSchoolIds.length > 0 ? { availableSchoolIds } : {}),
   };
 }
 
