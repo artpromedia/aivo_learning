@@ -565,6 +565,13 @@ jobs:
       # approvals, receipt-bound seeds) against the migrated schema — 0256
       # rides the chain applied above. Runs BEFORE the brain-svc toolchain
       # install below so model-serving-svc's pinned pytest is untouched.
+      # CC-36: capacity/cost/canary machinery — pure-stdlib pytest suite over
+      # load-tests/ fakes (no network, no cluster); runs on the pytest already
+      # installed for the model-serving suites above.
+      - name: load-tests — capacity, cost model and canary machinery (CC-36)
+        run: |
+          ( cd load-tests && python -m pytest -q )
+
       - name: Dataset release registry — release families, approvals, receipt-bound seeds (CC-28, DB-backed)
         run: |
           ( cd services/model-serving-svc && python -m pytest -q tests/test_dataset_releases_api.py )

@@ -27,3 +27,6 @@ resources:
   - inference-replicas.yaml
   - model-cache.yaml
   - networkpolicy.yaml
+  # CC-36: the guarded canary's named tenant allowlist (empty until a signed
+  # approval exists; shape enforced by check-model-serving-manifests.mjs).
+  - canary-allowlist.yaml

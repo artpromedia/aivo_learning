@@ -64,3 +64,25 @@ python3 infra/runpod/scripts/sync_model_cache.py verify \
 2. Do **not** re-advance the rolled-back canary — cut a new candidate.
 3. Record the incident against the gate that failed; a P0 blocks every
    future advance until resolved.
+
+<!-- CC-36: guarded-canary halt — begin -->
+
+## 6. CC-36 (2026-09-03): guarded-canary auto-halt (allowlisted cohort)
+
+The allowlisted canary (`model_serving_svc/canary.py`,
+SHADOW_CANARY_RUNBOOK.md §10) has its own automatic layer, faster than
+layer 2 because there is no percentage stage to unwind — the cohort simply
+stops routing to the candidate:
+
+| Fact | Rule |
+|---|---|
+| Halt triggers | the §2 set **plus** `quality_regression`, `fallback_rate_breach`, `hosted_fallback_unavailable`, `kill_switch` (`rollout.CANARY_HALT_TRIGGERS`) |
+| Hard events | cross-tenant isolation or PII in the canary arm halt at ANY sample size; rate regressions only at the predeclared per-arm minimum with Wilson CIs |
+| Human required | none to halt; a halt is terminal — no resume, no re-start, no widening; a NEW candidate starts a NEW canary |
+| Halt record | names the explicit rollback target (`rollbackDeploymentId`) and the hosted fallback route, and opens an **educator incident review** (`educator-incident-review/1`, ids/counts/triggers only — no content) |
+| After the halt | every cohort tenant routes to `baseline` immediately (`admit()` returns baseline for a halted canary); execute layer 3 (binding rollback) to deactivate the candidate binding, and layer 4 if the hosted cascade must take ALL traffic |
+
+The hosted fallback stays available until a later, separately approved
+retirement decision — a canary can never be the moment it disappears.
+
+<!-- CC-36: guarded-canary halt — end -->

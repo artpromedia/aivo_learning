@@ -42,11 +42,36 @@
  *                               issue codes of gate_wiring_issues in
  *                               ml/tests/test_startup_gate_deploy_wiring.py;
  *                               without them step 6 fails on every Pod.
- *   RUNPOD-POSTURE              (CC-10) infra/runpod/deployments/*.json: no
+ *   RUNPOD-POSTURE              (CC-10) infra/runpod/deployments/**.json: no
  *                               exposed ports, SECURE_CLOUD only, inference
  *                               replicas read-only cache + runtime egress
  *                               disabled + dynamic LoRA off, digests null or
  *                               sha256 (never a tag), secrets by NAME only.
+ *   SERVING-TOPOLOGY            (CC-36) the rendered plane keeps TWO
+ *                               independent inference failure domains: two
+ *                               aivo-ali-inference Deployments with distinct
+ *                               replica labels, per-replica binding/approval
+ *                               ConfigMaps (never shared), required pod
+ *                               anti-affinity, a PDB with minAvailable>=1,
+ *                               per-replica Services, and drain (preStop +
+ *                               terminationGracePeriodSeconds) on every vllm
+ *                               container.
+ *   CANARY-ALLOWLIST            (CC-36) the aivo-ali-canary-allowlist
+ *                               ConfigMap's cohort.json shape: explicit named
+ *                               opaque tenant hashes only (no wildcard, no
+ *                               email/UUID), cohort <= maxCohortTenants <= 10,
+ *                               autoWiden false, widening only via a NEW
+ *                               signed approval, and a non-empty cohort must
+ *                               name its approval digest, rollback target and
+ *                               hosted fallback route.
+ *   RUNPOD-TOPOLOGY             (CC-36) the RunPod deployment set: >=2
+ *                               independent inference replicas in distinct
+ *                               data centers with distinct identity; the
+ *                               single training A100 stays workload=training,
+ *                               maxReplicas 1 (NEVER repurposed as the HA
+ *                               topology); benchmark records (benchmarks/)
+ *                               cover the three qualification profiles with
+ *                               hard spend/idle caps and single replicas.
  *
  * SELF-TEST (mutation-proof, house pattern): planted violations must be
  * detected and a clean control must stay clean, or the gate fails closed.
@@ -350,6 +375,225 @@ export function scanRunPodDeployment(name, config) {
 }
 
 // ---------------------------------------------------------------------------
+// CC-36: serving-topology, canary-allowlist and RunPod-topology assertions
+// (additive; nothing above this block changed behaviour).
+// ---------------------------------------------------------------------------
+
+const TENANT_HASH_RE = /^[0-9a-f]{16,64}$/;
+const SHA256_HEX_RE = /^[0-9a-f]{64}$/;
+const INFERENCE_NAME_RE = /^aivo-ali-inference-/;
+
+function podTemplate(doc) {
+  return doc?.spec?.template ?? {};
+}
+
+/** Closed issue codes for the two-replica/failure-domain invariants over the
+ * PARSED documents of the whole manifest set. Pure: no I/O. */
+export function servingTopologyIssues(docs) {
+  const issues = [];
+  const deployments = docs.filter(
+    (d) => d?.kind === "Deployment" && INFERENCE_NAME_RE.test(String(d.metadata?.name ?? "")),
+  );
+  if (deployments.length < 2) {
+    issues.push(`inference-deployments:${deployments.length}-lt-2: two independent failure domains are required`);
+    return issues;
+  }
+  const replicaLabels = deployments.map((d) => String(d.metadata?.labels?.["aivo.dev/replica"] ?? ""));
+  if (new Set(replicaLabels).size !== deployments.length || replicaLabels.some((l) => !l)) {
+    issues.push(`replica-labels-not-distinct:${JSON.stringify(replicaLabels)}`);
+  }
+  const bindingSets = [];
+  const approvalSets = [];
+  for (const deployment of deployments) {
+    const name = String(deployment.metadata?.name);
+    const spec = podTemplate(deployment).spec ?? {};
+    const containers = [...asList(spec.initContainers), ...asList(spec.containers)];
+    const bindings = new Set();
+    for (const container of containers) {
+      for (const env of asList(container?.env)) {
+        const ref = env?.valueFrom?.configMapKeyRef?.name;
+        if (ref && String(ref).includes("binding")) bindings.add(String(ref));
+      }
+    }
+    if (!bindings.size) issues.push(`${name}:no-binding-configmap`);
+    bindingSets.push({ name, bindings });
+    const approvals = new Set(
+      asList(spec.volumes)
+        .map((v) => v?.configMap?.name)
+        .filter((n) => n && String(n).includes("snapshot-approval"))
+        .map(String),
+    );
+    if (!approvals.size) issues.push(`${name}:no-approval-configmap`);
+    approvalSets.push({ name, approvals });
+    const vllms = asList(spec.containers).filter((c) => String(c?.name) === "vllm");
+    for (const vllm of vllms) {
+      if (!vllm?.lifecycle?.preStop) issues.push(`${name}:vllm-no-prestop-drain`);
+    }
+    const grace = Number(spec.terminationGracePeriodSeconds ?? 0);
+    if (!(grace >= 90)) issues.push(`${name}:termination-grace-below-drain:${grace}`);
+  }
+  for (let i = 0; i < bindingSets.length; i += 1) {
+    for (let j = i + 1; j < bindingSets.length; j += 1) {
+      for (const shared of bindingSets[i].bindings) {
+        if (bindingSets[j].bindings.has(shared)) issues.push(`shared-binding-configmap:${shared}`);
+      }
+      for (const shared of approvalSets[i].approvals) {
+        if (approvalSets[j].approvals.has(shared)) issues.push(`shared-approval-configmap:${shared}`);
+      }
+    }
+  }
+  const hasRequiredAntiAffinity = deployments.some((d) => {
+    const rules = asList(
+      podTemplate(d).spec?.affinity?.podAntiAffinity?.requiredDuringSchedulingIgnoredDuringExecution,
+    );
+    return rules.some((r) => String(r?.topologyKey ?? "").length > 0);
+  });
+  if (!hasRequiredAntiAffinity) {
+    issues.push("no-required-pod-anti-affinity: replicas may co-schedule onto one failure domain");
+  }
+  const pdbs = docs.filter((d) => d?.kind === "PodDisruptionBudget");
+  const covering = pdbs.filter((p) => {
+    const min = Number(p.spec?.minAvailable ?? 0);
+    const match = p.spec?.selector?.matchLabels ?? {};
+    return min >= 1 && Object.values(match).some((v) => String(v).includes("aivo-ali-inference"));
+  });
+  if (!covering.length) issues.push("no-pdb-minavailable-1-over-inference");
+  const services = docs.filter((d) => d?.kind === "Service");
+  for (const deployment of deployments) {
+    const instance = String(
+      deployment.metadata?.labels?.["app.kubernetes.io/instance"] ?? deployment.metadata?.name,
+    );
+    const served = services.some(
+      (s) => String(s.spec?.selector?.["app.kubernetes.io/instance"] ?? "") === instance,
+    );
+    if (!served) issues.push(`${instance}:no-per-replica-service`);
+  }
+  return issues;
+}
+
+/** Closed issue codes for the canary allowlist ConfigMap shape. Pure. */
+export function canaryAllowlistIssues(docs) {
+  const configMap = docs.find(
+    (d) => d?.kind === "ConfigMap" && String(d.metadata?.name) === "aivo-ali-canary-allowlist",
+  );
+  if (!configMap) return ["canary-allowlist-configmap-missing"];
+  const raw = configMap.data?.["cohort.json"];
+  if (typeof raw !== "string" || !raw.trim()) return ["canary-allowlist-cohort-json-missing"];
+  let cohortDoc;
+  try {
+    cohortDoc = JSON.parse(raw);
+  } catch (err) {
+    return [`canary-allowlist-cohort-json-invalid:${String(err.message).slice(0, 80)}`];
+  }
+  const issues = [];
+  if (cohortDoc.schema !== "aivo.canary-cohort/1") issues.push(`canary-schema-unknown:${cohortDoc.schema}`);
+  if (cohortDoc.autoWiden !== false) {
+    issues.push("canary-auto-widen-not-false: widening must NEVER be automatic");
+  }
+  if (cohortDoc.widening !== "new-signed-approval-required") {
+    issues.push(`canary-widening-path-unknown:${cohortDoc.widening}`);
+  }
+  const max = cohortDoc.maxCohortTenants;
+  if (!Number.isInteger(max) || max < 1 || max > 10) {
+    issues.push(`canary-max-cohort-out-of-range:${max}: 1..10`);
+  }
+  const cohort = cohortDoc.cohortTenants;
+  if (!Array.isArray(cohort)) {
+    issues.push("canary-cohort-not-a-list");
+    return issues;
+  }
+  if (Number.isInteger(max) && cohort.length > max) {
+    issues.push(`canary-cohort-too-large:${cohort.length}>${max}`);
+  }
+  if (new Set(cohort.map(String)).size !== cohort.length) issues.push("canary-cohort-duplicates");
+  for (const entry of cohort) {
+    if (typeof entry !== "string" || !TENANT_HASH_RE.test(entry)) {
+      issues.push(
+        `canary-cohort-entry-not-opaque:${String(entry).slice(0, 24)}: only opaque tenant-boundary hashes — never a wildcard, email, UUID or name`,
+      );
+    }
+  }
+  if (typeof cohortDoc.hostedFallbackRoute !== "string" || !cohortDoc.hostedFallbackRoute.trim()) {
+    issues.push("canary-hosted-fallback-route-missing");
+  }
+  if (cohort.length > 0) {
+    for (const field of ["candidateDeploymentId", "rollbackDeploymentId"]) {
+      if (typeof cohortDoc[field] !== "string" || !cohortDoc[field].trim()) {
+        issues.push(`canary-active-cohort-missing:${field}`);
+      }
+    }
+    if (
+      typeof cohortDoc.candidateDeploymentId === "string" &&
+      cohortDoc.candidateDeploymentId === cohortDoc.rollbackDeploymentId
+    ) {
+      issues.push("canary-rollback-target-is-the-candidate");
+    }
+    if (typeof cohortDoc.approvalPayloadSha256 !== "string" || !SHA256_HEX_RE.test(cohortDoc.approvalPayloadSha256)) {
+      issues.push("canary-active-cohort-missing:approvalPayloadSha256");
+    }
+  }
+  return issues;
+}
+
+/** Closed issue codes for the RunPod deployment SET (entries: {name, config}
+ * where name is the path relative to infra/runpod/deployments/). Pure. */
+export function runpodTopologyIssues(entries) {
+  const issues = [];
+  const topLevel = entries.filter((e) => !e.name.includes("/"));
+  const benchmarks = entries.filter((e) => e.name.startsWith("benchmarks/"));
+  const inference = topLevel.filter((e) => e.config?.workload === "inference");
+  const training = topLevel.filter((e) => e.config?.workload === "training");
+  if (inference.length < 2) {
+    issues.push(`inference-replicas:${inference.length}-lt-2: the topology must survive the loss of one replica`);
+  }
+  const seen = { name: new Set(), idempotencyKey: new Set(), replicaIndex: new Set() };
+  for (const { config } of inference) {
+    for (const key of Object.keys(seen)) {
+      const value = String(config?.[key]);
+      if (seen[key].has(value)) issues.push(`inference-shared-identity:${key}:${value}`);
+      seen[key].add(value);
+    }
+  }
+  const dataCenters = inference.map((e) => JSON.stringify(asList(e.config?.dataCenterIds).slice().sort()));
+  if (inference.length >= 2 && new Set(dataCenters).size === 1) {
+    issues.push(`inference-single-failure-domain:${dataCenters[0]}: replicas share every data center`);
+  }
+  for (const { name, config } of training) {
+    if (Number(config?.maxReplicas) !== 1) {
+      issues.push(`training-not-single-replica:${name}: the temporary training Pod is never an HA topology`);
+    }
+  }
+  for (const { name, config } of inference) {
+    if (/training/.test(String(config?.name))) {
+      issues.push(`inference-repurposes-training-identity:${name}`);
+    }
+  }
+  const benchProfiles = new Set(benchmarks.map((e) => String(e.config?.gpuProfile)));
+  for (const profile of ["rtx-6000-ada-48gb", "l40s-48gb", "a100-pcie-80gb"]) {
+    if (!benchProfiles.has(profile)) {
+      issues.push(`benchmark-profile-missing:${profile}: the qualification set must cover it`);
+    }
+  }
+  for (const { name, config } of benchmarks) {
+    const spend = config?.spendControls ?? {};
+    if (spend.hardStopAtCeiling !== true) issues.push(`benchmark-no-hard-stop:${name}`);
+    if (!(Number(spend.idleShutdownMinutes) > 0)) issues.push(`benchmark-no-idle-shutdown:${name}`);
+    if (!(Number(spend.maxTotalSpendUsd) > 0)) issues.push(`benchmark-no-spend-cap:${name}`);
+    if (Number(config?.maxReplicas) !== 1) issues.push(`benchmark-not-single-replica:${name}`);
+  }
+  return issues;
+}
+
+function toFindings(issues, file, rule, prefix) {
+  return issues.map((issue) => ({
+    severity: "P0",
+    file,
+    rule,
+    message: `${prefix} (${issue})`,
+  }));
+}
+
+// ---------------------------------------------------------------------------
 // Self-test.
 // ---------------------------------------------------------------------------
 function runSelfTest() {
@@ -497,6 +741,203 @@ function runSelfTest() {
   expect("runpod-inline-secret", scanRunPodDeployment("x.json", runpod({ env: { AIVO_RUNTIME_EGRESS_DISABLED: "1", VLLM_ALLOW_RUNTIME_LORA_UPDATING: "0", RUNPOD_API_KEY: "rpa_" + "A".repeat(20) } })), "RUNPOD-POSTURE");
   expect("runpod-secret-value-in-ref", scanRunPodDeployment("x.json", runpod({ secretRefs: [{ envVar: "X", secretName: "X", value: "s" }] })), "RUNPOD-POSTURE");
 
+  // CC-36: serving topology, canary allowlist, RunPod topology — planted
+  // defects vs clean controls, over PARSED document fixtures.
+  const expectIssues = (name, issues, marker) => {
+    if (marker === null) {
+      if (issues.length) problems.push(`${name}: control flagged (${issues.join(",")})`);
+      else detail.push(`ok  ${name}: control clean`);
+    } else if (!issues.some((i) => String(i).includes(marker))) {
+      problems.push(`${name}: expected ${marker}, got ${issues.join(",") || "none"}`);
+    } else {
+      detail.push(`ok  ${name}: ${marker} detected`);
+    }
+  };
+  const replicaDeployment = (letter, mutate = (d) => d) =>
+    mutate({
+      kind: "Deployment",
+      metadata: {
+        name: `aivo-ali-inference-${letter}`,
+        labels: {
+          "app.kubernetes.io/instance": `aivo-ali-inference-${letter}`,
+          "aivo.dev/replica": letter,
+        },
+      },
+      spec: {
+        template: {
+          spec: {
+            terminationGracePeriodSeconds: 120,
+            ...(letter === "b"
+              ? {
+                  affinity: {
+                    podAntiAffinity: {
+                      requiredDuringSchedulingIgnoredDuringExecution: [
+                        { topologyKey: "kubernetes.io/hostname" },
+                      ],
+                    },
+                  },
+                }
+              : {}),
+            initContainers: [
+              {
+                name: "startup-validation",
+                env: [
+                  { name: "X", valueFrom: { configMapKeyRef: { name: `aivo-ali-binding-${letter}`, key: "k" } } },
+                ],
+              },
+            ],
+            containers: [{ name: "vllm", lifecycle: { preStop: { exec: {} } } }],
+            volumes: [{ name: "snapshot-approval", configMap: { name: `aivo-ali-snapshot-approval-${letter}` } }],
+          },
+        },
+      },
+    });
+  const replicaService = (letter) => ({
+    kind: "Service",
+    metadata: { name: `aivo-ali-inference-${letter}` },
+    spec: { selector: { "app.kubernetes.io/instance": `aivo-ali-inference-${letter}` } },
+  });
+  const pdb = {
+    kind: "PodDisruptionBudget",
+    spec: { minAvailable: 1, selector: { matchLabels: { "app.kubernetes.io/name": "aivo-ali-inference" } } },
+  };
+  const topologyControl = [replicaDeployment("a"), replicaDeployment("b"), replicaService("a"), replicaService("b"), pdb];
+  expectIssues("topology-control", servingTopologyIssues(topologyControl), null);
+  expectIssues("topology-one-replica", servingTopologyIssues([replicaDeployment("a"), replicaService("a"), pdb]), "-lt-2");
+  expectIssues(
+    "topology-shared-binding",
+    servingTopologyIssues([
+      replicaDeployment("a"),
+      replicaDeployment("b", (d) => {
+        d.spec.template.spec.initContainers[0].env[0].valueFrom.configMapKeyRef.name = "aivo-ali-binding-a";
+        return d;
+      }),
+      replicaService("a"),
+      replicaService("b"),
+      pdb,
+    ]),
+    "shared-binding-configmap",
+  );
+  expectIssues(
+    "topology-no-anti-affinity",
+    servingTopologyIssues([
+      replicaDeployment("a"),
+      replicaDeployment("b", (d) => {
+        delete d.spec.template.spec.affinity;
+        return d;
+      }),
+      replicaService("a"),
+      replicaService("b"),
+      pdb,
+    ]),
+    "no-required-pod-anti-affinity",
+  );
+  expectIssues(
+    "topology-no-pdb",
+    servingTopologyIssues([replicaDeployment("a"), replicaDeployment("b"), replicaService("a"), replicaService("b")]),
+    "no-pdb-minavailable",
+  );
+  expectIssues(
+    "topology-no-drain",
+    servingTopologyIssues([
+      replicaDeployment("a", (d) => {
+        delete d.spec.template.spec.containers[0].lifecycle;
+        return d;
+      }),
+      replicaDeployment("b"),
+      replicaService("a"),
+      replicaService("b"),
+      pdb,
+    ]),
+    "vllm-no-prestop-drain",
+  );
+  const cohortConfigMap = (cohort = {}) => [
+    {
+      kind: "ConfigMap",
+      metadata: { name: "aivo-ali-canary-allowlist" },
+      data: {
+        "cohort.json": JSON.stringify({
+          schema: "aivo.canary-cohort/1",
+          modelId: "aivo-educore",
+          cohortTenants: [],
+          maxCohortTenants: 5,
+          autoWiden: false,
+          widening: "new-signed-approval-required",
+          candidateDeploymentId: null,
+          rollbackDeploymentId: null,
+          hostedFallbackRoute: "ai-svc:hosted-cascade",
+          approvalPayloadSha256: null,
+          ...cohort,
+        }),
+      },
+    },
+  ];
+  expectIssues("canary-control-empty", canaryAllowlistIssues(cohortConfigMap()), null);
+  expectIssues(
+    "canary-control-active",
+    canaryAllowlistIssues(
+      cohortConfigMap({
+        cohortTenants: ["ab".repeat(16)],
+        candidateDeploymentId: "dep-c",
+        rollbackDeploymentId: "dep-p",
+        approvalPayloadSha256: "0".repeat(64),
+      }),
+    ),
+    null,
+  );
+  expectIssues("canary-missing", canaryAllowlistIssues([]), "canary-allowlist-configmap-missing");
+  expectIssues("canary-wildcard", canaryAllowlistIssues(cohortConfigMap({ cohortTenants: ["*"] , candidateDeploymentId: "c", rollbackDeploymentId: "p", approvalPayloadSha256: "0".repeat(64) })), "canary-cohort-entry-not-opaque");
+  expectIssues("canary-auto-widen", canaryAllowlistIssues(cohortConfigMap({ autoWiden: true })), "canary-auto-widen-not-false");
+  expectIssues("canary-oversized", canaryAllowlistIssues(cohortConfigMap({ maxCohortTenants: 50 })), "canary-max-cohort-out-of-range");
+  expectIssues(
+    "canary-active-without-rollback",
+    canaryAllowlistIssues(cohortConfigMap({ cohortTenants: ["ab".repeat(16)], candidateDeploymentId: "c", approvalPayloadSha256: "0".repeat(64) })),
+    "canary-active-cohort-missing:rollbackDeploymentId",
+  );
+  const runpodEntry = (name, over = {}) => ({
+    name,
+    config: {
+      name: name.replace(/^benchmarks\//, "").replace(/\.json$/, ""),
+      workload: "inference",
+      maxReplicas: 2,
+      replicaIndex: 0,
+      idempotencyKey: `${name}-v1`,
+      dataCenterIds: ["US-KS-2"],
+      gpuProfile: "rtx-6000-ada-48gb",
+      ...over,
+    },
+  });
+  const runpodControl = [
+    runpodEntry("a.json", { dataCenterIds: ["US-KS-2"] }),
+    runpodEntry("b.json", { replicaIndex: 1, idempotencyKey: "b-v1", dataCenterIds: ["US-TX-3"], gpuProfile: "l40s-48gb" }),
+    runpodEntry("t.json", { workload: "training", maxReplicas: 1, gpuProfile: "a100-pcie-80gb" }),
+    runpodEntry("benchmarks/r.json", { maxReplicas: 1, spendControls: { hardStopAtCeiling: true, idleShutdownMinutes: 20, maxTotalSpendUsd: 10 } }),
+    runpodEntry("benchmarks/l.json", { maxReplicas: 1, gpuProfile: "l40s-48gb", spendControls: { hardStopAtCeiling: true, idleShutdownMinutes: 20, maxTotalSpendUsd: 10 } }),
+    runpodEntry("benchmarks/a.json", { maxReplicas: 1, gpuProfile: "a100-pcie-80gb", spendControls: { hardStopAtCeiling: true, idleShutdownMinutes: 20, maxTotalSpendUsd: 25 } }),
+  ];
+  expectIssues("runpod-topology-control", runpodTopologyIssues(runpodControl), null);
+  expectIssues("runpod-topology-one-replica", runpodTopologyIssues(runpodControl.slice(1)), "-lt-2");
+  expectIssues(
+    "runpod-topology-shared-dc",
+    runpodTopologyIssues([runpodControl[0], runpodEntry("b.json", { replicaIndex: 1, idempotencyKey: "b-v1", dataCenterIds: ["US-KS-2"] }), ...runpodControl.slice(2)]),
+    "inference-single-failure-domain",
+  );
+  expectIssues(
+    "runpod-topology-training-ha",
+    runpodTopologyIssues(runpodControl.map((e) => (e.name === "t.json" ? { ...e, config: { ...e.config, maxReplicas: 2 } } : e))),
+    "training-not-single-replica",
+  );
+  expectIssues(
+    "runpod-topology-benchmark-missing",
+    runpodTopologyIssues(runpodControl.filter((e) => e.name !== "benchmarks/a.json")),
+    "benchmark-profile-missing:a100-pcie-80gb",
+  );
+  expectIssues(
+    "runpod-topology-benchmark-no-caps",
+    runpodTopologyIssues(runpodControl.map((e) => (e.name === "benchmarks/r.json" ? { ...e, config: { ...e.config, spendControls: {} } } : e))),
+    "benchmark-no-hard-stop",
+  );
+
   return { ok: problems.length === 0, problems, detail };
 }
 
@@ -537,6 +978,7 @@ function main() {
   let manifestCount = 0;
   let sawDefaultDeny = false;
   let runpodCount = 0;
+  const allParsedDocs = [];
   for (const full of listManifests()) {
     const name = path.relative(MANIFEST_DIR, full);
     const text = fs.readFileSync(full, "utf8");
@@ -551,22 +993,73 @@ function main() {
     findings.push(...scanManifestSecurity(`infra/k8s/model-serving/${name}`, text));
     // CC-10: the startup gate's approval inputs on every startup-validation init container.
     findings.push(...scanStartupGateWiring(`infra/k8s/model-serving/${name}`, text));
-  }
-  if (fs.existsSync(RUNPOD_DIR)) {
-    for (const name of fs.readdirSync(RUNPOD_DIR).filter((f) => f.endsWith(".json")).sort()) {
-      runpodCount += 1;
-      let config;
+    // CC-36: collect the base's parsed documents for the topology + canary
+    // allowlist assertions (an unparseable file is already a finding above;
+    // conformance/ is the on-demand test job, not part of the deploy set).
+    if (!name.startsWith("conformance")) {
       try {
-        config = JSON.parse(fs.readFileSync(path.join(RUNPOD_DIR, name), "utf8"));
-      } catch (err) {
-        findings.push({ severity: "P0", file: `infra/runpod/deployments/${name}`, rule: "RUNPOD-POSTURE", message: `invalid JSON: ${err.message}` });
-        continue;
+        allParsedDocs.push(...parseYamlDocuments(text));
+      } catch {
+        /* MANIFEST-UNPARSEABLE already reported by scanManifestSecurity */
       }
-      findings.push(...scanRunPodDeployment(name, config));
     }
+  }
+  if (manifestCount > 0) {
+    // CC-36: two-replica/failure-domain invariants + canary allowlist shape.
+    findings.push(
+      ...toFindings(
+        servingTopologyIssues(allParsedDocs),
+        "infra/k8s/model-serving/",
+        "SERVING-TOPOLOGY",
+        "two-replica/failure-domain invariant broken",
+      ),
+    );
+    findings.push(
+      ...toFindings(
+        canaryAllowlistIssues(allParsedDocs),
+        "infra/k8s/model-serving/canary-allowlist.yaml",
+        "CANARY-ALLOWLIST",
+        "canary allowlist shape violated",
+      ),
+    );
+  }
+  const runpodEntries = [];
+  if (fs.existsSync(RUNPOD_DIR)) {
+    // CC-36: benchmarks/ (and any future subdirectory) is scanned too — a
+    // record outside the top level gets the SAME posture rules.
+    const walkRunPod = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walkRunPod(full);
+        else if (entry.name.endsWith(".json")) {
+          const name = path.relative(RUNPOD_DIR, full).split(path.sep).join("/");
+          runpodCount += 1;
+          let config;
+          try {
+            config = JSON.parse(fs.readFileSync(full, "utf8"));
+          } catch (err) {
+            findings.push({ severity: "P0", file: `infra/runpod/deployments/${name}`, rule: "RUNPOD-POSTURE", message: `invalid JSON: ${err.message}` });
+            continue;
+          }
+          runpodEntries.push({ name, config });
+          findings.push(...scanRunPodDeployment(name, config));
+        }
+      }
+    };
+    walkRunPod(RUNPOD_DIR);
   }
   if (runpodCount === 0) {
     findings.push({ severity: "P0", file: "infra/runpod/deployments/", rule: "RUNPOD-POSTURE", message: "no RunPod deployment configs found to check" });
+  } else {
+    // CC-36: the deployment SET (topology + benchmark coverage) assertions.
+    findings.push(
+      ...toFindings(
+        runpodTopologyIssues(runpodEntries),
+        "infra/runpod/deployments/",
+        "RUNPOD-TOPOLOGY",
+        "RunPod topology invariant broken",
+      ),
+    );
   }
   if (manifestCount > 0 && !sawDefaultDeny) {
     findings.push({

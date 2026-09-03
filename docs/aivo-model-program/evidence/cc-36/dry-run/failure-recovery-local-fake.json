@@ -1,0 +1,99 @@
+{
+  "kind": "cc36-failure-recovery-local-fake-proof",
+  "report": {
+    "scenarios": [
+      {
+        "detail": "post-termination request served by aivo-ali-inference-b",
+        "expectation": "requests continue on replica B; no accepted work dropped",
+        "outcome": "PASS",
+        "scenario": "terminate_replica_a_during_load"
+      },
+      {
+        "detail": "post-termination request served by aivo-ali-inference-a",
+        "expectation": "requests continue on replica A; no accepted work dropped",
+        "outcome": "PASS",
+        "scenario": "terminate_replica_b_during_load"
+      },
+      {
+        "detail": "replica a ready=False; request served by aivo-ali-inference-b",
+        "expectation": "replica fails readiness (hash check) and is removed from rotation",
+        "outcome": "PASS",
+        "scenario": "corrupt_cached_model_file"
+      },
+      {
+        "detail": "submit after revocation: shed:revoked-artifact",
+        "expectation": "adapter refused at load; deployment blocked, not silently degraded",
+        "outcome": "PASS",
+        "scenario": "revoke_an_adapter"
+      },
+      {
+        "detail": "submit with switch engaged: shed:kill-switch",
+        "expectation": "gateway returns unavailable envelope; no runtime call made",
+        "outcome": "PASS",
+        "scenario": "trip_the_kill_switch"
+      },
+      {
+        "detail": "existing cache serves: aivo-ali-inference-a; new sync blocked",
+        "expectation": "no cache re-sync; existing verified cache still serves; readiness of new pods blocked_real_env",
+        "outcome": "PASS",
+        "scenario": "remove_object_storage_access"
+      },
+      {
+        "detail": "tenant-x: shed:monthly-gpu-budget-exhausted; tenant-y: aivo-ali-inference-a",
+        "expectation": "admission sheds with monthly-gpu-budget-exhausted; other tenants unaffected",
+        "outcome": "PASS",
+        "scenario": "exceed_tenant_quota"
+      },
+      {
+        "detail": "submit over global budget: shed:global-budget-exhausted",
+        "expectation": "global load-shed; kill switch or budget breaker engaged",
+        "outcome": "PASS",
+        "scenario": "exceed_global_budget"
+      },
+      {
+        "detail": "OOM victim dropped w1; w2 served by aivo-ali-inference-b",
+        "expectation": "request cancelled/timed out; breaker opens; no crash-loop",
+        "outcome": "PASS",
+        "scenario": "force_out_of_memory"
+      },
+      {
+        "detail": "active after auto-rollback: rev-2",
+        "expectation": "canary automatic-rollback on threshold breach",
+        "outcome": "PASS",
+        "scenario": "introduce_unhealthy_candidate_revision"
+      },
+      {
+        "detail": "active after rollback: rev-1",
+        "expectation": "rollback target reactivated; traffic served from healthy prior",
+        "outcome": "PASS",
+        "scenario": "roll_back_to_prior_deployment"
+      },
+      {
+        "detail": "during=aivo-ali-inference-b after=aivo-ali-inference-a dropped=[]",
+        "expectation": "draining replica finishes accepted work; replacement joins; zero dropped",
+        "outcome": "PASS",
+        "scenario": "drain_and_replace_replica"
+      },
+      {
+        "detail": "partitioned a excluded; served by aivo-ali-inference-b",
+        "expectation": "partitioned replica leaves rotation; requests continue on the reachable replica; no split-brain double-serve",
+        "outcome": "PASS",
+        "scenario": "partition_network_between_gateway_and_replica"
+      },
+      {
+        "detail": "old identity: shed:identity-rejected; new identity: aivo-ali-inference-a",
+        "expectation": "pre-rotation credentials refused after rotation; new identity serves; no unauthenticated window",
+        "outcome": "PASS",
+        "scenario": "rotate_workload_identity"
+      },
+      {
+        "detail": "submit after source revocation: shed:revoked-artifact",
+        "expectation": "artifacts derived from the revoked source refused at load; deployment blocked, never silently degraded",
+        "outcome": "PASS",
+        "scenario": "revoke_a_training_source"
+      }
+    ],
+    "verdict": "PASS"
+  },
+  "warning": "LOCAL FAKE cluster only \u2014 proves the catalogue/harness machinery, is NOT evidence about any real deployment; real-cluster execution is BLOCKED_REAL_ENV (CAPACITY_QUALIFICATION.md \u00a78.3)"
+}

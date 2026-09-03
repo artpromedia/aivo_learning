@@ -296,3 +296,107 @@ here:** any real candidate, runtime, store, registry deployment or human
 approval — promotion remains `HOLD`.
 
 <!-- CC-35: export/sign/register/shadow — end -->
+
+<!-- CC-36: guarded allowlisted canary — begin -->
+
+## 10. Guarded allowlisted canary (CC-36) — no canary exists today
+
+**Code:** `services/model-serving-svc/src/model_serving_svc/canary.py`
+(controller), `rollout.py` (`CANARY_HALT_TRIGGERS`),
+`load-tests/model-serving/canary_controller.py` (the operator's
+canary-vs-baseline comparison driver),
+`infra/k8s/model-serving/canary-allowlist.yaml` (the rendered allowlist,
+shape-enforced by `CANARY-ALLOWLIST` in
+`scripts/ci/check-model-serving-manifests.mjs`).
+**Status: `BLOCKED_REAL_ENV`** — no deployed candidate, no sustained
+shadow campaign, no signed approval and no keyring exist here; the
+committed allowlist cohort is EMPTY and the controller refuses to start
+(proven by test). The §3 percentage ladder remains for later stages;
+the FIRST touch of live traffic is this allowlisted cohort, never a
+percentage.
+
+### 10.1 Prerequisites (every one refused-by-code when absent)
+
+1. **Signed release-authority approval** — `canary-approval/1`, HMAC
+   (receipt-keyring convention, `AIVO_TRAINING_RECEIPT_KEY_V<N>`) over
+   the canonical payload, BOUND to: modelId, candidateDeploymentId,
+   candidateArtifactDigest, rollbackDeploymentId and the sha256 of the
+   sorted cohort. Tampering, a wrong key, an unknown key version, a
+   binding mismatch or a missing keyring each refuse
+   (`verify_signed_approval`); no keyring is `BLOCKED_REAL_ENV`, never a
+   pass.
+2. **Sustained shadow evidence** — a COMPLETED §9 campaign for this exact
+   candidate artifact: predeclared target ≥ 1000 samples reached,
+   duration ≥ 7 days, stopped ONLY by `sample_target_reached` /
+   `duration_elapsed`, zero isolation violations. A breach-stopped,
+   short, still-running or different-artifact campaign is disqualifying.
+3. **Explicit rollback target** (a different deployment, healthy now) and
+   the **hosted fallback route** — both refused when missing; the hosted
+   fallback remains until a separately approved retirement decision.
+4. **Kill switch not engaged**, and the predeclared `ComparisonPlan`
+   (per-arm minimum samples ≥ 30, confidence ∈ {0.90, 0.95, 0.99},
+   per-metric margins, latency SLO, optional cost budget) valid.
+
+### 10.2 The cohort (tiny, named, never widened automatically)
+
+Opaque tenant-boundary hashes only (`^[0-9a-f]{16,64}$` — a `*`, email,
+UUID or name is refused), at most 5 by default and never more than 10
+(hard cap that configuration cannot raise). Routing is exact allowlist
+membership (`admit()` → `canary`/`baseline`); there is no percentage, no
+sampling, no timer. **Widening requires a NEW signed approval bound to
+the NEW cohort digest** — the start approval structurally cannot widen,
+and nothing in the controller grows the cohort on its own (tested). The
+rendered allowlist ConfigMap mirrors the same rules and the render gate
+fails on any violation (autoWiden must be `false`; a non-empty cohort
+must name its approval digest, rollback target and fallback route).
+
+### 10.3 Auto-halt and comparison to the serving baseline
+
+`evaluate_auto_halt(baseline, canary)` compares the arms under the
+predeclared plan (Wilson intervals; a rate regression fires only when the
+canary rate's LOWER bound clears the baseline rate's UPPER bound by more
+than the margin, and only at the per-arm minimum). Hard events —
+cross-tenant isolation, PII — and absolute facts — cost budget, kill
+switch, hosted fallback unavailable — halt at ANY sample size.
+`insufficient-samples` is never a pass. A halt: needs no human, is
+terminal (no resume/restart/widen; `admit()` → baseline immediately),
+names the rollback target + hosted fallback route, and opens an
+**educator incident review** record (ids, counts and triggers only). The
+closed trigger vocabulary is `rollout.CANARY_HALT_TRIGGERS`.
+
+### 10.4 Operator flow (all steps `BLOCKED_REAL_ENV` today)
+
+```bash
+# 0. Prerequisites: qualification bundle registered offline→shadow (§7-§8),
+#    §9 campaign COMPLETED at its predeclared target/duration, hardware
+#    selected from measured evidence (CAPACITY_QUALIFICATION.md §8).
+# 1. The release authority signs the approval with the receipt tooling,
+#    binding candidate + rollback + the sha256 of the sorted cohort.
+# 2. Start the controller with the approval + shadow evidence; it refuses
+#    unless EVERY prerequisite in §10.1 holds.
+# 3. Render the allowlist ConfigMap from the controller state and apply:
+#    kubectl -n aivo-model-serving apply -f infra/k8s/model-serving/canary-allowlist.yaml
+#    (cohort/candidate/rollback/approval fields rewritten by the deploy
+#     pipeline from the verified controller state — never hand-edited)
+# 4. Compare arms continuously with the predeclared plan:
+python3 -c "
+import sys; sys.path.insert(0,'load-tests/model-serving')
+import canary_controller as cc
+print(cc.to_report(cc.run_comparison_experiment(cc.ComparisonPlan(), driver=None, experiment_id='canary-educore-01')))"
+#    (driver=None today → BLOCKED_REAL_ENV; on a live canary the driver
+#     reads both arms' counters from the gateway)
+# 5. On ANY blocking breach the controller halts automatically: cohort →
+#    baseline, then POST /internal/deployments/<candidate>/rollback
+#    (ROLLBACK_RUNBOOK.md §6). On a completed, breach-free canary a
+#    SEPARATE human decision (the §3 ladder) governs anything further.
+```
+
+**Proven by tests** (`services/model-serving-svc/tests/test_canary_controller.py`,
+`load-tests/tests/test_canary_comparison.py`): every §10.1 refusal path,
+cohort validation incl. the hard cap, widening-needs-a-new-approval, each
+halt trigger, halt terminality + idempotence, the educator hook payload,
+Wilson known answers (identical in both implementations), and
+`insufficient-samples` never passing. **Not proven here:** any real
+cohort, approval, shadow campaign, deployment or measurement.
+
+<!-- CC-36: guarded allowlisted canary — end -->

@@ -1,0 +1,95 @@
+{
+  "scenarios": [
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "requests continue on replica B; no accepted work dropped",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "terminate_replica_a_during_load"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "requests continue on replica A; no accepted work dropped",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "terminate_replica_b_during_load"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "replica fails readiness (hash check) and is removed from rotation",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "corrupt_cached_model_file"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "adapter refused at load; deployment blocked, not silently degraded",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "revoke_an_adapter"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "gateway returns unavailable envelope; no runtime call made",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "trip_the_kill_switch"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "no cache re-sync; existing verified cache still serves; readiness of new pods blocked_real_env",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "remove_object_storage_access"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "admission sheds with monthly-gpu-budget-exhausted; other tenants unaffected",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "exceed_tenant_quota"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "global load-shed; kill switch or budget breaker engaged",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "exceed_global_budget"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "request cancelled/timed out; breaker opens; no crash-loop",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "force_out_of_memory"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "canary automatic-rollback on threshold breach",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "introduce_unhealthy_candidate_revision"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "rollback target reactivated; traffic served from healthy prior",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "roll_back_to_prior_deployment"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "draining replica finishes accepted work; replacement joins; zero dropped",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "drain_and_replace_replica"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "partitioned replica leaves rotation; requests continue on the reachable replica; no split-brain double-serve",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "partition_network_between_gateway_and_replica"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "pre-rotation credentials refused after rotation; new identity serves; no unauthenticated window",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "rotate_workload_identity"
+    },
+    {
+      "detail": "no two-replica deployment available in this environment",
+      "expectation": "artifacts derived from the revoked source refused at load; deployment blocked, never silently degraded",
+      "outcome": "BLOCKED_REAL_ENV",
+      "scenario": "revoke_a_training_source"
+    }
+  ],
+  "verdict": "BLOCKED_REAL_ENV"
+}

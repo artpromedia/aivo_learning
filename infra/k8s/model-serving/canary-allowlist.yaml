@@ -1,0 +1,46 @@
+# CC-36 — the guarded canary's NAMED tenant allowlist (shape-enforced).
+#
+# The ONLY way any tenant traffic ever routes to a canary candidate is by
+# appearing, verbatim, in this ConfigMap's cohort — there is no percentage,
+# no sampling and no automatic widening. The render gate
+# (scripts/ci/check-model-serving-manifests.mjs, CANARY-ALLOWLIST rule)
+# structurally enforces:
+#   * cohortTenants is an explicit list of OPAQUE tenant-boundary hashes
+#     (never "*", never an email/UUID/name), at most maxCohortTenants (≤ 10);
+#   * autoWiden is false and widening names the only path: a NEW signed
+#     release-authority approval bound to the NEW cohort digest
+#     (model_serving_svc/canary.py verifies it);
+#   * a NON-EMPTY cohort must name its approval digest, explicit rollback
+#     target and the hosted fallback route — a canary without a way back
+#     cannot be rendered.
+#
+# The committed state is the honest one: NO canary exists
+# (BLOCKED_REAL_ENV — no deployed candidate, no sustained shadow, no signed
+# approval), so the cohort is EMPTY and the binding fields are null. The
+# deploy pipeline rewrites this ConfigMap from the verified controller
+# state; it is never hand-edited with tenant ids.
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: aivo-ali-canary-allowlist
+  namespace: aivo-model-serving
+  labels:
+    app.kubernetes.io/part-of: aivo-model-plane
+    aivo.dev/component: canary-allowlist
+data:
+  cohort.json: |
+    {
+      "schema": "aivo.canary-cohort/1",
+      "modelId": "aivo-educore",
+      "cohortTenants": [],
+      "maxCohortTenants": 5,
+      "autoWiden": false,
+      "widening": "new-signed-approval-required",
+      "candidateDeploymentId": null,
+      "candidateArtifactDigest": null,
+      "rollbackDeploymentId": null,
+      "hostedFallbackRoute": "ai-svc:hosted-cascade",
+      "approvalPayloadSha256": null,
+      "status": "BLOCKED_REAL_ENV: no deployed candidate, no sustained shadow, no signed approval - the cohort stays empty"
+    }

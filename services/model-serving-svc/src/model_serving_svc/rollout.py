@@ -64,6 +64,20 @@ ROLLBACK_TRIGGERS: tuple[str, ...] = (
     "error_rate_breach",
 )
 
+#: CC-36 — additional AUTOMATIC halt triggers for the guarded allowlisted
+#: canary (canary.py). A halt, like a rollback, never needs a human;
+#: resuming/widening always does.
+CANARY_EXTRA_HALT_TRIGGERS: tuple[str, ...] = (
+    "quality_regression",
+    "fallback_rate_breach",
+    "hosted_fallback_unavailable",
+    "kill_switch",
+)
+
+#: The closed halt vocabulary of the guarded canary: every automatic
+#: rollback trigger plus the canary-specific ones above.
+CANARY_HALT_TRIGGERS: tuple[str, ...] = ROLLBACK_TRIGGERS + CANARY_EXTRA_HALT_TRIGGERS
+
 # ── Sustained shadow evaluation (CC-35) ───────────────────────────────
 #
 # The shadow stage is the ONLY place a candidate sees learner traffic before

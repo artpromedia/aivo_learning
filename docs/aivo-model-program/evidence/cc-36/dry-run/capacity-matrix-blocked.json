@@ -1,0 +1,14 @@
+{
+  "command": "python3 -c \"import sys; sys.path.insert(0,'load-tests/model-serving'); import matrix; cells = matrix.build_matrix(('rtx-6000-ada-48gb','l40s-48gb','a100-pcie-80gb'), ('aivo-educore',)); print(matrix.to_report(matrix.run_matrix(cells, runner=None)))\"",
+  "kind": "cc36-capacity-matrix-dry-run",
+  "note": "no GPU endpoint in this environment: every cell BLOCKED_REAL_ENV, zero selection-eligible rows; no benchmark number in this repository is a measurement",
+  "selectionRows": 0,
+  "summary": {
+    "byOutcome": {
+      "BLOCKED_REAL_ENV": 9216
+    },
+    "cells": 9216,
+    "p95LatencyMsMedian": null,
+    "verdict": "BLOCKED_REAL_ENV"
+  }
+}

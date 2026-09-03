@@ -96,3 +96,125 @@ Provision a Secure Cloud Pod per profile (deployment runbook), sync a
 verified snapshot to the cache, point the matrix runner at the gateway,
 then re-run. Only then may any cell read `PASS`, and only then can a
 production GPU be selected.
+
+<!-- CC-36: topology, measured-only selection, benchmark plan — begin -->
+
+## 8. CC-36 (2026-09-03): topology qualification, measured-only selection, benchmark plan
+
+**Result: still `BLOCKED_REAL_ENV`.** No GPU, no Pod, no credential and no
+approved pinned bundle exist in this environment; nothing below is a
+measurement. What changed: the machinery is now fail-closed END TO END —
+selection is structurally impossible without measured evidence, the
+failure catalogue is proven against local fakes, and the render gates
+assert the two-replica topology and the canary allowlist shape.
+
+### 8.1 The training A100 is NOT the HA topology
+
+The single `aivo-ali-training-a100` Pod is a TEMPORARY training resource:
+`workload: training`, `maxReplicas: 1`, writable workspace, terminated
+after each qualified campaign. It is structurally disjoint from the
+production inference topology (two independent read-only replicas,
+`aivo-ali-inference-a`/`-b`, distinct data centers, distinct identity).
+Enforced, not asserted: `RUNPOD-TOPOLOGY` in
+`scripts/ci/check-model-serving-manifests.mjs` fails the gate if the
+training config gains replicas or an inference replica reuses its
+identity, and `load-tests/tests/test_benchmark_records.py::test_the_training_a100_is_not_the_ha_topology`
+pins the same facts.
+
+### 8.2 Success definition and measured-only selection (code, tested)
+
+- `load-tests/model-serving/success_criteria.py`: an interaction is
+  successful ONLY when all seven dimensions carry an explicit `PASS`; a
+  missing or `NOT_EVALUATED` dimension is a failure; unknown/duplicate
+  dimensions are refused; `measured` is sticky-false.
+- `cost_model.py`: every sample and every cost report carries `measured`;
+  `select_hardware()` REFUSES (raises `SelectionRefused`, message
+  `BLOCKED_REAL_ENV`) any profile whose report is not `measured: true`,
+  whose cost is not computable, or whose $/hour rate lacks admissible
+  provenance (`runpod-billing-export` / `runpod-control-plane-record`
+  with a sha256 of the export — mirroring `aivo_runpod/costevidence.py`;
+  a typed-in price is an estimate and is refused).
+- `matrix.py`: `CellResult.measured` + `selection_rows()` — only PASS
+  rows with the FULL measurement schema (TTFT, p50/p95/p99, tokens/s,
+  queue, GPU/KV memory, CPU/RAM/network, failure classes, cost/request,
+  cost/successful interaction) and `measured=True` are selection-eligible.
+- Proof with the local fake runtime (`fake_cluster.fake_matrix_runner`):
+  the harness computes cost-per-successful-interaction exactly
+  ($0.00125 on the worked shape) AND every fake row is refused by
+  selection — `load-tests/tests/test_cost_selection.py`.
+
+### 8.3 Failure/recovery catalogue (15 scenarios)
+
+CC-36 adds `partition_network_between_gateway_and_replica`,
+`rotate_workload_identity` and `revoke_a_training_source` to the twelve
+in §5. Every scenario is proven against the deterministic local fake
+cluster (`fake_cluster.py`; one test per scenario in
+`load-tests/tests/test_failure_recovery_fakes.py`), including: kill
+switch sheds before any replica accepts work, a corrupt cache blocks
+readiness by digest, loss of BOTH replicas sheds rather than serving
+unverified bytes, quota shed isolates tenants, drain finishes accepted
+work with zero drops. Real-cluster execution of the same catalogue is
+`BLOCKED_REAL_ENV`; the operator runs, per scenario, against the
+deployed replicas:
+
+```bash
+# fail over: terminate one replica under load (repeat for -b)
+python3 infra/runpod/scripts/deploy.py drain \
+  --config infra/runpod/deployments/aivo-ali-inference-a.json --pod-id <id>
+# cache corruption: overwrite one shard on the volume, then verify readiness fails
+python3 infra/runpod/scripts/sync_model_cache.py verify \
+  --cache-dir /models/<entry> --expected-digest sha256:<pinned>
+# kill switch (cluster-wide, registry-backed)
+curl -sS -X POST "$GATEWAY/api/model-serving/internal/kill-switch" \
+  -H "authorization: Bearer <kill-switch-scope token>" \
+  -d '{"modelId":"aivo-educore","engaged":true,"reason":"failure drill"}'
+# then drive the catalogue and record honest outcomes
+python3 -c "
+import sys; sys.path.insert(0,'load-tests/model-serving')
+import failure_recovery as fr
+print(fr.to_report(fr.run_failure_recovery(harness=<real cluster driver>)))"
+```
+
+### 8.4 Benchmark plan per Secure Cloud profile (all `BLOCKED_REAL_ENV`)
+
+Additive benchmark templates live in
+`infra/runpod/deployments/benchmarks/` — `aivo-ali-bench-rtx6000ada`,
+`aivo-ali-bench-l40s`, `aivo-ali-bench-a100-80gb` — digests `null` on
+purpose; `deploy.py plan` refuses each until an operator pins the real
+image + snapshot digests. Each carries hard spend/idle caps
+(`hardStopAtCeiling`, `idleShutdownMinutes`, `maxTotalSpendUsd`), no
+ports, the read-only serving principal. Per profile, the operator:
+
+```bash
+# 1. pin the real digests into the benchmark template, then
+python3 infra/runpod/scripts/deploy.py plan \
+  --config infra/runpod/deployments/benchmarks/aivo-ali-bench-rtx6000ada.json
+python3 infra/runpod/scripts/deploy.py create \
+  --config infra/runpod/deployments/benchmarks/aivo-ali-bench-rtx6000ada.json
+# 2. sync + verify the pinned bundle (SHADOW_CANARY_RUNBOOK.md §7), then run
+#    the FULL matrix against the Pod's gateway with real evaluators:
+python3 -c "
+import sys; sys.path.insert(0,'load-tests/model-serving')
+import matrix
+cells = matrix.build_matrix(('rtx-6000-ada-48gb',), ('aivo-educore',))
+print(matrix.to_report(matrix.run_matrix(cells, runner=<real endpoint driver>)))"
+# 3. export the billing record for the Pod's lifetime (cost evidence),
+#    terminate the Pod, and repeat for l40s-48gb and a100-pcie-80gb.
+```
+
+Only rows produced this way (`measured=true`, full schema, billing-backed
+rate) can enter `cost_model.select_hardware()`. A fixture/local-fake run
+is never a PASS for this gate.
+
+### 8.5 Render-gate topology assertions (live now)
+
+`node scripts/ci/check-model-serving-manifests.mjs` additionally fails on:
+fewer than two independent inference Deployments, shared binding/approval
+ConfigMaps, missing required pod anti-affinity, missing PDB
+(`minAvailable>=1`), missing per-replica Services, missing preStop drain,
+inference replicas sharing every data center, a training config with
+`maxReplicas != 1`, a missing benchmark profile, or a benchmark record
+without hard spend/idle caps (`SERVING-TOPOLOGY`, `RUNPOD-TOPOLOGY`,
+`CANARY-ALLOWLIST`; self-tested with planted defects).
+
+<!-- CC-36: topology, measured-only selection, benchmark plan — end -->

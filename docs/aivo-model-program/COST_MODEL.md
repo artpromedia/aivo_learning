@@ -61,3 +61,33 @@ Independent of selection, the gateway enforces a monthly GPU budget per
 tenant and sheds with `monthly-gpu-budget-exhausted` before any GPU second
 is spent (`request_controls.py`), and `cost_budget_breach` is an automatic
 canary-rollback trigger.
+
+<!-- CC-36: measured-only selection — begin -->
+
+## 7. CC-36 (2026-09-03): selection structurally refuses estimates
+
+- Every `InteractionSample` and every cost report now carries `measured`
+  (sticky-false: one unmeasured sample makes the whole report an
+  estimate). Per-dimension verdicts come from
+  `load-tests/model-serving/success_criteria.py` — a dimension that was
+  not evaluated is a FAILED dimension, never a pass.
+- `select_hardware(per_profile, rate_evidence)` is the ONLY selection
+  entry point. It raises `SelectionRefused` (`BLOCKED_REAL_ENV`) unless a
+  profile has `measured: true`, a computable cost AND
+  `GpuRateEvidence` with admissible provenance: the $/hour figure must
+  come from a `runpod-billing-export` or `runpod-control-plane-record`
+  (content-addressed with its sha256) — the same rule as
+  `infra/runpod/aivo_runpod/costevidence.py`. A remembered pricing-page
+  number is refused by name (`rate-source-not-admissible`).
+- The refusal is itemised: the result names every refused profile and
+  why (`not-measured`, `no-computable-cost`, `no-rate-evidence`), so an
+  operator can see exactly which evidence is missing.
+- Proof: `load-tests/tests/test_cost_selection.py` — the local fake
+  runtime reproduces the §4 worked shape exactly ($0.00125) and every
+  fake row is refused by selection; the cheapest profile loses when its
+  evidence is an estimate.
+- Current value of every input in §3: still `BLOCKED_REAL_ENV`. **No
+  production GPU is selected**, and the code now makes selecting one
+  without measurements impossible rather than merely discouraged.
+
+<!-- CC-36: measured-only selection — end -->
