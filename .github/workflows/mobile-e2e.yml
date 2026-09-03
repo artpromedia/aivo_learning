@@ -2262,7 +2262,11 @@ jobs:
       needs.ios-build.result == 'success' &&
       github.event_name != 'pull_request'
     runs-on: macos-15
-    timeout-minutes: 60
+    # 80, not 60: measured on run 33697394310 — setup ~6 min (boot + driver
+    # warm-up) + the 55-min flow budget below + teardown that has reached
+    # ~16 min (simulator diagnostics + debug/simlog uploads on a red shard).
+    # Mirrors the android shard job's cap-above-budget posture (75 over 3300).
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -2629,7 +2633,7 @@ jobs:
             --journal "$RUNNER_TEMP/maestro-report/journal.jsonl" \
             --merged-junit "$RUNNER_TEMP/maestro-ios-report.xml" \
             --suite-name "ios-shard$SHARD_ID" \
-            --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 2700 \
+            --per-flow-timeout 480 --flow-timeout "learner-lesson-complete=1200" --budget-seconds 3300 \
             --recover-cmd "xcrun simctl shutdown $SIM_UDID; xcrun simctl bootstatus $SIM_UDID -b" \
             || MRC=$?
           exit $MRC
