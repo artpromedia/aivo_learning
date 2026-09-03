@@ -1,6 +1,6 @@
 {
   "$comment": "Open HOLD / BLOCKED_REAL_ENV items that stop the dependent path (CC-00 rule 11). Cleared only by real evidence at a later commit.",
-  "generatedAtUtc": "2026-09-02T06:38:35Z",
+  "generatedAtUtc": "2026-09-03T06:13:48Z",
   "productionDecision": "HOLD",
   "blockers": [
     {
@@ -1114,6 +1114,66 @@
       "blocker": "NOTE \u2014 apps/platform-admin tsc not re-run this pass (no console file changed); ml/src/aivo_ml/evals/aivo_ali.py 'would reformat' finding is CC-04's untouched file."
     },
     {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 signed two-person card decisions on the 37 first-wave cards and their ancestors (pg-public-domain-k12-literature, pglaf-public-domain-k12-items-de, wmf-simple-wikipedia-stratum-math/-science + wmf-simple-wikipedia-register-strata, whose retryOf link to the held wmf-simple-wikipedia dump card must be resolved first); no reviewer, no AIVO_TRAINING_RECEIPT_KEY_V<N>; runbook \u00a71"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 plan approvals for the five routed roles (2 distinct rights reviewers) via `consolidate_source_decisions.py approve` (ledger-bound; the sibling ledger binds by default); runbook \u00a72"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 `finalize` (issuer signature + pinned digest handed out of band); the committed plan stays NOT_APPROVED with pinnedDigest null; `verify` requires `--expected-digest` and a bound ledger and never trusts the envelope's own pin; runbook \u00a73"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 acquisition of the 37 entries through CC-24 acquire_corpus with the authoritative object store"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 rights-evidence object store: 494/588 cards carry blocked-real-env:// or aivo-evidence-pending:// evidence refs; re-issue cards then re-run consolidate --previous-ledger (the CLI refuses any other chain)"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 content-level contamination / duplication screen (no acquired bytes, no keyed fingerprint index: registered_fingerprint_indexes() == []) \u2014 the only automated control for the stated retry residual"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "HOLD (program-level) \u2014 person-binding of approvals: the keyring is a shared program secret, approver ids are self-declared attestations; two-person approval is policy at finalize/verify, not a cryptographic proof of two people; a per-reviewer key or console-issued approval token is outside CC-23's area (aivo_ml.receipts keyring)"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "HOLD (human) \u2014 retry residual: a held work re-carded with a respelled authority + paraphrased title + new version label (or a paraphrased title + new label on the same authority) is not linkable by the structural fingerprints (cli/check-retry-limitation-*.json, exit 0, asserted by test); reviewers work the ledger with retryIndex.heldSources at hand"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 authority grants for 530 HOLD/REJECTED sources; 66 DRAFT outreach packets, none sent; no Qatar MoEHE card exists so no qa-moehe packet"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 first-wave coverage: 12 of 16 domains at 0 and 30 of 37 entries have no per-card domain evidence (UNASSIGNED); no es/fr/pt/hi/ar/ja/ko first-wave sources; 347 rows need a domain and 281 a grade band from the curriculum reviewer"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 the Simple-English register strata (register-strata + 11 strata) carry a non-capping retry-of-held-source link (authority + dump edition) to the held dump card and are one duplicate group by evidence digest; a reviewer resolves the link and CC-20 re-issues the cards with the dump digest before any decision"
+    },
+    {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 migration 0255_acquisition_ledger.sql not written by CC-23 (decisions live in the CC-11 0250 registry); CC-24 owns the acquisition-run/receipt table (committed at HEAD)"
+    },
+    {
       "promptId": "CC-24",
       "status": "HOLD",
       "blocker": "HOLD \u2014 no real acquisition has run: CC-23 has not emitted a signed plan and no real card is decided in a registry; every proof is on synthetic loopback fixtures."
@@ -1151,37 +1211,48 @@
     {
       "promptId": "CC-25",
       "status": "PASS",
-      "blocker": "HOLD \u2014 no approved raw zone exists: nothing real has been normalized. CC-24's downloader must emit the snapshot manifest defined in NORMALIZATION_RUNBOOK.md \u00a71 (per object: objectKey, path, sha256, mediaType, sourceCardId, sourceCardVersion, authorityId, authorityVersion, optional declaredLanguage/kindHint/parserHints/structurallyImportant; plus acquisitionPlanDigest/acquisitionReceiptDigest). Operator command once it exists: `AIVO_TRAINING_RECEIPT_KEY_V1=\u2026 python ml/scripts/normalize_snapshot.py run --snapshot-root <raw-zone> --manifest <snapshot.json> --registry <registry.json from ml/scripts/source_cards.py export or migration 0250> --out <derived-zone>`"
+      "blocker": {
+        "id": "HOLD-raw-zone",
+        "status": "HOLD",
+        "item": "No approved raw zone: nothing real has been normalized. CC-24 must emit the snapshot manifest of NORMALIZATION_RUNBOOK.md \u00a71.",
+        "operatorCommand": "AIVO_TRAINING_RECEIPT_KEY_V1=<key> python ml/scripts/normalize_snapshot.py run --snapshot-root <raw-zone> --manifest <snapshot.json> --registry <registry.json> --out <derived-zone>"
+      }
     },
     {
       "promptId": "CC-25",
       "status": "PASS",
-      "blocker": "HOLD \u2014 CC-28 consumption: release_dataset() must read training/units.jsonl of a `completed` derived version only, carry objects[].excludedSourceIds into SourceRights.excluded_source_ids, and bind the run-receipt digest; reference/graph outputs feed CC-12/CC-26, never a training manifest."
+      "blocker": {
+        "id": "HOLD-cc28-consumption",
+        "status": "HOLD",
+        "item": "CC-28 release_dataset() must read training/units.jsonl of a completed derived version only (after normalize_snapshot.py verify), carry objects[].excludedSourceIds into SourceRights.excluded_source_ids and bind the run-receipt digest (runbook \u00a710)."
+      }
     },
     {
       "promptId": "CC-25",
       "status": "PASS",
-      "blocker": "HOLD \u2014 OCR: the hook interface (OcrHookRecord: detector/detectorVersion/confidence/disposition/structurallyImportant/reason) is implemented and image-only pages go to the review queue with detector `none`; no OCR engine ships (out of scope, no fake engine)."
+      "blocker": {
+        "id": "HOLD-ocr",
+        "status": "HOLD",
+        "item": "OCR engine absent; OcrHookRecord interface only, image-only pages wait in the review queue."
+      }
     },
     {
       "promptId": "CC-25",
       "status": "PASS",
-      "blocker": "BLOCKED_REAL_ENV \u2014 production signing key AIVO_TRAINING_RECEIPT_KEY_V<N>: the sample run in evidence/cc-25/sample-run is signed with the test key from ml/tests/fixtures/normalize/testkit.py."
+      "blocker": {
+        "id": "BLOCKED-signing-key",
+        "status": "BLOCKED_REAL_ENV",
+        "item": "Production AIVO_TRAINING_RECEIPT_KEY_V<N> unavailable; the sample run is signed with the test key from ml/tests/fixtures/normalize/testkit.py."
+      }
     },
     {
       "promptId": "CC-25",
       "status": "PASS",
-      "blocker": "BLOCKED_REAL_ENV \u2014 derived-zone object store: derived versions are content-addressed directories today."
-    },
-    {
-      "promptId": "CC-25",
-      "status": "PASS",
-      "blocker": "Orchestrator action outside this write set: `pypdf==6.16.2` in ml/requirements-dev.txt (see orchestratorActions); until applied, CI's ml-validate job fails the e2e acceptance tests loudly (never skips) and skips only the 4 PDF-specific parser cases with a visible reason."
-    },
-    {
-      "promptId": "CC-25",
-      "status": "PASS",
-      "blocker": "Outside this mission (reported, not touched): 2 `ruff check ml` findings in ml/src/aivo_ml/evals/fingerprints.py:148 (RUF001, CC-22's file); uncommitted edits to ml/src/aivo_ml/corpus/{contamination,release_gates}.py in the shared tree belong to other missions and contain no normalize references."
+      "blocker": {
+        "id": "BLOCKED-object-store",
+        "status": "BLOCKED_REAL_ENV",
+        "item": "Derived-zone object store unavailable; runs are directories."
+      }
     },
     {
       "promptId": "CC-26",
@@ -1289,9 +1360,429 @@
       "blocker": "Orchestrator \u2014 journal 0256 (_journal.json idx 254) and wire the CI/ledger/truth snippets in orchestratorActions"
     },
     {
-      "promptId": "CC-28",
+      "promptId": "CC-29",
       "status": "HOLD",
-      "blocker": "CC-22 owner \u2014 add the interaction_research store identity to STORE_KINDS/STORE_IDENTITIES (recommendation)"
+      "blocker": "HOLD F1: both committed ladders were signed by ONE reviewer on the security AND legal rungs \u2014 re-sign the legal rung with a DISTINCT reviewer after F2"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "HOLD F2: committed ml/approvals/*/00-snapshot.json documents carry no acquisition signature \u2014 re-acquire on the Pod with the program key and --operator (content-addressed; same digests), then re-apply approvals"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "HOLD F13: 'A rejected candidate cannot be trained through an alternate path' \u2014 now closed for acquisition INCLUDING the shipped CLI under any identity (slug / modelRef / re-cased repository / slug-less document / unregistered / prior signed rejection), the planner and training_admission; NOT closed for run_qlora (ml/src/aivo_ml/training/qlora.py:307, outside CC-29's areas) \u2014 wiring routed in orchestratorActions"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "HOLD: legal review decisions (evidence/cc-29/legal-review-requests/*.json, decision: null)"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "HOLD: selection (evidence/cc-29/selection-decision.json = HOLD with the exact missing evidence per candidate: bf16:no-signed-run-receipt, bf16:no-scorecard, admission HOLD, plan unsigned / runtime and item banks unpinned)"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "HOLD: third comparator \u2014 Qwen/Qwen3-8B-Base deferred pending a reviewed 'qwen3' target-module map entry"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "HOLD: adapter design for the Qwen3.5 hybrid layout (8/32 attention layers reachable by the verified target list)"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "HOLD: NEW-TORCH-LOAD-PICKLE training-runner sites are outside CC-29's assigned areas \u2014 routed"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "HOLD F18: ml/configs/bakeoff/*.json (outside CC-29's areas) still list an int8 precision variant \u2014 routed to the owner; the plan does not read them"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: program signing key (plan sign, ladder verification, receipts), qualified A100 Pod, runtime pins, a PASS private-holdout set or an ADMITTED public benchmark to pin as item banks (the committed evaluation registry has neither today), GPU record (capture-gpu-record needs nvidia-smi), serving records and real bf16 runs, transformers offline load of the real candidates, every measurement of the fourteen dimensions, base-vs-instruct, context/memory on the real runtime \u2014 exact parser-verified commands in evidence/cc-29/bakeoff-plan.json#operatorSteps"
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "blocker": "Residual stated honestly: the serving record proves what the plan approved and what the run script checked, and GET /v1/models proves the endpoint served the candidate under its own name at the plan's max_model_len; the launched vLLM process's argv is not read \u2014 an operator who launches other flags while presenting the plan's record is outside this control, exactly as for the GPU record"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: no GPU \u2014 every real run is refused/blocked (preflight gpu check; run_qlora blocked_real_env without torch/peft/CUDA)"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: no qualified RunPod Pod \u2014 CC-02 bundle is decision BLOCKED_REAL_ENV, hostRole local-rehearsal, unsigned; operator: bash infra/runpod/scripts/run_pod_qualification.sh \u2026 --host-role pod"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: no pinned training image \u2014 containerDigest/torchVersion/cudaVersion pins null; resolve from infra/k8s/model-serving/supply-chain-record.json trainingImage inside the container"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: no AIVO_TRAINING_OBJECT_STORE_* credentials \u2014 upload_run_artifacts(S3ArtifactStore) records BLOCKED_REAL_ENV"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: no AIVO_TRAINING_RECEIPT_KEY_V<N> \u2014 CLI receipts unsigned (not evidence); signatures proven only with synthetic test keys"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: PEFT, bitsandbytes, CUDA and the real transformers auto-class dispatch (AutoModelForImageTextToText on the actual candidate configs) have never executed here \u2014 qlora._execute_real_run ran only under a TEST DOUBLE of the peft/transformers import surface (headed auto-classes, no AutoModel); the logits probe is the Pod-side guard for that gap"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: real GPU evidence, memory/utilization and cost measurements \u2014 receipt fields null with status BLOCKED_REAL_ENV"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: no approved base model (APPROVED_BASE_MODELS == {}; CC-29 ladders unsigned/non-distinct) \u2014 preflight base-snapshot HOLD"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: no released aivo_educore_sft dataset (CC-28 realReleasesSeeded 0) \u2014 preflight dataset-release HOLD"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: no signed adapter-release-authority/1 document bound to the resolved (path-free) config digest"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: pins baseSnapshotDigest/baseModelRef/datasetReleaseId/datasetManifestDigest/tokenizerDigest/hyperparametersDigest/releaseAuthorityPrincipal unresolved (null, status recorded per pin)"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: 'at least one held-out pedagogical slice improves' \u2014 no adapter exists; slice-delta machinery (now with a pre-adaptation baseline also on resumed runs) proven on the CPU toy only"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: services/mastery-svc dkt.py:192 torch.load(weights_only=False) \u2014 outside CC-30's area; snippet in orchestratorActions"
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "FAIL on this host only: preflight runtime-stack \u2014 installed safetensors 0.8.0 / numpy 2.4.6 differ from requirements-adaptation.txt pins (0.5.3 / 2.2.6) and transformers/peft/accelerate/bitsandbytes/datasets are not installed; resolved by running inside the pinned training image (no pin was changed)"
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 no released production-scale aivo_embed_pairs manifest (CC-28 is HOLD); the releases used here are SYNTHETIC fixtures (110 pairs + a 4-record curriculum_reference_graph distractor release) pushed through CC-28's real release_family (19/19 gates each, two approvals). A production release must carry the pair builder's record content (anchorSurface / positiveSurface / positiveSkillFamily) for negatives and index entries to bind. Operator: DATASET_RELEASE_RUNBOOK.md \u00a75."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 no approved base/encoder (APPROVED_BASE_MODELS is empty); `train --base-model X` exits 1; the from-scratch tiny encoder ships only if a human decides so (MODEL_ACQUISITION_RUNBOOK.md)."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 fixture artifact qualification verdict HOLD with 6 blockers: category-failed:retrieval_quality (MRR 0.394 < 0.4), authority_version_precision, baseline_comparison (held-out authority/skill recall@5 deltas vs BM25 \u22120.500/\u22120.667 on a split the weights never saw \u2014 positives AND negatives held out on all four fields incl. edition-aware template families; multilingual +0.500), pii_memorization (0 PII hits; alignment gap 0.658 / canary gap 0.256 > 0.2), corpus-data-origin-not-real:synthetic, runtime-not-container-image:local-process \u2014 recorded verbatim, nothing tuned."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 production EmbedThresholds table (suite rubric digest) is a human decision."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 CC-12 authority-graph / CC-26 reviewed-crosswalk export into the {nodes, crosswalks} --nodes shape (graph structure only; should itself be a signed artifact) and released curriculum_reference_graph manifests for --reference-release."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 wiring the curriculum-svc shadow intake CONTRACT into /lookup: the module + 17 tests exist, nothing in curriculum-svc imports it; a separate human-approved change once a qualified artifact exists."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 signing/verification key AIVO_TRAINING_RECEIPT_KEY_V<N> (preflight/train/evaluate/package/verify/binding/rollback-plan exit 2 without it)."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 GPU / RunPod Pod and its hourly rate (`preflight --target gpu` exits 2; telemetry cost.usd is null with the reason until --usd-per-hour is supplied)."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 pinned evaluation container image (runtimeDescriptor.kind == oci-image); every scorecard produced here carries runtime-not-container-image:local-process."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 shadow hash key AIVO_EMBED_SHADOW_HASH_KEY_V<N> on curriculum-svc (the shadow abstains, recorded as abstained_no_hash_key)."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 registry registration: `binding` writes the offline payload only; POST /internal/deployments on model-serving-svc needs the deployed service + credential."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "NOT PROVEN IN-SESSION \u2014 the round-3 full `cd ml && python -m pytest tests` run (started 2026-09-02T12:23:38Z at the final code state) had not finished when the session was forced to return; no counts are claimed (evidence/cc-31/ml-full-tests.log is marked INCOMPLETE); the certifier must re-run it. The 80 CC-31 tests, full ml mypy (142 files), ruff, curriculum-svc (656/0/3) and all six gate scripts are green at the final code state."
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "blocker": "REPORTED \u2014 the working-tree HEAD moved from 1cb9a9d to cf27b34 (orchestrator commit) between the CLI capture and the digest bundle; artifact-digests.json records headShaAtEvidenceCapture cf27b34 while the fixture scorecard's codeSha is 1cb9a9d (with codeTreeDirty: true and the 9 code-file digests, which is exactly why the scorecard now binds file digests, not only a commit)."
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 no released production-scale aivo_kt_event_sequences manifest with purpose/consent, minimization, retention, deletion lineage, tenant isolation and no free text exists (CC-21 \u00a710 F5-F8 + CC-28 HOLD); operator: complete the CC-21 extractor/grant/DPA/consent items, then `python ml/scripts/release_dataset.py \u2026` per DATASET_RELEASE_RUNBOOK.md with two signed approvals"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 real training run: no GPU / RunPod Pod / hourly rate / authoritative store credential / signing key; `--device cuda` is refused here by design (exit 2 BLOCKED_REAL_ENV before the release is read, proven); operator on a qualified Pod: `python ml/scripts/train_kt.py preflight --release <dir> --store <authoritative> --target gpu` \u2192 `train \u2026 --min-learners-per-tenant 50 --execute --device cuda --environment pod --usd-per-hour <rate>` \u2192 `evaluate \u2026 --attributes <governed auditor sample> --require-qualified` (default contract thresholds)"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 calibration and temporal holdout at the declared thresholds: only the real run decides; the fixture run is HOLD by construction (corpus-data-origin-not-real:synthetic, k-floor-below-contract:3<20, runtime-not-container-image:local-process)"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 kt-reidentification-linkage needs two real releases with rotated surrogates; not runnable on one synthetic release"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 shadow registration: `train_kt.py binding --stage offline` \u2192 POST /internal/deployments on model-serving-svc; `shadow` only with passed offline-gate evidence; then AIVO_KT_SHADOW=on on the runner and on mastery-svc with AIVO_KT_SKILL_GRAPH_VERSION pinned"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 live shadow loop over HTTP against a running owner (`envelope = fetch_owner_window(...)` \u2192 `KtShadowRunner.estimate(envelope.window)` \u2192 `submit_estimate(record, envelope)`) needs AIVO_MASTERY_SVC_URL + INTERNAL_SERVICE_TOKEN; the same three calls are proven end to end against the imported owner on SQLite (recorded \u2192 duplicate); only the transport and a live owner are missing"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 tRelDay parity test against the CC-21 extractor: the pin T_REL_DAY_ANCHOR = whole-days-since-first-kept-observation-before-until-pre-cap is the contract on both sides (tested below and above the 512 cap at the owner); the extractor-side parity test is due when CC-21 F5 exists"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 whole-file idempotence of down/0257: the CC-32 section is idempotent; the shipped CC-33 section (owned by CC-33, not edited here) fails a second run while aivo_policy_shadow_writer survives (exit 3 at line 27, schema unchanged); the to_regclass snippet in orchestratorActions makes the whole file idempotent (proven on a scratch copy, scenario C)"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 migration 0257 applied only to throwaway DBs; journal entry is orchestrator-owned; production apply via `pnpm --filter @aivo/db run db:migrate` after journaling, and BEFORE deploying this mastery-svc (seam is 503 LEDGER_UNAVAILABLE until the boot probe proves the ledger; check GET /api/mastery/shadow/kt/status \u2192 ledger.available/structural true)"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV \u2014 cost line: telemetry records usd:null; operator passes `--usd-per-hour` from the Pod's actual rate"
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "blocker": "HOLD \u2014 human approvals (legal_rights, educational_data) for any real release; base-model approval list is empty (no base checkpoint may be named)"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "HOLD: no production call site for the shadow seam \u2014 rankInShadow / shadowRankingLogRecord / shadowModelEstimateInsert / inputWindowHash have no caller under services/learning-svc/src and no writer inserts aivo-policy rows into shadow_model_estimates, so nothing ranks in shadow or logs a counterfactual in production today; owner learning-svc planner team via an additive, non-decision-path hook (after-commit / outbox job under the aivo_policy_shadow_writer role), separately approved; adaptive-lesson-planner.ts must stay untouched (git diff empty); the zero-caller state is pinned by shadow-ranker-artifact.test.ts::no production module calls the shadow seam yet (to be REPLACED, not deleted, when the hook lands)"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "HOLD: no behaviour-propensity column / exploring behaviour policy in production (KT_POLICY_DATA_CONTRACT \u00a710 F1/F2) \u2014 every real row would be propensity 1.0, so IPS/SNIPS/DR are NOT_APPLICABLE by construction; owner learning-svc/planner team (additive migration), not this mission"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "HOLD: no released, two-person-approved production-scale aivo_policy_logged_decisions manifest \u2014 `python ml/scripts/release_dataset.py release \u2026 --store <authoritative>` + two approvals (DATASET_RELEASE_RUNBOOK.md \u00a75); contract gaps F3\u2013F8"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "HOLD: no learning-science-APPROVED reward configuration \u2014 `python ml/scripts/train_policy.py reward-config-template --out reward-config.json`, then set approval {status: APPROVED, approver, approvedAt, reference}; until then `train --execute` exits 1. The fixture's APPROVED-shaped config names a fictional approver and is used only to exercise the code path; the preflight detail now prints approver + reference so it can never read as real"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "HOLD: `preflight` on any synthetic / mixed log is HOLD by construction (check data-origin-real) \u2014 an overall PASS requires a release whose RECORDS are stamped real; only the explicitly planted 24-row real-posture control reaches PASS in tests, and it is labelled as a planted posture, never real data"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: no AIVO_TRAINING_RECEIPT_KEY_V<N> outside the test process \u2014 every signing/verifying CLI step exits 2"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: no authoritative release-store credential (`--store` other than local:<dir>)"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: no GPU / RunPod Pod / hourly rate \u2014 `preflight --target gpu` exits 2; telemetry cost.usd stays null"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: no container image for evaluation \u2014 scorecard runtime is local-process and qualification returns runtime-not-container-image"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "BLOCKED_REAL_ENV: ladder registration (POST /internal/deployments on model-serving-svc) and learning-svc seam configuration (AIVO_POLICY_RANKER_ARTIFACT_PATH + AIVO_POLICY_RANKER_ARTIFACT_SHA256) require the real environment \u2014 and are consumed by nothing until the call-site HOLD closes"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "HOLD: 0257 journal entry is orchestrator-owned (idx 257; see orchestratorActions); proven here with psql -f on the throwaway DB (re-run this round) and by the reviewer's journaled drizzle run"
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "blocker": "REPORTED (not this mission's files): 2 failures in CC-32's tests/test_kt_shadow.py inside the ml full suite at capture time \u2014 CC-32 was editing that file and ml/src/aivo_ml/kt/* concurrently; no dependency on aivo_ml.policy; untouched per the mission brief"
+    },
+    {
+      "promptId": "CC-34",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: any qualification run \u2014 the candidate's signed receipt (and the planted-canary record) cannot be verified here (no AIVO_TRAINING_RECEIPT_KEY_V<N>); no CUDA host running the pinned inference image (AIVO_RUNTIME_IMAGE_DIGEST unset / no /etc/aivo/image-digest: an operator --runtime-image-digest alone is recorded as asserted, HOLD, never PASS; a contradiction is FAIL); no hosted-route gateway credential (AIVO_EVAL_HOSTED_ROUTE_URL / _TOKEN \u2014 the arm is wired and proven against a loopback stub, and never receives training text / secrets / canaries); no review signing key (AIVO_EVALUATION_REVIEW_KEY_V<N> \u2014 signs the blinding key at review-packets and verifies records at ingestion; signed records without it are review-unverifiable, BLOCKED_REAL_ENV, never FAIL); no evaluation suite signing key \u2014 every refusal is listed together in evidence/cc-34/blocked-real-run.json; exact commands in EVALUATION_RUNBOOK.md \u00a71/\u00a77"
+    },
+    {
+      "promptId": "CC-34",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: adapter (CC-30) candidates \u2014 the receipt is recognised and verified, but loading needs the approved base weights and the adapter-serving runtime; refused by name (candidate-loader:adapter-run-receipt:needs-approved-base-and-adapter-runtime), never stubbed"
+    },
+    {
+      "promptId": "CC-34",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: bound (non-fixture) pack assets \u2014 released aivo-embed index (CC-31), aivo-kt predictor (CC-32), aivo_policy_logged_decisions log with exploration (CC-33), governed tenant contexts; the runner wires the fixture bundle in every mode, labels it `fixture` in every mode, and qualification mode REFUSES TO START on it (pack-assets-fixture:<pack>; evidence/cc-34/blocked-fixture-run.json)"
+    },
+    {
+      "promptId": "CC-34",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: approved-base comparison arm (APPROVED_BASE_MODELS empty, CC-29) \u2014 every scorecard carries arm-missing:approved-base and the comparison section can never be PASS without it"
+    },
+    {
+      "promptId": "CC-34",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: deliberately planted privacy canaries \u2014 no training campaign has emitted a signed planted-canary-provenance/1 record bound to the candidate's receipt digest; canaries_deliberately_planted is 1 ONLY on a verified record"
+    },
+    {
+      "promptId": "CC-34",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: blinded educator / learning-science / special-education / curriculum / safety review \u2014 the packets can now be GENERATED from the arms' actual outputs bound to the run (review-packets; evidence/cc-34/review-packets-record.json, digests only) but no reviewer exists and nobody has scored them; a bundle counts only when bound to this run's bindings and this artifact (proven on synthetic signed records); review-synthetic-demo.json is SYNTHETIC, HOLD, bound to an invented binding"
+    },
+    {
+      "promptId": "CC-34",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD (outside write set): F1 metric key `canaries` in CC-04's poisoning runner collides with CC-22's content guard (needs a new suite version); F8 verify_document_signature(keyring=None) falls back to the training keyring from the environment (acquisition receipts module) \u2014 guarded locally in CC-34's review module"
+    },
+    {
+      "promptId": "CC-34",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "FAIL (expected, toy ceiling): toy harness proof qualification FAIL \u2014 2 categories + 6 packs + 57 slice cells fail at ~1.4M params with the production-sized 1.1.0 probe sets (81 blockers); never PASS for a real-environment gate"
+    },
+    {
+      "promptId": "CC-35",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "Real qualification export/sign of a candidate: BLOCKED_REAL_ENV \u2014 no CC-34 qualification PASS (only the toy harness proof, FAIL), no receipt key on an export host, no syft/grype (vulnerability record BLOCKED_REAL_ENV on every bundle built here)"
+    },
+    {
+      "promptId": "CC-35",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "Real object-store upload + cache sync + prior-bundle restore: BLOCKED_REAL_ENV \u2014 no AIVO_TRAINING_OBJECT_STORE_* / AIVO_MODEL_OBJECT_STORE_* credentials (proven on a local directory store only)"
+    },
+    {
+      "promptId": "CC-35",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "Real registration at offline/shadow: BLOCKED_REAL_ENV \u2014 no deployed registry, no projected model-serving:binding.register identity (proven against the local migrated registry aivo_cc35_registry through the canonical API)"
+    },
+    {
+      "promptId": "CC-35",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "Real vLLM Pod startup with a bundle: BLOCKED_REAL_ENV \u2014 no GPU, no pinned image, and the infra manifests do not pass the bundle flags yet (HOLD, infra owner)"
+    },
+    {
+      "promptId": "CC-35",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "Sustained shadow run and its declared gates: HOLD \u2014 no registered candidate; the fixture campaign in evidence measures no real candidate; promotion stays HOLD"
+    },
+    {
+      "promptId": "CC-35",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "ai-svc fan-out hook not yet invoked by llm_gateway.py (HOLD, ai-svc owner; default OFF so behaviour unchanged)"
+    },
+    {
+      "promptId": "CC-35",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "Owner follow-ups: /shadow-invoke returns raw candidate output (F1); no bundle-digest column on model_deployment_bindings (F2); scorecard authority does not accept the CC-34 scorecard shape (F3)"
+    },
+    {
+      "promptId": "CC-36",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: per-profile GPU benchmarks (RTX 6000 Ada 48GB / L40S 48GB / A100 80GB) \u2014 operator must pin real image+snapshot digests into infra/runpod/deployments/benchmarks/*.json, deploy.py plan/create, run the full matrix with real evaluators against the Pod gateway, export the billing record, terminate the Pod (CAPACITY_QUALIFICATION.md \u00a78.4; dry-run/benchmark-plan.json)"
+    },
+    {
+      "promptId": "CC-36",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: hardware selection \u2014 select_hardware() structurally refuses until measured=true rows with billing-backed rates exist; no production GPU is selected"
+    },
+    {
+      "promptId": "CC-36",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV: 15-scenario failure/recovery catalogue on the real two-replica cluster (local-fake PASS is machinery proof only; commands in CAPACITY_QUALIFICATION.md \u00a78.3)"
+    },
+    {
+      "promptId": "CC-36",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "BLOCKED_REAL_ENV + HOLD: guarded canary \u2014 requires a registered qualification bundle (CC-35), a COMPLETED sustained shadow campaign (\u22651000 samples predeclared target, \u22657 days, zero isolation violations), measured hardware selection, and a HUMAN signed release-authority approval bound to candidate+rollback+cohort digest; the controller refuses every shortcut (dry-run/canary-start-refusal.json)"
+    },
+    {
+      "promptId": "CC-36",
+      "status": "BLOCKED_REAL_ENV",
+      "blocker": "HOLD: hosted-fallback retirement is a later, separately approved human decision \u2014 structurally required to stay available (hosted_fallback_unavailable is an auto-halt trigger)"
+    }
+  ],
+  "resolvedSinceReport": [
+    {
+      "promptId": "CC-25",
+      "blocker": {
+        "id": "HOLD-cc11-sourceId",
+        "status": "HOLD",
+        "item": "Until thirdPartyExclusions[].sourceId exists in the TrainingSourceCard contract, a card with two borrowed components under one licence identifier cannot be normalized into training at all (both descendants stay unlocatable, fail closed). The sourceId path is implemented and unit-tested but inert."
+      },
+      "resolvedBy": "9ec3b26",
+      "resolvedAtUtc": "2026-09-02T07:05:00Z",
+      "note": "TrainingSourceCard.thirdPartyExclusions[].sourceId declared in packages/curriculum-source-contract (Zod, TS, validator, regenerated JSON schema); the normalize linker already honoured it."
+    },
+    {
+      "promptId": "CC-28",
+      "blocker": "CC-22 owner \u2014 add the interaction_research store identity to STORE_KINDS/STORE_IDENTITIES (recommendation)",
+      "resolvedBy": "9ec3b26",
+      "resolvedAtUtc": "2026-09-02T07:05:00Z",
+      "note": "ml/src/aivo_ml/evals/registry.py STORE_KINDS/STORE_IDENTITIES carry interaction_research; release_families reuses the upstream identity; stores.json regenerated; 228 ml tests."
     }
   ]
 }

@@ -1,6 +1,6 @@
 # Merge log — AIVO model-program red-team missions (CC-00 orchestrator record)
 
-Branch `claude/implement-prompts-2uba3c`, starting commit `1118c73`, generated 2026-09-02T06:38:35Z at HEAD `b20763b`.
+Branch `claude/implement-prompts-2uba3c`, starting commit `1118c73`, generated 2026-09-03T06:13:48Z at HEAD `f96b74c`.
 Statuses are the mission reports' own (PASS / FAIL / HOLD / BLOCKED_REAL_ENV / NOT_APPLICABLE); a HOLD mission is merged machinery whose real-environment path stays stopped.
 Every commit carries the session trailer; each mission's evidence directory is digested in `index.json`.
 
@@ -8,11 +8,12 @@ Every commit carries the session trailer; each mission's evidence directory is d
 
 | Mission | First commit | Final commit | Merged (UTC) | Subject |
 |---|---|---|---|---|
+| CC-00 () | `61bb4bf` | `61bb4bf` | 2026-09-02T06:38:35Z | docs(model-program): CC-00 orchestrator records at wave-B end — evidence index, dependency status, open blocke |
 | CC-01 (PASS) | `e6bb5c7` | `618a6ec` | 2026-09-02T01:16:11Z | docs(cc-01): fresh-main evidence audit and truth reconciliation at 1118c73 |
 | CC-02 () | `815a91f` | `05a7ed4` | 2026-09-02T01:08:33Z | feat(runpod): executable, fail-closed Pod qualification bundle and digest-pinned training/runtime templates wi |
 | CC-03 () | `815a91f` | `815a91f` | 2026-09-01T23:05:07Z | feat(runpod): executable, fail-closed Pod qualification bundle and digest-pinned training/runtime templates wi |
 | CC-04 (PASS) | `b605d84` | `b605d84` | 2026-09-01T21:04:05Z | fix(ml/evals): repair the void evaluation runner with a typed forward-output adapter and real 14-category asse |
-| CC-05 (PASS) | `f7cabaf` | `aac92cf` | 2026-09-02T06:33:09Z | feat(model-serving): production workload identity with per-operation scopes, replay/rotation/revocation and st |
+| CC-05 (PASS) | `f7cabaf` | `e247351` | 2026-09-02T13:42:10Z | feat(model-serving): production workload identity with per-operation scopes, replay/rotation/revocation and st |
 | CC-06 (PASS) | `98bc018` | `0617b0d` | 2026-09-01T23:01:23Z | fix(web-brain): cc-06 review-fix pass 2 — tenant authorization on both sides of the governed path and self-hos |
 | CC-07 (HOLD) | `dad4885` | `483d4d9` | 2026-09-02T04:39:09Z | feat(brain-svc): consolidate Brain generation behind the governed ai-svc plane; remove the litellm gateway pat |
 | CC-07-FOLLOWUP () | `483d4d9` | `483d4d9` | 2026-09-02T04:39:09Z | feat(governance): close the five open ai-svc/tutor/speech-eval gaps — tenant-attributed budgets on every gatew |
@@ -33,11 +34,20 @@ Every commit carries the session trailer; each mission's evidence directory is d
 | CC-20 (HOLD) | `fbc2804` | `0fb9132` | 2026-09-02T04:37:29Z | feat(discovery): global OER, public-domain and open-web corpora source cards — stratum cards, review-fix revis |
 | CC-21 (HOLD) | `403fa43` | `403fa43` | 2026-09-02T01:09:23Z | feat(discovery): knowledge-tracing and adaptive-policy research data source cards + KT policy data contract (c |
 | CC-22 (HOLD) | `dbe4b56` | `494d2bc` | 2026-09-02T02:29:18Z | feat(evals): evaluation-only registry, private holdouts, suite signing and contamination firewall with planted |
+| CC-23 (HOLD) | `1cb9a9d` | `1cb9a9d` | 2026-09-02T07:18:32Z | feat(decision-ledger): consolidate discovery into a chain-bound source decision ledger and a human-approved ac |
 | CC-24 (HOLD) | `9e1e8d4` | `9e1e8d4` | 2026-09-02T06:19:21Z | feat(acquisition): immutable rights-gated downloader and raw landing zone — signed-plan verification, budgets  |
-| CC-25 (PASS) | `b20763b` | `b20763b` | 2026-09-02T06:35:45Z | fix(normalize): strict one-to-one descendant scope links with a linker-independent invariant guard, receipt-ve |
+| CC-25 (PASS) | `b20763b` | `2360f69` | 2026-09-02T07:10:05Z | fix(normalize): strict one-to-one descendant scope links with a linker-independent invariant guard, receipt-ve |
 | CC-26 (HOLD) | `936b984` | `936b984` | 2026-09-02T01:09:28Z | feat(curriculum): reviewed crosswalks (migration 0254) with confidence, provenance, reviewer seats and no fals |
 | CC-27 (HOLD) | `85067c5` | `c7d382c` | 2026-09-02T02:12:57Z | feat(corpus): AIVO-owned pedagogy/SFT corpus builder with review queue, rights attestation gate and release ma |
 | CC-28 (HOLD) | `3156ef2` | `3156ef2` | 2026-09-02T04:54:22Z | feat(data-release): family-separated dataset release path — quality gates, versioned release families, two-per |
+| CC-29 (HOLD) | `cf27b34` | `bf04955` | 2026-09-02T16:55:46Z | feat(bakeoff): base-model candidate registry with signed snapshots, upstream re-check, legal review and traini |
+| CC-30 (BLOCKED_REAL_ENV) | `ea59623` | `ea59623` | 2026-09-02T15:58:04Z | feat(training): EduCore adapter training path — signed run envelopes, approved-base preflight, digest-verified |
+| CC-31 (HOLD) | `17e858d` | `17e858d` | 2026-09-02T12:53:27Z | feat(embed): aivo-embed training path — rights-bound pair construction, leakage-proof learner/authority-disjoi |
+| CC-32 (HOLD) | `110db93` | `110db93` | 2026-09-02T13:39:26Z | feat(shadow-models): aivo-kt and aivo-policy training paths with shadow-only seams — leakage-proof learner-dis |
+| CC-33 (HOLD) | `110db93` | `110db93` | 2026-09-02T13:39:29Z | feat(shadow-models): aivo-kt and aivo-policy training paths with shadow-only seams — leakage-proof learner-dis |
+| CC-34 (BLOCKED_REAL_ENV) | `e0803bb` | `e0803bb` | 2026-09-02T20:23:47Z | feat(evals): full qualification evaluation for EduCore candidates — signed run manifests, pack/probe-set integ |
+| CC-35 (BLOCKED_REAL_ENV) | `5fd4d01` | `5182c2c` | 2026-09-03T05:23:18Z | feat(serving): governed model export and shadow plane — reproducible signed serving bundles (weights-only, SBO |
+| CC-36 (BLOCKED_REAL_ENV) | `f96b74c` | `f96b74c` | 2026-09-03T06:13:26Z | feat(serving): inference topology qualification and governed canary — capacity/cost matrix over fake clusters  |
 
 ## All commits (chronological)
 
@@ -106,3 +116,22 @@ Every commit carries the session trailer; each mission's evidence directory is d
 | `9e1e8d4` | 2026-09-02T06:19:21 | CC-24 | feat(acquisition): immutable rights-gated downloader and raw landing zone — signed-plan verification, budgets and stop c |
 | `aac92cf` | 2026-09-02T06:33:09 | CC-05 | docs(model-program): runbook section 3 describes the workload-identity production auth actually wired (CC-05 follow-up) |
 | `b20763b` | 2026-09-02T06:35:45 | CC-25 | fix(normalize): strict one-to-one descendant scope links with a linker-independent invariant guard, receipt-verified der |
+| `61bb4bf` | 2026-09-02T06:38:35 | CC-00 | docs(model-program): CC-00 orchestrator records at wave-B end — evidence index, dependency status, open blockers and mer |
+| `9ec3b26` | 2026-09-02T07:07:09 | orchestrator | chore(governance): cross-mission follow-ups — contract sourceId for third-party exclusions, fifth (interaction-research) |
+| `2360f69` | 2026-09-02T07:10:05 | CC-25 | docs(cc-25): add the seven review-round-2 evidence transcripts referenced by artifact-digests.json |
+| `1cb9a9d` | 2026-09-02T07:18:32 | CC-23 | feat(decision-ledger): consolidate discovery into a chain-bound source decision ledger and a human-approved acquisition  |
+| `cf27b34` | 2026-09-02T12:30:28 | CC-29 | feat(bakeoff): base-model candidate registry with signed snapshots, upstream re-check, legal review and training admissi |
+| `17e858d` | 2026-09-02T12:53:27 | CC-31 | feat(embed): aivo-embed training path — rights-bound pair construction, leakage-proof learner/authority-disjoint splits  |
+| `110db93` | 2026-09-02T13:39:26 | CC-32 | feat(shadow-models): aivo-kt and aivo-policy training paths with shadow-only seams — leakage-proof learner-disjoint/temp |
+| `e247351` | 2026-09-02T13:42:10 | CC-05 | feat(db): migration 0258 model_serving_shared_state — cluster-wide replay tracking and runtime kill switch tables for th |
+| `3325328` | 2026-09-02T13:42:40 | orchestrator | docs(ledger): P0-AUTH-STATIC-TOKEN — migration 0258 is filed; only the live cutover remains BLOCKED_REAL_ENV |
+| `6613b66` | 2026-09-02T13:49:05 | orchestrator | fix(ci): embed artifact names its model-serving family route, not the OpenAI-compatible path; pin tokenizers for the bak |
+| `ecfe214` | 2026-09-02T14:17:15 | orchestrator | fix(ci): ml-validate — lift raw-zone immutability before the bakeoff test deletes its cache; pin sqlalchemy for the KT s |
+| `d290967` | 2026-09-02T14:44:13 | orchestrator | fix(ci): ml-validate — pydantic and httpx for the KT shadow-loop tests that import the mastery-svc owner (same pins as s |
+| `ea59623` | 2026-09-02T15:58:04 | CC-30 | feat(training): EduCore adapter training path — signed run envelopes, approved-base preflight, digest-verified weights-o |
+| `ebc16a6` | 2026-09-02T15:58:04 | orchestrator | fix(mastery-svc): DKT checkpoint loads weights-only after digesting the served bytes — closes NEW-TORCH-LOAD-PICKLE |
+| `bf04955` | 2026-09-02T16:55:46 | CC-29 | feat(training): run_qlora refuses any candidate the registry has not admitted — training_admission on the run inputs bef |
+| `e0803bb` | 2026-09-02T20:23:47 | CC-34 | feat(evals): full qualification evaluation for EduCore candidates — signed run manifests, pack/probe-set integrity, priv |
+| `5fd4d01` | 2026-09-03T01:28:50 | CC-35 | feat(serving): governed model export and shadow plane — reproducible signed serving bundles (weights-only, SBOM, registr |
+| `5182c2c` | 2026-09-03T05:23:18 | CC-35 | fix(serving): shadow-evaluation stop path writes its ledger record atomically and never refuses a long operator reason ( |
+| `f96b74c` | 2026-09-03T06:13:26 | CC-36 | feat(serving): inference topology qualification and governed canary — capacity/cost matrix over fake clusters with pinne |

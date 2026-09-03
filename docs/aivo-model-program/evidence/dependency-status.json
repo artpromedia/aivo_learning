@@ -1,6 +1,6 @@
 {
   "$comment": "Dependency status per prompt: satisfied when every dependency has a merged record with status PASS or an explicitly accepted HOLD/BLOCKED_REAL_ENV machinery record; downstream real-environment paths remain stopped while any dependency is HOLD/BLOCKED.",
-  "generatedAtUtc": "2026-09-02T06:38:35Z",
+  "generatedAtUtc": "2026-09-03T06:13:48Z",
   "prompts": {
     "CC-01": {
       "status": "PASS",
@@ -168,7 +168,7 @@
       "dependentPathOpen": true
     },
     "CC-23": {
-      "status": "NOT_STARTED",
+      "status": "HOLD",
       "dependencies": {
         "CC-13": "HOLD",
         "CC-14": "HOLD",
@@ -186,7 +186,7 @@
     "CC-24": {
       "status": "HOLD",
       "dependencies": {
-        "CC-23": "NOT_STARTED"
+        "CC-23": "HOLD"
       },
       "dependentPathOpen": false
     },
@@ -210,7 +210,7 @@
       "dependencies": {
         "CC-11": "PASS",
         "CC-22": "HOLD",
-        "CC-23": "NOT_STARTED",
+        "CC-23": "HOLD",
         "CC-25": "PASS"
       },
       "dependentPathOpen": false
@@ -218,7 +218,7 @@
     "CC-28": {
       "status": "HOLD",
       "dependencies": {
-        "CC-23": "NOT_STARTED",
+        "CC-23": "HOLD",
         "CC-24": "HOLD",
         "CC-25": "PASS",
         "CC-26": "HOLD",
@@ -227,7 +227,7 @@
       "dependentPathOpen": false
     },
     "CC-29": {
-      "status": "NOT_STARTED",
+      "status": "HOLD",
       "dependencies": {
         "CC-02": "BLOCKED_REAL_ENV",
         "CC-03": "BLOCKED_REAL_ENV",
@@ -240,26 +240,26 @@
       "dependentPathOpen": false
     },
     "CC-30": {
-      "status": "NOT_STARTED",
+      "status": "BLOCKED_REAL_ENV",
       "dependencies": {
         "CC-02": "BLOCKED_REAL_ENV",
         "CC-03": "BLOCKED_REAL_ENV",
         "CC-04": "PASS",
         "CC-28": "HOLD",
-        "CC-29": "NOT_STARTED"
+        "CC-29": "HOLD"
       },
       "dependentPathOpen": false
     },
     "CC-31": {
-      "status": "NOT_STARTED",
+      "status": "HOLD",
       "dependencies": {
         "CC-28": "HOLD",
-        "CC-29": "NOT_STARTED"
+        "CC-29": "HOLD"
       },
       "dependentPathOpen": false
     },
     "CC-32": {
-      "status": "NOT_STARTED",
+      "status": "HOLD",
       "dependencies": {
         "CC-08": "HOLD",
         "CC-21": "HOLD",
@@ -268,7 +268,7 @@
       "dependentPathOpen": false
     },
     "CC-33": {
-      "status": "NOT_STARTED",
+      "status": "HOLD",
       "dependencies": {
         "CC-08": "HOLD",
         "CC-21": "HOLD",
@@ -277,18 +277,18 @@
       "dependentPathOpen": false
     },
     "CC-34": {
-      "status": "NOT_STARTED",
+      "status": "BLOCKED_REAL_ENV",
       "dependencies": {
         "CC-22": "HOLD",
-        "CC-30": "NOT_STARTED",
-        "CC-31": "NOT_STARTED",
-        "CC-32": "NOT_STARTED",
-        "CC-33": "NOT_STARTED"
+        "CC-30": "BLOCKED_REAL_ENV",
+        "CC-31": "HOLD",
+        "CC-32": "HOLD",
+        "CC-33": "HOLD"
       },
       "dependentPathOpen": false
     },
     "CC-35": {
-      "status": "NOT_STARTED",
+      "status": "BLOCKED_REAL_ENV",
       "dependencies": {
         "CC-05": "PASS",
         "CC-06": "PASS",
@@ -296,19 +296,19 @@
         "CC-08": "HOLD",
         "CC-09": "HOLD",
         "CC-10": "HOLD",
-        "CC-34": "NOT_STARTED"
+        "CC-34": "BLOCKED_REAL_ENV"
       },
       "dependentPathOpen": false
     },
     "CC-36": {
-      "status": "NOT_STARTED",
+      "status": "BLOCKED_REAL_ENV",
       "dependencies": {
         "CC-02": "BLOCKED_REAL_ENV",
         "CC-03": "BLOCKED_REAL_ENV",
         "CC-05": "PASS",
         "CC-09": "HOLD",
         "CC-10": "HOLD",
-        "CC-35": "NOT_STARTED"
+        "CC-35": "BLOCKED_REAL_ENV"
       },
       "dependentPathOpen": false
     },
@@ -337,20 +337,20 @@
         "CC-20": "HOLD",
         "CC-21": "HOLD",
         "CC-22": "HOLD",
-        "CC-23": "NOT_STARTED",
+        "CC-23": "HOLD",
         "CC-24": "HOLD",
         "CC-25": "PASS",
         "CC-26": "HOLD",
         "CC-27": "HOLD",
         "CC-28": "HOLD",
-        "CC-29": "NOT_STARTED",
-        "CC-30": "NOT_STARTED",
-        "CC-31": "NOT_STARTED",
-        "CC-32": "NOT_STARTED",
-        "CC-33": "NOT_STARTED",
-        "CC-34": "NOT_STARTED",
-        "CC-35": "NOT_STARTED",
-        "CC-36": "NOT_STARTED"
+        "CC-29": "HOLD",
+        "CC-30": "BLOCKED_REAL_ENV",
+        "CC-31": "HOLD",
+        "CC-32": "HOLD",
+        "CC-33": "HOLD",
+        "CC-34": "BLOCKED_REAL_ENV",
+        "CC-35": "BLOCKED_REAL_ENV",
+        "CC-36": "BLOCKED_REAL_ENV"
       },
       "dependentPathOpen": false
     }

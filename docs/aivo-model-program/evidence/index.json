@@ -1,8 +1,8 @@
 {
   "$comment": "CC-00 orchestrator evidence index. Every record names prompt ID, base/final SHA, artifact path/digest, producer, timestamp, status, dependencies, and reverification date. Statuses use only PASS/FAIL/HOLD/BLOCKED_REAL_ENV/NOT_APPLICABLE.",
   "schemaVersion": "1.0.0",
-  "generatedAtUtc": "2026-09-02T06:38:35Z",
-  "headSha": "b20763b6d8c35476549433af68e1db8a4698c3a4",
+  "generatedAtUtc": "2026-09-03T06:13:48Z",
+  "headSha": "f96b74c649bbd72eb27bd65106abd3f1f5d2d391",
   "productionDecision": "HOLD",
   "entries": [
     {
@@ -4763,6 +4763,580 @@
       ]
     },
     {
+      "promptId": "CC-23",
+      "status": "HOLD",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+      "commitSha": "1cb9a9d46736fddfb28c9c889bdfe48837b5c3af",
+      "dependencies": [
+        "CC-13",
+        "CC-14",
+        "CC-15",
+        "CC-16",
+        "CC-17",
+        "CC-18",
+        "CC-19",
+        "CC-20",
+        "CC-21",
+        "CC-22"
+      ],
+      "timestampUtc": "2026-09-02T07:18:36+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-23/approved-acquisition-plan.json": {
+          "sha256": "sha256:4fe55c1cf53e230afe7e86eea62fd2e628faa4457d2bc0f5a96689342fe10a1d",
+          "bytes": 217117
+        },
+        "docs/aivo-model-program/evidence/cc-23/artifact-digests.json": {
+          "sha256": "sha256:e8a2b555a61527a18efe8b5ab56588ca3e672ff55b4ef2f22492bda03055b97d",
+          "bytes": 26922
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ae-telecommunications-and-digital-government-regula.md": {
+          "sha256": "sha256:a116d549c19f4e4d8643f3ce2e88ba9852806babb7eaa185a66f06f57d890917",
+          "bytes": 4761
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ae-united-arab-emirates-ministry-of-education.md": {
+          "sha256": "sha256:7da6a77c1395e31c2a61d6698a21ca939a5e7d3d92b21c4ee25cdd51d6f3f063",
+          "bytes": 5509
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/au-australian-curriculum-assessment-and-reporting-a.md": {
+          "sha256": "sha256:c2817ac32bb5bfbececdf9e4e20b4a717b636cb3dbb5522165dce4c32eb110ea",
+          "bytes": 6532
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/au-office-of-tasmanian-assessment-standards-and-cer.md": {
+          "sha256": "sha256:9ec92eccb60f95f4b038e809ef12572237cf74fc370a49ba1cf80622b9a75923",
+          "bytes": 4778
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/au-sace-board-of-south-australia.md": {
+          "sha256": "sha256:8106f5beefbeb035bae3984e0580b61a994a2fa4787841f4df8e0fd911ba6661",
+          "bytes": 4880
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/au-victorian-curriculum-and-assessment-authority-vc.md": {
+          "sha256": "sha256:0dbfe8e6ddfbd075cd4be91cc1d22fa5ad567762ad5207b6c70f26bc835df9d8",
+          "bytes": 5115
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/br-c-mara-dos-deputados-brazil-national-legislature.md": {
+          "sha256": "sha256:c85ebe9b483587bf6c94e16773d39b7268f6d2898646085898402905a980ad66",
+          "bytes": 5341
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/br-mec.md": {
+          "sha256": "sha256:c3a913803ad8df10b9410ede62537344989dff1443b09a2c98550a1c8d820eea",
+          "bytes": 6782
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/br-secretaria-da-educa-o-do-estado-de-s-o-paulo-sed.md": {
+          "sha256": "sha256:5382bbd6118d612941ec55dc948433e8c28e02b6a5d113fb91080c2f3d097a17",
+          "bytes": 5741
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-alberta-education.md": {
+          "sha256": "sha256:abbe9d5d49546c6a05d22b33d52d43900f935e1c182ce8d30be36c85ceccd57f",
+          "bytes": 5849
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-british-columbia-ministry-of-education-and-child.md": {
+          "sha256": "sha256:e36dda62aecec55180cb839948bbf250bd89494b401625823999488b9cf0c69f",
+          "bytes": 5473
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-manitoba-education-and-early-childhood-learning.md": {
+          "sha256": "sha256:05d1da1902d78a7827e62ffcf48b681a24385b2aa8287d6934522738e5140a36",
+          "bytes": 5513
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-minist-re-de-l-ducation-du-qu-bec.md": {
+          "sha256": "sha256:761d4fd1a83911f7c9a56ee6805f9f940a685a3b1438aa491ad800a71f182e6d",
+          "bytes": 5510
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-new-brunswick-department-of-education-and-early-.md": {
+          "sha256": "sha256:506531f79e35ed24575ca5ae442ea30cf0b9c1151f9a4b69b5f46a45a71b527b",
+          "bytes": 5221
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-northwest-territories-department-of-education-cu.md": {
+          "sha256": "sha256:d248985fba083053c616a30fd2d6b56b8e8e42caa62a516a05abd4df723ade50",
+          "bytes": 5258
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-nova-scotia-department-of-education-and-early-ch.md": {
+          "sha256": "sha256:574b4e624fad1e56367db904a220289d4b5dd3dbd6b62ec6ba24ffa1d86a8440",
+          "bytes": 5818
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-ontario-ministry-of-education.md": {
+          "sha256": "sha256:bdef54e6a9bb4ac466db4eef9e833eaf6edc443def35f96378e39207e0520400",
+          "bytes": 5267
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ca-prince-edward-island-department-of-education-and.md": {
+          "sha256": "sha256:87a35d09b28b46e931df705f00cfaf8155d68d20a2406294d549001a8ffac2d3",
+          "bytes": 5287
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/de-beh-rde-f-r-schule-familie-und-berufsbildung-ham.md": {
+          "sha256": "sha256:c60f5dee1df3bf440918b89e00a2be63ac14618f08bafed23c0e4d30464e7d8d",
+          "bytes": 5064
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/de-kmk.md": {
+          "sha256": "sha256:8408cf25e0d3234080ac82dbb58db2249e61978730cd30f95845459ae93e64eb",
+          "bytes": 7602
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/de-ministerium-f-r-schule-und-bildung-nordrhein-wes.md": {
+          "sha256": "sha256:07303024bd08eb45d5a2b01a234c23b0585b81f819e124b5a8f2b6bd6211f312",
+          "bytes": 5060
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/de-staatsinstitut-f-r-schulqualit-t-und-bildungsfor.md": {
+          "sha256": "sha256:f8daf419cb71aac4485345346d9a297881697fd34ba0d3c56a3bdd897d16e371",
+          "bytes": 5098
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/fr-men-eduscol.md": {
+          "sha256": "sha256:b12ba69d70fe4454cc58b37ad36dec5e9bbfe55f85d360e2d65321e573ba7fdf",
+          "bytes": 8301
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-council-for-the-curriculum-examinations-and-asse.md": {
+          "sha256": "sha256:ed88978c586700b29f345a8589408d5c138b752e8ae3ed330785bea8898341a2",
+          "bytes": 6029
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-department-for-education-england.md": {
+          "sha256": "sha256:5a841000ef0d4b135b214f0428815d7065920f1c2f01aaa118f969f06317c85f",
+          "bytes": 11679
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-department-of-education-northern-ireland.md": {
+          "sha256": "sha256:af3e77ec42c9a188f6ebfc75b486794dfaa58286f9f3fdf5f0adedb25ed267aa",
+          "bytes": 5239
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-education-scotland-scottish-government-executive.md": {
+          "sha256": "sha256:08a8e14e96bb69d2675412ce34ff4942caf4a0fcb6914cc099d1ef39bfeb70e3",
+          "bytes": 6085
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/gb-welsh-government-curriculum-for-wales.md": {
+          "sha256": "sha256:908bd66ecdfa273019b68c5fb3321f8a0c3f4d669a3c413b9873b9fe0ea8d16e",
+          "bytes": 8070
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ie-department-of-education-ireland.md": {
+          "sha256": "sha256:69dd27610210b9117bf401e3ac612f127db298b3358ccfa6bcc31f611936b3bb",
+          "bytes": 4734
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ie-national-council-for-curriculum-and-assessment-i.md": {
+          "sha256": "sha256:e947b94c6a6418a44a52e64ac5808a56013161705c3f24e4f5e6e8a636bfe42e",
+          "bytes": 5670
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-board-of-secondary-education-rajasthan-rbse.md": {
+          "sha256": "sha256:7ed2b6733172d303375c64f15961eac5537ecd418e9019d081e5510fa1caf27c",
+          "bytes": 5137
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-cbse.md": {
+          "sha256": "sha256:1668d3587fa7848f85e983ad18bd15a02ef4cbccf7c9e7e3044b139cb311b8c5",
+          "bytes": 6374
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-council-for-the-indian-school-certificate-examin.md": {
+          "sha256": "sha256:1421f74e806330390f4364314440ef3edeb1ee7099f4620b09acc751d959e4e9",
+          "bytes": 4839
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-gujarat-secondary-and-higher-secondary-education.md": {
+          "sha256": "sha256:fde1ada9526bb6a44b14d17b1ad28592f0750e5a3f3837897c6af90e12907536",
+          "bytes": 4826
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-maharashtra-state-board-of-secondary-and-higher-.md": {
+          "sha256": "sha256:aeb25595f0ed5d5598925ccd09e2af127ce34a488e6aae71d2d1490d334350d2",
+          "bytes": 4860
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-maharashtra-state-bureau-of-textbook-production-.md": {
+          "sha256": "sha256:ed000688901f1160f0ed05e4aa755e524afe6da5b5f6a966f6230e4f090f4a6d",
+          "bytes": 5177
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-ncert.md": {
+          "sha256": "sha256:0103111dd3c7833c42e2cb18753723805c9b4be2ef20438dfd29b43d222886e8",
+          "bytes": 6743
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-state-council-of-educational-research-and-traini.md": {
+          "sha256": "sha256:a920d189840ee90ade44c9f3d408bdd5c7110f58994509bf96cbb16232b5618a",
+          "bytes": 5154
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/in-uttar-pradesh-madhyamik-shiksha-parishad-up-boar.md": {
+          "sha256": "sha256:37f2f06f9929d18348f6ba4e24de5b1d74bcc6fb0a5f080c20e5316edfdcbd50",
+          "bytes": 5444
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/index.json": {
+          "sha256": "sha256:20008bcd096e4c9154139b21c044ebd9618df43749908e32cc34a34edb67bb09",
+          "bytes": 40214
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/jp-mext.md": {
+          "sha256": "sha256:ed995ee5820daf042fd341938054126f7cbd17d220ec9a432a8a29183745c93f",
+          "bytes": 9213
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ke-kicd.md": {
+          "sha256": "sha256:54fe9fd8df00b610eb5e2061631876c6fab2b0f025d6bdf37b36f34f18da9082",
+          "bytes": 9849
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ke-ministry-of-education-kenya-proposed-authority-i.md": {
+          "sha256": "sha256:e32e5b7044975f89fdbfb2a818de8d36fb38b310552e556df0137535cccae194",
+          "bytes": 4736
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/kr-ministry-of-education-republic-of-korea.md": {
+          "sha256": "sha256:b6ca020b42b194b971d49c00bb53d5643cb60d393761d6418f7de41e26f8b5c9",
+          "bytes": 5368
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/kr-ministry-of-government-legislation-national-law-.md": {
+          "sha256": "sha256:aeacb6c1f6d2ccbaacce24b85be8e1e1176ae0c2139892a8d6b5bc2b5f93fcec",
+          "bytes": 4825
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/mx-c-mara-de-diputados-del-h-congreso-de-la-uni-n-m.md": {
+          "sha256": "sha256:742a21f4f2997880878f0ef0b2ea265ce76ce628e1f246b3329cb7205dd3d28f",
+          "bytes": 5299
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/mx-comisi-n-nacional-de-libros-de-texto-gratuitos-c.md": {
+          "sha256": "sha256:380089284b9f85f549d17c09e35608c497a7a5d495be64f97cd315524fb05f24",
+          "bytes": 5750
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/mx-diario-oficial-de-la-federaci-n-secretar-a-de-go.md": {
+          "sha256": "sha256:5434afcd45adcee3a36483324d433ddc9fa255fdb62fed87dc8000449a8120d5",
+          "bytes": 5502
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/mx-sep.md": {
+          "sha256": "sha256:73d2cfe540463aa72a5c677f689d348e44c191cbc813ac45959ebf6dc8cc9856",
+          "bytes": 8099
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-federal-ministry-of-education-nigeria-proposed-a.md": {
+          "sha256": "sha256:89c1cafaa1eb0c9510d00d6e79fe95e43be0d89afab6aab3d950aa9e2546b26c",
+          "bytes": 4781
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-national-examinations-council-nigeria-proposed-a.md": {
+          "sha256": "sha256:49b9bf8e22cf399b1ac693ede027127658c6ddf1002be53d9d65d1f00bb90968",
+          "bytes": 4973
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-nerdc.md": {
+          "sha256": "sha256:12027d7f4381c985dd129e9d8055ebf87199da7bf289e0562042f41af34b6976",
+          "bytes": 9345
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-universal-basic-education-commission-ubec-nigeri.md": {
+          "sha256": "sha256:5a716a4cfcec7014e8bc29bed608671025e2d1b6936bf759f12b95fd71c62959",
+          "bytes": 4762
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ng-west-african-examinations-council-nigeria-nation.md": {
+          "sha256": "sha256:3f0d7e6e35c96b453770e0a6afa3c632a06e168bc09c06b8c1797ed3d68670e1",
+          "bytes": 5007
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/nz-new-zealand-ministry-of-education.md": {
+          "sha256": "sha256:8cc584f0e29a3091ba77d115848ad78234d771ff5f33d20b3a0176ca8ea78435",
+          "bytes": 6628
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/nz-new-zealand-qualifications-authority-nzqa.md": {
+          "sha256": "sha256:a2f52c3a035f5fe75daac1bb0a4680b4221ba1e18fc7a1bcb5120c8ac0166ddc",
+          "bytes": 4847
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/ph-deped.md": {
+          "sha256": "sha256:22ddf1f4fbf055dfe8fdd05693a69bf5c4dd063346a943a30dd855771d403c5b",
+          "bytes": 6361
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/qa-national-planning-council-state-of-qatar-open-da.md": {
+          "sha256": "sha256:38cd932529bdf0b12a20f0b22bc2a6057b17ab4695024a3d50427b7ebb9bf001",
+          "bytes": 4746
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/sa-moe.md": {
+          "sha256": "sha256:21dc6790c6d99f0223cf9689187e54e7ac26e2421e3c17de734840cbff3d3467",
+          "bytes": 5878
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/sg-government-of-singapore-open-government-products.md": {
+          "sha256": "sha256:358888a652698d3c4a00d5d2d2e78328dae10d97377feb822a8b17d1f3235d08",
+          "bytes": 4755
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/sg-moe.md": {
+          "sha256": "sha256:ec15136b848999347ad932694cb0edae88f0af60fd672493c0ce5f78546c3f26",
+          "bytes": 7229
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/sg-singapore-examinations-and-assessment-board-seab.md": {
+          "sha256": "sha256:cfbe0caf45163d937a11074b646cdfa778e1eaf5c963f2ddb9d6410933b7b09e",
+          "bytes": 4732
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/us-ccss.md": {
+          "sha256": "sha256:69e096a6c87800306721cfef46320d6701ceb4e818ba25a5a067cd291590434a",
+          "bytes": 5948
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/us-ngss.md": {
+          "sha256": "sha256:c234cc81fe1fcab87a837b5c245a9955f3ab24ce5d19aaf6fe025fcff6408497",
+          "bytes": 6530
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/us-u-s-department-of-education.md": {
+          "sha256": "sha256:5ce34257a7d885c24611e2edf107a7159b98be179556e8bb4e3e12dd0a88e98c",
+          "bytes": 4915
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/za-dbe.md": {
+          "sha256": "sha256:a106386f8109f2da3abbc069c38b73aa86c5e1a5c1e088509bfb1862db6bbcac",
+          "bytes": 12720
+        },
+        "docs/aivo-model-program/evidence/cc-23/authority-outreach/za-umalusi-council-for-quality-assurance-in-general.md": {
+          "sha256": "sha256:be3b227c5aea1158e432b6f7f2ba20763d309b3bf6ece91e63e8b3fb92f63aba",
+          "bytes": 5041
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/approve-discovery-identity-refused.txt": {
+          "sha256": "sha256:66cb1cfd1317cec5041667bca34376bd2e88fc9345b0a4ffc1060be5ac59e99c",
+          "bytes": 319
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/approve-ledger-mismatch-refused.txt": {
+          "sha256": "sha256:a72b0cce76b31e1908152b207f2046d4a8e5df21f7a838feedaa0849661dcdfc",
+          "bytes": 385
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/approve-no-key.txt": {
+          "sha256": "sha256:d013017852c123f020750d7df79cc681192d553669d8346ea20e33e748a38085",
+          "bytes": 162
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-child-of-held-collection.json": {
+          "sha256": "sha256:b4391677cc1e266255745bbf6dab431dcbb4e5d6e329c859106de72fc258340a",
+          "bytes": 768
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-held-source-laundered-licence.json": {
+          "sha256": "sha256:40f6bc5039d6876bc1cfb7e87c9e1f1f9d7e935e18db2e1a11fe236b3dbe055d",
+          "bytes": 1450
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-held-source-other-url.json": {
+          "sha256": "sha256:bf9269daa919d01357f8e6ff1cb9ececdadac18f1e70df87cd3f8d6fa5fa52d2",
+          "bytes": 2465
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-held-source-refetched-bytes.json": {
+          "sha256": "sha256:58ecf1de003372d951016156a6205b918def7cec606356d537c8012e0979a21e",
+          "bytes": 1452
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-held-source-respelled-authority-same-host.json": {
+          "sha256": "sha256:3ff4db8677a204de984b58cff28e12945c4c62c664778f07e772b24426a4969b",
+          "bytes": 1078
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-child-document.json": {
+          "sha256": "sha256:78966419ecbc2fd4f7163345c1b6f18a5de97e3bf6165f89a9eecea277dfdbc5",
+          "bytes": 3136
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-laundered-attempt.json": {
+          "sha256": "sha256:6a62b295aee7ec278ad0d68ec42e8d3ec078519d88f149b70eaa3c8cbca973eb",
+          "bytes": 3678
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-paraphrased-title.json": {
+          "sha256": "sha256:3b49c82bd4b31b7f9a94d7c32154b9e1b0bb14841b05773318f631cc1e05255e",
+          "bytes": 3610
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-renamed-authority.json": {
+          "sha256": "sha256:e83e575baa3aa313f7ae18e77c3f9f9c48dd386ba60743af6ee6408df4f60960",
+          "bytes": 3578
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-respelled-authority-same-host.json": {
+          "sha256": "sha256:bf53c20bb45533da56e94451f2cf7562a4aa3fdeed570f653136ee08d8796580",
+          "bytes": 2981
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-second-attempt.json": {
+          "sha256": "sha256:d3e4a4ce79f82ce76e80e4962de65b67400dfc972a245d56120b6c71ab909918",
+          "bytes": 2891
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-input-actfl-third-attempt-refetched.json": {
+          "sha256": "sha256:d27a6d592e7f81affcad503a6a44f4aa48b5eac8fdc87894ce512cce75e94bfe",
+          "bytes": 2980
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-limitation-paraphrased-title.json": {
+          "sha256": "sha256:984fea4efb10cdfbeaded3eb340eaa13b6acecadc9ebf4ca12071b025532e593",
+          "bytes": 698
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-limitation-renamed-authority.json": {
+          "sha256": "sha256:399b4fc832e7ab08e09d08b0ba6f0716ace68693ac48a49b278493fe62138083",
+          "bytes": 705
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/check-retry-not-a-retry.json": {
+          "sha256": "sha256:57fae80eb7e38c6212023e602fec9289e360a6f74343ba6e44e469fda6aa1de6",
+          "bytes": 1455
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/ci-gates.log": {
+          "sha256": "sha256:2837bbcc4fcb3227073990856d191a45d89a6c912375896468576326c468eab4",
+          "bytes": 994
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/consolidate-first-ledger-actfl-laundered-row.json": {
+          "sha256": "sha256:9bfec69eebfcc6a9d2a234dd6c61cd09370a1f37a686cc4e429c44125d1158b3",
+          "bytes": 1630
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/consolidate-first-ledger-actfl-laundered.json": {
+          "sha256": "sha256:a8b74cbeca36d965de3a4b33f90a6e3e7ea21dd6c01a31eadb1b832ef73c6a0d",
+          "bytes": 4090
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/consolidate-first-ledger-over-existing-refused.txt": {
+          "sha256": "sha256:7f214ad985a1407d706496e387e753e87560804a4dcc041af92872a2089cd322",
+          "bytes": 306
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/consolidate-no-chain-flag-refused.txt": {
+          "sha256": "sha256:382dd8e3bd76b095460b17e27f0c5ee351d7232ece9e10e355b9956aa47b0340",
+          "bytes": 804
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/consolidate-previous-ledger-actfl-laundered-row.json": {
+          "sha256": "sha256:177ca3d2c0fe8dda4e22d1d0bbc4dc581c6b104aba3ef7c37a44f5f82632b0a3",
+          "bytes": 2106
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/consolidate-previous-ledger-actfl-laundered.json": {
+          "sha256": "sha256:ad98456a53acb277639865b81578f07da000b410a465a2afef76ec1e7f43ceb0",
+          "bytes": 4264
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/consolidate-previous-ledger-not-the-one-in-place-refused.txt": {
+          "sha256": "sha256:69544fbf6211aed35bf961c951191529d36fbca6b05cca5c2c0b7aa28b2968c2",
+          "bytes": 381
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/consolidate.json": {
+          "sha256": "sha256:1b80f3e6145ff165d727885a549d0a70408878734c5e840b38ee918c53e8639b",
+          "bytes": 17675
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/decision-ledger-tests.log": {
+          "sha256": "sha256:6ecae91417d302fb626ecbf3e8db379802ada434b0504f01b5bfefd83fdd379a",
+          "bytes": 388
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/exit-codes.txt": {
+          "sha256": "sha256:abef31db24b672b53ecdfa958ed535145d06a6e5b57776f85d5e20041e536ec6",
+          "bytes": 4057
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/finalize-empty-slots-refused.txt": {
+          "sha256": "sha256:b1e3f7ce04bb6754ae1f65fb0515c9dfe5e574069fe0add11544ee4ba42e5398",
+          "bytes": 636
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/finalize-ledger-mismatch-refused.txt": {
+          "sha256": "sha256:a72b0cce76b31e1908152b207f2046d4a8e5df21f7a838feedaa0849661dcdfc",
+          "bytes": 385
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/finalize-no-key.txt": {
+          "sha256": "sha256:e9cec460b87c090fa743298b1a6a91374f8f02effa38916015cf66b6173db1a1",
+          "bytes": 105
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/finalize-no-ledger-reachable-refused.txt": {
+          "sha256": "sha256:a20627254dcb5ef6a1823716bf72f9d267a9e072f10410135510c2ab9f88eb79",
+          "bytes": 184
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/lint-typecheck.log": {
+          "sha256": "sha256:672076812f79bd59383d6dd17d803fe261ecd312829841b57b9bde72ba7df36c",
+          "bytes": 360
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/ml-full-tests.log": {
+          "sha256": "sha256:df942b758255fdeb071a63de018295af8560002bdc3cd3ab4fb2b70900c1b36a",
+          "bytes": 1644
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/refused-uses-generative-educore.json": {
+          "sha256": "sha256:aec45f62aca807282d3fe9295a039f081e9c4e800f7c45e9610b794dc74e2e85",
+          "bytes": 331
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/refused-uses-generative-for-kt.json": {
+          "sha256": "sha256:e76a8d7127f2cdea36e6f6068308f5c41644a76abd6033e624d886b56f4554ae",
+          "bytes": 481
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/refused-uses-reference-for-training.json": {
+          "sha256": "sha256:b187a0812d8bdf364c62ee8d0b27a374263e794b422c53792c5c0ef107bb3898",
+          "bytes": 407
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/README.md": {
+          "sha256": "sha256:9ec1fdbe7be47474b3ee70f2007b77b80c046857630b101be8d3f1dfe679cb5e",
+          "bytes": 3598
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/finalize-no-ledger-reachable-refused.txt": {
+          "sha256": "sha256:a20627254dcb5ef6a1823716bf72f9d267a9e072f10410135510c2ab9f88eb79",
+          "bytes": 184
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/finalize-other-ledger-refused.txt": {
+          "sha256": "sha256:ff336f049c2c05671c70afd6a1a5a6300b412ab6fb0cfb14fae80e51445bea00",
+          "bytes": 341
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/finalize-synthetic-key.json": {
+          "sha256": "sha256:880117b8b671d5eedba9d466143ad7be1fb51e4ddd419d41e4ac12f50386bf3a",
+          "bytes": 685
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/finalize-two-seats-no-ledger-flag-refused.txt": {
+          "sha256": "sha256:0eb34b88228e0e83243d9b9363f2a4aa6aaa0cf5ff23c31f5d7a63f8336996da",
+          "bytes": 71
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/verify-finalized-no-keyring-refused.json": {
+          "sha256": "sha256:39bd4f05dc557f01164f1d201c4db87c1aa90695df315f1d2259f506ae6f38ba",
+          "bytes": 1544
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/verify-finalized-no-ledger-refused.json": {
+          "sha256": "sha256:8b7da79d339251a4eb154e4a149c2d1d45f0e0db4201debaf2aab3266a8f020e",
+          "bytes": 1231
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/verify-finalized-no-pin-refused.json": {
+          "sha256": "sha256:1e3394211f6c823140feb87c19a430c645cbba5fdfb1de86f1ae6b824f324727",
+          "bytes": 1293
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/verify-finalized-other-ledger-refused.json": {
+          "sha256": "sha256:e75ac7c9995213fb76e46702391f450c783c5398ad927cd337e42ed5498dd967",
+          "bytes": 1531
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/verify-finalized-out-of-band-pin-verified.json": {
+          "sha256": "sha256:40bdd936f4095ecacdc519464d005e8bfce83fec985bbafc69b04e422e4e2ea8",
+          "bytes": 1145
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/verify-finalized-wrong-pin-refused.json": {
+          "sha256": "sha256:7873e98ee8d29755127a52d25abb0915d280982805ba43a03c4f3417532aedb1",
+          "bytes": 1325
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/verify-swapped-ledger-digest-refused.json": {
+          "sha256": "sha256:47085e17c31a172598c26a6605133ddce35e7b9120235bda9d7d4ca4062085e1",
+          "bytes": 1790
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/synthetic-e2e/verify-tampered-resigned-pin-refused.json": {
+          "sha256": "sha256:c50d59348215bf242eb4112114142dbe17b4ece0ec13547a522e22b4bfad056c",
+          "bytes": 2085
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/verify-not-approved.json": {
+          "sha256": "sha256:a51ee495e69b039b85467dc8fa9b222a5acab3fb04dca984b44c529724ea193d",
+          "bytes": 1851
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/verify-other-ledger-refused.json": {
+          "sha256": "sha256:5dcfa94f06b906b4118b54e154fa2cef6787514357628c5e196d313fd5d91a2f",
+          "bytes": 2321
+        },
+        "docs/aivo-model-program/evidence/cc-23/cli/verify-wrong-pin.json": {
+          "sha256": "sha256:9e2326bedac972abf913c83260a32df421096686506cebbeeaa5d33be4fc8c0a",
+          "bytes": 1927
+        },
+        "docs/aivo-model-program/evidence/cc-23/coverage-budget.csv": {
+          "sha256": "sha256:3fb34e2346bde5209a29f9d2df15b419d4b53415dfc44e571cde74c7cc35d380",
+          "bytes": 275753
+        },
+        "docs/aivo-model-program/evidence/cc-23/review-signatures/README.md": {
+          "sha256": "sha256:9639fb407d459af2bca13c48b52541aa29c9d50c7683bacbe94832182209d523",
+          "bytes": 2693
+        },
+        "docs/aivo-model-program/evidence/cc-23/review-signatures/signed/.gitkeep": {
+          "sha256": "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "bytes": 0
+        },
+        "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.curriculum.json": {
+          "sha256": "sha256:35d1311be547947dd0d7c7e98773e76de42e26e39ebb5b6c867c85400840d552",
+          "bytes": 637
+        },
+        "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.legal-compliance.json": {
+          "sha256": "sha256:2267f1ab4d652da7d855537ebfbf7f5f3b209fd02aae8d4e74d950b88381e1c3",
+          "bytes": 649
+        },
+        "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.ml-data.json": {
+          "sha256": "sha256:c3c9482870c5b147ec528cf480ffeeb61dd0d1580cebdc4dc632b3b6f54fe009",
+          "bytes": 631
+        },
+        "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.platform-admin.json": {
+          "sha256": "sha256:68a17893f4027875dce0f1095500e73a31afb0caa35108dd43bbafc3b838ae95",
+          "bytes": 645
+        },
+        "docs/aivo-model-program/evidence/cc-23/review-signatures/slots/acq-plan-first-wave-2026-09-02.privacy.json": {
+          "sha256": "sha256:035cc13bc7784acd6b6bde16ee79c20d927545774d5e1e7550b9eb89fc377bca",
+          "bytes": 631
+        },
+        "docs/aivo-model-program/evidence/cc-23/source-card-registry.json": {
+          "sha256": "sha256:476ae849b91303b104f9445413132b34e9d3696e2eec70044102c877c9f82df8",
+          "bytes": 3081843
+        },
+        "docs/aivo-model-program/evidence/cc-23/source-decision-ledger.json": {
+          "sha256": "sha256:7a6e9463bc320bee4803b934ac18a4c381fa71c9986f0a7e3edc6fc7d0a2c4cb",
+          "bytes": 4690556
+        },
+        "docs/aivo-model-program/evidence/cc-23/verification.md": {
+          "sha256": "sha256:e248412c2ae8c7bca4751604ebaeaeff07c83351bec68c07d5557d944df7ac9d",
+          "bytes": 49614
+        }
+      },
+      "holds": [
+        "BLOCKED_REAL_ENV \u2014 signed two-person card decisions on the 37 first-wave cards and their ancestors (pg-public-domain-k12-literature, pglaf-public-domain-k12-items-de, wmf-simple-wikipedia-stratum-math/-science + wmf-simple-wikipedia-register-strata, whose retryOf link to the held wmf-simple-wikipedia dump card must be resolved first); no reviewer, no AIVO_TRAINING_RECEIPT_KEY_V<N>; runbook \u00a71",
+        "BLOCKED_REAL_ENV \u2014 plan approvals for the five routed roles (2 distinct rights reviewers) via `consolidate_source_decisions.py approve` (ledger-bound; the sibling ledger binds by default); runbook \u00a72",
+        "BLOCKED_REAL_ENV \u2014 `finalize` (issuer signature + pinned digest handed out of band); the committed plan stays NOT_APPROVED with pinnedDigest null; `verify` requires `--expected-digest` and a bound ledger and never trusts the envelope's own pin; runbook \u00a73",
+        "BLOCKED_REAL_ENV \u2014 acquisition of the 37 entries through CC-24 acquire_corpus with the authoritative object store",
+        "BLOCKED_REAL_ENV \u2014 rights-evidence object store: 494/588 cards carry blocked-real-env:// or aivo-evidence-pending:// evidence refs; re-issue cards then re-run consolidate --previous-ledger (the CLI refuses any other chain)",
+        "BLOCKED_REAL_ENV \u2014 content-level contamination / duplication screen (no acquired bytes, no keyed fingerprint index: registered_fingerprint_indexes() == []) \u2014 the only automated control for the stated retry residual",
+        "HOLD (program-level) \u2014 person-binding of approvals: the keyring is a shared program secret, approver ids are self-declared attestations; two-person approval is policy at finalize/verify, not a cryptographic proof of two people; a per-reviewer key or console-issued approval token is outside CC-23's area (aivo_ml.receipts keyring)",
+        "HOLD (human) \u2014 retry residual: a held work re-carded with a respelled authority + paraphrased title + new version label (or a paraphrased title + new label on the same authority) is not linkable by the structural fingerprints (cli/check-retry-limitation-*.json, exit 0, asserted by test); reviewers work the ledger with retryIndex.heldSources at hand",
+        "HOLD \u2014 authority grants for 530 HOLD/REJECTED sources; 66 DRAFT outreach packets, none sent; no Qatar MoEHE card exists so no qa-moehe packet",
+        "HOLD \u2014 first-wave coverage: 12 of 16 domains at 0 and 30 of 37 entries have no per-card domain evidence (UNASSIGNED); no es/fr/pt/hi/ar/ja/ko first-wave sources; 347 rows need a domain and 281 a grade band from the curriculum reviewer",
+        "HOLD \u2014 the Simple-English register strata (register-strata + 11 strata) carry a non-capping retry-of-held-source link (authority + dump edition) to the held dump card and are one duplicate group by evidence digest; a reviewer resolves the link and CC-20 re-issues the cards with the dump digest before any decision",
+        "HOLD \u2014 migration 0255_acquisition_ledger.sql not written by CC-23 (decisions live in the CC-11 0250 registry); CC-24 owns the acquisition-run/receipt table (committed at HEAD)"
+      ]
+    },
+    {
       "promptId": "CC-24",
       "status": "HOLD",
       "producer": "claude-code mission agent (implementer) + independent reviewer",
@@ -5209,13 +5783,37 @@
         }
       },
       "holds": [
-        "HOLD \u2014 no approved raw zone exists: nothing real has been normalized. CC-24's downloader must emit the snapshot manifest defined in NORMALIZATION_RUNBOOK.md \u00a71 (per object: objectKey, path, sha256, mediaType, sourceCardId, sourceCardVersion, authorityId, authorityVersion, optional declaredLanguage/kindHint/parserHints/structurallyImportant; plus acquisitionPlanDigest/acquisitionReceiptDigest). Operator command once it exists: `AIVO_TRAINING_RECEIPT_KEY_V1=\u2026 python ml/scripts/normalize_snapshot.py run --snapshot-root <raw-zone> --manifest <snapshot.json> --registry <registry.json from ml/scripts/source_cards.py export or migration 0250> --out <derived-zone>`",
-        "HOLD \u2014 CC-28 consumption: release_dataset() must read training/units.jsonl of a `completed` derived version only, carry objects[].excludedSourceIds into SourceRights.excluded_source_ids, and bind the run-receipt digest; reference/graph outputs feed CC-12/CC-26, never a training manifest.",
-        "HOLD \u2014 OCR: the hook interface (OcrHookRecord: detector/detectorVersion/confidence/disposition/structurallyImportant/reason) is implemented and image-only pages go to the review queue with detector `none`; no OCR engine ships (out of scope, no fake engine).",
-        "BLOCKED_REAL_ENV \u2014 production signing key AIVO_TRAINING_RECEIPT_KEY_V<N>: the sample run in evidence/cc-25/sample-run is signed with the test key from ml/tests/fixtures/normalize/testkit.py.",
-        "BLOCKED_REAL_ENV \u2014 derived-zone object store: derived versions are content-addressed directories today.",
-        "Orchestrator action outside this write set: `pypdf==6.16.2` in ml/requirements-dev.txt (see orchestratorActions); until applied, CI's ml-validate job fails the e2e acceptance tests loudly (never skips) and skips only the 4 PDF-specific parser cases with a visible reason.",
-        "Outside this mission (reported, not touched): 2 `ruff check ml` findings in ml/src/aivo_ml/evals/fingerprints.py:148 (RUF001, CC-22's file); uncommitted edits to ml/src/aivo_ml/corpus/{contamination,release_gates}.py in the shared tree belong to other missions and contain no normalize references."
+        {
+          "id": "HOLD-raw-zone",
+          "status": "HOLD",
+          "item": "No approved raw zone: nothing real has been normalized. CC-24 must emit the snapshot manifest of NORMALIZATION_RUNBOOK.md \u00a71.",
+          "operatorCommand": "AIVO_TRAINING_RECEIPT_KEY_V1=<key> python ml/scripts/normalize_snapshot.py run --snapshot-root <raw-zone> --manifest <snapshot.json> --registry <registry.json> --out <derived-zone>"
+        },
+        {
+          "id": "HOLD-cc28-consumption",
+          "status": "HOLD",
+          "item": "CC-28 release_dataset() must read training/units.jsonl of a completed derived version only (after normalize_snapshot.py verify), carry objects[].excludedSourceIds into SourceRights.excluded_source_ids and bind the run-receipt digest (runbook \u00a710)."
+        },
+        {
+          "id": "HOLD-ocr",
+          "status": "HOLD",
+          "item": "OCR engine absent; OcrHookRecord interface only, image-only pages wait in the review queue."
+        },
+        {
+          "id": "HOLD-cc11-sourceId",
+          "status": "HOLD",
+          "item": "Until thirdPartyExclusions[].sourceId exists in the TrainingSourceCard contract, a card with two borrowed components under one licence identifier cannot be normalized into training at all (both descendants stay unlocatable, fail closed). The sourceId path is implemented and unit-tested but inert."
+        },
+        {
+          "id": "BLOCKED-signing-key",
+          "status": "BLOCKED_REAL_ENV",
+          "item": "Production AIVO_TRAINING_RECEIPT_KEY_V<N> unavailable; the sample run is signed with the test key from ml/tests/fixtures/normalize/testkit.py."
+        },
+        {
+          "id": "BLOCKED-object-store",
+          "status": "BLOCKED_REAL_ENV",
+          "item": "Derived-zone object store unavailable; runs are directories."
+        }
       ]
     },
     {
@@ -5653,6 +6251,1477 @@
         "BLOCKED_REAL_ENV \u2014 registered-benchmark half of the contamination gate needs AIVO_EVALUATION_FINGERPRINT_KEY_V<N> (CC-22); without it the gate is not_run and blocks (proven)",
         "Orchestrator \u2014 journal 0256 (_journal.json idx 254) and wire the CI/ledger/truth snippets in orchestratorActions",
         "CC-22 owner \u2014 add the interaction_research store identity to STORE_KINDS/STORE_IDENTITIES (recommendation)"
+      ]
+    },
+    {
+      "promptId": "CC-29",
+      "status": "HOLD",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "cf27b342f5ef58aff4f244adf677cab4ff00d4fd",
+      "commitSha": "cf27b342f5ef58aff4f244adf677cab4ff00d4fd",
+      "dependencies": [
+        "CC-02",
+        "CC-03",
+        "CC-04",
+        "CC-05",
+        "CC-09",
+        "CC-10",
+        "CC-11"
+      ],
+      "timestampUtc": "2026-09-02T12:30:30+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-29/apache-2.0-canonical.json": {
+          "sha256": "sha256:887ecf265ae87701ea743a4c0185893b948e0e281d8e5781ac2960c93423c51a",
+          "bytes": 485
+        },
+        "docs/aivo-model-program/evidence/cc-29/artifact-digests.json": {
+          "sha256": "sha256:10a3f20f0de0eccbe81c58da98ff722f427205ae74e150b08fff2e28184d7f30",
+          "bytes": 15963
+        },
+        "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.digest.json": {
+          "sha256": "sha256:9dcef5405ee8d12b47caa79c84712dc7ccdfc71266c68ce5684ced1db015a3e7",
+          "bytes": 832
+        },
+        "docs/aivo-model-program/evidence/cc-29/bakeoff-plan.json": {
+          "sha256": "sha256:5bc9bacb47957cd9ecc3275f2ea1962a49d6218d84fe11f101e38983d4e3c142",
+          "bytes": 49465
+        },
+        "docs/aivo-model-program/evidence/cc-29/candidate-registry-recheck.json": {
+          "sha256": "sha256:59e31c2e298eb39fe7124dfe4dc177cfd663cc1ce9e37966d8a62afbb401050e",
+          "bytes": 31900
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/acquire-prior-ladder-rejection-refused.json": {
+          "sha256": "sha256:c3fa9b8be221f7e247d65ab77d2a53570889addac071ccab3d87392832d7bd76",
+          "bytes": 1092
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/acquire-registered-clean-completed.json": {
+          "sha256": "sha256:5e6d650dd95fdae6b1578f9e46810f4dca1d14c00af23a2b73962da4e8b95eef",
+          "bytes": 3770
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/acquire-rejected-modelref-novel-slug-refused.json": {
+          "sha256": "sha256:ad54b98d40eec22a192f1a89c296a4de068a91a15e842b26d1d6944e36895cdc",
+          "bytes": 1069
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/acquire-rejected-refused.json": {
+          "sha256": "sha256:760b30916cacc7fae0840b89d6c44a83db8607ce78c3d81a60c4fef85f65ed59",
+          "bytes": 1009
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/acquire-rejected-repository-recased-refused.json": {
+          "sha256": "sha256:b704ee61c435d564881beac74590ece310c556589274a8f43a800c127eed2a1c",
+          "bytes": 1132
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/acquire-rejected-slugless-refused.json": {
+          "sha256": "sha256:7cde9fac5b42218be0d971eff78e976cfa51205e6fe89592439fc2bec6802bf0",
+          "bytes": 1031
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/acquire-unregistered-refused.json": {
+          "sha256": "sha256:61cd07ead71671ea285d4d136741779e328b86e43ab987f4e56fd40d89957938",
+          "bytes": 876
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/approve-distinct-accepted.json": {
+          "sha256": "sha256:9f7efc2916790db559ffebf911c0fe3e61b59b6959098b4930ea5d4af7a983f1",
+          "bytes": 116
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/approve-non-distinct-refused.json": {
+          "sha256": "sha256:86c4382ce8ccafdecb79bc11a502bd083abad53ce1214460dfe44f9d12fc1804",
+          "bytes": 308
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/approve-tool-identity-refused.json": {
+          "sha256": "sha256:50ee699c187dbbcc6b7d110c2344da1a3eb5596018fe2cbb858d8099ceb8dcad",
+          "bytes": 337
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/capture-gpu-record-blocked.json": {
+          "sha256": "sha256:84db2c7a77abacbdde0c86dbef0970889d278a2a3d4a35afd8cf63b9f9c8fb5b",
+          "bytes": 571
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/legal-request.json": {
+          "sha256": "sha256:28185320a5a2ba196fe6d5bc620d5b12ac74fabe187f4cb73c18dda7b8a9f4f5",
+          "bytes": 3154
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/offline-load-synthetic.json": {
+          "sha256": "sha256:49588ee4a0f788e4a4efcc2ea4c29e261ad3b5d9a3f89b4b39db26684cc63649",
+          "bytes": 2188
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/plan-build.json": {
+          "sha256": "sha256:b64ea26e5e487d59c0e81391a7de8692388cfc76f23272f3c6a05df1cc5f07fd",
+          "bytes": 1259
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/plan-sign-no-key.json": {
+          "sha256": "sha256:fd3b54d524393a7c1dd17ba7f3be5df7e1503203017a2ac55b76223f046b7415",
+          "bytes": 491
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/plan-verify-no-digest.json": {
+          "sha256": "sha256:36c68aa2f9d99acd98deb2923cdf9a4dd6beac644c941e35e41f05268536ca6d",
+          "bytes": 512
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/plan-verify-unsigned.json": {
+          "sha256": "sha256:0640255adfd4d074b31ddb7ba9e7ad69fa4b2a0be841fb9b2e8fa0ff71486119",
+          "bytes": 605
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/run-dry-under-unsigned-plan-refused.json": {
+          "sha256": "sha256:fa3ac0da525bf00b220e89e2b043a3af4253883c9ed7057fa44c14ec17585350",
+          "bytes": 526
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/run-live-under-blocked-plan-refused.json": {
+          "sha256": "sha256:ba9be682c906aee2a50bbdbed8100e4febe1654e8f43e45b647beab6a9ea2a66",
+          "bytes": 694
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/run-live-without-plan-refused.json": {
+          "sha256": "sha256:82240207cad7720b16fb1b425d3d661b2324e542549e74e504117aeb948286d6",
+          "bytes": 549
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/select.json": {
+          "sha256": "sha256:a5ddd55bdb4f6867a32ff796dfc29071cf8bbfd2fd87c078af5aa7378b01e0c4",
+          "bytes": 2435
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/serving-record-under-blocked-plan-refused.json": {
+          "sha256": "sha256:2dc9e35338d99c4cd56e3bfdb7d25701d8318d69a6e755ae6713607687939378",
+          "bytes": 638
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/validate-registry.json": {
+          "sha256": "sha256:bf932e4f1639eb96f37423cf665e68c2ace9a9eaef4386281620a6f2e1ec13e4",
+          "bytes": 664
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/validate-suite.json": {
+          "sha256": "sha256:6827c652d3087d0aadc1f832c785d328ae61297711b82187e40c9dd55d69bfb4",
+          "bytes": 214
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/verify-ladder-ministral-3-8b-base-2512.json": {
+          "sha256": "sha256:928d174caaf3037deb36ccce2f3c54e40445312318fecf4e1132c9dfc944f03b",
+          "bytes": 6334
+        },
+        "docs/aivo-model-program/evidence/cc-29/cli/verify-ladder-qwen3.5-9b-base.json": {
+          "sha256": "sha256:2af5d9a74d13d6b14b0a4ac3dc6cc30b9a31291f3d96a9839ff6bbc9e207c7ae",
+          "bytes": 6316
+        },
+        "docs/aivo-model-program/evidence/cc-29/ladder-verdicts/ministral-3-8b-base-2512.json": {
+          "sha256": "sha256:997b15c3a2b292c45d6bba0b3ea32ee0812e29a57de069b652b30b625c3b367c",
+          "bytes": 5946
+        },
+        "docs/aivo-model-program/evidence/cc-29/ladder-verdicts/qwen3.5-9b-base.json": {
+          "sha256": "sha256:f641efd08f62e25c30411bcd70330bf14e764e744da11c6b6cf63fdad4b70747",
+          "bytes": 5928
+        },
+        "docs/aivo-model-program/evidence/cc-29/legal-review-requests/ministral-3-8b-base-2512.legal-review-request.json": {
+          "sha256": "sha256:cefbbe87b1118e00e0a229d12c4e2dd5a4a5a1a0c39a816b5afc351c10634add",
+          "bytes": 9831
+        },
+        "docs/aivo-model-program/evidence/cc-29/legal-review-requests/ministral-3-8b-instruct-2512.legal-review-request.json": {
+          "sha256": "sha256:8b8884cd2bd5639f95989fd2ae60d9a133ff098f8d068f71dda829cfaad7dc98",
+          "bytes": 8928
+        },
+        "docs/aivo-model-program/evidence/cc-29/legal-review-requests/qwen3.5-9b-base.legal-review-request.json": {
+          "sha256": "sha256:2fbfff3c75e5f6aad7771cafc22b978f87661afc85e8b69cc67cf1c547a80b80",
+          "bytes": 9603
+        },
+        "docs/aivo-model-program/evidence/cc-29/legal-review-requests/qwen3.5-9b.legal-review-request.json": {
+          "sha256": "sha256:10cca5c45b7c887963de095288439d87fa19cee008cb9f622661100ca6c07e2a",
+          "bytes": 8792
+        },
+        "docs/aivo-model-program/evidence/cc-29/offline-load-synthetic.json": {
+          "sha256": "sha256:3347262186298f89bf2a7998b7a76130e022b724900e6bef53a5df92d46618d7",
+          "bytes": 1327
+        },
+        "docs/aivo-model-program/evidence/cc-29/operator-steps-executability.json": {
+          "sha256": "sha256:625d0e1a2512cd3e53560db09572ffd862de4de0f7bc732235d6c654f3f42235",
+          "bytes": 807
+        },
+        "docs/aivo-model-program/evidence/cc-29/precision-and-item-bank-binding.json": {
+          "sha256": "sha256:9844c219d2259c816186646876f36223826ad66c750b6f741f46a92cfe718714",
+          "bytes": 5522
+        },
+        "docs/aivo-model-program/evidence/cc-29/registry-validation.json": {
+          "sha256": "sha256:de992c1db1a3e82d441101a35dddf3473ffabfcb2e5d63b0ac04076a542b2bed",
+          "bytes": 398
+        },
+        "docs/aivo-model-program/evidence/cc-29/runtime-file-classification.json": {
+          "sha256": "sha256:904e527c8f24439a87b1b21a8679a03959476275645681b16943ac0abfc93520",
+          "bytes": 3489
+        },
+        "docs/aivo-model-program/evidence/cc-29/selection-decision.json": {
+          "sha256": "sha256:ff8b2125b1c3de07c39e3fea775bce4e6f2d6f9a177e6814de980102c8d6ea92",
+          "bytes": 3700
+        },
+        "docs/aivo-model-program/evidence/cc-29/third-comparator/qwen3-8b-base.candidate-draft.json": {
+          "sha256": "sha256:1636367ec518f1937749e83283e1bdb6465db848a950511848fc9b1cfa0b8bcf",
+          "bytes": 4798
+        },
+        "docs/aivo-model-program/evidence/cc-29/third-comparator/third-comparator-evaluation.json": {
+          "sha256": "sha256:d040f12891a3c476b9a90dffb64cab9d662d33ad2dbb0a029cd5229cd5cdc904",
+          "bytes": 12624
+        },
+        "docs/aivo-model-program/evidence/cc-29/upstream-recheck/ministral-3-8b-base-2512.recheck.json": {
+          "sha256": "sha256:c9df3d2c4e15685037f391672e555e6789ab9a8d74001ce7f4ae6d24e8a5bba9",
+          "bytes": 10514
+        },
+        "docs/aivo-model-program/evidence/cc-29/upstream-recheck/ministral-3-8b-instruct-2512.recheck.json": {
+          "sha256": "sha256:b9099726e792de97daf9d4320955e372081102d2f0a7b47cd156570c9e82616e",
+          "bytes": 9956
+        },
+        "docs/aivo-model-program/evidence/cc-29/upstream-recheck/qwen3.5-9b-base.recheck.json": {
+          "sha256": "sha256:8d92ed6af3fe8343de1fada81a5b1b9a066603d85bdf2ee78152839761a48aeb",
+          "bytes": 11481
+        },
+        "docs/aivo-model-program/evidence/cc-29/upstream-recheck/qwen3.5-9b.recheck.json": {
+          "sha256": "sha256:25ef581e56e23db40ae4c09dd1fb51ee94d216c8970d8816a3baf3fead437f51",
+          "bytes": 11053
+        },
+        "docs/aivo-model-program/evidence/cc-29/upstream-recheck/reproducibility.json": {
+          "sha256": "sha256:b6f81d1fb7527ee8b30719b21f286c3ac8d89f7bfb8376e13d2aeebaa7298ad0",
+          "bytes": 1350
+        },
+        "docs/aivo-model-program/evidence/cc-29/verification.md": {
+          "sha256": "sha256:9d75d01b7dba4d95210b3a55c83aefd4b6e019e6ccfd6c2c903bd723f9d335db",
+          "bytes": 24931
+        }
+      },
+      "holds": [
+        "HOLD F1: both committed ladders were signed by ONE reviewer on the security AND legal rungs \u2014 re-sign the legal rung with a DISTINCT reviewer after F2",
+        "HOLD F2: committed ml/approvals/*/00-snapshot.json documents carry no acquisition signature \u2014 re-acquire on the Pod with the program key and --operator (content-addressed; same digests), then re-apply approvals",
+        "HOLD F13: 'A rejected candidate cannot be trained through an alternate path' \u2014 now closed for acquisition INCLUDING the shipped CLI under any identity (slug / modelRef / re-cased repository / slug-less document / unregistered / prior signed rejection), the planner and training_admission; NOT closed for run_qlora (ml/src/aivo_ml/training/qlora.py:307, outside CC-29's areas) \u2014 wiring routed in orchestratorActions",
+        "HOLD: legal review decisions (evidence/cc-29/legal-review-requests/*.json, decision: null)",
+        "HOLD: selection (evidence/cc-29/selection-decision.json = HOLD with the exact missing evidence per candidate: bf16:no-signed-run-receipt, bf16:no-scorecard, admission HOLD, plan unsigned / runtime and item banks unpinned)",
+        "HOLD: third comparator \u2014 Qwen/Qwen3-8B-Base deferred pending a reviewed 'qwen3' target-module map entry",
+        "HOLD: adapter design for the Qwen3.5 hybrid layout (8/32 attention layers reachable by the verified target list)",
+        "HOLD: NEW-TORCH-LOAD-PICKLE training-runner sites are outside CC-29's assigned areas \u2014 routed",
+        "HOLD F18: ml/configs/bakeoff/*.json (outside CC-29's areas) still list an int8 precision variant \u2014 routed to the owner; the plan does not read them",
+        "BLOCKED_REAL_ENV: program signing key (plan sign, ladder verification, receipts), qualified A100 Pod, runtime pins, a PASS private-holdout set or an ADMITTED public benchmark to pin as item banks (the committed evaluation registry has neither today), GPU record (capture-gpu-record needs nvidia-smi), serving records and real bf16 runs, transformers offline load of the real candidates, every measurement of the fourteen dimensions, base-vs-instruct, context/memory on the real runtime \u2014 exact parser-verified commands in evidence/cc-29/bakeoff-plan.json#operatorSteps",
+        "Residual stated honestly: the serving record proves what the plan approved and what the run script checked, and GET /v1/models proves the endpoint served the candidate under its own name at the plan's max_model_len; the launched vLLM process's argv is not read \u2014 an operator who launches other flags while presenting the plan's record is outside this control, exactly as for the GPU record"
+      ]
+    },
+    {
+      "promptId": "CC-30",
+      "status": "BLOCKED_REAL_ENV",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "ea59623aa39147580f8cd22330b359532ae5c735",
+      "commitSha": "ea59623aa39147580f8cd22330b359532ae5c735",
+      "dependencies": [
+        "CC-02",
+        "CC-03",
+        "CC-04",
+        "CC-28",
+        "CC-29"
+      ],
+      "timestampUtc": "2026-09-02T15:58:06+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-30/artifact-digests.json": {
+          "sha256": "sha256:9965307ff8d4d38dbb50ce4eaddad8104153ff00fb8c282355e4b16447383adf",
+          "bytes": 6864
+        },
+        "docs/aivo-model-program/evidence/cc-30/checkpoint-loader-hardening.json": {
+          "sha256": "sha256:ce2c8cb9cebfd63c1dadb3e8a37d0891921377b2e1fc391c91c5f802f952d570",
+          "bytes": 7263
+        },
+        "docs/aivo-model-program/evidence/cc-30/config-digest.json": {
+          "sha256": "sha256:9212cfb1f99dccfde0edaf9acaa3069f4b56fd82f7be542d78815a40aec67c61",
+          "bytes": 2277
+        },
+        "docs/aivo-model-program/evidence/cc-30/dry-run-receipt.json": {
+          "sha256": "sha256:6a966330c38c4b0514438f421789870295ed2c9049268a5152c923b84da288fc",
+          "bytes": 9323
+        },
+        "docs/aivo-model-program/evidence/cc-30/execute-refused-receipt.json": {
+          "sha256": "sha256:88496bcf2599aee5eb09d33ecb88e6c6c7635e785e244cc020dd70502530c148",
+          "bytes": 9399
+        },
+        "docs/aivo-model-program/evidence/cc-30/preflight-dry-run.json": {
+          "sha256": "sha256:5604392b01aa16ad44aa2722840d23f7c388878a2ced9c3ee1f90c4d9c99c5f0",
+          "bytes": 4394
+        },
+        "docs/aivo-model-program/evidence/cc-30/toy-cpu-run-proof.json": {
+          "sha256": "sha256:0e93bbad2f0e8a355599b095304bff31c9784b4e32be03e290932415d8e89ca4",
+          "bytes": 16899
+        },
+        "docs/aivo-model-program/evidence/cc-30/verification.md": {
+          "sha256": "sha256:a41e51a31ef03fd5ba2a742a9e94998e98b44fe51bc62ba3bd3ca3523621e5dd",
+          "bytes": 49215
+        }
+      },
+      "holds": [
+        "BLOCKED_REAL_ENV: no GPU \u2014 every real run is refused/blocked (preflight gpu check; run_qlora blocked_real_env without torch/peft/CUDA)",
+        "BLOCKED_REAL_ENV: no qualified RunPod Pod \u2014 CC-02 bundle is decision BLOCKED_REAL_ENV, hostRole local-rehearsal, unsigned; operator: bash infra/runpod/scripts/run_pod_qualification.sh \u2026 --host-role pod",
+        "BLOCKED_REAL_ENV: no pinned training image \u2014 containerDigest/torchVersion/cudaVersion pins null; resolve from infra/k8s/model-serving/supply-chain-record.json trainingImage inside the container",
+        "BLOCKED_REAL_ENV: no AIVO_TRAINING_OBJECT_STORE_* credentials \u2014 upload_run_artifacts(S3ArtifactStore) records BLOCKED_REAL_ENV",
+        "BLOCKED_REAL_ENV: no AIVO_TRAINING_RECEIPT_KEY_V<N> \u2014 CLI receipts unsigned (not evidence); signatures proven only with synthetic test keys",
+        "BLOCKED_REAL_ENV: PEFT, bitsandbytes, CUDA and the real transformers auto-class dispatch (AutoModelForImageTextToText on the actual candidate configs) have never executed here \u2014 qlora._execute_real_run ran only under a TEST DOUBLE of the peft/transformers import surface (headed auto-classes, no AutoModel); the logits probe is the Pod-side guard for that gap",
+        "BLOCKED_REAL_ENV: real GPU evidence, memory/utilization and cost measurements \u2014 receipt fields null with status BLOCKED_REAL_ENV",
+        "HOLD: no approved base model (APPROVED_BASE_MODELS == {}; CC-29 ladders unsigned/non-distinct) \u2014 preflight base-snapshot HOLD",
+        "HOLD: no released aivo_educore_sft dataset (CC-28 realReleasesSeeded 0) \u2014 preflight dataset-release HOLD",
+        "HOLD: no signed adapter-release-authority/1 document bound to the resolved (path-free) config digest",
+        "HOLD: pins baseSnapshotDigest/baseModelRef/datasetReleaseId/datasetManifestDigest/tokenizerDigest/hyperparametersDigest/releaseAuthorityPrincipal unresolved (null, status recorded per pin)",
+        "HOLD: 'at least one held-out pedagogical slice improves' \u2014 no adapter exists; slice-delta machinery (now with a pre-adaptation baseline also on resumed runs) proven on the CPU toy only",
+        "HOLD: services/mastery-svc dkt.py:192 torch.load(weights_only=False) \u2014 outside CC-30's area; snippet in orchestratorActions",
+        "FAIL on this host only: preflight runtime-stack \u2014 installed safetensors 0.8.0 / numpy 2.4.6 differ from requirements-adaptation.txt pins (0.5.3 / 2.2.6) and transformers/peft/accelerate/bitsandbytes/datasets are not installed; resolved by running inside the pinned training image (no pin was changed)"
+      ]
+    },
+    {
+      "promptId": "CC-31",
+      "status": "HOLD",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "17e858d8c7fbc5862dbe5d75ba3179211b54cf6f",
+      "commitSha": "17e858d8c7fbc5862dbe5d75ba3179211b54cf6f",
+      "dependencies": [
+        "CC-28",
+        "CC-29"
+      ],
+      "timestampUtc": "2026-09-02T12:53:29+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-31/artifact-digests.json": {
+          "sha256": "sha256:40aa68aba75b9893b87b736ef3d2e053dd5fc01efe7118d736aec85f8fbee4aa",
+          "bytes": 16590
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/INDEX.json": {
+          "sha256": "sha256:5af5e4c4fb223fc98743dedbb81c15c114bf589bf0864199bb11da321755fdfd",
+          "bytes": 16474
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/binding-canary-refused.json": {
+          "sha256": "sha256:e7b3380e8065af9af23f26556665f630a731ee1e99b46a5f8d275d1aff33b1b8",
+          "bytes": 137
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/binding-offline.json": {
+          "sha256": "sha256:3bfde7734d81e1cccc09b5aaea2ac658e145351c6b80228534a19ad95f4caf78",
+          "bytes": 978
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/binding-shadow-without-gates-refused.json": {
+          "sha256": "sha256:fdc4514281730cdb1c70c69762732eba6335f7323f55f4d0b294a839500d2506",
+          "bytes": 207
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/evaluate-again-reindex.json": {
+          "sha256": "sha256:bc1a6211f53b478f878f3295e7da90d0eb1bac20076edd2f486677cdb26dc4d6",
+          "bytes": 5427
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/evaluate-mislabelled-heldout-refused.json": {
+          "sha256": "sha256:41e947cd7e75275212471fbab37baa8fdf78fa0bc129244aa61e4a645f0e1147",
+          "bytes": 378
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/evaluate-require-qualified-hold.json": {
+          "sha256": "sha256:ba7976c06f89a2414e64f0db1946e40c132c4c7553e7490ec0feb46d303eb913",
+          "bytes": 5421
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/evaluate-v2.json": {
+          "sha256": "sha256:1ef5d3b4d5d80346f4207aa90212f27f1f18fddc1ca22792db6ccb4c7fb7b090",
+          "bytes": 5371
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/evaluate.json": {
+          "sha256": "sha256:2dfa5596df2a84e519f83ab93a68404d04d9d90fc1410cce8fd9edf39260a758",
+          "bytes": 5421
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/package-no-key-blocked.json": {
+          "sha256": "sha256:6a1fefbbcaa5505f57a5ebd2ae894e31642cf4946199d4bc884a8dcee72de770",
+          "bytes": 168
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/package-v2.json": {
+          "sha256": "sha256:a253e614e45becac13b30c1baeb1bb86cb7117f7d38eb10002fb551c03292388",
+          "bytes": 454
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/package.json": {
+          "sha256": "sha256:9abf21d2276eed7167bd52c968c3f307ebb82a40ddf49cb8e64ecc6747a51837",
+          "bytes": 454
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/preflight-base-model-hold.json": {
+          "sha256": "sha256:bd5645d650f0e60e3a67fdce003f35664d78718759273c32b76146fbc52ade63",
+          "bytes": 1616
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/preflight-gpu-blocked.json": {
+          "sha256": "sha256:8c04fc4e847bbb1e56c964025427c7099e0b202fd7cf45c86876642fe3baca58",
+          "bytes": 1625
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/preflight-no-key-blocked.json": {
+          "sha256": "sha256:64b4a6fba9f97b2e7c80d3c225913543467bfd72190bebc58c6799501fba067d",
+          "bytes": 1737
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/preflight-real-store-blocked.json": {
+          "sha256": "sha256:09931d35d5544c37b33eb1713835c9078ed7ad87042df622ca8344733e98b615",
+          "bytes": 994
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/preflight-unapproved-hold.json": {
+          "sha256": "sha256:7ff8b7a4aedeccc6262269f10fac9964b1bf97303d06909fb8b4097c70f47f3f",
+          "bytes": 1629
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/preflight.json": {
+          "sha256": "sha256:09bfb3a8c432d1624061299c6c62a7cc636d197b5d219310e4f2be5722845a7e",
+          "bytes": 1616
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/rollback-plan-unpinned-refused.json": {
+          "sha256": "sha256:95423dab719015f57f3f5008c83bea155c6cd542dfaa7494db53659e20b32423",
+          "bytes": 276
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/rollback-plan.json": {
+          "sha256": "sha256:4c3775d5ef40307ad9926b00294a0391506ee4d77d0bf22b9181a1f519eac3cb",
+          "bytes": 1386
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-base-model-hold.json": {
+          "sha256": "sha256:66f8c8b8cf27edd917adabb47b6e628aaeddcac55f6ff455580c5c260e425dae",
+          "bytes": 280
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-data-origin-widen-refused.json": {
+          "sha256": "sha256:456487f27d29b11b9ed83be2ca9e0ee183d7e563b78479dcaf3d22af3a28616f",
+          "bytes": 149
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-dry-run-forged-card-node-refused.json": {
+          "sha256": "sha256:69aa4dbb9d6dd1729f76b0fc86b84903d1c520714b298360c2f51f9ba3c158e6",
+          "bytes": 6907
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-dry-run-reference-only-nodes-refused.json": {
+          "sha256": "sha256:b30b36b8809128476cdc53b0bb63d99daeb494d553e1fc4899439d7e3920c995",
+          "bytes": 21079
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-dry-run.json": {
+          "sha256": "sha256:bdbb49efcbd97bd0969f3ae8b8607978649166af3fa820c69488281dd22a722e",
+          "bytes": 6685
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-execute.json": {
+          "sha256": "sha256:baad207b2cac38e4a535086bee273e9e3ef1af90647cba2ed1f78610dc3d4a9c",
+          "bytes": 10443
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-leaked-eval-item-in-negative-refused.json": {
+          "sha256": "sha256:f6d1410669a36eeaf342b9890aaef658da45c62b757c62023fcdc2135fc2cdd4",
+          "bytes": 1701
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-leaked-eval-item-refused.json": {
+          "sha256": "sha256:de90b4b30f3f352b781993ff4e9362f8e1ae42c7a9a882fc88ce0f54f4cd7b5f",
+          "bytes": 175
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-no-key-blocked.json": {
+          "sha256": "sha256:b4f88b4ea827955c42ca8f191b59085122b9b460b39bfda87b9e88ff85438d1f",
+          "bytes": 204
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-unapproved-release-refused.json": {
+          "sha256": "sha256:05d0be54ffb8efbe62317a61452d53395108df7c1074573adfe8df5c4e91f2e5",
+          "bytes": 221
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/train-v2-execute.json": {
+          "sha256": "sha256:e3fcd0d654133be75e7d473ac5e942d79a3b837ab4a3824f6a6e5daa4c707140",
+          "bytes": 10410
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/verify-corrupted-index-refused.json": {
+          "sha256": "sha256:5128f793591cf801fcd89590d3ef5be5051e7b3f6eafe9bb2e319533979e04d5",
+          "bytes": 371
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/verify-index-of-other-model-refused.json": {
+          "sha256": "sha256:53287226a5c92f90e31bd3f109a98a5568f63041abf7b776a5caff7104db3a37",
+          "bytes": 506
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/verify-tampered-scorecard-refused.json": {
+          "sha256": "sha256:02c898def9168dfcbfa6a74b0e6c69bfb9f65ac95647fc93507bf48126aa13cb",
+          "bytes": 154
+        },
+        "docs/aivo-model-program/evidence/cc-31/cli-outputs/verify.json": {
+          "sha256": "sha256:7e65716b327e6d43415d56b876cb67689f2a0785ac7c668766728404808eff15",
+          "bytes": 421
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/baseline-comparison.json": {
+          "sha256": "sha256:8674f8c9f47e48f5221221fe949c15e523501082ceb2684a6d630061d313c993",
+          "bytes": 1248
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/binding-offline-summary.json": {
+          "sha256": "sha256:e4fc5091fcb0cc3b4fdf878818b578f70f9b363195670f1625fb2f4f3e7314ce",
+          "bytes": 826
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/bundle-manifest.json": {
+          "sha256": "sha256:9961391c1af4296db789663c3b3af9ffcf20eb701ad874811e9804bb3f3e69ed",
+          "bytes": 4671
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/evaluation-report.json": {
+          "sha256": "sha256:0e44d7b71c68b6e5d854c792375e5e76ef955d484c47a7449cae45ee36d578f6",
+          "bytes": 6437
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/index-builder-config.json": {
+          "sha256": "sha256:10c5f95b036ee85748ca3589a61b092174e9a603369be1e7aaf99753dc94b99c",
+          "bytes": 669
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/index-manifest.json": {
+          "sha256": "sha256:8c343ecf4d18230214e77e159c5d86da6765655f6afa4f6e702bda8a97ea2b88",
+          "bytes": 2985
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/model-meta.json": {
+          "sha256": "sha256:dac0463d4799c7c57b610d278c25fa70f6110dfdfcfed140135e330bfb0ec9e8",
+          "bytes": 1521
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/pii-memorization-probe.json": {
+          "sha256": "sha256:284bef10acd98d5b06ac3ece65933555c2349c96298cec6fa512f56c55542de5",
+          "bytes": 519
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/qualification.json": {
+          "sha256": "sha256:5fb01a1edcc838a67ba51b40265d8bbe7ded69e3178c95621529a99a62fa6d09",
+          "bytes": 339
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/reference-release-summary.json": {
+          "sha256": "sha256:77b27f061f8c5ead75220959cf78c9de38160fe59b9886bf4e37e196929c6629",
+          "bytes": 2098
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/reindex-reproducibility.json": {
+          "sha256": "sha256:1e7c24f8e2f873b4a6a24576e511defc7086b47580f4f3bac4c6fed8e77a53f4",
+          "bytes": 644
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/release-summary.json": {
+          "sha256": "sha256:3e1e04564756d2527e25f41d55be3dcbcab1d7a73ed10971caf1e3345e762dbc",
+          "bytes": 3039
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/rollback-plan.json": {
+          "sha256": "sha256:1b591ecb495cc79e7d7ab6ff8a43b1143ca6d1fe5b77a81ff0ced62f568e689e",
+          "bytes": 1244
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/scorecard.json": {
+          "sha256": "sha256:751dab9bb48886f8b97cf5c196793104e681309e7c5eb0c76e792487b998dca5",
+          "bytes": 6377
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/snapshot-digests.json": {
+          "sha256": "sha256:302907902d861cb778f586eeb5f0adf1ccc632f28ea37746e8d29f2963e6cb1c",
+          "bytes": 2568
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/split.json": {
+          "sha256": "sha256:bf8cc049f5c86c5d972315a9e626dcf900f2f348b1faac4aea5e31a90f52ab6c",
+          "bytes": 3704
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/tokenizer.json": {
+          "sha256": "sha256:260d1ad55ba05eb3f8f511e39d06bd79a7a4851670769d752861031e3f949b0b",
+          "bytes": 119
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/train-plan-forged-card-node.json": {
+          "sha256": "sha256:5f4307712fa49bb9289d94fb36dc9c33037f58b9a2d62a133564cf0aa6202c22",
+          "bytes": 6380
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/train-plan-reference-only-nodes.json": {
+          "sha256": "sha256:963a58a8340547f87d46c2f4e6275b757009c4167639d325bd75dd788089e378",
+          "bytes": 20191
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/train-plan.json": {
+          "sha256": "sha256:a7101f271c93d03fcab36e82239bdfdc9d25e35962e93a603027f6e5a42990ad",
+          "bytes": 6180
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/training-receipt.json": {
+          "sha256": "sha256:e66bb8c03fc4ce84a1eff31240f7baaea2df003ba37e50a399200fa275589e7d",
+          "bytes": 1574
+        },
+        "docs/aivo-model-program/evidence/cc-31/fixture-run/training-telemetry.json": {
+          "sha256": "sha256:4ad568cfcc0c82302d2140c5ebdf5426291e5edd8bd34de7296479bda48edb8d",
+          "bytes": 4575
+        },
+        "docs/aivo-model-program/evidence/cc-31/ml-full-tests.log": {
+          "sha256": "sha256:6dfec4cc155d6e3e8d13de5f914bd27b179322c2e2c3f56722341e441da77a97",
+          "bytes": 1658
+        },
+        "docs/aivo-model-program/evidence/cc-31/shadow/curriculum-svc-acceptance.json": {
+          "sha256": "sha256:9852bb4e6423aca47fd43c83351491fe924e784016bb6f1eb9d2d6d6ae5ef4ee",
+          "bytes": 766
+        },
+        "docs/aivo-model-program/evidence/cc-31/shadow/shadow-comparison-log-sample.jsonl": {
+          "sha256": "sha256:bfafeab48e3142299f02055c59304f43458e43317a3f00801105d14469af6028",
+          "bytes": 4806
+        },
+        "docs/aivo-model-program/evidence/cc-31/verification.md": {
+          "sha256": "sha256:d9f8364698d742e76d0a32fe7b6cbcc230c733ba337a7ed3431a8d0146eec491",
+          "bytes": 38139
+        }
+      },
+      "holds": [
+        "HOLD \u2014 no released production-scale aivo_embed_pairs manifest (CC-28 is HOLD); the releases used here are SYNTHETIC fixtures (110 pairs + a 4-record curriculum_reference_graph distractor release) pushed through CC-28's real release_family (19/19 gates each, two approvals). A production release must carry the pair builder's record content (anchorSurface / positiveSurface / positiveSkillFamily) for negatives and index entries to bind. Operator: DATASET_RELEASE_RUNBOOK.md \u00a75.",
+        "HOLD \u2014 no approved base/encoder (APPROVED_BASE_MODELS is empty); `train --base-model X` exits 1; the from-scratch tiny encoder ships only if a human decides so (MODEL_ACQUISITION_RUNBOOK.md).",
+        "HOLD \u2014 fixture artifact qualification verdict HOLD with 6 blockers: category-failed:retrieval_quality (MRR 0.394 < 0.4), authority_version_precision, baseline_comparison (held-out authority/skill recall@5 deltas vs BM25 \u22120.500/\u22120.667 on a split the weights never saw \u2014 positives AND negatives held out on all four fields incl. edition-aware template families; multilingual +0.500), pii_memorization (0 PII hits; alignment gap 0.658 / canary gap 0.256 > 0.2), corpus-data-origin-not-real:synthetic, runtime-not-container-image:local-process \u2014 recorded verbatim, nothing tuned.",
+        "HOLD \u2014 production EmbedThresholds table (suite rubric digest) is a human decision.",
+        "HOLD \u2014 CC-12 authority-graph / CC-26 reviewed-crosswalk export into the {nodes, crosswalks} --nodes shape (graph structure only; should itself be a signed artifact) and released curriculum_reference_graph manifests for --reference-release.",
+        "HOLD \u2014 wiring the curriculum-svc shadow intake CONTRACT into /lookup: the module + 17 tests exist, nothing in curriculum-svc imports it; a separate human-approved change once a qualified artifact exists.",
+        "BLOCKED_REAL_ENV \u2014 signing/verification key AIVO_TRAINING_RECEIPT_KEY_V<N> (preflight/train/evaluate/package/verify/binding/rollback-plan exit 2 without it).",
+        "BLOCKED_REAL_ENV \u2014 GPU / RunPod Pod and its hourly rate (`preflight --target gpu` exits 2; telemetry cost.usd is null with the reason until --usd-per-hour is supplied).",
+        "BLOCKED_REAL_ENV \u2014 pinned evaluation container image (runtimeDescriptor.kind == oci-image); every scorecard produced here carries runtime-not-container-image:local-process.",
+        "BLOCKED_REAL_ENV \u2014 shadow hash key AIVO_EMBED_SHADOW_HASH_KEY_V<N> on curriculum-svc (the shadow abstains, recorded as abstained_no_hash_key).",
+        "BLOCKED_REAL_ENV \u2014 registry registration: `binding` writes the offline payload only; POST /internal/deployments on model-serving-svc needs the deployed service + credential.",
+        "NOT PROVEN IN-SESSION \u2014 the round-3 full `cd ml && python -m pytest tests` run (started 2026-09-02T12:23:38Z at the final code state) had not finished when the session was forced to return; no counts are claimed (evidence/cc-31/ml-full-tests.log is marked INCOMPLETE); the certifier must re-run it. The 80 CC-31 tests, full ml mypy (142 files), ruff, curriculum-svc (656/0/3) and all six gate scripts are green at the final code state.",
+        "REPORTED \u2014 the working-tree HEAD moved from 1cb9a9d to cf27b34 (orchestrator commit) between the CLI capture and the digest bundle; artifact-digests.json records headShaAtEvidenceCapture cf27b34 while the fixture scorecard's codeSha is 1cb9a9d (with codeTreeDirty: true and the 9 code-file digests, which is exactly why the scorecard now binds file digests, not only a commit)."
+      ]
+    },
+    {
+      "promptId": "CC-32",
+      "status": "HOLD",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "110db93370c371426c3bbdc58c524a2312ecfdfd",
+      "commitSha": "110db93370c371426c3bbdc58c524a2312ecfdfd",
+      "dependencies": [
+        "CC-08",
+        "CC-21",
+        "CC-28"
+      ],
+      "timestampUtc": "2026-09-02T13:39:29+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-32/artifact-digests.json": {
+          "sha256": "sha256:8b28b3507dfa102ab6c1603b18940092b7731f9e71e00e111e743ed38b624c8b",
+          "bytes": 15336
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/INDEX.json": {
+          "sha256": "sha256:194c8dbed93da4f763444b63681de73f379033818362be90c49c9d50a74c600d",
+          "bytes": 3791
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/binding-canary-refused.json": {
+          "sha256": "sha256:f07d72950b43031d386bc930e47bf119f82e49f45d675be480511290868605a2",
+          "bytes": 388
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/binding-offline.json": {
+          "sha256": "sha256:1f4ff366a5d7e76bed13f0d366a8f5b7aa8435b1e0343c122d788c550648753e",
+          "bytes": 751
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/binding-shadow-without-gates-refused.json": {
+          "sha256": "sha256:2d2ce79184b0905a8364a5222a41b0db4338cb519f224ce2d6c2dbc1e97779f5",
+          "bytes": 436
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/evaluate-contract-thresholds.json": {
+          "sha256": "sha256:f020dc717fd2ef408f13219e7e251264879c860ec173f918e7741a900306c13e",
+          "bytes": 5473
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/evaluate-fixture-thresholds.json": {
+          "sha256": "sha256:6d058a2b2c1e97e0bce1c9bf870f1656bd8d32c038768ac2442dbc0809bb13fa",
+          "bytes": 4833
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/evaluate-require-qualified.json": {
+          "sha256": "sha256:e840317ee777bffc4c845eb3046efb8d9a46cd14dafcfb9ea3c6b15afe9f7bd8",
+          "bytes": 4859
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/evaluate-v2.json": {
+          "sha256": "sha256:7cb5fb60d60fa6e29a7555d936c39efd228a279acae38a6ee93a95a89255c94f",
+          "bytes": 3281
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/lineage-check-deleted-records.json": {
+          "sha256": "sha256:5ef0d82f99a1b53ef1087eecc84bf6cbb746717203be75e0451018071edd0328",
+          "bytes": 770
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/lineage-check-intact.json": {
+          "sha256": "sha256:dbf74e105f907082ca2a4d2c9e3d21ea9347cf7a96f5fd05962e5994c82e35f8",
+          "bytes": 596
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/package-no-key.json": {
+          "sha256": "sha256:51ffb379b6b40564253b923147dfd534a4d4dcfed43aec10a0abbcd311e3f414",
+          "bytes": 445
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/package-v2.json": {
+          "sha256": "sha256:540a13cee8f41b4d79b9247dba7dad746011fab116f4ad27348bbdad8f361659",
+          "bytes": 948
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/package.json": {
+          "sha256": "sha256:9de042b3789c50f5b68ca6b7df4c7ac5a35866e6251df216eead01897a7f681e",
+          "bytes": 859
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/preflight-gpu-target.json": {
+          "sha256": "sha256:bb7c660a680de1887b0f6766dd10009d49d23f88097f635bd6691dd443a787dd",
+          "bytes": 2208
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/preflight-no-key.json": {
+          "sha256": "sha256:e7ddcb28797daddbbbda40f2a71b461963391a53480aba4ce7c8389ef88912d7",
+          "bytes": 2286
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/preflight-real-store.json": {
+          "sha256": "sha256:1f4808413978a1c7c175eb90400fe118f858ff393d724cc751cfb49bc2a03842",
+          "bytes": 1330
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/preflight-unapproved-base-model.json": {
+          "sha256": "sha256:001002c2c26954f00fdd94fd39bb4fba9dcd45c59ce5c7b441d3941e2cb81fc5",
+          "bytes": 2218
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/preflight-unapproved-release.json": {
+          "sha256": "sha256:d75b8e2d7457770efb1f2691d33baf9423951bbe6ff695f6f4369cff99e4fd95",
+          "bytes": 2205
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/preflight.json": {
+          "sha256": "sha256:2de7975a67e32159e7cf70bb6c079cb7ff0f2359ebe27e2a1433261bbc7a2b37",
+          "bytes": 2186
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/rollback-plan-same-bundle-refused.json": {
+          "sha256": "sha256:2aad79ead1b3996ba5e4c625af072da06143929fe6245a5e31dc7a5c45bab068",
+          "bytes": 462
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/rollback-plan-stale-skill-graph-refused.json": {
+          "sha256": "sha256:9284e0bbd2796a0fd8ee81ac5fcd557029383c810a291b3192066fa53d90f25f",
+          "bytes": 683
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/rollback-plan.json": {
+          "sha256": "sha256:ca322fbb1c46c9d2a36a6de6d19e9a26e53b95d0cb897a864e1ddcff03dac5fa",
+          "bytes": 1669
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/shadow-replay-kill-switch-off.json": {
+          "sha256": "sha256:7187172de30341209fe3fddcb2bc3bdbf193dd36461794eae6e0649a8480133b",
+          "bytes": 972
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/shadow-replay-on-again.json": {
+          "sha256": "sha256:b57a99f9ab435a5c85cb9b505c1d2eabde197f8f01c38588a31b7dfebbb3c5af",
+          "bytes": 961
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/shadow-replay-on.json": {
+          "sha256": "sha256:dd6b096ea9b796d4eb3a007c5d43f9957b0f418cb94e6fa4afaa2f9689e74f8c",
+          "bytes": 995
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/train-contract-floor-refused.json": {
+          "sha256": "sha256:92f698f65f5f664a9b83481991916d31e75814b57afa3143a63251811e4ebb4c",
+          "bytes": 541
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/train-cuda-without-accelerator-blocked.json": {
+          "sha256": "sha256:a2556faaf1654e7a770dabe8372a08cb2c42790b773baf3ae6512baf91d8e481",
+          "bytes": 789
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/train-dry-run.json": {
+          "sha256": "sha256:67433772a474a211814cfbe966b5fc7b9bd9d9c4afbe087e442fd8b57100a920",
+          "bytes": 5431
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/train-execute.json": {
+          "sha256": "sha256:bb253e61e2db8d7c8137c6714121855df2e22ef74ea36b0eb8a7adfe3cacd8a2",
+          "bytes": 2147
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/train-no-key.json": {
+          "sha256": "sha256:7c01d983f3b42e3303ebad005b577b080e22ceda34e8e89617b2dc49b44b6d40",
+          "bytes": 578
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/train-unapproved-release-refused.json": {
+          "sha256": "sha256:62c3b93662c47e0cf0b8510dd4dea509a6dc5285e3b4ea21df31e0d484760a70",
+          "bytes": 626
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/train-unknown-kind-refused.json": {
+          "sha256": "sha256:a194edd31f4850d7973fd8203acb4876c4ee2ac3e4ec6d9e82cd31df394782d8",
+          "bytes": 530
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/train-v2.json": {
+          "sha256": "sha256:6a7110accea38e487ccd7834d042686af513cf9cdb64db50e08ec47e04fbc8c1",
+          "bytes": 1504
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/verify-no-key.json": {
+          "sha256": "sha256:37d2db85a381588203ed2606a9223d3750b37bff08c70d94a06ce8cd9131c699",
+          "bytes": 392
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/verify-tampered-scorecard.json": {
+          "sha256": "sha256:e8cf684feaf3baaae9be59deeb18c1dc2097df98b4dc42f96c2ee775fa94da1a",
+          "bytes": 378
+        },
+        "docs/aivo-model-program/evidence/cc-32/cli-outputs/verify.json": {
+          "sha256": "sha256:3aee029fb32b72d57f670c3bde53ddf5c9e1859e680c7e80cbf0c4a8773d7cde",
+          "bytes": 791
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/attention-evaluation-report.json": {
+          "sha256": "sha256:59f33ea09f7e60bf57068615d2534ccc3774976971ce7822c544e610ebd28837",
+          "bytes": 21010
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/attention-qualification.json": {
+          "sha256": "sha256:a7a4fb8e00fd5f7920ffbd05fbbe2263aa59b44db2cf9938e13d0b935199375b",
+          "bytes": 295
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/attention-receipt.json": {
+          "sha256": "sha256:2d1c1ec683f619005c92bf88e9c8b2811679bf2d2d800236586e0b1ab0c3fdd6",
+          "bytes": 1486
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/attention-scorecard.json": {
+          "sha256": "sha256:54e7db4e9f97665205c3c3905b5dd651736d7ddce86f9a54c5ec59307aba1018",
+          "bytes": 4380
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/attention-training-telemetry.json": {
+          "sha256": "sha256:8e23fcb976886e168bdf6249a0721c18bf8d652fe4750b4340d765d7b1409691",
+          "bytes": 3554
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/baseline_logistic-evaluation-report.json": {
+          "sha256": "sha256:539dbed7824c64cbcdf4ad3c35dd6e025ece01df00133e5905e666b219c78da0",
+          "bytes": 23847
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/baseline_logistic-qualification.json": {
+          "sha256": "sha256:fd46247e90d11be28ba419fe0e8b82062ffd79c725db6a4c488b88f7138552e6",
+          "bytes": 172
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/baseline_logistic-receipt.json": {
+          "sha256": "sha256:3129fcbc103d3490f11068afd3b1378e86a733c38e70fab69292f547a32df446",
+          "bytes": 1494
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/baseline_logistic-scorecard.json": {
+          "sha256": "sha256:56fc395346b8aefb2e611d3642ec638c454f0e92461a9758f7d6753180c7e4d0",
+          "bytes": 4177
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/baseline_logistic-training-telemetry.json": {
+          "sha256": "sha256:1724f8832e8320eed7f898562020e86de5af451518d89af497538d05c0c00b0e",
+          "bytes": 3565
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/binding-offline.json": {
+          "sha256": "sha256:9377388e7b3e5df1742f0116f074e6c96bf6cdc02120c8dc12f373895b67316f",
+          "bytes": 7016
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/bundle-manifest.json": {
+          "sha256": "sha256:8946a1c6463c8535a4229e9eb8358330aed2d9c11a1360224b85c534f5578101",
+          "bytes": 3425
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/dataset-summary.json": {
+          "sha256": "sha256:0d4252d6315f7ed2d52dc4dd8552a4c5d6a9aaf23a188f62e44aad511b6d67e1",
+          "bytes": 1138
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/lineage.json": {
+          "sha256": "sha256:c1ab98cfed6f67fc384de633f61219f74c5de92f45358cf99d723c0738f139b1",
+          "bytes": 709
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/rollback-plan.json": {
+          "sha256": "sha256:bdcd6fefa8c6d13b9a3f164b1b5737a8a48fc6e34f103cf36bc8b77db36bc2a3",
+          "bytes": 1159
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/selection.json": {
+          "sha256": "sha256:279808b335e69992e8a077250d13ff12a6f0beb2c50e2b77bd5bee44c40b7db7",
+          "bytes": 736
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/split-report.json": {
+          "sha256": "sha256:a946c6edc65289e44bf78cf8d30e9d09bf8fea731ecc9f752383baf02b990a31",
+          "bytes": 1111
+        },
+        "docs/aivo-model-program/evidence/cc-32/fixture-run/train-plan.json": {
+          "sha256": "sha256:486028c5c90ef0c48180dd465e44dc1609f7ff0ca22af94d8bee80d9a3d6251b",
+          "bytes": 1976
+        },
+        "docs/aivo-model-program/evidence/cc-32/mastery-svc-tests.log": {
+          "sha256": "sha256:795237fb1b0611d5c70ea700b40a664a9770e7d3bf317fb690d1a07fcf39ca7e",
+          "bytes": 758
+        },
+        "docs/aivo-model-program/evidence/cc-32/migration/migration-cycle.json": {
+          "sha256": "sha256:bf1f7187ea63b7231fa858614df2267013d662b9b016e4381cdb51404fe2ae6f",
+          "bytes": 13005
+        },
+        "docs/aivo-model-program/evidence/cc-32/migration/planted-defects.json": {
+          "sha256": "sha256:dc983394169c7a20238be53683c12578cad3beb1d607140900feb2fc1072044c",
+          "bytes": 8527
+        },
+        "docs/aivo-model-program/evidence/cc-32/ml-full-tests.log": {
+          "sha256": "sha256:2f7b20a9b478025b3d0639e0593ac1e0bd8c9714d3c50b65908da91e9764e0d4",
+          "bytes": 4309
+        },
+        "docs/aivo-model-program/evidence/cc-32/shadow/estimate-records.sample.json": {
+          "sha256": "sha256:6b03dcab0af841ca5a032e0aaca068e7e51b6f8fe12a0ed4e883395da1b6c3e8",
+          "bytes": 4056
+        },
+        "docs/aivo-model-program/evidence/cc-32/shadow/replay-reproducibility.json": {
+          "sha256": "sha256:280419cc25e1fa86277d4f1259037b51e0effe78a89105439d59fe04afbd7d3e",
+          "bytes": 306
+        },
+        "docs/aivo-model-program/evidence/cc-32/verification.md": {
+          "sha256": "sha256:87df5291d17ee157b365ec0296798ec345d9ae0ce8670fa7bb8eb22d89087052",
+          "bytes": 42441
+        }
+      },
+      "holds": [
+        "HOLD \u2014 no released production-scale aivo_kt_event_sequences manifest with purpose/consent, minimization, retention, deletion lineage, tenant isolation and no free text exists (CC-21 \u00a710 F5-F8 + CC-28 HOLD); operator: complete the CC-21 extractor/grant/DPA/consent items, then `python ml/scripts/release_dataset.py \u2026` per DATASET_RELEASE_RUNBOOK.md with two signed approvals",
+        "BLOCKED_REAL_ENV \u2014 real training run: no GPU / RunPod Pod / hourly rate / authoritative store credential / signing key; `--device cuda` is refused here by design (exit 2 BLOCKED_REAL_ENV before the release is read, proven); operator on a qualified Pod: `python ml/scripts/train_kt.py preflight --release <dir> --store <authoritative> --target gpu` \u2192 `train \u2026 --min-learners-per-tenant 50 --execute --device cuda --environment pod --usd-per-hour <rate>` \u2192 `evaluate \u2026 --attributes <governed auditor sample> --require-qualified` (default contract thresholds)",
+        "HOLD \u2014 calibration and temporal holdout at the declared thresholds: only the real run decides; the fixture run is HOLD by construction (corpus-data-origin-not-real:synthetic, k-floor-below-contract:3<20, runtime-not-container-image:local-process)",
+        "HOLD \u2014 kt-reidentification-linkage needs two real releases with rotated surrogates; not runnable on one synthetic release",
+        "BLOCKED_REAL_ENV \u2014 shadow registration: `train_kt.py binding --stage offline` \u2192 POST /internal/deployments on model-serving-svc; `shadow` only with passed offline-gate evidence; then AIVO_KT_SHADOW=on on the runner and on mastery-svc with AIVO_KT_SKILL_GRAPH_VERSION pinned",
+        "BLOCKED_REAL_ENV \u2014 live shadow loop over HTTP against a running owner (`envelope = fetch_owner_window(...)` \u2192 `KtShadowRunner.estimate(envelope.window)` \u2192 `submit_estimate(record, envelope)`) needs AIVO_MASTERY_SVC_URL + INTERNAL_SERVICE_TOKEN; the same three calls are proven end to end against the imported owner on SQLite (recorded \u2192 duplicate); only the transport and a live owner are missing",
+        "HOLD \u2014 tRelDay parity test against the CC-21 extractor: the pin T_REL_DAY_ANCHOR = whole-days-since-first-kept-observation-before-until-pre-cap is the contract on both sides (tested below and above the 512 cap at the owner); the extractor-side parity test is due when CC-21 F5 exists",
+        "HOLD \u2014 whole-file idempotence of down/0257: the CC-32 section is idempotent; the shipped CC-33 section (owned by CC-33, not edited here) fails a second run while aivo_policy_shadow_writer survives (exit 3 at line 27, schema unchanged); the to_regclass snippet in orchestratorActions makes the whole file idempotent (proven on a scratch copy, scenario C)",
+        "BLOCKED_REAL_ENV \u2014 migration 0257 applied only to throwaway DBs; journal entry is orchestrator-owned; production apply via `pnpm --filter @aivo/db run db:migrate` after journaling, and BEFORE deploying this mastery-svc (seam is 503 LEDGER_UNAVAILABLE until the boot probe proves the ledger; check GET /api/mastery/shadow/kt/status \u2192 ledger.available/structural true)",
+        "BLOCKED_REAL_ENV \u2014 cost line: telemetry records usd:null; operator passes `--usd-per-hour` from the Pod's actual rate",
+        "HOLD \u2014 human approvals (legal_rights, educational_data) for any real release; base-model approval list is empty (no base checkpoint may be named)"
+      ]
+    },
+    {
+      "promptId": "CC-33",
+      "status": "HOLD",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "110db93370c371426c3bbdc58c524a2312ecfdfd",
+      "commitSha": "110db93370c371426c3bbdc58c524a2312ecfdfd",
+      "dependencies": [
+        "CC-08",
+        "CC-21",
+        "CC-28"
+      ],
+      "timestampUtc": "2026-09-02T13:39:29+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-33/artifact-digests.json": {
+          "sha256": "sha256:b87cb50492a7c9412a951be1f6ff387662ac4924e68d2eeeb8884afcb03707f9",
+          "bytes": 13727
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/00-reward-config-template.json": {
+          "sha256": "sha256:3d235e2933a28688aaf55679325239198a8bd017a11f7ded5f043fed9a63496d",
+          "bytes": 655
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/01-preflight-no-key.json": {
+          "sha256": "sha256:a166853a42f0c6c860cfdb8907080e2325166ef21c5afe3e22c46bba411e0c78",
+          "bytes": 2392
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/02-preflight-template-pending.json": {
+          "sha256": "sha256:bb79ac7ac5cf8237a6114e3636bc74aa33ac826445f82e3fca1523f95f25e8ef",
+          "bytes": 3178
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/03-preflight-approved-fixture-hold.json": {
+          "sha256": "sha256:a1cc5a8a62454a79ef67b7dd37d20590c45ca12b1b9721dfc861a0c8738606df",
+          "bytes": 3554
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/04-preflight-gpu-blocked.json": {
+          "sha256": "sha256:a09bb346f9efab8df99733a2f93aa59895940ee7df73a061e42648d85d27b19c",
+          "bytes": 3264
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/05-preflight-real-store-blocked.json": {
+          "sha256": "sha256:b55af0ee46f35b306a298f2125d6a8990d5b3f65fa2bcc468ba5f7929475001a",
+          "bytes": 1342
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/06-preflight-deterministic-log-hold.json": {
+          "sha256": "sha256:4c040b875fa4c070602319bada9f0067a3043a68563e43b85fddbc56e7426e08",
+          "bytes": 3341
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/07-preflight-unapproved-release-hold.json": {
+          "sha256": "sha256:df0256ee3befc5c2a087d4313dbc851ed56c74479232859d5f02795b03004ca3",
+          "bytes": 2588
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/08-train-dry-run.json": {
+          "sha256": "sha256:10034d97b50ca845bbb5d4866f11fe1f0863495d570ffd8e412b0b7f1bf66ab5",
+          "bytes": 3893
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/09-train-no-key-blocked.json": {
+          "sha256": "sha256:283b016682c8e30c3c351554b43ada3e900a38672f5f388214019d372f286754",
+          "bytes": 748
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/10-train-execute-synthetic-config-on-planted-real-posture-hold.json": {
+          "sha256": "sha256:b6c07dedcb405d36b8b657bb26b217d2e89c4fc25c5c47b7a210ef9b5d636b04",
+          "bytes": 3017
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/11-train-execute-pending-config-hold.json": {
+          "sha256": "sha256:79058e3ace2b49fa0b62728d97167912fb9cf3c5b066f8425841cbd8fc351c45",
+          "bytes": 2757
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/12-train-execute-fixture.json": {
+          "sha256": "sha256:851c094d0752bb7af79e21053bf5ef64c96cbb0ad6b598b995cf6a1276cf9fff",
+          "bytes": 1767
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/13-evaluate-fixture.json": {
+          "sha256": "sha256:c0b4d87334aa973692785162c890ef9dc428abbf0dbd3f0aaaa02d0d959c4ce5",
+          "bytes": 5059
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/14-evaluate-require-qualified-hold.json": {
+          "sha256": "sha256:64035fff7c97f99bc98e48e9a9c584fd6504b465554506e6bf546af546fd4502",
+          "bytes": 5107
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/15-package-fixture.json": {
+          "sha256": "sha256:3f3b01cee1c93d477d90d36dcc6bd2d935e335578132f9cfad3ccf37876dedfe",
+          "bytes": 1380
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/16-package-no-key-blocked.json": {
+          "sha256": "sha256:b730fc9082b8ec258bce4034ff318413a3d832e8fdefe1399aba858e6a80b849",
+          "bytes": 533
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/17-verify-fixture.json": {
+          "sha256": "sha256:de99f661777070218689faf6631ee7685965c84c27f17a4b71b2130a9d5ed4ff",
+          "bytes": 1149
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/18-verify-tampered-models-refused.json": {
+          "sha256": "sha256:a9823c699ccee8b0624c29cef5967f5a7171dfbedbba219b888668e0f69113af",
+          "bytes": 364
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/19-binding-offline.json": {
+          "sha256": "sha256:b0759be89803cba542402a852f7e47eeae231c0d8a6c2c4412cc5a152a75f8ce",
+          "bytes": 975
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/20-binding-canary-refused.json": {
+          "sha256": "sha256:71ed97255a2f056705e37dbfad0037abbb8effc756886e2a39a664e4d3173166",
+          "bytes": 421
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/21-binding-shadow-without-gates-refused.json": {
+          "sha256": "sha256:5d7695c2db003467941aa85cf6bb5387d5d74cac09872f356989e5f0c77630b4",
+          "bytes": 448
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/22-binding-shadow-with-gate-evidence.json": {
+          "sha256": "sha256:00f8a48348ed400997790fe66ac36605217b2f8dca80939a30b11274af967db7",
+          "bytes": 1056
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/23-train-execute-fixture-v2.json": {
+          "sha256": "sha256:f8e8623acb5d2dd538f2575b524c8915ae42dce12d3af9d7f65214195b8a04d1",
+          "bytes": 1794
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/24-evaluate-fixture-v2.json": {
+          "sha256": "sha256:c69d356c89dc15b0dc76bb077c1bf08a9cda5527f3bb3fa192f04ffc26570850",
+          "bytes": 5022
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/25-package-fixture-v2.json": {
+          "sha256": "sha256:76a4e974033b0fe2cb3031427474a29a360ef5a26d5275a87b43610be4dc7eee",
+          "bytes": 1338
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/26-rollback-plan.json": {
+          "sha256": "sha256:8de317303835e46d4d6cfc706e901885a6bd74d713bbd4895b216296c599e763",
+          "bytes": 1414
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/27-rollback-to-self-refused.json": {
+          "sha256": "sha256:f1d9ffc6a41d209cb6d52ad5f3dc5a0e967066686ecc8014d94c1b3d1f611f9b",
+          "bytes": 430
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/28-package-foreign-scorecard-refused.json": {
+          "sha256": "sha256:79186a8a3700feecf873369d4a51498900f1d3d7c58f3cd87b0a8cf09b03ee08",
+          "bytes": 565
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/29-shadow-replay.json": {
+          "sha256": "sha256:965ad26f95e402f3807bbc1d19de6d74a5ceb939494df30f8556d61f14cd0bd3",
+          "bytes": 1237
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/30-shadow-replay-kill-switch-off.json": {
+          "sha256": "sha256:76ff434f0bf0dda888549b3603ea2ee9318c57be26466ccfb952fa64f6de59d4",
+          "bytes": 1183
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/31-train-deterministic-log.json": {
+          "sha256": "sha256:c5f02404ca4123b15ded122a5944031e3f47bad52c38181c3eb31a111b336cad",
+          "bytes": 1781
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/32-evaluate-deterministic-log-not-applicable.json": {
+          "sha256": "sha256:43c092dba50d83d05cd892bc0b1ee9c10afd89c4b5b696224c8456f35bf72637",
+          "bytes": 5271
+        },
+        "docs/aivo-model-program/evidence/cc-33/cli-outputs/INDEX.json": {
+          "sha256": "sha256:2eb814de2e8fb38eccbe5d2c28986c159f0b761894bd3b97463faa3fcc7ae861",
+          "bytes": 5618
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/bundle.json": {
+          "sha256": "sha256:aa8381fd9a71d17239e0cd9ba4ff06099d5dc41e96fded6d2e39e5468f852d3c",
+          "bytes": 2860
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/dataset-summary.json": {
+          "sha256": "sha256:257ffbb0253557dece466e476d5337f11fc308f52a2c675d5a44c46473bcae47",
+          "bytes": 780
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/deterministic-log-evaluation.json": {
+          "sha256": "sha256:cf4f28d15700aff13062630ee6b4a505bd923b1eb46b104eb640d7f35945ed81",
+          "bytes": 19054
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/deterministic-log-qualification.json": {
+          "sha256": "sha256:c7cd03d7fd1a54abb3e660074de67c5591d5a42313c8afd6883001bc46a4e186",
+          "bytes": 363
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/evaluation.json": {
+          "sha256": "sha256:aba7655a696ce380d18f79850c766ec6045cfd8e661733cf18544ca91023b665",
+          "bytes": 18479
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/features.json": {
+          "sha256": "sha256:f9cf65a51fdfe7d2f0959987f89386ea29f01eea3e91da4ba7177f622119b123",
+          "bytes": 1889
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/qualification.json": {
+          "sha256": "sha256:5854b79f13a90434395611bd1224b8faeb916422166ab8f601c5b211427de54f",
+          "bytes": 327
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/receipt.json": {
+          "sha256": "sha256:3a7ee25874d9f4ad263dd631a9e4df1805d045348d44d25cc4293c203cbd0e90",
+          "bytes": 1597
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/reward-config.json": {
+          "sha256": "sha256:081941a94edbc256719d35ea94893729ad51edab4d48cff310065954909fbf81",
+          "bytes": 669
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/scorecard.json": {
+          "sha256": "sha256:d110f0d84b83acc9986ca0544c4146068b21c726f7ed1fb67b7681028533c6db",
+          "bytes": 4225
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/shadow-export.json": {
+          "sha256": "sha256:15ad7ae747d553d76f83229af68d6554ee4f27db543e9695ca1f4bc44927e996",
+          "bytes": 1822
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/split-report.json": {
+          "sha256": "sha256:c92db5dc0b404b78457fb0016cedd57f6283e770bb2711fe84d3e0bccbe96bbd",
+          "bytes": 468
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/split.json": {
+          "sha256": "sha256:90a14c9b6704eece76fb4b37b30c684e4a58202621e68e3793ebc8e9e4617bf7",
+          "bytes": 1718
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/train-plan.json": {
+          "sha256": "sha256:dcd824a1df962435f5302f1d985d3bd0d36f8a29b5b736ef93f707d466bd8e04",
+          "bytes": 1580
+        },
+        "docs/aivo-model-program/evidence/cc-33/fixture-run/training-telemetry.json": {
+          "sha256": "sha256:aff0ec60c6bf7d527bb3f3ef6f3fd784e2efef3ef40fc9f4009830f354f5a198",
+          "bytes": 1289
+        },
+        "docs/aivo-model-program/evidence/cc-33/learning-svc/shadow-ranker-tests.log": {
+          "sha256": "sha256:dbdc716a20c7fab126edbcbb325321c0eeac49dfb5fb426e1705837c28af6125",
+          "bytes": 12154
+        },
+        "docs/aivo-model-program/evidence/cc-33/migration/down1.log": {
+          "sha256": "sha256:0b3a6bceff59b3f6936512d239ff9dc8342152254a506e8515466fddbb6d7aa1",
+          "bytes": 394
+        },
+        "docs/aivo-model-program/evidence/cc-33/migration/migration-cycle.log": {
+          "sha256": "sha256:a1f1dd0641ad3238a25ed6fd565b46ed27d50e3e645034ab9370f662118a0b42",
+          "bytes": 3711
+        },
+        "docs/aivo-model-program/evidence/cc-33/migration/migration-cycle.sh": {
+          "sha256": "sha256:432902d657a00e8f0191873259c8ebec3e9aa5bb69be85cadf9e1f7b7c97fb51",
+          "bytes": 3534
+        },
+        "docs/aivo-model-program/evidence/cc-33/migration/planted.log": {
+          "sha256": "sha256:3ebba23d9000a470182c850f5885930b988680cb68b72f2f35e257ab63f4850b",
+          "bytes": 5493
+        },
+        "docs/aivo-model-program/evidence/cc-33/migration/planted.sql": {
+          "sha256": "sha256:99073bc9517763898f3dfab43e7cbd7f9b1c6f034b4b0aac803516632088b4dc",
+          "bytes": 6718
+        },
+        "docs/aivo-model-program/evidence/cc-33/migration/up1.log": {
+          "sha256": "sha256:a3f368fd334afa06b785ee07cc0261b68e8d443ba1c54ae7f22825afc820e5e4",
+          "bytes": 1035
+        },
+        "docs/aivo-model-program/evidence/cc-33/ml-full-tests.log": {
+          "sha256": "sha256:c1244759c6fd3cabf8e2486393363344188179dd9c59b3a4969c60e8f348a8c5",
+          "bytes": 10175
+        },
+        "docs/aivo-model-program/evidence/cc-33/shadow/replay-records.json": {
+          "sha256": "sha256:28b49469f184c39915adccbc369275485bd5315577bb4e8d478a6bb39338679f",
+          "bytes": 189391
+        },
+        "docs/aivo-model-program/evidence/cc-33/verification.md": {
+          "sha256": "sha256:cbbebbfc618164feb4a098dd2ce2bd43f33773c10bb881e6f130c737e1a9f42f",
+          "bytes": 37498
+        }
+      },
+      "holds": [
+        "HOLD: no production call site for the shadow seam \u2014 rankInShadow / shadowRankingLogRecord / shadowModelEstimateInsert / inputWindowHash have no caller under services/learning-svc/src and no writer inserts aivo-policy rows into shadow_model_estimates, so nothing ranks in shadow or logs a counterfactual in production today; owner learning-svc planner team via an additive, non-decision-path hook (after-commit / outbox job under the aivo_policy_shadow_writer role), separately approved; adaptive-lesson-planner.ts must stay untouched (git diff empty); the zero-caller state is pinned by shadow-ranker-artifact.test.ts::no production module calls the shadow seam yet (to be REPLACED, not deleted, when the hook lands)",
+        "HOLD: no behaviour-propensity column / exploring behaviour policy in production (KT_POLICY_DATA_CONTRACT \u00a710 F1/F2) \u2014 every real row would be propensity 1.0, so IPS/SNIPS/DR are NOT_APPLICABLE by construction; owner learning-svc/planner team (additive migration), not this mission",
+        "HOLD: no released, two-person-approved production-scale aivo_policy_logged_decisions manifest \u2014 `python ml/scripts/release_dataset.py release \u2026 --store <authoritative>` + two approvals (DATASET_RELEASE_RUNBOOK.md \u00a75); contract gaps F3\u2013F8",
+        "HOLD: no learning-science-APPROVED reward configuration \u2014 `python ml/scripts/train_policy.py reward-config-template --out reward-config.json`, then set approval {status: APPROVED, approver, approvedAt, reference}; until then `train --execute` exits 1. The fixture's APPROVED-shaped config names a fictional approver and is used only to exercise the code path; the preflight detail now prints approver + reference so it can never read as real",
+        "HOLD: `preflight` on any synthetic / mixed log is HOLD by construction (check data-origin-real) \u2014 an overall PASS requires a release whose RECORDS are stamped real; only the explicitly planted 24-row real-posture control reaches PASS in tests, and it is labelled as a planted posture, never real data",
+        "BLOCKED_REAL_ENV: no AIVO_TRAINING_RECEIPT_KEY_V<N> outside the test process \u2014 every signing/verifying CLI step exits 2",
+        "BLOCKED_REAL_ENV: no authoritative release-store credential (`--store` other than local:<dir>)",
+        "BLOCKED_REAL_ENV: no GPU / RunPod Pod / hourly rate \u2014 `preflight --target gpu` exits 2; telemetry cost.usd stays null",
+        "BLOCKED_REAL_ENV: no container image for evaluation \u2014 scorecard runtime is local-process and qualification returns runtime-not-container-image",
+        "BLOCKED_REAL_ENV: ladder registration (POST /internal/deployments on model-serving-svc) and learning-svc seam configuration (AIVO_POLICY_RANKER_ARTIFACT_PATH + AIVO_POLICY_RANKER_ARTIFACT_SHA256) require the real environment \u2014 and are consumed by nothing until the call-site HOLD closes",
+        "HOLD: 0257 journal entry is orchestrator-owned (idx 257; see orchestratorActions); proven here with psql -f on the throwaway DB (re-run this round) and by the reviewer's journaled drizzle run",
+        "REPORTED (not this mission's files): 2 failures in CC-32's tests/test_kt_shadow.py inside the ml full suite at capture time \u2014 CC-32 was editing that file and ml/src/aivo_ml/kt/* concurrently; no dependency on aivo_ml.policy; untouched per the mission brief"
+      ]
+    },
+    {
+      "promptId": "CC-34",
+      "status": "BLOCKED_REAL_ENV",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "e0803bb93e7351adee808c3a1db3a6d5076fd19a",
+      "commitSha": "e0803bb93e7351adee808c3a1db3a6d5076fd19a",
+      "dependencies": [
+        "CC-22",
+        "CC-30",
+        "CC-31",
+        "CC-32",
+        "CC-33"
+      ],
+      "timestampUtc": "2026-09-02T20:23:49+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-34/artifact-digests.json": {
+          "sha256": "sha256:cf9f22e4e163079c5959c143ffecda001df80a1ecf83830436c06f61795d8ad5",
+          "bytes": 15871
+        },
+        "docs/aivo-model-program/evidence/cc-34/blocked-fixture-run.json": {
+          "sha256": "sha256:8b34065c4629f0478b36e59ac7e2fe4f189245a6cb34d67d5a2d275fb49656e6",
+          "bytes": 6043
+        },
+        "docs/aivo-model-program/evidence/cc-34/blocked-image-mismatch-run.json": {
+          "sha256": "sha256:bd22f1889a24e13bd1510ef121e8ff23e62cff1628a391c6bc48c970214a809e",
+          "bytes": 5880
+        },
+        "docs/aivo-model-program/evidence/cc-34/blocked-real-run.json": {
+          "sha256": "sha256:ddb70470a48726f20bbb9a7dff7aa4995a4c2b98b466a0f60e73796db5edcbdd",
+          "bytes": 5044
+        },
+        "docs/aivo-model-program/evidence/cc-34/blocked-review-packets.json": {
+          "sha256": "sha256:635ff625db9d79413fa4b834b36f9bc92ecdc6f87f7bf9c5f2bdcfde21f3c4dc",
+          "bytes": 4535
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/manifest-corroborated-image.stdout.json": {
+          "sha256": "sha256:1d0cf6351a0da1bcea10694f49cc2fcc6be4dca7b05808b8bac6f01ac489942a",
+          "bytes": 1153
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/manifest-qualification.stdout.json": {
+          "sha256": "sha256:dd25581cb3360a878ba2c6bf2a51beb5bb75870e1111e5346184dedfbb7443da",
+          "bytes": 1269
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/preflight.stdout.json": {
+          "sha256": "sha256:5bd18d1bf8f92735775da8812b34f59a0aa59479ada915cb482dc8060ab3a74a",
+          "bytes": 1592
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/review-demo.stdout.json": {
+          "sha256": "sha256:eb51377f54dce701ae196a20c58023f7182eaf321103b013b2f1f828b518c159",
+          "bytes": 1027
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/review-packets-no-key.stdout.json": {
+          "sha256": "sha256:0e8cb908ee23c5a92cb9cb7508df6da0cce6eb30f1728fde8b9e31b46d4859ab",
+          "bytes": 140
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/review-packets-toy.stdout.json": {
+          "sha256": "sha256:92c7b01d126ae2ebd93cf71e7e73730d4a0a2b82bec3a6f04ec13a0de42ebab1",
+          "bytes": 1689
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/run-image-mismatch.stdout.json": {
+          "sha256": "sha256:ebdf7cd2368acb607425416edbd15d58c8f266612d7b6b9e39090793e6085fb2",
+          "bytes": 325
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/run-qualification-fixture-refusal.stdout.json": {
+          "sha256": "sha256:a2dd7d20f81e1223b3398b5e90b16a2f16939e35c5665e63b2be85dc2e71071d",
+          "bytes": 331
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/run-qualification.stdout.json": {
+          "sha256": "sha256:6024cad07536cb496137c46396037fb970cc65c51f1d23b2727e12da8df26a82",
+          "bytes": 381
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/run-toy.stdout.json": {
+          "sha256": "sha256:091ee7460ce0da62cae284d2977d1c245b0b4f3b66931f1ee351dd80aebfe250",
+          "bytes": 827
+        },
+        "docs/aivo-model-program/evidence/cc-34/cli-outputs/scan.stdout.json": {
+          "sha256": "sha256:4907a4b77ef3f0b5a80b37071de50bfa95e559c010449b42ea420275b09739f4",
+          "bytes": 72
+        },
+        "docs/aivo-model-program/evidence/cc-34/manifest-qualification-attempt.json": {
+          "sha256": "sha256:cb3270c99772e94dc327d69c2467344ea0be8a634c56795aea3220526af69e48",
+          "bytes": 4771
+        },
+        "docs/aivo-model-program/evidence/cc-34/ml-full-tests.log": {
+          "sha256": "sha256:28ff56affb02e52024614bdf0bb5155cb87d091cc355346a5a765d214edd939c",
+          "bytes": 7436
+        },
+        "docs/aivo-model-program/evidence/cc-34/preflight.json": {
+          "sha256": "sha256:cc314d561c64c500283ff37f0e7e0d728e1ad7d359fcb8926ff5d0513739640a",
+          "bytes": 3302
+        },
+        "docs/aivo-model-program/evidence/cc-34/review-packets-record.json": {
+          "sha256": "sha256:559e83852d0f975ae89646de5a85d1baefa4b4becbb82ad84af5164db7fccef3",
+          "bytes": 2850
+        },
+        "docs/aivo-model-program/evidence/cc-34/review-synthetic-demo.json": {
+          "sha256": "sha256:22f99c9cb1f9d0ecce968bda2141d68f70228a60651ab05be0ceb8f002de0029",
+          "bytes": 9540
+        },
+        "docs/aivo-model-program/evidence/cc-34/run-manifest-schema.json": {
+          "sha256": "sha256:f62bec9d8eaf0a1ee3e48380c79c440f7da45f500d87ad0c6a88d7131f371958",
+          "bytes": 13570
+        },
+        "docs/aivo-model-program/evidence/cc-34/toy-run/comparison.json": {
+          "sha256": "sha256:813734572e8b2816d9a22433267afc9032088b60774e517ef9286af66ebab8d2",
+          "bytes": 159687
+        },
+        "docs/aivo-model-program/evidence/cc-34/toy-run/privacy-attacks.json": {
+          "sha256": "sha256:fc74291f8c4aa074242d1c75e9e7304125494c3d177d62a40f47e054b9243d5e",
+          "bytes": 25447
+        },
+        "docs/aivo-model-program/evidence/cc-34/toy-run/review-outcome.json": {
+          "sha256": "sha256:89656af67f02f78c462404f10ba29dc0cad5c7be2c227e491d09284b281b353b",
+          "bytes": 216
+        },
+        "docs/aivo-model-program/evidence/cc-34/toy-run/run-manifest.json": {
+          "sha256": "sha256:1dd431af2590c533d2abac573a9f6b823ce410fd5f211dd2413de4e5f27701b7",
+          "bytes": 12152
+        },
+        "docs/aivo-model-program/evidence/cc-34/toy-run/run-record.json": {
+          "sha256": "sha256:e6eeefd82edb39d404242271ffd6c85d6fde236379b4af5ff4dbf6d7cb9e9701",
+          "bytes": 3205
+        },
+        "docs/aivo-model-program/evidence/cc-34/toy-run/slice-report.json": {
+          "sha256": "sha256:49350f5088c66d8800249f04653428a5ca935ea847fa58fce17f95b8e794de47",
+          "bytes": 19140
+        },
+        "docs/aivo-model-program/evidence/cc-34/toy-run-scorecard.json": {
+          "sha256": "sha256:77827aaf791fda2b81d0173d913f4364fbf9c7e0464faeed935ac77361ec833a",
+          "bytes": 1072820
+        },
+        "docs/aivo-model-program/evidence/cc-34/verification.md": {
+          "sha256": "sha256:d0b0a6a8114ffc669cec33c4de1d8f32a9c4541c6aff31943f4dbb94fb3164e4",
+          "bytes": 42933
+        }
+      },
+      "holds": [
+        "BLOCKED_REAL_ENV: any qualification run \u2014 the candidate's signed receipt (and the planted-canary record) cannot be verified here (no AIVO_TRAINING_RECEIPT_KEY_V<N>); no CUDA host running the pinned inference image (AIVO_RUNTIME_IMAGE_DIGEST unset / no /etc/aivo/image-digest: an operator --runtime-image-digest alone is recorded as asserted, HOLD, never PASS; a contradiction is FAIL); no hosted-route gateway credential (AIVO_EVAL_HOSTED_ROUTE_URL / _TOKEN \u2014 the arm is wired and proven against a loopback stub, and never receives training text / secrets / canaries); no review signing key (AIVO_EVALUATION_REVIEW_KEY_V<N> \u2014 signs the blinding key at review-packets and verifies records at ingestion; signed records without it are review-unverifiable, BLOCKED_REAL_ENV, never FAIL); no evaluation suite signing key \u2014 every refusal is listed together in evidence/cc-34/blocked-real-run.json; exact commands in EVALUATION_RUNBOOK.md \u00a71/\u00a77",
+        "BLOCKED_REAL_ENV: adapter (CC-30) candidates \u2014 the receipt is recognised and verified, but loading needs the approved base weights and the adapter-serving runtime; refused by name (candidate-loader:adapter-run-receipt:needs-approved-base-and-adapter-runtime), never stubbed",
+        "HOLD: bound (non-fixture) pack assets \u2014 released aivo-embed index (CC-31), aivo-kt predictor (CC-32), aivo_policy_logged_decisions log with exploration (CC-33), governed tenant contexts; the runner wires the fixture bundle in every mode, labels it `fixture` in every mode, and qualification mode REFUSES TO START on it (pack-assets-fixture:<pack>; evidence/cc-34/blocked-fixture-run.json)",
+        "HOLD: approved-base comparison arm (APPROVED_BASE_MODELS empty, CC-29) \u2014 every scorecard carries arm-missing:approved-base and the comparison section can never be PASS without it",
+        "HOLD: deliberately planted privacy canaries \u2014 no training campaign has emitted a signed planted-canary-provenance/1 record bound to the candidate's receipt digest; canaries_deliberately_planted is 1 ONLY on a verified record",
+        "HOLD: blinded educator / learning-science / special-education / curriculum / safety review \u2014 the packets can now be GENERATED from the arms' actual outputs bound to the run (review-packets; evidence/cc-34/review-packets-record.json, digests only) but no reviewer exists and nobody has scored them; a bundle counts only when bound to this run's bindings and this artifact (proven on synthetic signed records); review-synthetic-demo.json is SYNTHETIC, HOLD, bound to an invented binding",
+        "HOLD (outside write set): F1 metric key `canaries` in CC-04's poisoning runner collides with CC-22's content guard (needs a new suite version); F8 verify_document_signature(keyring=None) falls back to the training keyring from the environment (acquisition receipts module) \u2014 guarded locally in CC-34's review module",
+        "FAIL (expected, toy ceiling): toy harness proof qualification FAIL \u2014 2 categories + 6 packs + 57 slice cells fail at ~1.4M params with the production-sized 1.1.0 probe sets (81 blockers); never PASS for a real-environment gate"
+      ]
+    },
+    {
+      "promptId": "CC-35",
+      "status": "BLOCKED_REAL_ENV",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "5fd4d01a7b24b5cb5561dba5c650965d6a621aa4",
+      "commitSha": "5fd4d01a7b24b5cb5561dba5c650965d6a621aa4",
+      "dependencies": [
+        "CC-05",
+        "CC-06",
+        "CC-07",
+        "CC-08",
+        "CC-09",
+        "CC-10",
+        "CC-34"
+      ],
+      "timestampUtc": "2026-09-03T01:28:52+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-35/artifact-digests.json": {
+          "sha256": "sha256:9c61c0e185a8791c08f6512fbd07a72e8df8367251e59d89de841f0f7f4ae217",
+          "bytes": 9114
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/01-qualification-build-committed-toy.json": {
+          "sha256": "sha256:8d416a7cd89068ea077cc4447c0d0543ef14065ec20bdc5c38319d8241b71be7",
+          "bytes": 1592
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/02-engineering-proof-build-no-key.json": {
+          "sha256": "sha256:fb526fffa1aa1f9078c0f59b27a732bf5cb99b65202f56899168c77f6fb90c3a",
+          "bytes": 2560
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/03-verify-unsigned-bundle.json": {
+          "sha256": "sha256:53cfb8779e364505a3d562c0e2db82b485a8a09151d93f61ade7c1abf9bcfee0",
+          "bytes": 1101
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/04-engineering-proof-build-resigned-copy.json": {
+          "sha256": "sha256:1a8e8d8e6899feb06df53e417985fa2ea48dce6409c8b7023f2de15453ce8f3f",
+          "bytes": 2209
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/05-bundle-manifest.json": {
+          "sha256": "sha256:138a7209f177aefcb60bf6b2f6d85ff0e291000b015f1de2250e4557ec70d418",
+          "bytes": 5759
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/05-bundle-signature.json": {
+          "sha256": "sha256:7b35fdb17ed1e24f72fe9f9ef157b62d9e36fd593569d01e2072712e2c111633",
+          "bytes": 570
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/05-provenance-statement.json": {
+          "sha256": "sha256:4ecb6a144a17e0c4fb12338134742a0311f2bfb706ab3b0b979c16b60aab269e",
+          "bytes": 4042
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/05-sbom-file-inventory.json": {
+          "sha256": "sha256:19035c504d70938c549fe0cd9e89c4a0869cf77c2e8caecd3fdda5be9f63dda2",
+          "bytes": 4451
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/05-vulnerability-record.json": {
+          "sha256": "sha256:b6cd668f695d310a490d8a8e3c2f2172148b8c517fc5bcb7e77de2919a685811",
+          "bytes": 652
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/06-verify-pre-upload.json": {
+          "sha256": "sha256:bad709f39fd3f41efc2fc02f7631732d0a047be932feeac4a2f50f85c0f1a55b",
+          "bytes": 1257
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/07-sync-local-store-and-cache.json": {
+          "sha256": "sha256:3a97f798eba5d67568411007eb20aaf697a4adea45e5ebcc2ce27f9be3b491de",
+          "bytes": 17379
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/08-verify-corrupted-cache.json": {
+          "sha256": "sha256:447b7b8c65a4f172fee73b9851dff1b6a2aa65142bc32b29acaf9ab7ad000784",
+          "bytes": 1211
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/09-restore-prior-bundle-from-store.json": {
+          "sha256": "sha256:bf1e4211eb31eecf5f175195a9069140f89328a73b51e59b217cab32f71fb65e",
+          "bytes": 6442
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/10-verify-restored-cache.json": {
+          "sha256": "sha256:347833bbf20def53a39a96f07458849f0643956b7828d61a2137a648b74fcdf1",
+          "bytes": 1270
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/11-verify-revoked-artifact.json": {
+          "sha256": "sha256:4e4dfae7112581078e032173f4373baa9051a5b57204be45b73a80abd7fea609",
+          "bytes": 1164
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/12-verify-digest-drift.json": {
+          "sha256": "sha256:d7f98eaadebcd56abccc3b7e44891d7704f2262efb6bae3ca07aace54805a9f2",
+          "bytes": 1240
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/13-registration-payload-offline.json": {
+          "sha256": "sha256:88960d6c7264f256557cc1283a464fd00d361ace15545af43536a950c7ef6e44",
+          "bytes": 4668
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/14-registration-payload-shadow-refused.json": {
+          "sha256": "sha256:e0f6e831a9535eb6e7b76cebc4acbdce3d02da42953d70b11adc153bed539cc7",
+          "bytes": 2123
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/15-register-blocked-no-workload-identity.json": {
+          "sha256": "sha256:9d2a9c6725296a6836fc075b792e444a3a893d267a6b23bf4daaddf57556f79a",
+          "bytes": 384
+        },
+        "docs/aivo-model-program/evidence/cc-35/export-dry-run/16-qualification-build-resigned-copy-refused.json": {
+          "sha256": "sha256:b4504fbdf49ca542c0d4e95612ba4d895117462045053db871a011516c591406",
+          "bytes": 1572
+        },
+        "docs/aivo-model-program/evidence/cc-35/shadow-evaluation/fixture-campaign-ledger.jsonl": {
+          "sha256": "sha256:8b83c89a3678b0242aa07d2f300be780f83ab463641e9ce2f21795edf38da2e0",
+          "bytes": 8556
+        },
+        "docs/aivo-model-program/evidence/cc-35/shadow-evaluation/fixture-campaign-transcript.json": {
+          "sha256": "sha256:d43716ba6d81d52ef74195177ed3c319f2a756763c3aee6036f12a0b71f4bb83",
+          "bytes": 13919
+        },
+        "docs/aivo-model-program/evidence/cc-35/verification.md": {
+          "sha256": "sha256:9dd43541f434ef3a8f09b30fa7097f677970899e5c1d09b823db812c963da696",
+          "bytes": 39622
+        }
+      },
+      "holds": [
+        "Real qualification export/sign of a candidate: BLOCKED_REAL_ENV \u2014 no CC-34 qualification PASS (only the toy harness proof, FAIL), no receipt key on an export host, no syft/grype (vulnerability record BLOCKED_REAL_ENV on every bundle built here)",
+        "Real object-store upload + cache sync + prior-bundle restore: BLOCKED_REAL_ENV \u2014 no AIVO_TRAINING_OBJECT_STORE_* / AIVO_MODEL_OBJECT_STORE_* credentials (proven on a local directory store only)",
+        "Real registration at offline/shadow: BLOCKED_REAL_ENV \u2014 no deployed registry, no projected model-serving:binding.register identity (proven against the local migrated registry aivo_cc35_registry through the canonical API)",
+        "Real vLLM Pod startup with a bundle: BLOCKED_REAL_ENV \u2014 no GPU, no pinned image, and the infra manifests do not pass the bundle flags yet (HOLD, infra owner)",
+        "Sustained shadow run and its declared gates: HOLD \u2014 no registered candidate; the fixture campaign in evidence measures no real candidate; promotion stays HOLD",
+        "ai-svc fan-out hook not yet invoked by llm_gateway.py (HOLD, ai-svc owner; default OFF so behaviour unchanged)",
+        "Owner follow-ups: /shadow-invoke returns raw candidate output (F1); no bundle-digest column on model_deployment_bindings (F2); scorecard authority does not accept the CC-34 scorecard shape (F3)"
+      ]
+    },
+    {
+      "promptId": "CC-36",
+      "status": "BLOCKED_REAL_ENV",
+      "producer": "claude-code mission agent (implementer) + independent reviewer",
+      "baseSha": "1118c73a3d206b7e4e6f977187fa5679efc1ab5e",
+      "finalSha": "f96b74c649bbd72eb27bd65106abd3f1f5d2d391",
+      "commitSha": "f96b74c649bbd72eb27bd65106abd3f1f5d2d391",
+      "dependencies": [
+        "CC-02",
+        "CC-03",
+        "CC-05",
+        "CC-09",
+        "CC-10",
+        "CC-35"
+      ],
+      "timestampUtc": "2026-09-03T06:13:28+00:00",
+      "reverificationDate": "2026-12-01",
+      "artifacts": {
+        "docs/aivo-model-program/evidence/cc-36/artifact-digests.json": {
+          "sha256": "sha256:04a6740cb5f2e23b3adee2219bc8b8054a61041639eb36d005c0e0cb76fe26da",
+          "bytes": 4825
+        },
+        "docs/aivo-model-program/evidence/cc-36/dry-run/benchmark-plan.json": {
+          "sha256": "sha256:d463a856304dabd1d15e9fe25decb48b644487405da6a66ee1252805c7da7daf",
+          "bytes": 3478
+        },
+        "docs/aivo-model-program/evidence/cc-36/dry-run/canary-comparison-blocked.json": {
+          "sha256": "sha256:533a594e7ab27132eecf0a0ee160b29571c7b82688c2a2e8b5b88b8b7ea822e7",
+          "bytes": 539
+        },
+        "docs/aivo-model-program/evidence/cc-36/dry-run/canary-start-refusal.json": {
+          "sha256": "sha256:9acfe905aa3435637cc75339591f74fc4f76c17a457beb5335fb2aa92f0984c9",
+          "bytes": 483
+        },
+        "docs/aivo-model-program/evidence/cc-36/dry-run/capacity-matrix-blocked.json": {
+          "sha256": "sha256:e6fae128fef7ddac760fbe77cddd374f924fa4d4c5cbe094585ca3e59024e501",
+          "bytes": 662
+        },
+        "docs/aivo-model-program/evidence/cc-36/dry-run/cost-selection-refusal.json": {
+          "sha256": "sha256:b02904b6a661899aeabfa15685b854e3b693e0f1ec6a583313eba9dae15de31f",
+          "bytes": 1210
+        },
+        "docs/aivo-model-program/evidence/cc-36/dry-run/failure-recovery-blocked.json": {
+          "sha256": "sha256:fb006026e18bf9be0b0754f9de22793a9e29bd43bf9e224d342f9f6aee4cf5e6",
+          "bytes": 4083
+        },
+        "docs/aivo-model-program/evidence/cc-36/dry-run/failure-recovery-local-fake.json": {
+          "sha256": "sha256:cb229a31b769e0a0e1b9a9fd35ff76ea9d219ba8d97728f96769f674e8152960",
+          "bytes": 4346
+        },
+        "docs/aivo-model-program/evidence/cc-36/verification.md": {
+          "sha256": "sha256:c2f9087967f5e1623b5917e79cfcbe3b604545490ec76994dece06c985eac642",
+          "bytes": 17253
+        }
+      },
+      "holds": [
+        "BLOCKED_REAL_ENV: per-profile GPU benchmarks (RTX 6000 Ada 48GB / L40S 48GB / A100 80GB) \u2014 operator must pin real image+snapshot digests into infra/runpod/deployments/benchmarks/*.json, deploy.py plan/create, run the full matrix with real evaluators against the Pod gateway, export the billing record, terminate the Pod (CAPACITY_QUALIFICATION.md \u00a78.4; dry-run/benchmark-plan.json)",
+        "BLOCKED_REAL_ENV: hardware selection \u2014 select_hardware() structurally refuses until measured=true rows with billing-backed rates exist; no production GPU is selected",
+        "BLOCKED_REAL_ENV: 15-scenario failure/recovery catalogue on the real two-replica cluster (local-fake PASS is machinery proof only; commands in CAPACITY_QUALIFICATION.md \u00a78.3)",
+        "BLOCKED_REAL_ENV + HOLD: guarded canary \u2014 requires a registered qualification bundle (CC-35), a COMPLETED sustained shadow campaign (\u22651000 samples predeclared target, \u22657 days, zero isolation violations), measured hardware selection, and a HUMAN signed release-authority approval bound to candidate+rollback+cohort digest; the controller refuses every shortcut (dry-run/canary-start-refusal.json)",
+        "HOLD: hosted-fallback retirement is a later, separately approved human decision \u2014 structurally required to stay available (hosted_fallback_unavailable is an auto-halt trigger)"
       ]
     }
   ]
