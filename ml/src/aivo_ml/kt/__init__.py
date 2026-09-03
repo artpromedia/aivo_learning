@@ -29,6 +29,12 @@ Modules:
 * :mod:`.shadow` — the versioned estimate / provenance record handed to
   the deterministic mastery owner (``services/mastery-svc``), which may
   ignore it. The model has NO write path to Brain / mastery tables.
+* :mod:`.diagnostics` — offline, reporting-only learning-curve (power law
+  of practice) and forgetting-curve (retention decay) diagnostics over
+  released sequences: fitted (never hard-coded) parameters with quality
+  warnings, a descriptive plateau summary, a retention-sensitivity sweep
+  and seeded bootstrap intervals, under the same independent-evidence and
+  k-floor rules as the evaluator. Pure stdlib; writes nothing.
 """
 
 from __future__ import annotations
