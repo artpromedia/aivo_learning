@@ -18,6 +18,7 @@ import { spedServiceDeliveries, spedServicePrescriptions, type Database } from "
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { createIepServiceDeliverySchema, listIepLearnerServiceDeliveriesSchema } from "./schemas.js";
@@ -53,16 +54,19 @@ export function registerServiceDeliveryRoutes(app: FastifyInstance, db: Database
         .where(and(eq(spedServicePrescriptions.id, body.servicePrescriptionId), eq(spedServicePrescriptions.tenantId, claims.tenantId ?? "")));
       if (!prescription) return reply.status(404).send({ error: "Not found" });
 
-      // Authz: the assigned provider on this exact prescription, or
-      // supervising staff (any staff relationship on the learner — the same
-      // bar `requireStaffOnLearner` sets everywhere else in this service).
-      const isAssignedProvider = !!claims.sub && claims.sub === prescription.providerId;
+      // Authz (`service.record`): the CURRENTLY assigned provider on this
+      // exact prescription (active version, inside the effective window —
+      // a lapsed assignment records nothing, red-team P0-03), or the plan's
+      // case manager acting as supervisor. Never "any staff".
+      const access = await authorizeIepAction(req, reply, db, "service.record", { learnerId: prescription.learnerId, planId: prescription.planId });
+      if (!access) return;
+      const isAssignedProvider =
+        !!claims.sub && claims.sub === prescription.providerId && (access.activePrescriptionIds ?? []).includes(prescription.id);
       let supervisorId: string | undefined;
       if (!isAssignedProvider) {
-        const access = await requireStaffOnLearner(db, claims, prescription.learnerId, "iep_service_delivery_create", {
-          supportReason: supportReasonFrom(req),
-        });
-        if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+        if (!access.relationships.includes("case_manager")) {
+          return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
+        }
         supervisorId = claims.sub;
       }
 

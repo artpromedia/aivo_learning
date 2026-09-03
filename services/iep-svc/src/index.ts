@@ -16,6 +16,7 @@ import { registerVersionSectionRoutes } from "./routes/version-sections.js";
 import { registerServicePrescriptionRoutes } from "./routes/service-prescriptions.js";
 import { registerServiceDeliveryRoutes } from "./routes/service-deliveries.js";
 import { registerTeamRoutes } from "./routes/team.js";
+import { registerCaseManagerRoutes } from "./routes/case-manager.js";
 import { registerObservationsRoutes } from "./routes/observations.js";
 import { registerProgressRoutes } from "./routes/progress.js";
 import { registerMeetingsRoutes } from "./routes/meetings.js";
@@ -99,6 +100,7 @@ export async function buildApp(db = createDb(process.env.DATABASE_URL ?? "")) {
   registerServicePrescriptionRoutes(app, db);
   registerServiceDeliveryRoutes(app, db);
   registerTeamRoutes(app, db);
+  registerCaseManagerRoutes(app, db);
   registerObservationsRoutes(app, db);
   registerProgressRoutes(app, db);
   registerMeetingsRoutes(app, db);

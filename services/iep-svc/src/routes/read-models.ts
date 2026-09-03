@@ -34,9 +34,9 @@ import {
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import {
   requireDistrictScope,
+  requireDurableSchoolScope,
   requireGuardianOnLearner,
   requireSchoolCaseloadScope,
-  requireSchoolScope,
   requireStaffOnLearner,
 } from "../lib/authz.js";
 import { emitIepAudit } from "../lib/audit.js";
@@ -472,7 +472,8 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
   );
 
   /**
-   * School workspace queues (SPED_LEAD/SCHOOL_ADMIN). Every queue is either
+   * School workspace queues (SPED_LEAD/SCHOOL_ADMIN with a DURABLE assignment
+   * on this campus; DISTRICT_ADMIN for own-tenant schools). Every queue is either
    * a real count computed from `sped_*` rows scoped to `schoolId`, or an
    * explicit `unavailableReason` when this service's schema genuinely
    * cannot answer the question scoped to one school — never a fabricated
@@ -486,7 +487,11 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
     async (req, reply) => {
       const claims = req.auth!;
       const { schoolId } = req.params as { schoolId: string };
-      const access = requireSchoolScope(claims, schoolId);
+      // Red-team P0-04: aggregate queue COUNTS are still school-scoped data
+      // — a SPED_LEAD/SCHOOL_ADMIN must hold a live school_admin_assignments
+      // row for THIS campus (same-tenant wrong-campus URL edits are denied),
+      // and a DISTRICT_ADMIN may only read schools inside their own tenant.
+      const access = await requireDurableSchoolScope(db, claims, schoolId, { sensitivity: "aggregate" });
       if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
       const tenantId = claims.tenantId ?? "";
 
@@ -572,8 +577,8 @@ export function registerReadModelRoutes(app: FastifyInstance, db: Database): voi
    * documents explicitly: `/api/iep/staff/me/caseload` is the SIGNED-IN
    * case manager's own list only, never a whole-school roster.
    *
-   * Authz is `requireSchoolCaseloadScope` (`lib/authz.ts`), NOT the bare
-   * role check `requireSchoolScope` uses for the queues route above: a
+   * Authz is `requireSchoolCaseloadScope` (`lib/authz.ts`) — the IDENTIFIED
+   * sensitivity of the same durable resolver the queues route uses: a
    * roster of learner NAMES is materially more sensitive than queue counts,
    * so SPED_LEAD/SCHOOL_ADMIN must hold a verified `school_admin_assignments`
    * row for `schoolId`, and DISTRICT_ADMIN/PLATFORM_ADMIN must supply an

@@ -2152,3 +2152,34 @@ export const getIepRecommendationPipelineSchema = {
   params: { type: "object", required: ["districtId"], additionalProperties: true, properties: { districtId: uuidString } },
   response: { 200: passthroughObject, 403: errorResponse },
 } as const;
+
+/* ------------------------- Case-manager assignment ------------------------- */
+
+export const assignIepCaseManagerSchema = {
+  tags: ["Team"],
+  operationId: "assignIepCaseManager",
+  summary: "Assign (or reassign) a learner's case manager — school-scoped oversight action (team.bootstrap_case_manager); creates the plan head when none is open",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  body: {
+    type: "object",
+    required: ["personId"],
+    additionalProperties: false,
+    properties: {
+      personId: uuidString,
+      effectiveAt: isoDateTime,
+      reason: { type: "string", maxLength: 500 },
+      planId: uuidString,
+    },
+  },
+  response: { 200: passthroughObject, 201: passthroughObject, 400: errorResponse, 403: errorResponse, 404: errorResponse, 409: errorResponse },
+} as const;
+
+export const getIepCaseManagerSchema = {
+  tags: ["Team"],
+  operationId: "getIepCaseManager",
+  summary: "Current and historical case-manager assignments on the learner's open plan",
+  security: [{ bearerAuth: [] }],
+  params: { type: "object", required: ["learnerId"], additionalProperties: true, properties: { learnerId: uuidString } },
+  response: { 200: passthroughObject, 403: errorResponse },
+} as const;

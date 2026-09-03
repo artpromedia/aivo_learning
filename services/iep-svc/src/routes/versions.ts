@@ -25,6 +25,7 @@ import {
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { assembleVersionContent, computeVersionContentHash } from "../lib/version-content.js";
@@ -78,10 +79,8 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       const plan = await loadPlan(db, claims.tenantId ?? "", planId);
       if (!plan) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, plan.learnerId, "iep_version_create", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "version.create", { learnerId: plan.learnerId, planId: planId });
+      if (!access) return;
 
       const version = await db.transaction(async (tx) => {
         const [maxRow] = await tx
@@ -205,10 +204,8 @@ export function registerVersionsRoutes(app: FastifyInstance, db: Database): void
       const plan = await loadPlan(db, claims.tenantId ?? "", planId);
       if (!plan) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, plan.learnerId, "iep_plan_activate", {
-        supportReason: supportReasonFrom(req),
-      });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "version.activate", { learnerId: plan.learnerId, planId: planId });
+      if (!access) return;
 
       const [latestVersion] = await db
         .select()

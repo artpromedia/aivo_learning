@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <meta name="design_doc_mode" content="canvas">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/colors_and_type.css">
+  <link rel="stylesheet" href="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/styles.css">
+  <script src="_ds/aivo-learning-design-system-ef9c60ee-de58-41ce-9a36-c83b828bd0aa/_ds_bundle.js"></script>
+  <style>
+    body { margin: 0; background: #EEF2F7; }
+    a { color: #7C3AED; text-decoration: none; }
+    a:hover { color: #5B21B6; text-decoration: underline; }
+  </style>
+</helmet>
+<div style="padding:40px;display:flex;flex-direction:column;gap:48px;font-family:var(--font-body);color:#1E293B">
+
+  <div data-screen-label="Surface E header" style="max-width:1480px">
+    <div style="font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#7C3AED">Surface E · Hi-fi · Desktop 1440</div>
+    <h1 style="font-family:var(--font-heading);font-weight:700;font-size:30px;color:#0F172A;margin:6px 0 4px">Meeting, readiness &amp; activation</h1>
+    <p style="font-size:14px;color:#64748B;margin:0;max-width:88ch">Same case workspace as Surface D, tabs "Meeting &amp; consent" and "Readiness &amp; activation" (<code style="font-family:var(--font-mono);font-size:12.5px">/learners/[learnerId]/iep</code>). Every legal step is a recorded human action; activation is a server-authoritative gate, never a disabled client button. Closes <b style="color:#B91C1C">P0-01 · P0-08</b> at the gate. Sample data for design review.</p>
+  </div>
+
+  <section data-screen-label="E1 — Meeting and consent" style="display:flex;flex-direction:column;gap:16px;max-width:1480px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800">E1 · Meeting &amp; consent</span>
+      <code style="font-family:var(--font-mono);font-size:12px;color:#475569">/learners/[learnerId]/iep · Meeting &amp; consent tab</code>
+      <span style="background:#F1F5F9;color:#475569;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800">Sample data</span>
+    </div>
+
+    <div style="width:1440px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:24px;box-shadow:0 10px 15px -3px rgba(15,23,42,.1),0 4px 6px -4px rgba(15,23,42,.05);overflow:hidden">
+      <div style="background:#fff;border-bottom:1px solid #F1F5F9;padding:16px 32px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+          <img src="assets/aivo-logo-purple.png" alt="AIVO" style="height:24px;width:auto;display:block">
+          <span style="width:1px;height:24px;background:#E2E8F0"></span>
+          <span style="width:34px;height:34px;border-radius:999px;background:#7C3AED;color:#fff;display:grid;place-items:center;font-size:12.5px;font-weight:800">MR</span>
+          <div>
+            <div style="font-family:var(--font-heading);font-weight:700;font-size:16px;color:#0F172A">Maya R. <span style="font-family:var(--font-body);font-size:12px;font-weight:700;color:#64748B">Grade 4 · Jefferson Elementary</span></div>
+            <div style="font-size:11.5px;color:#64748B;font-weight:600">You're the case manager · receipt CM-118</div>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+            <span style="border:1px solid #DDD6FE;background:#F5F3FF;border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:800;color:#6D28D9">Draft v3 — not active</span>
+            <span style="border:1px solid #A7F3D0;background:#ECFDF5;border-radius:999px;padding:3px 12px;font-size:11.5px;font-weight:800;color:#047857">Active: v2 · since Jan 14, 2026</span>
+          </div>
+        </div>
+        <nav style="display:flex;gap:2px;font-size:12.5px;font-weight:800">
+          <span style="color:#64748B;padding:8px 14px;border-bottom:2px solid transparent">Overview</span>
+          <span style="color:#64748B;padding:8px 14px;border-bottom:2px solid transparent">Author</span>
+          <span style="color:#64748B;padding:8px 14px;border-bottom:2px solid transparent">Team</span>
+          <span style="color:#6D28D9;padding:8px 14px;border-bottom:2px solid #7C3AED">Meeting &amp; consent</span>
+          <span style="color:#64748B;padding:8px 14px;border-bottom:2px solid transparent">Readiness &amp; activation</span>
+          <span style="color:#64748B;padding:8px 14px;border-bottom:2px solid transparent">Progress</span>
+          <span style="color:#64748B;padding:8px 14px;border-bottom:2px solid transparent">History</span>
+        </nav>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;padding:20px 32px 32px;background:#F8FAFC">
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:8px"><h3 style="font-family:var(--font-heading);font-weight:700;font-size:16px;color:#0F172A;margin:0">IEP team meeting — Sep 18, 3:30 pm<span style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10px;margin-left:8px;vertical-align:1px">1</span></h3><span style="margin-left:auto;border:1px solid #E2E8F0;background:#F8FAFC;border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:800;color:#475569">Annual review · Rm 12 + virtual</span></div>
+            <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8">Required-role coverage — MD-2026 pack §6.1</div>
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px">
+              <div style="display:flex;align-items:center;gap:8px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1"><b>LEA representative</b> — K. Ibarra (SPED lead)</span><span style="font-size:11px;color:#64748B;font-weight:700">Confirmed</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1"><b>Special-education teacher</b> — J. Whitfield (you)</span><span style="font-size:11px;color:#64748B;font-weight:700">Confirmed</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1"><b>General-education teacher</b> — L. Chen</span><span style="font-size:11px;color:#64748B;font-weight:700">Confirmed</span></div>
+              <div style="display:flex;align-items:center;gap:8px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:10px;padding:6px 8px;margin:0 -8px"><span style="color:#92400E;font-weight:800">⚠</span><span style="flex:1;color:#92400E"><b>Parent / guardian</b> — R. Ramos · 2 participation attempts recorded (call Sep 2, portal note Sep 3)<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">2</span></span><span style="display:inline-flex;min-height:30px;align-items:center;border:1px solid #FDE68A;background:#fff;color:#92400E;border-radius:999px;padding:0 12px;font-size:11px;font-weight:800">Record attempt</span></div>
+              <div style="display:flex;align-items:center;gap:8px"><span style="color:#64748B;font-weight:800">◦</span><span style="flex:1;color:#64748B"><b>Evaluation interpreter</b> — M. Osei (school psychologist) · <i>excused</i> — guardian agreement on file EXC-88 · written input attached</span><span style="font-size:11px;color:#64748B;font-weight:700">Excusal recorded</span></div>
+            </div>
+          </div>
+
+          <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px">
+            <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8">Agenda &amp; decisions<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">3</span></div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1">Review present levels &amp; progress on v2 goals</span><span style="font-size:11px;color:#64748B;font-weight:700">Decided · recorded by you</span></div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1">Adopt 4 goals + accommodations for v3</span><span style="font-size:11px;color:#64748B;font-weight:700">Decided · team</span></div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12.5px"><span style="color:#B45309;font-weight:800">●</span><span style="flex:1;color:#92400E">ESY decision — unresolved, data review scheduled</span><span style="font-size:11px;color:#92400E;font-weight:700">Open issue → blocks readiness</span></div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px">
+          <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="display:flex;align-items:center;gap:8px"><h3 style="font-family:var(--font-heading);font-weight:700;font-size:16px;color:#0F172A;margin:0">Prior written notice &amp; consent<span style="display:inline-grid;place-items:center;width:16px;height:16px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10px;margin-left:8px;vertical-align:1px">4</span></h3></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:12.5px"><span style="border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0">Issued</span><span style="flex:1"><b>PWN — proposed annual IEP revision</b> · issued Sep 1 · delivered: guardian portal + printed copy</span><span style="font-size:11px;color:#64748B;font-weight:700;font-family:var(--font-mono)">PWN-4402</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:12.5px"><span style="border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:800;background:#FFFBEB;color:#92400E;border:1px solid #FDE68A">Awaiting</span><span style="flex:1"><b>Guardian consent — v3 services</b> · requested Sep 1 · decision is the guardian's; reminders only</span><span style="font-size:11px;color:#64748B;font-weight:700;font-family:var(--font-mono)">CNS-2210</span></div>
+          </div>
+
+          <div style="background:#fff;border:1px solid #F1F5F9;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px">
+            <div style="font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#94A3B8">Signatures — dual required by pack §6.4<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">5</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:12.5px"><span style="width:30px;height:30px;border-radius:999px;background:#4338CA;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800">KI</span><span style="flex:1"><b>K. Ibarra</b> · LEA representative · signed Sep 18, 4:41 pm · e-sign</span><span style="border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:800;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0">Signed</span></div>
+            <div style="display:flex;align-items:center;gap:10px;border:1px solid #E2E8F0;border-radius:12px;padding:10px 12px;font-size:12.5px"><span style="width:30px;height:30px;border-radius:999px;background:#64748B;color:#fff;display:grid;place-items:center;font-size:11px;font-weight:800">RR</span><span style="flex:1;color:#64748B"><b style="color:#334155">R. Ramos</b> · guardian · not yet signed · e-sign link active, printed form offered</span><span style="border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:800;background:#F1F5F9;color:#475569">Pending</span></div>
+            <div style="font-size:11.5px;color:#94A3B8;line-height:1.5">AIVO records signatures; it never signs, nudges a decision, or treats silence as agreement.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:8px;max-width:1440px">
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">1</span><span>Required-role coverage comes from the compliance pack; the meeting can be recorded only by the case manager (<code style="font-family:var(--font-mono);font-size:11px">meeting.coordinate</code>) — oversight roles view, teachers participate (<b>P0-01</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#ECFDF5;color:#047857">EXISTING API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">2</span><span>Participation attempts are individually logged evidence (date, channel); excusals require the recorded guardian agreement + written input reference. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">API EXTENSION</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">3</span><span>Decisions are attributed human records; an unresolved issue is a first-class object that flows into the readiness gate — nothing "falls off the agenda". <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">API EXTENSION</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">4</span><span>PWN + consent use the shipped canonical views (StaffConsentView); consent is the guardian's decision — the UI offers delivery receipts and reminders, never pressure. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#ECFDF5;color:#047857">EXISTING API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">5</span><span>Dual signatures with actor, authority, timestamp, method (StaffSignaturesView). Signature rows are immutable records with receipt ids. <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#ECFDF5;color:#047857">EXISTING API</span></span></div>
+    </div>
+  </section>
+
+  <section data-screen-label="E2 — Readiness gate and activation" style="display:flex;flex-direction:column;gap:16px;max-width:1480px">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;border-radius:999px;padding:3px 12px;font-size:12px;font-weight:800">E2 · Readiness gate → activation review</span>
+      <code style="font-family:var(--font-mono);font-size:12px;color:#475569">/learners/[learnerId]/iep · Readiness &amp; activation tab</code>
+      <span style="background:#F1F5F9;color:#475569;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:800">Two states shown</span>
+    </div>
+
+    <div style="display:flex;gap:24px;align-items:flex-start;flex-wrap:wrap">
+      <div style="width:820px;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:24px;box-shadow:0 10px 15px -3px rgba(15,23,42,.1),0 4px 6px -4px rgba(15,23,42,.05);overflow:hidden">
+        <div style="background:#fff;border-bottom:1px solid #F1F5F9;padding:12px 24px;display:flex;align-items:center;gap:10px">
+          <span style="font-size:12px;font-weight:800;color:#0F172A">Readiness &amp; activation</span>
+          <span style="border:1px solid #FECACA;background:#FEF2F2;border-radius:999px;padding:2px 10px;font-size:10.5px;font-weight:800;color:#B91C1C">State: gate blocked</span>
+        </div>
+        <div style="padding:20px 24px 28px;display:flex;flex-direction:column;gap:12px">
+          <div style="background:#FFFBEB;border:1px dashed #F59E0B;border-radius:14px;padding:12px 16px;font-size:12.5px;font-weight:700;color:#92400E">Activation isn't available yet — 3 readiness checks are outstanding. The server enforces these; resolving each item below unlocks activation.<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:7px;vertical-align:1px">6</span></div>
+          <div style="display:flex;flex-direction:column;gap:8px">
+            <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #F1F5F9;border-radius:12px;padding:10px 14px;font-size:12.5px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1">All pack-required sections complete — 16 of 16</span><span style="font-size:11px;color:#64748B;font-weight:700">Passed Sep 18</span></div>
+            <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #F1F5F9;border-radius:12px;padding:10px 14px;font-size:12.5px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1">Meeting held with required-role coverage · decisions recorded</span><span style="font-size:11px;color:#64748B;font-weight:700">Passed Sep 18</span></div>
+            <div style="display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #F1F5F9;border-radius:12px;padding:10px 14px;font-size:12.5px"><span style="color:#047857;font-weight:800">✓</span><span style="flex:1">Prior written notice issued — PWN-4402</span><span style="font-size:11px;color:#64748B;font-weight:700">Passed Sep 1</span></div>
+            <div style="display:flex;align-items:center;gap:10px;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:10px 14px;font-size:12.5px"><span style="color:#B91C1C;font-weight:800">✕</span><span style="flex:1;color:#7F1D1D"><b>Guardian consent not recorded</b> — decision pending since Sep 1</span><a href="#e1" style="font-size:11.5px;font-weight:800">Open consent →</a></div>
+            <div style="display:flex;align-items:center;gap:10px;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:10px 14px;font-size:12.5px"><span style="color:#B91C1C;font-weight:800">✕</span><span style="flex:1;color:#7F1D1D"><b>1 of 2 required signatures</b> — guardian signature pending</span><a href="#e1" style="font-size:11.5px;font-weight:800">Open signatures →</a></div>
+            <div style="display:flex;align-items:center;gap:10px;background:#FEF2F2;border:1px solid #FECACA;border-radius:12px;padding:10px 14px;font-size:12.5px"><span style="color:#B91C1C;font-weight:800">✕</span><span style="flex:1;color:#7F1D1D"><b>2 responsibilities unassigned</b> — "small-group testing" and "reading probe (weekly)" have no implementer<span style="display:inline-grid;place-items:center;width:15px;height:15px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9.5px;margin-left:6px;vertical-align:1px">7</span></span><a href="#e2" style="font-size:11.5px;font-weight:800">Assign →</a></div>
+          </div>
+          <div style="font-size:11.5px;color:#94A3B8;line-height:1.55">No "Activate" control renders in this state — the action is absent, not disabled. The gate result comes from the server readiness payload and is re-checked at activation time.</div>
+        </div>
+      </div>
+
+      <div style="width:560px;background:#0F172A;border-radius:24px;box-shadow:0 25px 50px -12px rgba(15,23,42,.35);padding:26px;position:relative;overflow:hidden">
+        <div style="position:absolute;top:-60px;right:-40px;width:220px;height:220px;border-radius:999px;background:#7C3AED;opacity:.18;filter:blur(60px)"></div>
+        <div style="position:absolute;bottom:-70px;left:-30px;width:200px;height:200px;border-radius:999px;background:#06B6D4;opacity:.12;filter:blur(60px)"></div>
+        <div style="position:relative;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;gap:8px"><span style="font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.55)">Activation review — all gates passed</span><span style="margin-left:auto;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);border-radius:999px;padding:2px 10px;font-size:10px;font-weight:800;color:#fff">Modal state<span style="display:inline-grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9px;margin-left:6px;vertical-align:1px">8</span></span></div>
+          <h3 style="font-family:var(--font-heading);font-weight:700;font-size:22px;color:#fff;margin:0">Activate version 3 for Maya R.?</h3>
+          <div style="background:rgba(255,255,255,.95);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:#1E293B">
+            <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#64748B;font-weight:700">Version</span><b>v3 · rev 14</b></div>
+            <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#64748B;font-weight:700">Content hash</span><code style="font-family:var(--font-mono);font-size:11.5px">sha256 · 9f41c2ae</code></div>
+            <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#64748B;font-weight:700">Effective</span><b>Sep 22, 2026 → annual review Oct 2, 2027</b></div>
+            <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#64748B;font-weight:700">Replaces</span><b>v2 (active since Jan 14, 2026) — becomes history</b></div>
+            <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#64748B;font-weight:700">Delivers</span><b>8 responsibilities → 3 staff · 1 provider</b></div>
+            <div style="display:flex;justify-content:space-between;gap:10px"><span style="color:#64748B;font-weight:700">Distribution</span><b>Guardian copy · teacher projections · provider view</b></div>
+          </div>
+          <p style="font-size:12px;color:rgba(255,255,255,.75);line-height:1.6;margin:0">You're activating Version 3 (9f41c2ae), effective Sep 22, 2026. It becomes the working legal document and delivers 8 responsibilities to staff. This action is recorded with your name and authority basis.</p>
+          <div style="display:flex;gap:8px">
+            <span style="display:inline-flex;min-height:42px;align-items:center;background:linear-gradient(90deg,#7C3AED,#9333EA);color:#fff;border-radius:999px;padding:0 20px;font-size:13px;font-weight:800;box-shadow:0 25px 50px -12px rgba(88,28,135,.4)">Activate version 3</span>
+            <span style="display:inline-flex;min-height:42px;align-items:center;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.08);color:#fff;border-radius:999px;padding:0 20px;font-size:13px;font-weight:800">Go back</span>
+          </div>
+          <div style="border-top:1px solid rgba(255,255,255,.12);padding-top:10px;font-size:11.5px;color:rgba(255,255,255,.55);line-height:1.55">After confirmation: atomic pin of version + hash + evidence snapshot + dates → responsibilities delivered → receipt ACT-3117 shown and stored. Idempotent — a retry cannot double-activate.<span style="display:inline-grid;place-items:center;width:14px;height:14px;border-radius:999px;background:#7C3AED;color:#fff;font-size:9px;margin-left:6px;vertical-align:1px">9</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:8px;max-width:1440px">
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">6</span><span>GateChecklist renders the server readiness payload verbatim; each blocker deep-links to the owning section/action (StaffActivationReadiness, extended with structured blocker links). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#FFFBEB;color:#B45309">API EXTENSION</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">7</span><span>Activation validates that every accommodation/service/measure requiring an implementer has a valid responsibility — no silent auto-assignment by role (<b>P0-08</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">8</span><span>Activation review shows the exact version, content hash, effective dates, delivery plan, and replacement consequence before the human confirms — the confirm re-runs <code style="font-family:var(--font-mono);font-size:11px">version.activate</code> server-side; a stale gate fails closed with a fresh blocker list (<b>P0-01</b>). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+      <div style="display:flex;gap:10px;background:#fff;border:1px solid #E2E8F0;border-radius:12px;padding:10px 14px;font-size:12.5px;line-height:1.55"><span style="display:inline-grid;place-items:center;width:18px;height:18px;border-radius:999px;background:#7C3AED;color:#fff;font-size:10.5px;font-weight:800;flex-shrink:0;margin-top:1px">9</span><span>Success yields a ReceiptChip (actor, authority basis, timestamp, ACT id) and the F4 loop begins: responsibilities land in teacher/provider inboxes; v2 projections flip to the superseded state (F5). <span style="border-radius:999px;padding:1px 8px;font-size:9.5px;font-weight:800;background:#F5F3FF;color:#6D28D9">NEW API</span></span></div>
+    </div>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1560}}"></script>
+</body>
+</html>

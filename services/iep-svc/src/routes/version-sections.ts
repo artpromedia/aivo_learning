@@ -28,6 +28,7 @@ import {
 } from "@aivo/db";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { computeVersionContentHash } from "../lib/version-content.js";
 import {
@@ -113,8 +114,8 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
 
       const version = await loadVersion(db, claims.tenantId ?? "", versionId);
       if (!version) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, version.learnerId, "iep_present_level_create", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
+      if (!access) return;
       if (version.state !== "draft") return reply.status(409).send(draftRequiredError(version.state, "present levels"));
 
       const row = await db.transaction(async (tx) => {
@@ -173,8 +174,8 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
 
       const [row] = await db.select().from(spedPresentLevels).where(and(eq(spedPresentLevels.id, id), eq(spedPresentLevels.tenantId, claims.tenantId ?? "")));
       if (!row) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, row.learnerId, "iep_present_level_update", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: row.learnerId, planId: row.planId });
+      if (!access) return;
       const version = await loadVersion(db, claims.tenantId ?? "", row.versionId);
       if (!version || version.state !== "draft") return reply.status(409).send(draftRequiredError(version?.state ?? "unknown", "present levels"));
 
@@ -216,8 +217,8 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
 
       const version = await loadVersion(db, claims.tenantId ?? "", versionId);
       if (!version) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, version.learnerId, "iep_placement_create", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
+      if (!access) return;
       if (version.state !== "draft") return reply.status(409).send(draftRequiredError(version.state, "the placement decision"));
 
       const row = await db.transaction(async (tx) => {
@@ -274,8 +275,8 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
 
       const [row] = await db.select().from(spedPlacements).where(and(eq(spedPlacements.id, id), eq(spedPlacements.tenantId, claims.tenantId ?? "")));
       if (!row) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, row.learnerId, "iep_placement_update", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: row.learnerId, planId: row.planId });
+      if (!access) return;
       const version = await loadVersion(db, claims.tenantId ?? "", row.versionId);
       if (!version || version.state !== "draft") return reply.status(409).send(draftRequiredError(version?.state ?? "unknown", "the placement decision"));
 
@@ -315,8 +316,8 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
 
       const version = await loadVersion(db, claims.tenantId ?? "", versionId);
       if (!version) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, version.learnerId, "iep_assessment_participation_create", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
+      if (!access) return;
       if (version.state !== "draft") return reply.status(409).send(draftRequiredError(version.state, "assessment participation"));
       if (body.participation === "alternate_assessment" && !body.alternateAssessmentRationale?.trim()) {
         return reply.status(400).send({ error: "alternateAssessmentRationale is required when participation is alternate_assessment.", code: "missing_rationale" });
@@ -374,8 +375,8 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
 
       const [row] = await db.select().from(spedAssessmentParticipation).where(and(eq(spedAssessmentParticipation.id, id), eq(spedAssessmentParticipation.tenantId, claims.tenantId ?? "")));
       if (!row) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, row.learnerId, "iep_assessment_participation_update", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: row.learnerId, planId: row.planId });
+      if (!access) return;
       const version = await loadVersion(db, claims.tenantId ?? "", row.versionId);
       if (!version || version.state !== "draft") return reply.status(409).send(draftRequiredError(version?.state ?? "unknown", "assessment participation"));
       const nextParticipation = body.participation ?? row.participation;
@@ -418,8 +419,8 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
 
       const version = await loadVersion(db, claims.tenantId ?? "", versionId);
       if (!version) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, version.learnerId, "iep_special_factors_create", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: version.learnerId, planId: version.planId });
+      if (!access) return;
       if (version.state !== "draft") return reply.status(409).send(draftRequiredError(version.state, "special factors"));
 
       const row = await db.transaction(async (tx) => {
@@ -480,8 +481,8 @@ export function registerVersionSectionRoutes(app: FastifyInstance, db: Database)
 
       const [row] = await db.select().from(spedSpecialFactors).where(and(eq(spedSpecialFactors.id, id), eq(spedSpecialFactors.tenantId, claims.tenantId ?? "")));
       if (!row) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, row.learnerId, "iep_special_factors_update", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "section.author", { learnerId: row.learnerId, planId: row.planId });
+      if (!access) return;
       const version = await loadVersion(db, claims.tenantId ?? "", row.versionId);
       if (!version || version.state !== "draft") return reply.status(409).send(draftRequiredError(version?.state ?? "unknown", "special factors"));
 

@@ -21,6 +21,7 @@ import {
 import { EVENTS } from "@aivo/events";
 import { authenticate, supportReasonFrom } from "../lib/auth.js";
 import { requireStaffOnLearner } from "../lib/authz.js";
+import { authorizeIepAction, IEP_DENIED_MESSAGE } from "../lib/iep-actions.js";
 import { emitIepAudit } from "../lib/audit.js";
 import { enqueueOutboxEvent } from "../lib/outbox.js";
 import { evaluateMeetingReadiness } from "../domain/compliance/evaluate.js";
@@ -73,8 +74,8 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       const [plan] = await db.select().from(spedIepPlans).where(and(eq(spedIepPlans.id, planId), eq(spedIepPlans.tenantId, claims.tenantId ?? "")));
       if (!plan) return reply.status(404).send({ error: "Not found" });
 
-      const access = await requireStaffOnLearner(db, claims, plan.learnerId, "iep_meeting_create", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: plan.learnerId, planId: plan.id });
+      if (!access) return;
 
       const meeting = await db.transaction(async (tx) => {
         const [row] = await tx
@@ -153,8 +154,8 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       const body = req.body as Record<string, unknown>;
       const meeting = await loadMeetingWithPlan(db, id, claims.tenantId ?? "");
       if (!meeting) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, meeting.learnerId, "iep_meeting_update", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: meeting.learnerId, planId: meeting.planId });
+      if (!access) return;
 
       const updated = await db.transaction(async (tx) => {
         const [row] = await tx
@@ -238,8 +239,8 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       const body = req.body as { personId?: string; displayRole: string; required?: boolean; attendance?: string };
       const meeting = await loadMeetingWithPlan(db, id, claims.tenantId ?? "");
       if (!meeting) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, meeting.learnerId, "iep_meeting_participant_add", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: meeting.learnerId, planId: meeting.planId });
+      if (!access) return;
 
       const [row] = await db
         .insert(spedMeetingParticipants)
@@ -271,8 +272,8 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       const body = req.body as { attendance?: string; writtenInputDocumentId?: string };
       const meeting = await loadMeetingWithPlan(db, meetingId, claims.tenantId ?? "");
       if (!meeting) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, meeting.learnerId, "iep_meeting_participant_update", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: meeting.learnerId, planId: meeting.planId });
+      if (!access) return;
 
       const [row] = await db
         .update(spedMeetingParticipants)
@@ -300,8 +301,8 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       const body = req.body as { participantId: string; role: string; areaDiscussed: boolean; writtenInputDocumentId?: string };
       const meeting = await loadMeetingWithPlan(db, meetingId, claims.tenantId ?? "");
       if (!meeting) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, meeting.learnerId, "iep_excusal_request", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: meeting.learnerId, planId: meeting.planId });
+      if (!access) return;
 
       const issues = excusalRequestIssues({ role: body.role, areaDiscussed: body.areaDiscussed });
       if (issues.length > 0) {
@@ -344,8 +345,8 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       };
       const [excusal] = await db.select().from(spedExcusals).where(and(eq(spedExcusals.id, id), eq(spedExcusals.tenantId, claims.tenantId ?? "")));
       if (!excusal) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, excusal.learnerId, "iep_excusal_decide", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: excusal.learnerId });
+      if (!access) return;
 
       if (body.state === "parent_agreed") {
         const issues = excusalGrantIssues({
@@ -385,8 +386,9 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       const claims = req.auth!;
       const { learnerId } = req.params as { learnerId: string };
       const body = req.body as { meetingId?: string; method: string; attemptedAt: string; outcome: string; detail?: string };
-      const access = await requireStaffOnLearner(db, claims, learnerId, "iep_parent_attempt_record", { supportReason: supportReasonFrom(req) });
-      if (!access.allow || !access.learner) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: learnerId });
+      if (!access) return;
+      if (!access.learner) return reply.status(403).send({ error: IEP_DENIED_MESSAGE, code: "IEP_CAPABILITY_REQUIRED" });
       const { learner } = access;
       if (!learner.schoolId) return reply.status(400).send({ error: "Learner has no school assignment.", code: "no_school_assignment" });
 
@@ -426,8 +428,8 @@ export function registerMeetingsRoutes(app: FastifyInstance, db: Database): void
       }
       const meeting = await loadMeetingWithPlan(db, id, claims.tenantId ?? "");
       if (!meeting) return reply.status(404).send({ error: "Not found" });
-      const access = await requireStaffOnLearner(db, claims, meeting.learnerId, "iep_meeting_decision_record", { supportReason: supportReasonFrom(req) });
-      if (!access.allow) return reply.status(403).send({ error: "Forbidden" });
+      const access = await authorizeIepAction(req, reply, db, "meeting.coordinate", { learnerId: meeting.learnerId, planId: meeting.planId });
+      if (!access) return;
 
       const decidedAt = new Date().toISOString();
       const nextDecisions = [

@@ -11,47 +11,39 @@ beforeAll(async () => {
   if (!stack) skipReason = "AIVO_TEST_DATABASE_URL not set (no reachable Postgres) — see db-rollback-runbook.md";
 }, 120_000);
 
-describe("team roster routes", () => {
-  it("lets a plain staff relationship (teacher, not yet case_manager) bootstrap the FIRST team membership, then a stricter bar governs revoke", async (ctx) => {
+describe("team roster routes (team.manage)", () => {
+  it("the case manager rosters and revokes members; a classroom teacher and a guardian may not; case_manager rows come only from the bootstrap route", async (ctx) => {
     if (!stack) return ctx.skip(skipReason);
     const { app } = stack;
-    const identity = await seedIdentity(stack.db);
+    const identity = await seedIdentity(stack.db, { app });
+    const planId = identity.planId!;
 
-    const planRes = await app.inject({
-      method: "POST",
-      url: "/api/iep/plans",
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
-      payload: { learnerId: identity.learnerId },
-    });
-    expect(planRes.statusCode).toBe(201);
-    const planId = planRes.json().id as string;
-
-    // caseManager only holds a base "teacher" (district_teacher grant)
-    // relationship at this point — no sped_team_memberships row exists yet.
-    const created = await app.inject({
-      method: "POST",
-      url: `/api/iep/plans/${planId}/team`,
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
-      payload: {
-        personId: identity.caseManager.id,
-        role: "case_manager",
-        relationshipBasis: "assigned case manager",
-        canApprove: true,
-        signatureRequired: true,
-      },
-    });
-    expect(created.statusCode, created.body).toBe(201);
-    const membership = created.json();
-    expect(membership.state).toBe("active");
-    expect(membership.role).toBe("case_manager");
-
-    const listed = await app.inject({
-      method: "GET",
-      url: `/api/iep/plans/${planId}/team`,
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
-    });
+    // The bootstrap created the roster's first row: the case manager.
+    const listed = await app.inject({ method: "GET", url: `/api/iep/plans/${planId}/team`, headers: { authorization: `Bearer ${identity.caseManager.token}` } });
     expect(listed.statusCode).toBe(200);
-    expect(listed.json().some((m: { id: string }) => m.id === membership.id)).toBe(true);
+    expect(listed.json().some((m: { role: string; personId: string; state: string }) => m.role === "case_manager" && m.personId === identity.caseManager.id && m.state === "active")).toBe(true);
+
+    // A classroom teacher on the roster (ACCEPTED grant, no membership) can
+    // neither roster the team nor make themself case manager.
+    const teacherAttempt = await app.inject({
+      method: "POST",
+      url: `/api/iep/plans/${planId}/team`,
+      headers: { authorization: `Bearer ${identity.teacher.token}` },
+      payload: { personId: identity.teacher.id, role: "case_manager", relationshipBasis: "self" },
+    });
+    expect(teacherAttempt.statusCode).toBe(403);
+    expect(teacherAttempt.json().code).toBe("IEP_CAPABILITY_REQUIRED");
+
+    // Even the case manager cannot mint a case_manager row through the
+    // generic roster insert — that path is the school-scoped bootstrap.
+    const cmMintsCm = await app.inject({
+      method: "POST",
+      url: `/api/iep/plans/${planId}/team`,
+      headers: { authorization: `Bearer ${identity.caseManager.token}` },
+      payload: { personId: identity.teacher.id, role: "case_manager", relationshipBasis: "handoff" },
+    });
+    expect(cmMintsCm.statusCode).toBe(409);
+    expect(cmMintsCm.json().code).toBe("use_case_manager_assignment");
 
     // A bare guardian may never roster the team.
     const guardianAttempt = await app.inject({
@@ -62,23 +54,18 @@ describe("team roster routes", () => {
     });
     expect(guardianAttempt.statusCode).toBe(403);
 
-    // Roster a SECOND member (the provider) so revocation can be exercised
-    // without removing the case manager's own authority mid-test — a
-    // case_manager revoking their OWN last active membership legitimately
-    // loses roster authority in the same call, which is correct but not
-    // what this assertion is proving.
+    // The case manager rosters the provider.
     const providerMembership = await app.inject({
       method: "POST",
       url: `/api/iep/plans/${planId}/team`,
       headers: { authorization: `Bearer ${identity.caseManager.token}` },
       payload: { personId: identity.provider.id, role: "related_service_provider", relationshipBasis: "invited specialist" },
     });
-    expect(providerMembership.statusCode).toBe(201);
+    expect(providerMembership.statusCode, providerMembership.body).toBe(201);
+    expect(providerMembership.json().state).toBe("active");
     const providerMembershipId = providerMembership.json().id as string;
 
-    // Revocation requires the narrower case_manager/sped_lead/school_admin/
-    // district_admin bar — the caseManager holds that sped_team_memberships
-    // row (created above), so they may revoke SOMEONE ELSE'S membership.
+    // ...and revokes it. Revoking twice is a 409, never a silent no-op.
     const revoked = await app.inject({
       method: "PATCH",
       url: `/api/iep/team/${providerMembershipId}`,
@@ -87,8 +74,6 @@ describe("team roster routes", () => {
     });
     expect(revoked.statusCode, revoked.body).toBe(200);
     expect(revoked.json().state).toBe("revoked");
-
-    // Revoking an already-revoked row is a 409, never a silent no-op.
     const revokedAgain = await app.inject({
       method: "PATCH",
       url: `/api/iep/team/${providerMembershipId}`,
@@ -98,30 +83,23 @@ describe("team roster routes", () => {
     expect(revokedAgain.statusCode).toBe(409);
   }, 30_000);
 
-  it("denies a staff actor with no roster authority from revoking (provider without a case_manager/lead/admin relationship)", async (ctx) => {
+  it("a SPED lead with a durable school assignment manages the roster; a rostered provider cannot revoke", async (ctx) => {
     if (!stack) return ctx.skip(skipReason);
     const { app } = stack;
     const identity = await seedIdentity(stack.db);
-
-    const planRes = await app.inject({
-      method: "POST",
-      url: "/api/iep/plans",
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
-      payload: { learnerId: identity.learnerId },
-    });
-    const planId = planRes.json().id as string;
+    const planId = identity.planId!;
 
     const created = await app.inject({
       method: "POST",
       url: `/api/iep/plans/${planId}/team`,
-      headers: { authorization: `Bearer ${identity.caseManager.token}` },
+      headers: { authorization: `Bearer ${identity.spedLead.token}` },
       payload: { personId: identity.provider.id, role: "related_service_provider", relationshipBasis: "invited specialist" },
     });
-    expect(created.statusCode).toBe(201);
+    expect(created.statusCode, created.body).toBe(201);
     const membershipId = created.json().id as string;
 
-    // The provider holds ONLY a "service_provider"/"therapist" relationship
-    // (via their district_therapist grant) — not case_manager/lead/admin.
+    // The provider holds only a therapist roster relationship plus this
+    // team_member row — not case_manager / lead / admin authority.
     const denied = await app.inject({
       method: "PATCH",
       url: `/api/iep/team/${membershipId}`,
@@ -129,5 +107,14 @@ describe("team roster routes", () => {
       payload: { state: "revoked" },
     });
     expect(denied.statusCode).toBe(403);
+    expect(denied.json().code).toBe("IEP_CAPABILITY_REQUIRED");
+
+    const revokedByLead = await app.inject({
+      method: "PATCH",
+      url: `/api/iep/team/${membershipId}`,
+      headers: { authorization: `Bearer ${identity.spedLead.token}` },
+      payload: { state: "revoked" },
+    });
+    expect(revokedByLead.statusCode, revokedByLead.body).toBe(200);
   }, 30_000);
 });

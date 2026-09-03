@@ -13,19 +13,32 @@
  * therapist / sped_lead / school_admin / district_admin with audited
  * drilldown / platform_admin with audited drilldown) with two IEP-specific
  * relationships this service alone can resolve:
- *   - case_manager / team_member — an ACTIVE `sped_team_memberships` row
+ *   - case_manager / team_member — an ACTIVE, unexpired `sped_team_memberships`
+ *     row (family roles on the roster — parent_guardian / eligible_student —
+ *     do NOT become staff `team_member`s; they keep their guardian/self
+ *     relationship from the base resolver)
  *   - service_provider           — a `sped_service_prescriptions.provider_id`
- *     assignment on the learner's IEP
+ *     assignment whose owning VERSION is the plan's ACTIVE version and whose
+ *     start/end window contains today (a former, future, expired, or
+ *     superseded assignment grants nothing — red-team P0-03)
  *
  * PLATFORM_ADMIN and DISTRICT_ADMIN get operational AGGREGATES only; a
  * child-level (single-learner) read is refused without an explicit, audited
  * `supportReason` drilldown grant (the same convention `resolveLearnerAccess`
  * enforces platform-wide).
+ *
+ * ACTION-LEVEL authority (who may CREATE a plan, AUTHOR a section, ACTIVATE
+ * a version, ACKNOWLEDGE a responsibility, ...) lives in `lib/iep-actions.ts`
+ * (`assertIepAction`) — the relationship predicates below are its inputs,
+ * and `requireStaffOnLearner` is retained ONLY for genuinely safe staff
+ * reads (red-team P0-01).
  */
 import { and, eq, isNull } from "drizzle-orm";
 import {
   resolveLearnerAccess,
   schoolAdminAssignments,
+  schools,
+  spedIepVersions,
   spedServicePrescriptions,
   spedTeamMemberships,
   type Database,
@@ -63,7 +76,7 @@ export type IepRelationship =
   | "platform_support";
 
 /** Staff relationships — everything a `requireStaffOnLearner` call accepts. */
-const STAFF_RELATIONSHIPS: ReadonlySet<IepRelationship> = new Set([
+export const STAFF_RELATIONSHIPS: ReadonlySet<IepRelationship> = new Set([
   "teacher",
   "therapist",
   "case_manager",
@@ -75,6 +88,15 @@ const STAFF_RELATIONSHIPS: ReadonlySet<IepRelationship> = new Set([
   "platform_support",
 ]);
 
+/**
+ * Roster roles that describe the FAMILY side of the team. A guardian or the
+ * eligible student rostered on `sped_team_memberships` keeps the guardian /
+ * self relationship the base resolver already grants — they never acquire
+ * a staff `team_member` relationship (and with it staff-only actions) just
+ * by being listed on the roster.
+ */
+const FAMILY_TEAM_ROLES: ReadonlySet<string> = new Set(["parent_guardian", "eligible_student"]);
+
 export type AuthzDenyReason =
   | "unauthenticated"
   | "invalid_input"
@@ -83,6 +105,22 @@ export type AuthzDenyReason =
   | "no_active_relationship"
   | "admin_requires_reason"
   | "not_staff";
+
+/**
+ * One ACTIVE, unexpired `sped_team_memberships` row the actor holds on the
+ * learner — surfaced so `lib/iep-actions.ts` can honour NAMED capabilities
+ * (`canApprove` → notice issuance / progress release / recommendation
+ * decisions) beyond the bare relationship.
+ */
+export interface TeamMembershipGrant {
+  planId: string;
+  role: string;
+  canReview: boolean;
+  canApprove: boolean;
+  canConsent: boolean;
+  signatureRequired: boolean;
+  advisory: boolean;
+}
 
 export interface AuthzDecision {
   allow: boolean;
@@ -98,6 +136,13 @@ export interface AuthzDecision {
    * districtId/schoolId — when stamping scope on a new canonical row.
    */
   learner?: { id: string; tenantId: string; schoolId: string | null; districtId: string | null };
+  /** Active team memberships (see `TeamMembershipGrant`); empty when none. */
+  teamMemberships?: TeamMembershipGrant[];
+  /**
+   * Prescription ids behind a `service_provider` relationship — only CURRENT
+   * assignments (active version, inside the effective window) appear here.
+   */
+  activePrescriptionIds?: string[];
 }
 
 function deny(reason: AuthzDenyReason): AuthzDecision {
@@ -133,13 +178,21 @@ export interface ResolveIepAccessOptions {
   supportReason?: string;
   /** Narrow the case_manager/service_provider lookups to one plan. */
   planId?: string;
+  /** Injectable clock (tests) — provider windows and membership expiry are evaluated against it. */
+  now?: Date;
+}
+
+/** `YYYY-MM-DD` in UTC — the comparison key for `date` columns. */
+function isoDateUtc(d: Date): string {
+  return d.toISOString().slice(0, 10);
 }
 
 /**
  * Resolve every IEP-relevant relationship an actor holds with one learner.
  * Layers `sped_team_memberships` (case manager / named team member) and
- * `sped_service_prescriptions.provider_id` (assigned service provider) on
- * top of the platform-wide relationship resolver.
+ * `sped_service_prescriptions.provider_id` (assigned service provider, on
+ * the ACTIVE version and inside its effective window) on top of the
+ * platform-wide relationship resolver.
  */
 export async function resolveIepLearnerAccess(
   db: Database,
@@ -149,6 +202,7 @@ export async function resolveIepLearnerAccess(
 ): Promise<AuthzDecision> {
   if (!claims.sub) return deny("unauthenticated");
   const resolver = opts.resolveLearnerAccess ?? resolveLearnerAccess;
+  const now = opts.now ?? new Date();
 
   const base = await resolver(db, {
     actorId: claims.sub,
@@ -176,9 +230,21 @@ export async function resolveIepLearnerAccess(
     return deny(base.reason as AuthzDenyReason);
   }
 
+  const teamMemberships: TeamMembershipGrant[] = [];
+  const activePrescriptionIds: string[] = [];
+
   if (claims.tenantId) {
     const teamRows = await db
-      .select({ role: spedTeamMemberships.role, planId: spedTeamMemberships.planId })
+      .select({
+        role: spedTeamMemberships.role,
+        planId: spedTeamMemberships.planId,
+        canReview: spedTeamMemberships.canReview,
+        canApprove: spedTeamMemberships.canApprove,
+        canConsent: spedTeamMemberships.canConsent,
+        signatureRequired: spedTeamMemberships.signatureRequired,
+        advisory: spedTeamMemberships.advisory,
+        expiresAt: spedTeamMemberships.expiresAt,
+      })
       .from(spedTeamMemberships)
       .where(
         and(
@@ -190,21 +256,55 @@ export async function resolveIepLearnerAccess(
         ),
       );
     for (const row of teamRows) {
+      // An `expires_at` in the past is an inactive membership even if the
+      // state column has not been swept yet — expiry is evaluated live.
+      if (row.expiresAt && new Date(row.expiresAt).getTime() <= now.getTime()) continue;
+      if (FAMILY_TEAM_ROLES.has(row.role)) continue;
+      teamMemberships.push({
+        planId: row.planId,
+        role: row.role,
+        canReview: !!row.canReview,
+        canApprove: !!row.canApprove,
+        canConsent: !!row.canConsent,
+        signatureRequired: !!row.signatureRequired,
+        advisory: !!row.advisory,
+      });
       relationships.add(row.role === "case_manager" ? "case_manager" : "team_member");
     }
 
+    // Provider authority is CURRENT-assignment only (red-team P0-03): the
+    // prescription must belong to a version that is the plan's ACTIVE legal
+    // document, and today must fall inside the prescription's own
+    // start/end window. Superseded, voided, draft, future and expired
+    // assignments grant nothing.
+    const today = isoDateUtc(now);
     const serviceRows = await db
-      .select({ id: spedServicePrescriptions.id })
+      .select({
+        id: spedServicePrescriptions.id,
+        planId: spedServicePrescriptions.planId,
+        startDate: spedServicePrescriptions.startDate,
+        endDate: spedServicePrescriptions.endDate,
+        versionState: spedIepVersions.state,
+      })
       .from(spedServicePrescriptions)
+      .innerJoin(spedIepVersions, eq(spedServicePrescriptions.versionId, spedIepVersions.id))
       .where(
         and(
           eq(spedServicePrescriptions.tenantId, claims.tenantId),
           eq(spedServicePrescriptions.learnerId, learnerId),
           eq(spedServicePrescriptions.providerId, claims.sub),
+          ...(opts.planId ? [eq(spedServicePrescriptions.planId, opts.planId)] : []),
         ),
-      )
-      .limit(1);
-    if (serviceRows.length > 0) relationships.add("service_provider");
+      );
+    for (const row of serviceRows) {
+      if (row.versionState !== "active") continue;
+      const start = String(row.startDate);
+      const end = row.endDate ? String(row.endDate) : null;
+      if (start > today) continue;
+      if (end && end < today) continue;
+      activePrescriptionIds.push(row.id);
+    }
+    if (activePrescriptionIds.length > 0) relationships.add("service_provider");
   }
 
   if (relationships.size === 0) {
@@ -244,6 +344,8 @@ export async function resolveIepLearnerAccess(
           districtId: base.learner.districtId,
         }
       : undefined,
+    teamMemberships,
+    activePrescriptionIds,
   };
 }
 
@@ -251,6 +353,10 @@ export async function resolveIepLearnerAccess(
  * Any staff relationship (not a bare guardian/self read). `purpose` is a
  * short audit label (e.g. "iep_plan_read") — it never changes the decision,
  * it rides along for `src/lib/audit.ts` callers.
+ *
+ * READ-ONLY gate. Mutations go through `assertIepAction`
+ * (`lib/iep-actions.ts`), which narrows authority per action — a classroom
+ * teacher's roster relationship reads the plan; it never authors it.
  */
 export async function requireStaffOnLearner(
   db: Database,
@@ -310,15 +416,14 @@ export async function requireConsentDecisionAuthority(
 /**
  * Legal-review compliance authority (wave 3 pack-approval gate). A pure
  * claims check — no learner/plan is involved, matching
- * `requireDistrictScope`/`requireSchoolScope` above. REQUIRES BOTH the
- * DISTRICT_ADMIN role AND the `compliance:manage` permission in the
- * caller's EFFECTIVE permission set (`@aivo/security`
- * `hasEffectivePermission` — role baseline unless the token carries an
- * explicit bag, e.g. a delegated-admin grant); a bare DISTRICT_ADMIN role
- * claim is NOT sufficient on its own. PLATFORM_ADMIN's wildcard permission
- * also qualifies. Service tokens and agent actors NEVER qualify — this
- * checks a verified JWT's `sub`/`role`/`permissions` only, and the route
- * layer must not call it for an `x-service-token` caller.
+ * `requireDistrictScope` below. REQUIRES BOTH the DISTRICT_ADMIN role AND
+ * the `compliance:manage` permission in the caller's EFFECTIVE permission
+ * set (`@aivo/security` `hasEffectivePermission` — role baseline unless the
+ * token carries an explicit bag, e.g. a delegated-admin grant); a bare
+ * DISTRICT_ADMIN role claim is NOT sufficient on its own. PLATFORM_ADMIN's
+ * wildcard permission also qualifies. Service tokens and agent actors NEVER
+ * qualify — this checks a verified JWT's `sub`/`role`/`permissions` only,
+ * and the route layer must not call it for an `x-service-token` caller.
  */
 export function requireComplianceAuthority(claims: AuthClaims): AuthzDecision {
   if (!claims.sub || claims.sub === "service") return deny("unauthenticated");
@@ -338,7 +443,7 @@ export function requireComplianceAuthority(claims: AuthClaims): AuthzDecision {
 
 /**
  * Named IEP-team authority on a specific plan (case manager, an active
- * `sped_team_memberships` row for the plan, or a service-provider
+ * `sped_team_memberships` row for the plan, or a CURRENT service-provider
  * assignment) — used to gate team-authority actions (approve/consent-
  * adjacent reads) beyond a bare staff relationship.
  */
@@ -379,62 +484,35 @@ export function requireDistrictScope(claims: AuthClaims, districtId: string): Au
   };
 }
 
-/**
- * School-scoped operational access for SPED_LEAD / SCHOOL_ADMIN. Verifying
- * the actor's assignment actually covers `schoolId` is the caller's job via
- * `resolveIepLearnerAccess` per-learner (this helper only gates the ROLE —
- * a route listing a whole school's plans should authorize per learner row,
- * not trust a bare role claim).
- */
-export function requireSchoolScope(claims: AuthClaims, schoolId: string): AuthzDecision {
-  if (!claims.sub) return deny("unauthenticated");
-  if (!schoolId) return deny("invalid_input");
-  const role = (claims.role ?? "").toUpperCase();
-  if (role === "SPED_LEAD" || role === "SCHOOL_ADMIN") {
-    return {
-      allow: true,
-      relationship: role === "SPED_LEAD" ? "sped_lead" : "school_admin",
-      relationships: [role === "SPED_LEAD" ? "sped_lead" : "school_admin"],
-      reason: "granted",
-      tenantId: claims.tenantId,
-    };
-  }
-  if (role === "DISTRICT_ADMIN" || role === "PLATFORM_ADMIN") {
-    return {
-      allow: true,
-      relationship: role === "PLATFORM_ADMIN" ? "platform_support" : "district_admin",
-      relationships: [role === "PLATFORM_ADMIN" ? "platform_support" : "district_admin"],
-      reason: "granted",
-      tenantId: claims.tenantId,
-    };
-  }
-  return deny("no_active_relationship");
-}
+export type SchoolScopeSensitivity = "aggregate" | "identified";
 
 /**
- * School-scoped authority for a route that enumerates IDENTIFIED rows across
- * a WHOLE school (a case-manager caseload roster with names) rather than one
- * learner or an aggregate count. Unlike `requireSchoolScope` above — a bare
- * ROLE gate, by design (see its own doc comment: a route listing a whole
- * school's plans must authorize itself, not trust the role alone) — this
- * verifies the actor's OWN active `school_admin_assignments` row for
- * `schoolId` (the SAME table `resolveLearnerAccess` checks per-learner), so
- * a SPED_LEAD/SCHOOL_ADMIN token cannot enumerate a school they hold no
- * assignment on.
+ * THE school-scope resolver (red-team P0-04). Every `/schools/:schoolId/…`
+ * route — aggregate queue counts included — authorizes through this one
+ * DB-backed check; there is deliberately no role-only variant left.
  *
- * DISTRICT_ADMIN/PLATFORM_ADMIN instead require an explicit `supportReason`
- * — the same "admin_requires_reason" convention `resolveLearnerAccess`
- * enforces for a single-learner drilldown — because a whole-school roster of
- * names is materially more sensitive than the queue counts
- * `requireSchoolScope` gates unconditionally. Callers audit this as a
- * drilldown whenever `reason === "granted_support_access"`, matching every
- * other admin-drilldown read in this service.
+ *   - SPED_LEAD / SCHOOL_ADMIN: must hold their OWN active
+ *     `school_admin_assignments` row for `schoolId` in the caller's tenant
+ *     (the SAME table `resolveLearnerAccess` checks per-learner). A bare
+ *     role claim, or an assignment on a different campus of the same
+ *     tenant, is denied — a URL edit cannot cross campuses.
+ *   - DISTRICT_ADMIN / PLATFORM_ADMIN: the school must belong to the
+ *     caller's tenant (platform: any tenant). `aggregate` reads (counts)
+ *     are allowed on tenant authority alone; `identified` reads (rows with
+ *     learner names) additionally require an explicit `supportReason`,
+ *     matching the `admin_requires_reason` convention every other admin
+ *     drilldown in this service follows. Callers audit
+ *     `reason === "granted_support_access"` as a drilldown.
+ *
+ * Denials are generic (`no_active_relationship`) whether the school does
+ * not exist, belongs to another tenant, or is simply not assigned — the
+ * HTTP layer returns the same 403 for all of them.
  */
-export async function requireSchoolCaseloadScope(
+export async function requireDurableSchoolScope(
   db: Database,
   claims: AuthClaims,
   schoolId: string,
-  opts: { supportReason?: string } = {},
+  opts: { sensitivity: SchoolScopeSensitivity; supportReason?: string },
 ): Promise<AuthzDecision> {
   if (!claims.sub) return deny("unauthenticated");
   if (!schoolId) return deny("invalid_input");
@@ -459,13 +537,38 @@ export async function requireSchoolCaseloadScope(
     return { allow: true, relationship, relationships: [relationship], reason: "granted", tenantId: claims.tenantId };
   }
 
-  if (role === "DISTRICT_ADMIN" || role === "PLATFORM_ADMIN") {
-    if (!opts.supportReason || opts.supportReason.trim().length === 0) {
-      return deny("admin_requires_reason");
+  if (role === "DISTRICT_ADMIN" || role === "PLATFORM_ADMIN" || role === "NONPROFIT_ADMIN" || role === "FOUNDATION_ADMIN") {
+    const platform = role === "PLATFORM_ADMIN";
+    if (!platform && !claims.tenantId) return deny("unauthenticated");
+    const [school] = await db
+      .select({ id: schools.id, tenantId: schools.tenantId })
+      .from(schools)
+      .where(eq(schools.id, schoolId))
+      .limit(1);
+    if (!school) return deny("no_active_relationship");
+    if (!platform && school.tenantId !== claims.tenantId) return deny("no_active_relationship");
+    const relationship: IepRelationship = platform ? "platform_support" : "district_admin";
+    if (opts.sensitivity === "identified") {
+      if (!opts.supportReason || opts.supportReason.trim().length === 0) return deny("admin_requires_reason");
+      return { allow: true, relationship, relationships: [relationship], reason: "granted_support_access", tenantId: claims.tenantId };
     }
-    const relationship: IepRelationship = role === "PLATFORM_ADMIN" ? "platform_support" : "district_admin";
-    return { allow: true, relationship, relationships: [relationship], reason: "granted_support_access", tenantId: claims.tenantId };
+    return { allow: true, relationship, relationships: [relationship], reason: "granted", tenantId: claims.tenantId };
   }
 
   return deny("no_active_relationship");
+}
+
+/**
+ * School-scoped authority for a route that enumerates IDENTIFIED rows across
+ * a WHOLE school (a case-manager caseload roster with names). Thin alias
+ * over `requireDurableSchoolScope(..., { sensitivity: "identified" })` kept
+ * for call-site readability.
+ */
+export async function requireSchoolCaseloadScope(
+  db: Database,
+  claims: AuthClaims,
+  schoolId: string,
+  opts: { supportReason?: string } = {},
+): Promise<AuthzDecision> {
+  return requireDurableSchoolScope(db, claims, schoolId, { sensitivity: "identified", supportReason: opts.supportReason });
 }
