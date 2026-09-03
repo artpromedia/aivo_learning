@@ -80,6 +80,17 @@ appId: com.aivo.mobile
     timeout: 20000
 - tapOn:
     id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
+# One guarded re-tap before the hard wait: same swallowed-press class as the
+# mode toggle above (run 33775948432 ios-shard1 — auth-pin-screen never
+# mounted). The tile still being on screen means the press never registered;
+# once navigation starts the tile is gone and this no-ops.
+- runFlow:
+    when:
+      visible:
+        id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
+    commands:
+      - tapOn:
+          id: "auth-learner-profile-${MAESTRO_LEARNER_ID}"
 - extendedWaitUntil:
     visible:
       id: "auth-pin-screen"
