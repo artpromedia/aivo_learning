@@ -36,7 +36,7 @@
       "env": {
         "AIVO_MODEL_ID": "aivo-educore",
         "AIVO_MODEL_VERSION": "2.5.0+qwen2.5-7b-instruct",
-        "AIVO_ARTIFACT_DIGEST": "<set-me:sha256-of-served-snapshot>",
+        "AIVO_ARTIFACT_DIGEST": "sha256:929b8f30972199f2d964f8ef290064e008e2964e0990b25fd4d6248f234cdda1",
         "AIVO_VLLM_MODEL": "Qwen/Qwen2.5-7B-Instruct",
         "AIVO_VLLM_MAX_MODEL_LEN": "8192",
         "AIVO_VLLM_GPU_MEMORY_UTILIZATION": "0.92",
@@ -66,7 +66,7 @@
       "env": {
         "AIVO_MODEL_ID": "aivo-educore",
         "AIVO_MODEL_VERSION": "2.5.0+qwen2.5-7b-instruct",
-        "AIVO_ARTIFACT_DIGEST": "<set-me:sha256-of-served-snapshot>",
+        "AIVO_ARTIFACT_DIGEST": "sha256:929b8f30972199f2d964f8ef290064e008e2964e0990b25fd4d6248f234cdda1",
         "AIVO_VLLM_MODEL": "Qwen/Qwen2.5-7B-Instruct",
         "AIVO_VLLM_MAX_MODEL_LEN": "8192",
         "AIVO_VLLM_GPU_MEMORY_UTILIZATION": "0.92",
