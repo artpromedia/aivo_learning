@@ -93,6 +93,9 @@ function resolveEnv(env = {}) {
   for (const [key, value] of Object.entries(env)) {
     if (value && typeof value === "object" && value.fromEnv) {
       const secret = process.env[value.fromEnv];
+      // optional: omit the env var entirely when unset (e.g. HF_TOKEN for a
+      // public model — an empty/dummy token would break anonymous pulls).
+      if (!secret && value.optional) continue;
       if (!secret) die(`env ${key} needs $${value.fromEnv}, which is not set`);
       resolved[key] = secret;
     } else if (typeof value === "string") {

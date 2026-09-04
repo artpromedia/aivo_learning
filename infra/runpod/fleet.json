@@ -10,8 +10,8 @@
   ],
   "defaults": {
     "cloudType": "SECURE",
-    "dataCenterIds": [],
-    "dataCenterNote": "Empty = let Runpod place within the cloud type. Pin per-region before provisioning for tenants with data-residency requirements."
+    "dataCenterIds": ["US-TX-4"],
+    "dataCenterNote": "US-TX-4 pinned 2026-09-04: secure L40S stock (RTX 6000 Ada was stocked nowhere reachable); revisit Ada when stock returns; the volumes API requires an explicit dataCenterId. Re-pin per region for tenants with other residency requirements."
   },
   "networkVolumes": [
     {
@@ -24,7 +24,7 @@
     {
       "name": "aivo-general-a",
       "role": "primary inference replica (gateway model id: aivo-educore)",
-      "gpuTypeId": "NVIDIA RTX 6000 Ada Generation",
+      "gpuTypeId": "NVIDIA L40S",
       "gpuCount": 1,
       "imageName": "ghcr.io/artpromedia/aivo-runtime-vllm:v0.8.5-aivo.1@sha256:a81c05239721f567a0841e4bd09575c0776b96111e718c729a6039802b0a839f",
       "containerDiskInGb": 30,
@@ -43,9 +43,7 @@
         "AIVO_VLLM_QUANTIZATION": "",
         "AIVO_VLLM_EXTRA_ARGS": "",
         "HF_HOME": "/models/hf",
-        "HF_TOKEN": {
-          "fromEnv": "HF_TOKEN"
-        },
+        "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true },
         "AIVO_RUNTIME_TOKEN": {
           "fromEnv": "AIVO_RUNTIME_TOKEN"
         }
@@ -54,7 +52,7 @@
     {
       "name": "aivo-general-b",
       "role": "second replica: shadow/canary + failover for the same model",
-      "gpuTypeId": "NVIDIA RTX 6000 Ada Generation",
+      "gpuTypeId": "NVIDIA L40S",
       "gpuCount": 1,
       "imageName": "ghcr.io/artpromedia/aivo-runtime-vllm:v0.8.5-aivo.1@sha256:a81c05239721f567a0841e4bd09575c0776b96111e718c729a6039802b0a839f",
       "containerDiskInGb": 30,
@@ -73,9 +71,7 @@
         "AIVO_VLLM_QUANTIZATION": "",
         "AIVO_VLLM_EXTRA_ARGS": "",
         "HF_HOME": "/models/hf",
-        "HF_TOKEN": {
-          "fromEnv": "HF_TOKEN"
-        },
+        "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true },
         "AIVO_RUNTIME_TOKEN": {
           "fromEnv": "AIVO_RUNTIME_TOKEN"
         }
@@ -104,9 +100,7 @@
         "env": {
           "MODEL_NAME": "Qwen/Qwen2.5-7B-Instruct",
           "MAX_MODEL_LEN": "8192",
-          "HF_TOKEN": {
-            "fromEnv": "HF_TOKEN"
-          }
+          "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true }
         }
       }
     },
@@ -131,9 +125,7 @@
         "env": {
           "MODEL_NAME": "Qwen/Qwen2.5-Math-7B-Instruct",
           "MAX_MODEL_LEN": "4096",
-          "HF_TOKEN": {
-            "fromEnv": "HF_TOKEN"
-          }
+          "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true }
         }
       }
     },
@@ -158,9 +150,7 @@
         "env": {
           "MODEL_NAME": "Qwen/Qwen2.5-Coder-7B-Instruct",
           "MAX_MODEL_LEN": "8192",
-          "HF_TOKEN": {
-            "fromEnv": "HF_TOKEN"
-          }
+          "HF_TOKEN": { "fromEnv": "HF_TOKEN", "optional": true }
         }
       }
     }
