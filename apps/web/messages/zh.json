@@ -7791,6 +7791,8 @@
         "perMonth": "/月",
         "perYear": "/年",
         "totalAria": "您家庭的总额（{interval}）为 {total}。家庭共省 {savings}。",
+        "intervalMonthly": "按月",
+        "intervalAnnual": "按年",
         "rowAria": "{label}，{plan} 独立学习者订阅。付费学习者 {position}。定价 {list}。新增学习者折扣 {percent}%，减 {amount}。实付 {net}。",
         "previewNote": "估算器价格仅供预览。每位学习者的确切价格在结账时确认。",
         "examplesTitle": "家庭示例",

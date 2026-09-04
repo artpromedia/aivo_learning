@@ -7791,6 +7791,8 @@
         "perMonth": "/mois",
         "perYear": "/an",
         "totalAria": "Total de votre foyer ({interval}) : {total}. Économies du foyer : {savings}.",
+        "intervalMonthly": "mensuel",
+        "intervalAnnual": "annuel",
         "rowAria": "{label}, abonnement apprenant individuel {plan}. Apprenant payant {position}. Prix catalogue {list}. Remise apprenant supplémentaire de {percent} pour cent, soit moins {amount}. Net {net}.",
         "previewNote": "Les prix de l'estimateur sont un aperçu. Le prix exact de chaque apprenant est confirmé au paiement.",
         "examplesTitle": "Exemples de familles",

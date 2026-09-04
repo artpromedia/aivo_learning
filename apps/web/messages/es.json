@@ -7791,6 +7791,8 @@
         "perMonth": "/mes",
         "perYear": "/año",
         "totalAria": "Total de tu hogar ({interval}): {total}. Ahorro del hogar: {savings}.",
+        "intervalMonthly": "mensual",
+        "intervalAnnual": "anual",
         "rowAria": "{label}, suscripción individual de estudiante {plan}. Estudiante de pago {position}. Precio de lista {list}. Descuento por estudiante adicional del {percent} por ciento, menos {amount}. Neto {net}.",
         "previewNote": "Los precios del estimador son una vista previa. El precio exacto de cada estudiante se confirma al pagar.",
         "examplesTitle": "Ejemplos de familias",

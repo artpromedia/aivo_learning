@@ -7791,6 +7791,8 @@
         "perMonth": "/월",
         "perYear": "/년",
         "totalAria": "우리 가족 총액({interval}) {total}. 가족 절약액 {savings}.",
+        "intervalMonthly": "월간",
+        "intervalAnnual": "연간",
         "rowAria": "{label}, {plan} 개별 학습자 구독. 유료 학습자 {position}. 정가 {list}. 추가 학습자 할인 {percent}퍼센트, 마이너스 {amount}. 실결제 {net}.",
         "previewNote": "계산기 가격은 미리보기입니다. 각 학습자의 정확한 가격은 결제 시 확정됩니다.",
         "examplesTitle": "가족 예시",

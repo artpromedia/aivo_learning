@@ -23,7 +23,18 @@ export type Role =
   | "school_admin"
   | "sped_lead";
 
-/** Seeded users (apps/web/src/server/db/seed.ts) — userId paired with its role. */
+/**
+ * Seeded users (apps/web/src/server/db/seed.ts) — userId paired with its role.
+ *
+ * These ids are SHARED across every spec file, and server-persisted account
+ * state (e.g. language preferences) written under them outlives the test,
+ * the file, and — because PGLITE_DATA_DIR is reused — every later step of a
+ * CI job. A journey that MUTATES per-account server state must therefore
+ * mint its own dedicated userId (`mintCookie(role, "my-journey-e2e")`)
+ * instead of writing through a seeded id: switching ppl-alvarez's language
+ * in one file made a later file's whole teacher suite assert English
+ * against Spanish-rendered pages (run 33395082487).
+ */
 export const SEEDED: Record<Role, string> = {
   teacher: "ppl-alvarez",
   therapist: "ppl-reyes",

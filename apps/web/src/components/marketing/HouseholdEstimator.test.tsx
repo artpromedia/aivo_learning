@@ -30,6 +30,8 @@ vi.mock("next-intl", () => {
         enMessages as Record<string, unknown>,
       );
   return {
+    // The estimator localizes position badges via useLocale; this suite pins
+    // the English rendering against the real en.json.
     useLocale: () => "en",
     useTranslations: (ns?: string) => (key: string, vals?: Record<string, unknown>) => {
       const full = ns ? `${ns}.${key}` : key;

@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import * as api from "@/lib/api";
 import { useResult } from "@/lib/api/useResult";
-import { formatCents, ordinal } from "@/lib/billing/householdEstimator";
+import { formatCents, ordinalFor } from "@/lib/billing/householdEstimator";
 
 /**
  * First-purchase order summary + household ladder teaser (design 02).
@@ -30,6 +30,7 @@ export function FirstPurchaseOrderSummary({
   planName: string;
 }) {
   const t = useTranslations("onboarding.plan");
+  const locale = useLocale();
   const catalog = useResult(() => api.getHouseholdBillingCatalog(), []);
   const preview = useResult(
     () =>
@@ -61,7 +62,7 @@ export function FirstPurchaseOrderSummary({
               {q
                 ? q.discountAmountCents > 0
                   ? `−${formatCents(q.discountAmountCents)} (${q.discountPercent}%)`
-                  : t("summaryFirstPaidNote", { position: ordinal(q.paidLearnerPosition) })
+                  : t("summaryFirstPaidNote", { position: ordinalFor(locale, q.paidLearnerPosition) })
                 : t("summaryDiscountAuto")}
             </dd>
           </div>
@@ -93,7 +94,7 @@ export function FirstPurchaseOrderSummary({
                   key={tier.paidLearnerPositionFrom}
                   className="rounded-pill border border-emerald-100 bg-white px-2.5 py-1 text-[11.5px] font-bold text-emerald-600"
                 >
-                  {ordinal(tier.paidLearnerPositionFrom)}
+                  {ordinalFor(locale, tier.paidLearnerPositionFrom)}
                   {tier.paidLearnerPositionTo == null ? "+" : ""} −{tier.percentageOff}%
                 </span>
               ))}

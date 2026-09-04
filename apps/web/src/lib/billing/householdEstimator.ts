@@ -120,27 +120,47 @@ export function formatCents(cents: number): string {
   return `${sign}$${(Math.abs(cents) / 100).toFixed(2)}`;
 }
 
+// Written-out ordinals where the numeral+suffix pattern doesn't exist.
+// Positions past the table fall back to a numeral form that still reads as
+// an ordinal badge; household positions are single digits in practice.
+const AR_ORDINALS: Record<number, string> = {
+  1: "الأول", 2: "الثاني", 3: "الثالث", 4: "الرابع", 5: "الخامس",
+  6: "السادس", 7: "السابع", 8: "الثامن", 9: "التاسع", 10: "العاشر",
+};
+const HI_ORDINALS: Record<number, string> = {
+  1: "पहला", 2: "दूसरा", 3: "तीसरा", 4: "चौथा", 5: "पाँचवाँ", 6: "छठा",
+};
+
 /**
- * Locale-aware ordinal for paid-learner positions. English keeps the
- * suffix convention via Intl.PluralRules (1st/2nd/3rd/4th); other locales
- * use their conventional short form. Falls back to the bare number.
+ * Locale-aware ordinal for paid-learner positions: en 2 → "2nd", es → "2.º",
+ * fr → "2e", de → "2.", pt → "2º", zh → "第2位", ja → "2人目", ko → "2번째",
+ * ar/hi → written-out forms. The open-ended ladder tier appends "+" at the
+ * call site, so every form must read with a trailing "+" ("5th+", "5.º+").
+ * Unknown locales fall back to the bare number.
  */
 export function ordinalFor(locale: string, n: number): string {
-  const lang = locale.toLowerCase().split(/[-_]/)[0];
+  const lang = String(locale).toLowerCase().split(/[-_]/)[0];
   switch (lang) {
     case "en":
       return ordinal(n);
     case "es":
-    case "pt":
       return `${n}.\u00BA`;
+    case "pt":
+      return `${n}\u00BA`;
     case "fr":
       return n === 1 ? `${n}er` : `${n}e`;
     case "de":
       return `${n}.`;
     case "zh":
+      return `\u7B2C${n}\u4F4D`;
     case "ja":
+      return `${n}\u4EBA\u76EE`;
     case "ko":
-      return `\u7B2C${n}`;
+      return `${n}\uBC88\uC9F8`;
+    case "ar":
+      return AR_ORDINALS[n] ?? `\u0631\u0642\u0645 ${n}`;
+    case "hi":
+      return HI_ORDINALS[n] ?? `${n}\u0935\u093E\u0901`;
     default:
       return String(n);
   }

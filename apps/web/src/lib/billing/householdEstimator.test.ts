@@ -4,6 +4,7 @@ import {
   discountCentsHalfUp,
   formatCents,
   ordinal,
+  ordinalFor,
   percentForPosition,
   type EstimatorPlanOption,
   type HouseholdDiscountTier,
@@ -112,8 +113,34 @@ describe("formatting", () => {
     expect(formatCents(18395)).toBe("$183.95");
   });
   it("ordinals handle teens and the 21st+ endings", () => {
-    expect([1, 2, 3, 4, 5, 11, 12, 13, 21, 22, 23].map(ordinal)).toEqual([
+    expect([1, 2, 3, 4, 5, 11, 12, 13, 21, 22, 23].map((n) => ordinal(n))).toEqual([
       "1st", "2nd", "3rd", "4th", "5th", "11th", "12th", "13th", "21st", "22nd", "23rd",
     ]);
+  });
+  it("a non-string in the locale slot collapses to the numeral instead of crashing", () => {
+    // Untyped callers must never throw on a malformed locale.
+    expect((ordinalFor as unknown as (l: unknown, n: number) => string)(1, 2)).toBe("2");
+  });
+  it("position badges render in the interface language, composing with the ladder '+'", () => {
+    // The templates place {position} as a badge; every form must also read
+    // with a trailing "+" for the open-ended tier ("5th+", "5.º+", "5人目+").
+    expect(ordinalFor("es", 2)).toBe("2.º");
+    expect(ordinalFor("pt", 2)).toBe("2º");
+    expect(ordinalFor("de", 2)).toBe("2.");
+    expect(ordinalFor("fr", 1)).toBe("1er");
+    expect(ordinalFor("fr", 2)).toBe("2e");
+    expect(ordinalFor("zh", 2)).toBe("第2位");
+    expect(ordinalFor("ja", 2)).toBe("2人目");
+    expect(ordinalFor("ko", 2)).toBe("2번째");
+    expect(ordinalFor("ar", 2)).toBe("الثاني");
+    expect(ordinalFor("hi", 2)).toBe("दूसरा");
+    // Regional variants resolve by language ("pt-BR" → pt); positions past
+    // the written-out tables fall back to an ordinal-reading numeral form.
+    expect(ordinalFor("pt-BR", 5)).toBe("5º");
+    expect(ordinalFor("ar", 11)).toBe("رقم 11");
+    expect(ordinalFor("hi", 7)).toBe("7वाँ");
+    // An unknown locale renders the bare numeral rather than crashing or
+    // forcing English morphology onto an unsupported language.
+    expect(ordinalFor("xx", 3)).toBe("3");
   });
 });
