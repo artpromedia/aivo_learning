@@ -7,6 +7,9 @@
  * failure shape that took down the sign-in E2E journey mid-run.
  */
 import { describe, expect, it, vi } from "vitest";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import { wirePgliteAbortRecovery } from "../client";
 
 function fakeClient(err: Error) {
@@ -57,5 +60,48 @@ describe("wirePgliteAbortRecovery", () => {
     await expect(client.query()).resolves.toEqual({ rows: [1] });
     await expect(client.transaction()).resolves.toBe("ok");
     expect(close).not.toHaveBeenCalled();
+  });
+});
+
+/**
+ * The singleton must be PROCESS-wide, not module-copy-wide. `next dev`
+ * compiles routes on demand and can instantiate a fresh copy of client.ts
+ * per compilation; with module-scoped state each copy booted its own PGlite
+ * over the same data dir and the contending WASM instances died with the
+ * fatal "Aborted()" (the CI failure shape). And a rejected init must not be
+ * cached, or one failed connect 500s every later request.
+ */
+describe("getDb singleton (globalThis-backed)", () => {
+  const GLOBAL_KEY = "__aivoWebDb";
+  const freshImport = async () => {
+    vi.resetModules();
+    return import("../client");
+  };
+
+  it("shares one instance across module copies and retries after a failed init", async () => {
+    const dataDir = fs.mkdtempSync(path.join(os.tmpdir(), "pglite-singleton-"));
+    const g = globalThis as Record<string, unknown>;
+    const savedGlobal = g[GLOBAL_KEY];
+    vi.stubEnv("PGLITE_DATA_DIR", dataDir);
+    delete g[GLOBAL_KEY];
+    try {
+      // Failed init (staging forbids PGlite) is NOT cached…
+      vi.stubEnv("NODE_ENV", "staging");
+      const copyA = await freshImport();
+      await expect(copyA.getDb()).rejects.toThrow("DATABASE_URL is not set");
+      // …so the next call, with the blocker gone, connects fine.
+      vi.stubEnv("NODE_ENV", "test");
+      const db = await copyA.getDb();
+      // A SECOND module copy (fresh registry, same process) reuses the same
+      // instance instead of booting a second PGlite over the same data dir.
+      const copyB = await freshImport();
+      expect(copyB).not.toBe(copyA);
+      await expect(copyB.getDb()).resolves.toBe(db);
+    } finally {
+      vi.unstubAllEnvs();
+      if (savedGlobal === undefined) delete g[GLOBAL_KEY];
+      else g[GLOBAL_KEY] = savedGlobal;
+      fs.rmSync(dataDir, { recursive: true, force: true });
+    }
   });
 });

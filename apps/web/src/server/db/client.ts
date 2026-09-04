@@ -26,8 +26,23 @@ export function shouldSeedDemo(): boolean {
   return env !== "production" && env !== "staging";
 }
 
-let _db: Db | null = null;
-let _initPromise: Promise<Db> | null = null;
+/**
+ * Singleton state lives on globalThis, NOT at module scope. `next dev`
+ * compiles routes on demand and each compilation can instantiate a fresh
+ * copy of this module (observed in CI: the same route recompiled at 1858
+ * then 4186 modules); with module-scoped state every copy booted its own
+ * PGlite over the same data dir, and the contending WASM instances died
+ * with the fatal Emscripten "Aborted()". globalThis is process-wide, so
+ * all copies share the one instance.
+ */
+interface DbSingleton {
+  db: Db | null;
+  init: Promise<Db> | null;
+}
+const state: DbSingleton = ((globalThis as { __aivoWebDb?: DbSingleton }).__aivoWebDb ??= {
+  db: null,
+  init: null,
+});
 
 /**
  * Dev/e2e-only resilience for the PGlite path. Emscripten's fatal
@@ -54,8 +69,8 @@ export function wirePgliteAbortRecovery(client: {
         return await bound(...args);
       } catch (err) {
         if (isFatalAbort(err)) {
-          _db = null;
-          _initPromise = null;
+          state.db = null;
+          state.init = null;
           void client.close().catch(() => undefined);
         }
         throw err;
@@ -121,9 +136,9 @@ async function connect(): Promise<Db> {
 
 /** App-wide singleton. Migrates + seeds (if empty) once, then reuses the connection. */
 export async function getDb(): Promise<Db> {
-  if (_db) return _db;
-  if (!_initPromise) {
-    _initPromise = (async () => {
+  if (state.db) return state.db;
+  if (!state.init) {
+    const init = (async () => {
       const db = await connect();
       // Demo/tenant-demo seed data must NEVER land in a production database.
       // Seed only in non-production, OR when an operator explicitly opts in via
@@ -137,11 +152,17 @@ export async function getDb(): Promise<Db> {
       const { bootstrapSubscribers, bootstrapTransport } = await import("../bootstrap");
       bootstrapSubscribers();
       await bootstrapTransport(db); // no-op unless NATS_URL is set (P4)
-      _db = db;
+      state.db = db;
       return db;
     })();
+    state.init = init;
+    // A rejected init must not be cached: the caller sees the error, but the
+    // NEXT request gets a fresh connect attempt instead of the same dead promise.
+    init.catch(() => {
+      if (state.init === init) state.init = null;
+    });
   }
-  return _initPromise;
+  return state.init;
 }
 
 /** Fresh, isolated in-memory database for tests (migrated, optionally seeded by the caller). */
