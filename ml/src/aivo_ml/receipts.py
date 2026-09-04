@@ -44,14 +44,45 @@ from typing import Any
 #: Run outcomes. Only `completed` can back a promotion.
 RUN_STATUSES = ("not-started", "running", "failed", "aborted", "completed")
 
-#: Which charter track produced the artifact.
-TRACKS = ("track-a", "track-b")
+#: Which charter track produced the artifact. `imported` (ADR 0023) is a
+#: verbatim open-weights snapshot AIVO did not train: its receipt carries
+#: upstream identity + license evidence INSTEAD of training inputs, and the
+#: run block records the import verification (files hashed), not a training
+#: loop. Same signing discipline as the training tracks — an unsigned or
+#: unlicensed import is refused exactly like an unsigned training run.
+TRACKS = ("track-a", "track-b", "imported")
+
+#: Licenses under which we consider third-party WEIGHTS servable in AIVO
+#: production. Deliberately short, mirroring TRAINING_LICENSE_ALLOWLIST
+#: (corpus/manifest.py): permission to download weights is not permission to
+#: serve them commercially, so a license appears here only after that
+#: question was asked explicitly. Custom model licenses (community licenses,
+#: RAIL variants…) go through legal review and enter as `commercial-grant`
+#: with a `base_model_license_ref` naming the reviewed terms.
+SERVING_WEIGHTS_LICENSE_ALLOWLIST: frozenset[str] = frozenset(
+    {
+        "Apache-2.0",
+        "MIT",
+        "BSD-3-Clause",
+        "commercial-grant",
+    }
+)
+
+#: The only honest `data_origin` for an imported model: its upstream
+#: training corpus is not ours to characterize. verify_receipt REQUIRES this
+#: exact value on imported receipts, so an import can never smuggle a
+#: "real"-corpus claim past invariant 19 — the behavioral evidence for an
+#: imported model is the binding's REAL-data scorecard, not its receipt.
+IMPORTED_DATA_ORIGIN = "upstream-unknown"
 
 _DIGEST_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 _RFC3339_RE = re.compile(
     r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$"
 )
 _KEY_ENV_RE = re.compile(r"^AIVO_TRAINING_RECEIPT_KEY_V(\d+)$")
+#: An imported model pins the FULL upstream git revision — tags and branches
+#: are mutable, so only a commit hash makes the snapshot re-fetchable.
+_GIT_REVISION_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
 def canonicalize(payload: Any) -> str:
@@ -94,18 +125,32 @@ class ReceiptSignature:
 
 @dataclass
 class TrainingInputs:
-    """Everything that determined the artifact. All content-addressed."""
+    """Everything that determined the artifact. All content-addressed.
 
-    corpus_manifest_digest: str
-    tokenizer_digest: str
-    config_digest: str
+    For the `imported` track the training digests are REQUIRED EMPTY (AIVO
+    ran no training, and an imported receipt claiming a corpus would be a
+    fabrication); the base-model fields carry the upstream identity and
+    license instead, plus the pinned upstream revision.
+    """
+
+    corpus_manifest_digest: str = ""
+    tokenizer_digest: str = ""
+    config_digest: str = ""
     dedup_report_digest: str | None = None
     contamination_report_digest: str | None = None
-    #: The corpus's honest data origin (real / synthetic / mixed).
+    #: The corpus's honest data origin (real / synthetic / mixed); the
+    #: `imported` track requires the literal IMPORTED_DATA_ORIGIN.
     data_origin: str = "synthetic"
-    #: Base checkpoint for Track A adaptation; None for Track B from-scratch.
+    #: Base checkpoint for Track A adaptation, or the upstream repo id for
+    #: an imported snapshot; None for Track B from-scratch.
     base_model: str | None = None
     base_model_license: str | None = None
+    #: Names the reviewed agreement when the license is `commercial-grant`
+    #: — "we have a deal" is not auditable without naming the deal.
+    base_model_license_ref: str | None = None
+    #: Imported track: the upstream git commit (40-hex) the snapshot was
+    #: fetched at. Full hash only — tags and branches are mutable.
+    upstream_revision: str | None = None
 
 
 @dataclass
@@ -142,13 +187,24 @@ class TrainingReceipt:
     # ── Payload / signing ─────────────────────────────────────────────
 
     def payload(self) -> dict[str, Any]:
-        """The signed portion — everything except the signature block."""
+        """The signed portion — everything except the signature block.
+
+        Canonicalization is additive-stable: the imported-track fields
+        (base_model_license_ref, upstream_revision) joined TrainingInputs
+        after receipts were already being signed, so they are omitted when
+        unset — a receipt signed before they existed hashes identically
+        today, and a receipt that sets them still covers them with the MAC.
+        """
+        inputs = asdict(self.inputs)
+        for later_field in ("base_model_license_ref", "upstream_revision"):
+            if inputs.get(later_field) is None:
+                del inputs[later_field]
         return {
             "modelId": self.model_id,
             "modelVersion": self.model_version,
             "track": self.track,
             "artifactDigest": self.artifact_digest,
-            "inputs": asdict(self.inputs),
+            "inputs": inputs,
             "run": asdict(self.run),
             "notes": self.notes,
         }
@@ -242,26 +298,59 @@ def verify_receipt(
         issues.append("invalid:artifactDigest")
 
     inputs = receipt.inputs
-    for name, value in (
-        ("corpusManifestDigest", inputs.corpus_manifest_digest),
-        ("tokenizerDigest", inputs.tokenizer_digest),
-        ("configDigest", inputs.config_digest),
-    ):
-        if not _DIGEST_RE.match(value or ""):
-            issues.append(f"invalid:inputs.{name}")
-    for name, optional in (
-        ("dedupReportDigest", inputs.dedup_report_digest),
-        ("contaminationReportDigest", inputs.contamination_report_digest),
-    ):
-        if optional is not None and not _DIGEST_RE.match(optional):
-            issues.append(f"invalid:inputs.{name}")
-    # Track A adapts a base checkpoint, and that base has its own license.
-    # Omitting it would put an unlicensed model behind a licensed corpus.
-    if receipt.track == "track-a":
+    if receipt.track == "imported":
+        # An imported snapshot has no AIVO training inputs — a receipt that
+        # claims some is fabricating provenance, and one that omits the
+        # upstream identity or license has no provenance at all.
+        for name, value in (
+            ("corpusManifestDigest", inputs.corpus_manifest_digest),
+            ("tokenizerDigest", inputs.tokenizer_digest),
+            ("configDigest", inputs.config_digest),
+            ("dedupReportDigest", inputs.dedup_report_digest),
+            ("contaminationReportDigest", inputs.contamination_report_digest),
+        ):
+            if (value or "").strip():
+                issues.append(f"imported:training-inputs-must-be-empty:inputs.{name}")
         if not (inputs.base_model or "").strip():
-            issues.append("track-a:missing:inputs.baseModel")
-        if not (inputs.base_model_license or "").strip():
-            issues.append("track-a:missing:inputs.baseModelLicense")
+            issues.append("imported:missing:inputs.baseModel")
+        license_id = (inputs.base_model_license or "").strip()
+        if not license_id:
+            issues.append("imported:missing:inputs.baseModelLicense")
+        elif license_id not in SERVING_WEIGHTS_LICENSE_ALLOWLIST:
+            issues.append(f"imported:license-not-approved-for-serving:{license_id}")
+        elif license_id == "commercial-grant" and not (
+            inputs.base_model_license_ref or ""
+        ).strip():
+            issues.append("imported:commercial-grant-requires-licenseRef")
+        if not (inputs.upstream_revision or "").strip():
+            issues.append("imported:missing:inputs.upstreamRevision")
+        elif not _GIT_REVISION_RE.match(inputs.upstream_revision or ""):
+            issues.append(f"imported:invalid:inputs.upstreamRevision:{inputs.upstream_revision}")
+        if inputs.data_origin != IMPORTED_DATA_ORIGIN:
+            # The upstream corpus is not ours to characterize; any other
+            # value is a claim this receipt cannot back.
+            issues.append(f"imported:data-origin-must-be-{IMPORTED_DATA_ORIGIN}:{inputs.data_origin}")
+    else:
+        for name, value in (
+            ("corpusManifestDigest", inputs.corpus_manifest_digest),
+            ("tokenizerDigest", inputs.tokenizer_digest),
+            ("configDigest", inputs.config_digest),
+        ):
+            if not _DIGEST_RE.match(value or ""):
+                issues.append(f"invalid:inputs.{name}")
+        for name, optional in (
+            ("dedupReportDigest", inputs.dedup_report_digest),
+            ("contaminationReportDigest", inputs.contamination_report_digest),
+        ):
+            if optional is not None and not _DIGEST_RE.match(optional):
+                issues.append(f"invalid:inputs.{name}")
+        # Track A adapts a base checkpoint, and that base has its own license.
+        # Omitting it would put an unlicensed model behind a licensed corpus.
+        if receipt.track == "track-a":
+            if not (inputs.base_model or "").strip():
+                issues.append("track-a:missing:inputs.baseModel")
+            if not (inputs.base_model_license or "").strip():
+                issues.append("track-a:missing:inputs.baseModelLicense")
 
     run = receipt.run
     if run.status not in RUN_STATUSES:
@@ -345,6 +434,16 @@ def evaluate_promotion(
     Traffic stages additionally require the contamination scan to have run.
     Without it, the scorecard that justifies the promotion may be measuring
     memorization of its own answer key.
+
+    The `imported` track (ADR 0023) carries different evidence: its receipt
+    proves upstream identity, pinned revision and an approved serving
+    license (verify_receipt enforces those at EVERY stage), while the
+    corpus-origin and contamination checks cannot apply — AIVO neither
+    assembled the corpus nor holds the eval-set containment surface for it.
+    The behavioral bar for an imported model therefore lives entirely on
+    the binding: a REAL-data scorecard and a rollback target at traffic
+    stages, and the offline→…→production ladder, all enforced by
+    model-serving registration. Nothing here lets an import skip those.
     """
     blockers = verify_receipt(receipt, keyring)
 
@@ -352,10 +451,11 @@ def evaluate_promotion(
         blockers.append(f"unknown-stage:{stage}")
         return PromotionDecision(False, stage, blockers)
 
-    if stage in ("staging", *TRAFFIC_STAGES) and receipt.inputs.data_origin != "real":
-        blockers.append(f"corpus-data-origin-not-real:{receipt.inputs.data_origin}")
+    if receipt.track != "imported":
+        if stage in ("staging", *TRAFFIC_STAGES) and receipt.inputs.data_origin != "real":
+            blockers.append(f"corpus-data-origin-not-real:{receipt.inputs.data_origin}")
 
-    if stage in TRAFFIC_STAGES and receipt.inputs.contamination_report_digest is None:
-        blockers.append("no-contamination-scan-for-traffic-stage")
+        if stage in TRAFFIC_STAGES and receipt.inputs.contamination_report_digest is None:
+            blockers.append("no-contamination-scan-for-traffic-stage")
 
     return PromotionDecision(not blockers, stage, blockers)

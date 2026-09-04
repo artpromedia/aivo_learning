@@ -57,6 +57,54 @@ export const learnerSkillMastery = pgTable(
 );
 
 /**
+ * Forgetting-aware memory state (Day-One Workstream 3) — a 1:1 MEMORY
+ * companion of `learner_skill_mastery`, NOT a second mastery store: ability
+ * (p_mastery/theta) and evidence tallies stay on the mastery row; this row
+ * carries only the retention constructs (stability, spacing, retention
+ * status, probe ledger counters). Honest nulls: a NULL estimate means "no
+ * defensible estimate", never a default. Written exclusively by mastery-svc
+ * (SQLAlchemy twin: services/mastery-svc/src/mastery_svc/models/tables.py
+ * LearnerSkillMemory); delayed-probe idempotency rides the existing
+ * `mastery_observations.event_id` unique key.
+ */
+export const learnerSkillMemory = pgTable(
+  "learner_skill_memory",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    learnerId: uuid("learner_id").notNull(),
+    tenantId: uuid("tenant_id"),
+    skillId: text("skill_id").notNull(),
+    subject: text("subject").notNull(),
+    /** unverified | fragile | scheduled | retained | lapsed | insufficient-evidence */
+    retentionStatus: text("retention_status").notNull().default("unverified"),
+    memoryStabilityDays: doublePrecision("memory_stability_days"),
+    forgettingRate: doublePrecision("forgetting_rate"),
+    reviewIntervalDays: doublePrecision("review_interval_days"),
+    nextReviewAt: timestamp("next_review_at"),
+    reviewPriority: doublePrecision("review_priority"),
+    lastIndependentRetrievalAt: timestamp("last_independent_retrieval_at"),
+    lastSupportedRetrievalAt: timestamp("last_supported_retrieval_at"),
+    lastDelayedProbeAt: timestamp("last_delayed_probe_at"),
+    lastExposureAt: timestamp("last_exposure_at"),
+    probeVerifiedCount: integer("probe_verified_count").notNull().default(0),
+    probeLapseCount: integer("probe_lapse_count").notNull().default(0),
+    verifiedSinceLapse: integer("verified_since_lapse").notNull().default(0),
+    modelVersion: text("model_version").notNull().default("deterministic-curve-v1"),
+    calibrationVersion: text("calibration_version"),
+    policyVersion: text("policy_version").notNull().default("mastery-retention-v1"),
+    observedStateVersion: integer("observed_state_version").notNull().default(0),
+    computedAt: timestamp("computed_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex("uq_learner_skill_memory").on(t.learnerId, t.skillId),
+    index("idx_lsmem_learner").on(t.learnerId),
+    index("idx_lsmem_tenant_review").on(t.tenantId, t.nextReviewAt),
+  ],
+);
+
+/**
  * Append-only graded-answer log. Two jobs: (1) idempotency — `eventId` is unique so an
  * at-least-once sender replaying an observation is a no-op; (2) the interaction history a
  * future DKT model trains on (skill + correctness + coarse latency, no PII).

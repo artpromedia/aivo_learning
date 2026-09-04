@@ -31,4 +31,30 @@ describe("math-recognizer-svc boot env contract", () => {
     });
     expect(problems).toEqual([]);
   });
+
+  it("rejects an unregistered provider selection in production", () => {
+    const problems = assertBootEnv(bootEnvContract, {
+      env: {
+        INTERNAL_SERVICE_TOKEN: "a-real-secret-value-of-length",
+        MATH_RECOGNIZER_PROVIDER: "ml-vision-typo",
+      } as NodeJS.ProcessEnv,
+      nodeEnv: "production",
+      collect: true,
+    });
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toContain("not a registered provider");
+    expect(problems[0]).toContain("rule-based");
+  });
+
+  it("accepts the registered rule-based provider in production", () => {
+    const problems = assertBootEnv(bootEnvContract, {
+      env: {
+        INTERNAL_SERVICE_TOKEN: "a-real-secret-value-of-length",
+        MATH_RECOGNIZER_PROVIDER: "rule-based",
+      } as NodeJS.ProcessEnv,
+      nodeEnv: "production",
+      collect: true,
+    });
+    expect(problems).toEqual([]);
+  });
 });

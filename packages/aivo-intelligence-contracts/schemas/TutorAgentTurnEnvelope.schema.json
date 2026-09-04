@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.4.0/TutorAgentTurnEnvelope.schema.json",
-  "contractVersion": "1.4.0",
+  "$id": "https://contracts.aivolearning.com/1.5.0/TutorAgentTurnEnvelope.schema.json",
+  "contractVersion": "1.5.0",
   "$ref": "#/definitions/TutorAgentTurnEnvelope",
   "definitions": {
     "TutorAgentTurnEnvelope": {
@@ -101,7 +101,9 @@
             "aivo-formative",
             "aivo-vision",
             "aivo-asr",
-            "aivo-tts"
+            "aivo-tts",
+            "aivo-math",
+            "aivo-code"
           ]
         },
         "modelVersion": {

@@ -67,6 +67,7 @@ from model_serving_svc import admission, kill_switch, observability
 from model_serving_svc.contracts import AIVO_MODEL_FAMILY
 from model_serving_svc.db import registry_query
 from model_serving_svc.egress import EgressDenied, check_egress, is_egress_allowed
+from model_serving_svc.runtime_identity import digest_matches
 from model_serving_svc.scorecard_authority import (
     TRAFFIC_BINDING_ORDER_SQL,
     TRAFFIC_BINDING_SQL,
@@ -338,6 +339,25 @@ async def invoke(
         if status_code != 200:
             runtime_failed = True
             return _unavailable(model_id, [f"runtime-error:http_{status_code}"])
+
+        # Workstream 12C — the runtime identity guard. Every runtime this
+        # repo builds reports its own artifactDigest on each response
+        # (ml/src/aivo_ml/runtime.py: "every response carries the model
+        # identity and artifact digest"). When the runtime makes that claim
+        # and it does NOT match the binding this gateway believes it
+        # activated, something is running that is not the registered
+        # artifact — refuse (and feed the breaker) rather than serve an
+        # unattributable result. A runtime that reports no digest at all is
+        # unchanged behavior (nothing proven wrong yet).
+        reported_digest = output.get("artifactDigest") if isinstance(output, dict) else None
+        if reported_digest is not None and not digest_matches(
+            binding["artifact_digest"], reported_digest
+        ):
+            runtime_failed = True
+            return _unavailable(
+                model_id,
+                [f"runtime-identity-mismatch:{reported_digest}!={binding['artifact_digest']}"],
+            )
 
         # The receipt rides with every result: which deployment, which
         # artifact, which stage — output is version-attributable by

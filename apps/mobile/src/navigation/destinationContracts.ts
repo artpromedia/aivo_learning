@@ -75,6 +75,16 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     evidence: ["useRouteIntent(", "params.itemId"],
   },
   {
+    // Keep-It-Fresh delayed retrieval (MOBILE-PARITY-01, LEARNER-RETENTION-03):
+    // a review link must open THAT check, never the generic Today plan.
+    component: "ReviewCheck",
+    consumes: ["checkId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useRouteIntent(", "params.checkId"],
+  },
+  {
     // Parent read-only classwork mirror (ADR 0044) — learner-scoped read.
     component: "ParentClasswork",
     consumes: ["learnerId"],
@@ -253,6 +263,18 @@ export const DESTINATION_CONTRACTS: readonly DestinationContract[] = [
     fragments: [],
     subviews: [],
     evidence: ["useApp("],
+  },
+  {
+    // Parent weekly-digest deep link (PARENT-DIGEST-05) collapses onto the
+    // reports surface: the learner scope arrives through the guardian
+    // learner picker (active learner), the same way the surface scopes its
+    // own top-level /parent/reports route.
+    component: "ParentReports",
+    consumes: ["learnerId"],
+    optionalQuery: [],
+    fragments: [],
+    subviews: [],
+    evidence: ["useGuardianLearners("],
   },
   {
     component: "ParentIepReview",

@@ -33,6 +33,7 @@ import { registerHolidayItemRoutes } from "./routes/holiday-items.js";
 import { registerAdaptiveRoutes } from "./routes/adaptive.js";
 import { registerMissionRoutes } from "./routes/mission.js";
 import { registerContentVariantRoutes } from "./routes/content-variants.js";
+import { registerLanguageCapabilityRoutes } from "./routes/language-capability.js";
 import { registerSettlementRoutes } from "./routes/settlement.js";
 import { registerTestHelperRoutes } from "./routes/test-helpers.js";
 
@@ -86,6 +87,7 @@ export async function buildApp() {
   registerAdaptiveRoutes(app, db);
   registerMissionRoutes(app, db);
   registerContentVariantRoutes(app, db);
+  registerLanguageCapabilityRoutes(app);
   registerSettlementRoutes(app, db);
   // Test-only fixture helpers (no-op unless LEARNING_TEST_MODE=1 with
   // FIXTURE_AUTH_TOKEN set, outside production).

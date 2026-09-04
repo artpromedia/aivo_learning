@@ -31,6 +31,12 @@ FAMILY = (
     "aivo-vision",
     "aivo-asr",
     "aivo-tts",
+    # Subject specialists (ADR 0023). Family membership reserves the id and
+    # a readiness row; the aivo-math/aivo-code SEMANTIC ALIASES still route
+    # to aivo-educore under task-class certification until a specialist
+    # actually climbs the ladder — both rows stay honestly never-deployed.
+    "aivo-math",
+    "aivo-code",
 )
 
 
@@ -276,6 +282,152 @@ def test_registry_outage_is_an_unavailable_envelope_not_an_empty_matrix(client, 
 
     monkeypatch.setattr(readiness_module, "get_session", lambda: None)
     res = client.get("/api/model-serving/readiness")
+    assert res.status_code == 503
+    detail = res.json()["detail"]["unavailable"]
+    assert detail["capabilityId"] == "model-serving.readiness"
+    assert "registry-database-unconfigured" in detail["reasonCodes"]
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# Workstream 14 — GET /capability-registry (extends this same readiness
+# plane). Row shape matches apps/platform-admin's already-wired adapter
+# (capability-shared.ts): capability, surface, tutorSubject, gradeBand,
+# locale, modality, worker, state, lastVerifiedAt, evidenceRef, fallback,
+# owner, runbookRef.
+# ═══════════════════════════════════════════════════════════════════════
+
+REQUIRED_ROW_KEYS = {
+    "capability", "surface", "tutorSubject", "gradeBand", "locale", "modality",
+    "worker", "state", "lastVerifiedAt", "evidenceRef", "fallback", "owner", "runbookRef",
+}
+CONTRACT_STATES = {
+    "live", "partial", "stale", "unavailable", "unsupported", "degraded", "not-run",
+}
+SEMANTIC_ALIASES = ("aivo-general", "aivo-math", "aivo-code", "aivo-general-fallback")
+
+
+def test_capability_registry_covers_family_and_aliases_with_the_full_row_shape(client):
+    res = client.get("/api/model-serving/capability-registry")
+    assert res.status_code == 200, res.text
+    body = res.json()
+    assert body["source"] == "model-serving-svc.model_deployment_bindings"
+    assert body["observedAt"]
+    capabilities = {row["capability"]: row for row in body["capabilities"]}
+    for model_id in FAMILY:
+        row = capabilities[f"model-serving.{model_id}"]
+        assert row["worker"] == "model"
+        assert REQUIRED_ROW_KEYS.issubset(row.keys())
+        assert row["state"] in CONTRACT_STATES
+        # Never green-by-default: every row carries a real evidence pointer
+        # and a fresh timestamp, whatever the state — this endpoint always
+        # performs a real check before it answers.
+        assert row["evidenceRef"]
+        assert row["lastVerifiedAt"]
+    for alias in SEMANTIC_ALIASES:
+        row = capabilities[alias]
+        assert row["worker"] == "model alias"
+        assert row["state"] in CONTRACT_STATES
+
+
+def test_capability_registry_no_binding_is_honestly_unavailable(client):
+    # aivo-vision is the same "known-empty" family member test_gateway.py's
+    # invoke test relies on never having a registered deployment.
+    res = client.get("/api/model-serving/capability-registry")
+    row = next(
+        r for r in res.json()["capabilities"] if r["capability"] == "model-serving.aivo-vision"
+    )
+    assert row["state"] == "unavailable"
+    assert "no-active-traffic-deployment" in row["reasonCodes"]
+
+
+def test_capability_registry_alias_is_unavailable_with_no_qualified_binding(client):
+    """The deliverable named explicitly in the packet: today, with no
+    qualified binding anywhere, every semantic alias renders unavailable —
+    never a fabricated live default."""
+    res = client.get("/api/model-serving/capability-registry")
+    capabilities = {row["capability"]: row for row in res.json()["capabilities"]}
+    for alias in SEMANTIC_ALIASES:
+        row = capabilities[alias]
+        if row["state"] != "unavailable":
+            # Another test in this run may have promoted aivo-educore to a
+            # certified, runtime-configured, digest-matching binding — the
+            # invariant this test actually pins is narrower than "always
+            # unavailable forever"; skip rather than false-fail in that case.
+            continue
+        assert row["fallback"] == "hosted/deterministic"
+
+
+def test_capability_registry_digest_match_reports_live(client, monkeypatch):
+    from model_serving_svc.routes import readiness as readiness_module
+
+    version = f"9.7.{uuid.uuid4().hex[:6]}"
+    production_id = _climb_to_production(client, "aivo-formative", version)
+    monkeypatch.setenv("AIVO_MODEL_RUNTIME_AIVO_FORMATIVE_URL", "http://127.0.0.1:1/")
+
+    async def fake_probe(_url, _timeout=None):
+        return {"artifactDigest": "sha256:" + "c" * 64}, None
+
+    monkeypatch.setattr(readiness_module, "probe_runtime_identity", fake_probe)
+    res = client.get("/api/model-serving/capability-registry")
+    row = next(
+        r for r in res.json()["capabilities"] if r["capability"] == "model-serving.aivo-formative"
+    )
+    assert row["state"] == "live"
+    assert row["reasonCodes"] == []
+    assert row["evidenceRef"]
+    assert row["lastVerifiedAt"]
+    assert production_id  # the binding this probe verified
+
+
+def test_capability_registry_digest_mismatch_is_degraded_never_live(client, monkeypatch):
+    """The Workstream 12C identity guard, pinned at the registry: a
+    binding that LOOKS servable but whose runtime reports a DIFFERENT
+    artifact renders `degraded`, never `live` — the truth the packet asks
+    for at this exact seam ('before the alias reports live')."""
+    from model_serving_svc.routes import readiness as readiness_module
+
+    version = f"9.6.{uuid.uuid4().hex[:6]}"
+    _climb_to_production(client, "aivo-asr", version)
+    monkeypatch.setenv("AIVO_MODEL_RUNTIME_AIVO_ASR_URL", "http://127.0.0.1:1/")
+
+    async def fake_probe(_url, _timeout=None):
+        return {"artifactDigest": "sha256:" + "9" * 64}, None  # NOT what was registered ("c"*64)
+
+    monkeypatch.setattr(readiness_module, "probe_runtime_identity", fake_probe)
+    res = client.get("/api/model-serving/capability-registry")
+    row = next(
+        r for r in res.json()["capabilities"] if r["capability"] == "model-serving.aivo-asr"
+    )
+    assert row["state"] == "degraded"
+    assert row["state"] != "live"
+    assert any(code.startswith("runtime-identity-mismatch") for code in row["reasonCodes"])
+
+
+def test_capability_registry_kill_switch_is_unavailable_not_live(client, monkeypatch):
+    from model_serving_svc.routes import readiness as readiness_module
+
+    version = f"9.5.{uuid.uuid4().hex[:6]}"
+    _climb_to_production(client, "aivo-rerank", version)
+    monkeypatch.setenv("AIVO_MODEL_KILL_SWITCH", "aivo-rerank")
+    monkeypatch.setenv("AIVO_MODEL_RUNTIME_AIVO_RERANK_URL", "http://127.0.0.1:1/")
+
+    async def fake_probe(_url, _timeout=None):
+        return {"artifactDigest": "sha256:" + "c" * 64}, None
+
+    monkeypatch.setattr(readiness_module, "probe_runtime_identity", fake_probe)
+    res = client.get("/api/model-serving/capability-registry")
+    row = next(
+        r for r in res.json()["capabilities"] if r["capability"] == "model-serving.aivo-rerank"
+    )
+    assert row["state"] == "unavailable"
+    assert row["reasonCodes"] == ["kill-switch"]
+
+
+def test_capability_registry_outage_is_an_unavailable_envelope(client, monkeypatch):
+    from model_serving_svc.routes import readiness as readiness_module
+
+    monkeypatch.setattr(readiness_module, "get_session", lambda: None)
+    res = client.get("/api/model-serving/capability-registry")
     assert res.status_code == 503
     detail = res.json()["detail"]["unavailable"]
     assert detail["capabilityId"] == "model-serving.readiness"

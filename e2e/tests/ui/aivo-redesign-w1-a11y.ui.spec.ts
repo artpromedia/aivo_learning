@@ -54,8 +54,28 @@ test.describe("axe-core scan — redesigned learner surfaces", () => {
       const serious = results.violations.filter(
         (v) => v.impact === "serious" || v.impact === "critical",
       );
+      // Same instrumentation as the w2 shell scans: log each offending node
+      // inline (survives a killed run) AND ride the details on the failure
+      // message — a bare count is undiagnosable from CI logs when the CI
+      // Chromium renders differently from local.
+      for (const v of serious) {
+        for (const n of v.nodes) {
+          console.log(
+            `[axe:${path}] ${v.id} :: ${n.target.join(" ")} :: ${n.html.slice(0, 200)} :: ${JSON.stringify(n.any.find((c) => c.id === v.id)?.data ?? null)}`,
+          );
+        }
+      }
       expect(
-        serious.map((v) => `${v.id}: ${v.nodes.length} node(s) — ${v.help}`),
+        serious.map(
+          (v) =>
+            `${v.id}: ${v.nodes.length} node(s) — ${v.help}` +
+            v.nodes
+              .map((n) => {
+                const data = n.any.find((c) => c.id === v.id)?.data;
+                return `\n    at ${n.target.join(" ")}\n    html ${n.html.slice(0, 200)}\n    data ${JSON.stringify(data ?? null)}`;
+              })
+              .join(""),
+        ),
       ).toEqual([]);
       await context.close();
     });

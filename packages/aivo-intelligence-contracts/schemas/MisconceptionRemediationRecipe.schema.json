@@ -1,0 +1,101 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.5.0/MisconceptionRemediationRecipe.schema.json",
+  "contractVersion": "1.5.0",
+  "$ref": "#/definitions/MisconceptionRemediationRecipe",
+  "definitions": {
+    "MisconceptionRemediationRecipe": {
+      "type": "object",
+      "properties": {
+        "recipeId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "misconceptionId": {
+          "$ref": "#/definitions/MisconceptionRemediationRecipe/properties/recipeId"
+        },
+        "recipeVersion": {
+          "$ref": "#/definitions/MisconceptionRemediationRecipe/properties/recipeId"
+        },
+        "contrastExampleIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/MisconceptionRemediationRecipe/properties/recipeId"
+          },
+          "minItems": 1
+        },
+        "targetSkillId": {
+          "$ref": "#/definitions/MisconceptionRemediationRecipe/properties/recipeId"
+        },
+        "prerequisiteSkillId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/MisconceptionRemediationRecipe/properties/recipeId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "modality": {
+          "type": "string",
+          "enum": [
+            "voice",
+            "keyboard",
+            "touch",
+            "switch",
+            "aac",
+            "handwriting",
+            "camera",
+            "gesture",
+            "eye-gaze"
+          ]
+        },
+        "supportCeiling": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "forbiddenAnswerLeakage": {
+          "type": "boolean",
+          "const": true
+        },
+        "checkItemType": {
+          "$ref": "#/definitions/MisconceptionRemediationRecipe/properties/recipeId"
+        },
+        "delayedVerificationDays": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "learnerExplanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "parentExplanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "teacherExplanation": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "recipeId",
+        "misconceptionId",
+        "recipeVersion",
+        "contrastExampleIds",
+        "targetSkillId",
+        "prerequisiteSkillId",
+        "modality",
+        "supportCeiling",
+        "forbiddenAnswerLeakage",
+        "checkItemType",
+        "delayedVerificationDays",
+        "learnerExplanation",
+        "parentExplanation",
+        "teacherExplanation"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

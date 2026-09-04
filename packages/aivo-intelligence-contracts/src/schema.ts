@@ -15,9 +15,11 @@ import { curriculumCrosswalkRecordSchema } from "./curriculum-crosswalk-schema.j
 import {
   EVIDENCE_CHANNELS,
   GRADE_BANDS,
+  GRADE_LEVELS,
   READINESS_STATES,
   RESPONSE_MODES,
   SUBJECT_IDS,
+  SURFACES,
   TUTOR_KEYS,
   TUTOR_SUBJECTS,
 } from "./vocabulary.js";
@@ -1762,6 +1764,338 @@ export {
   curriculumCrosswalkStatusSchema,
 } from "./curriculum-crosswalk-schema.js";
 
+/* ------------------- Learner interaction evidence (V1.4) ---------------- */
+
+import {
+  INTERACTION_RESPONSE_OUTCOMES,
+  LATENCY_MS_BUCKETS,
+  MULTIMODAL_EVIDENCE_TYPES,
+} from "./interaction.js";
+import { RETENTION_STATUSES } from "./memory.js";
+import { MISCONCEPTION_HYPOTHESIS_STATUSES } from "./misconception.js";
+import {
+  BILINGUAL_SCAFFOLD_POLICIES,
+  LANGUAGE_CAPABILITY_STATES,
+} from "./language-context.js";
+import {
+  GROUNDING_ORIGINS,
+  GROUNDING_VALIDATOR_VERDICTS,
+  RIGHTS_POSTURES,
+} from "./grounding.js";
+import { validateLearnerSafeExplanation } from "./explanation.js";
+
+export const standardRefSchema = z
+  .object({ framework: id, code: id })
+  .strict();
+
+const interactionSupportSchema = z
+  .object({
+    supported: z.boolean(),
+    supportLevel: z.number().int().min(0).nullable(),
+    promptLevel: z.number().int().min(0).nullable(),
+    hintsUsed: z.number().int().min(0).nullable(),
+    scaffoldIds: z.array(id),
+  })
+  .strict();
+
+/**
+ * Privacy by shape: only counts, coarse closed buckets and booleans are
+ * representable — with `.strict()`, raw keystroke/deleted-text fields cannot
+ * be smuggled in and exact latencies cannot be expressed at all.
+ */
+const interactionBehaviorSchema = z
+  .object({
+    activeResponseMsBucket: z.enum(LATENCY_MS_BUCKETS).nullable(),
+    timeToFirstActionMsBucket: z.enum(LATENCY_MS_BUCKETS).nullable(),
+    revisionCount: z.number().int().min(0).nullable(),
+    deletionCount: z.number().int().min(0).nullable(),
+    pauseCount: z.number().int().min(0).nullable(),
+    modalityChanged: z.boolean().nullable(),
+  })
+  .strict();
+
+const interactionAccessBarrierSchema = z
+  .object({
+    present: z.boolean(),
+    kind: z.enum(ACCESS_BARRIER_KINDS).nullable(),
+  })
+  .strict()
+  .refine((b) => b.present || b.kind === null, {
+    message: "a barrier kind requires present=true",
+  });
+
+const multimodalEvidenceRefSchema = z
+  .object({
+    type: z.enum(MULTIMODAL_EVIDENCE_TYPES),
+    evidenceId: id,
+    confidence: unitInterval.nullable(),
+  })
+  .strict();
+
+const interactionProvenanceSchema = z
+  .object({
+    profileRevisionId: id.nullable(),
+    brainStateId: id.nullable(),
+    brainVersion: z.number().int().min(0).nullable(),
+    observedStateVersion: z.number().int().min(0).nullable(),
+    plannerVersion: id.nullable(),
+    policyVersion: id.nullable(),
+    modelDeploymentId: id.nullable(),
+    promptVersion: id.nullable(),
+    contentHash: sha256Digest.nullable(),
+  })
+  .strict();
+
+export const learnerInteractionEventV2Schema = z
+  .object({
+    eventId: id,
+    eventVersion: z.literal(2),
+    tenantId: id,
+    learnerId: id,
+    sessionId: id.nullable(),
+    sourceSurface: z.enum(SURFACES),
+    sourceService: id,
+    occurredAt: rfc3339,
+    receivedAt: rfc3339,
+    subjectId: subjectIdSchema.nullable(),
+    skillId: id.nullable(),
+    standardRefs: z.array(standardRefSchema),
+    curriculumVersionId: id.nullable(),
+    itemOrStepId: id.nullable(),
+    responseOutcome: z.enum(INTERACTION_RESPONSE_OUTCOMES),
+    responseMode: responseModeSchema.nullable(),
+    support: interactionSupportSchema,
+    behavior: interactionBehaviorSchema,
+    accessBarrier: interactionAccessBarrierSchema,
+    multimodalEvidenceRefs: z.array(multimodalEvidenceRefSchema),
+    provenance: interactionProvenanceSchema,
+    idempotencyKey: id,
+    correlationId: id.nullable(),
+    causationId: id.nullable(),
+  })
+  .strict()
+  /* Supported success can never masquerade as independent success. */
+  .refine(
+    (e) => e.responseOutcome !== "correct-independent" || !e.support.supported,
+    { message: "correct-independent requires support.supported=false" },
+  )
+  .refine(
+    (e) => e.responseOutcome !== "correct-supported" || e.support.supported,
+    { message: "correct-supported requires support.supported=true" },
+  )
+  /* A barrier outcome must actually carry the barrier. */
+  .refine(
+    (e) => e.responseOutcome !== "access-barrier" || e.accessBarrier.present,
+    { message: "access-barrier outcome requires accessBarrier.present=true" },
+  );
+
+/* --------------------- Skill memory / retention (V1.4) ------------------ */
+
+const retentionEstimateSchema = z
+  .object({
+    horizonDays: z.number().int().min(1),
+    probability: unitInterval,
+  })
+  .strict();
+
+export const learnerSkillMemoryStateSchema = z
+  .object({
+    tenantId: id,
+    learnerId: id,
+    subjectId: subjectIdSchema,
+    skillId: id,
+    pMastery: unitInterval,
+    pCorrectNext: unitInterval.nullable(),
+    pRetention: retentionEstimateSchema.nullable(),
+    uncertainty: z.number().min(0).nullable(),
+    memoryStabilityDays: z.number().min(0).nullable(),
+    forgettingRate: z.number().min(0).nullable(),
+    retentionStatus: z.enum(RETENTION_STATUSES),
+    lastIndependentRetrievalAt: rfc3339.nullable(),
+    lastSupportedRetrievalAt: rfc3339.nullable(),
+    lastDelayedProbeAt: rfc3339.nullable(),
+    nextReviewAt: rfc3339.nullable(),
+    reviewPriority: unitInterval.nullable(),
+    independentObs: z.number().int().min(0),
+    supportedObs: z.number().int().min(0),
+    barrierCount: z.number().int().min(0),
+    modelVersion: id,
+    calibrationVersion: id.nullable(),
+    policyVersion: id,
+    observedStateVersion: z.number().int().min(0),
+    computedAt: rfc3339,
+  })
+  .strict()
+  /* Only delayed independent retrieval can produce `retained`. */
+  .refine(
+    (s) =>
+      s.retentionStatus !== "retained" ||
+      (s.lastDelayedProbeAt !== null && s.lastIndependentRetrievalAt !== null),
+    { message: "retained requires a delayed probe and independent retrieval on record" },
+  )
+  .refine((s) => s.retentionStatus !== "scheduled" || s.nextReviewAt !== null, {
+    message: "scheduled requires nextReviewAt",
+  })
+  /* Honest nulls: no defensible estimate means no estimate. */
+  .refine(
+    (s) => s.retentionStatus !== "insufficient-evidence" || s.pRetention === null,
+    { message: "insufficient-evidence cannot carry a retention estimate" },
+  );
+
+/* ---------------------- Misconception lifecycle (V1.4) ------------------- */
+
+export const learnerMisconceptionHypothesisSchema = z
+  .object({
+    hypothesisId: id,
+    tenantId: id,
+    learnerId: id,
+    subjectId: subjectIdSchema,
+    skillId: id,
+    standardRefs: z.array(standardRefSchema),
+    misconceptionId: id,
+    status: z.enum(MISCONCEPTION_HYPOTHESIS_STATUSES),
+    confidence: unitInterval,
+    calibrationVersion: id.nullable(),
+    supportingEvidenceIds: z.array(id),
+    contradictingEvidenceIds: z.array(id),
+    firstObservedAt: rfc3339,
+    lastObservedAt: rfc3339,
+    detectorVersions: z.array(id),
+    reasonCodes: z.array(reasonCode),
+    remediationRecipeId: id.nullable(),
+    remediationVersion: id.nullable(),
+    verificationDueAt: rfc3339.nullable(),
+    resolutionEvidenceIds: z.array(id),
+    resolvedAt: rfc3339.nullable(),
+    observedStateVersion: z.number().int().min(0),
+  })
+  .strict()
+  /* Evidence-backed statuses require evidence; topic match alone cannot confirm. */
+  .refine(
+    (h) =>
+      !["supported-by-evidence", "recurring"].includes(h.status) ||
+      h.supportingEvidenceIds.length >= 1,
+    { message: "supported-by-evidence/recurring require supporting evidence ids" },
+  )
+  .refine((h) => h.status !== "refuted" || h.contradictingEvidenceIds.length >= 1, {
+    message: "refuted requires contradicting evidence ids",
+  })
+  .refine(
+    (h) =>
+      h.status !== "remediation-active" ||
+      (h.remediationRecipeId !== null && h.remediationVersion !== null),
+    { message: "remediation-active must pin the recipe id and version" },
+  )
+  .refine(
+    (h) =>
+      h.status !== "resolved" ||
+      (h.resolvedAt !== null && h.resolutionEvidenceIds.length >= 1),
+    { message: "resolved requires resolvedAt and resolution evidence ids" },
+  );
+
+export const misconceptionRemediationRecipeSchema = z
+  .object({
+    recipeId: id,
+    misconceptionId: id,
+    recipeVersion: id,
+    contrastExampleIds: z.array(id).min(1),
+    targetSkillId: id,
+    prerequisiteSkillId: id.nullable(),
+    modality: responseModeSchema,
+    supportCeiling: z.number().int().min(0),
+    forbiddenAnswerLeakage: z.literal(true),
+    checkItemType: id,
+    delayedVerificationDays: z.number().int().min(1),
+    learnerExplanation: z.string().min(1),
+    parentExplanation: z.string().min(1),
+    teacherExplanation: z.string().min(1),
+  })
+  .strict()
+  /* Learner copy obeys the shared learner-safe rules (no scores, no clinical words…). */
+  .refine((r) => validateLearnerSafeExplanation(r.learnerExplanation).length === 0, {
+    message: "learnerExplanation must pass the learner-safe copy rules",
+  });
+
+/* -------------------------- Language context (V1.4) ---------------------- */
+
+const languageCode = z
+  .string()
+  .regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/, "must be a BCP-47 language code");
+
+export const languageContextSchema = z
+  .object({
+    interfaceLocale: languageCode,
+    instructionLanguage: languageCode,
+    responseLanguage: languageCode,
+    assessmentLanguage: languageCode,
+    careTeamLanguage: languageCode,
+    bilingualScaffoldPolicy: z.enum(BILINGUAL_SCAFFOLD_POLICIES),
+    scriptPreference: z.string().min(2).nullable(),
+    asrCapability: z.enum(LANGUAGE_CAPABILITY_STATES),
+    ttsCapability: z.enum(LANGUAGE_CAPABILITY_STATES),
+    instructionalContentCertification: z.enum(LANGUAGE_CAPABILITY_STATES),
+    assessmentEquivalence: z.enum(LANGUAGE_CAPABILITY_STATES),
+    explicitFallbackLanguage: languageCode.nullable(),
+  })
+  .strict();
+
+/* -------------------------- Grounding receipt (V1.4) --------------------- */
+
+const groundingValidatorVerdictSchema = z
+  .object({
+    validatorKey: id,
+    version: id,
+    verdict: z.enum(GROUNDING_VALIDATOR_VERDICTS),
+    note: z.string().min(1).nullable(),
+  })
+  .strict();
+
+const groundingSourceRefSchema = z
+  .object({ sourceId: id, contentDigest: sha256Digest })
+  .strict();
+
+export const groundingReceiptSchema = z
+  .object({
+    receiptId: id,
+    tenantId: id,
+    curriculumVersionId: id,
+    unitId: id.nullable(),
+    objectiveId: id.nullable(),
+    standardId: id.nullable(),
+    skillId: id.nullable(),
+    contentPackId: id.nullable(),
+    sourceChunkIds: z.array(id),
+    sources: z.array(groundingSourceRefSchema),
+    servedArtifactHash: sha256Digest,
+    rightsPosture: z.enum(RIGHTS_POSTURES),
+    gradeTarget: z.enum(GRADE_LEVELS),
+    readingDemand: z.enum(GRADE_LEVELS),
+    modelVersion: id.nullable(),
+    promptVersion: id.nullable(),
+    policyVersion: id,
+    validatorSuiteVersion: id,
+    validatorVerdicts: z.array(groundingValidatorVerdictSchema),
+    origin: z.enum(GROUNDING_ORIGINS),
+    operatorReviewRef: id.nullable(),
+    createdAt: rfc3339,
+  })
+  .strict()
+  /* Honest provenance: exactly generated receipts carry model + prompt versions. */
+  .refine(
+    (r) =>
+      (r.origin === "generated") ===
+      (r.modelVersion !== null && r.promptVersion !== null),
+    { message: "generated receipts carry model/prompt versions; authored/fallback must not" },
+  )
+  /* Hard validators are hard: generated content served ⇒ every validator passed. */
+  .refine(
+    (r) =>
+      r.origin !== "generated" ||
+      (r.validatorVerdicts.length >= 1 &&
+        r.validatorVerdicts.every((v) => v.verdict === "pass")),
+    { message: "generated receipts require at least one validator verdict, all pass" },
+  );
+
 /* ------------------------------ Registry ------------------------------- */
 
 /**
@@ -2105,6 +2439,13 @@ export const CONTRACT_SCHEMAS = {
   CurriculumAuthorityResolution: curriculumAuthorityResolutionSchema,
   AivoTutorTrainingExample: aivoTutorTrainingExampleSchema,
   CurriculumCrosswalkRecord: curriculumCrosswalkRecordSchema,
+  StandardRef: standardRefSchema,
+  LearnerInteractionEventV2: learnerInteractionEventV2Schema,
+  LearnerSkillMemoryState: learnerSkillMemoryStateSchema,
+  LearnerMisconceptionHypothesis: learnerMisconceptionHypothesisSchema,
+  MisconceptionRemediationRecipe: misconceptionRemediationRecipeSchema,
+  LanguageContext: languageContextSchema,
+  GroundingReceipt: groundingReceiptSchema,
 } as const;
 
 export type ContractName = keyof typeof CONTRACT_SCHEMAS;

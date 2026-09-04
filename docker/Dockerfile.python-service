@@ -11,7 +11,11 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libpq-dev \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy and install requirements
+# Copy and install requirements. ml/ is copied alongside because some
+# services (model-serving-svc) declare the root-relative local path
+# dependency `./ml` (aivo_ml receipts, stdlib-only); services that don't
+# reference it are unaffected — pip only installs what requirements name.
+COPY ml/ ./ml/
 COPY services/${SERVICE_NAME}/requirements.txt .
 RUN pip install --no-cache-dir --prefix=/install -r requirements.txt
 

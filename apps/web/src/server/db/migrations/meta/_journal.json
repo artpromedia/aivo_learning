@@ -407,6 +407,13 @@
       "when": 1787616600000,
       "tag": "0057_learner_analytics_cohorts",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1787820984901,
+      "tag": "0058_adaptive_plan",
+      "breakpoints": true
     }
   ]
 }

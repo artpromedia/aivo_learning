@@ -6,15 +6,34 @@ refused with the complete issue list. Registering an active binding
 deactivates the previous active one for the same (modelId, stage) in the
 SAME transaction and returns it as the natural rollback pointer.
 
-**The receipt gate (ADR 0018).** Registration additionally requires the
-SIGNED training receipt for the artifact and consults
-`aivo_ml.receipts.evaluate_promotion(receipt, stage)` — the fail-closed
-gate the receipts module was built for. No receipt, an unverifiable
-signature, a mismatched artifact/model/version, a synthetic corpus at
-staging+, or a missing contamination scan at traffic stages all REFUSE
-the binding. Rows that predate the gate carry the explicit
-`unverified_legacy` status (migration 0215) — visible and barred from
-further promotion, never silently grandfathered.
+**Two identity kinds, one ladder (Workstream 12A).** `identityKind`
+(default `aivo_derivative`) selects which evidence gate registration
+enforces — the shared stage ladder, traffic-stage real-data-scorecard
+requirement, and rollback-target requirement apply identically either way:
+
+  * `aivo_derivative` — **the receipt gate (ADR 0018), unchanged.**
+    Registration requires the SIGNED training receipt for the artifact and
+    consults `aivo_ml.receipts.evaluate_promotion(receipt, stage)` — the
+    fail-closed gate the receipts module was built for. No receipt, an
+    unverifiable signature, a mismatched artifact/model/version, a
+    synthetic corpus at staging+, or a missing contamination scan at
+    traffic stages all REFUSE the binding. Rows that predate the gate
+    carry the explicit `unverified_legacy` status (migration 0215) —
+    visible and barred from further promotion, never silently
+    grandfathered.
+  * `approved_stock` — **the acquisition gate.** An unmodified upstream
+    checkpoint never went through an AIVO training campaign, so it cannot
+    carry (and is REFUSED if it carries) a training receipt — that would
+    misrepresent it as AIVO-trained. Instead it must carry a complete
+    `stockAcquisition` record (`contracts.validate_stock_acquisition`)
+    proving the full candidate→metadata→terms-review→security-review→
+    acquired→compatibility→evaluation lifecycle, plus the
+    `certifiedTaskClasses` it may serve. The acquisition record is stored
+    and digested in the SAME `receipt`/`receipt_digest`/`receipt_status`
+    columns the derivative path uses (no schema change), tagged
+    `identityKind: "approved_stock"` so a reader can tell the two apart —
+    `receipt_status = 'verified'` means "this row's evidence column holds
+    verified evidence", not specifically "a verified training receipt".
 
 **The scorecard authority (CC-10).** A canary/production registration
 additionally carries `scorecardDocument`; `scorecard_authority.py` binds
@@ -52,6 +71,7 @@ The legacy static `x-service-token` is accepted only in `static`
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 from typing import Any
@@ -61,7 +81,11 @@ from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, ProgrammingError
 
 from model_serving_svc import kill_switch, scorecard_authority
-from model_serving_svc.contracts import AIVO_MODEL_FAMILY, TRAFFIC_STAGES
+from model_serving_svc.contracts import (
+    AIVO_MODEL_FAMILY,
+    DEFAULT_BINDING_IDENTITY_KIND,
+    TRAFFIC_STAGES,
+)
 from model_serving_svc.db import get_session
 from model_serving_svc.workload_identity import (
     WorkloadPrincipal,
@@ -73,6 +97,15 @@ from model_serving_svc.workload_identity import (
 
 router = APIRouter()
 logger = logging.getLogger("model-serving-svc.deployments")
+
+
+def _canonical_digest(payload: Any) -> str:
+    """Key-order-independent sha256, matching aivo_ml.receipts.canonicalize
+    (duplicated here in miniature — approved-stock acquisition records are
+    not training receipts and deliberately do not import the ml package's
+    receipt module)."""
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
 def _registry_unavailable() -> HTTPException:
@@ -131,8 +164,6 @@ def register_deployment(
     body: dict = Body(default_factory=dict),
     principal: WorkloadPrincipal = Depends(require_register_or_promote),
 ) -> dict[str, Any]:
-    from aivo_ml.receipts import TrainingReceipt, evaluate_promotion, keyring_from_env
-
     from model_serving_svc.contracts import required_predecessor_stage, validate_binding
 
     # CC-05 separation of duties, decided BEFORE any validation detail is
@@ -151,6 +182,7 @@ def register_deployment(
                 f"the caller holds {sorted(principal.scopes)}",
             },
         )
+    identity_kind = body.get("identityKind", DEFAULT_BINDING_IDENTITY_KIND)
     receipt_raw = body.pop("receipt", None)
     # CC-10: the full pinned scorecard document (aivo_ml.evals.ModelScorecard
     # shape) — REQUIRED at canary/production, verified by the ONE promotion
@@ -163,41 +195,76 @@ def register_deployment(
             detail={"error": "binding_rejected", "issues": issues},
         )
 
-    # ── The receipt gate (ADR 0018): fail closed, no exceptions. ──────
-    if not isinstance(receipt_raw, dict) or not receipt_raw:
-        raise HTTPException(
-            status_code=422,
-            detail={
-                "error": "binding_rejected",
-                "issues": [
-                    "receipt:required — registration without a signed "
-                    "training receipt is not accepted (ADR 0018)"
-                ],
-            },
-        )
-    try:
-        receipt = TrainingReceipt.from_dict(receipt_raw)
-    except (TypeError, ValueError) as exc:
-        raise HTTPException(
-            status_code=422,
-            detail={"error": "binding_rejected", "issues": [f"receipt:unparseable:{exc}"]},
-        ) from None
-    decision = evaluate_promotion(receipt, body["stage"], keyring_from_env())
-    gate_issues = [f"receipt:{blocker}" for blocker in decision.blockers]
-    if receipt.artifact_digest != body["artifactDigest"]:
-        gate_issues.append("receipt:artifact-digest-mismatch")
-    if receipt.model_id != body["modelId"]:
-        gate_issues.append(f"receipt:model-id-mismatch:{receipt.model_id}")
-    if receipt.model_version != body["modelVersion"]:
-        gate_issues.append(f"receipt:model-version-mismatch:{receipt.model_version}")
-    if gate_issues:
-        raise HTTPException(
-            status_code=422,
-            detail={"error": "binding_rejected", "issues": gate_issues},
-        )
-    from aivo_ml.receipts import payload_sha256
+    if identity_kind == "approved_stock":
+        # ── The acquisition gate (Workstream 12A): no training campaign
+        # produced this artifact, so a training receipt here would be a
+        # false claim — refuse it rather than silently ignore it.
+        if isinstance(receipt_raw, dict) and receipt_raw:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "binding_rejected",
+                    "issues": [
+                        "identityKind:approved_stock — a training receipt is "
+                        "forbidden; it would misrepresent an unmodified "
+                        "upstream checkpoint as AIVO-trained"
+                    ],
+                },
+            )
+        # validate_binding already confirmed stockAcquisition/
+        # certifiedTaskClasses are well-formed and complete — every
+        # lifecycle checkpoint captured, both reviews decided `approved`.
+        receipt_payload_to_store = {
+            "identityKind": "approved_stock",
+            "certifiedTaskClasses": body["certifiedTaskClasses"],
+            "stockAcquisition": body["stockAcquisition"],
+        }
+        receipt_digest = _canonical_digest(receipt_payload_to_store)
+    else:
+        from aivo_ml.receipts import TrainingReceipt, evaluate_promotion, keyring_from_env
 
-    receipt_digest = "sha256:" + payload_sha256(receipt.payload())
+        # ── The receipt gate (ADR 0018): fail closed, no exceptions. ──
+        if not isinstance(receipt_raw, dict) or not receipt_raw:
+            raise HTTPException(
+                status_code=422,
+                detail={
+                    "error": "binding_rejected",
+                    "issues": ["receipt:required — registration without a signed "
+                               "training receipt is not accepted (ADR 0018)"],
+                },
+            )
+        try:
+            receipt = TrainingReceipt.from_dict(receipt_raw)
+        except (TypeError, ValueError) as exc:
+            raise HTTPException(
+                status_code=422,
+                detail={"error": "binding_rejected", "issues": [f"receipt:unparseable:{exc}"]},
+            ) from None
+        decision = evaluate_promotion(receipt, body["stage"], keyring_from_env())
+        gate_issues = [f"receipt:{blocker}" for blocker in decision.blockers]
+        if receipt.artifact_digest != body["artifactDigest"]:
+            gate_issues.append("receipt:artifact-digest-mismatch")
+        if receipt.model_id != body["modelId"]:
+            gate_issues.append(f"receipt:model-id-mismatch:{receipt.model_id}")
+        if receipt.model_version != body["modelVersion"]:
+            gate_issues.append(f"receipt:model-version-mismatch:{receipt.model_version}")
+        if gate_issues:
+            raise HTTPException(
+                status_code=422,
+                detail={"error": "binding_rejected", "issues": gate_issues},
+            )
+        from aivo_ml.receipts import payload_sha256
+
+        receipt_digest = "sha256:" + payload_sha256(receipt.payload())
+        receipt_payload_to_store = receipt.to_dict()
+        # Additive tag — the frozen TrainingReceipt shape is unchanged on
+        # the wire and unchanged in what was signed/verified above; this
+        # only marks the STORED copy so a reader can tell kinds apart
+        # without re-parsing shapes. certifiedTaskClasses is optional here
+        # (a derivative is unrestricted/general by default).
+        receipt_payload_to_store["identityKind"] = "aivo_derivative"
+        if body.get("certifiedTaskClasses") is not None:
+            receipt_payload_to_store["certifiedTaskClasses"] = body["certifiedTaskClasses"]
 
     session = get_session()
     if session is None:
@@ -212,36 +279,53 @@ def register_deployment(
         # the per-category results are bound to the evaluation the service
         # already holds, never to the caller's say-so). Drift anywhere
         # refuses the binding.
-        try:
-            verdict = scorecard_authority.evaluate_registration(
-                body,
-                document_raw,
-                receipt.to_dict(),
-                receipt_digest,
-                resolve_manifest_digest=scorecard_authority.manifest_digest_resolver(session),
-                resolve_campaign=scorecard_authority.campaign_resolver(session),
-            )
-        except (
-            scorecard_authority.ManifestRegistryUnavailable,
-            scorecard_authority.CampaignRegistryUnavailable,
-            scorecard_authority.ScorecardAuthorityUnavailable,
-        ) as exc:
-            reason = {
-                scorecard_authority.ManifestRegistryUnavailable: "manifest-registry-unavailable",
-                scorecard_authority.CampaignRegistryUnavailable: "campaign-registry-unavailable",
-            }.get(type(exc), "scorecard-authority-unavailable")
-            logger.error("scorecard authority cannot decide (%s): %s", reason, exc)
-            raise HTTPException(
-                status_code=503,
-                detail={
-                    "unavailable": {
-                        "state": "unavailable",
-                        "capabilityId": "model-serving.registry",
-                        "reasonCodes": [reason],
-                        "fallback": "none",
-                    }
-                },
-            ) from None
+        #
+        # Scope (Workstream 12A): the authority cross-checks TRAINING
+        # evidence — the signed receipt and the qualified campaign — which
+        # definitionally does not exist for an unmodified upstream
+        # checkpoint. An approved_stock binding is gated by its acquisition
+        # record above instead; the shared validate_binding rules (real-data
+        # traffic scorecard ref, stage ladder, rollback target) still apply
+        # to it unchanged, and no model_scorecards ledger row is claimed.
+        if identity_kind == "approved_stock":
+            verdict = scorecard_authority.ScorecardVerdict((), None, None)
+        else:
+            try:
+                verdict = scorecard_authority.evaluate_registration(
+                    body,
+                    document_raw,
+                    receipt.to_dict(),
+                    receipt_digest,
+                    resolve_manifest_digest=scorecard_authority.manifest_digest_resolver(
+                        session
+                    ),
+                    resolve_campaign=scorecard_authority.campaign_resolver(session),
+                )
+            except (
+                scorecard_authority.ManifestRegistryUnavailable,
+                scorecard_authority.CampaignRegistryUnavailable,
+                scorecard_authority.ScorecardAuthorityUnavailable,
+            ) as exc:
+                reason = {
+                    scorecard_authority.ManifestRegistryUnavailable: (
+                        "manifest-registry-unavailable"
+                    ),
+                    scorecard_authority.CampaignRegistryUnavailable: (
+                        "campaign-registry-unavailable"
+                    ),
+                }.get(type(exc), "scorecard-authority-unavailable")
+                logger.error("scorecard authority cannot decide (%s): %s", reason, exc)
+                raise HTTPException(
+                    status_code=503,
+                    detail={
+                        "unavailable": {
+                            "state": "unavailable",
+                            "capabilityId": "model-serving.registry",
+                            "reasonCodes": [reason],
+                            "fallback": "none",
+                        }
+                    },
+                ) from None
         if verdict.issues:
             raise HTTPException(
                 status_code=422,
@@ -252,7 +336,10 @@ def register_deployment(
             )
         # GL-A8-5: enforce the promotion ladder. This (modelId, modelVersion)
         # must already have been registered at the predecessor stage — a model
-        # can never jump straight to a traffic stage.
+        # can never jump straight to a traffic stage. Workstream 12A scopes
+        # this to the SAME identity kind: an approved-stock candidate climbs
+        # its own ladder rather than inheriting rungs an unrelated AIVO
+        # derivative happened to register under the same (id, version).
         predecessor = required_predecessor_stage(body["stage"])
         if predecessor is not None:
             # ADR 0018: an unverified_legacy predecessor cannot justify a
@@ -262,9 +349,15 @@ def register_deployment(
                     """SELECT 1 FROM model_deployment_bindings
                        WHERE model_id = :mid AND model_version = :mv AND stage = :stage
                          AND receipt_status = 'verified'
+                         AND COALESCE(receipt ->> 'identityKind', 'aivo_derivative') = :kind
                        LIMIT 1"""
                 ),
-                {"mid": body["modelId"], "mv": body["modelVersion"], "stage": predecessor},
+                {
+                    "mid": body["modelId"],
+                    "mv": body["modelVersion"],
+                    "stage": predecessor,
+                    "kind": identity_kind,
+                },
             ).first()
             if prior is None:
                 raise HTTPException(
@@ -313,7 +406,7 @@ def register_deployment(
                 "route": body["gatewayRoute"],
                 "activated": body.get("activatedAt"),
                 "rollback": body.get("rollbackDeploymentId"),
-                "receipt": json.dumps(receipt.to_dict()),
+                "receipt": json.dumps(receipt_payload_to_store),
                 "receipt_digest": receipt_digest,
             },
         )
@@ -374,6 +467,7 @@ def register_deployment(
         return {
             "registered": True,
             "deploymentId": body["deploymentId"],
+            "identityKind": identity_kind,
             "deactivatedPrevious": previous[0] if previous else None,
             "receiptDigest": receipt_digest,
             "receiptStatus": "verified",

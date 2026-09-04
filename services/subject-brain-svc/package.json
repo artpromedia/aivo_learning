@@ -11,11 +11,14 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@aivo/audit-client": "workspace:*",
+    "@aivo/db": "workspace:*",
     "@aivo/enterprise-core": "workspace:*",
     "@aivo/executive-function": "workspace:*",
     "@aivo/observability": "workspace:*",
     "@aivo/security": "workspace:*",
     "@fastify/cors": "^11.0.0",
+    "drizzle-orm": "^0.45.2",
     "fastify": "^5.3.3"
   },
   "devDependencies": {

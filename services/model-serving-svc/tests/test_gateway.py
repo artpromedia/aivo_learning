@@ -404,3 +404,122 @@ def test_shadow_invoke_without_runtime_is_unavailable(client, monkeypatch):
 def test_shadow_invoke_requires_token(client):
     res = client.post("/api/model-serving/v1/aivo-embed/shadow-invoke", json={})
     assert res.status_code == 401
+
+
+# ═══════════════════════════════════════════════════════════════════════
+# Workstream 12C — the runtime identity guard at /invoke. A local fake
+# runtime (stdlib http.server, the same technique test_e2e_model_program.py
+# uses for the real ml/aivo_ml/runtime.py server) lets this test drive the
+# actual httpx round trip rather than mocking it away — the digest
+# comparison runs against a REAL response body.
+# ═══════════════════════════════════════════════════════════════════════
+
+
+def _fake_runtime_server(report_digest_holder):
+    """An HTTP server whose /invoke and /healthz responses report whatever
+    digest `report_digest_holder[0]` currently holds — mutable so one
+    server can flip from mismatched to matching within a test."""
+    import json as _json
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
+
+        def _reply(self, status, payload):
+            data = _json.dumps(payload).encode("utf-8")
+            self.send_response(status)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_GET(self):
+            if self.path == "/healthz":
+                self._reply(200, {"status": "ok", "artifactDigest": report_digest_holder[0]})
+            else:
+                self._reply(404, {"error": "not_found"})
+
+        def do_POST(self):
+            self._reply(200, {"text": "hi", "artifactDigest": report_digest_holder[0]})
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    return server
+
+
+def test_invoke_refuses_when_runtime_reports_a_different_artifact(client, monkeypatch):
+    import threading
+
+    registered = _seed_production(client, model_id="aivo-safety", version=f"9.1.{uuid.uuid4().hex[:6]}")
+    digest_holder = [registered["artifactDigest"][:-1] + "0"]  # deliberately WRONG
+    server = _fake_runtime_server(digest_holder)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        monkeypatch.setenv(
+            "AIVO_MODEL_RUNTIME_AIVO_SAFETY_URL", f"http://127.0.0.1:{server.server_address[1]}"
+        )
+        res = client.post(
+            "/api/model-serving/v1/aivo-safety/invoke", json={"prompt": "x"}, headers=TOKEN
+        )
+        assert res.status_code == 503
+        envelope = res.json()["unavailable"]
+        assert any(code.startswith("runtime-identity-mismatch") for code in envelope["reasonCodes"])
+    finally:
+        server.shutdown()
+
+
+def test_invoke_serves_when_runtime_identity_matches(client, monkeypatch):
+    import threading
+
+    registered = _seed_production(client, model_id="aivo-policy", version=f"9.2.{uuid.uuid4().hex[:6]}")
+    digest_holder = [registered["artifactDigest"]]  # matches exactly
+    server = _fake_runtime_server(digest_holder)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        monkeypatch.setenv(
+            "AIVO_MODEL_RUNTIME_AIVO_POLICY_URL", f"http://127.0.0.1:{server.server_address[1]}"
+        )
+        res = client.post(
+            "/api/model-serving/v1/aivo-policy/invoke", json={"prompt": "x"}, headers=TOKEN
+        )
+        assert res.status_code == 200, res.text
+        assert res.json()["output"]["artifactDigest"] == registered["artifactDigest"]
+    finally:
+        server.shutdown()
+
+
+def test_invoke_serves_when_runtime_reports_no_identity_at_all(client, monkeypatch):
+    """A runtime that does not (yet) report artifactDigest is unchanged
+    behavior — the guard only refuses a PROVEN mismatch, never absence."""
+    import json as _json
+    import threading
+    from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+    class NoIdentityHandler(BaseHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
+
+        def do_POST(self):
+            data = _json.dumps({"text": "hi"}).encode("utf-8")
+            self.send_response(200)
+            self.send_header("content-type", "application/json")
+            self.send_header("content-length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), NoIdentityHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        _seed_production(client, model_id="aivo-kt", version=f"9.3.{uuid.uuid4().hex[:6]}")
+        monkeypatch.setenv(
+            "AIVO_MODEL_RUNTIME_AIVO_KT_URL", f"http://127.0.0.1:{server.server_address[1]}"
+        )
+        res = client.post(
+            "/api/model-serving/v1/aivo-kt/invoke", json={"prompt": "x"}, headers=TOKEN
+        )
+        assert res.status_code == 200, res.text
+    finally:
+        server.shutdown()

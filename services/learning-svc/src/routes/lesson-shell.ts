@@ -142,6 +142,8 @@ import {
   type SessionSkillEvidence,
 } from "../services/scaffold-fading.js";
 import { getRealtimeBus, subjects as busSubjects } from "../realtime/bus.js";
+import { resolveLanguageContext, type LanguageContext } from "../services/language-context.js";
+import { fetchCurriculumVersion } from "../services/curriculum-version-client.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const BRAIN_SVC_URL = process.env.BRAIN_SVC_URL ?? "http://localhost:3002";
@@ -184,6 +186,22 @@ interface ServeProvenance {
   fallbackReason: LessonGenerationFailureReason | null;
   contentGeneratedAt: Date | null;
   contentHash: string | null;
+}
+
+/**
+ * Workstream 8/9 — nest the deterministic grounding receipt and the
+ * resolved LanguageContext inside the SAME `quality_gate_result` jsonb
+ * column the session row already persists on every serve. No new column:
+ * packages/db is out of this workstream's ownership, and this column is
+ * already the honest home for gate-chain output.
+ */
+function mergeServeExtras(
+  base: Record<string, unknown> | null,
+  extras: Record<string, unknown | null | undefined>,
+): Record<string, unknown> | null {
+  const present = Object.fromEntries(Object.entries(extras).filter(([, v]) => v != null));
+  if (Object.keys(present).length === 0) return base;
+  return { ...(base ?? {}), ...present };
 }
 
 /**
@@ -536,6 +554,43 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
     if (!gradeLevel) {
       return state("empty_curriculum", { stateContext: { reason: "grade_unresolvable" } });
     }
+
+    // ---- Instructional LanguageContext (Workstream 9) ----------------
+    // Resolved from the REAL learner language-preference authority
+    // (language_profiles.preferred_instruction_language, falling through
+    // to the tenant's organization_language_policies default) — never the
+    // hard-coded "en" this route used to pass straight to generation.
+    // learning-svc's own generation/authoring path can only teach in
+    // English today (every authored template + the lesson-script
+    // generator are English-only), so a non-English preference is an
+    // EXPLICIT, recorded fallback — never a silent one. Best-effort: a
+    // read failure degrades to the same honest "default" resolution the
+    // no-preference-found case produces, and never blocks the lesson.
+    const languageContext: LanguageContext = await resolveLanguageContext(db, {
+      learnerId,
+      tenantId,
+    });
+    if (languageContext.fallbackApplied && languageContext.requestedInstructionLanguage) {
+      request.log.info(
+        {
+          event: "lesson_shell.instruction_language_fallback",
+          learnerId,
+          tutorSlug,
+          requestedInstructionLanguage: languageContext.requestedInstructionLanguage,
+          servedInstructionLanguage: languageContext.instructionLanguage,
+          fallbackReason: languageContext.fallbackReason,
+        },
+        "requested instruction language is not instructionally certified; serving the explicit English fallback",
+      );
+    }
+
+    // ---- Curriculum retrieval binding (Workstream 8, point 4) ---------
+    // Best-effort curriculum-svc version+digest pin so a GroundingReceipt
+    // can cite a REAL curriculum source/version rather than none. Never
+    // blocks: an unreachable curriculum-svc degrades to null pins, which
+    // the grounding gates report as an honest "not-run", not a fabricated
+    // pass (see grounding-gates.ts runSourceIntegrityGate).
+    const curriculumVersionPin = await fetchCurriculumVersion();
 
     // Entitlement + weekly usage (server-side; same policy as the legacy path).
     const callerRole = (request as any).auth?.role;
@@ -983,6 +1038,15 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             locale: servedLocale,
             accessPlanClass: classifyAccessPlan(adaptivePlan.accessPlan),
             curriculumVersionRef: adaptivePlan.curriculumTarget?.standardCode ?? null,
+            // Workstream 8: the real curriculum-svc version+digest pin, when
+            // reachable — binds the GroundingReceipt to an actual snapshot
+            // rather than nothing.
+            curriculumVersionId: curriculumVersionPin?.curriculumVersionId ?? null,
+            // No chunk-level curriculum retrieval is bound to this request
+            // today (GAP_LEDGER row 6) — honestly empty, never fabricated;
+            // the source-integrity gate reports "not-run" for it.
+            pinnedSources: [],
+            readingDemand: adaptivePlan.accessPlan.readingDemand,
             brainContext: {
               learner_id: learnerId,
               tenant_id: tenantId,
@@ -1004,7 +1068,13 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
             contentModel: generated.model,
             promptVersion: generated.promptVersion,
             modelPolicyVersion: generated.modelPolicyVersion,
-            qualityGateResult: generated.qualityGateResult,
+            // Workstream 8: the deterministic grounding receipt rides
+            // inside the same jsonb bucket already persisted on every
+            // serve (see mergeServeExtras above; languageContext is merged
+            // once, for every content source, further below).
+            qualityGateResult: mergeServeExtras(generated.qualityGateResult, {
+              groundingReceipt: generated.groundingReceipt,
+            }),
             safetyGateResult: generated.safetyGateResult,
             fallbackReason: null,
             contentGeneratedAt: generated.generatedAt,
@@ -1197,6 +1267,11 @@ export function registerLessonShellRoutes(app: FastifyInstance, db: any) {
       // Generated serves reuse the cache row's hash; authored serves hash
       // the authored template — provenance is never blank.
       servedContentHash = provenance.contentHash ?? lessonContentHash(template);
+      // Workstream 9: the resolved LanguageContext rides on EVERY serve
+      // (authored, authored_variant, authored_fallback, generated) — cheap,
+      // and it is the record of the explicit fallback decision above, not
+      // only of a successful generation.
+      provenance = { ...provenance, qualityGateResult: mergeServeExtras(provenance.qualityGateResult, { languageContext }) };
     } catch (err) {
       request.log.error({ event: "lesson_shell.compose_failed", learnerId, tutorSlug, err: String(err) }, "lesson composition failed");
       return state("tutor_unavailable", { stateContext: { reason: "composition_failed" } });

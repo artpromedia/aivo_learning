@@ -33,7 +33,17 @@ export interface AsrTranscript {
 }
 
 export type AsrResult =
-  | { status: "ok"; transcript: AsrTranscript; provider: string }
+  | {
+      status: "ok";
+      transcript: AsrTranscript;
+      provider: string;
+      /** Provider model identity when the backing service reports one. */
+      model?: string;
+      /** Real ASR confidence in [0, 1] when the backing service reports one
+       *  (ai-svc's transcribe response currently does not — the evaluate
+       *  route's not-enough-evidence guard only fires when this exists). */
+      confidence?: number;
+    }
   | { status: "unavailable"; provider: string; reason: string };
 
 export interface AsrInput {

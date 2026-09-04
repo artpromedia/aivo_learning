@@ -60,6 +60,8 @@ import { LearnerHeader } from "@mobile/components/LearnerHeader";
 import { Splash } from "@mobile/screens/Splash";
 import { Login } from "@mobile/screens/Login";
 import { LearnerHome } from "@mobile/screens/LearnerHome";
+import { TodayGate } from "@mobile/components/today/TodayGate";
+import { ReviewCheck } from "@mobile/screens/ReviewCheck";
 // "My work" merged feed (D10) + My Learning Setup (D4): the two new learner
 // destinations of the Aivo redesign, wired through routeParity ("work",
 // "setup") and the nav registry.
@@ -237,7 +239,13 @@ function LearnerApp({ tablet }: { tablet: boolean }) {
     case "stage": case "tutor": body = <TutorStage tablet={tablet} />; break;
     case "complete": case "tasks": body = <Complete tablet={tablet} />; break;
     case "link-recovery": body = <LinkRecovery />; break;
-    default: body = <LearnerHome tablet={tablet} />;
+    // Keep-It-Fresh delayed retrieval (LEARNER-RETENTION-03) — consumes the
+    // checkId from the RouteIntent, same convention as classwork-item.
+    case "review": body = <ReviewCheck />; break;
+    // MOBILE-PARITY-01: the Day-One Today plan gate layers on top of the
+    // EXISTING learner home (TodayGate falls back to it honestly when no
+    // servable plan envelope exists) — the home itself is unchanged.
+    default: body = <TodayGate tablet={tablet} />;
   }
   if (tablet) {
     return (

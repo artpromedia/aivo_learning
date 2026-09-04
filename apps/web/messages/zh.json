@@ -1839,7 +1839,9 @@
         "privacy": "仅为你的治疗师录制 · 逐次试验数据将用于 IEP 言语目标。",
         "tag": "言语 · 发音 {target}",
         "title": "跟我一起说",
-        "trials": "目前已进行 {count} 次试验"
+        "trials": "目前已进行 {count} 次试验",
+        "unavailableTitle": "练习模式——不计分",
+        "unavailableBody": "实时语音评分在此环境中尚未接入，所以这里的一切都不会被评分。跟着上面的发音大声练习，想用几次“听示范”都可以。"
       },
       "dys": {
         "adaptsTitle": "按等级适配",
@@ -3497,6 +3499,107 @@
         "badge_lessons_25": "完成了二十五节课",
         "milestone_lesson_completed": "完成了一节课"
       }
+    },
+    "today": {
+      "greeting": "早上好，{name}",
+      "greetingYoung": "嗨，{name}！",
+      "greetingNoName": "早上好",
+      "madeForYou": "今天为你准备的内容 · 约 {minutes} 分钟",
+      "howMade": "AIVO 如何制定这份计划",
+      "progress": "已完成 {done}/{total} 项",
+      "noTimers": "完成的内容会一直显示为绿色——没有计时器，也不用盯着时钟看。",
+      "readAloud": "朗读",
+      "required": "必做",
+      "review": "复习",
+      "flexible": "灵活",
+      "resume": "继续",
+      "done": "完成",
+      "preparing": "准备中",
+      "start": "开始",
+      "choose": "选择",
+      "revisit": "回顾",
+      "whyThis": "为什么是这个？",
+      "metaLine": "{tutor} · {subject} · 约 {minutes} 分钟",
+      "metaLineNoSubject": "{tutor} · 约 {minutes} 分钟",
+      "titles": {
+        "buildNext": "和 {tutor} 一起的下一步",
+        "choicePick": "由你决定接下来做什么",
+        "resetBreak": "安静地休息一下"
+      },
+      "kinds": {
+        "finished": "今天已完成",
+        "resume": "完成你已经开始的内容",
+        "due": "课堂需要完成",
+        "review": "保持记忆新鲜",
+        "idea": "来试试一个新想法",
+        "choice": "你的选择",
+        "build": "构建下一步",
+        "reset": "休息一下"
+      },
+      "planUnavailableTitle": "你的计划还在同步中",
+      "planUnavailableBody": "AIVO 目前无法获取今天的计划。你已完成的内容是安全的。请稍后再试。",
+      "retry": "重试",
+      "partialBanner": "部分证据仍在同步中。卡片会显示 AIVO 目前能确认的最新状态——绝不会显示为 0%。",
+      "degradedBanner": "AIVO 目前正在使用备用活动运行。计划保持完整，服务恢复后会自动更新。",
+      "choiceSaved": "选择已保存——已加入今天的计划"
+    },
+    "whyThis": {
+      "title": "为什么是这个",
+      "toward": "你正在努力达成的目标",
+      "whyNow": "为什么是现在",
+      "help": "AIVO 将如何帮助你",
+      "unchanged": "保持不变的内容",
+      "chooseHow": "选择开始的方式",
+      "close": "关闭",
+      "startNow": "立即开始",
+      "choose": "选择",
+      "bodies": {
+        "resumeWhyNow": "你已经开始了——只差几小步就能完成。",
+        "reviewToward": "让你的 {subject} 知识保持新鲜。",
+        "reviewWhyNow": "你大约在 {days} 天前学过这个——快速回顾一下，能帮你记得更牢。",
+        "reviewHelp": "如果有点忘记了，AIVO 会增加一点支持，并更快地带你再复习一次。",
+        "buildWhyNow": "你已经准备好迈出下一小步了。",
+        "buildHelp": "AIVO 会从小处入手，只要你需要，就会立刻提供支持。",
+        "choiceToward": "由你选择接下来做什么——无论怎么选，你的目标都不会变。",
+        "choiceWhyNow": "部分顺序由你来决定。必做内容仍会保留在计划中。",
+        "resetToward": "休息片刻之后，学习会感觉更轻松。",
+        "resetWhyNow": "休息也是计划的一部分——绝不是惩罚。",
+        "unchangedGoal": "你的学习目标完全不变。"
+      },
+      "footers": {
+        "reviewShort": "复习特意设计得很简短。",
+        "planSafe": "选择只会改变顺序和示例——绝不会改变你要学习的内容。"
+      }
+    },
+    "review": {
+      "kicker": "保持记忆新鲜",
+      "noRush": "不用着急——这能帮助 AIVO 了解你记住了什么。尝试之后就会出现支持。",
+      "learnedAgo": "你在 {days} 天前学过这个 · 约 {minutes} 分钟",
+      "skip": "暂时跳过",
+      "backToday": "返回今天",
+      "rememberedTitle": "你记住了！",
+      "rememberedBody": "这个内容你已经记住了 {days} 天。AIVO 会在大约 {next} 后再和你打个招呼，回顾一下这个想法。",
+      "almostTitle": "就快到了",
+      "almostBody": "你在一点支持下完成了——这也算数！AIVO 会在大约 {next} 后再带你复习，帮助你记得更牢。",
+      "restoredTitle": "我们来帮它保持新鲜",
+      "restoredBody": "你之前记住过这个——有时候想法会有点模糊，这正是复习的意义所在。我们为这一步增加了一点支持。",
+      "tryAgain": "在支持下再试一次",
+      "chipRemembered": "后来记住了",
+      "chipAlmost": "就快到了",
+      "chipRestored": "支持已恢复",
+      "chipNext": "下次复习 · {next}",
+      "nextDays": "一周",
+      "nextWeeks": "几周",
+      "queued": "已保存在设备上 · 稍后同步",
+      "queuedTitle": "你的答案已保存",
+      "queuedBody": "网络恢复后，AIVO 会检查你的答案——不会丢失任何内容，也不会在检查之前标记任何结果。",
+      "queuedRetry": "再次尝试同步",
+      "answeredTitle": "这次复习已完成",
+      "answeredBody": "你已经回答过这个了——AIVO 会稍后再带你回顾这个想法。",
+      "supportKicker": "多一点支持",
+      "footer": "复习结果只会标记为“记住了”“就快到了”或“我们会再带回来”——从不评判通过或不通过。",
+      "unavailableTitle": "这次复习还没准备好",
+      "unavailableBody": "从今天的计划里选择其他内容吧——AIVO 会再带回这个复习。"
     }
   },
   "parent": {
@@ -19908,7 +20011,8 @@
       "qa": {
         "message": "给关怀团队发消息",
         "notifications": "通知",
-        "access": "您的权限"
+        "access": "您的权限",
+        "adaptive": "自适应学习"
       }
     },
     "learnersPicker": {
@@ -23153,6 +23257,30 @@
       "HOLIDAY_PLAN_ENDED": "已结束",
       "OFFLINE_WITH_CACHED_PLAN": "离线 — 计划已保存",
       "OFFLINE_WITH_UNSYNCED_CHANGE": "离线 — 稍后发送"
+    },
+    "data": {
+      "live": "实时",
+      "partial": "部分",
+      "stale": "趋于陈旧",
+      "unavailable": "不可用",
+      "unsupported": "不支持",
+      "not-enough-evidence": "证据不足",
+      "not-run": "尚未运行",
+      "degraded": "备用模式"
+    },
+    "skill": {
+      "not-assessed": "未评估",
+      "emerging": "萌芽中",
+      "building": "巩固中",
+      "independent": "独立",
+      "independent-uncertain": "独立 · 核实中",
+      "supported": "有支持",
+      "remembered-later": "后来记住",
+      "review-due": "待复习",
+      "fragile": "不稳固",
+      "lapsed-restored": "支持已恢复",
+      "checking-pattern": "核实规律中",
+      "resolved": "已解决"
     }
   },
   "org": {
@@ -24060,6 +24188,323 @@
       "ownership": {
         "title": "归属"
       }
+    }
+  },
+  "teacherAdaptive": {
+    "overview": {
+      "title": "班级概览",
+      "subtitle": "为你的学习者提供有证据支持的下一步行动——绝不是风险名单。",
+      "reportsLink": "报告",
+      "asOf": "截至 {time}",
+      "loading": "正在加载班级概览…",
+      "stripLabel": "班级关注栏",
+      "unavailable": {
+        "title": "班级概览目前不可用",
+        "body": "我们无法加载班级概览数据。你的学习者数据并没有任何问题——请稍后再试。"
+      },
+      "emptyRoster": {
+        "title": "尚未连接任何学习者",
+        "body": "一旦学习者加入你的名册，班级动态就会显示在这里。"
+      },
+      "strip": {
+        "rosterCount": "学习者",
+        "reviewsOverdue": "逾期复习",
+        "fragileRetention": "记忆不稳固",
+        "staleEvidence": "证据已过时",
+        "noEvidenceYet": "暂无证据",
+        "positiveSignals": "积极信号"
+      }
+    },
+    "queue": {
+      "title": "干预队列",
+      "grade": "{grade} 年级",
+      "empty": {
+        "title": "目前没有需要你关注的事项",
+        "body": "新的信号会随着证据到达显示在这里。"
+      },
+      "type": {
+        "reviewOverdue": "复习逾期",
+        "fragileRetention": "记忆不稳固",
+        "staleEvidence": "证据已过时",
+        "supportEffective": "支持见效"
+      },
+      "urgency": {
+        "high": "高",
+        "medium": "中",
+        "low": "低",
+        "info": "信号"
+      },
+      "reason": {
+        "reviewsDue": "待处理的到期复习：{count}",
+        "oldestOverdueDays": "等待最久的已有 {days} 天",
+        "restoredRecent": "近期恢复支持的技能数：{count}",
+        "noSessionsYet": "尚无已完成课程的记录",
+        "lastSessionDaysAgo": "上一次完成课程是在 {days} 天前",
+        "rememberedRecent": "本周独立记住的技能数：{count}"
+      },
+      "proposed": {
+        "scheduleReviewTime": "安排一段复习时间——到期的检查已经准备好可以进行。",
+        "planRefresher": "安排一次简短的复习——近期的复习中支持已被恢复。",
+        "checkIn": "去了解一下情况——目前没有可用的新证据。",
+        "keepCurrentSupports": "保持现有支持——独立回忆正在见效。"
+      },
+      "evidence": {
+        "label": "证据",
+        "freshest": "最新 {date}",
+        "noFreshness": "没有带日期的证据",
+        "checkIds": "检查编号",
+        "viewLearner": "查看学习者"
+      },
+      "status": {
+        "open": "待处理",
+        "dismissed": "已忽略",
+        "dismissedWithReason": "已忽略——{reason}"
+      },
+      "actions": {
+        "approve": "批准",
+        "dismiss": "忽略",
+        "dismissReasonLabel": "为什么要忽略这一项？",
+        "dismissReasonPlaceholder": "原因（必填）",
+        "dismissConfirm": "记录忽略",
+        "dismissCancel": "保留",
+        "approveUnavailableTitle": "批准功能尚未连接",
+        "approveUnavailableBody": "用于批准的持久操作台账尚未可用，因此 AIVO 不会假装这项操作已被记录。建议的操作会继续显示在这里。",
+        "dismissUnavailableTitle": "此次忽略暂时无法记录",
+        "dismissUnavailableBody": "目前还没有可供附加此次忽略的学习者持久记录，因此没有保存任何内容。这一行会如实地保持为待处理状态。",
+        "dismissRecorded": "忽略已记录",
+        "actionFailed": "未能记录——没有保存任何内容"
+      }
+    },
+    "report": {
+      "title": "报告",
+      "subtitle": "活动不等于掌握，掌握也不等于记忆——每一列都基于各自的证据。",
+      "backToOverview": "班级概览",
+      "grade": "{grade} 年级",
+      "columns": {
+        "learner": "学习者",
+        "activity": "活动",
+        "immediate": "即时成功率",
+        "retention": "延迟记忆",
+        "freshness": "新鲜度"
+      },
+      "activity": {
+        "sessions": "已完成 {count} 次课程",
+        "last": "最近一次 {date}"
+      },
+      "immediate": {
+        "lessons": "{count} 节课有结果记录",
+        "stars": "获得 {count} 颗星",
+        "independent": "{solo} 独立完成 · {supported} 有支持"
+      },
+      "retention": {
+        "remembered": "{count} 项记住了",
+        "almost": "{count} 项就快到了",
+        "restored": "{count} 项支持已恢复",
+        "dueNow": "{count} 项现在到期"
+      },
+      "unknown": "未知",
+      "unknownDetail": "没有记录到证据——显示为未知，绝不显示为零。",
+      "noFreshness": "—",
+      "empty": {
+        "title": "尚无可报告的学习者",
+        "body": "一旦学习者加入你的名册，行记录就会显示在这里。"
+      },
+      "loading": "正在加载报告…",
+      "unavailable": {
+        "title": "报告目前不可用",
+        "body": "我们无法加载报告数据。未知的内容仍会保持未知——我们绝不会用零来填补。"
+      }
+    },
+    "denied": {
+      "title": "此区域仅限教师",
+      "body": "自适应班级视图的范围仅限于教师所连接的学习者。",
+      "action": "返回主页"
+    }
+  },
+  "parentAdaptive": {
+    "common": {
+      "unavailableTitle": "此视图目前不可用",
+      "unavailableBody": "你孩子的学习并没有任何问题——我们只是暂时无法读取证据，因此我们选择什么都不显示，而不是编造一个数字。请稍后再试。",
+      "viewPlanChanges": "计划为何有变化",
+      "viewDigest": "每周摘要",
+      "viewOverview": "查看本周概览"
+    },
+    "overview": {
+      "title": "{name} 本周的学习",
+      "subtitle": "发生了什么、记住了什么、接下来会发生什么——仅在真正有证据时显示",
+      "activity": {
+        "eyebrow": "本周活动",
+        "daysLabel": "目前的学习天数",
+        "empty": "本周尚未记录到已完成的活动。{name} 完成一项活动后就会显示在这里——空白的一周绝不会显示为零。"
+      },
+      "skills": {
+        "eyebrow": "涉及的技能",
+        "empty": "本周还没有练习任何技能。"
+      },
+      "levels": {
+        "eyebrow": "正在努力达成——目标水平与当前呈现水平对比",
+        "goal": "目标：{band}",
+        "goalUnknown": "目标：尚未设定",
+        "presentedAt": "当前呈现水平：{band}",
+        "presentedAtUnknown": "当前呈现水平：尚未测量",
+        "note": "呈现水平体现的是可及性，而不是能力——即使需要额外支持，{name} 也一直在朝着年级水平的目标努力。",
+        "unavailableBody": "我们目前无法读取 {name} 的水平进度，因此我们选择什么都不显示，而不是猜测。年级水平的目标本身并没有改变。"
+      },
+      "remembered": {
+        "eyebrow": "后来记住了",
+        "item": "{title}——{days} 天后仍然记得",
+        "itemNoDays": "{title}——在之后的检查中仍然记得",
+        "empty": "本周还没有完成延迟检查。等想法在真正的间隔之后被再次检查时，这里就会显示内容。"
+      },
+      "broughtBack": {
+        "eyebrow": "我们正在带回",
+        "item": "{title}——在这个想法重新巩固期间，支持已经恢复",
+        "note": "重新提供支持说明系统在正常运作，而不是退步。",
+        "empty": "本周没有内容需要额外支持。"
+      },
+      "upcoming": {
+        "eyebrow": "即将到来",
+        "scheduledFor": "已安排 · {date}",
+        "empty": "未来 7 天内没有到期或已安排的复习。"
+      },
+      "choices": {
+        "eyebrow": "已做出的选择",
+        "item": "{name} 选择和 {tutor} 一起学习",
+        "empty": "{name} 本周还没有做出计划选择。选择只会改变顺序和情境，绝不会改变目标。"
+      }
+    },
+    "planChanges": {
+      "title": "AIVO 为何调整了计划",
+      "subtitle": "{name} 的计划实际发生的每一次变化及其依据——以及哪些内容保持不变。",
+      "emptyTitle": "尚未记录到计划变化",
+      "emptyBody": "当 AIVO 安排复习、恢复支持，或应用 {name} 的某项选择时，每一次变化都会连同原因显示在这里。只有真正发生的事才会显示。",
+      "stayedSame": "保持不变：{what}",
+      "rows": {
+        "reviewScheduled": {
+          "what": "已安排复习",
+          "tag": "记忆保持",
+          "why": "在这节 {subject} 课之后大约 {days} 天，我们安排了一次友善的复查，看看哪些内容记住了。"
+        },
+        "supportRestored": {
+          "what": "支持已恢复",
+          "tag": "支持",
+          "why": "一个 {subject} 的想法还没能完全独立回忆起来，因此支持恢复了，下一次复查的时间也提前到了 {days} 天后。这说明系统在正常运作，而不是退步。"
+        },
+        "reviewVerified": {
+          "what": "复习已验证",
+          "tag": "记忆保持",
+          "why": "一个 {subject} 的想法在 {days} 天后仍能独立记住——这是经过真实检查确认的持久记忆。"
+        },
+        "choiceApplied": {
+          "what": "已应用学习者的选择",
+          "tag": "选择",
+          "why": "{tutor} 是被选中的选项，因此计划把这一步和 {tutor} 绑定在了一起。选择只会改变顺序和情境，绝不会改变目标。"
+        },
+        "planComposed": {
+          "what": "已生成当日计划",
+          "tag": "计划",
+          "why": "{date} 的计划由 {count} 项活动组成，全部来自真实数据来源——没有任何编造。"
+        }
+      },
+      "unchanged": {
+        "curriculumTarget": "课程目标——年级水平的目标从未改变",
+        "goalsAndSupports": "目标与支持",
+        "weekPlan": "本周计划中的其他所有内容"
+      }
+    },
+    "digest": {
+      "title": "{name} 的这一周",
+      "range": "{from} – {to}",
+      "learningDays": "学习天数：{count}",
+      "webOnlyNote": "此摘要基于真实证据在网页上生成。此视图不包含邮件发送功能。",
+      "emptyTitle": "本周证据不足",
+      "emptyBody": "本周没有记录到 {name} 的学习证据，因此这份摘要完全不显示任何数字——空白的一周绝不会显示为零。",
+      "sections": {
+        "celebrations": "值得庆祝的时刻——基于真实证据",
+        "newLearning": "新学到的内容",
+        "rememberedLater": "后来记住了",
+        "supportsHelped": "有效的支持",
+        "upcoming": "即将到来"
+      },
+      "items": {
+        "rememberedSkill": "{title} 在 {days} 天后仍然记得——这是持久记忆，不是运气。",
+        "rememberedSkillNoDays": "{title} 在延迟检查中仍然记得。",
+        "activitiesCompleted": "本周完成了 {count} 项活动（{subjects}）。",
+        "startedSkill": "练习了 {title}（{subject}）。",
+        "heldOnto": "{title} ✓（{days} 天）",
+        "heldOntoNoDays": "{title} ✓（延迟检查）",
+        "supportedRetryLanded": "{title}——在支持下的重试成功了。支持发挥了作用。",
+        "supportBack": "{title}——在这个想法重新巩固期间，支持已经恢复。",
+        "reviewDue": "{title} 的复习现在已经可以进行了。",
+        "reviewScheduled": "{title} 的复习将在大约 {days} 天后进行。"
+      },
+      "missingTitle": "我们尚无证据的部分",
+      "missingBody": "本周的这些部分没有记录到证据，因此不会显示任何内容——我们会如实说明，而不是显示零或编造的百分比。"
+    }
+  },
+  "careAdaptive": {
+    "page": {
+      "title": "自适应学习",
+      "subtitle": "{learner} 的自适应学习进展——仅分享汇总事实，供你的照护角色参考。",
+      "therapistSubtitle": "此来访者自适应学习情况的个案范围视图——仅包含汇总事实。",
+      "noLearnerTitle": "尚未选择学习者",
+      "noLearnerBody": "一旦选择了你所支持的学习者，其自适应学习概览就会显示在这里。"
+    },
+    "overview": {
+      "unavailableTitle": "此概览目前不可用",
+      "unavailableBody": "学习者的学习情况并没有任何问题——我们只是暂时无法显示。请稍后再试。",
+      "reviewTitle": "复习安排",
+      "reviewDueNow": "{count} 项现在到期",
+      "reviewNoneDue": "目前没有到期的内容。",
+      "reviewNext": "下次复习大约在 {date} · 另有 {ahead} 项已安排。",
+      "reviewNoUpcoming": "目前还没有安排即将进行的复习。",
+      "outcomesTitle": "近期复习 · 最近 {days} 天",
+      "outcomeAlmost": "就快到了",
+      "outcomesNone": "这段时间内没有完成任何复习——这只是事实，不是分数。",
+      "restoredNote": "“支持已恢复”意味着这个想法会获得多一点帮助，并更快地被再次复习——这说明系统在正常运作，而不是退步。",
+      "planTitle": "今天的计划",
+      "planPresent": "今天的计划包含 {count} 项活动。",
+      "planAbsent": "今天还没有生成计划——学习者打开“今天”页面后计划才会生成。",
+      "practiceTitle": "练习 · 最近 {days} 天",
+      "practiceCount": "已完成 {count} 节课。",
+      "practiceSubjects": "科目：{subjects}",
+      "practiceNone": "这段时间内没有完成任何课程。",
+      "aggregateNote": "此视图仅分享汇总事实——绝不包含学习者的具体答案或题目内容。"
+    },
+    "evidence": {
+      "title": "提供观察证据",
+      "masteryGuarantee": "你分享的内容会用于了解支持与可及性情境——绝不用于评定学业掌握程度。AIVO 绝不会根据成年人的报告为学习者打分。",
+      "settingLabel": "你是在哪里观察到这一情况的？",
+      "setting": {
+        "home": "家中",
+        "school": "学校",
+        "clinic": "诊所",
+        "community": "社区"
+      },
+      "observedLabel": "你观察到了什么？",
+      "observedPlaceholder": "用你自己的话描述你所看到的情况。",
+      "supportLabel": "使用的支持（如有）",
+      "supportPlaceholder": "例如：图片日程表、降噪耳机",
+      "outcomeLabel": "情况如何？",
+      "outcome": {
+        "worked-well": "效果良好",
+        "mixed": "喜忧参半",
+        "did-not-help": "没有帮助",
+        "not-sure": "不确定"
+      },
+      "confidenceLabel": "你有多确定？",
+      "confidence": {
+        "high": "非常确定",
+        "medium": "比较确定",
+        "low": "不太确定"
+      },
+      "submit": "分享观察",
+      "submitting": "正在分享…",
+      "attributionNote": "分享时会附上你的姓名和角色。",
+      "unavailableTitle": "记录照护观察功能尚未开放",
+      "unavailableBody": "没有保存任何内容——你输入的文字仍在这里。等照护证据服务连接后即可使用此功能。",
+      "errorBody": "我们目前无法分享这项内容。你输入的文字仍在这里——请重试。",
+      "receipt": "已分享 · 回执 {id}"
     }
   }
 }

@@ -1,5 +1,29 @@
 """Contract enforcement at registration (mirrors the Zod refinements)."""
-from model_serving_svc.contracts import validate_binding
+from model_serving_svc.contracts import validate_binding, validate_stock_acquisition
+
+GOOD_STOCK_ACQUISITION = {
+    "upstreamModelRef": "meta-llama/Llama-3-8B-Instruct",
+    "upstreamRevision": "abc123def",
+    "upstreamArtifactDigest": "sha256:" + "e" * 64,
+    "licenseIdentifier": "llama-3-community",
+    "modelCardRef": "https://huggingface.co/meta-llama/Llama-3-8B-Instruct",
+    "useRestrictions": ["no-eligibility-decisions", "no-iep-authoring"],
+    "candidateCapturedAt": "2026-08-01T00:00:00Z",
+    "metadataCapturedAt": "2026-08-01T01:00:00Z",
+    "termsReview": {
+        "reviewedBy": "legal-1",
+        "reviewedAt": "2026-08-02T00:00:00Z",
+        "decision": "approved",
+    },
+    "securityReview": {
+        "reviewedBy": "sec-1",
+        "reviewedAt": "2026-08-03T00:00:00Z",
+        "decision": "approved",
+    },
+    "acquiredAt": "2026-08-04T00:00:00Z",
+    "compatibilityVerifiedAt": "2026-08-05T00:00:00Z",
+    "evaluationPassedAt": "2026-08-06T00:00:00Z",
+}
 
 GOOD = {
     "deploymentId": "dep_kt_prod_1",
@@ -70,3 +94,119 @@ def test_unknown_model_and_stage_rejected():
 def test_every_violation_reported_at_once():
     issues = validate_binding({})
     assert len(issues) >= 6, issues
+
+
+# ── Workstream 12A: approved-stock identity kind ──────────────────────
+
+
+def test_identity_kind_defaults_to_aivo_derivative_and_is_backward_compatible():
+    # No identityKind at all — the exact fixture every pre-existing test
+    # uses — validates identically to before this workstream landed.
+    assert "identityKind" not in GOOD
+    assert validate_binding(dict(GOOD)) == []
+
+
+def test_unknown_identity_kind_rejected():
+    bad = dict(GOOD)
+    bad["identityKind"] = "vendor-hosted"
+    assert "unknown-identity-kind:vendor-hosted" in validate_binding(bad)
+
+
+def test_approved_stock_requires_certified_task_classes_and_acquisition_record():
+    bad = dict(GOOD)
+    bad["identityKind"] = "approved_stock"
+    issues = validate_binding(bad)
+    assert "missing:certifiedTaskClasses" in issues
+    assert "missing:stockAcquisition" in issues
+
+
+def test_approved_stock_with_complete_evidence_passes():
+    good_stock = dict(GOOD)
+    good_stock["identityKind"] = "approved_stock"
+    good_stock["certifiedTaskClasses"] = ["math"]
+    good_stock["stockAcquisition"] = dict(GOOD_STOCK_ACQUISITION)
+    assert validate_binding(good_stock) == []
+
+
+def test_unknown_task_class_rejected_for_either_identity_kind():
+    derivative = dict(GOOD)
+    derivative["certifiedTaskClasses"] = ["french-horn"]
+    assert "unknown-task-class:french-horn" in validate_binding(derivative)
+
+    stock = dict(GOOD)
+    stock["identityKind"] = "approved_stock"
+    stock["certifiedTaskClasses"] = ["french-horn"]
+    stock["stockAcquisition"] = dict(GOOD_STOCK_ACQUISITION)
+    assert "unknown-task-class:french-horn" in validate_binding(stock)
+
+
+def test_derivative_certified_task_classes_are_optional_but_validated_when_present():
+    ok = dict(GOOD)
+    ok["certifiedTaskClasses"] = ["math", "code"]
+    assert validate_binding(ok) == []
+
+    bad = dict(GOOD)
+    bad["certifiedTaskClasses"] = []
+    assert "certifiedTaskClasses-invalid-format" in validate_binding(bad)
+
+
+def test_stock_acquisition_reports_every_missing_field_at_once():
+    issues = validate_stock_acquisition({})
+    assert "missing:upstreamModelRef" in issues
+    assert "missing:upstreamRevision" in issues
+    assert "missing-or-invalid:upstreamArtifactDigest" in issues
+    assert "missing:licenseIdentifier" in issues
+    assert "missing:modelCardRef" in issues
+    assert "missing:useRestrictions" in issues
+    assert "missing:termsReview" in issues
+    assert "missing:securityReview" in issues
+    assert "missing-or-invalid-timestamp:candidateCapturedAt" in issues
+    assert "missing-or-invalid-timestamp:acquiredAt" in issues
+    assert "missing-or-invalid-timestamp:compatibilityVerifiedAt" in issues
+    assert "missing-or-invalid-timestamp:evaluationPassedAt" in issues
+    assert len(issues) >= 12
+
+
+def test_stock_acquisition_valid_record_passes():
+    assert validate_stock_acquisition(dict(GOOD_STOCK_ACQUISITION)) == []
+
+
+def test_stock_acquisition_pending_terms_review_blocks():
+    record = dict(GOOD_STOCK_ACQUISITION)
+    record["termsReview"] = {
+        "reviewedBy": "legal-1",
+        "reviewedAt": "2026-08-02T00:00:00Z",
+        "decision": "pending",
+    }
+    issues = validate_stock_acquisition(record)
+    assert "termsReview-not-approved:pending" in issues
+
+
+def test_stock_acquisition_rejected_security_review_blocks():
+    record = dict(GOOD_STOCK_ACQUISITION)
+    record["securityReview"] = {
+        "reviewedBy": "sec-1",
+        "reviewedAt": "2026-08-03T00:00:00Z",
+        "decision": "rejected",
+    }
+    issues = validate_stock_acquisition(record)
+    assert "securityReview-not-approved:rejected" in issues
+
+
+def test_stock_acquisition_out_of_order_lifecycle_blocks():
+    record = dict(GOOD_STOCK_ACQUISITION)
+    # Security review claims to have happened BEFORE the candidate was
+    # even captured — an impossible, dishonest history.
+    record["securityReview"] = {
+        "reviewedBy": "sec-1",
+        "reviewedAt": "2025-01-01T00:00:00Z",
+        "decision": "approved",
+    }
+    issues = validate_stock_acquisition(record)
+    assert any(i.startswith("lifecycle-out-of-order:") for i in issues)
+
+
+def test_stock_acquisition_invalid_upstream_digest_format_rejected():
+    record = dict(GOOD_STOCK_ACQUISITION)
+    record["upstreamArtifactDigest"] = "sha256:short"
+    assert "missing-or-invalid:upstreamArtifactDigest" in validate_stock_acquisition(record)

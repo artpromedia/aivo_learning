@@ -62,13 +62,16 @@ test.describe("learner PIN login journey (real browser)", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
 
     // The server action verifies the scrypt hash and redirects to /learner.
-    await page.waitForURL("**/learner", { timeout: 30_000 });
-    // Same 30s allowance as the navigation: the first authenticated paint sits
-    // behind Next dev-server cold compiles of /learner + its data routes,
-    // which alone can eat the default 15s expect budget.
+    await page.waitForURL("**/learner", { timeout: 60_000 });
+    // Cold-compile allowance: the first authenticated paint sits behind Next
+    // dev-server compiles of /learner AND its data routes (the Today gate
+    // adds /api/learn/plan/today to that path), which together have been
+    // measured past 30s on a cold CI runner. Both surfaces the gate can
+    // choose (Today plan, mission-home fallback) greet the learner by name
+    // in the page's single h1, so the assertion itself is surface-agnostic.
     await expect(
       page.getByRole("heading", { level: 1 }).filter({ hasText: UI_LEARNER.name }),
-    ).toBeVisible({ timeout: 30_000 });
+    ).toBeVisible({ timeout: 60_000 });
 
     // The cookie was minted by the APP (no harness forging in this journey).
     expect(await hasSessionCookie(context)).toBe(true);

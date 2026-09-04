@@ -47,6 +47,7 @@ import { openHelp } from "@/lib/help";
 import { trackLearnerEvent } from "@/lib/learner-analytics";
 import { ErrorState } from "@/components/states/ErrorState";
 import { HomeSkeleton } from "@/components/home";
+import { ReadAloudButton } from "./ReadAloudButton";
 import {
   MISSION_KIND_EVENT_ID,
   MissionCard,
@@ -77,7 +78,8 @@ const tutorTint = (tutorId: string) => getTutorShell(tutorId)?.tint ?? "var(--br
 const tutorTextInk = (tutorId: string): string => {
   const shell = getTutorShell(tutorId);
   if (!shell) return "var(--aivo-primary, #7C3AED)";
-  if ((contrastRatio(shell.color, "#FFFFFF") ?? 0) >= CONTRAST_AA_NORMAL) return shell.color;
+  const ratio = contrastRatio(shell.color, "#FFFFFF");
+  if (ratio !== null && ratio >= CONTRAST_AA_NORMAL) return shell.color;
   return (TUTOR_THEMES as Record<string, { accentInk: string } | undefined>)[shell.slug]?.accentInk ?? "#1F1B16";
 };
 
@@ -105,25 +107,8 @@ function useOnline(): boolean {
   return online;
 }
 
-/** 48px round read-aloud button. */
-function ReadAloudButton({ label, text, size = 48 }: { label: string; text: string; size?: number }) {
-  return (
-    <button
-      type="button"
-      aria-label={label}
-      onClick={() => speak(text)}
-      className="grid shrink-0 place-items-center rounded-full bg-white"
-      style={{
-        width: size,
-        height: size,
-        border: "1.5px solid var(--learner-warm-control-border, #E4DCD2)",
-        fontSize: size >= 64 ? 26 : 19,
-      }}
-    >
-      <span aria-hidden>🔊</span>
-    </button>
-  );
-}
+// 48px round read-aloud button (W1 §7.1.2) — extracted to ./ReadAloudButton,
+// shared with the Today plan surface.
 
 export function LearnerHomeV2({ userId, name, holidayPlans = false }: { userId: string; name: string; holidayPlans?: boolean }) {
   const t = useTranslations("learner.home");

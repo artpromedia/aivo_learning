@@ -15,6 +15,7 @@ import type { SpecialNeedsData, DyslexiaSession, SlpSession, SlpDetail, EfPlan, 
 import { cn } from "@/lib/cn";
 import { Loading } from "@/components/states/Loading";
 import { ErrorState } from "@/components/states/ErrorState";
+import { RecoveryState } from "@/components/states/RecoveryState";
 
 type Mode = "dys" | "slp" | "ef" | "sel";
 const MODES: Mode[] = ["dys", "slp", "ef", "sel"];
@@ -124,6 +125,10 @@ function SlpPanel({ d, learnerId, onTry }: { d: SlpSession; learnerId: string; o
   // progress) for the current target. Best-effort: the core practice card renders
   // even if the detail read is still loading or unavailable.
   const detail = useResult<SlpDetail | null>(() => api.getSlpDetail(learnerId), [learnerId, d.target]);
+  // Honest gate: no real ASR is wired to this practice surface yet (see
+  // server/services/special-needs/service.ts `scoringAvailable`). Never show
+  // a "record my turn" action that would silently produce a fabricated score.
+  const scoringAvailable = d.scoringAvailable;
   return (
     <div className="mx-auto max-w-[560px] rounded-[24px] bg-card p-8 text-center shadow-sm">
       <span className="mb-2 inline-block rounded-pill bg-pink-50 px-3.5 py-1.5 text-[13px] font-bold text-pink-700">{t("slp.tag", { target: d.target })}</span>
@@ -141,9 +146,20 @@ function SlpPanel({ d, learnerId, onTry }: { d: SlpSession; learnerId: string; o
           utter.rate = 0.85;
           window.speechSynthesis.speak(utter);
         }} className="inline-flex items-center gap-2 rounded-[14px] bg-primary/5 px-5 py-3.5 text-[15px] font-bold text-primary-dark focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Volume2 className="size-5" aria-hidden /> {t("slp.hear")}</button>
-        <button type="button" onClick={onTry} className="inline-flex items-center gap-2 rounded-[14px] bg-gradient-to-r from-pink-500 to-pink-700 px-5 py-3.5 text-[15px] font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Mic className="size-5" aria-hidden /> {t("slp.myTurn")}</button>
+        {scoringAvailable && (
+          <button type="button" onClick={onTry} className="inline-flex items-center gap-2 rounded-[14px] bg-gradient-to-r from-pink-500 to-pink-700 px-5 py-3.5 text-[15px] font-bold text-white shadow-purple focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"><Mic className="size-5" aria-hidden /> {t("slp.myTurn")}</button>
+        )}
       </div>
-      {d.feedback && <div aria-live="polite" className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-semibold leading-relaxed text-teal-700">{d.feedback}</div>}
+      {scoringAvailable ? (
+        d.feedback && <div aria-live="polite" className="rounded-[14px] border border-emerald-200 bg-emerald-50 px-4 py-3.5 text-sm font-semibold leading-relaxed text-teal-700">{d.feedback}</div>
+      ) : (
+        <RecoveryState
+          kind="unsupported"
+          title={t("slp.unavailableTitle")}
+          body={t("slp.unavailableBody")}
+          actions={[]}
+        />
+      )}
       {detail.data && (
         <div className="mt-5 rounded-[14px] border border-pink-100 bg-pink-50/40 px-4 py-3.5 text-left">
           <div className="mb-1 text-[12px] font-extrabold uppercase tracking-[0.06em] text-pink-700">{t("slp.howToTitle")}</div>
@@ -153,7 +169,7 @@ function SlpPanel({ d, learnerId, onTry }: { d: SlpSession; learnerId: string; o
           </p>
         </div>
       )}
-      <p className="mt-4 text-xs text-muted-faint">{t("slp.privacy")}</p>
+      {scoringAvailable && <p className="mt-4 text-xs text-muted-faint">{t("slp.privacy")}</p>}
     </div>
   );
 }

@@ -1839,7 +1839,9 @@
         "privacy": "Nur für deinen Therapeuten aufgezeichnet · Daten pro Versuch fließen in das IEP-Sprachziel ein.",
         "tag": "Sprache · Artikulation {target}",
         "title": "Sag es mit mir",
-        "trials": "{count} Versuche bisher"
+        "trials": "{count} Versuche bisher",
+        "unavailableTitle": "Übungsmodus — ohne Bewertung",
+        "unavailableBody": "Die Live-Sprachbewertung ist in dieser Umgebung nicht verbunden, hier wird also nichts bewertet. Übe laut mit dem Laut oben und nutze „Modell anhören“, so oft du möchtest."
       },
       "dys": {
         "adaptsTitle": "Passt sich pro Niveau an",
@@ -3497,6 +3499,107 @@
         "badge_lessons_25": "Fünfundzwanzig Lektionen geschafft",
         "milestone_lesson_completed": "Eine Lektion geschafft"
       }
+    },
+    "today": {
+      "greeting": "Guten Morgen, {name}",
+      "greetingYoung": "Hallo, {name}!",
+      "greetingNoName": "Guten Morgen",
+      "madeForYou": "Heute für dich gemacht · etwa {minutes} Minuten",
+      "howMade": "Wie AIVO diesen Plan erstellt hat",
+      "progress": "{done} von {total} erledigt",
+      "noTimers": "Erledigte Aufgaben bleiben grün — keine Timer, kein Uhr-Checken.",
+      "readAloud": "Vorlesen",
+      "required": "Erforderlich",
+      "review": "Wiederholung",
+      "flexible": "Flexibel",
+      "resume": "Fortsetzen",
+      "done": "Geschafft",
+      "preparing": "Wird vorbereitet",
+      "start": "Starten",
+      "choose": "Wählen",
+      "revisit": "Erneut ansehen",
+      "whyThis": "Warum das als Nächstes?",
+      "metaLine": "{tutor} · {subject} · etwa {minutes} Min.",
+      "metaLineNoSubject": "{tutor} · etwa {minutes} Min.",
+      "titles": {
+        "buildNext": "Nächster Schritt mit {tutor}",
+        "choicePick": "Du wählst, was als Nächstes kommt",
+        "resetBreak": "Eine ruhige Verschnaufpause"
+      },
+      "kinds": {
+        "finished": "Heute erledigt",
+        "resume": "Beende, was du begonnen hast",
+        "due": "Für den Unterricht fällig",
+        "review": "Frisch halten",
+        "idea": "Lass uns eine Idee ausprobieren",
+        "choice": "Deine Wahl",
+        "build": "Den nächsten Schritt aufbauen",
+        "reset": "Mach eine Pause"
+      },
+      "planUnavailableTitle": "Dein Plan holt gerade auf",
+      "planUnavailableBody": "AIVO kann den heutigen Plan gerade nicht erreichen. Deine erledigte Arbeit ist sicher. Versuch es gleich noch mal.",
+      "retry": "Erneut versuchen",
+      "partialBanner": "Einige Belege werden noch synchronisiert. Karten zeigen den aktuellsten Stand, den AIVO bestätigen kann — nichts wird als 0 % angezeigt.",
+      "degradedBanner": "AIVO nutzt gerade Ersatzaktivitäten. Pläne bleiben vollständig und werden aktualisiert, sobald der Dienst zurück ist.",
+      "choiceSaved": "Wahl gespeichert — zu heute hinzugefügt"
+    },
+    "whyThis": {
+      "title": "Warum das als Nächstes",
+      "toward": "Worauf du hinarbeitest",
+      "whyNow": "Warum jetzt",
+      "help": "Wie AIVO dir helfen wird",
+      "unchanged": "Was gleich bleibt",
+      "chooseHow": "Wähle, wie du beginnen möchtest",
+      "close": "Schließen",
+      "startNow": "Jetzt starten",
+      "choose": "Wählen",
+      "bodies": {
+        "resumeWhyNow": "Das hast du schon begonnen — ein paar kleine Schritte, und es ist fertig.",
+        "reviewToward": "Deine Ideen in {subject} frisch halten.",
+        "reviewWhyNow": "Das hast du vor etwa {days} Tagen gelernt — ein kurzes Hallo hilft, dass es hängen bleibt.",
+        "reviewHelp": "Falls es verrutscht ist, gibt AIVO ein bisschen mehr Unterstützung und bringt es früher zurück.",
+        "buildWhyNow": "Du bist bereit für den nächsten kleinen Schritt.",
+        "buildHelp": "AIVO fängt klein an und gibt dir Unterstützung, sobald du sie möchtest.",
+        "choiceToward": "Du wählst, was als Nächstes kommt — jede Wahl behält deine Ziele im Blick.",
+        "choiceWhyNow": "Einen Teil der Reihenfolge bestimmst du. Pflichtaufgaben bleiben im Plan.",
+        "resetToward": "Lernen fühlt sich nach einer ruhigen Minute besser an.",
+        "resetWhyNow": "Pausen gehören zum Plan — sie sind nie eine Strafe.",
+        "unchangedGoal": "Deine Lernziele bleiben genau gleich."
+      },
+      "footers": {
+        "reviewShort": "Wiederholungen sind absichtlich kurz.",
+        "planSafe": "Wahlmöglichkeiten ändern Reihenfolge und Beispiele — nie, was du lernst."
+      }
+    },
+    "review": {
+      "kicker": "Frisch halten",
+      "noRush": "Kein Stress — das hilft AIVO zu sehen, was bei dir hängen geblieben ist. Unterstützung erscheint, nachdem du es versucht hast.",
+      "learnedAgo": "Das hast du vor {days} Tagen gelernt · etwa {minutes} Minuten",
+      "skip": "Jetzt überspringen",
+      "backToday": "Zurück zu Heute",
+      "rememberedTitle": "Du hast dich erinnert!",
+      "rememberedBody": "Das ist {days} Tage bei dir geblieben. AIVO sagt dieser Idee in etwa {next} wieder freundlich Hallo.",
+      "almostTitle": "Fast geschafft",
+      "almostBody": "Du hast es mit ein bisschen Unterstützung geschafft — das zählt. AIVO bringt es in etwa {next} zurück, damit es hängen bleibt.",
+      "restoredTitle": "Lass es uns frisch halten",
+      "restoredBody": "Du hast dich früher schon daran erinnert — manchmal verrutschen Ideen, und genau dafür sind Wiederholungen da. Wir haben für diesen Schritt etwas mehr Unterstützung hinzugefügt.",
+      "tryAgain": "Noch einmal mit Unterstützung versuchen",
+      "chipRemembered": "Später erinnert",
+      "chipAlmost": "Fast geschafft",
+      "chipRestored": "Unterstützung wiederhergestellt",
+      "chipNext": "Nächste Wiederholung · {next}",
+      "nextDays": "eine Woche",
+      "nextWeeks": "ein paar Wochen",
+      "queued": "Auf dem Gerät gespeichert · wird später synchronisiert",
+      "queuedTitle": "Deine Antwort ist gespeichert",
+      "queuedBody": "AIVO prüft sie, sobald die Verbindung zurück ist — nichts geht verloren, und nichts wird ohne die Prüfung markiert.",
+      "queuedRetry": "Synchronisierung erneut versuchen",
+      "answeredTitle": "Diese Wiederholung ist erledigt",
+      "answeredBody": "Die hast du schon beantwortet — AIVO bringt die Idee später zurück.",
+      "supportKicker": "Etwas mehr Unterstützung",
+      "footer": "Wiederholungen werden als „erinnert“, „fast geschafft“ oder „wir bringen es zurück“ markiert — nie als bestanden oder durchgefallen.",
+      "unavailableTitle": "Diese Wiederholung ist noch nicht bereit",
+      "unavailableBody": "Wähle etwas anderes von Heute — AIVO bringt dies zurück."
     }
   },
   "parent": {
@@ -19908,7 +20011,8 @@
       "qa": {
         "message": "Betreuungsteam schreiben",
         "notifications": "Benachrichtigungen",
-        "access": "Ihr Zugriff"
+        "access": "Ihr Zugriff",
+        "adaptive": "Adaptives Lernen"
       }
     },
     "learnersPicker": {
@@ -23153,6 +23257,30 @@
       "HOLIDAY_PLAN_ENDED": "Beendet",
       "OFFLINE_WITH_CACHED_PLAN": "Offline — Plan gespeichert",
       "OFFLINE_WITH_UNSYNCED_CHANGE": "Offline — wird später gesendet"
+    },
+    "data": {
+      "live": "Live",
+      "partial": "Teilweise",
+      "stale": "Wird veraltet",
+      "unavailable": "Nicht verfügbar",
+      "unsupported": "Nicht unterstützt",
+      "not-enough-evidence": "Nicht genug Belege",
+      "not-run": "Noch nicht durchgeführt",
+      "degraded": "Ersatzbetrieb"
+    },
+    "skill": {
+      "not-assessed": "Nicht bewertet",
+      "emerging": "In Entwicklung",
+      "building": "Im Aufbau",
+      "independent": "Selbstständig",
+      "independent-uncertain": "Selbstständig · wird geprüft",
+      "supported": "Mit Unterstützung",
+      "remembered-later": "Später erinnert",
+      "review-due": "Wiederholung fällig",
+      "fragile": "Brüchig",
+      "lapsed-restored": "Unterstützung wiederhergestellt",
+      "checking-pattern": "Muster wird geprüft",
+      "resolved": "Gelöst"
     }
   },
   "org": {
@@ -24060,6 +24188,323 @@
       "ownership": {
         "title": "Zuständigkeit"
       }
+    }
+  },
+  "teacherAdaptive": {
+    "overview": {
+      "title": "Klassenübersicht",
+      "subtitle": "Evidenzbasierte nächste Schritte für Ihre Lernenden — niemals eine Risikoliste.",
+      "reportsLink": "Berichte",
+      "asOf": "Stand {time}",
+      "loading": "Klassenübersicht wird geladen…",
+      "stripLabel": "Aufmerksamkeitsleiste der Klasse",
+      "unavailable": {
+        "title": "Die Klassenübersicht ist gerade nicht verfügbar",
+        "body": "Wir konnten die Klassenprognose nicht laden. Es liegt nicht an den Daten Ihrer Lernenden — versuchen Sie es in Kürze erneut."
+      },
+      "emptyRoster": {
+        "title": "Noch keine verbundenen Lernenden",
+        "body": "Hier erscheinen Klassensignale, sobald Lernende mit Ihrer Liste verbunden sind."
+      },
+      "strip": {
+        "rosterCount": "Lernende",
+        "reviewsOverdue": "Überfällige Wiederholungen",
+        "fragileRetention": "Brüchige Merkfähigkeit",
+        "staleEvidence": "Veraltete Belege",
+        "noEvidenceYet": "Noch keine Belege",
+        "positiveSignals": "Positive Signale"
+      }
+    },
+    "queue": {
+      "title": "Interventionsliste",
+      "grade": "Klasse {grade}",
+      "empty": {
+        "title": "Im Moment gibt es nichts, das Ihre Aufmerksamkeit braucht",
+        "body": "Neue Signale erscheinen hier, sobald Belege eintreffen."
+      },
+      "type": {
+        "reviewOverdue": "Wiederholung überfällig",
+        "fragileRetention": "Brüchige Merkfähigkeit",
+        "staleEvidence": "Veraltete Belege",
+        "supportEffective": "Unterstützung wirkt"
+      },
+      "urgency": {
+        "high": "Hoch",
+        "medium": "Mittel",
+        "low": "Niedrig",
+        "info": "Signal"
+      },
+      "reason": {
+        "reviewsDue": "Fällige Wiederholungen warten: {count}",
+        "oldestOverdueDays": "Die älteste wartet seit {days} Tagen",
+        "restoredRecent": "Fähigkeiten mit kürzlich wiederhergestellter Unterstützung: {count}",
+        "noSessionsYet": "Noch keine abgeschlossenen Sitzungen erfasst",
+        "lastSessionDaysAgo": "Die letzte abgeschlossene Sitzung war vor {days} Tagen",
+        "rememberedRecent": "Diese Woche selbstständig erinnerte Fähigkeiten: {count}"
+      },
+      "proposed": {
+        "scheduleReviewTime": "Zeit für Wiederholung einplanen — die fälligen Prüfungen sind bereit.",
+        "planRefresher": "Eine kurze Auffrischung einplanen — bei den letzten Wiederholungen wurde Unterstützung wiederhergestellt.",
+        "checkIn": "Nachfragen — es gibt keine aktuellen Belege, mit denen sich arbeiten lässt.",
+        "keepCurrentSupports": "Aktuelle Unterstützungen beibehalten — selbstständiges Erinnern funktioniert."
+      },
+      "evidence": {
+        "label": "Belege",
+        "freshest": "neuester {date}",
+        "noFreshness": "kein datierter Beleg",
+        "checkIds": "Prüf-IDs",
+        "viewLearner": "Lernenden ansehen"
+      },
+      "status": {
+        "open": "Offen",
+        "dismissed": "Verworfen",
+        "dismissedWithReason": "Verworfen — {reason}"
+      },
+      "actions": {
+        "approve": "Genehmigen",
+        "dismiss": "Verwerfen",
+        "dismissReasonLabel": "Warum verwerfen Sie das?",
+        "dismissReasonPlaceholder": "Grund (erforderlich)",
+        "dismissConfirm": "Verwerfen bestätigen",
+        "dismissCancel": "Behalten",
+        "approveUnavailableTitle": "Genehmigen ist noch nicht angebunden",
+        "approveUnavailableBody": "Das dauerhafte Aktionsprotokoll für Genehmigungen ist noch nicht verfügbar, daher gibt AIVO nicht vor, dass dies erfasst wurde. Die vorgeschlagene Aktion bleibt hier sichtbar.",
+        "dismissUnavailableTitle": "Dieses Verwerfen kann noch nicht erfasst werden",
+        "dismissUnavailableBody": "Für diesen Lernenden gibt es noch keinen dauerhaften Datensatz, an den sich das Verwerfen anhängen ließe, daher wurde nichts gespeichert. Die Zeile bleibt offen — ganz ehrlich.",
+        "dismissRecorded": "Verwerfen erfasst",
+        "actionFailed": "Das wurde nicht erfasst — nichts wurde gespeichert"
+      }
+    },
+    "report": {
+      "title": "Berichte",
+      "subtitle": "Aktivität ist nicht Beherrschung, und Beherrschung ist nicht Erinnern — jede Spalte stützt sich auf ihre eigenen Belege.",
+      "backToOverview": "Klassenübersicht",
+      "grade": "Klasse {grade}",
+      "columns": {
+        "learner": "Lernende:r",
+        "activity": "Aktivität",
+        "immediate": "Sofortiger Erfolg",
+        "retention": "Verzögerte Merkfähigkeit",
+        "freshness": "Aktualität"
+      },
+      "activity": {
+        "sessions": "{count} abgeschlossene Sitzungen",
+        "last": "zuletzt {date}"
+      },
+      "immediate": {
+        "lessons": "{count} Lektionen mit Ergebnissen",
+        "stars": "{count} Sterne verdient",
+        "independent": "{solo} selbstständig · {supported} unterstützt"
+      },
+      "retention": {
+        "remembered": "{count} erinnert",
+        "almost": "{count} fast",
+        "restored": "{count} wiederhergestellt",
+        "dueNow": "{count} jetzt fällig"
+      },
+      "unknown": "Unbekannt",
+      "unknownDetail": "Keine Belege erfasst — als unbekannt angezeigt, niemals als null.",
+      "noFreshness": "—",
+      "empty": {
+        "title": "Noch keine Lernenden für den Bericht",
+        "body": "Zeilen erscheinen hier, sobald Lernende mit Ihrer Liste verbunden sind."
+      },
+      "loading": "Bericht wird geladen…",
+      "unavailable": {
+        "title": "Der Bericht ist gerade nicht verfügbar",
+        "body": "Wir konnten die Berichtsprognose nicht laden. Unbekannt bleibt unbekannt — wir setzen niemals Nullen ein."
+      }
+    },
+    "denied": {
+      "title": "Dieser Bereich ist für Lehrkräfte",
+      "body": "Die adaptive Klassenansicht ist auf die verbundenen Lernenden einer Lehrkraft beschränkt.",
+      "action": "Zu Ihrer Startseite"
+    }
+  },
+  "parentAdaptive": {
+    "common": {
+      "unavailableTitle": "Diese Ansicht ist gerade nicht verfügbar",
+      "unavailableBody": "Mit dem Lernen Ihres Kindes ist alles in Ordnung — wir können die Belege im Moment nur nicht auslesen, deshalb zeigen wir lieber nichts als eine erfundene Zahl. Versuchen Sie es in Kürze erneut.",
+      "viewPlanChanges": "Warum sich Pläne geändert haben",
+      "viewDigest": "Wochenüberblick",
+      "viewOverview": "Übersicht dieser Woche öffnen"
+    },
+    "overview": {
+      "title": "{name}s Lernen diese Woche",
+      "subtitle": "Was passiert ist, was hängen geblieben ist und was als Nächstes kommt — nur gezeigt, wo es echte Belege gibt",
+      "activity": {
+        "eyebrow": "Aktivität dieser Woche",
+        "daysLabel": "Lerntage bisher",
+        "empty": "Diese Woche wurden noch keine abgeschlossenen Aktivitäten erfasst. Sobald {name} eine beendet, erscheint sie hier — eine leere Woche wird nie als Nullen angezeigt."
+      },
+      "skills": {
+        "eyebrow": "Behandelte Fähigkeiten",
+        "empty": "Diese Woche wurden noch keine Fähigkeiten geübt."
+      },
+      "levels": {
+        "eyebrow": "Arbeitet darauf hin — Ziel im Vergleich zum dargebotenen Niveau",
+        "goal": "Ziel: {band}",
+        "goalUnknown": "Ziel: noch nicht festgelegt",
+        "presentedAt": "Dargeboten auf: {band}",
+        "presentedAtUnknown": "Dargeboten auf: noch nicht gemessen",
+        "note": "Das dargebotene Niveau betrifft den Zugang, nicht die Fähigkeit — {name} arbeitet weiter auf das Ziel der Klassenstufe hin, auch wenn zusätzliche Unterstützung hilft.",
+        "unavailableBody": "Wir können den Niveaufortschritt von {name} gerade nicht auslesen, deshalb zeigen wir lieber nichts als eine Vermutung. Das Ziel der Klassenstufe selbst hat sich nicht geändert."
+      },
+      "remembered": {
+        "eyebrow": "Später erinnert",
+        "item": "{title} — nach {days} Tagen immer noch parat",
+        "itemNoDays": "{title} — bei einer späteren Prüfung immer noch parat",
+        "empty": "Diese Woche gab es noch keine verzögerten Prüfungen. Das füllt sich, sobald Ideen nach einer echten Pause erneut geprüft werden."
+      },
+      "broughtBack": {
+        "eyebrow": "Wir holen zurück",
+        "item": "{title} — Unterstützung ist wieder da, während sich die Idee erneut festigt",
+        "note": "Unterstützung zurückzubringen zeigt, dass das System funktioniert, kein Rückschlag.",
+        "empty": "Diese Woche brauchte nichts zusätzliche Unterstützung."
+      },
+      "upcoming": {
+        "eyebrow": "Demnächst",
+        "scheduledFor": "Geplant · {date}",
+        "empty": "In den nächsten 7 Tagen sind keine Wiederholungen fällig oder geplant."
+      },
+      "choices": {
+        "eyebrow": "Getroffene Entscheidungen",
+        "item": "{name} hat sich entschieden, mit {tutor} zu arbeiten",
+        "empty": "{name} hat diese Woche noch keine Planwahl getroffen. Entscheidungen ändern Reihenfolge und Kontext, nie das Ziel."
+      }
+    },
+    "planChanges": {
+      "title": "Warum AIVO den Plan geändert hat",
+      "subtitle": "Jede Änderung, die am Plan von {name} tatsächlich vorgenommen wurde, mit ihren Belegen — und was gleich geblieben ist.",
+      "emptyTitle": "Noch keine Planänderungen erfasst",
+      "emptyBody": "Wenn AIVO eine Wiederholung einplant, Unterstützung wiederherstellt oder eine Entscheidung von {name} umsetzt, erscheint jede Änderung hier mit ihrem Grund. Nichts wird gezeigt, bevor es wirklich passiert.",
+      "stayedSame": "Gleich geblieben: {what}",
+      "rows": {
+        "reviewScheduled": {
+          "what": "Wiederholung geplant",
+          "tag": "Merkfähigkeit",
+          "why": "Eine freundliche erneute Prüfung in {subject} wurde etwa {days} Tage nach der Lektion eingeplant, um zu sehen, was hängen geblieben ist."
+        },
+        "supportRestored": {
+          "what": "Unterstützung wiederhergestellt",
+          "tag": "Unterstützung",
+          "why": "Eine Idee in {subject} saß noch nicht ganz von allein, daher kam Unterstützung zurück, und der nächste Blick rückte näher ({days} Tage). Das zeigt, dass das System funktioniert, kein Rückschlag."
+        },
+        "reviewVerified": {
+          "what": "Wiederholung bestätigt",
+          "tag": "Merkfähigkeit",
+          "why": "Eine Idee in {subject} hielt sich {days} Tage später ganz von allein — dauerhaftes Erinnern, bestätigt durch eine echte Prüfung."
+        },
+        "choiceApplied": {
+          "what": "Entscheidung des Lernenden umgesetzt",
+          "tag": "Wahl",
+          "why": "{tutor} war die gewählte Option, daher wurde dieser Schritt im Plan an {tutor} gebunden. Entscheidungen ändern Reihenfolge und Kontext, nie das Ziel."
+        },
+        "planComposed": {
+          "what": "Tagesplan erstellt",
+          "tag": "Plan",
+          "why": "Ein Plan mit {count} Aktivitäten wurde für {date} aus echten Quellen zusammengestellt — nichts erfunden."
+        }
+      },
+      "unchanged": {
+        "curriculumTarget": "das Lehrplanziel — das Ziel der Klassenstufe hat sich nie verändert",
+        "goalsAndSupports": "Ziele und Unterstützungen",
+        "weekPlan": "alles andere im Wochenplan"
+      }
+    },
+    "digest": {
+      "title": "{name}s Woche",
+      "range": "{from} – {to}",
+      "learningDays": "Lerntage: {count}",
+      "webOnlyNote": "Dieser Wochenüberblick wird hier im Web aus echten Belegen erstellt. Der Versand per E-Mail ist nicht Teil dieser Ansicht.",
+      "emptyTitle": "Diese Woche nicht genug Belege",
+      "emptyBody": "Für {name} wurden diese Woche keine Lernbelege erfasst, daher zeigt dieser Wochenüberblick überhaupt keine Zahlen — eine leere Woche wird nie als Nullen dargestellt.",
+      "sections": {
+        "celebrations": "Erfolge — auf Belegen begründet",
+        "newLearning": "Neu gelernt",
+        "rememberedLater": "Später erinnert",
+        "supportsHelped": "Unterstützungen, die geholfen haben",
+        "upcoming": "Demnächst"
+      },
+      "items": {
+        "rememberedSkill": "{title} hielt sich {days} Tage später — das ist dauerhaftes Erinnern, kein Zufall.",
+        "rememberedSkillNoDays": "{title} hielt sich bei einer verzögerten Prüfung.",
+        "activitiesCompleted": "Diese Woche {count} Aktivitäten abgeschlossen ({subjects}).",
+        "startedSkill": "An {title} gearbeitet ({subject}).",
+        "heldOnto": "{title} ✓ ({days} Tage)",
+        "heldOntoNoDays": "{title} ✓ (verzögerte Prüfung)",
+        "supportedRetryLanded": "{title} — der unterstützte Versuch hat geklappt. Die Unterstützung hat gewirkt.",
+        "supportBack": "{title} — Unterstützung ist wieder da, während sich die Idee erneut festigt.",
+        "reviewDue": "Eine Wiederholung von {title} ist jetzt bereit.",
+        "reviewScheduled": "Eine Wiederholung von {title} läuft in etwa {days} Tagen."
+      },
+      "missingTitle": "Wo uns Belege fehlen",
+      "missingBody": "Für diese Teile der Woche liegen keine erfassten Belege vor, daher wird nichts angezeigt — wir sagen das lieber offen, statt Nullen oder erfundene Prozentzahlen zu zeigen."
+    }
+  },
+  "careAdaptive": {
+    "page": {
+      "title": "Adaptives Lernen",
+      "subtitle": "Wie adaptives Lernen für {learner} läuft — nur zusammengefasste Fakten, geteilt für Ihre Betreuungsrolle.",
+      "therapistSubtitle": "Eine auf Ihre Fallliste beschränkte Ansicht des adaptiven Lernens dieses Klienten — nur zusammengefasste Fakten.",
+      "noLearnerTitle": "Kein Lernender ausgewählt",
+      "noLearnerBody": "Sobald ein Lernender, den Sie betreuen, ausgewählt ist, erscheint hier dessen adaptive Übersicht."
+    },
+    "overview": {
+      "unavailableTitle": "Diese Übersicht ist gerade nicht verfügbar",
+      "unavailableBody": "Mit der Arbeit des Lernenden ist alles in Ordnung — wir können sie im Moment nur nicht anzeigen. Bitte versuchen Sie es bald erneut.",
+      "reviewTitle": "Wiederholungsplan",
+      "reviewDueNow": "{count} jetzt fällig",
+      "reviewNoneDue": "Gerade ist nichts fällig.",
+      "reviewNext": "Nächste Wiederholung etwa am {date} · {ahead} weitere geplant.",
+      "reviewNoUpcoming": "Es sind noch keine bevorstehenden Wiederholungen geplant.",
+      "outcomesTitle": "Letzte Wiederholungen · letzte {days} Tage",
+      "outcomeAlmost": "Fast geschafft",
+      "outcomesNone": "In diesem Zeitraum wurden keine Wiederholungen beantwortet — das ist eine Tatsache, keine Bewertung.",
+      "restoredNote": "„Unterstützung wiederhergestellt“ bedeutet, dass die Idee etwas mehr Hilfe und einen früheren erneuten Besuch bekommt — das System funktioniert, kein Rückschlag.",
+      "planTitle": "Heutiger Plan",
+      "planPresent": "Für heute wurde ein Plan mit {count} Aktivitäten erstellt.",
+      "planAbsent": "Heute wurde noch kein Plan erstellt — Pläne erscheinen, sobald der Lernende seinen Heute-Bildschirm öffnet.",
+      "practiceTitle": "Übung · letzte {days} Tage",
+      "practiceCount": "{count} Lektionen abgeschlossen.",
+      "practiceSubjects": "Fächer: {subjects}",
+      "practiceNone": "In diesem Zeitraum keine abgeschlossenen Lektionen.",
+      "aggregateNote": "Diese Ansicht teilt nur zusammengefasste Fakten — niemals die Antworten des Lernenden oder Inhalte der Fragen."
+    },
+    "evidence": {
+      "title": "Belege beitragen",
+      "masteryGuarantee": "Was Sie teilen, fließt in Unterstützungen und den Zugangskontext ein — niemals in die fachliche Beherrschung. AIVO bewertet einen Lernenden niemals anhand des Berichts einer erwachsenen Person.",
+      "settingLabel": "Wo haben Sie das beobachtet?",
+      "setting": {
+        "home": "Zuhause",
+        "school": "Schule",
+        "clinic": "Klinik",
+        "community": "Gemeinschaft"
+      },
+      "observedLabel": "Was haben Sie beobachtet?",
+      "observedPlaceholder": "Beschreiben Sie mit eigenen Worten, was Sie gesehen haben.",
+      "supportLabel": "Verwendete Unterstützung (falls vorhanden)",
+      "supportPlaceholder": "z. B. Bildplan, lärmreduzierende Kopfhörer",
+      "outcomeLabel": "Wie ist es gelaufen?",
+      "outcome": {
+        "worked-well": "Hat gut funktioniert",
+        "mixed": "Gemischt",
+        "did-not-help": "Hat nicht geholfen",
+        "not-sure": "Nicht sicher"
+      },
+      "confidenceLabel": "Wie sicher sind Sie sich?",
+      "confidence": {
+        "high": "Sehr sicher",
+        "medium": "Ziemlich sicher",
+        "low": "Nicht sehr sicher"
+      },
+      "submit": "Beobachtung teilen",
+      "submitting": "Wird geteilt…",
+      "attributionNote": "Wird mit Ihrem Namen und Ihrer Rolle geteilt.",
+      "unavailableTitle": "Das Erfassen von Betreuungsbeobachtungen ist noch nicht verfügbar",
+      "unavailableBody": "Nichts wurde gespeichert — Ihr Text ist noch da. Das funktioniert, sobald der Dienst für Betreuungsbelege angebunden ist.",
+      "errorBody": "Wir konnten das gerade nicht teilen. Ihr Text ist noch da — bitte versuchen Sie es erneut.",
+      "receipt": "Geteilt · Beleg-Nr. {id}"
     }
   }
 }

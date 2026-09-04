@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import math
 import re
+from datetime import UTC
 from typing import Any
 
 # --- canonical subject vocabulary (twin of vocabulary.ts) -----------------
@@ -85,6 +86,21 @@ KNOWN_TRENDS = ("rising", "stable", "declining", "volatile", "unknown")
 
 def normalize_trend(raw: str | None) -> str:
     return raw if raw in KNOWN_TRENDS else "unknown"
+
+
+# --- retention status vocabulary (twin of memory.ts RETENTION_STATUSES) ---
+# Closed vocabulary; the memory codec REFUSES unknown statuses (a bug, never
+# something to normalize away) — parity-pinned against the frozen
+# LearnerSkillMemoryState.schema.json artifact when it exists.
+
+RETENTION_STATUSES = (
+    "unverified",
+    "fragile",
+    "scheduled",
+    "retained",
+    "lapsed",
+    "insufficient-evidence",
+)
 
 
 # --- mastery-svc live wire form ------------------------------------------
@@ -215,3 +231,98 @@ def checkpoint_from_learner_skill_state(state: dict[str, Any]) -> dict[str, Any]
         "barrier": state["accessBarrierCount"],
         "uncertainty": state.get("uncertainty"),
     }
+
+
+# --- LearnerSkillMemoryState wire form (Workstream 3) ---------------------
+#
+# Twin of ``LearnerSkillMemoryState`` in
+# ``packages/aivo-intelligence-contracts/src/memory.ts`` — mastery-svc is the
+# PRODUCER, so the encoder lives here and the parity test pins it against the
+# generated ``LearnerSkillMemoryState.schema.json`` artifact (skipping with a
+# named reason while the artifact has not been generated yet).
+#
+# Honesty rules:
+#   * Every estimate the engine cannot defend is None ON THE WIRE — the codec
+#     never substitutes defaults for pRetention/stability/forgetting/etc.
+#   * ``pCorrectNext`` is a next-observation prediction, NEVER a mastery
+#     value; the codec keeps the two in separate keys by construction.
+#   * Unknown subjects return None (caller decides); unknown retention
+#     statuses RAISE — the vocabulary is closed and produced only by our own
+#     scheduler, so an unknown value is a bug, not input to normalize.
+
+
+def _rfc3339(dt: Any) -> str | None:
+    """Naive-UTC datetime → RFC3339 ``Z`` string (str passes through)."""
+    if dt is None:
+        return None
+    if isinstance(dt, str):
+        return dt
+    if dt.tzinfo is not None:
+        dt = dt.astimezone(UTC).replace(tzinfo=None)
+    return dt.isoformat() + "Z"
+
+
+def learner_skill_memory_state_wire(
+    *,
+    learner_id: str,
+    skill_id: str,
+    subject: str | None,
+    p_mastery: float,
+    p_correct_next: float | None,
+    p_retention: dict[str, Any] | None,
+    uncertainty: float | None,
+    memory_stability_days: float | None,
+    forgetting_rate: float | None,
+    retention_status: str,
+    last_independent_retrieval_at: Any = None,
+    last_supported_retrieval_at: Any = None,
+    last_delayed_probe_at: Any = None,
+    next_review_at: Any = None,
+    review_priority: float | None = None,
+    independent_obs: int = 0,
+    supported_obs: int = 0,
+    barrier_count: int = 0,
+    model_version: str,
+    calibration_version: str | None,
+    policy_version: str,
+    observed_state_version: int,
+    computed_at: Any,
+    tenant_id: str | None = None,
+) -> dict[str, Any] | None:
+    """Encode one memory state as the canonical LearnerSkillMemoryState."""
+    subject_id = canonicalize_subject(subject)
+    if subject_id is None:
+        return None
+    if retention_status not in RETENTION_STATUSES:
+        raise ValueError(f"unknown retention status: {retention_status}")
+    state: dict[str, Any] = {}
+    if tenant_id is not None:
+        state["tenantId"] = tenant_id
+    state.update(
+        {
+            "learnerId": learner_id,
+            "subjectId": subject_id,
+            "skillId": skill_id,
+            "pMastery": round(p_mastery, 4),
+            "pCorrectNext": round(p_correct_next, 4) if p_correct_next is not None else None,
+            "pRetention": p_retention,
+            "uncertainty": round(uncertainty, 4) if uncertainty is not None else None,
+            "memoryStabilityDays": memory_stability_days,
+            "forgettingRate": forgetting_rate,
+            "retentionStatus": retention_status,
+            "lastIndependentRetrievalAt": _rfc3339(last_independent_retrieval_at),
+            "lastSupportedRetrievalAt": _rfc3339(last_supported_retrieval_at),
+            "lastDelayedProbeAt": _rfc3339(last_delayed_probe_at),
+            "nextReviewAt": _rfc3339(next_review_at),
+            "reviewPriority": review_priority,
+            "independentObs": independent_obs,
+            "supportedObs": supported_obs,
+            "barrierCount": barrier_count,
+            "modelVersion": model_version,
+            "calibrationVersion": calibration_version,
+            "policyVersion": policy_version,
+            "observedStateVersion": observed_state_version,
+            "computedAt": _rfc3339(computed_at),
+        }
+    )
+    return state

@@ -1,0 +1,114 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.5.0/LanguageContext.schema.json",
+  "contractVersion": "1.5.0",
+  "$ref": "#/definitions/LanguageContext",
+  "definitions": {
+    "LanguageContext": {
+      "type": "object",
+      "properties": {
+        "interfaceLocale": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
+        },
+        "instructionLanguage": {
+          "$ref": "#/definitions/LanguageContext/properties/interfaceLocale"
+        },
+        "responseLanguage": {
+          "$ref": "#/definitions/LanguageContext/properties/interfaceLocale"
+        },
+        "assessmentLanguage": {
+          "$ref": "#/definitions/LanguageContext/properties/interfaceLocale"
+        },
+        "careTeamLanguage": {
+          "$ref": "#/definitions/LanguageContext/properties/interfaceLocale"
+        },
+        "bilingualScaffoldPolicy": {
+          "type": "string",
+          "enum": [
+            "none",
+            "glossary-support",
+            "partner-language-explanations",
+            "full-bilingual"
+          ]
+        },
+        "scriptPreference": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 2
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "asrCapability": {
+          "type": "string",
+          "enum": [
+            "certified",
+            "supported",
+            "interface-only",
+            "unavailable",
+            "unsupported"
+          ]
+        },
+        "ttsCapability": {
+          "type": "string",
+          "enum": [
+            "certified",
+            "supported",
+            "interface-only",
+            "unavailable",
+            "unsupported"
+          ]
+        },
+        "instructionalContentCertification": {
+          "type": "string",
+          "enum": [
+            "certified",
+            "supported",
+            "interface-only",
+            "unavailable",
+            "unsupported"
+          ]
+        },
+        "assessmentEquivalence": {
+          "type": "string",
+          "enum": [
+            "certified",
+            "supported",
+            "interface-only",
+            "unavailable",
+            "unsupported"
+          ]
+        },
+        "explicitFallbackLanguage": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/LanguageContext/properties/interfaceLocale"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "interfaceLocale",
+        "instructionLanguage",
+        "responseLanguage",
+        "assessmentLanguage",
+        "careTeamLanguage",
+        "bilingualScaffoldPolicy",
+        "scriptPreference",
+        "asrCapability",
+        "ttsCapability",
+        "instructionalContentCertification",
+        "assessmentEquivalence",
+        "explicitFallbackLanguage"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

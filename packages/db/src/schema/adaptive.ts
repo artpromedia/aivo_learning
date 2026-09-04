@@ -25,6 +25,7 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
+import { curriculumMisconceptions } from "./curriculum.js";
 
 /**
  * One versioned snapshot of a learner's multidimensional adaptive profile.
@@ -385,5 +386,202 @@ export const adaptivePolicyOutcomes = pgTable(
     learnerIdx: index("adaptive_policy_outcomes_learner_idx").on(t.learnerId, t.observedAt),
     decisionIdx: index("adaptive_policy_outcomes_decision_idx").on(t.decisionId),
     sessionIdx: index("adaptive_policy_outcomes_session_idx").on(t.lessonSessionId),
+  }),
+);
+
+/**
+ * Day-One Workstream 4 — the learner-specific misconception hypothesis
+ * lifecycle (subject-brain-svc). Curriculum vocabulary
+ * (`curriculum_misconceptions`) names what a misconception LOOKS like;
+ * this table is the per-learner, evidence-bound HYPOTHESIS lifecycle around
+ * one of those ids — never a diagnosis. Mirrors the shape of
+ * `LearnerMisconceptionHypothesis` in `@aivo/aivo-intelligence-contracts`
+ * (V1.4 additive), snake_case, house conventions:
+ *   - mutable current-state row (like `learner_skill_mastery`), NOT an
+ *     append-only log — the unique identity tuple is reused across the
+ *     whole lifecycle (including resolved -> recurring) so history lives in
+ *     the companion event/evidence tables, not in duplicate identity rows.
+ *   - evidence is referenced by jsonb array of ids (mainBrainFindings /
+ *     adaptiveExplainabilityEvents convention), not a link table; the raw
+ *     evidence points themselves are the append-only
+ *     `learner_misconception_evidence` log below.
+ *   - AIVO-P1-11: version pins (`observedStateVersion`) are nullable and
+ *     never fabricated.
+ *   - `confidence` is honest: null until a real calibration model exists
+ *     (no calibrationVersion is registered by this workstream), never a
+ *     fabricated number.
+ */
+export const LEARNER_MISCONCEPTION_HYPOTHESIS_STATUSES = [
+  "considered",
+  "suspected",
+  "supported-by-evidence",
+  "refuted",
+  "remediation-active",
+  "resolved",
+  "recurring",
+] as const;
+export type LearnerMisconceptionHypothesisStatus =
+  (typeof LEARNER_MISCONCEPTION_HYPOTHESIS_STATUSES)[number];
+
+/** Independence/strength signal a detector attaches to one evidence point. */
+export const MISCONCEPTION_EVIDENCE_SPECIFICITIES = ["low", "medium", "high"] as const;
+export type MisconceptionEvidenceSpecificity =
+  (typeof MISCONCEPTION_EVIDENCE_SPECIFICITIES)[number];
+
+export const learnerMisconceptionHypotheses = pgTable(
+  "learner_misconception_hypotheses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    subjectId: text("subject_id").notNull(),
+    skillId: text("skill_id").notNull(),
+    /** StandardRef[] ({framework, code}) — @aivo/aivo-intelligence-contracts shape. */
+    standardRefs: jsonb("standard_refs").notNull().default([]),
+    /** Canonical id from curriculum_misconceptions — never invented. */
+    misconceptionId: varchar("misconception_id", { length: 128 })
+      .notNull()
+      .references(() => curriculumMisconceptions.id),
+    /** LEARNER_MISCONCEPTION_HYPOTHESIS_STATUSES member. */
+    status: varchar("status", { length: 30 }).notNull().default("considered"),
+    /** Calibrated P(learner holds this misconception). NULL = honestly uncalibrated. */
+    confidence: real("confidence"),
+    calibrationVersion: text("calibration_version"),
+    /** Evidence record ids FOR the hypothesis (barrier events never qualify). */
+    supportingEvidenceIds: jsonb("supporting_evidence_ids").notNull().default([]),
+    /** Evidence record ids AGAINST the hypothesis. */
+    contradictingEvidenceIds: jsonb("contradicting_evidence_ids").notNull().default([]),
+    firstObservedAt: timestamp("first_observed_at").notNull().defaultNow(),
+    lastObservedAt: timestamp("last_observed_at").notNull().defaultNow(),
+    /** Distinct detector versions that contributed, e.g. "distractor-pattern/1". */
+    detectorVersions: jsonb("detector_versions").notNull().default([]),
+    /** Stable machine reason codes from the detectors; human copy is derived. */
+    reasonCodes: jsonb("reason_codes").notNull().default([]),
+    /** Recipe pinned for (or running as) remediation; null before selection. */
+    remediationRecipeId: text("remediation_recipe_id"),
+    remediationVersion: text("remediation_version"),
+    /** Delayed-verification due date; resolution is structurally impossible before this. */
+    verificationDueAt: timestamp("verification_due_at"),
+    /** Evidence ids of the delayed verification that resolved the hypothesis. */
+    resolutionEvidenceIds: jsonb("resolution_evidence_ids").notNull().default([]),
+    resolvedAt: timestamp("resolved_at"),
+    /** AIVO-P1-11: nullable, never fabricated observed-state checkpoint pin. */
+    observedStateVersion: integer("observed_state_version"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    /** Active-hypothesis identity: one row per (tenant, learner, misconception, skill). */
+    identityUq: uniqueIndex("uq_learner_misconception_hypothesis_identity").on(
+      t.tenantId,
+      t.learnerId,
+      t.misconceptionId,
+      t.skillId,
+    ),
+    learnerStatusIdx: index("idx_learner_misconception_hypotheses_learner").on(
+      t.tenantId,
+      t.learnerId,
+      t.status,
+    ),
+    misconceptionIdx: index("idx_learner_misconception_hypotheses_misconception").on(
+      t.misconceptionId,
+    ),
+  }),
+);
+
+/**
+ * Append-only raw evidence log feeding the hypothesis lifecycle. Every
+ * detector report is recorded here — including access-barrier-flagged and
+ * contradicting reports — so the full audit trail survives even though
+ * barrier evidence is structurally excluded from ever supporting a
+ * hypothesis (`acceptedAsEvidence = false`, never added to the hypothesis's
+ * evidence-id arrays).
+ */
+export const learnerMisconceptionEvidence = pgTable(
+  "learner_misconception_evidence",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    hypothesisId: uuid("hypothesis_id")
+      .notNull()
+      .references(() => learnerMisconceptionHypotheses.id, { onDelete: "cascade" }),
+    misconceptionId: varchar("misconception_id", { length: 128 }).notNull(),
+    skillId: text("skill_id").notNull(),
+    /** Caller/detector-supplied correlation id (idempotency + evidence chain). */
+    evidenceId: text("evidence_id").notNull(),
+    /** Session/source grouping key — independence is measured across these. */
+    sessionId: text("session_id"),
+    sourceService: text("source_service"),
+    reasonCode: text("reason_code"),
+    detectorVersion: text("detector_version"),
+    /** MISCONCEPTION_EVIDENCE_SPECIFICITIES member. */
+    specificity: varchar("specificity", { length: 16 }).notNull().default("low"),
+    isContradiction: boolean("is_contradiction").notNull().default(false),
+    isAccessBarrier: boolean("is_access_barrier").notNull().default(false),
+    /** False for access-barrier rows: recorded for audit, never influential. */
+    acceptedAsEvidence: boolean("accepted_as_evidence").notNull().default(true),
+    observedAt: timestamp("observed_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    /** Idempotency: the same detector evidence id reported twice is a no-op. */
+    dedupUq: uniqueIndex("uq_learner_misconception_evidence_dedup").on(
+      t.hypothesisId,
+      t.evidenceId,
+    ),
+    hypothesisIdx: index("idx_learner_misconception_evidence_hypothesis").on(
+      t.hypothesisId,
+      t.observedAt,
+    ),
+    learnerIdx: index("idx_learner_misconception_evidence_learner").on(
+      t.tenantId,
+      t.learnerId,
+      t.createdAt,
+    ),
+  }),
+);
+
+/**
+ * Append-only transition audit log — one row per status change the
+ * lifecycle engine makes (including the initial `considered` creation,
+ * `fromStatus` null). This is the "audit/event record" the transition
+ * engine appends per house convention for the adaptive schema family; it is
+ * a dedicated audit log rather than a new entry in `adaptive_event_outbox`
+ * because no cross-service delivery consumer is defined yet for this event
+ * type (the outbox's job is authenticated delivery to a named audience —
+ * inventing one here would be a fabricated destination, not a real
+ * integration). Extend into `adaptive_event_outbox` when a real consumer
+ * (e.g. recommendation-svc, a care-team queue) is wired.
+ */
+export const learnerMisconceptionHypothesisEvents = pgTable(
+  "learner_misconception_hypothesis_events",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    tenantId: uuid("tenant_id").notNull(),
+    learnerId: uuid("learner_id").notNull(),
+    hypothesisId: uuid("hypothesis_id")
+      .notNull()
+      .references(() => learnerMisconceptionHypotheses.id, { onDelete: "cascade" }),
+    /** Null for the creation event. */
+    fromStatus: varchar("from_status", { length: 30 }),
+    toStatus: varchar("to_status", { length: 30 }).notNull(),
+    reasonCodes: jsonb("reason_codes").notNull().default([]),
+    /** Evidence id(s) that drove this specific transition. */
+    evidenceIds: jsonb("evidence_ids").notNull().default([]),
+    detectorVersion: text("detector_version"),
+    occurredAt: timestamp("occurred_at").notNull().defaultNow(),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    hypothesisIdx: index("idx_learner_misconception_hyp_events_hypothesis").on(
+      t.hypothesisId,
+      t.occurredAt,
+    ),
+    learnerIdx: index("idx_learner_misconception_hyp_events_learner").on(
+      t.tenantId,
+      t.learnerId,
+      t.occurredAt,
+    ),
   }),
 );

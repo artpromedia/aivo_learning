@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { requireConsole } from "@/lib/auth/console";
 import { PageHeader } from "@/components/primitives";
 import { ReadOnlyPill } from "@/components/ui/StatStrip";
@@ -117,6 +118,55 @@ export default async function IntelOverviewPage() {
             tone="neutral"
             note="Ops posture is read from CI + system health, not served here yet."
           />
+        </div>
+      </section>
+
+      {/* Adaptive Intelligence Operations consoles (IA doc 01) — reference
+          surfaces without an overview metric of their own, linked here so
+          they are reachable from the intel estate, not URL-only. */}
+      <section className="mb-5 rounded-[20px] border border-plane-200 bg-white p-5 shadow-sm">
+        <h2 className="font-heading text-sm font-semibold text-ink">Adaptive intelligence consoles</h2>
+        <p className="mt-0.5 text-[12px] font-semibold text-slate-400">
+          Read-only adaptive-runtime references: verified capability states, Today-Plan / retention
+          operational health, and the Day-One state vocabulary.
+        </p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+          <Link
+            href="/platform/intel/capabilities"
+            className="group block rounded-[16px] border border-plane-200 bg-white p-4 transition hover:border-plane-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+          >
+            <span className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+              Capability Matrix
+            </span>
+            <p className="mt-1 text-[12px] font-semibold text-slate-500">
+              Verified adaptive capabilities per surface, subject, grade band, locale and modality —
+              states come from signed verification receipts.
+            </p>
+          </Link>
+          <Link
+            href="/platform/intel/adaptive-health"
+            className="group block rounded-[16px] border border-plane-200 bg-white p-4 transition hover:border-plane-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+          >
+            <span className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+              Today Plan &amp; Retention health
+            </span>
+            <p className="mt-1 text-[12px] font-semibold text-slate-500">
+              Operational health of the Today-Plan composer and retention scheduler — unknown renders
+              as unknown, never fabricated.
+            </p>
+          </Link>
+          <Link
+            href="/platform/intel/state-gallery"
+            className="group block rounded-[16px] border border-plane-200 bg-white p-4 transition hover:border-plane-300 hover:shadow-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-aivo-primary"
+          >
+            <span className="text-[10.5px] font-extrabold uppercase tracking-[0.08em] text-slate-400">
+              State Gallery
+            </span>
+            <p className="mt-1 text-[12px] font-semibold text-slate-500">
+              The complete Day-One state vocabulary — a design-system reference, not a runtime status
+              board.
+            </p>
+          </Link>
         </div>
       </section>
 

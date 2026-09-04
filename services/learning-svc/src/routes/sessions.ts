@@ -16,6 +16,7 @@ import {
   type LessonSignals,
 } from "../services/scoring.js";
 import { canonicalSubjectKey } from "@aivo/scoring";
+import { internalServiceHeaders } from "@aivo/security";
 import { resolveGradeTargets } from "../services/grade-target.js";
 import {
   emitMasterySignals,
@@ -198,15 +199,25 @@ async function fetchSubjectBrainContext(
     subject: string;
     topic?: string;
     brainContext: Record<string, unknown>;
+    /** Activates learner-specific misconception hypothesis wiring downstream. */
+    tenantId?: string;
   },
   ctx: DowntreamCallContext = {},
 ): Promise<Record<string, unknown> | undefined> {
   if (!advancedContentGeneratorsEnabled()) return undefined;
   const endpoint = "POST /api/subject-brain/context";
   try {
+    // subject-brain-svc's enterprise auth hook requires the platform service
+    // identity headers; the bare content-type call 401'd on every request
+    // (Day-One audit, gap-ledger row 3).
     const res = await fetch(`${SUBJECT_BRAIN_SVC_URL}/api/subject-brain/context`, {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: internalServiceHeaders({
+        serviceName: "learning-svc",
+        audience: "subject-brain-svc",
+        ...(input.tenantId ? { tenantId: input.tenantId } : {}),
+        ...(ctx.correlationId ? { correlationId: ctx.correlationId } : {}),
+      }),
       body: JSON.stringify(input),
     });
     if (res.ok) {
@@ -753,6 +764,7 @@ export function registerSessionRoutes(app: FastifyInstance, db: any) {
     const subjectBrainContext = await fetchSubjectBrainContext(
       {
         learnerId,
+        tenantId,
         subject,
         topic,
         brainContext,

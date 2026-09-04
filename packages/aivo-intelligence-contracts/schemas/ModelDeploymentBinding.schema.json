@@ -1,6 +1,6 @@
 {
-  "$id": "https://contracts.aivolearning.com/1.4.0/ModelDeploymentBinding.schema.json",
-  "contractVersion": "1.4.0",
+  "$id": "https://contracts.aivolearning.com/1.5.0/ModelDeploymentBinding.schema.json",
+  "contractVersion": "1.5.0",
   "$ref": "#/definitions/ModelDeploymentBinding",
   "definitions": {
     "ModelDeploymentBinding": {
@@ -22,7 +22,9 @@
             "aivo-formative",
             "aivo-vision",
             "aivo-asr",
-            "aivo-tts"
+            "aivo-tts",
+            "aivo-math",
+            "aivo-code"
           ]
         },
         "modelVersion": {
@@ -60,7 +62,9 @@
                 "aivo-formative",
                 "aivo-vision",
                 "aivo-asr",
-                "aivo-tts"
+                "aivo-tts",
+                "aivo-math",
+                "aivo-code"
               ]
             },
             "modelVersion": {
@@ -417,6 +421,60 @@
                 "properties": {
                   "modelId": {
                     "const": "aivo-tts"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-math).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-math"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-math"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "$comment": "The scorecard must describe the bound model (aivo-code).",
+          "if": {
+            "properties": {
+              "modelId": {
+                "const": "aivo-code"
+              }
+            },
+            "required": [
+              "modelId"
+            ]
+          },
+          "then": {
+            "properties": {
+              "scorecard": {
+                "required": [
+                  "modelId"
+                ],
+                "properties": {
+                  "modelId": {
+                    "const": "aivo-code"
                   }
                 }
               }

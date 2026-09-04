@@ -25,10 +25,14 @@ CACHE_TTL = 300
 
 
 class AuthClaims:
-    def __init__(self, sub: str, email: str, role: str):
+    def __init__(self, sub: str, email: str, role: str, tenant_id: str | None = None):
         self.sub = sub
         self.email = email
         self.role = role
+        # Tenant claim when the JWT carries one (same key brain-svc reads).
+        # Service-token callers have none — they assert tenant per request
+        # as trusted internal senders.
+        self.tenant_id = tenant_id
 
 
 def _fetch_public_key():
@@ -78,4 +82,9 @@ def require_auth(
     sub = payload.get("sub")
     if not sub:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Missing subject")
-    return AuthClaims(sub=sub, email=payload.get("email", ""), role=payload.get("role", ""))
+    return AuthClaims(
+        sub=sub,
+        email=payload.get("email", ""),
+        role=payload.get("role", ""),
+        tenant_id=payload.get("tenantId") or None,
+    )

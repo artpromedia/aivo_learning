@@ -42,6 +42,13 @@ import {
 import { lessonScriptMode } from "./lesson-script-mode.js";
 import { INSTRUCTIONAL_CONTENT_LOCALES } from "./instructional-locale.js";
 import { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION } from "./lesson-script-versions.js";
+import {
+  extractCitedSourceChunks,
+  extractModelDeclaredTarget,
+  runGroundingGates,
+  type PinnedSourceChunk,
+} from "./grounding-gates.js";
+import { buildGroundingReceipt, type GroundingReceipt } from "./grounding-receipt.js";
 
 export { LESSON_PROMPT_VERSION, MODEL_POLICY_VERSION };
 
@@ -95,6 +102,29 @@ export interface LeveledCell {
   accessPlanClass: AccessPlanClass;
   /** Published curriculum version the objectives are grounded in, when any. */
   curriculumVersionRef?: string | null;
+  /**
+   * Curriculum-svc's own version+digest pin (Workstream 8, point 4) — see
+   * curriculum-version-client.ts. Distinct from `curriculumVersionRef`
+   * above (a standard-code-derived stopgap set by the caller today):
+   * this, when present, is the REAL curriculum-svc snapshot binding the
+   * GroundingReceipt cites as `curriculumVersionId`/`curriculumSource`.
+   */
+  curriculumVersionId?: string | null;
+  /**
+   * Curriculum source chunks the request pinned for this generation, with
+   * their content digests — the source-integrity gate verifies every
+   * citation the served artifact makes against exactly this list. Empty
+   * (the default) when no chunk-level curriculum retrieval was bound to
+   * this request, which is honestly the case for every caller today (see
+   * grounding-gates.ts `runSourceIntegrityGate`).
+   */
+  pinnedSources?: PinnedSourceChunk[];
+  /**
+   * The access plan's reading-demand band for this cell, when known — the
+   * readability gate's comparison target. Optional and additive: omitting
+   * it makes the gate honestly report "not-run" rather than guessing.
+   */
+  readingDemand?: string | null;
   brainContext: Record<string, unknown>;
   currentMastery?: number;
   masteryTrend?: string;
@@ -137,7 +167,16 @@ export type LessonGenerationFailureReason =
   | "invalid_json"
   | "schema_invalid"
   | "ai_unreachable"
-  | "cached_invalid";
+  | "cached_invalid"
+  /**
+   * Workstream 8 — a deterministic grounding gate (exact-target,
+   * answer-key structure/arithmetic, or source-integrity) reported "fail".
+   * Applies equally to a freshly generated artifact (never cached, never
+   * served) and to a previously cached row a re-run of the (pure,
+   * deterministic) gates now catches — mirroring the existing
+   * `cached_invalid` precedent for schema failures on cached rows.
+   */
+  | "grounding_gate_failed";
 
 export type ResolveLeveledOutcome =
   | {
@@ -154,6 +193,11 @@ export type ResolveLeveledOutcome =
       qualityGateResult: Record<string, unknown> | null;
       safetyGateResult: Record<string, unknown> | null;
       generatedAt: Date;
+      /** Workstream 8 — the deterministic grounding proof for THIS serve,
+       * freshly computed against the served template every time (cache hit
+       * or miss) so a cached row from before this gate chain existed still
+       * gets an honest receipt rather than none at all. */
+      groundingReceipt: GroundingReceipt;
     }
   | {
       outcome: "failed";
@@ -235,6 +279,57 @@ function extractSafetyGateResult(qualityLog: Record<string, unknown>): Record<st
 }
 
 /**
+ * Workstream 8 — run the deterministic grounding gates over the SERVED
+ * template and assemble the receipt. Computed fresh on every serve (cache
+ * hit or miss) so a cache row written before this gate chain existed still
+ * gets an honest receipt rather than none.
+ */
+function computeGroundingReceipt(
+  cell: LeveledCell,
+  template: LessonTemplate,
+  contentHash: string,
+  model: string | null,
+  extras: {
+    declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
+    citedSourceChunkIds?: ReturnType<typeof extractCitedSourceChunks>;
+  } = {},
+): GroundingReceipt {
+  const pinnedSources = cell.pinnedSources ?? [];
+  const { verdicts, hardFailure } = runGroundingGates({
+    lesson: template.lesson,
+    target: { skillCode: cell.skillCode },
+    servedSkillCode: template.skillCode,
+    declaredByModel: extras.declaredByModel ?? null,
+    requestedReadingDemand: cell.readingDemand ?? null,
+    pinnedSources,
+    citedSourceChunkIds: extras.citedSourceChunkIds ?? [],
+  });
+  return buildGroundingReceipt({
+    curriculumSource: cell.curriculumVersionId ?? null,
+    curriculumVersionId: cell.curriculumVersionId ?? null,
+    skillRefs: [cell.skillCode],
+    sourceChunkIds: pinnedSources.map((s) => s.sourceId),
+    sourceDigests: Object.fromEntries(pinnedSources.map((s) => [s.sourceId, s.contentHash])),
+    servedArtifactHash: contentHash,
+    gradeTarget: cell.gradeTarget,
+    readingDemand: cell.readingDemand ?? null,
+    modelVersion: model,
+    promptVersion: LESSON_PROMPT_VERSION,
+    policyVersion: MODEL_POLICY_VERSION,
+    validatorVerdicts: verdicts,
+    origin: "generated",
+    hardFailure,
+  });
+}
+
+function summarizeHardFailures(receipt: GroundingReceipt): string {
+  return receipt.validatorVerdicts
+    .filter((v) => v.verdict === "fail")
+    .map((v) => `${v.validatorKey}: ${v.note}`)
+    .join("; ");
+}
+
+/**
  * Resolve the leveled template for a cell: cache → generate → validate →
  * persist. Every failure path is a typed outcome; the CALLER (the prepare
  * route, per AIVO_LESSON_SCRIPT_MODE) decides whether that becomes an
@@ -274,6 +369,25 @@ export async function resolveLeveledTemplate(
     if (cached) {
       const template = validateGeneratedTemplate(cached.template, cell);
       if (template) {
+        const cachedContentHash = cached.contentHash ?? lessonContentHash(template);
+        const groundingReceipt = computeGroundingReceipt(cell, template, cachedContentHash, cached.model ?? null);
+        if (groundingReceipt.hardFailure) {
+          log.warn(
+            {
+              event: "lesson_gen.grounding_gate_failed",
+              cell: templateId(cell),
+              cacheHit: true,
+              verdicts: groundingReceipt.validatorVerdicts,
+            },
+            "cached generated script failed a deterministic grounding gate; refusing to re-serve it",
+          );
+          recordLessonGenerationFailure("grounding_gate_failed");
+          return {
+            outcome: "failed",
+            reason: "grounding_gate_failed",
+            detail: summarizeHardFailures(groundingReceipt),
+          };
+        }
         return {
           outcome: "generated",
           template,
@@ -281,11 +395,12 @@ export async function resolveLeveledTemplate(
           model: cached.model ?? null,
           promptVersion: LESSON_PROMPT_VERSION,
           modelPolicyVersion: MODEL_POLICY_VERSION,
-          contentHash: cached.contentHash ?? lessonContentHash(template),
+          contentHash: cachedContentHash,
           cacheHit: true,
           qualityGateResult: cached.qualityLog ?? null,
           safetyGateResult: cached.safetyGateResult ?? null,
           generatedAt: cached.createdAt ?? new Date(),
+          groundingReceipt,
         };
       }
       log.warn(
@@ -358,12 +473,34 @@ export async function resolveLeveledTemplate(
     }
 
     const contentHash = lessonContentHash(template);
+    const groundingReceipt = computeGroundingReceipt(cell, template, contentHash, result.model, {
+      declaredByModel: extractModelDeclaredTarget(payload),
+      citedSourceChunkIds: extractCitedSourceChunks(payload),
+    });
+    if (groundingReceipt.hardFailure) {
+      log.warn(
+        {
+          event: "lesson_gen.grounding_gate_failed",
+          cell: templateId(cell),
+          cacheHit: false,
+          verdicts: groundingReceipt.validatorVerdicts,
+        },
+        "generated script failed a deterministic grounding gate; not cached, not served",
+      );
+      recordLessonGenerationFailure("grounding_gate_failed");
+      return {
+        outcome: "failed",
+        reason: "grounding_gate_failed",
+        detail: summarizeHardFailures(groundingReceipt),
+      };
+    }
+
     const safetyGateResult = extractSafetyGateResult(result.qualityGateLog);
     const saved = await store.save(cell, {
       subjectKey: canonicalSubjectKey(cell.subject) ?? cell.subject,
       template,
       model: result.model,
-      qualityLog: result.qualityGateLog,
+      qualityLog: { ...result.qualityGateLog, groundingReceipt },
       safetyGateResult,
       contentHash,
     });
@@ -383,6 +520,7 @@ export async function resolveLeveledTemplate(
       qualityGateResult: result.qualityGateLog ?? null,
       safetyGateResult,
       generatedAt: new Date(),
+      groundingReceipt,
     };
   } catch (err) {
     // Store/infra errors degrade to a typed failure, never a throw into the

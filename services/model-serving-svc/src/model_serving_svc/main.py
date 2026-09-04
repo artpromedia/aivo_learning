@@ -66,8 +66,7 @@ app.include_router(dataset_releases.router, prefix="/api/model-serving", tags=["
 app.include_router(shadow_evaluation.router, prefix="/api/model-serving", tags=["shadow"])
 
 
-@app.get("/api/model-serving/health")
-def health() -> dict:
+def _health_payload() -> dict:
     from model_serving_svc import kill_switch
     from model_serving_svc.db import get_engine
     from model_serving_svc.workload_identity import auth_mode, get_state
@@ -75,6 +74,7 @@ def health() -> dict:
     kill = kill_switch.snapshot()
     return {
         "status": "ok",
+        "service": "model-serving-svc",
         "registryConfigured": get_engine() is not None,
         # Both kill-switch levers (env + runtime), see kill_switch.py.
         "killSwitch": kill["engagedModels"],
@@ -89,3 +89,22 @@ def health() -> dict:
             "replicaLocal": kill["replicaLocal"],
         },
     }
+
+
+@app.get("/api/model-serving/health")
+def health() -> dict:
+    return _health_payload()
+
+
+# ALSO mounted at root (no prefix, no auth) so k8s liveness/readiness probes
+# and ci/components.json's smoke check can hit /health without a service
+# token — the same dual-mount convention curriculum-svc/brain-svc/ai-svc use
+# (routes/health.py: root_router alongside the prefixed router).
+@app.get("/health", include_in_schema=False)
+def root_health() -> dict:
+    return _health_payload()
+
+
+@app.get("/healthz", include_in_schema=False)
+def root_healthz() -> dict:
+    return _health_payload()

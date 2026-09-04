@@ -1,0 +1,260 @@
+{
+  "$id": "https://contracts.aivolearning.com/1.5.0/GroundingReceipt.schema.json",
+  "contractVersion": "1.5.0",
+  "$ref": "#/definitions/GroundingReceipt",
+  "definitions": {
+    "GroundingReceipt": {
+      "type": "object",
+      "properties": {
+        "receiptId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tenantId": {
+          "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+        },
+        "curriculumVersionId": {
+          "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+        },
+        "unitId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "objectiveId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "standardId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "skillId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contentPackId": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sourceChunkIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+              },
+              "contentDigest": {
+                "type": "string",
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            },
+            "required": [
+              "sourceId",
+              "contentDigest"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "servedArtifactHash": {
+          "$ref": "#/definitions/GroundingReceipt/properties/sources/items/properties/contentDigest"
+        },
+        "rightsPosture": {
+          "type": "string",
+          "enum": [
+            "owned",
+            "licensed",
+            "open-licensed",
+            "public-domain"
+          ]
+        },
+        "gradeTarget": {
+          "type": "string",
+          "enum": [
+            "k",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ]
+        },
+        "readingDemand": {
+          "type": "string",
+          "enum": [
+            "k",
+            "1",
+            "2",
+            "3",
+            "4",
+            "5",
+            "6",
+            "7",
+            "8",
+            "9",
+            "10",
+            "11",
+            "12"
+          ]
+        },
+        "modelVersion": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "promptVersion": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policyVersion": {
+          "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+        },
+        "validatorSuiteVersion": {
+          "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+        },
+        "validatorVerdicts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "validatorKey": {
+                "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+              },
+              "version": {
+                "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+              },
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "pass",
+                  "fail",
+                  "not-run"
+                ]
+              },
+              "note": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "validatorKey",
+              "version",
+              "verdict",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "origin": {
+          "type": "string",
+          "enum": [
+            "authored",
+            "generated",
+            "fallback"
+          ]
+        },
+        "operatorReviewRef": {
+          "anyOf": [
+            {
+              "$ref": "#/definitions/GroundingReceipt/properties/receiptId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:Z|[+-]\\d{2}:\\d{2})$"
+        }
+      },
+      "required": [
+        "receiptId",
+        "tenantId",
+        "curriculumVersionId",
+        "unitId",
+        "objectiveId",
+        "standardId",
+        "skillId",
+        "contentPackId",
+        "sourceChunkIds",
+        "sources",
+        "servedArtifactHash",
+        "rightsPosture",
+        "gradeTarget",
+        "readingDemand",
+        "modelVersion",
+        "promptVersion",
+        "policyVersion",
+        "validatorSuiteVersion",
+        "validatorVerdicts",
+        "origin",
+        "operatorReviewRef",
+        "createdAt"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "http://json-schema.org/draft-07/schema#"
+}

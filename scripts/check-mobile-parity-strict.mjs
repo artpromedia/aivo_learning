@@ -306,10 +306,19 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   "CaregiverHome:api.getIEPForLearner",
   "CaregiverHome:api.listReports",
   "CaregiverHome:api.getNotificationPreferences",
-  // LearnerHome:api.listHomework / api.getLearnerRewards were removed
-  // 2026-08 (Aivo redesign W1): the recomposed mobile home renders the
-  // homework card and journey stars itself, performing the same reads as web
-  // LearnerHomeV2 — the entries had become dead suppressions.
+  // (B) LearnerHome ↔ web /learner/: the Day-One Today gate (LEARNER-TODAY-01)
+  // made TodayGate the page's only mounted component — "Gate" carries no
+  // followed page-backing suffix, and the W1 fallback composition it renders
+  // (components/learner/LearnerHomeV2, which performs exactly these reads) now
+  // sits one hop PAST the single-hop follow. The mobile home calls the SAME
+  // shared api.* reads (runs / homework / rewards feed the journey, homework
+  // card and star balance), so the capability exists on both platforms; the
+  // divergence is extraction-only. (The entries were retired 2026-08 while the
+  // page imported LearnerHomeV2 directly and the follow saw the reads; they
+  // returned when TodayGate was inserted between the page and the fallback.)
+  "LearnerHome:api.listLessonRuns",
+  "LearnerHome:api.listHomework",
+  "LearnerHome:api.getLearnerRewards",
   // (A) TeacherHome ↔ /teacher: the desktop home carries the syllabus-matched
   // quick-actions caption and the attention count; the mobile board-1i home
   // derives its attention list from the roster flags it already reads. The
@@ -362,7 +371,6 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // via a route param or an untracked component:
   //   Homework (parent + learner)       → homework/lesson-run reads live in the
   //                                        learner HomeworkHelperClient / route
-  //   LearnerHome (learner/)            → lesson runs read via LearnerHome client
   //   Rewards (learner/rewards)         → engagement state powers the mobile
   //                                        gamification (XP/badges/coins); web
   //                                        uses getLearnerEngagement (mirrored).
@@ -386,9 +394,6 @@ const ALLOW_API_DIVERGENCE_BY_COMPONENT = new Set([
   // api.getQuizForTaking read; mobile hosts the take flow in-screen, so the
   // read looks mobile-only to this role-scoped audit. Structural, not drift.
   "Quizzes:api.getQuizForTaking",
-  // (LearnerHome:api.listLessonRuns was removed 2026-08 — the W6 cleanup made
-  // LearnerHomeV2 a followed page-backing component, so the web read set now
-  // sees the same listLessonRuns call the mobile home performs.)
   "Rewards:api.getEngagementState",
   "TeacherGradebook:api.getPointsGradebook",
   "TherapistNotes:api.listCaseload",

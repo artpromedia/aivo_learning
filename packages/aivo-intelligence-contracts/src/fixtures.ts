@@ -47,8 +47,17 @@ import type {
   CurriculumNodeRef,
   GovernedProfileRevisionRef,
   ObservedStateCheckpointRef,
+  StandardRef,
   VersionPins,
 } from "./refs.js";
+import type { LearnerInteractionEventV2 } from "./interaction.js";
+import type { LearnerSkillMemoryState } from "./memory.js";
+import type {
+  LearnerMisconceptionHypothesis,
+  MisconceptionRemediationRecipe,
+} from "./misconception.js";
+import type { LanguageContext } from "./language-context.js";
+import type { GroundingReceipt } from "./grounding.js";
 import type { PurposeGrant } from "./privacy.js";
 import {
   computeObservationEvidenceHash,
@@ -779,6 +788,252 @@ export const adaptationExplanationFixture: AdaptationExplanation = {
   createdAt: "2026-08-11T15:02:00Z",
 };
 
+/* ------------------ Day-One adaptive intelligence (V1.4) ---------------- */
+
+export const standardRefFixture: StandardRef = {
+  framework: "CCSS-M",
+  code: "4.NF.A.1",
+};
+
+/**
+ * Canonical interaction evidence envelope: an independent correct response on
+ * the same skill/session the assessment fixtures use, with privacy-safe
+ * behavior buckets and a handwriting evidence reference.
+ */
+export const learnerInteractionEventV2Fixture: LearnerInteractionEventV2 = {
+  eventId: "lie_01hzy4qb2a",
+  eventVersion: 2,
+  tenantId: "ten_district_0114",
+  learnerId: "lrn_01hzy2xq77",
+  sessionId: "ses_01hzy4p0k8",
+  sourceSurface: "web",
+  sourceService: "learning-svc",
+  occurredAt: "2026-07-14T09:32:41Z",
+  receivedAt: "2026-07-14T09:32:42Z",
+  subjectId: "math",
+  skillId: "ccss.math.4.nf.a.1",
+  standardRefs: [standardRefFixture],
+  curriculumVersionId: "curr_2026.07",
+  itemOrStepId: "item_frac_equiv_0132",
+  responseOutcome: "correct-independent",
+  responseMode: "touch",
+  support: {
+    supported: false,
+    supportLevel: 0,
+    promptLevel: null,
+    hintsUsed: 0,
+    scaffoldIds: [],
+  },
+  behavior: {
+    activeResponseMsBucket: "15s-60s",
+    timeToFirstActionMsBucket: "1s-5s",
+    revisionCount: 1,
+    deletionCount: 0,
+    pauseCount: 0,
+    modalityChanged: false,
+  },
+  accessBarrier: { present: false, kind: null },
+  multimodalEvidenceRefs: [
+    { type: "handwriting", evidenceId: "hwe_01hzy4qb77", confidence: 0.93 },
+  ],
+  provenance: {
+    profileRevisionId: "9a4d2f6e-1b0c-4e8a-b7d3-5c9f20ab41ee",
+    brainStateId: "5f0c9e2a-7c31-4f9e-9d1e-2b8a11c04e55",
+    brainVersion: 7,
+    observedStateVersion: 42,
+    plannerVersion: "adaptive-planner/1",
+    policyVersion: "policy_1.3.0",
+    modelDeploymentId: null,
+    promptVersion: null,
+    contentHash:
+      "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  },
+  idempotencyKey:
+    "ten_district_0114:learning.interaction.recorded:lie_01hzy4qb2a",
+  correlationId: "corr_01hzy5xq10",
+  causationId: null,
+};
+
+/** Barrier interaction: a barrier outcome with honest-null behavior fields. */
+export const accessBarrierInteractionFixture: LearnerInteractionEventV2 = {
+  ...learnerInteractionEventV2Fixture,
+  eventId: "lie_01hzy4r2n5",
+  occurredAt: "2026-07-14T09:35:02Z",
+  receivedAt: "2026-07-14T09:35:03Z",
+  itemOrStepId: "item_frac_equiv_0133",
+  responseOutcome: "access-barrier",
+  responseMode: "aac",
+  behavior: {
+    activeResponseMsBucket: null,
+    timeToFirstActionMsBucket: null,
+    revisionCount: null,
+    deletionCount: null,
+    pauseCount: null,
+    modalityChanged: null,
+  },
+  accessBarrier: { present: true, kind: "device-failure" },
+  multimodalEvidenceRefs: [],
+  idempotencyKey:
+    "ten_district_0114:learning.interaction.recorded:lie_01hzy4r2n5",
+};
+
+/**
+ * Memory state distinct from LearnerSkillState on purpose: same posterior and
+ * tallies as the skill-state fixture, plus retention fields it must never
+ * carry. `retained` is not claimable here — no delayed probe has run yet.
+ */
+export const learnerSkillMemoryStateFixture: LearnerSkillMemoryState = {
+  tenantId: "ten_district_0114",
+  learnerId: "lrn_01hzy2xq77",
+  subjectId: "math",
+  skillId: "ccss.math.4.nf.a.1",
+  pMastery: 0.71,
+  pCorrectNext: 0.68,
+  pRetention: { horizonDays: 7, probability: 0.62 },
+  uncertainty: 0.2138,
+  memoryStabilityDays: 4.5,
+  forgettingRate: 0.11,
+  retentionStatus: "scheduled",
+  lastIndependentRetrievalAt: "2026-07-14T09:32:41Z",
+  lastSupportedRetrievalAt: "2026-07-10T15:04:22Z",
+  lastDelayedProbeAt: null,
+  nextReviewAt: "2026-07-18T09:00:00Z",
+  reviewPriority: 0.74,
+  independentObs: 14,
+  supportedObs: 3,
+  barrierCount: 1,
+  modelVersion: "bkt-v1",
+  calibrationVersion: "bkt-v1-cal-2026-07",
+  policyVersion: "review-scheduler/1",
+  observedStateVersion: 42,
+  computedAt: "2026-07-14T09:32:45Z",
+};
+
+export const learnerMisconceptionHypothesisFixture: LearnerMisconceptionHypothesis =
+  {
+    hypothesisId: "lmh_01hzy5d3f2",
+    tenantId: "ten_district_0114",
+    learnerId: "lrn_01hzy2xq77",
+    subjectId: "math",
+    skillId: "ccss.math.4.nf.a.1",
+    standardRefs: [standardRefFixture],
+    misconceptionId: "misc.math.frac.add-denominators",
+    status: "supported-by-evidence",
+    confidence: 0.81,
+    calibrationVersion: "misconception-cal-2026-07",
+    supportingEvidenceIds: [
+      "evd_01hzy4qb1x",
+      "evd_01hzy4qe55",
+      "evd_01hzy4qf66",
+    ],
+    contradictingEvidenceIds: [],
+    firstObservedAt: "2026-07-08T14:12:00Z",
+    lastObservedAt: "2026-07-14T09:32:41Z",
+    detectorVersions: ["distractor-pattern/1", "math-steps/2"],
+    reasonCodes: ["repeated-distractor-selection", "verified-step-pattern"],
+    remediationRecipeId: "mrr_frac_add_denominators",
+    remediationVersion: "2",
+    verificationDueAt: "2026-07-21T00:00:00Z",
+    resolutionEvidenceIds: [],
+    resolvedAt: null,
+    observedStateVersion: 42,
+  };
+
+export const misconceptionRemediationRecipeFixture: MisconceptionRemediationRecipe =
+  {
+    recipeId: "mrr_frac_add_denominators",
+    misconceptionId: "misc.math.frac.add-denominators",
+    recipeVersion: "2",
+    contrastExampleIds: ["cex_frac_like_denom_01", "cex_frac_unlike_denom_02"],
+    targetSkillId: "ccss.math.4.nf.b.3",
+    prerequisiteSkillId: "ccss.math.4.nf.a.1",
+    modality: "touch",
+    supportCeiling: 2,
+    forbiddenAnswerLeakage: true,
+    checkItemType: "select-and-justify",
+    delayedVerificationDays: 7,
+    learnerExplanation:
+      "When the pieces are different sizes, we make them the same size first. Let's build both fractions from the same-size pieces and add again.",
+    parentExplanation:
+      "Practice contrasts adding fractions with like and unlike denominators, so the habit of adding the denominators is replaced by finding a common denominator first. A delayed check next week confirms the repair held.",
+    teacherExplanation:
+      "Contrast set targets the add-the-denominators pattern on 4.NF.B.3: build equivalent fractions over a common denominator before adding. Support ceiling 2 (modeled, then guided). Delayed verification item is independent-channel only.",
+  };
+
+/**
+ * Honest mixed-capability bilingual context: Spanish instruction is certified
+ * while Spanish assessment equivalence is not, so assessment stays in English
+ * and the English fallback is explicit — never a silent switch.
+ */
+export const languageContextFixture: LanguageContext = {
+  interfaceLocale: "es-US",
+  instructionLanguage: "es",
+  responseLanguage: "es",
+  assessmentLanguage: "en",
+  careTeamLanguage: "es",
+  bilingualScaffoldPolicy: "partner-language-explanations",
+  scriptPreference: null,
+  asrCapability: "supported",
+  ttsCapability: "certified",
+  instructionalContentCertification: "certified",
+  assessmentEquivalence: "unsupported",
+  explicitFallbackLanguage: "en",
+};
+
+export const groundingReceiptFixture: GroundingReceipt = {
+  receiptId: "grc_01hzy6a1b2",
+  tenantId: "ten_district_0114",
+  curriculumVersionId: "curr_2026.07",
+  unitId: "unit.math.g4.fractions",
+  objectiveId: "obj.math.4.nf.a.1",
+  standardId: "ccss.math.4.nf.a.1",
+  skillId: "skill_math_frac_equiv_01",
+  contentPackId: "cpk_math_g4_2026r2",
+  sourceChunkIds: ["chunk_frac_equiv_0007", "chunk_frac_equiv_0008"],
+  sources: [
+    {
+      sourceId: "art_lesson_frac_equiv_v3",
+      contentDigest:
+        "sha256:9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+    },
+  ],
+  servedArtifactHash:
+    "sha256:2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+  rightsPosture: "owned",
+  gradeTarget: "4",
+  readingDemand: "3",
+  modelVersion: "hosted:claude-haiku-4-5",
+  promptVersion: "socratic-hint/2026-07-04.1",
+  policyVersion: "content-policy/3",
+  validatorSuiteVersion: "content-validators/2026.07",
+  validatorVerdicts: [
+    { validatorKey: "target-standard-presence", version: "1", verdict: "pass", note: null },
+    { validatorKey: "source-grounding", version: "3", verdict: "pass", note: null },
+    { validatorKey: "reading-demand", version: "2", verdict: "pass", note: "measured demand grade 3 vs requested 3" },
+    { validatorKey: "child-safety", version: "5", verdict: "pass", note: null },
+  ],
+  origin: "generated",
+  operatorReviewRef: null,
+  createdAt: "2026-07-14T09:31:00Z",
+};
+
+/** An authored fallback served honestly: no model provenance, origin named. */
+export const fallbackGroundingReceiptFixture: GroundingReceipt = {
+  ...groundingReceiptFixture,
+  receiptId: "grc_01hzy6a2c3",
+  servedArtifactHash:
+    "sha256:6b86b273ff34fce19d6b804eff5a3f5747ada4eaa22f1d49c01e52ddb7875b4b",
+  modelVersion: null,
+  promptVersion: null,
+  validatorVerdicts: [
+    { validatorKey: "target-standard-presence", version: "1", verdict: "pass", note: null },
+    { validatorKey: "source-grounding", version: "3", verdict: "not-run", note: "authored variant; grounding gate not applicable" },
+  ],
+  origin: "fallback",
+  operatorReviewRef: "opr_review_0044",
+  createdAt: "2026-07-14T09:31:05Z",
+};
+
 /** Every fixture keyed by contract name, for table-driven compatibility tests. */
 /** V1.4 — a published school-sync target with every pin present. */
 export const resolvedInstructionalTargetFixture: ResolvedInstructionalTarget = {
@@ -1312,4 +1567,11 @@ export const CONTRACT_FIXTURES = {
   CurriculumAuthorityResolution: curriculumAuthorityResolutionFixture,
   AivoTutorTrainingExample: aivoTutorTrainingExampleFixture,
   CurriculumCrosswalkRecord: curriculumCrosswalkCandidateFixture,
+  StandardRef: standardRefFixture,
+  LearnerInteractionEventV2: learnerInteractionEventV2Fixture,
+  LearnerSkillMemoryState: learnerSkillMemoryStateFixture,
+  LearnerMisconceptionHypothesis: learnerMisconceptionHypothesisFixture,
+  MisconceptionRemediationRecipe: misconceptionRemediationRecipeFixture,
+  LanguageContext: languageContextFixture,
+  GroundingReceipt: groundingReceiptFixture,
 } as const;

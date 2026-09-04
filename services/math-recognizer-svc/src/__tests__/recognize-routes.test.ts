@@ -91,3 +91,214 @@ describe("POST /api/math-recognizer/recognize", () => {
     expect(response.statusCode).toBe(401);
   });
 });
+
+describe("envelope provenance and honesty", () => {
+  it("carries provider identity, state, and verification on every response", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        typedWork: "8 * 4",
+        finalAnswer: 32,
+        expectedAnswer: 32,
+      },
+    });
+    const body = response.json();
+    expect(body.provider.id).toBe("rule-based");
+    expect(body.provider.kind).toBe("deterministic-rule-based");
+    expect(typeof body.provider.version).toBe("string");
+    expect(body.state).toBe("live");
+    expect(body.degraded).toBe(false);
+    expect(body.needsConfirmation).toBe(false);
+    expect(Array.isArray(body.ambiguities)).toBe(true);
+    expect(body.verification.verifier.id).toBe("deterministic-math-verifier");
+    expect(body.verification.firstDivergenceIndex).toBeNull();
+  });
+
+  it("derives confidence from parse signals, not hardcoded constants", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: { learnerId: "l1", subject: "math", typedWork: "8 * 4", finalAnswer: 32 },
+    });
+    const body = response.json();
+    const typed = body.recognizedSteps.find((s: { type: string }) => s.type !== "answer");
+    const answer = body.recognizedSteps.find((s: { type: string }) => s.type === "answer");
+    expect(typed.confidence).toBeGreaterThan(0.9);
+    expect(answer.confidence).toBeGreaterThan(0.9);
+    expect(body.confidence).toBeGreaterThan(0.9);
+  });
+
+  it("reports null confidence and not-enough-evidence when it truly knows nothing", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        strokes: [{ id: "s1", points: [{ x: 0, y: 0 }, { x: 5, y: 5 }] }],
+      },
+    });
+    const body = response.json();
+    expect(body.confidence).toBeNull();
+    expect(body.state).toBe("not-enough-evidence");
+    expect(body.degraded).toBe(true);
+    expect(body.ambiguities.some((a: { source: string }) => a.source === "strokes")).toBe(
+      true,
+    );
+  });
+
+  it("flags unread ink as degraded even alongside recognized typed work", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        typedWork: "8 * 4",
+        finalAnswer: 32,
+        // Privacy-minimized stroke payload shape (what learning-svc sends).
+        strokes: [{ id: "s1", points: 12, tool: "pen" }],
+      },
+    });
+    const body = response.json();
+    expect(body.state).toBe("degraded");
+    expect(body.ambiguities.some((a: { source: string }) => a.source === "strokes")).toBe(
+      true,
+    );
+  });
+});
+
+describe("deterministic correctness authority", () => {
+  it("accepts equivalent but differently formed answers (6/8 vs 3/4)", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        finalAnswer: "6/8",
+        expectedAnswer: "3/4",
+      },
+    });
+    const body = response.json();
+    expect(body.correctness).toBe(true);
+    expect(body.correctnessBasis).toBe("deterministic-equivalence");
+  });
+
+  it("accepts a fraction against a decimal expectation (3/4 vs 0.75)", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        finalAnswer: "3/4",
+        expectedAnswer: 0.75,
+      },
+    });
+    expect(response.json().correctness).toBe(true);
+  });
+
+  it("marks a genuinely different value wrong", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        finalAnswer: "5/8",
+        expectedAnswer: "3/4",
+      },
+    });
+    const body = response.json();
+    expect(body.correctness).toBe(false);
+    expect(body.correctnessBasis).toBe("deterministic-equivalence");
+  });
+
+  it("reports first divergence through the route", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        typedWork: "2*(8+4)\n2*10\n20",
+      },
+    });
+    expect(response.json().verification.firstDivergenceIndex).toBe(1);
+  });
+});
+
+describe("needs-confirmation guard", () => {
+  it("never auto-scores an unrecognizable answer", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        finalAnswer: "thirty two",
+        expectedAnswer: "32",
+      },
+    });
+    const body = response.json();
+    expect(body.correctness).toBeUndefined();
+    expect(body.correctnessBasis).toBe("not-verifiable");
+    expect(body.needsConfirmation).toBe(true);
+    const answer = body.recognizedSteps.find((s: { type: string }) => s.type === "answer");
+    expect(answer.confidence).toBeNull();
+    expect(answer.needsConfirmation).toBe(true);
+  });
+
+  it("flags heuristic readings with an ambiguity span and low confidence", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        typedWork: "8 x 4",
+        finalAnswer: 32,
+      },
+    });
+    const body = response.json();
+    expect(body.needsConfirmation).toBe(true);
+    expect(body.state).toBe("degraded");
+    expect(body.ambiguities.length).toBeGreaterThan(0);
+    expect(body.ambiguities[0].source).toBe("typedWork");
+    const typed = body.recognizedSteps.find((s: { type: string }) => s.type !== "answer");
+    expect(typed.confidence).toBeLessThan(0.7);
+    expect(typed.needsConfirmation).toBe(true);
+  });
+
+  it("withholds correctness when the answer reading itself is assumed", async () => {
+    const response = await app.inject({
+      method: "POST",
+      url: "/api/math-recognizer/recognize",
+      headers: { "x-service-token": "aivo-internal-dev-token" },
+      payload: {
+        learnerId: "l1",
+        subject: "math",
+        finalAnswer: "8 x 4",
+        expectedAnswer: "32",
+      },
+    });
+    const body = response.json();
+    expect(body.correctness).toBeUndefined();
+    expect(body.correctnessBasis).toBe("withheld-needs-confirmation");
+    expect(body.needsConfirmation).toBe(true);
+  });
+});

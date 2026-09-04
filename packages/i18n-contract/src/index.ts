@@ -654,6 +654,13 @@ export const IDENTICAL_ALLOWED: readonly string[] = [
   // homograph: Kindergarten is the German word English borrowed.
   "K–5",
   "Kindergarten",
+  // Verified identical after translation (Day-One adaptive surfaces): the
+  // es/fr homograph Flexible, the fr homograph Fragile, the fr/de homograph
+  // Signal, and the ICU-only digest date-range template.
+  "Flexible",
+  "Fragile",
+  "Signal",
+  "{from} – {to}",
   // Verified identical after translation (added with the AIVO Pad launch):
   // hardware/suite brand compounds, the Suite app names, an ICU-only price
   // template, and es/de/fr/pt homographs-loanwords from the Pad surfaces.

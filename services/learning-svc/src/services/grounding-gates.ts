@@ -1,0 +1,551 @@
+/**
+ * Deterministic grounding gates for generated instructional content
+ * (Workstream 8 — curriculum-grounded generation with proof).
+ *
+ * These EXTEND the existing generation gate chain — ai-svc's safety/PII/
+ * readability quality gate (content-generator.ts → ai-svc), @aivo/lesson-shell
+ * `lessonSchema` structural validation (lesson-script-generator.ts
+ * `validateGeneratedTemplate`), and this service's certified-variant gate
+ * (content-variant-gate.ts) — with checks none of those run: whether the
+ * served artifact's target is EXACTLY the pinned request, whether its
+ * answer key is structurally sound (and, where an arithmetic prompt makes
+ * it computable, arithmetically correct), whether its measured readability
+ * sits near the requested demand band, and whether any curriculum source
+ * chunk it cites is one the request actually pinned.
+ *
+ * Pure, no IO — unit-testable without a database or network, exactly like
+ * stageplan-validator.ts and content-variant-gate.ts.
+ *
+ * HONESTY CONTRACT: a gate that cannot evaluate something (no arithmetic
+ * expression to check, no source chunks pinned to a request that cites
+ * none) reports "not-run", never a fabricated "pass". Only "exact-target",
+ * "answer-key-structure", "answer-key-arithmetic" (when it actually ran and
+ * found a mismatch) and "source-integrity" are HARD gates — a "fail" on any
+ * of them blocks the serve. "readability-heuristic" is SOFT: it is recorded
+ * honestly (including "fail") but never blocks on its own, and it says so
+ * in its own note.
+ */
+import type { Lesson } from "@aivo/lesson-shell";
+import { extractProseFromLesson, fleschKincaidGrade, readabilityBandFor } from "@aivo/pedagogy";
+import { gradeNumberOf, READING_DEMAND_TOLERANCE_FK } from "./content-variant-gate.js";
+
+/**
+ * Version pin for this gate chain. Kept as a plain exported literal (no
+ * imports) so it can be read the same way LESSON_PROMPT_VERSION/
+ * MODEL_POLICY_VERSION are: a bumpable identity every verdict is stamped
+ * with.
+ *
+ * TODO(contract-import): once @aivo/aivo-intelligence-contracts ships a
+ * GroundingReceipt/ValidatorVerdict shape and a policy-version registry
+ * entry for it, register this version there (packages/aivo-intelligence-
+ * contracts/src/policy-registry.ts POLICY_VERSION_REGISTRY) and drop the
+ * local ValidatorVerdict/GateVerdict mirrors below in favor of the shared
+ * contract types. Not done here: this workstream's ownership is scoped to
+ * services/learning-svc + services/curriculum-svc; packages/** lands in a
+ * parallel contracts workstream.
+ */
+export const GROUNDING_GATES_VERSION = "grounding-gates/1";
+
+export type GateVerdict = "pass" | "fail" | "not-run";
+
+/** TODO(contract-import): @aivo/aivo-intelligence-contracts ValidatorVerdict. */
+export interface ValidatorVerdict {
+  validatorKey: string;
+  version: string;
+  verdict: GateVerdict;
+  note: string;
+}
+
+/** validatorKeys whose "fail" verdict blocks a serve. */
+const HARD_GATE_KEYS: ReadonlySet<string> = new Set([
+  "exact-target",
+  "answer-key-structure",
+  "answer-key-arithmetic",
+  "source-integrity",
+]);
+
+export function hasHardFailure(verdicts: readonly ValidatorVerdict[]): boolean {
+  return verdicts.some((v) => HARD_GATE_KEYS.has(v.validatorKey) && v.verdict === "fail");
+}
+
+// ---------------------------------------------------------------------------
+// (a) exact-target gate — HARD
+// ---------------------------------------------------------------------------
+
+export interface ExactTargetGateInput {
+  /** The pinned request target (the LeveledCell coordinates). */
+  target: { skillCode: string };
+  /** The served artifact's own skillCode, after schema validation. */
+  servedSkillCode: string;
+  /**
+   * Target-identifying field(s) the RAW (pre-normalization) model payload
+   * declared about itself, when present. This is a REAL, checkable signal
+   * for `skillCode`: ai-svc's own LESSON_SHELL prompt contract explicitly
+   * instructs the model to echo it verbatim
+   * (services/ai-svc/src/ai_svc/services/prompt_builder.py:773 —
+   * `"skillCode": "USE THE SKILL CODE GIVEN ABOVE, VERBATIM"`), so a
+   * disagreement here is genuine evidence the model drifted from the
+   * pinned target, not disposable boilerplate. `standardCode` carries the
+   * same intent when a caller supplies one. `validateGeneratedTemplate`
+   * force-overwrites the SERVED template's skillCode to the pin regardless
+   * (so a learner is never served the wrong label even on a model slip);
+   * this gate is what turns that slip into a blocked serve + an honest
+   * verdict instead of a silently "corrected" mismatch.
+   */
+  declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
+}
+
+export function runExactTargetGate(input: ExactTargetGateInput): ValidatorVerdict {
+  const validatorKey = "exact-target";
+  const version = GROUNDING_GATES_VERSION;
+  if (input.servedSkillCode !== input.target.skillCode) {
+    return {
+      validatorKey,
+      version,
+      verdict: "fail",
+      note: `served skillCode "${input.servedSkillCode}" does not equal the pinned request target "${input.target.skillCode}"`,
+    };
+  }
+  const declared = input.declaredByModel ?? {};
+  const declaredSkill = typeof declared.skillCode === "string" && declared.skillCode ? declared.skillCode : null;
+  const declaredStandard =
+    typeof declared.standardCode === "string" && declared.standardCode ? declared.standardCode : null;
+  const mismatch = [declaredSkill, declaredStandard].find(
+    (v): v is string => v !== null && v !== input.target.skillCode,
+  );
+  if (mismatch) {
+    return {
+      validatorKey,
+      version,
+      verdict: "fail",
+      note: `model-declared target "${mismatch}" disagrees with the pinned request target "${input.target.skillCode}" (the served artifact is force-pinned to the request target regardless — this catches a model that believes it taught something else)`,
+    };
+  }
+  return {
+    validatorKey,
+    version,
+    verdict: "pass",
+    note: declaredSkill || declaredStandard
+      ? "served skillCode and the model's own declared target both equal the pinned request target"
+      : "served skillCode equals the pinned request target; the raw payload declared no independent target id to cross-check",
+  };
+}
+
+// ---------------------------------------------------------------------------
+// (b) answer-key gate — HARD (structure), HARD-when-it-runs (arithmetic)
+// ---------------------------------------------------------------------------
+
+const CHOICE_SCORED_KINDS: ReadonlySet<string> = new Set(["mcq", "guided"]);
+
+/** Exactly one correct choice per mcq/guided step; no distractor duplicates
+ * the correct choice's text; every non-scene `order` step's answer is a
+ * valid permutation of its items. */
+export function runAnswerKeyStructureGate(lesson: Pick<Lesson, "steps">): ValidatorVerdict {
+  const validatorKey = "answer-key-structure";
+  const version = GROUNDING_GATES_VERSION;
+  const problems: string[] = [];
+
+  for (const step of lesson.steps) {
+    if (CHOICE_SCORED_KINDS.has(step.kind)) {
+      const choices = step.choices ?? [];
+      const correctChoices = choices.filter((c) => c.correct === true);
+      if (correctChoices.length !== 1) {
+        problems.push(`step ${step.id}: ${correctChoices.length} correct choice(s) recorded (exactly 1 required)`);
+        continue;
+      }
+      const correctText = correctChoices[0]!.t.trim().toLowerCase();
+      const duplicateDistractor = choices.some(
+        (c) => c.correct !== true && c.t.trim().toLowerCase() === correctText,
+      );
+      if (duplicateDistractor) {
+        problems.push(`step ${step.id}: a distractor's text duplicates the correct choice's text`);
+      }
+    }
+    if (step.kind === "order" && !step.scene) {
+      const items = step.items ?? [];
+      const answer = step.answer ?? [];
+      const isPermutation =
+        answer.length === items.length &&
+        items.length > 0 &&
+        new Set(answer).size === answer.length &&
+        answer.every((i) => Number.isInteger(i) && i >= 0 && i < items.length);
+      if (!isPermutation) {
+        problems.push(`step ${step.id}: order answer is not a valid permutation of its items`);
+      }
+    }
+  }
+
+  if (problems.length > 0) {
+    return { validatorKey, version, verdict: "fail", note: problems.join("; ") };
+  }
+  return {
+    validatorKey,
+    version,
+    verdict: "pass",
+    note:
+      "every scored mcq/guided step has exactly one correct choice with no duplicate-text distractor; every non-scene order step's answer is a valid permutation of its items",
+  };
+}
+
+/** Extract the first arithmetic-looking expression from free text, if any:
+ * a maximal run of digits/operators/parens (+, -, *, /, x/×, ÷) containing
+ * at least two number tokens (so a lone number in prose, e.g. "Sam is 12
+ * years old", is never mistaken for an expression) with BALANCED parens
+ * (a run with a stray leading/trailing paren is a truncated capture, not a
+ * real expression — skipped rather than mis-evaluated). */
+function extractArithmeticExpression(text: string): string | null {
+  const candidates = text.match(/[()xX×÷+\-*/.\s\d]+/g) ?? [];
+  for (const raw of candidates) {
+    const candidate = raw.trim();
+    if (!candidate) continue;
+    const numberCount = (candidate.match(/\d+(?:\.\d+)?/g) ?? []).length;
+    if (numberCount < 2) continue;
+    const opens = (candidate.match(/\(/g) ?? []).length;
+    const closes = (candidate.match(/\)/g) ?? []).length;
+    if (opens !== closes) continue;
+    return candidate;
+  }
+  return null;
+}
+
+/** Parse a leading plain numeric answer ("12", "-3.5", "12 cm") from choice
+ * text. Returns null when the text is not confidently a single number
+ * (e.g. "1/2", "$5 or $10") — those are honestly left non-computable. */
+function parseNumericAnswer(text: string): number | null {
+  const cleaned = text.trim().replace(/,/g, "");
+  const m = cleaned.match(/^-?\d+(?:\.\d+)?/);
+  if (!m) return null;
+  const rest = cleaned.slice(m[0].length).trim();
+  if (rest && /\d/.test(rest)) return null; // trailing digits → not a plain number
+  return Number(m[0]);
+}
+
+class ArithmeticParseError extends Error {}
+
+/** A small, safe recursive-descent evaluator for +, -, *, / and parens —
+ * deliberately NOT `eval`/`Function`. Returns null on anything it cannot
+ * parse cleanly (including trailing garbage), never a guess. */
+function evaluateArithmeticExpression(raw: string): number | null {
+  const src = raw.replace(/×/gi, "*").replace(/÷/g, "/").replace(/\bx\b/gi, "*");
+  let i = 0;
+  const skipSpace = () => {
+    while (src[i] === " " || src[i] === "\t") i++;
+  };
+  const parseNumber = (): number => {
+    skipSpace();
+    const start = i;
+    if (src[i] === "-" || src[i] === "+") i++;
+    while (i < src.length && /[0-9.]/.test(src[i]!)) i++;
+    const slice = src.slice(start, i);
+    if (!/^[+-]?\d+(\.\d+)?$/.test(slice)) throw new ArithmeticParseError("expected a number");
+    return Number(slice);
+  };
+  const parseFactor = (): number => {
+    skipSpace();
+    if (src[i] === "(") {
+      i++;
+      const v = parseExpr();
+      skipSpace();
+      if (src[i] !== ")") throw new ArithmeticParseError("expected )");
+      i++;
+      return v;
+    }
+    return parseNumber();
+  };
+  const parseTerm = (): number => {
+    let v = parseFactor();
+    for (;;) {
+      skipSpace();
+      if (src[i] === "*") {
+        i++;
+        v *= parseFactor();
+      } else if (src[i] === "/") {
+        i++;
+        const d = parseFactor();
+        if (d === 0) throw new ArithmeticParseError("division by zero");
+        v /= d;
+      } else break;
+    }
+    return v;
+  };
+  const parseExpr = (): number => {
+    let v = parseTerm();
+    for (;;) {
+      skipSpace();
+      if (src[i] === "+") {
+        i++;
+        v += parseTerm();
+      } else if (src[i] === "-") {
+        i++;
+        v -= parseTerm();
+      } else break;
+    }
+    return v;
+  };
+  try {
+    const v = parseExpr();
+    skipSpace();
+    if (i !== src.length) return null; // trailing garbage → not confidently parseable
+    return Number.isFinite(v) ? v : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Where a scored step's prompt encodes a computable arithmetic expression
+ * AND its correct choice is a plain number, compute the expression (pure
+ * code, no LLM) and compare. Steps that don't meet both conditions are
+ * simply not counted — this is a heuristic net, not a claim of full
+ * mathematical coverage. */
+export function runAnswerKeyArithmeticGate(lesson: Pick<Lesson, "steps">): ValidatorVerdict {
+  const validatorKey = "answer-key-arithmetic";
+  const version = GROUNDING_GATES_VERSION;
+  const checkedStepIds: string[] = [];
+  const mismatches: string[] = [];
+
+  for (const step of lesson.steps) {
+    if (!CHOICE_SCORED_KINDS.has(step.kind)) continue;
+    const choices = step.choices ?? [];
+    const correct = choices.find((c) => c.correct === true);
+    if (!correct) continue; // runAnswerKeyStructureGate already flags this
+    const expr = extractArithmeticExpression(step.prompt ?? "");
+    if (!expr) continue;
+    const computed = evaluateArithmeticExpression(expr);
+    if (computed === null) continue;
+    const declared = parseNumericAnswer(correct.t);
+    if (declared === null) continue;
+    checkedStepIds.push(step.id);
+    if (Math.abs(computed - declared) > 1e-6) {
+      mismatches.push(
+        `step ${step.id}: prompt expression "${expr}" computes to ${computed}, but the correct choice states ${declared}`,
+      );
+    }
+  }
+
+  if (mismatches.length > 0) {
+    return { validatorKey, version, verdict: "fail", note: mismatches.join("; ") };
+  }
+  if (checkedStepIds.length === 0) {
+    return {
+      validatorKey,
+      version,
+      verdict: "not-run",
+      note:
+        "no scored step's prompt contained a computable arithmetic expression paired with a plain-numeric correct choice — a heuristic net, not a claim the lesson has no math",
+    };
+  }
+  return {
+    validatorKey,
+    version,
+    verdict: "pass",
+    note: `computed and matched the correct choice for ${checkedStepIds.length} step(s): ${checkedStepIds.join(", ")}`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// (c) readability gate — SOFT
+// ---------------------------------------------------------------------------
+
+/** Deterministic sentence-length/syllable (Flesch-Kincaid) heuristic vs the
+ * requested reading-demand band. SOFT: the verdict is recorded honestly
+ * (including "fail") but never blocks a serve on its own — the note says
+ * so explicitly, matching the house convention that a heuristic never
+ * masquerades as a linguistic review. */
+export function runReadabilityGate(
+  lesson: Lesson,
+  requestedReadingDemand: string | null | undefined,
+): ValidatorVerdict {
+  const validatorKey = "readability-heuristic";
+  const version = GROUNDING_GATES_VERSION;
+  const demandGrade = gradeNumberOf(requestedReadingDemand ?? undefined);
+  if (demandGrade == null) {
+    return {
+      validatorKey,
+      version,
+      verdict: "not-run",
+      note:
+        "no requested reading-demand band was supplied to compare against (deterministic sentence-length/syllable heuristic only, not a linguistic review)",
+    };
+  }
+  let prose: string;
+  try {
+    prose = extractProseFromLesson(lesson);
+  } catch {
+    return {
+      validatorKey,
+      version,
+      verdict: "not-run",
+      note: "learner-facing prose could not be extracted for measurement (heuristic sentence-length/syllable check)",
+    };
+  }
+  if (prose.trim().length === 0) {
+    return {
+      validatorKey,
+      version,
+      verdict: "not-run",
+      note: "no measurable learner-facing prose (heuristic sentence-length/syllable check)",
+    };
+  }
+  const measured = fleschKincaidGrade(prose);
+  const withinTolerance = measured <= demandGrade + READING_DEMAND_TOLERANCE_FK;
+  return {
+    validatorKey,
+    version,
+    verdict: withinTolerance ? "pass" : "fail",
+    note: `soft/heuristic Flesch-Kincaid sentence-length/syllable estimate, not a linguistic review: measured grade ${measured.toFixed(2)} (band ${readabilityBandFor(measured)}) vs requested demand band "${requestedReadingDemand}" (grade ${demandGrade}, tolerance ${READING_DEMAND_TOLERANCE_FK})`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// (d) source-integrity gate — HARD
+// ---------------------------------------------------------------------------
+
+export interface PinnedSourceChunk {
+  sourceId: string;
+  contentHash: string;
+}
+
+export interface CitedSourceChunk {
+  sourceId: string;
+  contentHash?: string | null;
+}
+
+export interface SourceIntegrityGateInput {
+  /** The generation request's pinned curriculum source chunks (empty when
+   * no chunk-level curriculum retrieval was bound to this request). */
+  pinnedSources: readonly PinnedSourceChunk[];
+  /** Source chunk ids/digests the SERVED artifact itself cites. */
+  citedSourceChunkIds: readonly CitedSourceChunk[];
+}
+
+/** Every cited sourceChunkId must be in the pinned request's source list
+ * with a matching digest. Fails closed on any mismatch; reports "not-run"
+ * (never a fabricated pass) when there is nothing to check — no sources
+ * were pinned, or the artifact cited none of the ones that were. */
+export function runSourceIntegrityGate(input: SourceIntegrityGateInput): ValidatorVerdict {
+  const validatorKey = "source-integrity";
+  const version = GROUNDING_GATES_VERSION;
+  if (input.pinnedSources.length === 0) {
+    return {
+      validatorKey,
+      version,
+      verdict: "not-run",
+      note: "no curriculum source chunks were pinned to this generation request; nothing to verify citations against",
+    };
+  }
+  if (input.citedSourceChunkIds.length === 0) {
+    return {
+      validatorKey,
+      version,
+      verdict: "not-run",
+      note: `${input.pinnedSources.length} source chunk(s) were pinned to the request but the served artifact cited none of them; nothing to verify`,
+    };
+  }
+  const pinnedById = new Map(input.pinnedSources.map((s) => [s.sourceId, s.contentHash]));
+  const problems: string[] = [];
+  for (const cited of input.citedSourceChunkIds) {
+    const pinnedDigest = pinnedById.get(cited.sourceId);
+    if (pinnedDigest === undefined) {
+      problems.push(`cited sourceChunkId "${cited.sourceId}" is not in the pinned request's source list`);
+      continue;
+    }
+    if (cited.contentHash && cited.contentHash !== pinnedDigest) {
+      problems.push(
+        `cited sourceChunkId "${cited.sourceId}" digest mismatch (cited ${cited.contentHash}, pinned ${pinnedDigest})`,
+      );
+    }
+  }
+  if (problems.length > 0) {
+    return { validatorKey, version, verdict: "fail", note: problems.join("; ") };
+  }
+  return {
+    validatorKey,
+    version,
+    verdict: "pass",
+    note: `every cited source chunk (${input.citedSourceChunkIds.length}) is present in the pinned request list with a matching digest`,
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Orchestration
+// ---------------------------------------------------------------------------
+
+export interface RunGroundingGatesInput {
+  lesson: Lesson;
+  target: { skillCode: string };
+  servedSkillCode: string;
+  declaredByModel?: { skillCode?: unknown; standardCode?: unknown } | null;
+  requestedReadingDemand?: string | null;
+  pinnedSources: readonly PinnedSourceChunk[];
+  citedSourceChunkIds: readonly CitedSourceChunk[];
+}
+
+export interface RunGroundingGatesResult {
+  verdicts: ValidatorVerdict[];
+  hardFailure: boolean;
+}
+
+/** Run every grounding gate over one served artifact and roll the verdicts
+ * up into a single pass/fail-blocking decision. Pure — no IO. */
+export function runGroundingGates(input: RunGroundingGatesInput): RunGroundingGatesResult {
+  const verdicts: ValidatorVerdict[] = [
+    runExactTargetGate({
+      target: input.target,
+      servedSkillCode: input.servedSkillCode,
+      declaredByModel: input.declaredByModel ?? null,
+    }),
+    runAnswerKeyStructureGate(input.lesson),
+    runAnswerKeyArithmeticGate(input.lesson),
+    runReadabilityGate(input.lesson, input.requestedReadingDemand ?? null),
+    runSourceIntegrityGate({
+      pinnedSources: input.pinnedSources,
+      citedSourceChunkIds: input.citedSourceChunkIds,
+    }),
+  ];
+  return { verdicts, hardFailure: hasHardFailure(verdicts) };
+}
+
+/** Best-effort extraction of the target id(s) the RAW model payload
+ * declared about itself, before this service overwrites skillCode to the
+ * pinned cell target. `skillCode` is a REAL signal here — see
+ * ExactTargetGateInput.declaredByModel's doc comment for the exact prompt
+ * instruction that asks the model to echo it verbatim. Most generations
+ * echo nothing under `standardCode`; that absence is not a failure, just
+ * nothing extra to cross-check (see runExactTargetGate). */
+export function extractModelDeclaredTarget(
+  payload: unknown,
+): { skillCode?: unknown; standardCode?: unknown } | null {
+  if (!payload || typeof payload !== "object") return null;
+  const top = payload as Record<string, unknown>;
+  const lesson = top.lesson && typeof top.lesson === "object" ? (top.lesson as Record<string, unknown>) : null;
+  const skillCode = lesson?.skillCode ?? top.skillCode;
+  const standardCode = lesson?.standardCode ?? top.standardCode;
+  if (skillCode === undefined && standardCode === undefined) return null;
+  return { skillCode, standardCode };
+}
+
+/** Best-effort extraction of curriculum source-chunk citations the model
+ * payload declared. No prompt schema asks for this yet (Workstream 8 gap,
+ * stated honestly in the audit) — this reads a couple of reasonable shapes
+ * and otherwise returns an empty list, never a guess. */
+export function extractCitedSourceChunks(payload: unknown): CitedSourceChunk[] {
+  if (!payload || typeof payload !== "object") return [];
+  const top = payload as Record<string, unknown>;
+  const lesson = top.lesson && typeof top.lesson === "object" ? (top.lesson as Record<string, unknown>) : null;
+  const raw = top.sourceChunkIds ?? top.citations ?? lesson?.sourceChunkIds ?? lesson?.citations;
+  if (!Array.isArray(raw)) return [];
+  const out: CitedSourceChunk[] = [];
+  for (const entry of raw) {
+    if (typeof entry === "string" && entry) {
+      out.push({ sourceId: entry });
+    } else if (entry && typeof entry === "object") {
+      const e = entry as Record<string, unknown>;
+      const sourceId = typeof e.sourceId === "string" ? e.sourceId : typeof e.id === "string" ? e.id : null;
+      if (!sourceId) continue;
+      const contentHash =
+        typeof e.contentHash === "string" ? e.contentHash : typeof e.digest === "string" ? e.digest : null;
+      out.push({ sourceId, contentHash });
+    }
+  }
+  return out;
+}

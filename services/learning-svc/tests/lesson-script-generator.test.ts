@@ -40,7 +40,16 @@ const VALID_LESSON = {
   why: "Sharing fairly uses fractions.",
   already: ["You can split things in half.", "You know bigger and smaller."],
   byEnd: "By the end you'll compare two fractions.",
-  skillCode: "ignored-and-overwritten",
+  // Workstream 8: matches CELL.skillCode — a real ai-svc generation is
+  // PROMPTED to echo the given skill code verbatim
+  // (services/ai-svc/src/ai_svc/services/prompt_builder.py:773), and the
+  // exact-target grounding gate now cross-checks that echo against the
+  // pinned target. A mismatched sentinel here would (correctly) read as a
+  // model that drifted from its target; see
+  // "validateGeneratedTemplate forces the cell's skillCode" below for the
+  // override-mechanism proof, which uses its OWN deliberately-mismatched
+  // fixture instead of this one.
+  skillCode: "4.NF.2",
   steps: [
     { id: "s1", stage: "ready", kind: "welcome", prompt: "", hints: [] },
     {
@@ -243,7 +252,11 @@ test("store errors degrade to a typed failure, never throw into the lesson flow"
 });
 
 test("validateGeneratedTemplate forces the cell's skillCode", () => {
-  const template = validateGeneratedTemplate({ lesson: VALID_LESSON }, CELL);
+  // Deliberately mismatched from CELL.skillCode ("4.NF.2") — a fresh local
+  // fixture, not VALID_LESSON, so this proof of the override mechanism is
+  // independent of what a REALISTIC ai-svc payload would ever contain.
+  const mismatched = { ...VALID_LESSON, skillCode: "totally-different-code" };
+  const template = validateGeneratedTemplate({ lesson: mismatched }, CELL);
   assert.ok(template);
   assert.equal(template!.skillCode, "4.NF.2");
   assert.equal(template!.lesson.skillCode, "4.NF.2");
