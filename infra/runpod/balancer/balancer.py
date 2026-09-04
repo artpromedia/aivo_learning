@@ -32,6 +32,7 @@ completion content (same rule as the adapter and infra/lora).
 
 Stdlib-only on purpose, like serving/adapter.py.
 """
+
 from __future__ import annotations
 
 import json
@@ -79,7 +80,9 @@ def _parse_upstreams(raw: str) -> dict[str, Upstream]:
             sys.exit(2)
         upstreams[name] = Upstream(name, url)
     if not upstreams:
-        logger.error(json.dumps({"event": "refusing-to-start", "missing": "AIVO_BALANCER_UPSTREAMS"}))
+        logger.error(
+            json.dumps({"event": "refusing-to-start", "missing": "AIVO_BALANCER_UPSTREAMS"})
+        )
         sys.exit(2)
     return upstreams
 
@@ -99,6 +102,7 @@ def _acquire() -> list[Upstream]:
             key=lambda u: (u.down_until > now, u.inflight, u.name),
         )
     return ranked
+
 
 def _record(upstream: Upstream, ok: bool) -> None:
     with _LOCK:
@@ -139,7 +143,9 @@ def _probe(upstream: Upstream) -> dict[str, Any]:
 
 
 class Handler(BaseHTTPRequestHandler):
-    def log_message(self, *_args: Any) -> None:  # replica paths carry pod secrets? no — but stay quiet
+    def log_message(
+        self, *_args: Any
+    ) -> None:  # replica paths carry pod secrets? no — but stay quiet
         pass
 
     def _reply(self, status: int, payload: bytes | dict[str, Any]) -> None:

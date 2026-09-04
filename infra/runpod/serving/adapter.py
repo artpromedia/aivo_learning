@@ -21,6 +21,7 @@ completion text (same rule as infra/lora).
 Stdlib-only on purpose — the pod's dependency surface is vLLM's; this
 file must never add to it.
 """
+
 from __future__ import annotations
 
 import json
