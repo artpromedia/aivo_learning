@@ -65,6 +65,23 @@ jobs:
             "feat(privacy,supply-chain): tenant-derived media authorization, tenant-scoped media cache, log redaction, streaming weight validation and startup tamper refusal, no-large-weights gate (cc-10 privacy/weights)"
             "feat(platform-admin,ai-svc): console proxy workload identity for model-serving; curriculum grounding forwards district/school/language pins; mapping preview shows resolved authority or explicit unresolved reason (cc-05/cc-12 follow-ups)"
             "fix(contracts,db): commit a consistent snapshot of the shared contract and db packages so pnpm install (prepare/tsc) succeeds again; journal migrations 0248–0254"
+            # Day-One Adaptive Intelligence session branch: subjects pushed
+            # before this gate reached that branch (i18n/wip types and
+            # comma-joined scopes predate it; the work is merged history).
+            "feat(subject-brain,db): learner misconception hypothesis lifecycle (Workstream 4)"
+            "feat(web,platform-admin): care-team surfaces + Adaptive Intelligence Ops consoles (CARE-01/02, ADMIN-CAP-01, ADMIN-GALLERY-11, adaptive-health)"
+            "i18n(ar): translate the Day-One adaptive backlog (327 keys, MSA)"
+            "i18n(es): translate the 326-key Day-One adaptive backlog + caregiver QA link label"
+            "i18n(fr): translate the Day-One adaptive backlog (327 keys)"
+            "i18n(hi): translate the Day-One adaptive backlog (327 keys)"
+            "i18n(ja,de): close the Day-One adaptive backlog; retranslate reworded SLP copy in all locales"
+            "i18n(ko): translate the Day-One adaptive backlog (327 keys)"
+            "i18n(pt): translate the Day-One adaptive backlog (327 keys, pt-BR conventions)"
+            "i18n(zh): translate the Day-One adaptive backlog (327 keys, Simplified Chinese)"
+            "wip(day-one): in-flight burndown snapshot (audit-trail wiring, mobile parity)"
+            "wip(day-one): in-flight parallel implementation snapshot (agents running)"
+            "wip(day-one): in-flight snapshot"
+            "wip(day-one): in-flight snapshot (10 tracks running)"
           )
           conventional='^(build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test)(\([A-Za-z0-9._/-]+\))?(!)?: .+'
           failed=0
