@@ -106,6 +106,7 @@ REQUIRED_FAIL=()
 PASSED=()
 ADVISORY=()
 WAIVED=()
+HELD=()
 
 for name in "${CANDIDATES[@]}"; do
   [ -n "${COMPONENTS}" ] && [ -z "${WANT[${name}]:-}" ] && continue
@@ -114,6 +115,13 @@ for name in "${CANDIDATES[@]}"; do
   health="$(jq -r --arg n "${name}" '.components[]|select(.name==$n)|.health' "${COMPONENTS_JSON}")"
   port="$(jq -r --arg n "${name}" '.components[]|select(.name==$n)|.port' "${COMPONENTS_JSON}")"
   k8s="$(jq -r --arg n "${name}" '.components[]|select(.name==$n)|.k8sDeployment // empty' "${COMPONENTS_JSON}")"
+  # Components with operator-provisioned deploy prerequisites (components.json
+  # deployPrerequisites) may legitimately be HELD by the deploy — never
+  # installed, so no Service and no DNS name. Only THOSE components may turn an
+  # unresolvable in-cluster host into a hold; everything else stays fail-closed.
+  prereqs="$(jq -r --arg n "${name}" \
+    '.components[]|select(.name==$n)|(.deployPrerequisites // [])|map("\(.kind)/\(.name)")|join(" ")' \
+    "${COMPONENTS_JSON}")"
 
   if [ -n "${BASE_URL}" ]; then
     url="${BASE_URL%/}${health}"
@@ -124,10 +132,21 @@ for name in "${CANDIDATES[@]}"; do
 
   # REQUIRED: shallow health must return 200. Capture body for advisory parse.
   body_file="$(mktemp)"
-  code="$(curl -sS --max-time "${TIMEOUT}" -o "${body_file}" -w '%{http_code}' "${url}" || echo 000)"
+  curl_rc=0
+  code="$(curl -sS --max-time "${TIMEOUT}" -o "${body_file}" -w '%{http_code}' "${url}")" || curl_rc=$?
+  [ "${curl_rc}" -eq 0 ] || code="000"
   if [ "${code}" = "200" ]; then
     PASSED+=("${name}")
     echo "PASS ${name} -> ${url} [200]"
+  elif [ -z "${BASE_URL}" ] && [ -n "${prereqs}" ] && [ "${curl_rc}" -eq 6 ]; then
+    # curl 6 = could not resolve host: the ClusterIP Service does not exist,
+    # i.e. the deploy HELD this component on its missing prerequisite(s)
+    # (scripts/deploy/deploy-from-manifest.sh). A deployed-but-broken pod
+    # still has its Service (DNS resolves, HTTP fails) and fails below.
+    HELD+=("${name}: ${url} has no Service (component held on ${prereqs})")
+    echo "HELD ${name} -> ${url} [no Service — deploy held on ${prereqs}]" >&2
+    rm -f "${body_file}"
+    continue
   else
     REQUIRED_FAIL+=("${name}: ${url} returned ${code} (want 200)")
     echo "FAIL ${name} -> ${url} [${code}]" >&2
@@ -286,6 +305,10 @@ echo
 echo "==================== smoke-all summary ===================="
 echo "health passed: ${PASSED[*]:-<none>}"
 [ "${#ADVISORY[@]}" -gt 0 ] && echo "advisory dependency checks logged: ${#ADVISORY[@]}"
+if [ "${#HELD[@]}" -gt 0 ]; then
+  echo "HELD components (deploy prerequisites not provisioned — not probed):" >&2
+  for h in "${HELD[@]}"; do echo "  - ${h}" >&2; done
+fi
 if [ "${#WAIVED[@]}" -gt 0 ]; then
   echo "WAIVED checks (temporary — remove the waiver once resolved):" >&2
   for w in "${WAIVED[@]}"; do echo "  - ${w}" >&2; done

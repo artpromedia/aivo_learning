@@ -23,6 +23,18 @@
 # Collects ALL failures and exits non-zero if any component failed (no partial
 # green). --dry-run renders/prints without applying.
 #
+# Deploy prerequisites (components.json "deployPrerequisites"): a component may
+# declare operator-provisioned cluster objects (a ConfigMap / Secret whose
+# contents are never committed) that its pods mount NON-optionally. When one is
+# absent from the target namespace the component is HELD — skipped with a loud
+# ::warning naming the object and its runbook — instead of wedging the whole
+# release on a pod that can never mount (Deploy — Staging #717: model-serving-svc
+# waited HELM_TIMEOUT on `configmap "model-serving-workload-trust" not found`,
+# and every other service's certification went red with it). A held component
+# never counts as deployed: the hold is printed in the summary and the pipeline
+# stays green for the components that CAN roll. Lifting the hold = provisioning
+# the object; the very next deploy installs the release.
+#
 # Requires: jq, kubectl, helm, kustomize. (jq assumed present.)
 # Kubeconfig: expected at $KUBECONFIG or $HOME/.kube/config (caller writes it
 # from STAGING_KUBE_CONFIG / PRODUCTION_KUBE_CONFIG).
@@ -116,6 +128,59 @@ mapfile -t IMAGE_NAMES < <(jq -r '.images | keys[]' "${MANIFEST}")
 FAILURES=()
 DEPLOYED=()
 SKIPPED=()
+HELD=()
+
+# -----------------------------------------------------------------------------
+# helm_has_deployed_revision: 0 when the release has at least one revision in
+# status "deployed" (i.e. something to roll back TO), 1 otherwise — a release
+# that never got past its first install has only failed/pending revisions.
+# -----------------------------------------------------------------------------
+helm_has_deployed_revision() { # release
+  local release="$1"
+  helm history "${release}" -n "${NAMESPACE}" -o json 2>/dev/null \
+    | jq -e 'map(select(.status == "deployed")) | length > 0' >/dev/null 2>&1
+}
+
+# -----------------------------------------------------------------------------
+# missing_deploy_prerequisites: print one "<kind>/<name>" line per declared
+# deployPrerequisites entry that does NOT exist in the target namespace. Empty
+# output = nothing missing (or nothing declared). Kinds are the k8s resource
+# names kubectl accepts (configmap, secret). Fail-closed on a kubectl error: an
+# unreadable object is reported as missing, so a flaky API read can only HOLD a
+# component (retried by the next run), never install one onto a missing mount.
+# -----------------------------------------------------------------------------
+missing_deploy_prerequisites() { # name
+  local name="$1" line kind obj
+  while IFS= read -r line; do
+    [ -n "${line}" ] || continue
+    kind="${line%%/*}"; obj="${line#*/}"
+    if ! kubectl -n "${NAMESPACE}" get "${kind}" "${obj}" >/dev/null 2>&1; then
+      echo "${kind}/${obj}"
+    fi
+  done < <(jq -r --arg n "${name}" \
+    '.components[] | select(.name==$n) | (.deployPrerequisites // [])[] | "\(.kind)/\(.name)"' \
+    "${COMPONENTS_JSON}")
+}
+
+# hold_component: record a HELD component (never a failure) and shout it —
+# once per component per run — with the runbook that lifts the hold. A release
+# left behind by an earlier failed FIRST install (only failed revisions, stuck
+# pods that can never mount) is uninstalled so the namespace carries no
+# half-installed remnant while the hold stands.
+hold_component() { # name "<kind>/<name> ..."
+  local name="$1" missing="$2" runbook reason
+  runbook="$(comp_field "${name}" '(.deployPrerequisites // [])[0].runbook')"
+  reason="$(comp_field "${name}" '(.deployPrerequisites // [])[0].reason')"
+  echo "    HELD ${name}: prerequisite(s) not provisioned in ${NAMESPACE}: ${missing}"
+  echo "::warning title=Deploy held — ${name}::${name} is HELD in ${ENVIRONMENT} (namespace ${NAMESPACE}): ${missing} not found.${reason:+ ${reason}.} Provision it${runbook:+ per ${runbook}} and re-run the deploy — the component installs on the next run. Every other component still deploys."
+  HELD+=("${name} (missing ${missing})")
+  if helm status "${name}" -n "${NAMESPACE}" >/dev/null 2>&1 \
+     && ! helm_has_deployed_revision "${name}"; then
+    echo "    HELD ${name}: uninstalling the never-deployed release left by a failed first install"
+    helm uninstall "${name}" -n "${NAMESPACE}" --wait --timeout 90s >/dev/null 2>&1 \
+      || echo "    HELD ${name}: WARN could not uninstall the failed release (helm -n ${NAMESPACE} history ${name})"
+  fi
+}
 
 # -----------------------------------------------------------------------------
 # helm_preflight: reconcile cluster state that makes `helm upgrade --install`
@@ -276,16 +341,30 @@ deploy_helm() { # name digest
   # Reconcile pre-existing / out-of-band cluster state so the upgrade isn't
   # blocked by stuck locks, un-adopted objects, or a stale probe handler.
   helm_preflight "${name}" "${k8s}"
+  # Is there a deployed revision to roll back TO? Decided BEFORE the upgrade:
+  # a first install that fails has nothing to roll back to ("release has no 0
+  # version", Deploy — Staging #717), and the honest recovery is the one
+  # `helm install --atomic` performs — uninstall, so the next run starts clean
+  # instead of leaving pods that can never start plus a failed-only release.
+  local had_deployed=0
+  helm_has_deployed_revision "${name}" && had_deployed=1
   if ! "${cmd[@]}"; then
     FAILURES+=("${name}: helm upgrade failed")
     diagnose_service "${k8s}" "${name}"
-    # Fast rollback (not HELM_TIMEOUT): the prior ReplicaSet's pods are still
-    # up (maxUnavailable:0 kept them while the new ones never went Ready), so
-    # rollback is near-instant. A short timeout also keeps a fleet of failures
-    # from blowing the job's wall-clock cap before every service is attempted.
-    echo "    rolling back ${name} after failed upgrade..."
-    if ! helm rollback "${name}" -n "${NAMESPACE}" --wait --timeout 90s; then
-      FAILURES+=("${name}: post-failure rollback ALSO failed — release may need manual repair (helm -n ${NAMESPACE} history ${name})")
+    if [ "${had_deployed}" -eq 1 ]; then
+      # Fast rollback (not HELM_TIMEOUT): the prior ReplicaSet's pods are still
+      # up (maxUnavailable:0 kept them while the new ones never went Ready), so
+      # rollback is near-instant. A short timeout also keeps a fleet of failures
+      # from blowing the job's wall-clock cap before every service is attempted.
+      echo "    rolling back ${name} after failed upgrade..."
+      if ! helm rollback "${name}" -n "${NAMESPACE}" --wait --timeout 90s; then
+        FAILURES+=("${name}: post-failure rollback ALSO failed — release may need manual repair (helm -n ${NAMESPACE} history ${name})")
+      fi
+    else
+      echo "    first install of ${name} failed — no deployed revision to roll back to; uninstalling (same end state as helm install --atomic)..."
+      if ! helm uninstall "${name}" -n "${NAMESPACE}" --wait --timeout 90s; then
+        FAILURES+=("${name}: post-failure uninstall ALSO failed — release may need manual repair (helm -n ${NAMESPACE} history ${name})")
+      fi
     fi
     return 1
   fi
@@ -418,6 +497,26 @@ for name in "${IMAGE_NAMES[@]}"; do
     FAILURES+=("${name}: unknown component (not in components.json)"); continue
   fi
 
+  # Operator-provisioned prerequisites (see header): absent ⇒ HELD, not failed.
+  # Skipped in dry-run (no cluster access) — the render check still proves the
+  # chart references the object; the declared list is printed for the record.
+  case "${deploy_method}" in
+    helm|kustomize-web|kustomize-overlay)
+      if [ "${DRY_RUN}" -eq 1 ]; then
+        declared="$(jq -r --arg n "${name}" \
+          '.components[] | select(.name==$n) | (.deployPrerequisites // []) | map("\(.kind)/\(.name)") | join(" ")' \
+          "${COMPONENTS_JSON}")"
+        [ -n "${declared}" ] && echo "DRY-RUN [prerequisites] ${name} requires: ${declared} (not checked without a cluster)"
+      else
+        missing="$(missing_deploy_prerequisites "${name}" | xargs || true)"
+        if [ -n "${missing}" ]; then
+          hold_component "${name}" "${missing}"
+          continue
+        fi
+      fi
+      ;;
+  esac
+
   case "${deploy_method}" in
     helm)
       if deploy_helm "${name}" "${digest}"; then DEPLOYED+=("${name}"); fi
@@ -462,6 +561,7 @@ echo
 echo "==================== deploy summary (${ENVIRONMENT}) ===================="
 echo "deployed: ${DEPLOYED[*]:-<none>}"
 echo "skipped:  ${SKIPPED[*]:-<none>}"
+echo "held:     ${HELD[*]:-<none>}"
 if [ "${#FAILURES[@]}" -gt 0 ]; then
   echo "FAILURES:" >&2
   for f in "${FAILURES[@]}"; do echo "  - ${f}" >&2; done
@@ -470,4 +570,8 @@ fi
 if [ "${#DEPLOYED[@]}" -eq 0 ] && [ "${#SKIPPED[@]}" -eq 0 ]; then
   die "nothing was deployed"
 fi
-echo "OK: all requested components deployed and healthy."
+if [ "${#HELD[@]}" -gt 0 ]; then
+  echo "OK: all deployable components deployed and healthy; ${#HELD[@]} HELD on missing operator prerequisites (see warnings above)."
+else
+  echo "OK: all requested components deployed and healthy."
+fi

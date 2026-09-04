@@ -338,6 +338,17 @@ kubectl -n aivo-prod create configmap model-serving-workload-trust \
   --dry-run=client -o yaml | kubectl apply -f -
 ```
 
+**Deploy hold until this exists.** `model-serving-svc` is a
+`ci/components.json` component whose `deployPrerequisites` names this
+ConfigMap. `scripts/deploy/deploy-from-manifest.sh` checks for it in the
+target namespace before every install and, while it is absent, HOLDS the
+release (a `::warning` in the deploy log, `held:` in the summary, every other
+service still rolls) instead of installing pods that can never mount it —
+Deploy — Staging #717 wedged the whole backend rollout that way. The first
+deploy after the ConfigMap exists installs the gateway. Run the same recipe
+per environment with that environment's namespace (`aivo-staging` /
+`aivo-prod`) and ServiceAccount subjects in `trust.json`.
+
 The gateway re-reads each `jwksFile` on mtime change and — rate-limited to
 one attempt per `jwksMinRefreshSeconds` — on an unknown `kid` or when the
 periodic refresh is due, and `trust.json` on mtime change — no restart.

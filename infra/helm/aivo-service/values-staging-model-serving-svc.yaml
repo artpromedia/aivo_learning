@@ -51,9 +51,16 @@
 # registry becomes UNAVAILABLE (fail closed, visible) rather than reachable —
 # add a reviewed ipBlock ONLY after flipping forbidIpBlockEgress with a record.
 #
-# NOTE: model-serving-svc is not yet a ci/components.json component, so no
-# pipeline builds or deploys it today; this file is the deploy contract that
-# becomes live the moment it is added (HOLD recorded in evidence/cc-09).
+# NOTE: model-serving-svc IS a ci/components.json component (added with the
+# Day-One handoff), so the pipeline builds it and this file is its live deploy
+# contract. The release is DEPLOY-HELD until the operator provisions the
+# `model-serving-workload-trust` ConfigMap declared under the component's
+# `deployPrerequisites` (ci/components.json): scripts/deploy/deploy-from-manifest.sh
+# skips the release with a ::warning while the object is absent instead of
+# wedging every other service's rollout on a pod that can never mount it
+# (Deploy — Staging #717), and installs it on the first deploy after the
+# ConfigMap exists. Provisioning: PRODUCTION_AUTH_MIGRATION.md §6.2 (use this
+# environment's namespace + ServiceAccount subjects in trust.json).
 # =============================================================================
 
 # Pod Security "restricted" baseline for THIS release only (the chart default is

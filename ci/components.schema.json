@@ -109,7 +109,22 @@
         "overlayBase": { "type": "string" },
         "kustomizeImageName": { "type": "string" },
         "k8sDeployment": { "type": ["string", "null"] },
-        "ingressHost": { "type": ["string", "null"] }
+        "ingressHost": { "type": ["string", "null"] },
+        "deployPrerequisites": {
+          "type": "array",
+          "description": "Operator-provisioned cluster objects the component mounts NON-optionally and whose contents are never committed (e.g. a trust-document ConfigMap). scripts/deploy/deploy-from-manifest.sh checks each one in the target namespace before installing: when any is absent the component is HELD (skipped with a ::warning naming the object and its runbook) instead of wedging the release on a pod that can never mount; scripts/smoke/smoke-all.sh classifies the matching unresolvable ClusterIP host as held, not failed. Provisioning the object lifts the hold on the next deploy.",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["kind", "name"],
+            "properties": {
+              "kind": { "type": "string", "enum": ["configmap", "secret"], "description": "kubectl resource kind of the prerequisite." },
+              "name": { "type": "string", "pattern": "^[a-z0-9]([-a-z0-9.]*[a-z0-9])?$", "description": "Object name in the environment's namespace." },
+              "reason": { "type": "string", "description": "Why the object cannot be committed / who provisions it." },
+              "runbook": { "type": "string", "description": "Repo path (+ section) of the operator procedure that creates the object." }
+            }
+          }
+        }
       },
       "allOf": [
         {

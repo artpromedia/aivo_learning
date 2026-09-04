@@ -628,7 +628,15 @@
       "deploy": "helm",
       "helmChart": "infra/helm/aivo-service",
       "k8sDeployment": "model-serving-svc",
-      "ingressHost": null
+      "ingressHost": null,
+      "deployPrerequisites": [
+        {
+          "kind": "configmap",
+          "name": "model-serving-workload-trust",
+          "reason": "CC-05 trust document (issuers + JWKS + grants) mounted non-optionally by values-<env>-model-serving-svc.yaml; operator-generated, contents never committed (BLOCKED_REAL_ENV BRE-AUTH-CUTOVER)",
+          "runbook": "docs/aivo-model-program/PRODUCTION_AUTH_MIGRATION.md §6.2"
+        }
+      ]
     },
     {
       "name": "web-learner",
