@@ -30,6 +30,41 @@ let _db: Db | null = null;
 let _initPromise: Promise<Db> | null = null;
 
 /**
+ * Dev/e2e-only resilience for the PGlite path. Emscripten's fatal
+ * "Aborted()" kills the WASM instance for good; without recovery the
+ * singleton keeps handing out a dead database and EVERY later request
+ * 500s until the server restarts (observed as one mid-run abort turning
+ * the whole sign-in E2E red). Detect the fatal on any query/exec/
+ * transaction, drop the singleton, and let the next request rebuild a
+ * fresh instance over the same data dir. The failing request itself
+ * still errors honestly — nothing is retried or fabricated here.
+ */
+export function wirePgliteAbortRecovery(client: {
+  close(): Promise<void>;
+  [method: string]: unknown;
+}): void {
+  const isFatalAbort = (err: unknown): boolean =>
+    err instanceof Error && err.message.includes("Aborted(");
+  for (const method of ["query", "exec", "transaction"]) {
+    const original = client[method];
+    if (typeof original !== "function") continue;
+    const bound = (original as (...args: unknown[]) => Promise<unknown>).bind(client);
+    client[method] = async (...args: unknown[]) => {
+      try {
+        return await bound(...args);
+      } catch (err) {
+        if (isFatalAbort(err)) {
+          _db = null;
+          _initPromise = null;
+          void client.close().catch(() => undefined);
+        }
+        throw err;
+      }
+    };
+  }
+}
+
+/**
  * A production learner platform must never run on the in-process demo
  * database: learner data would live (and die) inside one pod's filesystem,
  * and the whole adaptive pipeline (baseline placement, mastery write-back,
@@ -78,6 +113,7 @@ async function connect(): Promise<Db> {
   const { migrate } = await import("drizzle-orm/pglite/migrator");
   const dataDir = process.env.PGLITE_DATA_DIR ?? path.join(process.cwd(), ".aivo-data");
   const client = new PGlite(dataDir);
+  wirePgliteAbortRecovery(client as never);
   const db = drizzle(client, { schema });
   await migrate(db, { migrationsFolder: migrationsDir() });
   return db;
