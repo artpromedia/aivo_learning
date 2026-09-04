@@ -84,6 +84,15 @@ async function learnerContext(browser: Browser, baseURL: string, learnerId?: str
   const role: Role = "learner";
   const [name, value] = mintCookie(role, learnerId).split("=");
   await context.addCookies([{ name, value, url: baseURL, httpOnly: true, sameSite: "Lax" as const }]);
+  // This spec audits the MISSION HOME (LearnerHomeV2). Since the Day-One
+  // Today gate, /learner renders the Today plan surface whenever the plan
+  // service serves a real plan and falls back to the mission home otherwise
+  // (TodayGate). Pin the fallback deterministically so these a11y contracts
+  // keep auditing the surface they were written for; the Today surface has
+  // its own spec (learner-today-review.ui.spec.ts).
+  await context.route("**/api/learn/plan/today", (r) =>
+    r.fulfill({ status: 404, json: { status: "error", error: { code: "NOT_FOUND", message: "" } } }),
+  );
   return context;
 }
 
