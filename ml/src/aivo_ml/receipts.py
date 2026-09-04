@@ -187,13 +187,24 @@ class TrainingReceipt:
     # ── Payload / signing ─────────────────────────────────────────────
 
     def payload(self) -> dict[str, Any]:
-        """The signed portion — everything except the signature block."""
+        """The signed portion — everything except the signature block.
+
+        Canonicalization is additive-stable: the imported-track fields
+        (base_model_license_ref, upstream_revision) joined TrainingInputs
+        after receipts were already being signed, so they are omitted when
+        unset — a receipt signed before they existed hashes identically
+        today, and a receipt that sets them still covers them with the MAC.
+        """
+        inputs = asdict(self.inputs)
+        for later_field in ("base_model_license_ref", "upstream_revision"):
+            if inputs.get(later_field) is None:
+                del inputs[later_field]
         return {
             "modelId": self.model_id,
             "modelVersion": self.model_version,
             "track": self.track,
             "artifactDigest": self.artifact_digest,
-            "inputs": asdict(self.inputs),
+            "inputs": inputs,
             "run": asdict(self.run),
             "notes": self.notes,
         }
